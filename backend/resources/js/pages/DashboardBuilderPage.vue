@@ -695,6 +695,7 @@ async function destroy() {
 .start > :deep(.tile__body) { gap: var(--space-3); }
 .start :deep(.plan) { flex: 1; }
 .start__what { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.start :deep(.tile__foot) { display: flex; align-items: center; gap: var(--space-3); }
 .start__count { margin-inline-end: auto; font-size: var(--type-1); color: var(--text-2); }
 
 .canvas.bench :deep(.bench__piece) { padding: var(--space-3); background: var(--ground); }

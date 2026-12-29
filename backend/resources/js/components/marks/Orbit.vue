@@ -69,7 +69,7 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
         <line v-for="(cut, n) in cuts" :key="n" class="orbit__cut" :x1="cut[0][0]" :y1="cut[0][1]" :x2="cut[1][0]" :y2="cut[1][1]" />
       </svg>
       <component
-        :is="opens(one.to) ? 'router-link' : 'button'" v-for="(one, n) in bodies" :key="one.id" :type="opens(one.to) ? null : 'button'" :to="opens(one.to) ?? undefined" class="orbit__body" :class="{ 'is-none': one.count === null, 'is-quiet': near !== null && near !== one.id, 'is-shown': folded }" :tabindex="folded ? -1 : undefined" :aria-hidden="folded ? 'true' : undefined"
+        :is="folded ? 'span' : opens(one.to) ? 'router-link' : 'button'" v-for="(one, n) in bodies" :key="one.id" :type="folded || opens(one.to) ? null : 'button'" :to="folded ? undefined : opens(one.to) ?? undefined" class="orbit__body" :class="{ 'is-none': one.count === null, 'is-quiet': near !== null && near !== one.id, 'is-shown': folded }" :aria-hidden="folded ? 'true' : undefined"
         :style="{ left: `${one.x}px`, top: `${one.y}px`, inlineSize: `${one.size}px`, blockSize: `${one.size}px`, '--of': one.hue ? groundOf(one.hue) : 'var(--rest-lit)', '--ink-of': one.hue ? `var(--${one.hue}-on)` : 'var(--text)', '--n': n }"
         :aria-label="`${one.group}. ${one.name}. ${stateName(one.state)}. ${one.say ?? ''}`" @pointerenter="near = one.id" @pointerleave="near = null" @focus="near = one.id" @blur="near = null"
       ><b v-if="one.count !== null && one.size > 21" class="num" aria-hidden="true">{{ one.count }}</b></component>
@@ -117,7 +117,7 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
 .orbit__side li { display: flex; align-items: center; gap: var(--space-2); }
 .orbit__side li b { color: var(--text); font-weight: var(--weight-name); }
 .orbit__side svg { flex: none; }
-.orbit--slim { grid-template-columns: 1fr 1fr; gap: 18px var(--space-3); }
+.orbit--slim { grid-template-columns: 1fr 1fr; gap: var(--space-4) var(--space-3); }
 .orbit--slim .orbit__field { grid-column: 1 / -1; grid-row: 1; }
 .orbit--slim .orbit__side { grid-column: auto; align-self: start; }
 /* Behind the fold: every matter by its name, under the name of its group. */

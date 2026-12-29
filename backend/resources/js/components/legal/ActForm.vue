@@ -22,8 +22,8 @@ const props = defineProps({
     held: { type: Object, default: () => ({}) },
     /** `(body) => Promise`: the request. */
     send: { type: Function, required: true },
-    /** One line said once it is done. */
-    said: { type: String, default: null },
+    /** One line said once it is done, or `(answer) => line` where not every answer means that it is. */
+    said: { type: [String, Function], default: null },
 });
 const emit = defineEmits(['close', 'done', 'typed']);
 
@@ -46,9 +46,23 @@ async function done() {
 <template>
   <ActDialog :open="open" :title="title" :action="action" :body="body" :size="size" :danger="danger" :busy="busy" :refusals="refusals" :holds="changed()" @close="emit('close')" @done="done">
     <slot :values="values" />
+    <!-- What an answer is worked out from stands beside the boxes it goes into, and stays there while they are filled. -->
+    <div v-if="$slots.beside" class="bench">
+      <FormFields v-if="open" v-model="values" :fields="fields" :errors="errors" />
+      <aside><slot name="beside" /></aside>
+    </div>
     <!-- An act that asks nothing has no form: the dialog is its name, what it does, and the two ways out. -->
-    <FormFields v-if="open && fields.length > 0" v-model="values" :fields="fields" :errors="errors" />
+    <FormFields v-else-if="open && fields.length > 0" v-model="values" :fields="fields" :errors="errors" />
     <slot name="after" :values="values" />
     <template v-if="$slots.aside" #aside><slot name="aside" /></template>
   </ActDialog>
 </template>
+
+<style scoped>
+.bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.bench > * { min-width: 0; }
+@media (min-width: 1000px) {
+    .bench { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .bench > aside { position: sticky; inset-block-start: var(--space-7); max-block-size: 64dvh; overflow-y: auto; }
+}
+</style>

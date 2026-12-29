@@ -125,6 +125,13 @@ export function daysUntil(date, now = new Date()) {
     return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${toApiDate(now)}T00:00:00Z`)) / 86_400_000);
 }
 
+/** The dates of an entry that somebody has to act on, each by the name its register has for it. */
+export function entryDates(record, kind, { t, locale }) {
+    return ['ends_on', 'due_on', 'review_on'].filter((key) => record[key]).map((key) => ({
+        key, on: record[key], days: key === 'ends_on' ? record.days_left : null, what: said(kind.dates[key], locale) || t(`legal.compliance.date.${key}`),
+    }));
+}
+
 /* ── A moment, in the business's own zone ─────────────────────────────────────────────── */
 
 function offsetAt(instant, zone) {

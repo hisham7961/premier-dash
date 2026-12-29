@@ -39,8 +39,8 @@ const title = computed(() => {
 
 const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: check.check }, query: { ...address.value, company: run.value.company.id, year: year.value } });
 const outcomes = computed(() => outcomesOf(stretch.value.checks));
-/** Those of the most pressing kind that found anything. */
-const worst = computed(() => ['urgent', 'notable', 'informational'].map((kind) => outcomes.value.found.filter(({ severity }) => severity === kind)).find((checks) => checks.length > 0) ?? []);
+/** Those that should not wait stand beside the lead. Where there are none, the lead has the row and the list under it begins with the largest. */
+const worst = computed(() => outcomes.value.found.filter(({ severity }) => severity === 'urgent'));
 </script>
 
 <template>
@@ -55,7 +55,7 @@ const worst = computed(() => ['urgent', 'notable', 'informational'].map((kind) =
       />
       <template v-else>
         <RunProgress v-if="run.state === 'open'" :run="run" />
-        <Gripping form="step" :wide="8" :reach="120" :rows="[230, 160]">
+        <Gripping form="step" :wide="8" :reach="120" :rows="worst.length > 0 ? [230, 160] : [300]">
           <template #lead="{ grips }">
             <Tile rank="lead" :wide="worst.length > 0 ? 8 : 12" :grips="worst.length > 0 ? grips : {}" :title="t('legal.audit.col.found')">
               <p class="lead big">{{ formatNumber(outcomes.found.length, { locale }) }}</p>
@@ -63,8 +63,8 @@ const worst = computed(() => ['urgent', 'notable', 'informational'].map((kind) =
             </Tile>
           </template>
           <template v-if="worst.length > 0" #beside="{ grips }">
-            <!-- The most pressing of them. -->
-            <Tile :hue="worst[0].severity === 'urgent' ? 'coral' : 'amber'" :grips="grips" :title="t(`legal.audit.severity.${worst[0].severity}`)">
+            <!-- What should not wait. -->
+            <Tile hue="coral" :grips="grips" :title="t('legal.audit.severity.urgent')">
               <WorstChecks class="push" :checks="worst" :of="(check) => check.affected" :to="checkPage" />
             </Tile>
           </template>

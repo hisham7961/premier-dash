@@ -44,6 +44,6 @@ const kinds = computed(() => ['possible_issue', 'question', 'fact'].map((value) 
 
 <template>
   <PresenceList :title="word('title')" :list="list" :filters="filters" :search="{ key: 'words', label: t('strategy.presence.words') }" :none="word('none')" :none-so="t('strategy.presence.findings.noneSo')">
-    <RowsByKind :kinds="kinds" />
+    <RowsByKind lanes :kinds="kinds" />
   </PresenceList>
 </template>

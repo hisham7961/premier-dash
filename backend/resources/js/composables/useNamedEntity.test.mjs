@@ -117,7 +117,7 @@ test('the books of a company open on the entity they are of', async () => {
     }
 });
 
-test('a list drops the name once other companies are chosen, and a record keeps it', async () => {
+test('a list drops the name once other companies are chosen, and a record gives way to the register of the company chosen', async () => {
     const choose = (page) => page.choose([1]);
 
     const list = await open('/legal/tax-position?entity=12&view=x', [HARBOUR, SALTMARSH], { selected: [2] }, choose);
@@ -125,8 +125,13 @@ test('a list drops the name once other companies are chosen, and a record keeps 
 
     const gone = () => new Response('{"message":"That does not exist."}', { status: 404 });
     const answers = Object.fromEntries([11, 12].flatMap((id) => ['', '/history'].map((more) => [`/legal/entities/${id}/cases/5${more}`, gone])));
-    const record = await open('/legal/cases/5?entity=12', [HARBOUR, SALTMARSH], { selected: [2], answers }, choose);
-    assert.deepEqual(record.where.query, { entity: '12' });
+    const record = await open('/legal/cases/5?entity=12', [HARBOUR, SALTMARSH], { selected: [2], answers: { ...answers, '/legal/entities/11/cases': gone } }, async (page) => {
+        await choose(page);
+        const asked = page.asked.map(({ path }) => path);
+        assert.ok(asked.includes('/legal/entities/12/cases/5'));
+        assert.ok(!asked.includes('/legal/entities/11/cases/5'), 'the number of one company is not asked of another');
+    });
+    assert.deepEqual([record.where.path, record.where.query], ['/legal/cases', {}]);
 });
 
 test('a list that cannot be read is said to be so by the page', async () => {

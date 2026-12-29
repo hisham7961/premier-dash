@@ -1,594 +1,621 @@
 {
- "web:legal.entities": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Which companies are there, and how much is on record of each?",
-   "leads": "The count of companies, with the facts on record of each on one scale so that a company nobody wrote anything about stands out by having no bar; the company that was begun and not finished stands on the signal with its act.",
-   "why": "The table with a column for each particular became plates under the place each company is registered in. Formed, planned and kept on Odoo are counted in the lead; that a company is active is the usual state and is not said."
+  "web:legal.agreement": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "What did this agreement come to, and does its file hold?",
+      "leads": "One head: the agreement and what it came to in the period, or how its file stands where nothing can be worked out; what it lacks on its corner.",
+      "why": "The state of the file led with the amount on a block beside it; what a reader opens an agreement for is the amount, so it is said first, and the terms are a paper at the side."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:legal/crossBorder/EvidenceTable": "What proves it, against what was kept of each.",
+      "part:legal/crossBorder/ReliefHere": "Whether a treaty lowers the tax here.",
+      "part:legal/crossBorder/WithholdingAnswer": "What was worked out of the tax withheld."
+    }
   },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
+  "web:legal.agreements": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which agreements between related parties lack something?",
+      "leads": "How many agreements lack something, with a bar for each thing that is lacking; the one that lacks most stands on the signal.",
+      "why": "Each agreement is a plate with its terms and what it lacks. Where none is on record the page says so in one line with the act that records one."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:legal/crossBorder/AgreementPlates": "A plate for each agreement with its terms and what it lacks.",
+      "part:legal/crossBorder/LacksBars": "A bar for each thing agreements lack."
+    }
   },
-  "with": {
-   "part:legal/entity/CompanyPlates": "A plate for each company under the place it is registered in, with what runs out first."
+  "web:legal.contractText": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "How far did this text get, and what does it wait for?",
+      "leads": "One head: the text, the steps it went through as stations, and who brought it there; the next step on its corner.",
+      "why": "What the text belongs to took the place of a missing step on the signal; it has a paper of its own at the side, and the corner holds a step or is not there."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.contractText.fill.do": {
+        "words": "The open places of the text are filled, a field for each in both languages; what is left empty stays open.",
+        "looked": "dl3, in the browser at 1440 in English: on the draft about the laboratory equipment, which has one open place."
+      },
+      "dialog:legal.letter.approval.ask@ContractTextPage": "Approval of the words of the contract is asked for; from then on the words are fixed until it is decided.",
+      "dialog:legal.contractText.end.signed": {
+        "words": "The signed contract is chosen from the documents of the company; the draft is closed and names it.",
+        "looked": "dl3, in the browser at 1440 in English: on the approved draft."
+      },
+      "dialog:legal.contractText.end.aside": "A text nobody uses any more is put aside with the reason.",
+      "dialog:legal.contractText.model.ask": {
+        "words": "What a clause should say, in one sentence; under it stands what the model is told and what it is never told.",
+        "looked": "dl3, in the browser at 1440 in English: from the first clause of the approved draft."
+      },
+      "form:ClauseWriting": {
+        "words": "A clause is written where it stands in the text.",
+        "looked": "dl3, in the browser at 1440 in English: the five clauses of the draft about the laboratory equipment, each with its heading and words in both languages."
+      },
+      "part:legal/contracts/ClauseWords": "The words of the text with what is still to fill in marked.",
+      "part:legal/contracts/ContractAside": "Approval and versions in the margin.",
+      "part:legal/contracts/ContractStanding": "Where the text stands; the step that waits beside it, or what the text belongs to."
+    }
+  },
+  "web:legal.contractTexts": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which contracts are being written, and what holds each of them back?",
+      "leads": "Each draft on its own way of three steps, written, approved, signed, with what is still open under it; whatever waits for approval stands on the signal beside.",
+      "why": "Drafts and templates were two lists of the same rows; now a draft is read by how far it came, and the templates it begins from stand beside, quieter."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:legal/contracts/ContractRows": {
+        "words": "The templates: what each is called, where it got to, its kind and language, and who changed it last.",
+        "looked": "dl3, in the browser at 1440 in both languages and at 390."
+      },
+      "part:legal/contracts/DraftLead": {
+        "words": "The drafts on the lead, with the way to those that ended.",
+        "looked": "dl3, in the browser at 1440 in both languages and at 390: three drafts, a step apart each."
+      },
+      "part:legal/contracts/DraftWays": {
+        "words": "A draft as a track of three steps: over is solid, now is bright, ahead is empty, refused is coral.",
+        "looked": "dl3, in the browser at 1440 in light and dark and at 390, where the track stands under the name."
+      },
+      "part:legal/contracts/TextList": {
+        "words": "The texts of one kind on a paper, with what to do first where there are none.",
+        "looked": "dl3, in the browser at 1440: beside the drafts, and both empty on the company that has none."
+      }
+    }
+  },
+  "web:legal.correspondence": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which letters wait for an answer, and which is late?",
+      "leads": "The days late on the next answer with a line of the answer days ahead; how many are not answered stands on the signal, and what else is late, due soon or without a day beside it.",
+      "why": "The letters are a list under one bar; what can be added to a new letter stands behind one line that names it."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.letter.record": "A letter is recorded: its file or its words, who it is from and what it is about; what can be added stands behind one line that names it.",
+      "dialog:legal.letter.mailbox.authorise": "A mailbox of the company is authorised to bring letters in: its address and who answers for it.",
+      "panel:MailboxPanel": "The mailboxes of the company, folded under the list.",
+      "filter:CorrespondencePage": "What is typed and the kind stand in the bar; the other choices are behind one button.",
+      "part:legal/letters/LetterDialog": "The form of a new letter; what can be added stands behind one line that names it.",
+      "part:legal/letters/LetterRows": "A letter a row with its answer day and how pressing it is."
+    }
+  },
+  "web:legal.data-room": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Is the room open, for how long, and who came in?",
+      "leads": "One head: the room, whether it is open and the days left on its span; its corner holds whoever has to agree, or the release, or who came in.",
+      "why": "The span, the state and the next step were three pieces, and the first and last day were also said among the particulars; each is said once."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.room.paper.putIn": {
+        "words": "A document is put into the room, and what a guest may do with it is chosen from three cards that say what follows from each.",
+        "looked": "dl3, in the browser at 1440 in Arabic: the three cards were asked for by name and found."
+      },
+      "dialog:legal.room.change": {
+        "words": "The terms of a room that is not open yet: its name, for whom, what for, the day it opens and its last day.",
+        "looked": "dl3, in the browser at 1440 in English: on the room that waits for agreement."
+      },
+      "dialog:DataRoomPage.release": {
+        "words": "Before the room, or what was added to it, is let out, the question says how many documents, to whom, until which day and for which purpose.",
+        "looked": "dl3, in the browser at 1440 in English: on the open room, for the one document added after it was opened."
+      },
+      "dialog:legal.room.extend.title": {
+        "words": "The last day of an open room is moved; a later day is agreed to again, and the links keep their own last day.",
+        "looked": "dl3, in the browser at 1440 in English: on the open room."
+      },
+      "dialog:legal.room.end.title": "The room is ended early with the reason; every link stops working.",
+      "dialog:legal.room.link.make": {
+        "words": "A link for one person by name, with a day it works until; it says to make one for each person so that the log can tell them apart.",
+        "looked": "dl3, in the browser at 1440 in English: on the open room."
+      },
+      "dialog:legal.room.link.takeBack": {
+        "words": "A link is taken back; the question names who holds it and says it stops working at once.",
+        "looked": "dl3, in the browser at 1440 in English: on the link the landlord holds."
+      },
+      "form:RoomProof": "Whether a copy came from this room, by its file or its print; folded under the sheets.",
+      "part:legal/rooms/PutInDialog": "What a guest may do with the paper is chosen from three cards that say what follows.",
+      "part:legal/rooms/RoomLog": "The log of the room, folded under the sheets.",
+      "part:legal/rooms/RoomPapers": "The papers of the room, each with what it allows and the act that takes it out.",
+      "part:legal/rooms/WhoSaw": "A paper a line and a guest a column: looked, took a copy, or never opened it, read off the log of the room; a list by paper on a phone."
+    }
+  },
+  "web:legal.data-rooms": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which rooms are there, for whom, and until when?",
+      "leads": "Every room on one line of days, hatched while it waits for agreement; what waits for agreement stands on the signal and what is open now beside it.",
+      "why": "A room is opened from its line."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.room.make.title": "A room is made: its name, for whom, what for, and from which day until which.",
+      "part:legal/rooms/RoomSpans": "Every room on one line of days."
+    }
+  },
+  "web:legal.decision": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "What was decided, from when, and is it proven?",
+      "leads": "One head: the decision with its kind, the day it takes effect and how it stands; the papers and the decisions near it in the row under it.",
+      "why": "The name, the day and the standing were read in three places; one piece holds them, and what the decision changed follows at once."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.dividend.payment.add": {
+        "words": "A payment of a dividend: to whom, on which day, what reached them, the tax held back and the reference of the bank.",
+        "looked": "dl3, in the browser at 1440 in English: on the decision that pays a dividend."
+      },
+      "dialog:legal.dividend.payment.back": {
+        "words": "A payment written down by mistake is taken back with the reason; it stays on record and what it paid is open again.",
+        "looked": "dl3, in the browser at 1440 in Arabic and at 390 in English, dark: the answer of the server with one payment added to it by hand, because the invented data holds none."
+      },
+      "part:legal/governance/DividendSection": "What was paid of a dividend against what was decided.",
+      "part:legal/governance/MeetingSection": "The meeting it was decided at.",
+      "part:legal/governance/ProofSection": "What the authority did, with its papers."
+    }
+  },
+  "web:legal.document": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "What is this paper, does it still hold, and is something in it unchecked?",
+      "leads": "One head: the paper, the days it still runs on its span, or the day it was issued where it has no end; what waits to be checked on its corner.",
+      "why": "Its name, its standing and its particulars were three pieces in a row; the first two are one, and the particulars stand beside what was read from the file."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.document.values.correctTitle": "A value read from the file is corrected beside the place in the file it was read from.",
+      "dialog:legal.document.edit": "The particulars of a paper: kind, number, authority, country, the day it was issued and the day it ends.",
+      "dialog:DocumentKeeping": "How long the file is kept: a legal hold is laid or lifted, the day it is removed is set or taken away, each with its reason.",
+      "dialog:legal.document.links.add": "The paper is linked to a record it belongs to: the kind of record, then the record.",
+      "dialog:legal.document.values.rejectTitle": "A value read from the file is marked as not right, with what is wrong with it.",
+      "part:legal/documents/CorrectDialog": "The same form as before, in the dialog of the centre, opened from its act where that act stands now. Not thought anew.",
+      "part:legal/documents/DocumentClauses": "What the paper says, read as clauses.",
+      "part:legal/documents/DocumentCopies": "Its redacted copies and the rooms that hold it.",
+      "part:legal/documents/DocumentDetails": "What it is; what nobody recorded is named once in one line.",
+      "part:legal/documents/DocumentFile": "The file, what was read from it and what was not checked.",
+      "part:legal/documents/DocumentHistory": "Who opened or changed it, folded under the sheets.",
+      "part:legal/documents/DocumentKeeping": "How long the file is kept, with the hold and its acts.",
+      "part:legal/documents/DocumentLinks": "The records it belongs to.",
+      "part:legal/documents/DocumentStanding": "The days it still runs on its span, where it has an end.",
+      "part:legal/documents/DocumentUses": "Where it is used as proof.",
+      "part:legal/documents/DocumentValues": "What was read from it and waits to be confirmed.",
+      "part:legal/documents/DocumentVersions": "Its versions, the newest first."
+    }
+  },
+  "web:legal.documents": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which papers does the company keep, and what do they want of me?",
+      "leads": "The count of papers with a dot for each, and what they want beside it: to check, ending, ended and held, each a way on where it holds something; what has ended stands in coral.",
+      "why": "A count of none is not offered as a way on: the views that hold nothing are named in one line under the list. The kind is chosen in the bar, and the other choices are behind one button."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    }
+  },
+  "web:legal.entities": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which companies do I have, and which of them has little on record?",
+      "leads": "How many stand, with a bar for what is on record of each; the company somebody began to enter stands on the signal, and the one only planned under it.",
+      "why": "What is planned was a count among the counts of the companies that stand; it is counted with none of them, so it has a place of its own that says so."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:legal/entity/CompanyPlates": "A plate for each company under the place it is registered in, with what runs out first.",
+      "part:legal/entity/PlannedCompanies": "The companies only planned, with where, and that they owe nothing yet."
+    }
+  },
+  "web:legal.entities-compared": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which of my companies owes what, and with which one do I begin?",
+      "leads": "Each company that has counts, with its four counts as dots; the one to begin with stands on the signal, and how the page is read beside it.",
+      "why": "Companies nothing is known of took a column and a row of missing figures each; they are now named together once, so the table holds only companies with amounts."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:legal/crossBorder/EntityColumns": "The five amounts, a column for each company that has any.",
+      "part:legal/crossBorder/OpenByEntity": "What is open at each company as dots, and the companies without a count named in one line."
+    }
+  },
+  "web:legal.entity": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Who is this company, what runs out first, and what does its record lack?",
+      "leads": "What runs out first on a line of days; what the record lacks stands on the signal with its act, and who owns it and who may sign beside.",
+      "why": "Each part of the record opens with an answer of its own, and what nobody recorded is said once in place of a line for every empty field."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:StatementsSection.which": "The three statements of the entries are tabs over one sheet, as before.",
+      "dialog:legal.bank.ask": "A request to open an account: the bank, the place, the day it was asked and a line for each paper the bank asked for; it opens under the bank accounts of the year.",
+      "dialog:legal.bank.papers": {
+        "words": "The papers a bank asked for, a line for each with the day it was handed over and the file.",
+        "looked": "dl3, in the browser at 1440 in Arabic: the answer of the server with one request to a bank added to it by hand."
+      },
+      "dialog:legal.bank.answer": {
+        "words": "What the bank answered and on which day; a refusal asks why.",
+        "looked": "dl3, in the test of the page, which opens it and sends it (companyLife.test.mjs); not in the browser, for no request at a bank is in the invented data."
+      },
+      "dialog:legal.books.rights.give": "Who gets a right in these books, and which: to prepare, to review or to approve.",
+      "dialog:legal.books.rights.takeBack": "A right in the books is taken back with the reason for it.",
+      "dialog:legal.books.rights.rule": {
+        "words": "Whether one person may both review and approve an entry, with the reason; whoever prepared it never approves it.",
+        "looked": "dl3, in the browser at 1440 in Arabic, on the books of the third company: the right to say so was added to the answer by hand."
+      },
+      "dialog:legal.books.complete.expect": "What a month has to hold to count as complete: an entry to an account or a paper of its balance, how often, and from which month.",
+      "dialog:legal.books.complete.noLonger": "An expectation of the books ends from a month on, with the reason.",
+      "dialog:legal.books.hand.*": {
+        "words": "The steps of an entry on its way into the books, each asked once with what follows: marked as reviewed, approved, or sent back with the reason.",
+        "looked": "dl3, in the browser at 1440 in English: mark as reviewed, approve and send back, on the books of the third company."
+      },
+      "dialog:legal.books.add": "A file of entries is added to the books: the file, the period it covers and where it came from.",
+      "dialog:legal.books.hand.hand-in": "Handing a prepared entry in for review is asked once; from then on another person looks at it.",
+      "dialog:legal.books.close.*": {
+        "words": "An entry or a file that never counted is discarded; the question says that a typed draft is deleted and a file stays on record as discarded.",
+        "looked": "dl3, in the browser at 1440 in English: discard, on the books of the third company."
+      },
+      "dialog:legal.books.complete.*": {
+        "words": "Under a month: a balance entered from a paper, with the account, the side and the document, and a note of something missing with what it is about.",
+        "looked": "dl3, in the browser at 1440 in English: a balance from a paper and a note of something missing, on the books of the third company."
+      },
+      "dialog:legal.books.entry.add": "One entry by hand: its day, its amount, the account it goes to and the one it comes from; what it was for and its paper stand behind one line.",
+      "dialog:legal.books.entry.reverse": "An approved entry is reversed by a second entry, with the day and the reason.",
+      "dialog:legal.books.months.quiet": "Somebody says that nothing was booked from one month to another, with the paper that shows it.",
+      "dialog:legal.books.months.takeBack": {
+        "words": "The word that nothing was booked is taken back with the reason, and the months are unknown again.",
+        "looked": "dl3, in the browser at 1440 in Arabic: one such word for three months was added to the answer by hand."
+      },
+      "dialog:legal.owners.transfer.title@OwnershipPart": {
+        "words": "Where no decision to transfer a share is on record, the question says that a share changes hands by a decision and offers to write it down.",
+        "looked": "dl3, in the browser at 1440 in English: from the ownership of the first company, which has no such decision."
+      },
+      "dialog:legal.owners.transfer.title@OwnershipPart~2": {
+        "words": "The transfer of a share: from whom, how much of it, to whom, on which day, and the decision and document behind it.",
+        "looked": "dl3, in the test of the page, which opens it and sends it (entitiesScreen.test.mjs); not in the browser, for no decision to transfer a share is on record in the invented data."
+      },
+      "dialog:useLifecycleActs.open": {
+        "words": "A work of the life of the company is started: the day it starts and its steps, each of which can be left out before the start and not added after it.",
+        "looked": "dl3, in the browser at 1440 in English: the closing of the first company, with its six steps."
+      },
+      "dialog:legal.lifecycle.giveUp": "An open work is given up with the reason; its steps stay on record as they were.",
+      "dialog:useLifecycleActs.isBlocked": {
+        "words": "Who has a step, when it is due and where it stands: not started, under way or held up.",
+        "looked": "dl3, in the browser at 1440 in English: on the step that waits in the forming of the fourth company."
+      },
+      "dialog:useLifecycleActs.saysWhy": {
+        "words": "How a step ended, done, not needed or refused, with its day; under the fields it says which proof the step needs.",
+        "looked": "dl3, in the browser at 1440 in English: from the act beside the lead of the forming of the fourth company."
+      },
+      "dialog:legal.lifecycle.promote.title": {
+        "words": "A company whose formation is complete is entered as registered: its number, the day and its form.",
+        "looked": "dl3, in the browser at 1440 in Arabic and at 390 in English, dark: the formation was made complete in the answer by hand."
+      },
+      "dialog:legal.succession.add@useLifecycleActs": "Where no decision of a takeover or merger is on record, the question says so and closes.",
+      "dialog:legal.succession.add@useLifecycleActs~2": "A takeover or a merger: which company follows which, on what day, and the decision behind it.",
+      "dialog:legal.record.never.title@useLifecycleActs": "A company that was entered and never came to be is marked so, with the reason; its record stays readable.",
+      "filter:BooksComplete": "The year is chosen over the drawing of its months.",
+      "filter:ChangesSection": "The part of the record is chosen over what changed in it.",
+      "filter:MonthsSection": "The year is chosen over the months of the entries.",
+      "part:legal/entity/ActivitiesPart": "What ends first leads on a line of days; what the company does without a licence stands on the signal.",
+      "part:legal/entity/BankRequests": "What a bank asked for, a row for each request with its papers.",
+      "part:legal/entity/BookLines": "The lines of a month open under the month.",
+      "part:legal/entity/BookRights": "Who may keep the books, with the acts that give and take the right back.",
+      "part:legal/entity/BooksInHand": "What is on its way into the books, by how far it came.",
+      "part:legal/entity/BooksSection": "The books kept outside Odoo, on one drawing of the year.",
+      "part:legal/entity/CaseSection": "The open work leads: how far it came with its way, the step that waits beside it in coral where it is late, every step a row; a work that is over is a sheet.",
+      "part:legal/entity/DecisionsPart": "The decisions as a list, what waits on the signal and who may sign beside.",
+      "part:legal/entity/EndsFirst": "What runs out first as a large date on a line of days.",
+      "part:legal/entity/EntryLines": "The lines of an entry under the entry.",
+      "part:legal/entity/LifecyclePart": "The open work first, then what the company lacks to be registered, everything that happened and what changed in the record.",
+      "part:legal/entity/MoneyPart": "The year that runs as twelve months in the lead, the bank accounts beside.",
+      "part:legal/entity/MonthEntries": "The entries of the month that is open.",
+      "part:legal/entity/MonthEvidence": "What the papers of the month show against its entries.",
+      "part:legal/entity/OwnBooks": "The files of entries brought in, with how far each came.",
+      "part:legal/entity/OwnershipPart": "Who owns it as one bar with what is not known hatched; the capital beside.",
+      "part:legal/entity/PeoplePart": "Who may sign and up to what leads; the directors stand on violet beside.",
+      "part:legal/entity/RecordBoard": "The record by part as one board, each part with a mark for each thing it holds and what falls short.",
+      "part:legal/entity/RecordKinds": "The kinds of record of a part, each with its rows.",
+      "part:legal/entity/SignersTile": "Who signs for it, with the limit of each as a bar.",
+      "part:legal/entity/StandingPart": "What runs out first, what the record lacks, who owns and who signs.",
+      "part:legal/entity/StatementsSection": "What its entries come to, between two days.",
+      "part:legal/entity/TimelineSection": "Everything that happened, on one line down the sheet.",
+      "part:legal/entity/WhoPart": "Its particulars as a plate with the registration number large; what waits for approval on the signal.",
+      "part:legal/entity/YearOfMonths": "The year as twelve months, the one that is open marked."
+    }
+  },
+  "web:legal.entity-access": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Who can open this company, and whose leave runs out first?",
+      "leads": "How many are let in by name, on a line of days to the ends of their leave; the first leave to end stands on amber, and who reaches the company without a grant on violet.",
+      "why": "Whoever was let in for a purpose or until a day is a row with both. Whoever was let in with neither is a name with the act that takes the leave back, under what such names share, said once; those the grant opens nothing for yet stand under that."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.access.give": "Somebody is let into the records of this company: who, for what purpose and until which day.",
+      "dialog:legal.access.takeBack": "A leave to open the company is taken back, with the reason."
+    }
+  },
+  "web:legal.entity-day": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Who was this company on that day?",
+      "leads": "Its standing on that day as a large word with its particulars and the span of its life with the day marked; who owned it and who could sign for it beside.",
+      "why": "The day is chosen from the days something happened. Every list of the record of that day is short, so the state most of their rows share is said once at the foot of the page and stands on no row."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    }
+  },
+  "web:legal.entity-file": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "What does a file have to say to be brought in, and what did this one say?",
+      "leads": "The choice of the file; beside it on sky what every row of it must carry, and where each of those applies.",
+      "why": "What each kind of record needs stands in the row of that kind under one word, and the sentence about the first line stands under the list."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "form:FileColumns": {
+        "words": "What each kind of record needs of a file, a row for each kind.",
+        "looked": "dl3, in the pictures of the page, wide in English and dark, narrow in both languages."
+      }
+    }
+  },
+  "web:legal.letter": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "How long do we have to answer, and what is the next step?",
+      "leads": "One head: the letter, the days left to answer on the span from arrival to the answer day, and the sentence that sets the day; the next step on its corner.",
+      "why": "The name stood over the page and the days in a piece under it; one piece now says which letter it is and what it wants, and its papers and the exchange follow in the wide column."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:LetterReply.language": {
+        "words": "The two languages of the answer are tabs over its words.",
+        "looked": "dl3, in the browser at 1440 in English: both tabs pressed on an answer that is being written; the narrow window in Arabic and dark as well."
+      },
+      "dialog:legal.letter.checklist.choose": "The document that answers one item of what was asked is chosen from the archive of the company.",
+      "dialog:legal.folder.removeAsked": {
+        "words": "An item leaves the list of what goes with the answer; the question names the item and says it is no longer asked for.",
+        "looked": "dl3, in the browser at 1440 in English: on the letter about the audited statements."
+      },
+      "dialog:legal.letter.checklist.add": "One more item the answer has to carry, in both languages.",
+      "dialog:legal.letter.demand.edit": "What the letter asks is written another way, beside the sentence of the letter it comes from.",
+      "dialog:legal.letter.form.edit": "The particulars of the letter: direction, authority, their number, country and the day it came.",
+      "dialog:legal.letter.tasks.add": "A task on the letter: what is to be done, who has it and by when.",
+      "dialog:legal.letter.send.record": "What happened to an answer after it left: received, refused or accepted by the authority, with a file, a paper already on file or a receipt number as its proof.",
+      "dialog:legal.letter.write.addSource": {
+        "words": "What a paragraph of the answer rests on: a document, the letter being answered or a rule in force, and which one.",
+        "looked": "dl3, in the browser at 1440 in English: from a paragraph of the answer while it is written."
+      },
+      "dialog:legal.letter.approval.ask@LetterPage": "Approval of the answer is asked for; the form says who may give it and that the words are fixed from then on.",
+      "dialog:legal.letter.reply.revise": {
+        "words": "Approved words of an answer are opened again with the reason, and the approval falls away.",
+        "looked": "dl3, in the test of the page, which opens it and sends it (letterPage.test.mjs); not in the browser, for no answer of the invented data is approved and not yet sent."
+      },
+      "form:ReplyComposer": {
+        "words": "The answer is written under the sentences it answers.",
+        "looked": "dl3, in the browser at 1440 in English: the answer of the second letter with its four paragraphs and their sources."
+      },
+      "part:legal/letters/LetterAmounts": "The amounts the letter names.",
+      "part:legal/letters/LetterApproval": "Who has to approve the answer and where that stands.",
+      "part:legal/letters/LetterChecklist": "What has to go with the answer, with what was found of it.",
+      "part:legal/letters/LetterDeadline": "The days left on the span from arrival to the answer day, with the sentence that sets it.",
+      "part:legal/letters/LetterDemand": "What it asks, in the words of the letter.",
+      "part:legal/letters/LetterDetails": "About the letter; it takes the place beside the lead where no step waits and nothing is left to write.",
+      "part:legal/letters/LetterExchange": "The letters of the same exchange.",
+      "part:legal/letters/LetterPapers": "The papers in its file.",
+      "part:legal/letters/LetterReply": "The answer as it stands.",
+      "part:legal/letters/LetterStanding": "The next step on the signal.",
+      "part:legal/letters/LetterTasks": "The work on it and who has it.",
+      "part:legal/letters/LetterTimeline": "What happened to it.",
+      "part:legal/letters/MoveDialog": "The same form as before, in the dialog of the centre, opened from its act where that act stands now. Not thought anew.",
+      "part:legal/letters/ReplyWords": "The words of the answer with their sources.",
+      "part:legal/letters/SourceDialog": "The same form as before, in the dialog of the centre, opened from its act where that act stands now. Not thought anew.",
+      "part:legal/letters/SourceList": "What the answer rests on."
+    }
+  },
+  "web:legal.onboarding": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "How do I enter a company, and which one is not finished?",
+      "leads": "Where the company stands today, one of three; what that choice asks for next stands beside it, and the company left unfinished in one line above with its way on.",
+      "why": "The three choices ran over the whole width and the form began under the window; the choice and what follows from it are now read together."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:legal/entity/AlikeCompanies": "Companies that look like the one being added, shown before it is made."
+    }
+  },
+  "web:legal.onboarding.steps": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which part am I at, and what does it still lack?",
+      "leads": "The part that is open by its name, with its place among the parts and the marks of how far each came; the next step stands on the signal.",
+      "why": "The parts stand as a rail beside the sheet, and what the part still lacks is a sheet under its records."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.onboarding.done": {
+        "words": "A part is called done while it still lacks something; the question says that what it lacks stays listed.",
+        "looked": "dl3, in the browser at 1440 in English: on the ownership of the company that is being added."
+      },
+      "dialog:legal.onboarding.later": "A part is put off, with what it waits for.",
+      "dialog:legal.onboarding.finish": "The adding of the company is finished; the question says what is still missing and that it can be filled in later in its record.",
+      "steps:OnboardingStepsPage": "The parts as a rail beside the sheet, each with how far it came."
+    }
+  },
+  "web:legal.redacted-copy": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which words leave the paper, and how will the copy read?",
+      "leads": "The words read from the document as the copy will read them, with what is taken out; beside it the choice of what to take out and the making of the copy.",
+      "why": "What a redacted copy is and is not stands as a sheet under the form."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "form:RedactedCopyPage": "What to take out: a kind, words marked in the text, or words typed.",
+      "form:RedactedCopyPage~2": "Why they are taken out and the name of the copy.",
+      "filter:RedactedCopyPage": "Whether the words are shown as the copy will read."
+    }
+  },
+  "web:legal.related-parties": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Who is related to us, what was done with each, and whom has nobody checked?",
+      "leads": "Each party with why it is one and what was sold, bought, received and paid with it as bands on one scale; those nobody checked stand on the signal, each with its act.",
+      "why": "The lead was a count over dots with the parties as plates under it; the parties are the answer and now stand in it, and a party is confirmed where it is named as not checked."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:legal/crossBorder/LinkRows": "The links between our own entities, a row for each with its purpose.",
+      "part:legal/crossBorder/PartyPlates": "The parties in the lead, a line each with the bands of what was done with it."
+    }
+  },
+  "web:legal.related-party": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Do our books and theirs agree about this party?",
+      "leads": "One head: the party, how many entries do not agree, and the two accounts against each other; who declared the relationship on its corner with the act.",
+      "why": "The party was named in a sentence over the page; its name now heads the piece that compares the books, and what is on record of it stands beside its dealings."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:legal/crossBorder/LedgerTable": "The two accounts side by side inside the lead.",
+      "part:legal/crossBorder/LedgerTotals": "What one side recorded of one movement, for each set of books and each currency.",
+      "part:legal/crossBorder/PairRows": "What does not agree, a row for each pair with what is missing on which side."
+    }
+  },
+  "web:legal.settings": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-29",
+      "question": "Which decisions take two people, how often is each subject looked at, and which parts are on?",
+      "leads": "How many kinds of decision take two people, with a dot for each; the parts that are on stand on teal and how often the subjects are looked at on sky.",
+      "why": "The switches, the choices of how often, the parts of the centre and what is needed from outside are sheets under the lead; their rows stand without rules between them."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:PartsOfTheCenter": "Before a part of the centre is switched off, the question says what stops and what stays owed; a part that keeps records shows what is still open in it.",
+      "filter:HowOften": "How often a subject is looked at is chosen in its row.",
+      "part:legal/settings/NeededFromOutside": "What the centre needs from outside, each with who gives it and what happens until then.",
+      "part:legal/settings/PartsOfTheCenter": "The parts of the centre with whether each is on, and those that are always on.",
+      "part:legal/settings/TwoPeople": "A switch for each kind of decision, with how many may take it.",
+      "part:legal/settings/WhatStaysOwed": "What stays owed, shown before a register that keeps records is turned off."
+    }
   }
- },
- "web:legal.entities-compared": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "What does each company owe, side by side?",
-   "leads": "Each entity with its four counts as dots against its name; the one to begin with stands on the signal with what it broke and what is late.",
-   "why": "The counts were rows of the table and stand in the lead; the table keeps the five amounts with a company a column, and why a figure is missing stands in its place."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "part:legal/crossBorder/EntityColumns": "The five amounts, a company a column; why a figure is missing stands in its place.",
-   "part:legal/crossBorder/OpenByEntity": "What is open by entity, opened from the dots of the lead."
-  }
- },
- "web:legal.entity": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Who is this company, what runs out first, and what does its record lack?",
-   "leads": "What runs out first on a line of days; what the record lacks on the signal with its act; who owns it and who may sign beside. Each tab has a lead of its own: its particulars, who may sign and up to what, who owns it as one bar, what ends first among its licences, the year that runs as twelve months, the decisions that wait, and the open work of its life with the step that waits.",
-   "why": "The record by part is one board in place of a box for each part. The books stand on one drawing of the year and a month opens by a press on it. The life of the company is led by its open work: how far it came with its way in the lead, the step it waits at beside it in coral where it is late, every step a row under them."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "tabs:StatementsSection.which": "The three statements of the entries are tabs over one sheet, as before.",
-   "dialog:legal.bank.ask": "A request to open an account: the bank, the place, the day it was asked and a line for each paper the bank asked for; it opens under the bank accounts of the year.",
-   "dialog:legal.bank.papers": "The papers a bank asked for, a line for each with the day it was handed over. No request at a bank is in the invented data, so nobody opened it here.",
-   "dialog:legal.bank.answer": {
-    "words": "What the bank answered and on which day; a refusal asks why.",
-    "looked": "dl3, in the test of the page, which opens it and sends it (companyLife.test.mjs); not in the browser, for no request at a bank is in the invented data."
-   },
-   "dialog:legal.books.rights.give": "Who gets a right in these books, and which: to prepare, to review or to approve.",
-   "dialog:legal.books.rights.takeBack": "A right in the books is taken back with the reason for it.",
-   "dialog:legal.books.rights.rule": "Whether one person may both review and approve an entry. The act is not offered on the books of the invented data, so nobody opened it here.",
-   "dialog:legal.books.complete.expect": "What a month has to hold to count as complete: an entry to an account or a paper of its balance, how often, and from which month.",
-   "dialog:legal.books.complete.noLonger": "An expectation of the books ends from a month on, with the reason.",
-   "dialog:legal.books.hand.*": {
-    "words": "The steps of an entry on its way into the books, each asked once with what follows: marked as reviewed, approved, or sent back with the reason.",
-    "looked": "dl3, in the browser at 1440 in English: mark as reviewed, approve and send back, on the books of the third company."
-   },
-   "dialog:legal.books.add": "A file of entries is added to the books: the file, the period it covers and where it came from.",
-   "dialog:legal.books.hand.hand-in": "Handing a prepared entry in for review is asked once; from then on another person looks at it.",
-   "dialog:legal.books.close.*": {
-    "words": "An entry or a file that never counted is discarded; the question says that a typed draft is deleted and a file stays on record as discarded.",
-    "looked": "dl3, in the browser at 1440 in English: discard, on the books of the third company."
-   },
-   "dialog:legal.books.complete.*": {
-    "words": "Under a month: a balance entered from a paper, with the account, the side and the document, and a note of something missing with what it is about.",
-    "looked": "dl3, in the browser at 1440 in English: a balance from a paper and a note of something missing, on the books of the third company."
-   },
-   "dialog:legal.books.entry.add": "One entry by hand: its day, its amount, the account it goes to and the one it comes from; what it was for and its paper stand behind one line.",
-   "dialog:legal.books.entry.reverse": "An approved entry is reversed by a second entry, with the day and the reason.",
-   "dialog:legal.books.months.quiet": "Somebody says that nothing was booked from one month to another, with the paper that shows it.",
-   "dialog:legal.books.months.takeBack": "The word that nothing was booked in a month is taken back. No month of the invented data carries such a word, so nobody opened it here.",
-   "dialog:legal.owners.transfer.title@OwnershipPart": {
-    "words": "Where no decision to transfer a share is on record, the question says that a share changes hands by a decision and offers to write it down.",
-    "looked": "dl3, in the browser at 1440 in English: from the ownership of the first company, which has no such decision."
-   },
-   "dialog:legal.owners.transfer.title@OwnershipPart~2": {
-    "words": "The transfer of a share: from whom, how much of it, to whom, on which day, and the decision and document behind it.",
-    "looked": "dl3, in the test of the page, which opens it and sends it (entitiesScreen.test.mjs); not in the browser, for no decision to transfer a share is on record in the invented data."
-   },
-   "dialog:useLifecycleActs.open": {
-    "words": "A work of the life of the company is started: the day it starts and its steps, each of which can be left out before the start and not added after it.",
-    "looked": "dl3, in the browser at 1440 in English: the closing of the first company, with its six steps."
-   },
-   "dialog:legal.lifecycle.giveUp": "An open work is given up with the reason; its steps stay on record as they were.",
-   "dialog:useLifecycleActs.isBlocked": {
-    "words": "Who has a step, when it is due and where it stands: not started, under way or held up.",
-    "looked": "dl3, in the browser at 1440 in English: on the step that waits in the forming of the fourth company."
-   },
-   "dialog:useLifecycleActs.saysWhy": {
-    "words": "How a step ended, done, not needed or refused, with its day; under the fields it says which proof the step needs.",
-    "looked": "dl3, in the browser at 1440 in English: from the act beside the lead of the forming of the fourth company."
-   },
-   "dialog:legal.lifecycle.promote.title": "A company whose formation is complete is entered as a registered company. No formation of the invented data is complete, so nobody opened it here.",
-   "dialog:legal.succession.add@useLifecycleActs": "Where no decision of a takeover or merger is on record, the question says so and closes.",
-   "dialog:legal.succession.add@useLifecycleActs~2": "A takeover or a merger: which company follows which, on what day, and the decision behind it.",
-   "dialog:legal.record.never.title@useLifecycleActs": "A company that was entered and never came to be is marked so, with the reason; its record stays readable.",
-   "filter:BooksComplete": "The year is chosen over the drawing of its months.",
-   "filter:ChangesSection": "The part of the record is chosen over what changed in it.",
-   "filter:MonthsSection": "The year is chosen over the months of the entries.",
-   "part:legal/entity/ActivitiesPart": "What ends first leads on a line of days; what the company does without a licence stands on the signal.",
-   "part:legal/entity/BankRequests": "What a bank asked for, a row for each request with its papers.",
-   "part:legal/entity/BookLines": "The lines of a month open under the month.",
-   "part:legal/entity/BookRights": "Who may keep the books, with the acts that give and take the right back.",
-   "part:legal/entity/BooksInHand": "What is on its way into the books, by how far it came.",
-   "part:legal/entity/BooksSection": "The books kept outside Odoo, on one drawing of the year.",
-   "part:legal/entity/CaseSection": "The open work leads: how far it came with its way, the step that waits beside it in coral where it is late, every step a row; a work that is over is a sheet.",
-   "part:legal/entity/DecisionsPart": "The decisions as a list, what waits on the signal and who may sign beside.",
-   "part:legal/entity/EndsFirst": "What runs out first as a large date on a line of days.",
-   "part:legal/entity/EntryLines": "The lines of an entry under the entry.",
-   "part:legal/entity/LifecyclePart": "The open work first, then what the company lacks to be registered, everything that happened and what changed in the record.",
-   "part:legal/entity/MoneyPart": "The year that runs as twelve months in the lead, the bank accounts beside.",
-   "part:legal/entity/MonthEntries": "The entries of the month that is open.",
-   "part:legal/entity/MonthEvidence": "What the papers of the month show against its entries.",
-   "part:legal/entity/OwnBooks": "The files of entries brought in, with how far each came.",
-   "part:legal/entity/OwnershipPart": "Who owns it as one bar with what is not known hatched; the capital beside.",
-   "part:legal/entity/PeoplePart": "Who may sign and up to what leads; the directors stand on violet beside.",
-   "part:legal/entity/RecordBoard": "The record by part as one board, each part with a mark for each thing it holds and what falls short.",
-   "part:legal/entity/RecordKinds": "The kinds of record of a part, each with its rows.",
-   "part:legal/entity/SignersTile": "Who signs for it, with the limit of each as a bar.",
-   "part:legal/entity/StandingPart": "What runs out first, what the record lacks, who owns and who signs.",
-   "part:legal/entity/StatementsSection": "What its entries come to, between two days.",
-   "part:legal/entity/TimelineSection": "Everything that happened, on one line down the sheet.",
-   "part:legal/entity/WhoPart": "Its particulars as a plate with the registration number large; what waits for approval on the signal.",
-   "part:legal/entity/YearOfMonths": "The year as twelve months, the one that is open marked."
-  }
- },
- "web:legal.entity-day": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Who was this company on that day?",
-   "leads": "Its standing on that day as a large word with its particulars and the span of its life with the day marked; who owned it and who could sign for it beside.",
-   "why": "The day is chosen from the days something happened. Every list of the record of that day is short, so the state most of their rows share is said once at the foot of the page and stands on no row."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  }
- },
- "web:legal.entity-file": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "What does a file have to say to be brought in, and what did this one say?",
-   "leads": "The choice of the file; beside it on sky what every row of it must carry, and where each of those applies.",
-   "why": "What each kind of record needs stands in the row of that kind under one word, and the sentence about the first line stands under the list."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "form:FileColumns": {
-    "words": "What each kind of record needs of a file, a row for each kind.",
-    "looked": "dl3, in the pictures of the page, wide in English and dark, narrow in both languages."
-   }
-  }
- },
- "web:legal.entity-access": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Who can open this company, and whose leave runs out first?",
-   "leads": "How many are let in by name, on a line of days to the ends of their leave; the first leave to end stands on amber, and who reaches the company without a grant on violet.",
-   "why": "Whoever was let in for a purpose or until a day is a row with both. Whoever was let in with neither is a name with the act that takes the leave back, under what such names share, said once; those the grant opens nothing for yet stand under that."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.access.give": "Somebody is let into the records of this company: who, for what purpose and until which day.",
-   "dialog:legal.access.takeBack": "A leave to open the company is taken back, with the reason."
-  }
- },
- "web:legal.related-parties": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Who is related to us, and has somebody confirmed each?",
-   "leads": "The count of parties on the register with a dot for each confirmed one and the sentence of the server; what nobody confirmed stands on the signal.",
-   "why": "Each party is a plate with what was sold to it, bought from it and paid, on one scale. An empty register is one line with the act that declares a party."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "part:legal/crossBorder/LinkRows": "The links between our own entities, a row for each with its purpose.",
-   "part:legal/crossBorder/PartyPlates": "A plate for each party with what was sold, bought and paid on one scale."
-  }
- },
- "web:legal.related-party": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Do our books and theirs agree about this party?",
-   "leads": "The count of entries that do not agree, with the two accounts side by side inside the lead; the declaration of the relationship stands on the signal with its acts.",
-   "why": "The table of the two accounts moved into the lead. What does not agree is a list under it, what agrees is folded, and what the server says of the books stands under the accounts whenever they are not whole."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "part:legal/crossBorder/LedgerTable": "The two accounts side by side inside the lead.",
-   "part:legal/crossBorder/LedgerTotals": "What one side recorded of one movement, for each set of books and each currency.",
-   "part:legal/crossBorder/PairRows": "What does not agree, a row for each pair with what is missing on which side."
-  }
- },
- "web:legal.documents": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Which papers does the company keep, and what do they want of me?",
-   "leads": "The count of papers with a dot for each, and what they want beside it: to check, ending, ended and held, each a way on where it holds something; what has ended stands in coral.",
-   "why": "A count of none is not offered as a way on: the views that hold nothing are named in one line under the list. The kind is chosen in the bar, and the other choices are behind one button."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  }
- },
- "web:legal.document": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "What is this paper, how long does it run, and is its file sound?",
-   "leads": "Where it has an end, the days it still runs on its span; where it has none, what it is. What waits to be checked stands on the signal.",
-   "why": "What was read from the file, its copies, its links and how long it is kept are sheets under the lead. Particulars nobody recorded are named once in one line in place of a box for each that says so."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.document.values.correctTitle": "A value read from the file is corrected beside the place in the file it was read from.",
-   "dialog:legal.document.edit": "The particulars of a paper: kind, number, authority, country, the day it was issued and the day it ends.",
-   "dialog:DocumentKeeping": "How long the file is kept: a legal hold is laid or lifted, the day it is removed is set or taken away, each with its reason.",
-   "dialog:legal.document.links.add": "The paper is linked to a record it belongs to: the kind of record, then the record.",
-   "dialog:legal.document.values.rejectTitle": "A value read from the file is marked as not right, with what is wrong with it.",
-   "part:legal/documents/CorrectDialog": "The same form as before, in the dialog of the centre, opened from its act where that act stands now. Not thought anew.",
-   "part:legal/documents/DocumentClauses": "What the paper says, read as clauses.",
-   "part:legal/documents/DocumentCopies": "Its redacted copies and the rooms that hold it.",
-   "part:legal/documents/DocumentDetails": "What it is; what nobody recorded is named once in one line.",
-   "part:legal/documents/DocumentFile": "The file, what was read from it and what was not checked.",
-   "part:legal/documents/DocumentHistory": "Who opened or changed it, folded under the sheets.",
-   "part:legal/documents/DocumentKeeping": "How long the file is kept, with the hold and its acts.",
-   "part:legal/documents/DocumentLinks": "The records it belongs to.",
-   "part:legal/documents/DocumentStanding": "The days it still runs on its span, where it has an end.",
-   "part:legal/documents/DocumentUses": "Where it is used as proof.",
-   "part:legal/documents/DocumentValues": "What was read from it and waits to be confirmed.",
-   "part:legal/documents/DocumentVersions": "Its versions, the newest first."
-  }
- },
- "web:legal.decision": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "What was decided, by whom, and does it hold?",
-   "leads": "The day it was decided as a large date, with who decided, how, and what it covers; beside it whether it is only on record here or registered with the authority, with the acts that follow.",
-   "why": "What the authority did, the meeting, the proof and the payment of a dividend are sheets under the lead in the order they are asked."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.dividend.payment.add": {
-    "words": "A payment of a dividend: to whom, on which day, what reached them, the tax held back and the reference of the bank.",
-    "looked": "dl3, in the browser at 1440 in English: on the decision that pays a dividend."
-   },
-   "dialog:legal.dividend.payment.back": "A payment written down by mistake is taken back with the reason. No payment is in the invented data, so nobody opened it here.",
-   "part:legal/governance/DividendSection": "What was paid of a dividend against what was decided.",
-   "part:legal/governance/MeetingSection": "The meeting it was decided at.",
-   "part:legal/governance/ProofSection": "What the authority did, with its papers."
-  }
- },
- "web:legal.letter": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "How long do we have to answer, and what is the next step?",
-   "leads": "The days left to answer on the span from arrival to the answer day, with the sentence of the letter that sets the day; the next step stands on the signal.",
-   "why": "What it asks, the work on it, what goes with the answer and the exchange are sheets under the lead. Where no step waits and nothing is left to write, the particulars of the letter take the place beside the lead."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "tabs:LetterReply.language": {
-    "words": "The two languages of the answer are tabs over its words.",
-    "looked": "dl3, in the browser at 1440 in English: both tabs pressed on an answer that is being written; the narrow window in Arabic and dark as well."
-   },
-   "dialog:legal.letter.checklist.choose": "The document that answers one item of what was asked is chosen from the archive of the company.",
-   "dialog:legal.folder.removeAsked": {
-    "words": "An item leaves the list of what goes with the answer; the question names the item and says it is no longer asked for.",
-    "looked": "dl3, in the browser at 1440 in English: on the letter about the audited statements."
-   },
-   "dialog:legal.letter.checklist.add": "One more item the answer has to carry, in both languages.",
-   "dialog:legal.letter.demand.edit": "What the letter asks is written another way, beside the sentence of the letter it comes from.",
-   "dialog:legal.letter.form.edit": "The particulars of the letter: direction, authority, their number, country and the day it came.",
-   "dialog:legal.letter.tasks.add": "A task on the letter: what is to be done, who has it and by when.",
-   "dialog:legal.letter.send.record": "What happened to an answer after it left: received, refused or accepted by the authority, with a file, a paper already on file or a receipt number as its proof.",
-   "dialog:legal.letter.write.addSource": {
-    "words": "What a paragraph of the answer rests on: a document, the letter being answered or a rule in force, and which one.",
-    "looked": "dl3, in the browser at 1440 in English: from a paragraph of the answer while it is written."
-   },
-   "dialog:legal.letter.approval.ask@LetterPage": "Approval of the answer is asked for; the form says who may give it and that the words are fixed from then on.",
-   "dialog:legal.letter.reply.revise": {
-    "words": "Approved words of an answer are opened again with the reason, and the approval falls away.",
-    "looked": "dl3, in the test of the page, which opens it and sends it (letterPage.test.mjs); not in the browser, for no answer of the invented data is approved and not yet sent."
-   },
-   "form:ReplyComposer": {
-    "words": "The answer is written under the sentences it answers.",
-    "looked": "dl3, in the browser at 1440 in English: the answer of the second letter with its four paragraphs and their sources."
-   },
-   "part:legal/letters/LetterAmounts": "The amounts the letter names.",
-   "part:legal/letters/LetterApproval": "Who has to approve the answer and where that stands.",
-   "part:legal/letters/LetterChecklist": "What has to go with the answer, with what was found of it.",
-   "part:legal/letters/LetterDeadline": "The days left on the span from arrival to the answer day, with the sentence that sets it.",
-   "part:legal/letters/LetterDemand": "What it asks, in the words of the letter.",
-   "part:legal/letters/LetterDetails": "About the letter; it takes the place beside the lead where no step waits and nothing is left to write.",
-   "part:legal/letters/LetterExchange": "The letters of the same exchange.",
-   "part:legal/letters/LetterPapers": "The papers in its file.",
-   "part:legal/letters/LetterReply": "The answer as it stands.",
-   "part:legal/letters/LetterStanding": "The next step on the signal.",
-   "part:legal/letters/LetterTasks": "The work on it and who has it.",
-   "part:legal/letters/LetterTimeline": "What happened to it.",
-   "part:legal/letters/MoveDialog": "The same form as before, in the dialog of the centre, opened from its act where that act stands now. Not thought anew.",
-   "part:legal/letters/ReplyWords": "The words of the answer with their sources.",
-   "part:legal/letters/SourceDialog": "The same form as before, in the dialog of the centre, opened from its act where that act stands now. Not thought anew.",
-   "part:legal/letters/SourceList": "What the answer rests on."
-  }
- },
- "web:legal.correspondence": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Which letters wait for an answer, and which is late?",
-   "leads": "The days late on the next answer with a line of the answer days ahead; how many are not answered stands on the signal, and what else is late, due soon or without a day beside it.",
-   "why": "The letters are a list under one bar; what can be added to a new letter stands behind one line that names it."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.letter.record": "A letter is recorded: its file or its words, who it is from and what it is about; what can be added stands behind one line that names it.",
-   "dialog:legal.letter.mailbox.authorise": "A mailbox of the company is authorised to bring letters in: its address and who answers for it.",
-   "panel:MailboxPanel": "The mailboxes of the company, folded under the list.",
-   "filter:CorrespondencePage": "What is typed and the kind stand in the bar; the other choices are behind one button.",
-   "part:legal/letters/LetterDialog": "The form of a new letter; what can be added stands behind one line that names it.",
-   "part:legal/letters/LetterRows": "A letter a row with its answer day and how pressing it is."
-  }
- },
- "web:legal.agreements": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Which agreements between related parties lack something?",
-   "leads": "How many agreements lack something, with a bar for each thing that is lacking; the one that lacks most stands on the signal.",
-   "why": "Each agreement is a plate with its terms and what it lacks. Where none is on record the page says so in one line with the act that records one."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "part:legal/crossBorder/AgreementPlates": "A plate for each agreement with its terms and what it lacks.",
-   "part:legal/crossBorder/LacksBars": "A bar for each thing agreements lack."
-  }
- },
- "web:legal.agreement": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Does this agreement stand, and what did it come to?",
-   "leads": "The state of its file as a word with its terms; what it lacks stands on the signal with the act that attaches the proof; what it came to stands on violet where a figure is there, and says why where none is.",
-   "why": "How the worth was worked out is a sheet where there are steps of it. What was recorded under it, the tax withheld and its pricing file follow."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "part:legal/crossBorder/EvidenceTable": "What proves it, against what was kept of each.",
-   "part:legal/crossBorder/ReliefHere": "Whether a treaty lowers the tax here.",
-   "part:legal/crossBorder/WithholdingAnswer": "What was worked out of the tax withheld."
-  }
- },
- "web:legal.contractTexts": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Which contracts are being written, and from which words?",
-   "leads": "The drafts by how far each has come: being written, waiting for approval, approved; the templates under them.",
-   "why": "A list that holds nothing is one slim line with what to do first, in place of an empty sheet."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "steps:TextStages": {
-    "words": "The drafts by how far each has come.",
-    "looked": "dl3, in the browser at 1440 in Arabic: three drafts, one at each stage."
-   },
-   "part:legal/contracts/ContractRows": "The templates, a row for each with where it got to."
-  }
- },
- "web:legal.contractText": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "How far did this text get, and what waits?",
-   "leads": "Where it stands as a word, with who brought it there and when; the step that waits stands on the signal, and where no step waits, what the text belongs to takes that place.",
-   "why": "Its words are a sheet to be read with what is still to fill in marked; approval and versions stand in the margin."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.contractText.fill.do": {
-    "words": "The open places of the text are filled, a field for each in both languages; what is left empty stays open.",
-    "looked": "dl3, in the browser at 1440 in English: on the draft about the laboratory equipment, which has one open place."
-   },
-   "dialog:legal.letter.approval.ask@ContractTextPage": "Approval of the words of the contract is asked for; from then on the words are fixed until it is decided.",
-   "dialog:legal.contractText.end.signed": {
-    "words": "The signed contract is chosen from the documents of the company; the draft is closed and names it.",
-    "looked": "dl3, in the browser at 1440 in English: on the approved draft."
-   },
-   "dialog:legal.contractText.end.aside": "A text nobody uses any more is put aside with the reason.",
-   "dialog:legal.contractText.model.ask": {
-    "words": "What a clause should say, in one sentence; under it stands what the model is told and what it is never told.",
-    "looked": "dl3, in the browser at 1440 in English: from the first clause of the approved draft."
-   },
-   "form:ClauseWriting": {
-    "words": "A clause is written where it stands in the text.",
-    "looked": "dl3, in the browser at 1440 in English: the five clauses of the draft about the laboratory equipment, each with its heading and words in both languages."
-   },
-   "part:legal/contracts/ClauseWords": "The words of the text with what is still to fill in marked.",
-   "part:legal/contracts/ContractAside": "Approval and versions in the margin.",
-   "part:legal/contracts/ContractStanding": "Where the text stands; the step that waits beside it, or what the text belongs to."
-  }
- },
- "web:legal.redacted-copy": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Which words leave the paper, and how will the copy read?",
-   "leads": "The words read from the document as the copy will read them, with what is taken out; beside it the choice of what to take out and the making of the copy.",
-   "why": "What a redacted copy is and is not stands as a sheet under the form."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "form:RedactedCopyPage": "What to take out: a kind, words marked in the text, or words typed.",
-   "form:RedactedCopyPage~2": "Why they are taken out and the name of the copy.",
-   "filter:RedactedCopyPage": "Whether the words are shown as the copy will read."
-  }
- },
- "web:legal.data-rooms": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Which rooms are there, for whom, and until when?",
-   "leads": "Every room on one line of days, hatched while it waits for agreement; what waits for agreement stands on the signal and what is open now beside it.",
-   "why": "A room is opened from its line."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.room.make.title": "A room is made: its name, for whom, what for, and from which day until which.",
-   "part:legal/rooms/RoomSpans": "Every room on one line of days."
-  }
- },
- "web:legal.data-room": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Is the room open, who came in, and who saw which paper?",
-   "leads": "Its state as a word with the span from the opening to the last day; the next step stands on the signal, and once it was opened, how many of those who hold a link came in.",
-   "why": "Who saw what is a new part: a paper a line, a guest a column, and at their crossing whether the guest looked at it, took a copy or never opened it, read off the log of the room; on a phone it is a list by paper. What no room does for sharing stands above the button that makes a link."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.room.paper.putIn": {
-    "words": "A document is put into the room, and what a guest may do with it is chosen from three cards that say what follows from each.",
-    "looked": "dl3, in the browser at 1440 in Arabic: the three cards were asked for by name and found."
-   },
-   "dialog:legal.room.change": {
-    "words": "The terms of a room that is not open yet: its name, for whom, what for, the day it opens and its last day.",
-    "looked": "dl3, in the browser at 1440 in English: on the room that waits for agreement."
-   },
-   "dialog:DataRoomPage.release": {
-    "words": "Before the room, or what was added to it, is let out, the question says how many documents, to whom, until which day and for which purpose.",
-    "looked": "dl3, in the browser at 1440 in English: on the open room, for the one document added after it was opened."
-   },
-   "dialog:legal.room.extend.title": {
-    "words": "The last day of an open room is moved; a later day is agreed to again, and the links keep their own last day.",
-    "looked": "dl3, in the browser at 1440 in English: on the open room."
-   },
-   "dialog:legal.room.end.title": "The room is ended early with the reason; every link stops working.",
-   "dialog:legal.room.link.make": {
-    "words": "A link for one person by name, with a day it works until; it says to make one for each person so that the log can tell them apart.",
-    "looked": "dl3, in the browser at 1440 in English: on the open room."
-   },
-   "dialog:legal.room.link.takeBack": {
-    "words": "A link is taken back; the question names who holds it and says it stops working at once.",
-    "looked": "dl3, in the browser at 1440 in English: on the link the landlord holds."
-   },
-   "form:RoomProof": "Whether a copy came from this room, by its file or its print; folded under the sheets.",
-   "part:legal/rooms/PutInDialog": "What a guest may do with the paper is chosen from three cards that say what follows.",
-   "part:legal/rooms/RoomLog": "The log of the room, folded under the sheets.",
-   "part:legal/rooms/RoomPapers": "The papers of the room, each with what it allows and the act that takes it out.",
-   "part:legal/rooms/WhoSaw": "A paper a line and a guest a column: looked, took a copy, or never opened it, read off the log of the room; a list by paper on a phone."
-  }
- },
- "web:legal.onboarding": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "What was begun and not finished, and where does a new company stand today?",
-   "leads": "The company that was begun and not finished, with its parts as a row of marks and the act that goes on; under it the three ways in as cards.",
-   "why": "The name and the place of a new company are asked under the way that was chosen."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "part:legal/entity/AlikeCompanies": "Companies that look like the one being added, shown before it is made."
-  }
- },
- "web:legal.onboarding.steps": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Which part am I at, and what does it still lack?",
-   "leads": "The part that is open by its name, with its place among the parts and the marks of how far each came; the next step stands on the signal.",
-   "why": "The parts stand as a rail beside the sheet, and what the part still lacks is a sheet under its records."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.onboarding.done": {
-    "words": "A part is called done while it still lacks something; the question says that what it lacks stays listed.",
-    "looked": "dl3, in the browser at 1440 in English: on the ownership of the company that is being added."
-   },
-   "dialog:legal.onboarding.later": "A part is put off, with what it waits for.",
-   "dialog:legal.onboarding.finish": "The adding of the company is finished; the question says what is still missing and that it can be filled in later in its record.",
-   "steps:OnboardingStepsPage": "The parts as a rail beside the sheet, each with how far it came."
-  }
- },
- "web:legal.settings": {
-  "rethought": {
-   "by": "dl3",
-   "on": "2026-12-29",
-   "question": "Which decisions take two people, how often is each subject looked at, and which parts are on?",
-   "leads": "How many kinds of decision take two people, with a dot for each; the parts that are on stand on teal and how often the subjects are looked at on sky.",
-   "why": "The switches, the choices of how often, the parts of the centre and what is needed from outside are sheets under the lead; their rows stand without rules between them."
-  },
-  "seen": {
-   "by": "dl3",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:PartsOfTheCenter": "Before a part of the centre is switched off, the question says what stops and what stays owed; a part that keeps records shows what is still open in it.",
-   "filter:HowOften": "How often a subject is looked at is chosen in its row.",
-   "part:legal/settings/NeededFromOutside": "What the centre needs from outside, each with who gives it and what happens until then.",
-   "part:legal/settings/PartsOfTheCenter": "The parts of the centre with whether each is on, and those that are always on.",
-   "part:legal/settings/TwoPeople": "A switch for each kind of decision, with how many may take it.",
-   "part:legal/settings/WhatStaysOwed": "What stays owed, shown before a register that keeps records is turned off."
-  }
- }
 }

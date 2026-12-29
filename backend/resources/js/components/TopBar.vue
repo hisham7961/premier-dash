@@ -64,7 +64,7 @@ async function signOut() {
     </div>
 
     <!-- It looks through the whole of the business, which nobody from outside is answered for. -->
-    <button v-if="!auth.isFromOutside" type="button" class="bar__find" aria-haspopup="dialog" :aria-label="t('app.search')" aria-keyshortcuts="Control+K" @click="look"><UiIcon name="search" :size="18" /><span>{{ t('app.search') }}</span><kbd aria-hidden="true"><bdi dir="ltr">Ctrl K</bdi></kbd></button>
+    <button v-if="!auth.isFromOutside" type="button" class="bar__find" aria-haspopup="dialog" aria-keyshortcuts="Control+K" @click="look"><UiIcon name="search" :size="18" /><span>{{ t('app.search') }}</span><kbd aria-hidden="true"><bdi dir="ltr">Ctrl K</bdi></kbd></button>
 
     <div id="bar-scope" class="bar__scope" />
     <div id="bar-state" class="bar__state" />
@@ -167,19 +167,22 @@ async function signOut() {
 .bar:has(.bar__scope > :nth-child(3)) .bar__pages { order: 2; }
 @media (min-width: 900px) and (max-width: 1239px) {
     .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
-    .bar__find > :is(span, kbd) { display: none; }
+    .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .bar__find > kbd { display: none; }
     .bar__name :deep(h1), .bar__called { font-size: var(--figure-middle); }
 }
 /* Where the companies and what is to be known of the answer both stand in the bar, the search is its mark, and the bar stays one row. */
 @media (min-width: 1240px) and (max-width: 1359px) {
     .bar:has(.bar__state .rests) .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
-    .bar:has(.bar__state .rests) .bar__find > :is(span, kbd) { display: none; }
+    .bar:has(.bar__state .rests) .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .bar:has(.bar__state .rests) .bar__find > kbd { display: none; }
 }
 @media (max-width: 899px) {
     .bar { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
     .bar__map { display: grid; background: var(--tile); }
     .bar__find { inline-size: 44px; min-height: 44px; padding: 0; justify-content: center; }
-    .bar__find > :is(span, kbd) { display: none; }
+    .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .bar__find > kbd { display: none; }
     .bar__own { padding: 0; background: none; box-shadow: none; --one: 44px; }
     .bar__person :deep(.drop__opener--round) { background: var(--tile); }
     .bar__page { flex-basis: 90px; margin-inline: var(--space-1); }

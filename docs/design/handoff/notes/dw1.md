@@ -33,9 +33,32 @@ Commits on `wt/dw1` after `14b3f247`:
 
 Seen by picture: all 26 addresses ar-light-390, en-light-390, en-dark-1440; ar-light-1440 for most. Dialogs seen: see the list in the report of the piece.
 
+## 29 December, third engineer
+
+### What holds now, and binds whoever goes on
+
+- A move says who goes where in its title and follows what is chosen (`shared/MoveDialog`, prop `who` for the name before it is read). A department is chosen by its number: `optionsOf` in `lib/workforce/studio.js` takes `value` before `key`.
+- `PickSeveral` draws the list of the house. `UiSelect` takes options with a `group`.
+- What has two to four answers and each has a consequence is `cards: true` in the description of a dialog; `said` may be a function of the answer.
+- A form that is answered out of something beside it gives `size: 'xl'` and the slot `beside` of `ActForm`: the exercise with the books of the invented company.
+- Templates stand as list and reading (`TemplateRow`, `TemplateRead`); the act stands in the reading. The page of one opens with the duties and closes with whom it is made for.
+- A skill says first whether it can be used here, and the button that turns it on stands under what is missing. The reviews have a mark for each that waits.
+- Acts that reach equally far share one bar (`ActReach`). On a handset the version shows whose paper it is before the paper. Facts beside a paper stand two to a line where they lie under it.
+
+### Dialogs opened and seen
+
+Everything the last list named, and besides: move, seat, remark to exercise, hand in, discard, next version, take back, approver, change, new version of skills, curriculum, exercise.
+In the workshop of the office: publish and drop. Not pictured there: take a piece away, keep a room as a set (both need a piece chosen in the model).
+
+### Proofs
+
+- 52625026097 (the pages as they stood before): three of its five parts are worked through (workforce-1d981711, -0faabbdb, -1101f6ee). What they missed has its reason in `known/workforce.dw1.json`. The parts workforce-2d1f58c1 and -68e9b700 were still under way.
+- 52637940346: all 24 pages as they stand now, five specifications. Nobody has worked through its words yet.
+- To look again from your own tree the comparison wants the name under which the pictures lie: `prove.mjs workforce --compare --tree=/tmp/premier-v4/wt/design --only='…'`. Without `--tree` it opens the release before anew and takes a quarter of an hour. Put back what it writes into `coverage/found` and `coverage/proven`.
+
 ## Still to do
 
-- Dialogs not pictured: studio `new.whose`, `department.title`, `next_version`, `takeBack`, `changeAsAdvised`; skills "I have read it" then "Turn on"; rooms `giveBack`, sets of rooms (rename, copy, remove); lesson review, propose, offer; remark to exercise.
-- `workforce/shared/MoveDialog.vue`: its title has no name while it loads (the other half of the centre owns it).
-- `legal/PickSeveral.vue` draws a bare select, unlike `UiSelect` (shared).
 - Renaming a template says nothing beside "Save" (what the server does with earlier versions was not read).
+- `yes_no` is a select in every centre; as `cards` it reads better. It belongs to `legal/FormFields` and to the lead.
+- `changeAsAdvised` was seen by the address `?change=4` only, for the invented world holds no advice to specialise.
+- The empty choice in the department of a move is answered by the server with a refusal, as before.

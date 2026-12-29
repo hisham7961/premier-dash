@@ -24,7 +24,7 @@ import SheetPart from '../../components/layout/SheetPart.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import { duties as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
 import { comma, inOneLine, placeAndPeriod, said, STATUS_TONES } from '../../lib/legalDuty.js';
@@ -35,8 +35,8 @@ const { t, locale } = useI18n();
 const auth = useAuthStore();
 const id = useRecordId('duty');
 
-const record = useEntityResource((entity, signal) => api.one(id.value, signal), () => id.value);
-const past = useEntityResource((entity, signal) => api.history(id.value, {}, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.one(id.value, signal), () => id.value);
+const past = useRecordResource((entity, signal) => api.history(id.value, {}, signal), () => id.value);
 
 const duty = computed(() => record.data.value?.data ?? null);
 const meta = computed(() => record.data.value?.meta ?? {});

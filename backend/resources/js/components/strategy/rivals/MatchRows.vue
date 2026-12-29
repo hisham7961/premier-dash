@@ -41,7 +41,7 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
 
 <template>
   <ul class="matches">
-    <li v-for="row in rows" :key="row.key" class="match">
+    <li v-for="row in rows" :key="row.key" class="match" :class="{ 'is-waiting': row.one.state.value === 'suggested' || row.one.look_again }">
       <div class="match__two">
         <p class="match__side match__side--ours"><small>{{ word('ourSide') }}</small><b><bdi>{{ row.one.offer_name }}</bdi></b></p>
         <span class="match__sign" :class="{ 'is-same': row.one.verdict.value === 'exact', 'is-not': row.one.verdict.value === 'refused' }" aria-hidden="true">{{ { exact: '=', substitute: '≈' }[row.one.verdict.value] ?? '≠' }}</span>
@@ -60,7 +60,10 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
 
 <style scoped>
 .matches { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.match { display: grid; gap: var(--space-3) var(--space-5); align-items: center; padding: var(--space-4); border-radius: var(--corner-inner); background: var(--up); }
+.match { display: grid; gap: var(--space-3) var(--space-5); align-items: center; padding: var(--space-3) var(--space-4); }
+/* What nobody has looked at stands on ground of its own; what was decided is a line. */
+.match.is-waiting { padding-block: var(--space-4); border-radius: var(--corner-inner); background: var(--up); }
+.match:not(.is-waiting) + .match:not(.is-waiting) { border-block-start: 1px solid var(--line); }
 .match__two { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
 .match__side { display: grid; gap: 0; margin: 0; line-height: var(--leading-head); }
 .match__side b, .match__side a { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; overflow-wrap: anywhere; }
@@ -76,5 +79,5 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
 .match__says blockquote { margin: var(--space-1) 0 0; color: var(--text-2); }
 .match__says blockquote bdi::before { content: open-quote; } .match__says blockquote bdi::after { content: close-quote; }
 .match__says blockquote bdi:dir(ltr) { quotes: '“' '”'; } .match__says blockquote bdi:dir(rtl) { quotes: '«' '»'; }
-@media (min-width: 1000px) { .match { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) auto; } .match__acts { justify-self: end; } }
+@media (min-width: 1000px) { .match { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) 16.5rem; } .match__acts { justify-self: end; } }
 </style>

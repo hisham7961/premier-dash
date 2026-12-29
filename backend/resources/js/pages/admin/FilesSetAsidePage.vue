@@ -141,7 +141,7 @@ const facts = computed(() => {
       </Gripping>
 
       <Sheet v-if="rows.length > 0" :title="t('filesAside.found')">
-        <template #acts><UiButton variant="ghost" icon="refresh" :loading="list.isLoading.value" @click="list.load()">{{ t('app.refresh') }}</UiButton></template>
+        <template #acts><UiButton variant="ghost" icon="sync" :loading="list.isLoading.value" @click="list.load()">{{ t('app.refresh') }}</UiButton></template>
         <div class="ground">
           <section v-for="part in parts" :key="part.key">
             <h3 class="ground__part">{{ part.label }}</h3>

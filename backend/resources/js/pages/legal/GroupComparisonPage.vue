@@ -10,6 +10,7 @@ import { computed, ref, watch } from 'vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import EntityColumns from '../../components/legal/crossBorder/EntityColumns.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FigureValue from '../../components/FigureValue.vue';
 import FoldedRow from '../../components/legal/compliance/FoldedRow.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Tile from '../../components/layout/Tile.vue';
@@ -67,6 +68,9 @@ const lines = computed(() => linesWithFigures(entities.value).map((line) => ({ .
 /* Things are counted and money is not, so what is open is drawn and the amounts are read. */
 const openLines = computed(() => lines.value.filter(({ part }) => part === 'open'));
 const moneyLines = computed(() => lines.value.filter(({ part }) => part !== 'open'));
+/** A company no amount is known of has no column of its own. Those are named together under the others. */
+const withMoney = computed(() => entities.value.filter((entity) => moneyLines.value.some((line) => hasFigure(line.of(entity)))));
+const withoutMoney = computed(() => entities.value.filter((entity) => !withMoney.value.includes(entity)));
 const statusLine = LINES.find(({ key }) => key === 'overdue');
 const late = (entity) => openLines.value.filter((line) => line.tone && hasFigure(line.of(entity)) && Number(line.of(entity).value) > 0);
 /** The company with the most that is breached or past its day. */
@@ -105,7 +109,7 @@ const notes = computed(() => [
       <template v-else>
         <Gripping v-if="openLines.length > 0" form="step" :rows="[110, 260]" :wide="8">
           <template #lead="{ grips }">
-            <AnswerLead :label="t('legal.crossBorder.compare.title')" :why="inLocale(meta, 'note', locale)" :grips="grips"><OpenByEntity :lines="openLines" :entities="entities" :to-figure="toFigure" /></AnswerLead>
+            <AnswerLead :label="t('legal.crossBorder.compare.title')" :grips="grips"><OpenByEntity :lines="openLines" :entities="entities" :to-figure="toFigure" /></AnswerLead>
           </template>
           <template #beside="{ grips }">
             <Tile v-if="first" rank="signal" :title="t('legal.folder.beginHere')" :wide="12" :grips="grips">
@@ -114,14 +118,16 @@ const notes = computed(() => [
             </Tile>
             <Tile v-else hue="teal" :title="t('legal.folder.beginHere')" :wide="12" :grips="grips"><p class="first">{{ t('legal.folder.allDone') }}</p></Tile>
           </template>
+          <Tile :title="t('legal.compliance.howToRead')" :wide="12"><p v-for="line in [inLocale(meta, 'note', locale), ...notes]" :key="line" class="note">{{ line }}</p></Tile>
         </Gripping>
 
         <Paper :title="t(openLines.length > 0 ? 'legal.folder.inMoney' : 'legal.crossBorder.compare.title')" :subtitle="openLines.length > 0 ? null : inLocale(meta, 'note', locale)" framed>
-          <EntityColumns v-if="moneyLines.length > 0" :heading="filingPeriodLabel(period, t)" :lines="moneyLines" :entities="entities" :to-figure="toFigure" />
+          <EntityColumns v-if="moneyLines.length > 0" :heading="filingPeriodLabel(period, t)" :lines="moneyLines" :entities="withMoney" :to-figure="toFigure" />
+          <p v-if="moneyLines.length > 0 && withoutMoney.length > 0" class="without"><FigureValue :metric="moneyLines[0].of(withoutMoney[0])" kind="money" /> <span v-for="entity in withoutMoney" :key="entity.id"><OpenableName :to="entity.to"><bdi>{{ entity.name }}</bdi></OpenableName></span></p>
           <p v-else class="none">{{ filingPeriodLabel(period, t) }}</p>
         </Paper>
         <TablePager v-if="meta.last_page > 1 || meta.per_page !== 5" :meta="meta" :per-page-options="[5, 10]" @page="page = $event" @per-page="size = $event" />
-        <ListNotes :notes="notes" />
+        <ListNotes v-if="openLines.length === 0" :notes="notes" />
 
         <div v-if="missing.length > 0" class="why">
           <FoldedRow :open="withheld">
@@ -137,6 +143,9 @@ const notes = computed(() => [
 <style scoped>
 .first { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .first :deep(a) { color: inherit; }
+.without { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: var(--space-4) var(--space-5) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.without :deep(a), .without bdi { color: var(--text-2); }
 .none { margin: 0; color: var(--text-3); }
+.note { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .why { overflow: hidden; background: var(--tile); border-radius: var(--corner-tile); }
 </style>

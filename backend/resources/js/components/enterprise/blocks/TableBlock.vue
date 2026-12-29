@@ -26,13 +26,13 @@ import { areAllEstimates, isAlike } from '../../../lib/enterprise/composition.js
 import { READ_ONE_BY_ONE, hueOfFigure } from '../../../lib/enterprise/matters.js';
 import { inView } from '../../../lib/share.js';
 import { isAvailable, isRange } from '../../../lib/metric.js';
-import { placeOf } from '../../../lib/enterprise/figures.js';
+import { placeOf, written } from '../../../lib/enterprise/figures.js';
 import { isUsual, sameForAll } from '../../../lib/sameForAll.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ block: { type: Object, required: true } });
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 /** The page around it: what is asked now, and the way to ask otherwise. A table on a dashboard has none. */
 const question = inject('enterprise.question', null);
 /** The view it is a part of, and whether there is room for a list and a reading beside it. */
@@ -138,6 +138,8 @@ const notesOf = (row) => asNotes.value
 
 /** The first figure the server calls a main one has a bar under it, on one scale and in one currency. */
 const measured = computed(() => {
+    // Its picture stands over it already.
+    if (props.block.isDrawn) return null;
     const column = grid.value.columns.find(({ key, type, is_main: isMain }) => type === 'figure' && isMain && !unknown.value.some((one) => one.key === key));
     if (!column || props.block.rows.length < 3) return null;
     const first = props.block.rows.map(({ cells }) => cells[column.key]).find((metric) => placeOf(metric) !== null);
@@ -172,6 +174,8 @@ const orders = computed(() => props.block.columns.filter(ordersBy).flatMap((colu
 /** Nothing but names, or names to choose from with one figure each: they stand beside each other, and not one to a line across the whole window. */
 const isNames = computed(() => asNotes.value.length === 0 && props.block.rows.length > 5 && totals.value === null
     && (columns.value.length === 1 || (columns.value.length === 2 && columns.value[1].type === 'figure' && measured.value === null && props.block.rows.every(({ link }) => link))));
+/** What every name here has alike is said once over them, and not once beside each. */
+const besideNames = computed(() => (isNames.value && columns.value[1] ? new Set(rows.value.map((row) => written(row[columns.value[1].key], { t, tn, locale: locale.value }))) : new Set()));
 const isNought = (column, value) => column.type === 'figure' && placeOf(value) === 0;
 /** A row is called by its first cell. */
 const nameOf = (cells) => {
@@ -187,9 +191,9 @@ const nameOf = (cells) => {
     <template v-else-if="isNames">
       <div v-if="orders.length > 1 || columns[1]" class="rows__over">
         <UiSelect v-if="orders.length > 1" class="rows__order" :model-value="question.asked.value.sort ?? null" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="question.narrow({ sort: $event || null, page: null })" />
-        <span v-if="columns[1]" aria-hidden="true">{{ columns[1].label }}</span>
+        <span v-if="columns[1]" :aria-hidden="besideNames.size === 1 ? null : 'true'">{{ besideNames.size === 1 ? isolateFigures(t('enterprise.ground.everyRow', { label: columns[1].label, value: [...besideNames][0] })) : columns[1].label }}</span>
       </div>
-      <ul class="rows__names"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi>{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName><span v-if="columns[1] && row[columns[1].key]" class="rows__beside"><span class="sr-only">{{ columns[1].label }}</span>{{ ' ' }}<ViewFigure :metric="row[columns[1].key]" /></span></li></ul>
+      <ul class="rows__names"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi>{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName><span v-if="columns[1] && besideNames.size !== 1 && row[columns[1].key]" class="rows__beside"><span class="sr-only">{{ columns[1].label }}</span>{{ ' ' }}<ViewFigure :metric="row[columns[1].key]" /></span></li></ul>
     </template>
     <template v-else>
       <!-- On a phone a row is its name and one figure, and the heads of the other columns are not there to press: the order is chosen over the rows. -->

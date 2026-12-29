@@ -40,7 +40,6 @@ import UiIcon from '../components/UiIcon.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
 import Statement from '../components/charts/Statement.vue';
-import Bars from '../components/charts/Bars.vue';
 import FigureText from '../components/ui/FigureText.vue';
 import Untold from '../components/ui/Untold.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
@@ -59,6 +58,7 @@ import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useTerminologyStore } from '../stores/terminology.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { usePanel } from '../composables/usePanel.js';
 import { useI18n } from '../i18n/index.js';
@@ -220,12 +220,20 @@ const taken = computed(() => received.course('collections').map(({ value }) => v
 
 /* What the balance is expected to do in the thirty days ahead: today is known, the rest is not and is drawn so. */
 const opens = useOpenable();
+const narrow = useNarrow('row');
 const ahead = useResource((signal) => cashFlow.statement({ ...filters.query, range: undefined }, signal));
 const wayAhead = computed(() => {
     const said = ahead.data.value?.data;
     if (!said?.buckets?.length || said.opening_cash?.value == null || said.buckets.some(({ closing }) => closing?.value == null)) return [];
 
     return [{ key: 'today', name: t('look.today'), value: said.opening_cash.value }, ...said.buckets.map(({ bucket, closing }) => ({ key: bucket, name: formatDate(bucket, locale.value), value: closing.value }))];
+});
+
+/** Why there is no course ahead, in the server's reason for the first day it could not close. */
+const noWay = computed(() => {
+    const missing = ahead.data.value?.data?.buckets?.find(({ closing }) => closing?.value == null)?.closing;
+
+    return missing ? t(`metric.reason.${missing.reason}`, {}, t('metric.unavailable')) : null;
 });
 
 /** The two days of it that count: the lowest balance and the last. */
@@ -235,8 +243,8 @@ const ends = computed(() => {
     const low = way.reduce((found, one) => (Number(one.value) < Number(found.value) ? one : found));
     const say = (one) => formatDecimal(String(one.value), { compact: true, decimals: 0, locale: locale.value });
 
-    // Where the lowest day is the last one, it is one figure and is said once.
-    return [{ key: 'low', name: t('current.lowest'), say: say(low) }, ...(low === way.at(-1) ? [] : [{ key: 'last', name: t('current.closing'), say: say(way.at(-1)) }])];
+    // Where both read the same, it is one figure and is said once.
+    return [{ key: 'low', name: t('current.lowest'), say: say(low) }, ...(say(low) === say(way.at(-1)) ? [] : [{ key: 'last', name: t('current.closing'), say: say(way.at(-1)) }])];
 });
 
 /*
@@ -369,8 +377,10 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                     <div v-for="one in beside" :key="one.key">
                       <dt>{{ t(`finance.${one.key}`) }}</dt>
                       <dd class="big"><FigureText :metric="one.metric" :show-currency="false" reason /></dd>
-                      <Pair v-if="one.change?.previous?.value != null" :now="one.metric?.value ?? null" :before="one.change.previous.value" hue="violet" :open="isEstimate(one.metric)" />
-                      <ChangeBadge v-if="one.change" :percent="one.change.percent" :points="one.change.points" :direction="one.change.direction" :favourable="one.change.favourable" />
+                      <dd v-if="one.change" class="end__moved">
+                        <Pair v-if="one.change?.previous?.value != null" :now="one.metric?.value ?? null" :before="one.change.previous.value" hue="violet" :open="isEstimate(one.metric)" />
+                        <ChangeBadge v-if="one.change" :percent="one.change.percent" :points="one.change.points" :direction="one.change.direction" :favourable="one.change.favourable" />
+                      </dd>
                     </div>
                   </dl>
                 </div>
@@ -390,6 +400,11 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                     <div v-for="one in ends" :key="one.key"><dt>{{ one.name }}</dt><dd class="num">{{ one.say }}</dd></div>
                   </dl>
                   <Course class="hand__way" :points="wayAhead" :label="t('look.cash30')" :height="falls ? 330 : 206" :currency="money.currency" :decimals="money.decimals" />
+                </template>
+                <!-- A course that is withheld or breaks off leaves its room with the reason in it, and not empty. -->
+                <template v-else-if="noWay">
+                  <p class="hand__say">{{ t('look.cash30') }}</p>
+                  <p class="hand__why">{{ noWay }}</p>
                 </template>
                 <template v-if="opens('/cash-flow')" #cut><RoundWay :to="opens('/cash-flow')" :label="t('look.cash30')" /></template>
               </Piece>
@@ -418,28 +433,28 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
             </Gripping>
 
             <TileGrid>
-              <!-- What is owed to the business, by how long it has been owed. -->
+              <!-- What is owed to the business, by how long it has been owed: every band with its amount to the last figure and its share. -->
               <Piece v-if="ageing" as="section" :hue="isAvailable(capital?.receivables) ? 'coral' : null" class="owed tile--row" :cuts="opens('/invoices') ? { te: [62, 62] } : {}" aria-labelledby="owed-name">
                 <div class="owed__says">
                   <h2 id="owed-name" class="hand__name">{{ t('finance.receivables') }}</h2>
-                  <p class="owed__figure big"><FigureText :metric="capital?.receivables" :show-currency="false" reason /></p>
+                  <p class="owed__figure big"><FigureText :metric="capital?.receivables" reason /></p>
                   <p v-if="oldestShare !== null" class="owed__old">{{ t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) }) }}</p>
                 </div>
-                <Ages v-if="ageingBars.some(({ value }) => value !== null)" class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="112" />
+                <Ages v-if="ageingBars.some(({ value }) => value !== null)" class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="narrow ? 150 : 190" :named="narrow" />
+                <dl class="bands" :aria-label="t('finance.ageing')">
+                  <div v-for="one in ageingBars" :key="one.key">
+                    <dt>{{ one.name }}</dt>
+                    <dd class="bands__sum"><FigureText :metric="ageing[one.key]" :show-currency="false" /></dd>
+                    <dd v-if="one.note || one.share !== undefined" class="bands__share">{{ one.note ?? formatPercent(one.share * 100, { locale, decimals: 1 }) }}</dd>
+                  </div>
+                  <!-- The books and the bands are two sums of the server; where they part, both are said. -->
+                  <div v-if="ageing.total?.value != null && ageing.total.value !== capital?.receivables?.value" class="bands__all">
+                    <dt>{{ t('finance.ageingTotal') }}</dt>
+                    <dd class="bands__sum"><FigureText :metric="ageing.total" :show-currency="false" /></dd>
+                  </div>
+                </dl>
                 <template v-if="opens('/invoices')" #cut><RoundWay :to="opens('/invoices')" :label="t('nav.invoices')" /></template>
               </Piece>
-
-              <Tile :wide="3" :title="t('finance.payables')">
-                <p class="owe__figure big"><FigureText :metric="capital?.payables" :show-currency="false" reason /></p>
-                <template v-if="forOne !== null">
-                  <Hundred class="push" hue="coral" :value="forOne" :open="isEstimate(capital?.payables)" :across="25" :label="`${t('finance.payables')} / ${t('finance.receivables')}: ${forOne}%`" />
-                  <p class="owe__of">{{ formatPercent(forOne, { locale, decimals: 0 }) }} {{ t('look.ofOwedToUs') }}</p>
-                </template>
-                <template v-else-if="covered !== null">
-                  <Hundred class="push" hue="azure" :value="covered" :open="isEstimate(capital?.receivables)" :across="25" :label="`${t('finance.receivables')} / ${t('finance.payables')}: ${covered}%`" />
-                  <p class="owe__of">{{ t('look.coversOfOwed', { share: formatPercent(covered, { locale, decimals: 0 }) }) }}</p>
-                </template>
-              </Tile>
 
               <!-- What waits for a decision of somebody here. -->
               <Piece as="section" :hue="hasUnknown ? 'lime' : null" class="waits" :aria-label="t('finance.needsYou')">
@@ -456,6 +471,18 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 </template>
                 <p v-else class="waits__quiet"><UiIcon name="done" :size="20" />{{ t('finance.nothingWaits') }}</p>
               </Piece>
+
+              <Tile :wide="ageing ? 4 : 6" :title="t('finance.payables')">
+                <p class="owe__figure big"><FigureText :metric="capital?.payables" :show-currency="false" reason /></p>
+                <template v-if="forOne !== null">
+                  <Hundred class="push" hue="coral" :value="forOne" :open="isEstimate(capital?.payables)" :across="25" :label="`${t('finance.payables')} / ${t('finance.receivables')}: ${forOne}%`" />
+                  <p class="owe__of">{{ formatPercent(forOne, { locale, decimals: 0 }) }} {{ t('look.ofOwedToUs') }}</p>
+                </template>
+                <template v-else-if="covered !== null">
+                  <Hundred class="push" hue="azure" :value="covered" :open="isEstimate(capital?.receivables)" :across="25" :label="`${t('finance.receivables')} / ${t('finance.payables')}: ${covered}%`" />
+                  <p class="owe__of">{{ t('look.coversOfOwed', { share: formatPercent(covered, { locale, decimals: 0 }) }) }}</p>
+                </template>
+              </Tile>
             </TileGrid>
 
             <!--
@@ -490,32 +517,21 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 </SheetPart>
             </Sheet>
 
-            <!--
-                Beside what is owed stands what came in. How old it is keeps its bands to the last figure, its total as the server sent it,
-                and the word for a band that is in credit. What is owed, what is owing and the balance stand above and are not said again.
-            -->
+            <ClosedPart part="latePayers" />
+            <!-- What came in, beside who keeps it waiting. -->
             <TileGrid>
-                <Tile v-if="ageing" :wide="8" :title="t('finance.ageing')">
-                    <Bars hue="coral" :items="ageingBars" :currency="money.currency" :decimals="money.decimals" :label="t('finance.ageing')" shares />
-                    <template #foot>
-                        <p class="capital__total"><span>{{ t('finance.ageingTotal') }}</span><span class="figure-column"><FigureText :metric="ageing.total" /></span></p>
-                    </template>
-                </Tile>
-                <Tile :hue="isAvailable(cash?.collections) ? 'aqua' : null" :wide="ageing ? 4 : 12" :title="t('finance.collections')" :period="period">
-                    <Tiny v-if="isAvailable(cash?.collections) && taken.length > 1" class="capital__course" :values="taken" hue="chalk" :height="168" :label="t('finance.collections')" />
+                <Tile class="came" :hue="isAvailable(cash?.collections) ? 'azure' : null" :wide="seesLatePayers ? 4 : 12" :title="t('finance.collections')" :period="period">
                     <p class="capital__in big"><FigureText :metric="cash?.collections" reason /></p>
+                    <Tiny v-if="isAvailable(cash?.collections) && taken.length > 1" class="capital__course" :values="taken" hue="chalk" :height="narrow ? 168 : 300" :label="t('finance.collections')" />
                     <template #foot><MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position', 'receivables_ageing']" /></template>
                 </Tile>
-            </TileGrid>
-
-            <ClosedPart part="latePayers" />
-            <Sheet v-if="seesLatePayers" :title="t('payment.slowest')">
+            <Sheet v-if="seesLatePayers" class="slow" :title="t('payment.slowest')">
                 <SheetPart flush>
                     <DataTable
                         :columns="slowestColumns"
                         :rows="slowestRows"
                         row-key="id"
-                        :most="8"
+                        :most="6"
                         :loading="slowest.isLoading.value && !slowestRows.length"
                         :state="slowest.state.value"
                         :empty-text="t('payment.rankEmpty')"
@@ -545,6 +561,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                     />
                 </template>
             </Sheet>
+            </TileGrid>
         </template>
 
         <!--
@@ -579,6 +596,8 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .end__beside { display: flex; gap: var(--space-6); margin: 0; }
 .end__beside > div { display: grid; align-content: start; justify-items: start; gap: var(--space-2); inline-size: 186px; }
 @media (max-width: 719px) { .end__beside { flex: 1 1 100%; gap: var(--space-4); } .end__beside > div { flex: 1 1 0; inline-size: auto; min-inline-size: 0; } }
+.end__beside .end__moved { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-text); }
+.end__beside .end__moved > :first-child { inline-size: 100%; }
 .end__beside dt { font-size: var(--type-1); color: var(--text-2); }
 .end__beside dd { margin: 0; white-space: nowrap; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 @media (max-width: 719px) { .end__beside dd { font-size: var(--type-4); } }
@@ -592,6 +611,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .hand__ends dt { font-size: var(--type-0); line-height: var(--leading-head); }
 .hand__ends dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .hand__say { margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.hand__why { max-inline-size: 34ch; margin: auto 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: var(--weight-word); }
 .hand__way { margin-block: auto 0; margin-inline-end: var(--space-8); }
 
 .keys { display: flex; gap: var(--space-4); margin: 0; font-size: var(--type-0); color: var(--text-2); }
@@ -604,36 +624,51 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .margin__of { display: flex; justify-content: space-between; inline-size: 100%; margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .margin__of b { color: var(--text); font-weight: var(--weight-name); }
 
-.owed { display: flex; gap: var(--space-4); padding: var(--space-5) var(--space-5) var(--space-4); }
-.owed__says { flex: 0 0 190px; }
-.owed__figure { margin: var(--space-1) 0 var(--space-2); font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
-.owed__old { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
-.owed__ages { flex: 1; align-self: end; }
+.owed { display: flex; flex-direction: column; grid-column: 1 / -1; padding: var(--space-5) var(--space-5) var(--space-4); }
+.owed__says { padding-inline-end: var(--space-8); }
+.owed__figure { margin: var(--space-1) 0 var(--space-1); font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.owed__old { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
+.owed__ages { margin-block-start: auto; padding-block-start: var(--space-3); }
+.bands { display: grid; grid-auto-flow: column; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: var(--space-2) 0 0; }
+.bands > div { display: grid; justify-items: center; align-content: start; text-align: center; }
+.bands dt { font-size: var(--type-1); }
+.bands dd { margin: 0; }
+.bands__sum { font-size: var(--type-1); font-weight: var(--weight-name); white-space: nowrap; }
+.bands__share { font-size: var(--type-0); }
+.bands > .bands__all { grid-row: 2; grid-column: 1 / -1; display: flex; justify-content: space-between; margin-block-start: var(--space-3); padding-block-start: var(--space-2); border-block-start: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
 .owe__figure { margin: 0 0 var(--space-3); font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
 .owe__of { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-2); }
 
 .waits { display: flex; flex-direction: column; align-items: start; padding: var(--space-5) var(--space-5) var(--space-4); }
 .waits__kind { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: 500; }
 .waits__name { margin: var(--space-1) 0 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
-.waits__figure { margin: var(--space-2) 0 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+.waits__figure { margin: var(--space-2) 0 var(--space-3); font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .waits__act { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: auto; padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
 .waits__why { margin: var(--space-2) 0 0; }
 .waits__note { margin: auto 0 0; font-size: var(--type-1); }
 .waits__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
 
 @media (max-width: 640px) { :is(.end, .hand, .owed, .waits) { padding-inline: var(--space-4); } }
-@media (max-width: 719px) { .owed { flex-direction: column; } .owed__says { flex: none; } .owed__ages { align-self: stretch; margin: 0; } }
-/* Across the whole width the last column would stand beneath the round button: it begins under the cut. */
-@media (min-width: 720px) { .owed { grid-column: 1 / -1; } .owed__ages { margin-block-start: var(--space-8); } }
-/* Beside the words the last column would stand beneath it as well: the drawing ends before the cut. */
-@media (min-width: 1100px) { .owed { grid-column: span 5; } .owed__ages { margin-block-start: 0; margin-inline-end: var(--space-7); } .waits { grid-column: span 4; } }
+@media (min-width: 1100px) { .owed { grid-column: span 8; grid-row: span 2; } .waits { grid-column: span 4; min-block-size: 200px; } .waits:first-child { grid-column: span 6; } }
+@media (max-width: 719px) { .owed__figure { font-size: var(--type-5); } }
+/* On a phone the bands are read as lines, each with its amount and its share. */
+@media (max-width: 640px) {
+    .bands { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin-block-start: var(--space-4); }
+    .bands > div, .bands > .bands__all { grid-row: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto 3.6rem; align-items: baseline; justify-items: start; gap: var(--space-2); text-align: start; }
+    .bands > .bands__all { margin-block-start: 0; }
+    .bands__share { justify-self: end; }
+}
 .end__falls { margin-block-start: auto; }
 .is-gripping .end__falls { margin-inline-end: var(--clear); }
 .is-gripping .end__band { margin-inline-end: var(--clear); }
 
-.capital__course { margin-block: var(--space-2) var(--space-5); }
-.capital__in { margin: auto 0 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.capital__total { display: flex; justify-content: space-between; gap: var(--space-4); margin: 0; padding-block-start: var(--space-3); border-block-start: 1px solid var(--edge); font-size: var(--type-2); font-weight: var(--weight-name); }
+@media (min-width: 1320px) { .slow { grid-column: span 8; } }
+.slow { min-inline-size: 0; margin: 0; }
+/* Beside each other only where the table keeps its columns. */
+@media (max-width: 1319px) { .slow, .came.came { grid-column: 1 / -1; } }
+.capital__course { margin-block: auto var(--space-4); }
+.capital__in { margin: 0 0 var(--space-5); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+@media (max-width: 719px) { .capital__in { font-size: var(--type-5); } }
 
 .page__footnote {
     display: flex;

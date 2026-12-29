@@ -103,7 +103,7 @@ test('an area sets what is required beside what is held, and lists its entries w
     await look('/legal/controls/licences_permits', areaAnswers({ page: { registers: [permits({ entries: { live: 1, expired: 1 } })], held: [missing] }, rows: [requirement()], entries: [expired] }), {}, async (page) => {
         const text = page.text();
 
-        assert.match(text, /Storage permit ?\n?Kuwait\nMissing/);
+        assert.match(text, /Required, and held ?\n?Kuwait\n ?Storage permit\n ?Missing/);
         assert.match(text, /The certificate names another address\./);
         assert.match(text, /Expired/);
         assert.equal(linkTo(page, 'Storage permit').props.href, '/legal/controls/licences_permits/requirements/2?entity=1');
@@ -331,7 +331,7 @@ test('a comparison that reached no list is not a clear result, and no name is ev
         assert.match(text, /1 reached no usable list, so nothing was compared\./);
         assert.match(text, /Finding no similar name on a list does not clear anybody\./);
         assert.match(text, /No list is on file, so no name can be compared\./);
-        assert.match(text, /Example Traders ?Customer or supplier\nNothing was compared ?No list is on file\.\nNot compared/);
+        assert.match(text, /Example Traders ?Customer or supplier ?\n?Nothing was compared ?\n?Not compared ?\n?No list is on file\./);
         assert.doesNotMatch(text, /Similar names waiting for a person\n0/, 'nothing compared is not nothing found');
         assert.doesNotMatch(text, /no match|is clear|cleared/i);
     });

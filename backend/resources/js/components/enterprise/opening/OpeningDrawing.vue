@@ -8,8 +8,9 @@ import AsTable from '../AsTable.vue';
 import Blocks from '../../marks/Blocks.vue';
 import DotCount from '../../layout/DotCount.vue';
 import FunnelBlock from '../blocks/FunnelBlock.vue';
-import OpenableName from '../../OpenableName.vue';
 import LongBars from './LongBars.vue';
+import OpenableName from '../../OpenableName.vue';
+import PartBands from './PartBands.vue';
 import Posts from '../../marks/Posts.vue';
 import Split from '../../marks/Split.vue';
 import { hueOf } from '../../charts/looks.js';
@@ -25,10 +26,15 @@ import { sentenceOf } from '../../../lib/strategy/words.js';
 import { stepOf } from '../../../lib/enterprise/steps.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useNarrow } from '../../../composables/useNarrow.js';
+import { useTiles } from '../../../composables/useTiles.js';
 
 const CourseChart = defineAsyncComponent(() => import('../CourseChart.vue'));
 const Falls = defineAsyncComponent(() => import('../../current/Falls.vue'));
+const Points = defineAsyncComponent(() => import('../../charts/Points.vue'));
+const Rose = defineAsyncComponent(() => import('../../current/Rose.vue'));
 const WaterfallChart = defineAsyncComponent(() => import('../../WaterfallChart.vue'));
+
+const Weave = defineAsyncComponent(() => import('../../current/Weave.vue'));
 
 const props = defineProps({
     /** As `composed` chose it. */
@@ -37,6 +43,7 @@ const props = defineProps({
     hue: { type: String, default: 'violet' },
 });
 const { t, tn, locale } = useI18n();
+const { read } = useTiles();
 const block = computed(() => props.drawing.block ?? null);
 const words = (one) => sentenceOf(one?.said ?? one, locale.value);
 const say = (metric) => written(metric, { t, tn, locale: locale.value });
@@ -77,11 +84,45 @@ const posts = computed(() => (props.drawing.kind === 'days'
 const lastKnown = computed(() => posts.value.findLastIndex(({ value }) => Number(value ?? 0) !== 0));
 const marks = computed(() => (block.value?.marks ?? []).map((mark, index) => ({ ...mark, number: index + 1, at: stepOf(mark.day, block.value.steps, block.value.every) })));
 
+/**
+ * The figures of the view on one scale. Whole numbers with nothing more to say stand as broad blocks; amounts, what is known between two
+ * ends and what says what it was before lie down with all their words, for no other place in the window tells them.
+ */
+const tiles = computed(() => (props.drawing.kind === 'figures' ? props.drawing.tiles.map(read) : []));
+const liesDown = computed(() => tiles.value.length > 0 && (props.drawing.of || tiles.value.length > 4 || tiles.value.some((one) => one.before || one.note || one.value.currency || one.value.state !== 'ok')));
+const figureBars = computed(() => { const taken = []; return tiles.value.map((one) => { const own = hueOfFigure(one.key, taken); taken.push(own); return { ...one, title: one.title, link: one.link ?? null, was: one.before ? props.drawing.tiles.find(({ key }) => key === one.key).before : null, hue: own, isSaid: one.key === props.lead.key }; }); });
+
+/** A state in the colour of its tone; two of one tone are told apart. */
+const TONES = { act: ['coral', 'orchid'], watch: ['amber', 'orchid'], good: ['teal', 'aqua'], unknown: ['graphite'] };
+/** What came in by file is named by all of its files: on a thread it is called by its kind, and the row under it names them. */
+const nameInWeave = (row, group) => { const name = words(row.title); return name.length > 72 && group.rows.length === 1 && group.title ? words(group.title) : name; };
+const woven = computed(() => {
+    if (props.drawing.kind !== 'weave') return null;
+    const seen = {};
+    const states = props.drawing.states.map((one) => { const of = TONES[one.tone] ?? ['sky', 'violet', 'azure']; const nth = seen[one.tone] ?? 0; seen[one.tone] = nth + 1; return { key: one.key, name: words(one), hue: of[nth % of.length], isUnsure: one.tone === 'unknown' }; });
+    const groups = props.drawing.groups.map((one) => ({ key: one.key, name: one.title ? words(one.title) : '', rows: one.rows.map((row) => ({ key: row.key, name: nameInWeave(row, one), held: null, unit: null, to: row.link, state: row.state })) }));
+
+    return { states, groups };
+});
+
+/** The sides of a score: how much each weighs, and how it stands. */
+const petals = computed(() => (props.drawing.kind === 'rose' ? block.value.rows.map(({ key, link, cells }) => ({ key, link, name: words(cells[block.value.columns[0].key]), weight: placeOf(cells.weight) ?? 1, value: placeOf(cells.value), metric: cells.value ?? null })) : []));
+const ROSE = ['teal', 'violet', 'azure', 'amber', 'orchid', 'sky', 'coral'];
+
+const parted = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.map((tile) => ({ key: tile.key, name: words(tile.title), value: tile.value.value, hue: PARTS[tile.key] ?? hueOfFigure(tile.key) })) : []));
+const PARTS = { answering: 'teal', old: 'amber', never: 'coral', new: 'orchid', again: 'violet' };
+const BANDS = { goods: 'amber', marketplace_fee: 'coral', payment_fee: 'orchid', delivery: 'sky', way_back: 'graphite', dispute: 'coral', share: 'violet', critical: 'coral', high: 'amber', medium: 'sky' };
+const bandHues = computed(() => (props.drawing.kind === 'bands' ? props.drawing.rows[0].parts.map(({ key }) => BANDS[key] ?? 'teal') : []));
+
+const targets = computed(() => (props.drawing.kind === 'targets' ? props.drawing.rows.map((one, at) => ({ key: one.key, title: one.title, link: one.link, value: one.now, of: one.goal, from: one.from, soon: one.soon, hue: hueOf(at) })) : []));
+const axisOf = ({ title: name, value }) => ({ name: words(name), kind: unitOf(value) === 'money' ? 'money' : unitOf(value) === 'percent' ? 'percent' : 'number', currency: value.currency ?? null, decimals: unitOf(value) === 'money' ? 0 : placesOf(value) });
+const points = computed(() => (props.drawing.kind === 'points' ? { across: axisOf(props.drawing.across), up: axisOf(props.drawing.up), items: props.drawing.points.map((one) => ({ key: one.key, name: words(one.title), across: one.across?.value ?? null, up: one.up?.value ?? null, to: one.link })) } : null));
+
 /** The steps of a way in their order, as many as have room. */
 const ways = computed(() => (props.drawing.kind === 'paths' ? layersOf(block.value.activities, block.value.ways).columns.flat().slice(0, 9) : []));
 /** A part of bars as the server gives it, or a table by its first figure. */
 const isNarrow = useNarrow('row');
-const ofBars = computed(() => (props.drawing.kind === 'table' ? barsOfTable(block.value, { by: props.drawing.by ?? null, most: props.drawing.most ?? 8 }) : props.drawing.kind === 'bars' ? block.value
+const ofBars = computed(() => (props.drawing.kind === 'table' ? barsOfTable(block.value, { by: props.drawing.by ?? null, most: props.drawing.most ?? 8, isRanked: props.drawing.isRanked ?? false }) : props.drawing.kind === 'bars' ? block.value
     // On a phone more than four blocks, or blocks with long names, have no room for them underneath.
     : isNarrow.value && props.drawing.kind === 'figures' && (props.drawing.tiles.length > 4 || props.drawing.tiles.some(({ title: name }) => (words(name)?.length ?? 0) > 24)) ? { bars: props.drawing.tiles }
         : isNarrow.value && props.drawing.kind === 'paths' ? { bars: ways.value.map((one) => ({ ...one, value: { state: 'ok', value: one.number } })) } : null));
@@ -119,6 +160,11 @@ const table = computed(() => {
         rows: block.value.activities.map((one) => ({ id: one.key, name: words(one.title), number: isolate(formatNumber(one.number, { locale: locale.value })), takes: one.takes ? cellOf(one.takes) : '–' })),
     };
 
+    if (props.drawing.kind === 'bands') return {
+        columns: [{ key: 'name', label: words(block.value.columns[0].title) }, ...props.drawing.rows[0].parts.map(({ key, title: name }) => ({ key, label: words(name) }))],
+        rows: props.drawing.rows.map((row) => ({ id: row.key, name: words(row.title), ...Object.fromEntries(row.parts.map(({ key, value }) => [key, cellOf(value)])) })),
+    };
+
     // Broad blocks and parts round their figures: whoever needs the last digit finds it under them.
     if ((props.drawing.kind === 'bars' && !lies.value && !isMany.value) || props.drawing.kind === 'shares') {
         const all = props.drawing.kind === 'shares' ? block.value.parts : ofBars.value.bars;
@@ -151,6 +197,22 @@ const table = computed(() => {
       <ol v-if="marks.length > 0" class="drawn__marks"><li v-for="mark in marks" :key="mark.number"><b class="num">{{ mark.number }}</b><span class="figures">{{ formatDate(mark.day, locale) }}</span>{{ ' ' }}<OpenableName :to="mark.link">{{ isolateFigures(words(mark.said)) }}</OpenableName></li></ol>
     </template>
     <FunnelBlock v-else-if="drawing.kind === 'funnel'" :block="block" />
+    <div v-else-if="drawing.kind === 'way'" class="drawn__way"><section v-for="one in drawing.ways" :key="one.key"><h3>{{ words(one.title) }}</h3><FunnelBlock :block="one" /><p v-if="one.says" class="drawn__says">{{ isolateFigures(words(one.says)) }}</p></section></div>
+    <Weave v-else-if="woven" :names="300" :label="label" :groups="woven.groups" :states="woven.states" />
+    <div v-else-if="drawing.kind === 'rose'" class="drawn__rose">
+      <Rose :label="label" :parts="petals" :size="260" />
+      <ul><li v-for="(one, at) in petals" :key="one.key" :class="`hue-${ROSE[at % ROSE.length]}`"><i :class="{ 'is-none': one.value === null }" aria-hidden="true" /><OpenableName :to="one.link">{{ one.name }}</OpenableName><b v-if="one.value !== null" class="num">{{ say(one.metric) }}</b><span v-else>{{ t('enterprise.ground.notKnown') }}</span></li></ul>
+    </div>
+    <div v-else-if="drawing.kind === 'among'" class="drawn__among">
+      <span v-if="drawing.of <= 60" class="drawn__each" :class="`hue-${hueOfFigure(drawing.tile.key)}`" aria-hidden="true"><i v-for="n in drawing.of" :key="n" :class="{ 'is-of': n <= drawing.count }" /></span>
+      <DotCount v-else :count="drawing.count" :of="drawing.of" :lines="7" :hue="hueOfFigure(drawing.tile.key)" />
+      <p><b>{{ t('enterprise.ground.ofThem', { n: isolate(formatNumber(drawing.count, { locale })), all: isolate(formatNumber(drawing.of, { locale })) }) }}</b> <OpenableName :to="drawing.tile.link">{{ words(drawing.tile.title) }}</OpenableName><small v-if="drawing.tile.key !== lead.key && drawing.tile.says">{{ isolateFigures(words(drawing.tile.says)) }}</small></p>
+    </div>
+    <PartBands v-else-if="drawing.kind === 'bands'" :rows="drawing.rows" :hues="bandHues" :of-hundred="drawing.isOfHundred" :asked="drawing.isOfHundred ? drawing.rows[0].parts.at(-1).key : null" :label="label" />
+    <LongBars v-else-if="drawing.kind === 'targets'" :bars="targets" />
+    <Points v-else-if="points" v-bind="points" :label="label" :hue="hue" :height="340" bare />
+    <Split v-else-if="drawing.kind === 'parts'" :parts="parted" :label="label" :height="112" />
+    <LongBars v-else-if="liesDown" :bars="figureBars" :of="drawing.of ?? null" bare />
     <template v-else-if="drawing.kind === 'shares'"><Split :parts="inHues.filter(({ value }) => Number(value) > 0)" :label="label" :height="112" /></template>
     <LongBars v-else-if="lies" :bars="ofBars.bars" :measure="drawing.kind === 'bars' ? words(block.measure) : null" :hue="hue" />
     <Posts v-else-if="isMany" :items="beside" :hue="hue" :label="label" :currency="besideUnit?.currency ?? null" :kind="besideUnit?.currency ? 'money' : 'count'" :decimals="placesOf(besideUnit)" :now="-1" :height="220" />
@@ -164,6 +226,8 @@ const table = computed(() => {
 
 <style scoped>
 .drawn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.drawn:has(> .long) { display: flex; flex-direction: column; }
+.drawn > :deep(.long) { flex: 1 1 auto; }
 .drawn__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .drawn__title { margin: 0; color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); }
 .drawn__unit { margin-inline-start: var(--space-2); color: var(--text-3); font-size: var(--type-0); }
@@ -175,6 +239,24 @@ const table = computed(() => {
 .drawn__marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--text-2); font-size: var(--type-0); line-height: var(--leading-body); }
 .drawn__marks b { margin-inline-end: var(--space-2); color: var(--text); }
 .drawn__says { max-inline-size: 76ch; margin: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
+.drawn__way { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-5) var(--space-6); }
+.drawn__way section { display: grid; align-content: start; gap: var(--space-3); }
+.drawn__way section + section { padding-inline-start: var(--space-6); border-inline-start: 1px dashed var(--edge); }
+.drawn__way h3 { margin: 0; color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); }
+@media (max-width: 760px) { .drawn__way section + section { padding: var(--space-5) 0 0; border-inline-start: 0; border-block-start: 1px dashed var(--edge); } }
+.drawn__rose { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5) var(--space-8); }
+.drawn__rose ul { display: grid; flex: 1 1 260px; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); }
+.drawn__rose li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-3); }
+.drawn__rose i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); background: var(--hue); }
+.drawn__rose i.is-none { background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 4.5px); }
+.drawn__rose li > span { color: var(--text-3); font-size: var(--type-1); }
+.drawn__among { display: grid; gap: var(--space-3); }
+/* Few enough to be counted: each is a stave, and those that are meant stand in their colour. */
+.drawn__each { display: flex; gap: var(--space-1); block-size: 132px; }
+.drawn__each i { flex: 1 1 0; max-inline-size: 34px; border-radius: var(--corner-mark); background: var(--rest); }
+.drawn__each i.is-of { background: var(--hue); }
+.drawn__among p { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.drawn__among small { display: block; color: var(--text-3); font-size: var(--type-0); }
 .drawn__reach { position: relative; display: block; block-size: 64px; overflow: hidden; border-radius: var(--corner-inner); background: repeating-linear-gradient(135deg, var(--ring-rest) 0 2px, transparent 2px 7px); }
 .drawn__reach i { display: block; block-size: 100%; border-radius: var(--corner-inner); background: var(--hue); }
 </style>

@@ -13,6 +13,7 @@
  * from", which is most of why an invoice is opened at all.
  */
 import { computed } from 'vue';
+import FoldedPart from '../legal/FoldedPart.vue';
 import AskButton from '../AskButton.vue';
 import CrossingLink from '../legal/crossBorder/CrossingLink.vue';
 import DataTable from '../DataTable.vue';
@@ -28,11 +29,11 @@ import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
 import { saidIn } from '../../lib/bilingual.js';
-import { moneyDecimals, formatPercent } from '../../lib/money.js';
+import { decimalSign, moneyDecimals, formatPercent } from '../../lib/money.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useTerminologyStore } from '../../stores/terminology.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDate, formatList, formatNumber } from '../../lib/format.js';
+import { formatDate, formatFacts, formatList, formatNumber } from '../../lib/format.js';
 
 const props = defineProps({
     invoice: { type: Object, required: true },
@@ -173,7 +174,8 @@ const money = computed(() => [
     { key: 'untaxed', label: t('sales.excluding_tax'), value: props.invoice.amount_untaxed },
     { key: 'tax', label: t('sales.tax'), value: props.invoice.amount_tax },
     { key: 'total', label: t('invoices.total'), value: props.invoice.amount_total, leads: true },
-    { key: 'outstanding', label: t('invoices.outstanding'), value: props.invoice.amount_outstanding, leads: true, hue: isOwed.value ? 'coral' : null, isOpen: true },
+    // While nothing is paid it is the total, and the head of the document says it.
+    ...(props.invoice.amount_outstanding === props.invoice.amount_total ? [] : [{ key: 'outstanding', label: t('invoices.outstanding'), value: props.invoice.amount_outstanding, leads: true, hue: isOwed.value ? 'coral' : null, isOpen: true }]),
     // Odoo's own conversion into the company's currency, with the sign that lets credit notes subtract: other money, and its line says so.
     ...(twoCurrencies.value ? [{ key: 'signed', label: t('invoices.signedTotal'), value: props.invoice.amount_total_signed_company, currency: props.invoice.company_currency, decimals: companyPlaces.value, isOther: true }] : []),
 ]);
@@ -186,6 +188,12 @@ const twoCurrencies = computed(() => props.invoice.company_currency && props.inv
  * line of the document; this is where the rest of the move went.
  */
 const ledger = computed(() => props.invoice.ledger_items ?? null);
+/** Whole and even: every line of the entry is here and the two sides come out. */
+const isSettledInBooks = computed(() => ledger.value?.state === 'ok' && !ledger.value.partial && ledger.value.balance_shown !== null && decimalSign(ledger.value.balance_shown) === 0);
+const inTheBooks = computed(() => (ledger.value?.state !== 'ok' ? '' : formatFacts([
+    ...['debit', 'credit'].map((side) => `${t(`ledger.${side}`)} ${formatNumber(ledger.value.lines.filter((line) => line[side] != null && decimalSign(line[side]) !== 0).length, { locale: locale.value })}`),
+    isSettledInBooks.value ? t('ledger.comesOut') : null,
+], locale.value)));
 
 /* What settled it: a payment, or another document applied against it. The allocation is in the company's currency, which the figure carries. */
 const settlements = computed(() => (props.invoice.settlements?.settlements ?? []).map((one, at) => ({
@@ -323,28 +331,23 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
       </template>
     </Sheet>
 
-    <!-- Two sides stand beside each other here, so it has the width of the page and no margin beside it. -->
-    <Sheet v-if="ledger" apart :level="inList ? 3 : 2">
-      <SheetPart :title="t('ledger.items')" :note="t('ledger.note')" :level="inList ? 4 : 3">
-        <div v-if="ledger.state !== 'ok'" class="inv__none">
-          <!-- The server's own refusal, in the reader's own language. Restating it here would be a second sentence that can drift from the rule it describes. -->
-          <NoteLine :notes="[locale === 'ar' ? (ledger.reason_ar ?? ledger.reason) : ledger.reason]" />
-        </div>
-        <template v-else>
-          <div v-if="ledger.partial" class="inv__none">
-            <NoteLine :notes="[t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry }), saidIn(ledger.incomplete, locale)]" />
+    <!-- The entry in the books says the lines once more, account by account: it lies behind its name and says what is in it, and stands open where it is short or does not come out. -->
+    <FoldedPart v-if="ledger" class="inv__books" :label="t('ledger.items')" :says="inTheBooks" :open="!isSettledInBooks || undefined">
+      <p class="inv__say">{{ t('ledger.note') }}</p>
+      <!-- The server's own refusal, in the reader's own language. Restating it here would be a second sentence that can drift from the rule it describes. -->
+      <NoteLine v-if="ledger.state !== 'ok'" :notes="[locale === 'ar' ? (ledger.reason_ar ?? ledger.reason) : ledger.reason]" />
+      <template v-else>
+        <NoteLine v-if="ledger.partial" :notes="[t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry }), saidIn(ledger.incomplete, locale)]" />
+        <JournalSides v-if="ledger.lines.length" :lines="ledger.lines" :decimals="places" :level="inList ? 5 : 4" />
+        <dl v-if="ledger.lines.length && ledger.balance_shown !== null" class="inv__ledgerFoot">
+          <div><dt>{{ t('ledger.inCompanyCurrency') }}</dt><dd>{{ ledger.currency }}</dd></div>
+          <div>
+            <dt>{{ t('ledger.balanceShown') }}</dt>
+            <dd class="figure-column"><FigureText :value="ledger.balance_shown" :currency="ledger.currency" :decimals="companyPlaces" /></dd>
           </div>
-          <JournalSides v-if="ledger.lines.length" :lines="ledger.lines" :decimals="places" :level="inList ? 5 : 4" />
-          <dl v-if="ledger.lines.length && ledger.balance_shown !== null" class="inv__ledgerFoot">
-            <div><dt>{{ t('ledger.inCompanyCurrency') }}</dt><dd>{{ ledger.currency }}</dd></div>
-            <div>
-              <dt>{{ t('ledger.balanceShown') }}</dt>
-              <dd class="figure-column"><FigureText :value="ledger.balance_shown" :currency="ledger.currency" :decimals="companyPlaces" /></dd>
-            </div>
-          </dl>
-        </template>
-      </SheetPart>
-    </Sheet>
+        </dl>
+      </template>
+    </FoldedPart>
   </div>
 </template>
 
@@ -352,8 +355,8 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
 /* What is noted here is read whole. */
 :deep(.note__lines) { white-space: normal; }
 .inv { display: grid; gap: var(--frame-gap); min-width: 0; }
-.inv__none, .inv__remarks { padding: var(--space-4) var(--table-inset); }
-.inv :deep(.part:not(.part--flush)) .inv__none { padding-block: 0 var(--space-3); }
+.inv__say { margin: 0 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.inv__remarks { padding: var(--space-4) var(--table-inset); }
 .inv__without { margin: 0; padding-inline: var(--table-inset); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .inv__without--lines { padding-block-end: var(--space-4); }
 .inv__note { margin-block-start: var(--space-2); }

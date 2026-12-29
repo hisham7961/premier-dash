@@ -12,7 +12,7 @@
  * what kind of record it is (`record`) and is named where it is read: its name large, whose it is (`under`), the one
  * figure or day that decides beside it (`figure`), and where it stands with what may be done about it.
  */
-import { computed, watch } from 'vue';
+import { computed, provide, reactive, ref, useSlots, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import EntityPicker from './EntityPicker.vue';
 import LegalTrail from './LegalTrail.vue';
@@ -58,12 +58,32 @@ const props = defineProps({
     under: { type: String, default: null },
     /** What the figure beside a record's name is. */
     figureLabel: { type: String, default: null },
+    /** Two or three things said of a record in its head: `[{ key, label, value }]`. */
+    told: { type: Array, default: () => [] },
+    /** The colour of the corner that says where a record stands: `signal` where somebody has to act on it. */
+    standsIn: { type: String, default: null },
+    /** How tall that corner is on a wide page. */
+    stands: { type: Number, default: 134 },
 });
 
 const { t } = useI18n();
 const line = keepPageLine(() => (props.record ? [] : [props.subtitle]));
 /* A record keeps its own name out of the bar, which goes on naming the list it is in, and gives it to the window. */
 if (props.record) useWindowName(() => [tabShown.value, props.title, props.record]);
+/* A record read for one answer has its name on the piece that answers (`RecordLead`), which takes the head over while it stands. */
+const slots = useSlots();
+const heads = ref(0);
+provide('record.head', reactive({
+    kind: computed(() => props.record),
+    name: computed(() => props.title),
+    under: computed(() => props.under),
+    acts: computed(() => slots.actions ?? null),
+    take() {
+        heads.value += 1;
+
+        return () => { heads.value -= 1; };
+    },
+}));
 const directory = useLegalEntityStore();
 const route = useRoute();
 
@@ -110,12 +130,14 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
   <PageBody>
     <LegalTrail :whose="owner" :within="within" />
     <InBar v-if="record" place="scope"><ScopePill v-if="!entity || isNarrowed" /></InBar>
-    <RecordHead v-if="record" :kind="record" :name="title" :under="under" :figure-label="figureLabel">
+    <RecordHead v-if="record && heads === 0" :kind="record" :name="title" :under="under" :figure-label="figureLabel" :told="told" :stands-in="standsIn" :stands="stands">
       <template v-if="$slots.figure" #figure><slot name="figure" /></template>
+      <template v-if="$slots.says" #says><slot name="says" /></template>
+      <template v-if="$slots.course" #course><slot name="course" /></template>
       <template v-if="$slots.standing" #standing><slot name="standing" /></template>
       <template v-if="$slots.actions" #acts><slot name="actions" /></template>
     </RecordHead>
-    <PageHeader v-else :title="title" :show-scope="!entity || isNarrowed">
+    <PageHeader v-else-if="!record" :title="title" :show-scope="!entity || isNarrowed">
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <NoteLine v-if="line.length > 0" class="line" :notes="line" />

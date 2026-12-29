@@ -127,5 +127,7 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
 .build--writing .build__beside > * { position: sticky; inset-block-start: calc(var(--frame-bar) + var(--space-6)); }
 .build__note { margin: 0 0 var(--space-3); padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .way { display: inline-flex; align-items: center; min-height: 40px; color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; }
-@media (max-width: 1100px) { .build { grid-template-columns: minmax(0, 1fr); } .build__beside { grid-column: 1; grid-row: auto; } .build--writing .build__beside > * { position: relative; inset-block-start: 0; } }
+@media (max-width: 1100px) { .build { grid-template-columns: minmax(0, 1fr); } .build__beside { grid-column: 1; grid-row: auto; } .build--writing .build__beside > * { position: relative; inset-block-start: 0; }
+    /* Whose paper it is stands before the paper, and what follows from it after it. While a step is written the question leads. */
+    .build:not(.build--writing) .build__beside { display: contents; } .build:not(.build--writing) .build__beside > :first-child { order: 1; } .build:not(.build--writing) .build__steps { order: 2; } .build:not(.build--writing) .build__beside > :not(:first-child) { order: 3; } }
 </style>

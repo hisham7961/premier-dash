@@ -339,9 +339,9 @@ test('a party is related because somebody declared it, with what is known of it 
     const unchecked = party({ provenance: 'asserted', is_confirmed: false });
     const text = await read('/related-parties', { [PARTY]: register([unchecked]), [`${PARTY}/transactions`]: { data: [], meta: { total: 0, per_page: 25, current_page: 1, last_page: 1, ...note } }, '/legal/intercompany-links': { data: [], meta: note } });
 
-    assert.match(text, /Related parties on the register\n1/);
+    assert.match(text, /Related parties on the register 1\n/);
     assert.match(text, /1 of them has not been checked against a document\./);
-    inOrder(text, 'Second Trading FZ', 'Common ownership', 'Sold', '3,150.000', 'Stated, not confirmed');
+    inOrder(text, 'Second Trading FZ', 'Common ownership', 'Stated, not confirmed', 'Sold', '3,150.000');
     assert.match(text, /No two entities are linked, so each ledger is shown from one side only\./);
 });
 
@@ -397,8 +397,10 @@ const LOAN = '/legal/entities/1/arrangements/12';
 test('an agreement says what it lacks, what it came to and how, and the other side’s file does not make up for ours', async () => {
     const text = await read('/agreements/12', { [LOAN]: { data: loan(), meta: note } });
 
-    inOrder(text, 'What stands behind it', 'Something is missing', 'There is no signed agreement on file.', '100,000.000 KWD', '4.5%', 'Actual days over 365');
-    inOrder(text, 'What it came to', 'Interest for the period', '1,134.247', 'Estimate', 'Still owed at the end', '100,000.000', 'Simple interest at 4.5% a year.', '92');
+    // What it came to stands in the head beside what stands behind it, and what was agreed beside the papers.
+    inOrder(text, 'Interest for the period', '1,134.247', 'Estimate', 'What stands behind it', 'Something is missing', 'There is no signed agreement on file.', 'Still owed at the end', '100,000.000 KWD');
+    inOrder(text, 'What it came to', 'Simple interest at 4.5% a year.', '92');
+    inOrder(text, 'What was agreed', '4.5%', 'Actual days over 365');
     inOrder(text, 'What proves it', 'Signed agreement', 'Not on file', 'Attached from the other side, which is not open to you.');
     assert.match(text, /Nobody has worked it out for this agreement yet\./);
     assert.match(text, /Nobody has drawn up a file for its price\./);
@@ -729,9 +731,10 @@ test('each entity owes its own: a column for every one of them, and no figure fo
         assert.equal(page.asked.find(({ path }) => path === COMPARED).query.get('entities'), 'all');
     });
 
-    inOrder(text, 'What each entity owes', 'What the page rests on.', 'First Trading Company W.L.L.', 'Kuwait, KWD', 'Second Trading FZ-LLC', 'United Arab Emirates, AED');
+    inOrder(text, 'What each entity owes', 'First Trading Company W.L.L.', 'Kuwait, KWD', 'Second Trading FZ-LLC', 'United Arab Emirates, AED', 'What the page rests on.', 'Net sales tax on record');
     inOrder(text, 'Duties in breach', 'Cross-border questions to settle', 'Net sales tax on record');
-    inOrder(text, 'Net sales tax on record', '120.500', 'KWD', '880.25', 'AED', 'Estimated withholding tax', 'Penalties imposed or agreed', '15.000', '7.00', '100.000', '900.50', 'An estimate is not on a return.', 'One planned entity is not here.');
+    inOrder(text, 'Net sales tax on record', '120.500', 'KWD', '880.25', 'AED', 'Estimated withholding tax', 'Penalties imposed or agreed', '15.000', '7.00', '100.000', '900.50');
+    inOrder(text, 'How to read this page', 'An estimate is not on a return.', 'One planned entity is not here.');
     // Neither what the two columns come to, nor a word for it.
     assert.doesNotMatch(text, /1,000\.75|22\.00|\nTotal\n|All entities/);
 });

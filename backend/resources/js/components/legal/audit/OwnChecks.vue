@@ -80,7 +80,7 @@ const itsBooks = computed(() => ({ name: 'legal.entity', params: { entity: entit
 </template>
 
 <style scoped>
-.stands { margin: 0; font-size: clamp(28px, 3vw, var(--type-6)); line-height: var(--leading-head); }
+.stands { margin: 0; font-size: var(--type-6); line-height: var(--leading-head); }
 .why { margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .days { margin: 0; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .push { margin-block-start: auto; padding-block-start: var(--space-5); }
@@ -88,4 +88,5 @@ const itsBooks = computed(() => ({ name: 'legal.entity', params: { entity: entit
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .note--after { margin-block-start: var(--space-2); color: var(--text); }
 .go { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+@media (max-width: 1000px) { .stands { font-size: var(--type-5); } }
 </style>

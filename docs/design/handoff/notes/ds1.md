@@ -50,3 +50,26 @@ picture yet and one wanted a word that is not in the dictionaries:
   (and run `php artisan premier:locale-manifest`).
 - `presence/ReputationPage.vue`: the months' posts were to show their scale and not the figure on each foot
   (`:axis="false"` became `:feet="false"` on `marks/Posts`). Look at the picture before taking it again.
+
+## Third hand (29 December, part 1 of 2: rivals, rival, rivalsCompare, rivalsChanges, sources, coverage, assets, presence, brandScore, reputation)
+
+Both things laid down in the middle are settled: the rose says `strategy.parts.score.note` (the word was there all along), and the months of
+the reputation are balls (`presence/MentionMonths`), one for each page, amber where there is something to ask; from nine in a month on they are
+`Posts` with a scale, because a scale of nought to one wrote "1, 0, 0".
+
+- Rivals: four columns; the changes hang on a thread of days with a bar as long as the price moved; the pairs are lines; a rival is told in one line.
+- Sources: a road of `WebRoads` is pressed and opens its way under the lead (`WaysToTheWeb :chosen`); the one that is not ready is open first.
+- Coverage: the columns are the one filter; `SeenLanes` takes `now` for the first day and today over the lanes; what rests is names.
+- Assets: `AssetBoard` is a door for each place; the table is gone, `AssetList` is a field of names by family.
+- `ScoreRose` (also on the find): parts unknown for one reason stand together; slot `before`. `RowsByKind`: `lanes` and `pairs` for rows of few words.
+- `useWatchedWords.lane` says again on which day a thing changed (it had been lost on the watchlist).
+
+Proof 52625026097: the reasons for exclusions, channels, brand, presenceAdvice, watchlist, finds, research, knowledge, rivals and brands are in the
+known file. The parts c64dbfcd (budget, gaps, reputation, run), f8a7affe (assets, brand, find, watchlists, rival) and 259d7e2e (coverage, presence,
+watched, rivalsChanges, presenceSite) came last: about 160, 190 and 250 lines of them have no reason yet. Those of the ten pages of this hand are
+replaced by proof RUN 52636972454 and are to be read there; those of budget, gaps, find, watchlists, watched and presenceSite want whoever takes
+these pages next. In brands stands also that the tour did not press "confirm" and "change" of a product.
+
+Faults of that proof that stand: "{words}" in the hint of a list with an open search (it is what the server wants, and reads like a hole);
+"Medium" in Arabic on the gaps and "راقب عن قرب" in English on the answers to rivals (both kept so by the server); the name of the centre's
+page in `frame/PagesRow` cut on a phone (shared). The word "us" of the field of rivals has a ground of its own now.

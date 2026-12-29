@@ -12,6 +12,7 @@ defineProps({
     options: { type: Array, required: true },
     /** The heading above says the legend already: it is then only read aloud. */
     quiet: { type: Boolean, default: false },
+    required: { type: Boolean, default: false },
     modelValue: { type: [String, Number, Boolean], default: null },
 });
 defineEmits(['update:modelValue']);
@@ -20,7 +21,7 @@ const name = useId();
 
 <template>
   <fieldset class="cards">
-    <legend :class="quiet ? 'sr-only' : 'cards__legend'">{{ legend }}</legend>
+    <legend :class="quiet ? 'sr-only' : 'cards__legend'">{{ legend }}<span v-if="required" aria-hidden="true" class="cards__required"> *</span></legend>
     <label v-for="option in options" :key="option.value" class="card" :class="{ 'card--off': option.disabled }">
       <span v-if="$slots.picture" class="card__picture"><slot name="picture" :option="option" /></span>
       <span class="card__row">
@@ -34,6 +35,7 @@ const name = useId();
 <style scoped>
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card, 136px)), 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
 .cards__legend { padding: 0; margin-block-end: var(--space-2); color: var(--text-2); font-size: var(--type-1); font-weight: 500; }
+.cards__required { color: var(--critical); }
 .card { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-3); border-radius: var(--corner-inner); background: var(--well); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 45%, transparent); cursor: pointer; transition: background-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
 .card:hover:not(.card--off) { background: var(--well-lit); }
 .card:has(:checked) { background: var(--control-lit); box-shadow: inset 0 0 0 2px var(--bone); }
