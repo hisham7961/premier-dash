@@ -9,8 +9,8 @@ namespace Tests\Support;
  *
  * The ids of a run go on from one test to the next, so in a long run one of them spells any short figure
  * by chance, and a test that passes alone fails beside the others. No figure is given under the name of an
- * id, in the address of a page or of a person or inside a fingerprint, so those are left out and the rest is
- * searched whole.
+ * id, in the address of a page or of a person, in the name `TestCase` gives a person it makes up or inside a
+ * fingerprint, so those are left out and the rest is searched whole.
  */
 trait LooksForAFigure
 {
@@ -61,8 +61,8 @@ trait LooksForAFigure
             preg_match('#^\d*/\d*/[^/:\s]+:[0-9a-f]{64}$#', $text) === 1 => null,
             preg_match('#^(/|https?://)\S*$#', $text) === 1 => preg_replace('#(?<=[/=])\d+(?=[/?&\#]|$)#', '', $text),
             preg_match('/^[a-z_]+[:#]\d+$/', $text) === 1 => preg_replace('/\d+$/', '', $text),
-            // The people a test makes up are counted on as well.
-            default => preg_replace('/[\w.+-]+@[\w-]+(\.[\w-]+)+/', '', $text),
+            // The people a test makes up are counted on as well, in their address and in their name.
+            default => preg_replace(['/[\w.+-]+@[\w-]+(\.[\w-]+)+/', '/\bTest User \d+\b/'], ['', 'Test User'], $text),
         };
     }
 }
