@@ -12,6 +12,7 @@ import PickField from './PickField.vue';
 import PickSeveral from './PickSeveral.vue';
 import RowsField from './RowsField.vue';
 import TwoLanguages from './TwoLanguages.vue';
+import ChoiceCards from '../ui/ChoiceCards.vue';
 import CodeInput from '../ui/CodeInput.vue';
 import MoneyInput from '../ui/MoneyInput.vue';
 import UiField from '../UiField.vue';
@@ -52,7 +53,7 @@ const optionsOf = ({ options }) => (typeof options === 'function' ? options(valu
 const TICKED = 12;
 const isTicked = (field) => field.type === 'several' && optionsOf(field).length <= TICKED;
 /** These are not one box, so what is wrong with them is said beneath the whole. */
-const isGroup = (field) => ['both', 'bothLong', 'rows'].includes(field.type) || isTicked(field);
+const isGroup = (field) => ['both', 'bothLong', 'rows'].includes(field.type) || Boolean(field.cards) || isTicked(field);
 const idOf = (field) => `${id}-${field.key}`;
 
 /** What stood in a box when the form was opened. One that was filled and says something else now is not saved yet, and is marked. */
@@ -91,6 +92,7 @@ function tick(field, value, on) {
           :of="field.of"
           :add="field.add"
         />
+        <ChoiceCards v-else-if="field.cards" v-model="values[field.key]" class="fields__wide" :legend="field.label" :options="optionsOf(field)" />
         <fieldset v-else-if="isTicked(field)" class="fields__wide several">
           <legend class="t-label several__label">{{ field.label }} <span v-if="field.required" aria-hidden="true" class="several__required">*</span></legend>
           <div class="several__all">
