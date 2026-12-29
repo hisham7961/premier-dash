@@ -108,7 +108,7 @@ async function go() {
 
 <template>
   <!-- Whether it is on is the one answer here, and the switch stands on it. Beside it, for how many companies. -->
-  <Gripping :form="rows.length > 0 ? 'step' : 'plain'" :wide="7" :rows="[150, 110]">
+  <Gripping class="whole" :form="rows.length > 0 ? 'step' : 'plain'" :wide="7" :rows="[150, 110]">
     <template #lead="{ grips }">
       <Tile rank="lead" :title="say('center')" :wide="12" :grips="grips">
         <p class="whole__is">{{ say(now.is_on ? 'on' : 'off') }}</p>
@@ -151,6 +151,8 @@ async function go() {
 </template>
 
 <style scoped>
+/* Two pieces and no third: the one beside stands as tall as the one it grips into. */
+.whole.is-gripping :deep(> .gripping__beside) { grid-row: 1 / 3; }
 .turn { white-space: nowrap; }
 .said { margin: 0; padding: var(--space-4) var(--table-inset, 0) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3, var(--text-muted)); }
 /* Said once over the table, so here it is for the ear alone. */

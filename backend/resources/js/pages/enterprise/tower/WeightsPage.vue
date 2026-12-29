@@ -67,6 +67,8 @@ const propose = (one) => dialog.ask({
 </template>
 
 <style scoped>
+/* The band's own names are said under it with their weights, and once. */
+.score__band :deep(.split__names) { display: none; }
 .score__band { margin-block: var(--space-2) var(--space-4); }
 .score__parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .score__parts li { display: flex; align-items: baseline; gap: var(--space-2); }

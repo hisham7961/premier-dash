@@ -78,3 +78,11 @@ test('what is said of single views names views, and a colour is never taken twic
     const taken = [];
     for (const key of ['sales', 'net_sales', 'profit', 'late', 'orders']) { const hue = hueOfFigure(key, taken); assert.ok(!taken.includes(hue), `${key}: ${hue}`); taken.push(hue); }
 });
+
+test('what comes on a day is laid along the days, the first of them first, and its rows stay under it', () => {
+    const season = (key, from) => ({ key, cells: { name: said(key), from }, link: null });
+    const coming = { kind: 'table', key: 'coming', title: said('What is coming'), columns: [{ key: 'name', type: 'words', is_main: true, title: said('Season') }, { key: 'from', type: 'day', is_main: true, title: said('From') }], rows: [season('Late', '2027-03-09'), season('Soon', '2027-02-08')], pages: 1, all: 2 };
+    const { opening, rest } = composed([coming], 'marketing.seasons');
+    assert.deepEqual(opening.days.map(({ key }) => key), ['Soon', 'Late']);
+    assert.deepEqual(rest, [coming]);
+});

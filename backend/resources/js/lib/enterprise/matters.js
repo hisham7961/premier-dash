@@ -40,6 +40,7 @@ export const OPENINGS = {
     'integrations.sources_today': { lead: 'old', signal: 'never', drawn: 'figures' },
     'marketing.claims': { drawn: 'figures' },
     'marketing.funnel': { register: 'site' },
+    'marketing.seasons': { register: 'coming', days: 'from' },
     'marketing.customers': { drawn: 'countries' },
     'commerce.catalogue': { lead: 'whole', drawn: 'gaps' },
     'commerce.customers': { drawn: 'groups' },
@@ -65,7 +66,9 @@ export const OPENINGS = {
     'technology.services': { lead: 'uptime', signal: 'down', drawn: 'percent' },
     'excellence.process': { drawn: 'map' },
     'excellence.plans': { row: 'plans', lead: 'actual', beside: ['planned', 'committed', 'free'], drawn: 'figures' },
-    'excellence.improvements': { register: 'ideas' },
+    'excellence.improvements': { register: 'ideas', asks: 'ideas', isCounted: true },
+    'excellence.capacity': { row: 'seats', lead: 'seats', beside: ['unused', 'used'], drawn: 'figures' },
+    'excellence.twice': { row: 'steps_twice', lead: 'times', drawn: 'figures' },
     'excellence.today': { register: 'processes' },
     'excellence.holdups': { register: 'holdups', by: 'share' },
 };

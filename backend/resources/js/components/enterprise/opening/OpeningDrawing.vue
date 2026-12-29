@@ -77,18 +77,21 @@ const posts = computed(() => (props.drawing.kind === 'days'
 const lastKnown = computed(() => posts.value.findLastIndex(({ value }) => Number(value ?? 0) !== 0));
 const marks = computed(() => (block.value?.marks ?? []).map((mark, index) => ({ ...mark, number: index + 1, at: stepOf(mark.day, block.value.steps, block.value.every) })));
 
+/** The steps of a way in their order, as many as have room. */
+const ways = computed(() => (props.drawing.kind === 'paths' ? layersOf(block.value.activities, block.value.ways).columns.flat().slice(0, 9) : []));
 /** A part of bars as the server gives it, or a table by its first figure. */
 const isNarrow = useNarrow('row');
 const ofBars = computed(() => (props.drawing.kind === 'table' ? barsOfTable(block.value, { by: props.drawing.by ?? null, most: props.drawing.most ?? 8 }) : props.drawing.kind === 'bars' ? block.value
-    // On a phone more than four blocks have no room for their names under them.
-    : isNarrow.value && props.drawing.kind === 'figures' && props.drawing.tiles.length > 4 ? { bars: props.drawing.tiles } : null));
+    // On a phone more than four blocks, or blocks with long names, have no room for them underneath.
+    : isNarrow.value && props.drawing.kind === 'figures' && (props.drawing.tiles.length > 4 || props.drawing.tiles.some(({ title: name }) => (words(name)?.length ?? 0) > 24)) ? { bars: props.drawing.tiles }
+        : isNarrow.value && props.drawing.kind === 'paths' ? { bars: ways.value.map((one) => ({ ...one, value: { state: 'ok', value: one.number } })) } : null));
 /** Broad blocks are for a few things with short names; others lie down, each with its whole name before it. */
 const lies = computed(() => ofBars.value !== null && (ofBars.value.bars.length > 5 || ofBars.value.bars.some(({ title: name, value }) => placeOf(value) < 0 || (words(name)?.length ?? 0) > 16)));
 /** The same measure of several things, broad blocks on one scale. */
 const beside = computed(() => {
     const { kind, tiles } = props.drawing;
     if (kind === 'figures') { const taken = []; return tiles.map((tile) => { const hue = hueOfFigure(tile.key, taken); taken.push(hue); return { key: tile.key, name: words(tile.title), value: tile.value.value, hue, to: tile.link }; }); }
-    if (kind === 'paths') return layersOf(block.value.activities, block.value.ways).columns.flat().slice(0, 9).map((one) => ({ key: one.key, name: words(one.title), value: String(one.number), to: null }));
+    if (kind === 'paths') return ways.value.map((one) => ({ key: one.key, name: words(one.title), value: String(one.number), to: null }));
     if (!['shares', 'bars', 'table'].includes(kind)) return [];
     const all = kind === 'shares' ? block.value.parts : ofBars.value.bars;
 

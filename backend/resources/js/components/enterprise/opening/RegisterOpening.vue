@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import Blocks from '../../marks/Blocks.vue';
+import DayLine from '../../DayLine.vue';
 import DotCount from '../../layout/DotCount.vue';
 import Gripping from '../../layout/Gripping.vue';
 import OpenableName from '../../OpenableName.vue';
@@ -13,16 +14,22 @@ import OpeningDrawing from './OpeningDrawing.vue';
 import OpeningNeeds from './OpeningNeeds.vue';
 import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
+import { daysBetween, howFar } from '../../../lib/legalDuty.js';
 import { formatNumber } from '../../../lib/format.js';
 import { hueOfFigure } from '../../../lib/enterprise/matters.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
+import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ opening: { type: Object, required: true } });
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const words = (one) => sentenceOf(one?.said ?? one, locale.value) ?? '';
 const count = (number) => formatNumber(number, { locale: locale.value });
 const block = computed(() => props.opening.register);
+/** What comes on a day: how far off each is, and the first that has not gone by is said large. */
+const ahead = computed(() => (props.opening.days ?? []).map((one) => ({ key: one.key, name: words(one.title), days: daysBetween(today(), one.day) })));
+const soonest = computed(() => ahead.value.find(({ days }) => days >= 0) ?? ahead.value[0]);
+const far = (days) => howFar(days, { t, tn });
 const isRows = computed(() => block.value.kind === 'table');
 const all = computed(() => (isRows.value && props.opening.isCounted ? block.value.all ?? block.value.rows.length : null));
 
@@ -49,7 +56,12 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
     <template #lead="{ grips }">
       <Tile rank="lead" :title="words(block.title)" :wide="12" :grips="grips">
         <p v-if="all !== null" class="register__all big">{{ count(all) }}</p>
-        <Blocks v-if="stands.length > 1" class="register__drawing" :items="stands" :label="words(block.title)" :height="230" />
+        <template v-if="soonest">
+          <p class="register__soon big">{{ soonest.name }}</p>
+          <p class="register__far">{{ far(soonest.days) }}</p>
+          <DayLine class="register__drawing" :items="ahead" :label="words(block.title)" :today="t('legal.when.today')" :write="far" :height="250" />
+        </template>
+        <Blocks v-else-if="stands.length > 1" class="register__drawing" :items="stands" :label="words(block.title)" :height="230" />
         <DotCount v-else-if="!opening.drawing" class="register__drawing" :count="all" :across="28" :most="400" />
         <OpeningDrawing v-else class="register__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
       </Tile>
@@ -67,6 +79,8 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
 
 <style scoped>
 .register__all { margin: 0; font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.register__soon { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.register__far { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-3); }
 .register__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 .register :deep(.stage__track) { block-size: 30px; }
 .register :deep(.stage__fill) { border-radius: var(--corner-inner); }

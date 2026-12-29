@@ -44,15 +44,15 @@ const areEstimates = computed(() => areAllEstimates(all.value.map(({ value }) =>
 const hue = computed(() => hueOfFigure(lead.value.key));
 const says = computed(() => sentenceOf(props.opening.figures.says, locale.value));
 const isAlone = computed(() => !asks.value && beside.value.length === 0);
-/** One block by itself beside a drawing that wants room rises into its foot; what asks for somebody reaches over its shoulder. */
-const rises = computed(() => !asks.value && beside.value.length <= 2 && beside.value.length > 0 && ['course', 'steps', 'days'].includes(props.opening.drawing?.kind) && (beside.value.length === 2 || inStrip.value.length > 0));
-const form = computed(() => (isAlone.value ? 'plain' : rises.value ? 'bay' : 'step'));
+/** Under a block that stands beside the lead by itself the strip has its place. */
+const fills = computed(() => inStrip.value.length > 0 && inStrip.value.length <= 6 && others.value.length === 0 && !isAlone.value);
+const form = computed(() => (isAlone.value ? 'plain' : 'step'));
 </script>
 
 <template>
   <section class="opening" :class="{ 'says-once': areEstimates }" :aria-labelledby="heading">
     <h2 :id="heading" class="sr-only">{{ sentenceOf(opening.figures.title, locale) }}</h2>
-    <Gripping :form="form" :wide="rises ? 5 : 7" :reach="rises ? 150 : 176" :rows="rises ? [420, 120] : [216, 196]">
+    <Gripping :form="form" :wide="7" :rows="[216, 196]">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" class="opening__lead">
           <div class="opening__top">
@@ -73,13 +73,13 @@ const form = computed(() => (isAlone.value ? 'plain' : rises.value ? 'bay' : 'st
         <FigureTile v-else-if="signal" :tile="signal" rank="signal" :grips="grips" />
         <FigureTile v-else :tile="first" :grips="grips" />
       </template>
-      <template v-if="others.length > 0 || (rises && inStrip.length > 0)" #default>
+      <template v-if="others.length > 0 || fills" #default>
         <FigureTile v-for="one in others" :key="one.key" :tile="one" />
-        <FactStrip v-if="rises && inStrip.length > 0" :facts="inStrip" />
+        <FactStrip v-if="fills" :facts="inStrip" />
       </template>
     </Gripping>
 
-    <FactStrip v-if="!rises && inStrip.length > 0" :facts="inStrip" />
+    <FactStrip v-if="!fills && inStrip.length > 0" :facts="inStrip" />
     <div class="opening__why"><p v-if="areEstimates">{{ t('enterprise.ground.allEstimated') }}</p><WhyMissing :figures="all.map(({ label, value }) => ({ label, metric: value }))" /></div>
   </section>
 </template>

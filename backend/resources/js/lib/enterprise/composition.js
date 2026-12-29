@@ -39,14 +39,14 @@ export function wayOf({ steps }) {
     return signs.has(1) ? 'parts' : 'falls';
 }
 
-/** The first column of figures the server calls a main one, or the one that is named, over rows that stand on one scale; null where they do not. */
+/** The first column of figures the server calls a main one, or the one that is named, over rows that stand on one scale; null where they do not, and where all are as long as each other. */
 export function barsOfTable(block, { by = null, most = 8 } = {}) {
     if (block.kind !== 'table') return null;
     const column = block.columns.find(({ key }) => key === by) ?? block.columns.find(({ type, is_main: isMain }) => type === 'figure' && isMain) ?? block.columns.find(({ type }) => type === 'figure');
     if (!column) return null;
     const rows = block.rows.slice(0, most);
     const values = rows.map(({ cells }) => cells[column.key] ?? null).filter((one) => placeOf(one) !== null);
-    if (values.length < 2 || values.some((one) => !isAlike(one, values[0])) || values.every((one) => placeOf(one) === 0)) return null;
+    if (values.length < 2 || values.some((one) => !isAlike(one, values[0])) || new Set(values.map(placeOf)).size === 1) return null;
     const name = block.columns[0].key;
 
     return { measure: column.title, bars: rows.map((row) => ({ key: row.key, title: row.cells[name]?.said ?? row.cells[name], value: row.cells[column.key] ?? { state: 'unavailable', value: null }, link: row.link, beside: null })) };
@@ -72,7 +72,7 @@ export function standsOf(block) {
 function figuresOfRow(block, row, keys = null) {
     const name = row.cells[block.columns[0].key];
 
-    return { key: `${block.key} row`, kind: 'figures', title: name?.said ?? name, says: null, tiles: block.columns.filter(({ key, type }) => type === 'figure' && (keys === null || keys.includes(key)) && row.cells[key]).map(({ key, title }) => ({ key, title, value: row.cells[key], before: null, change: null, is_more_better: null, course: [], note: null, link: row.link })) };
+    return { key: `${block.key} row`, kind: 'figures', title: name?.said ?? name, says: name?.said ?? name, tiles: block.columns.filter(({ key, type }) => type === 'figure' && (keys === null || keys.includes(key)) && row.cells[key]).map(({ key, title }) => ({ key, title, value: row.cells[key], before: null, change: null, is_more_better: null, course: [], note: null, link: row.link })) };
 }
 /** The things beside each other by the first question they are asked, where all are told in one unit. */
 function firstQuestionOf({ things, questions }) {
@@ -147,6 +147,9 @@ export function composed(blocks, view) {
         if (register.kind === 'funnel') return { opening: { register, needs, stands: null, drawing: { kind: 'funnel', block: register, isWhole: true } }, rest: blocks.filter((block) => block !== register && block !== needs) };
         const asked = register.kind === 'beside' ? firstQuestionOf(register) : null;
         if (asked !== null) return { opening: { register, needs, stands: null, drawing: { kind: 'figures', title: asked.title, tiles: asked.tiles } }, rest: blocks.filter((block) => block !== needs) };
+        // Things that come on a day are laid along the days, and the first of them is what the view is about.
+        const days = register.kind === 'table' && hint.days ? register.rows.filter(({ cells }) => cells[hint.days]) : [];
+        if (days.length > 1) return { opening: { register, needs, stands: null, drawing: null, days: days.map(({ key, cells }) => ({ key, title: cells[register.columns[0].key], day: cells[hint.days] })).sort((one, other) => one.day.localeCompare(other.day)) }, rest: blocks.filter((block) => block !== needs) };
         const stands = register.kind === 'table' ? standsOf(register) : null;
         const drawn = register.kind === 'table' && barsOfTable(register, { by: hint.by, most: 6 }) ? { kind: 'table', block: register, by: hint.by ?? null, most: 6 } : null;
         if (register.kind !== 'table' || register.rows.length < 3 || READ_ONE_BY_ONE.includes(`${view}/${register.key}`) || (stands === null && drawn === null && !hint.isCounted)) return { opening: null, rest: blocks };

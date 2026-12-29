@@ -136,7 +136,7 @@ itself, nothing is converted or added", and both ways on.
 | `funnel` | On the site, drawn from its steps |  |
 | `overview` | Left after advertising, drawn from the way the money falls | What to look at first |
 | `scaling` | Where another amount would bring most |  |
-| `seasons` | What is coming |  |
+| `seasons` | The season that comes first and how far off it is, all of them along the days |  |
 
 ### `/enterprise/commerce`
 
@@ -149,14 +149,14 @@ itself, nothing is converted or added", and both ways on.
 | `audit` | Open findings, drawn from the same measure beside each other | Cannot be meant |
 | `catalogue` | Complete, drawn from its parts |  |
 | `channels` | Beside each other, drawn from the same measure beside each other |  |
-| `customer_360` | Choose a customer, drawn from the rows it is made of |  |
+| `customer_360` | Choose a customer |  |
 | `customers` | Customers, drawn from the rows it is made of |  |
 | `leaks` | Not billed |  |
 | `marketplaces` | Ordered, with tax, drawn from the same measure beside each other |  |
-| `order_360` | Choose an order, drawn from the rows it is made of |  |
+| `order_360` | Choose an order |  |
 | `orders` | What is left, drawn from the way the money falls |  |
 | `prices` | Articles with a price, drawn from the same measure beside each other | Prices without a known cost |
-| `product_360` | Choose a product, drawn from the rows it is made of |  |
+| `product_360` | Choose a product |  |
 | `products` | Sold, without tax, drawn from the rows it is made of |  |
 | `returns` | Returns, drawn from its days |  |
 | `selling` | Ordered, with tax, drawn from its days |  |
@@ -230,11 +230,11 @@ itself, nothing is converted or added", and both ways on.
 |---|---|---|
 | `ahead` | Order to payment in Odoo, drawn from its days |  |
 | `beside` | what is so and why, large, and the way on |  |
-| `capacity` | Room elsewhere |  |
+| `capacity` | Seats, drawn from the same measure beside each other |  |
 | `continuity` | Down now |  |
 | `hangs_on` | nothing to tell in the invented business: why, and the way on |  |
 | `holdups` | Where most time passes, drawn from the rows it is made of | Look at this first |
-| `improvements` | Where they stand |  |
+| `improvements` | Seen, and nobody follows it, counted |  |
 | `learned` | what is so and why, large, and the way on |  |
 | `plans` | What happened, drawn from the same measure beside each other |  |
 | `procedures` | nothing to tell in the invented business: why, and the way on |  |
@@ -243,7 +243,7 @@ itself, nothing is converted or added", and both ways on.
 | `score` | what is so and why, large, and the way on |  |
 | `targets` | what is so and why, large, and the way on |  |
 | `today` | Processes, drawn from the rows it is made of | Look at this first |
-| `twice` | Tools |  |
+| `twice` | Times, drawn from the same measure beside each other |  |
 | `unused` | Not used, in USD |  |
 | `value` | that no figure is known yet, why, and what would make it known |  |
 
