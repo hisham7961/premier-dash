@@ -23,14 +23,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Parts | 1359 | 850 | 1538 | 0 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3127 | 1623 | 3324 | 0 |
+| All | 3127 | 1623 | 3324 | 3 |
 
 15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
-| Dashboard and analysis (`dashboard`) | 35 | 34 | 153 | 166 |
+| Dashboard and analysis (`dashboard`) | 35 | 34 | 153 | 163 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
 | Finance (`finance`) | 55 | 21 | 51 | 79 |
 | Treasury (`treasury`) | 10 | 2 | 13 | 6 |

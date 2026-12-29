@@ -131,7 +131,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:94`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:69`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:63`: "Skills nobody has yet" (22 lines)
-- finding, `screens/definitions_screen.dart:73`: "{n} figures" (1 lines)
+- finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
 - finding, `screens/insights_screen.dart:195`: "Nothing found in what could be checked" (1 lines)
@@ -171,7 +171,7 @@ Built of the new parts, and not finished:
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:495
 - `phone:DashboardsScreen`: flow ×2; first kit/draw/drawing.dart:495
-- `phone:DefinitionsScreen`: finding ×1; first screens/definitions_screen.dart:73
+- `phone:DefinitionsScreen`: finding ×1; first screens/definitions_screen.dart:83
 - `phone:ExplorerScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:ExportsScreen`: finding ×1; first screens/exports_screen.dart:302
 - `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:160

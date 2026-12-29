@@ -158,18 +158,18 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/crossBorder/CrossingLink` | part | components/legal/crossBorder/CrossingLink.vue, on 2 pages |  |
 | ····· | `part:records/InvoiceRecord` | part | components/records/InvoiceRecord.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:records/JournalSides` | part | components/records/JournalSides.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonepart:NewPaper` | part | screens/consolidation/drafting.dart, on 2 pages |  |
-| ····· | `phonepart:GroupRecord` | part | screens/consolidation/group_pieces.dart, on 6 pages |  |
-| ····· | `phonepart:GroupActs` | part | screens/consolidation/group_pieces.dart, on 7 pages |  |
-| ····· | `phonepart:GroupLead` | part | screens/consolidation/group_pieces.dart, on 10 pages, not reached: no press led to it |  |
-| ····· | `phonepart:GroupRows` | part | screens/consolidation/group_pieces.dart, on 2 pages |  |
-| ····· | `phonepart:PagedCard` | part | screens/consolidation/group_pieces.dart, on 6 pages |  |
-| ····· | `phonepart:AmountRow` | part | screens/consolidation/group_pieces.dart, on 2 pages |  |
-| ····· | `phonepart:consolidation/Reasons` | part | screens/consolidation/group_pieces.dart, on 16 pages |  |
-| ····· | `phonepart:ReportTile` | part | screens/consolidation/group_pieces.dart, on 2 pages |  |
-| ····· | `phonepart:LatestReport` | part | screens/consolidation/latest_report.dart, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonepart:PolicyFacts` | part | screens/consolidation/policy_body.dart, on 2 pages |  |
-| ····· | `phonepart:AskForReport` | part | screens/consolidation/report_asking.dart, on 3 pages |  |
+| rs··· | `phonepart:NewPaper` | part | screens/consolidation/drafting.dart, on 2 pages |  |
+| rs··· | `phonepart:GroupRecord` | part | screens/consolidation/group_pieces.dart, on 6 pages |  |
+| rs··· | `phonepart:GroupActs` | part | screens/consolidation/group_pieces.dart, on 7 pages |  |
+| rs··· | `phonepart:GroupLead` | part | screens/consolidation/group_pieces.dart, on 10 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:GroupRows` | part | screens/consolidation/group_pieces.dart, on 2 pages |  |
+| rs··· | `phonepart:PagedCard` | part | screens/consolidation/group_pieces.dart, on 6 pages |  |
+| rs··· | `phonepart:AmountRow` | part | screens/consolidation/group_pieces.dart, on 2 pages |  |
+| rs··· | `phonepart:consolidation/Reasons` | part | screens/consolidation/group_pieces.dart, on 16 pages |  |
+| rs··· | `phonepart:ReportTile` | part | screens/consolidation/group_pieces.dart, on 2 pages |  |
+| rs··· | `phonepart:LatestReport` | part | screens/consolidation/latest_report.dart, on 2 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:PolicyFacts` | part | screens/consolidation/policy_body.dart, on 2 pages |  |
+| rs··· | `phonepart:AskForReport` | part | screens/consolidation/report_asking.dart, on 3 pages |  |
 
 ## Treasury (1 lines, 0 surfaces within them)
 
