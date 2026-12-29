@@ -1107,7 +1107,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   ? const PanelSkeleton(panel: false, rows: 4)
                   : ListView(
                       controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       children: [
                         if (_withheld > 0)
                           Padding(
@@ -1252,52 +1252,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
             if (!_isClosed)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    // Only where the server accepts files at all. A paperclip that leads to a
-                    // refusal is worse than no paperclip.
-                    if (_limits.usable)
-                      IconButton(
-                        tooltip: strings('assistant.attach'),
-                        // Held to a 44pt tap target but no wider: two icons and a button either
-                        // side of the box left the box itself too narrow to read a question in.
-                        visualDensity: VisualDensity.standard,
-                        style: IconButton.styleFrom(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                        padding: EdgeInsets.zero,
-                        onPressed: _sending || _uploading ? null : _attach,
-                        icon: _uploading
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                              )
-                            : const Icon(Signs.clip, size: 20),
-                      ),
-                    // Only where the owner's gateway has a model approved to hear confidential
-                    // audio. A microphone that is always there and always refuses is worse than
-                    // none, so the button is absent rather than disabled.
-                    //
-                    // It starts a recording and never ends one. While the microphone is live the
-                    // strip above owns both ways out, because one recording with two stop
-                    // buttons in two places is how a reader ends up pressing neither.
-                    if (_hears && !_listening)
-                      IconButton(
-                        tooltip: strings('assistant.speak'),
-                        visualDensity: VisualDensity.standard,
-                        style: IconButton.styleFrom(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                        padding: EdgeInsets.zero,
-                        onPressed: _canListen ? _listen : null,
-                        icon: const Icon(Signs.mic, size: 20),
-                      ),
-                    Expanded(
-                      child: Semantics(
+                // One piece to write on: the words over its whole width, and what goes with them under them.
+                child: Tile(
+                  padding: const EdgeInsets.all(Space.two),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
                         label: widget.about?.placeholder ?? strings('assistant.placeholder'),
                         child: TextField(
                           controller: _question,
@@ -1308,32 +1269,88 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           onSubmitted: (_) => _ask(),
                           decoration: InputDecoration(
                             hintText: widget.about?.placeholder ?? strings('assistant.placeholder'),
-                            border: const OutlineInputBorder(),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            filled: false,
                             isDense: true,
+                            contentPadding: const EdgeInsets.fromLTRB(
+                              10,
+                              Space.three,
+                              10,
+                              Space.two,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      // The app's filled buttons are full-width by theme (`Size.fromHeight`),
-                      // which beside a field means infinite width and no layout at all. Here
-                      // the label sizes it and only the tap target is held to a minimum, so a
-                      // longer word — or a reader at 1.5× text — still gets a whole button.
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(64, 50),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          // Only where the server accepts files at all. A paperclip that leads to a
+                          // refusal is worse than no paperclip.
+                          if (_limits.usable)
+                            IconButton(
+                              tooltip: strings('assistant.attach'),
+                              // Held to a 44pt tap target but no wider: two icons and a button either
+                              // side of the box left the box itself too narrow to read a question in.
+                              visualDensity: VisualDensity.standard,
+                              style: IconButton.styleFrom(
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                              padding: EdgeInsets.zero,
+                              onPressed: _sending || _uploading ? null : _attach,
+                              icon: _uploading
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                                    )
+                                  : const Icon(Signs.clip, size: 20),
+                            ),
+                          // Only where the owner's gateway has a model approved to hear confidential
+                          // audio. A microphone that is always there and always refuses is worse than
+                          // none, so the button is absent rather than disabled.
+                          //
+                          // It starts a recording and never ends one. While the microphone is live the
+                          // strip above owns both ways out, because one recording with two stop
+                          // buttons in two places is how a reader ends up pressing neither.
+                          if (_hears && !_listening)
+                            IconButton(
+                              tooltip: strings('assistant.speak'),
+                              visualDensity: VisualDensity.standard,
+                              style: IconButton.styleFrom(
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                              padding: EdgeInsets.zero,
+                              onPressed: _canListen ? _listen : null,
+                              icon: const Icon(Signs.mic, size: 20),
+                            ),
+                          const Spacer(),
+                          FilledButton(
+                            // The app's filled buttons are full-width by theme (`Size.fromHeight`),
+                            // which beside a field means infinite width and no layout at all. Here
+                            // the label sizes it and only the tap target is held to a minimum, so a
+                            // longer word — or a reader at 1.5× text — still gets a whole button.
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(64, 50),
+                              padding: const EdgeInsets.symmetric(horizontal: 14),
+                            ),
+                            onPressed: _sending ? null : _ask,
+                            child: _sending
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                                  )
+                                : Text(strings('assistant.send')),
+                          ),
+                        ],
                       ),
-                      onPressed: _sending ? null : _ask,
-                      child: _sending
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                            )
-                          : Text(strings('assistant.send')),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             Padding(
@@ -1467,10 +1484,11 @@ class AnswerTurn extends StatelessWidget {
               ),
 
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.three),
               constraints: const BoxConstraints(maxWidth: 320),
+              // What was asked is written in the reader's own ink, and what was answered stands on a piece.
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
+                color: context.shades.text,
                 borderRadius: BorderRadius.circular(Corner.inner),
               ),
               // The reader's own words, which may run the other way from the interface: a
@@ -1479,7 +1497,7 @@ class AnswerTurn extends StatelessWidget {
               child: Text(
                 message.content,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: message.pending ? colors.muted : colors.text,
+                  color: context.shades.page.withValues(alpha: message.pending ? 0.75 : 1),
                 ),
                 textAlign: TextAlign.start,
                 textDirection: directionOf(message.content),
@@ -1545,74 +1563,80 @@ class AnswerTurn extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (message.refused)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: StatusChip(
-                strings('assistant.refused'),
-                tone: PremierColors.of(context).warning,
-              ),
-            ),
-
-          for (final block in message.blocks)
-            AnswerBlockView(block: block, auth: auth, filters: filters, turn: message.id),
-
-          if (message.legal case final legal?) LegalBasis(legal, auth: auth, filters: filters),
-
-          if (message.sources.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final source in message.sources)
-                  _SourceChip(
-                    source: source,
-                    name: citedFrom(strings, message.legal, source.label, source.entityId),
-                    auth: auth,
-                    filters: filters,
-                  ),
-              ],
-            ),
-          ],
-
-          if (facts.isNotEmpty || onRead != null) ...[
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: FactsLine(
-                    facts,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.subtle,
-                      fontSize: TypeStep.zero,
-                    ),
+      child: Tile(
+        padding: const EdgeInsets.fromLTRB(Space.four, Space.four, Space.four, Space.three),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (message.refused)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StatusChip(
+                    strings('assistant.refused'),
+                    tone: PremierColors.of(context).warning,
                   ),
                 ),
+              ),
 
-                // Read aloud, on this handset: no model, no network, no approval. The prose
-                // and the figures are read; the table is not, because twelve rows of numbers
-                // with no column names, spoken, is worse than silence.
-                if (onRead != null)
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    tooltip: reading
-                        ? strings('assistant.readAloudStop')
-                        : strings('assistant.readAloud'),
-                    onPressed: onRead,
-                    icon: Icon(
-                      reading ? Signs.stop : Signs.sound,
-                      size: 18,
-                      color: reading ? PremierColors.of(context).brand : colors.subtle,
+            for (final block in message.blocks)
+              AnswerBlockView(block: block, auth: auth, filters: filters, turn: message.id),
+
+            if (message.legal case final legal?) LegalBasis(legal, auth: auth, filters: filters),
+
+            if (message.sources.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final source in message.sources)
+                    _SourceChip(
+                      source: source,
+                      name: citedFrom(strings, message.legal, source.label, source.entityId),
+                      auth: auth,
+                      filters: filters,
+                    ),
+                ],
+              ),
+            ],
+
+            if (facts.isNotEmpty || onRead != null) ...[
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: FactsLine(
+                      facts,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.subtle,
+                        fontSize: TypeStep.zero,
+                      ),
                     ),
                   ),
-              ],
-            ),
+
+                  // Read aloud, on this handset: no model, no network, no approval. The prose
+                  // and the figures are read; the table is not, because twelve rows of numbers
+                  // with no column names, spoken, is worse than silence.
+                  if (onRead != null)
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: reading
+                          ? strings('assistant.readAloudStop')
+                          : strings('assistant.readAloud'),
+                      onPressed: onRead,
+                      icon: Icon(
+                        reading ? Signs.stop : Signs.sound,
+                        size: 18,
+                        color: reading ? PremierColors.of(context).brand : colors.subtle,
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -1885,13 +1909,12 @@ class _ReportCardState extends State<_ReportCard> {
         ? report.methodologyAr
         : report.methodology;
 
+    // On the piece of the answer itself, set off from its words by one hairline.
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: Space.three),
+      padding: const EdgeInsets.only(bottom: Space.four),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(Corner.inner),
-        border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
+        border: Border(bottom: BorderSide(color: context.shades.line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

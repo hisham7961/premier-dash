@@ -15,7 +15,7 @@ const _most = {
   'weight': 0,
   'corner': 0,
   'colour': 13,
-  'frame': 20,
+  'frame': 19,
   'card': 1418,
   'row': 1640,
   'state': 605,
