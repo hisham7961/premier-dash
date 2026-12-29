@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35148,
-    "web_count": 32426,
+    "count": 35150,
+    "web_count": 32428,
     "handset_count": 22574,
     "keys": [
         "abc.bandCount",
@@ -14153,6 +14153,8 @@
         "legal.folder.partsDone",
         "legal.folder.partsOn",
         "legal.folder.readers",
+        "legal.folder.removeAsked",
+        "legal.folder.removeDoes",
         "legal.folder.reviewed",
         "legal.folder.rhythm",
         "legal.folder.roomDays",

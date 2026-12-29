@@ -33,8 +33,6 @@ const did = (row) => t(`legal.document.history.${row.action.split('.').pop()}`, 
     gap: 0 var(--space-3);
     padding-block: var(--space-2);
     line-height: var(--leading-body);
-    border-block-end: 1px solid var(--border);
 }
-.history li:last-child { border-block-end: 0; }
 .history__who { display: inline-flex; flex-wrap: wrap; gap: 0 var(--space-2); min-width: 0; font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

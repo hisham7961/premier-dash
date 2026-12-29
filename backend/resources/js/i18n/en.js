@@ -305,6 +305,8 @@ export default {
             howWrong: 'The earlier record never held. It is kept with the reason, and nothing rests on it.',
             addedDoes: 'It stays unchecked until somebody holds it against its document.',
             termsDo: 'The figures of the agreement are worked out again by these terms.',
+            removeAsked: 'Remove this item',
+            removeDoes: 'It leaves the list, and is no longer asked for with the answer.',
         },
         title: 'Legal & Compliance Center',
         subtitle: 'One place for obligations, filings, rules and the work they create.',
@@ -1585,7 +1587,7 @@ export default {
             registeredWithAuthority: 'Registered with {party}',
             existenceSupported: 'The proof that it was formed is on record',
             existenceUnsupported: 'The proof that it was formed is not on record',
-            moves: 'Changes of standing it could make',
+            moves: 'Changes of standing',
             moveReady: 'A decision on record names this.',
             kind: {
                 country_study: 'Country study',
