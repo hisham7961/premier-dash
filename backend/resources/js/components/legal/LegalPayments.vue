@@ -5,10 +5,10 @@
  * are counted with the assumptions, and one that is listed and not counted says why.
  */
 import { computed } from 'vue';
-import FigureStrip from '../FigureStrip.vue';
-import FigureTable from './scenario/FigureTable.vue';
-import UiCard from '../UiCard.vue';
-import { isolateFigures } from '../figureText.js';
+import DueRows from '../planning/DueRows.vue';
+import FigureText from '../ui/FigureText.vue';
+import NoteLine from '../ui/NoteLine.vue';
+import Tile from '../layout/Tile.vue';
 import { inLocale } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
@@ -18,50 +18,33 @@ const props = defineProps({
     costs: { type: Object, required: true },
     /** What the server says of them, in the reader's language. */
     said: { type: Array, default: () => [] },
+    wide: { type: Number, default: 12 },
 });
 
 const { t, locale } = useI18n();
 const word = (key, params) => t(`cashFlow.legal.${key}`, params);
 
-function whenOf({ on, placement }) {
-    if (on === null) return t('legal.risk.noDeadline');
-    const date = formatDate(on, locale.value);
-
-    return placement === 'before_the_statement_begins' ? t('cashFlow.supposed.before', { date }) : date;
-}
-
-const table = computed(() => ({
-    columns: [
-        { key: 'what', label: word('cost'), primary: true },
-        { key: 'when', label: t('cashFlow.tax.due') },
-        { key: 'amount', label: t('cashFlow.tax.amount'), kind: 'money' },
-        { key: 'counted', label: t('cashFlow.tax.counted'), kind: 'money', none: t('cashFlow.supposed.notCounted') },
-    ],
-    rows: props.costs.items.map((item) => ({
-        key: item.key,
-        what: inLocale(item, 'label', locale.value),
-        // Two companies may owe the same kind of fee on the same day.
-        named: item.entity ? word('item', { cost: inLocale(item, 'label', locale.value), entity: inLocale(item, 'entity', locale.value) }) : undefined,
-        under: [inLocale(item, 'entity', locale.value), item.standing !== 'owed' && word(`standing.${item.standing}`)].filter(Boolean),
-        to: item.page,
-        when: whenOf(item),
-        amount: item.amount,
-        counted: item.counted,
-    })),
-    notes: [props.costs.items.some(({ counted, amount }) => counted?.currency && counted.currency !== amount.currency) && t('cashFlow.supposed.rate', { date: formatDate(props.costs.converted_on, locale.value) })],
-}));
-const totals = computed(() => [{ key: 'counted', label: word('total'), metric: props.costs.in_window }]);
+const items = computed(() => props.costs.items.map((item) => ({
+    key: item.key, on: item.on, to: item.page,
+    name: inLocale(item, 'label', locale.value),
+    // Two companies may owe the same kind of fee on the same day.
+    named: item.entity ? word('item', { cost: inLocale(item, 'label', locale.value), entity: inLocale(item, 'entity', locale.value) }) : undefined,
+    also: item.on === null ? t('legal.risk.noDeadline') : item.placement === 'before_the_statement_begins' ? t('cashFlow.due.beforeIt') : null,
+    says: [inLocale(item, 'entity', locale.value), item.standing !== 'owed' && word(`standing.${item.standing}`)],
+    metric: item.amount, counted: item.counted,
+})));
+const notes = computed(() => [props.costs.items.some(({ counted, amount }) => counted?.currency && counted.currency !== amount.currency) && t('cashFlow.supposed.rate', { date: formatDate(props.costs.converted_on, locale.value) })]);
 </script>
 
 <template>
-  <UiCard :title="word('title')" :subtitle="word('subtitle')" padded>
-    <FigureStrip :figures="totals" />
-    <FigureTable :table="table" class="payments" />
-    <p v-for="sentence in said" :key="sentence" class="said">{{ isolateFigures(sentence) }}</p>
-  </UiCard>
+  <Tile :title="word('title')" :wide="wide">
+    <p class="sum"><FigureText class="big" :metric="costs.in_window" /><span>{{ word('total') }}</span></p>
+    <DueRows :label="word('title')" :items="items" :notes="notes" hue="orchid" />
+    <template #foot><NoteLine :notes="[word('subtitle'), ...said]" /></template>
+  </Tile>
 </template>
 
 <style scoped>
-.said { max-width: 78ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.payments { margin-block-start: var(--space-3); }
+.sum { display: grid; margin: 0 0 var(--space-4); font-size: var(--type-1); color: var(--text-2); }
+.sum > :first-child { color: var(--text); font-size: var(--type-5); font-weight: var(--weight-lead); }
 </style>

@@ -44,6 +44,7 @@ export default {
     },
     gaps: 'ما لم يُعرف بعد',
     score: {
+        counts: 'الوزن {n}%',
         of: '{value} من 100',
         none: 'لا توجد نتيجة بعد.',
         blockers: 'ما يعيق ذلك',

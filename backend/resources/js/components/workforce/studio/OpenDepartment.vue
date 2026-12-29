@@ -36,7 +36,7 @@ const ask = () => dialog.ask({
 </template>
 
 <style scoped>
-.open { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.open button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 500; cursor: pointer; }
+.open { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.open button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: var(--weight-name); cursor: pointer; }
 .open button:hover { text-decoration: underline; }
 </style>

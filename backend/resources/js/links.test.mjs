@@ -91,7 +91,11 @@ const ASKED_ANOTHER_WAY = {
     'components/notices/NoticeRow.vue': 'given by the page that lists the notices, which asks',
     'components/notices/WaitingAlerts.vue': 'the server names an account only to whoever opens its page',
     'components/consolidation/GroupReasons.vue': 'inside a group its reader has opened, and only to a page with its own answer',
-    'components/consolidation/ReportsTable.vue': 'beside the server\'s word on whether amounts are theirs',
+    'components/consolidation/GroupGoverns.vue': 'to the papers of the group being read, which ask for no more',
+    'components/consolidation/LineParts.vue': 'to the line of the report being read, beside the server\'s word on whether amounts are theirs',
+    'components/consolidation/PaperLead.vue': 'to the entry that this one reverses, or that reverses it, which asks for no more',
+    'components/consolidation/ReportLead.vue': 'to the pages of the same group, given by the report that is being read',
+    'components/consolidation/ReportPeriods.vue': 'to a report of the list, beside the server\'s word on whether amounts are theirs',
     'components/strategy/chances/ChancePapers.vue': 'to the paper just begun, beside the server\'s word on whether amounts are theirs',
     'pages/consolidation/GroupsPage.vue': 'to a group of the list, which asks for no more',
     'pages/consolidation/VersionsPage.vue': 'to a paper of the group, which asks for no more',
@@ -99,7 +103,6 @@ const ASKED_ANOTHER_WAY = {
     'pages/consolidation/GroupLinePage.vue': 'to a part of the line being read',
     'pages/consolidation/GroupReportPage.vue': 'to the report just asked for',
     'pages/consolidation/GroupEntriesPage.vue': 'to the papers of the same group',
-    'pages/consolidation/GroupOverviewPage.vue': 'to the reports of the same group',
 };
 
 test('whatever leads somewhere asks whether its reader may follow it', () => {

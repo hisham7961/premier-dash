@@ -88,6 +88,20 @@ export const SOON = 90;
 
 const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
+/** Whole days from one calendar day to another: less than nought where it has passed. */
+export const daysTo = (on, from) => daysBetween(from, on);
+
+/** What of a company's record ends on a day: its licences and certificates, and what it is registered for. What is over is left out. */
+export function endingOf(facts, registrations, words, to = () => null) {
+    const { locale } = words;
+    const known = (facts ?? []).filter((fact) => fact.expiry?.on && fact.state === 'in_force' && !fact.masked)
+        .map((fact) => ({ key: `fact-${fact.id}`, name: activityName(fact, locale) ?? fact.value?.name ?? '', about: fact.value?.number ?? null, on: fact.expiry.on, to: to(fact.fact_key) }));
+    const registered = (registrations ?? []).filter((row) => !row.masked && row.effective_to && !['deregistered', 'expired'].includes(row.status))
+        .map((row) => ({ key: `registration-${row.id}`, name: nameOf(row.kind_name, locale), about: row.number ?? null, on: row.effective_to, to: to('registration') }));
+
+    return [...known, ...registered];
+}
+
 /** The day before one, for a link to how things stood until then. */
 export const dayBefore = (on) => new Date(Date.parse(`${on}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 

@@ -24,7 +24,7 @@
 | `enterprise/opening/*` | the first window of a view of the connected companies, set out from the blocks the server gives: `lib/enterprise/composition.js` says which, `matters.js` what a single view needs besides | `opening` of `composed(blocks, view)` |
 | `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it; under 1080 the chosen one leads, what waits stands under it and the names follow | |
 | `Workbench`, `FormAndEffect` | what is built, and what it comes to | |
-| `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows; the head of one record; a paper and its parts | |
+| `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows (`opening="line"`: name and count in one line, where another piece of the page leads); the head of one record; a paper and its parts | |
 
 A tile `hue` makes the whole piece a block of that matter; `tint` only gives its sign the hue. What stands on a block writes with `--on` and never with a hue of its own.
 
@@ -50,6 +50,12 @@ A tile `hue` makes the whole piece a block of that matter; `tint` only gives its
 | `current/Falls` with `useFalls` | the same by account, seen from the side; where it gives nothing the page draws `Split` |
 | `legal/calendar/MonthsAhead` | the days ahead as squares, the fuller the brighter, with what each strength means under them; on a phone one whole month, and the names of its neighbours lead to them |
 | `WeekShares` | what each day of the week carries of a period |
+| `planning/DueRows` | Payments that are expected and on no bill, each on its day with a hatched bar, and what a statement counts of it |
+| `consolidation/ReportLead`, `ReportPeriods` | The result of a group over its falls; its reports as bars on a line of time |
+| `consolidation/MatchReading` | Two documents face to face on one scale, their difference hatched, with the decision under them |
+| `consolidation/PaperLead` | The state of a paper, its way to approval and the act of this reader |
+| `consolidation/HeldCompanies` | The companies of a group as bands: what it owns is solid, what others own is hatched |
+| `accounts/KindLead` | A part nobody can explain, as the hatched end of the whole |
 
 A row that is pointed at and its place in a drawing share one `near`: the page holds it, both take it by `v-model:near`.
 

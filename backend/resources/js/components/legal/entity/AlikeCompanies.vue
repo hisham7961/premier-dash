@@ -47,7 +47,7 @@ function show({ company_ids: ids }) {
 .alike li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); }
 .alike li + li { border-block-start: 1px solid color-mix(in srgb, var(--warning) 28%, transparent); }
 .alike__what { min-width: 0; }
-.alike__name { display: block; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.alike__name { display: block; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .alike__why { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.alike__go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.alike__go { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 </style>

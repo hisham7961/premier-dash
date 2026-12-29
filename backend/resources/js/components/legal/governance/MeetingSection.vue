@@ -5,7 +5,7 @@
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { nameIn } from '../../../lib/legalRisk.js';
@@ -37,7 +37,7 @@ const present = computed(() => props.meeting.attendance.map((one, at) => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.decision.meeting.title')">
+  <Paper :title="t('legal.decision.meeting.title')">
     <div class="meeting">
       <FactList :facts="facts" />
       <h3 class="meeting__title">{{ t('legal.decision.meeting.present') }}</h3>
@@ -49,12 +49,12 @@ const present = computed(() => props.meeting.attendance.map((one, at) => ({
       </ul>
       <p v-else class="meeting__by">{{ t('legal.record.none') }}</p>
     </div>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
 .meeting { padding: var(--space-2) var(--space-4) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
-.meeting__title { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.meeting__title { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-muted); }
 .meeting__who { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .meeting__who li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); }
 .meeting__who li + li { border-block-start: 1px solid var(--border); }

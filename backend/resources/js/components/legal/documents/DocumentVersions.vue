@@ -2,7 +2,7 @@
 /* Every version of one paper, newest first. An older one keeps its file and its page. */
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -15,7 +15,7 @@ const nameOf = (version) => isolateFigures(t('legal.document.versions.name', { n
 </script>
 
 <template>
-  <PageSection v-if="versions.length > 1" :title="t('legal.document.versions.title')">
+  <Paper v-if="versions.length > 1" :title="t('legal.document.versions.title')">
     <ul class="versions">
       <li v-for="version in versions" :key="version.id">
         <span v-if="version.id === document.id" class="versions__here" aria-current="page">{{ nameOf(version) }}</span>
@@ -26,7 +26,7 @@ const nameOf = (version) => isolateFigures(t('legal.document.versions.name', { n
         </div>
       </li>
     </ul>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
@@ -41,7 +41,7 @@ const nameOf = (version) => isolateFigures(t('legal.document.versions.name', { n
     border-block-end: 1px solid var(--border);
 }
 .versions li:last-child { border-block-end: 0; }
-.versions a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.versions__here { font-weight: 500; }
+.versions a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
+.versions__here { font-weight: var(--weight-word); }
 .versions__when { display: inline-flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
 </style>

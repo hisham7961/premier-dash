@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import BookLines from './BookLines.vue';
 import FactList from '../FactList.vue';
 import OpeningRows from '../OpeningRows.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RowList from '../RowList.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
@@ -72,7 +72,7 @@ const close = (book) => dialog.ask({
 </script>
 
 <template>
-  <PageSection :title="t('legal.books.title')" :subtitle="meta ? textOf(meta.note, locale) : null">
+  <Paper :title="t('legal.books.title')" :subtitle="meta ? textOf(meta.note, locale) : null">
     <template v-if="mayAdd && meta?.source" #actions>
       <UiButton size="sm" @click="read">{{ t('legal.books.add') }}</UiButton>
     </template>
@@ -91,11 +91,11 @@ const close = (book) => dialog.ask({
       </OpeningRows>
       <p v-else class="books__none">{{ t('legal.books.none') }}</p>
     </ResourceState>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
-.books__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.books__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .books__why { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .books__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

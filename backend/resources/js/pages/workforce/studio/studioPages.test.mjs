@@ -21,9 +21,7 @@ const says = (text, ...all) => all.forEach((one) => assert.match(text, one));
 
 test('the studio tells who is on the way, what each waits for, who could help and why', async () => {
     const page = await open('/workforce/studio');
-    says(page.text(), /Draft \(2\)/, /In review \(1\)/, /Reem/, /Ready to be handed in for its tests/, /Name at least one duty\. 2 things are missing in all/, /Take in: Receivables Analyst/, /14 invoices are overdue/, /counted on Dec 22, 2026/, /3\.200/, /Law and tax\s+Nobody is named/);
-    await page.click('In review (1)');
-    says(page.text(), /Bilal/, /Waits for your approval/);
+    says(page.text(), /Draft\s*2/, /In review\s*1/, /Reem/, /Bilal/, /Waits for your approval/, /Ready to be handed in for its tests/, /Name at least one duty\. 2 things are missing in all/, /Take in: Receivables Analyst/, /14 invoices are overdue/, /counted on Dec 22, 2026/, /3\.200/, /Law and tax\s+Nobody is named/);
     page.close();
 });
 
@@ -89,7 +87,7 @@ test('an advice to specialise begins the version without the skill it is weak at
         [`POST ${HERE}/deployments/12/versions`]: { data: { id: REEM } }, [`POST ${HERE}/quality/advice/carried-out`]: { data: { id: 7 } },
     });
     says(page.text(), /sales: 10 of 10 accepted the first time/);
-    assert.doesNotMatch(page.text(), /Bilal/, 'it is for the one it was worked out for, and nobody else is offered');
+    assert.doesNotMatch(page.all('div').findLast((one) => String(one.props['aria-modal']) === 'true').text(), /Bilal/, 'it is for the one it was worked out for, and nobody else is offered');
     await page.click('Write it');
     assert.deepEqual(sent(page), [['POST', '/deployments/12/versions', { lock_version: 4, terms }], ['POST', '/quality/advice/carried-out', { note: 'sealed-note' }]]);
     page.close();
@@ -109,7 +107,7 @@ test('the first question offers roles by what the office lacks, and finds them b
     await new Promise((then) => { setTimeout(then, 600); }); // it asks once the typing stops
     says(page.text(), /Market Researcher/);
     assert.doesNotMatch(page.text(), /Chief of Staff/);
-    await page.click('From nothing');
+    await page.fill('From nothing', 'own');
     says(page.text(), /at least one duty and one skill/);
     page.close();
 });

@@ -1,7 +1,7 @@
 <script setup>
 /*
- * The tax a cash-flow statement knows of: what each authority is owed, for which period, on which
- * day, and what of it the statement counts.
+ * The tax a cash-flow statement knows of: what it comes to, and under it what each authority is owed, for which period and on which day. A
+ * payment is counted whole unless its line says otherwise.
  *
  * A return that was handed in and an assessment are commitments. What the rules work out for a period
  * with neither is counted with the assumptions and in no other balance. Each says whether it is on
@@ -9,13 +9,14 @@
  * counted twice.
  */
 import { computed } from 'vue';
-import FigureStrip from '../../FigureStrip.vue';
-import FigureTable from '../scenario/FigureTable.vue';
+import DueRows from '../../planning/DueRows.vue';
+import FigureText from '../../ui/FigureText.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import OpenableLink from '../OpenableLink.vue';
-import UiCard from '../../UiCard.vue';
-import { isolateFigures } from '../../figureText.js';
+import Tile from '../../layout/Tile.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateRange } from '../../../lib/format.js';
+import { decimalSign } from '../../../lib/money.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -24,65 +25,54 @@ const props = defineProps({
     taxes: { type: Object, required: true },
     /** What the server says of them, in the reader's language. */
     said: { type: Array, default: () => [] },
+    wide: { type: Number, default: 12 },
 });
 
 const { t, locale } = useI18n();
 const word = (key, params) => t(`cashFlow.tax.${key}`, params);
 
-function whenOf({ on, placement }) {
-    if (on === null) return t('legal.scenario.noDate');
-    const date = formatDate(on, locale.value);
+const ASIDE = { beyond_the_horizon: 'afterIt', before_the_statement_begins: 'beforeIt' };
+const items = computed(() => props.taxes.items.map((item) => {
+    const what = word('item', { tax: inLocale(item, 'label', locale.value), place: inLocale(item, 'place', locale.value) });
+    const period = formatDateRange(item.period.from, item.period.to, locale.value);
 
-    return { beyond_the_horizon: t('cashFlow.supposed.after', { date }), before_the_statement_begins: t('cashFlow.supposed.before', { date }) }[placement] ?? date;
-}
-
-const table = computed(() => ({
-    columns: [
-        { key: 'what', label: word('tax'), primary: true },
-        { key: 'when', label: word('due') },
-        { key: 'amount', label: word('amount'), kind: 'money' },
-        { key: 'counted', label: word('counted'), kind: 'money', none: t('cashFlow.supposed.notCounted') },
-    ],
-    rows: props.taxes.items.map((item) => {
-        const what = word('item', { tax: inLocale(item, 'label', locale.value), place: inLocale(item, 'place', locale.value) });
-        const period = formatDateRange(item.period.from, item.period.to, locale.value);
-
-        return {
-            key: item.key,
-            what,
-            // One tax is here once for each period it is owed for.
-            named: word('named', { what, period }),
-            // An amount that is missing brings its own reason, beneath the table.
-            under: [
-                period,
-                inLocale(item.kind, 'label', locale.value),
-                item.standing !== 'owed' && isAvailable(item.amount) && (inLocale(item, 'why', locale.value) ?? word(`standing.${item.standing}`)),
-            ].filter(Boolean),
-            when: whenOf(item),
-            amount: item.amount,
-            counted: item.counted,
-        };
-    }),
-    notes: [props.taxes.items.some(({ counted, amount }) => counted && counted.currency !== amount.currency) && t('cashFlow.supposed.rate', { date: formatDate(props.taxes.converted_on, locale.value) })],
+    return {
+        key: item.key, on: item.on, name: what,
+        // One tax is here once for each period it is owed for.
+        named: word('named', { what, period }),
+        also: item.on === null ? t('legal.scenario.noDate') : ASIDE[item.placement] && t(`cashFlow.due.${ASIDE[item.placement]}`),
+        // An amount that is missing brings its own reason, beneath the rows.
+        says: [
+            period,
+            inLocale(item.kind, 'label', locale.value),
+            item.standing !== 'owed' && isAvailable(item.amount) && (inLocale(item, 'why', locale.value) ?? word(`standing.${item.standing}`)),
+        ],
+        metric: item.amount, counted: item.counted,
+    };
 }));
+const notes = computed(() => [props.taxes.items.some(({ counted, amount }) => counted && counted.currency !== amount.currency) && t('cashFlow.supposed.rate', { date: formatDate(props.taxes.converted_on, locale.value) })]);
 const totals = computed(() => [
     { key: 'filed', label: word('filed'), metric: props.taxes.filed.in_window },
     { key: 'workedOut', label: word('workedOut'), metric: props.taxes.worked_out.in_window },
-]);
+// What comes to nothing says nothing, unless both do.
+].filter(({ metric }, n, all) => !isAvailable(metric) || decimalSign(metric.value) !== 0 || (n === 0 && all.every(({ metric: one }) => isAvailable(one) && decimalSign(one.value) === 0))));
 </script>
 
 <template>
-  <UiCard :title="word('title')" :subtitle="word('subtitle')" padded>
-    <template #actions><OpenableLink class="open" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></template>
-
-    <FigureStrip :figures="totals" />
-    <FigureTable :table="table" class="payments" />
-    <p v-for="sentence in said" :key="sentence" class="said">{{ isolateFigures(sentence) }}</p>
-  </UiCard>
+  <Tile :title="word('title')" :wide="wide">
+    <template #acts><OpenableLink class="open" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></template>
+    <dl class="sums">
+      <div v-for="one in totals" :key="one.key"><dd class="big"><FigureText :metric="one.metric" /></dd><dt>{{ one.label }}</dt></div>
+    </dl>
+    <DueRows :label="word('title')" :items="items" :notes="notes" />
+    <template v-if="said.length > 0" #foot><NoteLine :notes="said" /></template>
+  </Tile>
 </template>
 
 <style scoped>
-.said { max-width: 78ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.payments { margin-block-start: var(--space-3); }
-.open { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.sums { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin: 0 0 var(--space-4); }
+.sums > div { display: flex; flex-direction: column; }
+.sums dd { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); }
+.sums dt { font-size: var(--type-1); color: var(--text-2); }
+.open { font-size: var(--type-1); font-weight: var(--weight-word); color: inherit; text-underline-offset: 4px; }
 </style>

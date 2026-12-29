@@ -35,7 +35,7 @@ test('the pages under the title of the academy have no way back to that same tit
 
 test('the academy says of each employee what it may do because it passed, what not yet, and who was never tested', async () => {
     const page = await open('/workforce/academy');
-    all(page, /Nour.*Passed in part/, /Financial analysis/, /Hessa.*Never tested/, /Jan 8, 2027/, /Salem/);
+    all(page, /Nour.*Passed in part/, /Financial analysis/, /Never tested.*Hessa/, /Jan 8, 2027/, /Salem/);
     assert.equal(leads(page, '/workforce/academy/employees/12'), true);
     assert.doesNotMatch(read(page), /point|badge|streak|level|score/i);
     page.close();
@@ -102,8 +102,9 @@ test('a test reads as expected beside got, with the reckoning, and tells wrong f
 });
 
 test('a paper is a draft until a person read it beside what was understood, and one that tries to give orders is said', async () => {
-    const list = await open('/workforce/academy/materials', { [`${HERE}/academy/materials`]: its.materials() });
-    all(list, /إجراء عدّ الرفوف.*Draft/, /سياسة المرتجعات.*In use/);
+    const list = await open('/workforce/academy/materials', { [`${HERE}/academy/materials`]: its.materials(), [`${HERE}/academy/materials/33`]: its.material() });
+    all(list, /إجراء عدّ الرفوف.*Draft/, /سياسة المرتجعات.*In use/, /تُعد الرفوف من اليمين/);
+    assert.equal(leads(list, '/workforce/academy/materials/33'), true, 'the paper beside the list has a page of its own');
     list.close();
 
     const page = await open('/workforce/academy/materials/33', { [`${HERE}/academy/materials/33`]: its.material(), [`PUT ${HERE}/academy/materials/33/read`]: its.material('read') });
@@ -131,7 +132,7 @@ test('an exercise is set for a skill, out of the books of an invented company, w
         [`${HERE}/academy/exercises`]: its.exercises(), [`${HERE}/academy/curricula`]: its.curricula(), [`${HERE}/skills`]: its.skills(), [`${HERE}/academy/practice`]: its.practice(),
         [`POST ${HERE}/academy/exercises`]: its.exercises().data[0],
     });
-    all(page, /Period ?The month before this one/, /Sales ?830\.000 KWD/, /700\.000 \+ 100\.000 \+ 30\.000/, /Before the season.*What the season sells/);
+    all(page, /Period.{0,3}The month before this one/, /Sales ?830\.000 KWD/, /700\.000 \+ 100\.000 \+ 30\.000/, /Before the season.*What the season sells/);
     await page.click('Set an exercise');
     await page.fill('Skill', 'commerce');
     await page.click('Go on');
@@ -148,8 +149,7 @@ test('an exercise is set for a skill, out of the books of an invented company, w
 
 test('a remark is answered with what becomes of it, and one of closed work says only that it was made', async () => {
     const page = await open('/workforce/academy/feedback', { [`${HERE}/academy/feedback`]: its.feedback(), [`POST ${HERE}/academy/feedback/41/review`]: { data: its.answered(41) } });
-    all(page, /المرتجعات ناقصة/, /A correction it remembers/, /closed to you/);
-    assert.equal(leads(page, '/workforce/memory/88'), true);
+    all(page, /المرتجعات ناقصة/, /يُحسب الهامش بعد المرتجعات/);
     await page.click('Answer it');
     await page.fill('Is it right?', 'yes');
     await page.fill('What is to be made of it?', 'terms');
@@ -157,6 +157,14 @@ test('a remark is answered with what becomes of it, and one of closed work says 
     await page.click('Decide');
     assert.deepEqual(sent(page), [['POST', '/academy/feedback/41/review', { accepts: true, becomes: 'terms', terms: { also: 'اذكر المرتجعات دائماً.' }, lock_version: 1 }]]);
     page.close();
+
+    const settled = await open('/workforce/academy/feedback?open=40', { [`${HERE}/academy/feedback`]: its.feedback() });
+    all(settled, /A correction it remembers/);
+    assert.equal(leads(settled, '/workforce/memory/88'), true);
+    settled.close();
+    const closed = await open('/workforce/academy/feedback?open=39', { [`${HERE}/academy/feedback`]: its.feedback() });
+    all(closed, /closed to you/);
+    closed.close();
 
     const own = await open('/workforce/academy/feedback', { [`${HERE}/academy/feedback`]: its.feedback([its.answered()], false) });
     all(own, /You see what you said yourself/);
@@ -184,13 +192,14 @@ test('under a result, useful is one touch and wrong asks for the reason, and wha
 
 test('between two shares lie points, and no growth by per cent', async () => {
     const share = (value) => ({ value, unit: '%' });
-    const page = await open('/workforce/lessons', { [`${HERE}/academy/lessons`]: its.lessons([its.lessonRow('reviewed', { forecast: share('55'), observed: share('61'), difference: share('6') })]) });
+    const its55 = { forecast: share('55'), observed: share('61'), difference: share('6') };
+    const page = await open('/workforce/lessons', { [`${HERE}/academy/lessons`]: its.lessons([its.lessonRow('reviewed', its55)]), [`${HERE}/academy/lessons/61`]: its.lesson('reviewed', its55) });
     all(page, /55 %/, /61 %/, /\+6\W* percentage points/);
     page.close();
 });
 
 test('a lesson sets expected beside what came, names how sure the cause is, and moves on by what the reader may', async () => {
-    const list = await open('/workforce/lessons', { [`${HERE}/academy/lessons`]: its.lessons() });
+    const list = await open('/workforce/lessons', { [`${HERE}/academy/lessons`]: its.lessons(), [`${HERE}/academy/lessons/61`]: its.lesson('reviewed') });
     all(list, /الصابون قبل العيد/, /KWD 1,200|1,200.*KWD/, /-249\.5|−249\.5/, /Not known yet/);
     list.close();
 

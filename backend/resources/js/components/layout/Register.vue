@@ -17,11 +17,12 @@
  * something about, with the press that turns the register into them. A lens is a narrowing the server itself knows; one
  * whose count nobody can state honestly carries none rather than a guess.
  *
- * A list opens in one of three ways (`opening`), by what it is asked for:
+ * A list opens in one of four ways (`opening`), by what it is asked for:
  *
  *     corner   the count, the drawing beside it, a `second` figure at the end and the exception gripping into the corner under it
  *     across   the figures in one line with the exception in the corner above, and under them one drawing over the whole width
  *     blocks   no great drawing: the `second` figure is a block of its matter, beside it the count and what it is made of, then the exception
+ *     line     no piece at all: another piece of the page leads already, so the name and the count stand in one line over the bar
  *
  * The drawing is made of the list's own figures (`records/Horizon`, `records/PartsBand`, `records/Shelves`): pressed, they narrow the register
  * too. Without one the head is a low piece and the exception stands beside it. A list narrowed to nothing has the low head, because the
@@ -59,7 +60,7 @@ const props = defineProps({
     exception: { type: Object, default: null },
     /** The matter of the leading piece: black, unless a page has one block of colour lead (customers: orchid). */
     hue: { type: String, default: 'ink' },
-    /** `corner`, `across` or `blocks`: how the head is laid out. */
+    /** `corner`, `across`, `blocks` or `line`: how the head is laid out. */
     opening: { type: String, default: 'corner' },
     /** The matter of the second figure where it is a block of its own. */
     secondHue: { type: String, default: 'azure' },
@@ -112,7 +113,12 @@ const BUTTON = [64, 64];
 
 <template>
   <section class="reg" :aria-label="label">
-    <header ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited }]">
+    <header v-if="opening === 'line'" class="reg__line">
+      <h2>{{ noun }} <b v-if="counted"><FigureText :value="held" kind="count" /></b></h2>
+      <NoteLine v-if="notes.filter(Boolean).length > 0" class="reg__notes" :notes="notes" />
+      <div v-if="$slots.acts" class="reg__acts"><slot name="acts" /></div>
+    </header>
+    <header v-else ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited }]">
       <Piece v-if="isBlocks && hasSecond()" :hue="secondHue" class="reg__matter"><slot name="second"><span class="reg__coming" aria-hidden="true" /></slot></Piece>
       <Piece :hue="hue" class="reg__lead" :grips="grips() ? { [opening === 'across' ? 'te' : 'be']: CORNER } : {}">
         <div class="reg__held">
@@ -168,6 +174,10 @@ const BUTTON = [64, 64];
 </template>
 
 <style scoped>
+.reg__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-2) 0; }
+.reg__line h2 { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.reg__line b { font-weight: var(--weight-lead); }
+.reg__line .reg__acts { margin-inline-start: auto; }
 .reg { --table-inset: var(--space-5); --control-ground: var(--tile); --now: var(--bone); --on-now: var(--on-bone); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); min-width: 0; color: var(--text); }
 
 .reg__head { position: relative; display: flex; flex-wrap: wrap; gap: var(--frame-gap); min-width: 0; }

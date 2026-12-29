@@ -5,7 +5,7 @@
  */
 import FirstFew from '../../../components/FirstFew.vue';
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import { formatList } from '../../../lib/format.js';
@@ -33,7 +33,7 @@ const rows = computed(() => needsOfAll(store.parts).map((need) => ({
 </script>
 
 <template>
-  <PageSection id="needs" :title="t('legal.needs.all')" :subtitle="t('legal.needs.intro')">
+  <Paper id="needs" :title="t('legal.needs.all')" :subtitle="t('legal.needs.intro')">
     <ResourceState :resource="store.resource" :rows="6"><FirstFew v-slot="{ rows: shown }" :rows="rows" :most="6"><RowList :rows="shown" /></FirstFew></ResourceState>
-  </PageSection>
+  </Paper>
 </template>

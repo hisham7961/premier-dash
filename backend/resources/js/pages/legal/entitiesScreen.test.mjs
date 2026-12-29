@@ -38,10 +38,12 @@ test('companies that exist and companies that are planned are counted apart', as
     const answers = list({ name: 'Example One' }, { name: 'Example Two' }, { name: 'Example Planned', kind: 'planned', source: 'planned', company_links: [] });
     const text = await visit('/legal/entities', answers);
 
-    inOrder(text, '2 registered companies', 'Example One', 'Example Two', '1 planned company', 'They do not exist yet.', 'Example Planned');
+    inOrder(text, 'They do not exist yet.', '2 registered companies', '1 planned company', 'Example One', 'Example Two', 'Example Planned', 'Not formed yet');
     assert.doesNotMatch(text, /\b3\b/, 'no count adds the two together');
-    assert.deepEqual([times(text, 'Standing'), times(text, 'Active')], [1, 2], 'a company that does not exist yet has no standing');
-    inOrder(text, 'Standing', 'They do not exist yet.', 'To be formed in');
+    assert.doesNotMatch(text, /Active/, 'the usual standing needs no word');
+
+    const asleep = await visit('/legal/entities', list({ name: 'Example One', status: 'dormant' }, { name: 'Example Planned', kind: 'planned', source: 'planned', company_links: [], status: 'dormant' }));
+    assert.equal(times(asleep, 'Dormant'), 1, 'a company that does not exist yet has no standing');
 });
 
 test('each source of figures has its own words, and a company with no ERP is not a fault', async () => {
@@ -259,10 +261,11 @@ test('what is missing is named and counted, and a part nobody filled in reads as
 
     const text = await overview(answer, {}, (page) => {
         const said = tones(page);
-        assert.deepEqual([said['Not known'], said['To check'], said['In order']], ['warning', 'info', 'positive']);
+        assert.deepEqual([said['Not known'], said['To check'], said['In order']], ['warning', undefined, undefined], 'only what is not known and what is wrong has a mark of its own');
     });
+    inOrder(text, 'Who runs it', 'To check', 'Who the company is', 'In order');
     inOrder(text, '2 things are missing', 'Tax classification, Tax residency', 'One more is on record and nobody has checked it.', 'Tax standing', '2 not recorded', 'Nobody has recorded this.');
-    inOrder(text, 'Where it operates', 'Nothing is recorded here', 'Not known');
+    inOrder(text, 'Where it operates', 'Not known', 'Nothing is recorded here');
     assert.doesNotMatch(text, /\d+\s?% (complete|compliant)/, 'a share of a list is not a measure of anything');
 
     const many = Array.from({ length: 11 }, (_, at) => lack(`Thing ${at + 1}`, 'nothing_recorded', 'Nobody has recorded this.'));
@@ -293,7 +296,7 @@ test('a figure that cannot be given says why, and one from no books at all is no
 
 test('a duty nobody could settle is said, and no duty on record is not a clean bill', async () => {
     const some = await overview(twin({ obligations: { on_record: 2, counts: { pending: 1, unknown: 1 }, next_due_on: '2027-01-30', unanswered: 1 } }));
-    inOrder(some, 'Still to do', '1', 'Not known', '1', 'Next one due', 'Jan 30, 2027', 'One rule could not be answered');
+    inOrder(some, 'Next one due', 'Jan 30, 2027', 'Still to do', '1', 'Not known', '1', 'One rule could not be answered');
 
     const none = await overview(twin());
     assert.match(none, /No duty is on record\. That does not mean there is none\./);

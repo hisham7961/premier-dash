@@ -6,8 +6,9 @@
  * reads, with the button that settles it, because a count beside it would already have been believed.
  */
 import { computed, ref } from 'vue';
+import AnswerLead from '../AnswerLead.vue';
 import DayDialog from './DayDialog.vue';
-import LeadFigure from '../../LeadFigure.vue';
+import LifeSpan from '../LifeSpan.vue';
 import RefusalNote from '../RefusalNote.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
@@ -17,7 +18,7 @@ import { isolateFigures } from '../../figureText.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ document: { type: Object, required: true } });
+const props = defineProps({ document: { type: Object, required: true }, grips: { type: Object, default: undefined } });
 const emit = defineEmits(['changed']);
 
 const { t, locale } = useI18n();
@@ -48,7 +49,7 @@ async function record(on) {
 </script>
 
 <template>
-  <LeadFigure :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" kind="count">
+  <AnswerLead :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" :large="days === null && Boolean(expiry.expires_on)" kind="count" :grips="grips">
     <template #answer>
       <div v-if="days !== null" class="line">
         <StatusChip v-if="current && TONES[expiry.position]" :tone="TONES[expiry.position]" :label="t(`legal.document.view.${expiry.position}`, { n: expiry.window_days })" />
@@ -71,7 +72,8 @@ async function record(on) {
       </p>
       <RefusalNote v-if="!renewing" :reasons="refusals" />
     </template>
-  </LeadFigure>
+    <template v-if="days !== null" #default><LifeSpan :from="document.issued_on" :to="expiry.expires_on" :near="expiry.window_days" :marks="document.renewal ? [{ key: 'renewal', on: document.renewal.due_on, name: t('legal.document.renewal.record') }] : []" /></template>
+  </AnswerLead>
 
   <DayDialog
     :open="renewing"
@@ -87,7 +89,7 @@ async function record(on) {
 </template>
 
 <style scoped>
-.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 .acts:empty { display: none; }
 </style>

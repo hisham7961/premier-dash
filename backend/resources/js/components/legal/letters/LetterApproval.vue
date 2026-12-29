@@ -6,7 +6,7 @@
  * something else, and the page says so instead of showing "approved".
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDateTime } from '../../../lib/format.js';
@@ -48,7 +48,7 @@ const notes = computed(() => (props.letter.masked ? [] : [
 </script>
 
 <template>
-  <PageSection :title="t('legal.letter.approval.title')">
+  <Paper :title="t('legal.letter.approval.title')">
     <template #actions>
       <UiButton v-if="approval" size="sm" variant="ghost" @click="emit('read')">{{ t('legal.letter.approval.read') }}</UiButton>
     </template>
@@ -63,7 +63,7 @@ const notes = computed(() => (props.letter.masked ? [] : [
       <p v-else-if="standing" class="line">{{ isolateFigures(standing) }}</p>
       <p v-for="note in notes" :key="note.key" class="line">{{ note.label }}: <bdi>{{ note.words }}</bdi></p>
     </div>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>

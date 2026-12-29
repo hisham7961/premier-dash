@@ -16,5 +16,5 @@ const lines = computed(() => [
 <template><p class="whom"><span v-for="line in lines" :key="line">{{ isolateFigures(line) }}</span></p></template>
 
 <style scoped>
-.whom { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.whom { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

@@ -1,0 +1,53 @@
+<script setup>
+/*
+ * The advice laid out by what it asks and what it weighs: the first priority on top, little work at the start. So what is worth most and takes
+ * least stands in the first corner. A mark is one piece of advice in the hue of what it is about; one nobody has taken up yet is open.
+ *
+ *     <AdviceField :items="[{ id, priority, effort: { value, name }, area, areaName, name, state, stateName, to }]" :label :priority-of="(n) => …" />
+ */
+import { computed, ref } from 'vue';
+import { isolateFigures } from '../../figureText.js';
+import { RouterLink } from 'vue-router';
+
+const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, efforts: { type: Array, required: true }, priorityOf: { type: Function, required: true } });
+const HUES = { site: 'teal', content: 'violet', reputation: 'orchid' };
+const near = ref(null);
+const priorities = computed(() => [...new Set(props.items.map(({ priority }) => priority))].sort((one, other) => one - other));
+const cell = (priority, effort) => props.items.filter((one) => one.priority === priority && one.effort === effort);
+const areas = computed(() => [...new Map(props.items.map((one) => [one.area, one.areaName]))].map(([key, name]) => ({ key, name, hue: HUES[key] ?? 'graphite', held: props.items.filter(({ area }) => area === key).length })));
+const said = computed(() => props.items.find(({ id }) => id === near.value) ?? null);
+</script>
+
+<template>
+  <div class="field" role="group" :aria-label="label">
+    <div class="field__grid" :style="{ '--across': efforts.length }">
+      <template v-for="priority in priorities" :key="priority">
+        <span class="field__row">{{ isolateFigures(priorityOf(priority)) }}</span>
+        <div v-for="effort in efforts" :key="effort.value" class="field__cell">
+          <RouterLink v-for="one in cell(priority, effort.value)" :key="one.id" :to="one.to" :class="[`hue-${HUES[one.area] ?? 'graphite'}`, { 'is-open': one.state === 'proposed', 'is-over': !['proposed', 'taken'].includes(one.state) }]" :aria-label="`${one.name} (${one.stateName})`" :title="one.name" @pointerenter="near = one.id" @pointerleave="near = null" @focus="near = one.id" @blur="near = null" />
+        </div>
+      </template>
+      <span class="field__row" />
+      <span v-for="effort in efforts" :key="effort.value" class="field__effort">{{ effort.name }}</span>
+    </div>
+    <p class="field__says"><template v-if="said"><b>{{ isolateFigures(said.name) }}</b> {{ said.stateName }}</template><template v-else><span v-for="one in areas" :key="one.key" :class="`hue-${one.hue}`"><i aria-hidden="true" />{{ one.name }} <b class="num">{{ one.held }}</b></span></template></p>
+  </div>
+</template>
+
+<style scoped>
+.field { display: grid; gap: var(--space-4); min-width: 0; margin-block: auto; }
+.field__grid { display: grid; grid-template-columns: max-content repeat(var(--across), minmax(0, 1fr)); gap: var(--space-2); }
+.field__row { align-self: center; padding-inline-end: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
+.field__cell { display: flex; flex-wrap: wrap; align-content: center; gap: var(--space-2); min-block-size: 62px; padding: var(--space-3); border-radius: var(--corner-inner); background: var(--ring-rest); }
+.field__cell a { inline-size: 32px; block-size: 32px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--hue-lit), var(--hue-deep)); transition: transform 0.18s; }
+.field__cell .is-open { background: none; box-shadow: inset 0 0 0 6px var(--hue); }
+.field__cell .is-over { background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 6px); }
+.field__cell a:hover, .field__cell a:focus-visible { transform: scale(1.14); }
+.field__effort { font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); padding-inline: var(--space-3); }
+.field__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0; min-block-size: 2.8em; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.field__says b { font-weight: var(--weight-name); color: var(--text); }
+.field__says span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.field__says i { inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--hue); }
+@media (max-width: 560px) { .field__grid { grid-template-columns: repeat(var(--across), minmax(0, 1fr)); } .field__row { grid-column: 1 / -1; } .field__row:empty { display: none; } .field__effort { padding-inline: 0; } .field__cell { padding: var(--space-2); } }
+@media (prefers-reduced-motion: reduce) { .field__cell a { transition: none; } }
+</style>

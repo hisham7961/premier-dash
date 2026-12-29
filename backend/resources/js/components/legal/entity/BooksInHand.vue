@@ -7,7 +7,7 @@
  * which record, and nobody is offered one on work of their own.
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
@@ -61,9 +61,10 @@ const more = {
 </script>
 
 <template>
-  <PageSection v-if="lists.length > 0 || hand.state.value !== 'ready'" :title="t('legal.books.hand.title')" :subtitle="t('legal.books.hand.body')">
+  <Paper v-if="lists.length > 0 || hand.state.value !== 'ready'" :title="t('legal.books.hand.title')" :subtitle="t('legal.books.hand.body')">
     <ResourceState :resource="hand" :rows="2">
       <p v-if="cut" class="hand__cut">{{ t('legal.books.hand.firstOnly', { n: formatNumber(hand.data.value.meta.at_most, { locale }) }) }}</p>
+      <div class="hands">
       <div v-for="list in lists" :key="list.key" class="hand">
         <h3 class="hand__name">{{ list.name }}</h3>
         <RowList :rows="list.rows">
@@ -78,13 +79,14 @@ const more = {
           </template>
         </RowList>
       </div>
+      </div>
     </ResourceState>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
-.hand + .hand { margin-block-start: var(--space-4); }
-.hand__name { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.hands { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5) var(--space-6); }
+.hand__name { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .hand__cut { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.hand__amount { font-size: var(--type-1); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.hand__amount { font-size: var(--type-1); font-weight: var(--weight-word); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 </style>

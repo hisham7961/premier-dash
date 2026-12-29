@@ -9,9 +9,15 @@
  */
 import { computed, ref, watch } from 'vue';
 import HowOften from '../../components/legal/settings/HowOften.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import Desk from '../../components/legal/Desk.vue';
+import CountList from '../../components/legal/CountList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NeededFromOutside from '../../components/legal/settings/NeededFromOutside.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import PartsOfTheCenter from '../../components/legal/settings/PartsOfTheCenter.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -21,12 +27,16 @@ import UiSwitch from '../../components/UiSwitch.vue';
 import { legalSettings as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { asWritten } from '../../lib/bilingual.js';
+import { counted } from '../../lib/legalRisk.js';
+import { formatNumber } from '../../lib/format.js';
+import { said } from '../../lib/legalDuty.js';
+import { useLegalPartStore } from '../../stores/legalParts.js';
 import { useAct } from '../../composables/useAct.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
 
-const { t, tn } = useI18n();
+const { t, tn, locale } = useI18n();
 const settings = useCompanyResource((signal) => api.read(signal));
 const now = computed(() => settings.data.value?.data ?? null);
 
@@ -57,6 +67,14 @@ const changed = computed(() => {
     };
 });
 
+/** Those that take two by what they are, whatever is chosen. */
+const fixed = computed(() => now.value.decisions.filter(({ always_needs_two: always }) => always).length);
+const parts = useLegalPartStore();
+parts.ensure();
+const partsOn = computed(() => parts.parts.filter(({ on }) => on).length);
+/** How many subjects are looked at at each rhythm, as chosen here, and none for a rhythm nothing has. */
+const rhythm = computed(() => now.value.cadences.map((one) => ({ key: one.code, label: said(one, locale.value), metric: counted(Object.values(chosen.value.often).filter((code) => code === one.code).length) })).filter(({ metric }) => Number(metric.value) > 0));
+
 const { busy, refusals, run, forget } = useAct();
 
 async function save() {
@@ -75,15 +93,34 @@ function leaveIt() {
   <LegalPage :title="t('legal.centre.title')" :subtitle="t('legal.centre.subtitle')">
     <ResourceState :resource="settings" :rows="8">
       <template v-if="chosen">
-        <TwoPeople :decisions="now.decisions" :chosen="chosen.two" @choose="chosen.two = $event" />
-        <HowOften :subjects="now.subjects" :cadences="now.cadences" :chosen="chosen.often" @choose="chosen.often = $event" />
-        <PageSection :title="t('legal.centre.research')" :subtitle="t('legal.centre.researchIntro')">
-          <div class="research">
-            <UiSwitch v-model="chosen.research" :disabled="!now.paid_research.on && !now.paid_research.could_be_turned_on" :label="t('legal.centre.researchOn')" />
-            <p v-if="now.paid_research.answered_for_by">{{ isolateFigures(t('legal.centre.answersFor', { name: asWritten(now.paid_research.answered_for_by.name) })) }}</p>
-            <p v-else-if="!now.paid_research.could_be_turned_on">{{ t('legal.centre.needs') }}</p>
-          </div>
-        </PageSection>
+        <Gripping form="step" :rows="[110, 130]">
+          <template #lead="{ grips }">
+            <AnswerLead :label="t('legal.folder.twoOf')" :metric="counted(chosen.two.length + fixed)" :why="t('legal.folder.ofParts', { n: formatNumber(now.decisions.length, { locale }) })" :grips="grips">
+              <DotCount :count="chosen.two.length + fixed" :of="now.decisions.length" :lines="5" hue="orchid" />
+            </AnswerLead>
+          </template>
+          <template #beside="{ grips }">
+            <Tile hue="teal" :title="t('legal.folder.partsOn')" to="#parts" :loading="parts.parts.length === 0" :wide="12" :grips="grips">
+              <p class="many">{{ formatNumber(partsOn, { locale }) }}</p>
+              <DotCount :count="partsOn" :of="parts.parts.length" :lines="2" />
+            </Tile>
+          </template>
+          <Tile hue="sky" :title="t('legal.folder.rhythm')" :wide="12"><CountList :items="rhythm" /></Tile>
+        </Gripping>
+
+        <Desk even>
+          <TwoPeople :decisions="now.decisions" :chosen="chosen.two" @choose="chosen.two = $event" />
+          <template #side>
+            <HowOften :subjects="now.subjects" :cadences="now.cadences" :chosen="chosen.often" @choose="chosen.often = $event" />
+            <Paper :title="t('legal.centre.research')" :subtitle="t('legal.centre.researchIntro')">
+              <div class="research">
+                <UiSwitch v-model="chosen.research" :disabled="!now.paid_research.on && !now.paid_research.could_be_turned_on" :label="t('legal.centre.researchOn')" />
+                <p v-if="now.paid_research.answered_for_by">{{ isolateFigures(t('legal.centre.answersFor', { name: asWritten(now.paid_research.answered_for_by.name) })) }}</p>
+                <p v-else-if="!now.paid_research.could_be_turned_on">{{ t('legal.centre.needs') }}</p>
+              </div>
+            </Paper>
+          </template>
+        </Desk>
 
         <div v-if="changed.count > 0" class="save" role="region" :aria-label="t('legal.centre.saving')">
           <RefusalNote :reasons="refusals" />
@@ -95,15 +132,18 @@ function leaveIt() {
         </div>
       </template>
     </ResourceState>
-    <PartsOfTheCenter />
-    <NeededFromOutside />
+    <Desk even>
+      <PartsOfTheCenter />
+      <template #side><NeededFromOutside /></template>
+    </Desk>
   </LegalPage>
 </template>
 
 <style scoped>
-.research { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.many { margin: 0 0 var(--space-3); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.research { display: grid; gap: var(--space-1); }
 .research p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.save { position: sticky; inset-block-end: 12px; z-index: 5; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border-control); border-radius: var(--radius-lg); }
+.save { position: sticky; inset-block-end: 12px; z-index: 5; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--signal); color: var(--on-signal); border-radius: var(--corner-tile); }
 .save__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.save__row p { flex: 1 1 10rem; margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.save__row p { flex: 1 1 10rem; margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); }
 </style>

@@ -30,7 +30,7 @@ One question, one drawing. Where two stand in a row the first is for a page and 
 | Who went up and who fell over some periods | `Ranks` |
 | Parts of one whole | `Ring` or `Split`; `Hundred` with `parts` for "of every hundred"; `Hills` for four parts of very unlike size; `Treemap` for many |
 | How many, one by one | `DotField` over periods, `Dots` for work, `Hundred` for a share |
-| Is it on plan | `Bullet` for several, `Gauge` / `Dial` for one with a goal cut across, `Units` for one far beyond it, `Laps` where a ring has gone round more than once, `Reaches` for a few shares of a hundred |
+| Is it on plan | `Bullet` for several, `Gauge` / `Dial` for one with a goal cut across, `Units` for one far beyond it, `Laps` where a ring has gone round more than once, `Reaches` for a few shares of a hundred, `TaskArc` where the goal is a set of tasks and each is right, wrong or not judged |
 | How far each of these is in each of those | `Capsules` |
 | How strong is each part of one score, and how heavy | `Rose` |
 | How old is what is owed | `Ages` |

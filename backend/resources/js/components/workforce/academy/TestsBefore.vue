@@ -23,9 +23,9 @@ const read = useWorkforceResource((ask) => ask('/academy/trials', { deployment_i
   <WorkforceRegion :title="word('tests')" :resource="read" :is-empty="(answer) => answer.data.length === 0" :empty="word('testsNone')">
     <ul class="tests">
       <li v-for="one in read.data.value.data" :key="one.id">
+        <StateMark :told="markOf('verdict', one.verdict)" />
         <OpenableName :to="`/workforce/academy/trials/${one.id}`"><bdi>{{ formatDateTime(one.asked_at, locale) }}</bdi></OpenableName>
         <span v-if="one.version">{{ isolateFigures(t('workforce.academy.version', { n: one.version.number })) }}</span>
-        <StateMark :told="markOf('verdict', one.verdict)" />
       </li>
     </ul>
     <TablePager v-if="read.data.value.meta.last_page > 1" :meta="read.data.value.meta" :per-page-options="[10]" @page="(to) => { page = to; }" />
@@ -35,6 +35,8 @@ const read = useWorkforceResource((ask) => ask('/academy/trials', { deployment_i
 <style scoped>
 .tests { margin: 0; padding: 0; list-style: none; }
 .tests li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-height: 44px; padding: var(--space-2) 0; font-size: var(--type-1); }
-.tests a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.tests span { color: var(--text-muted); }
+.tests li > :first-child { min-inline-size: 7rem; }
+.tests a { font-weight: var(--weight-word); color: var(--text); text-decoration: none; }
+.tests a:hover { text-decoration: underline; }
+.tests span { color: var(--text-3); }
 </style>

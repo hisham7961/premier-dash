@@ -35,7 +35,7 @@ const says = computed(() => t(`legal.owners.${props.holding.state}`, { known: pe
 
 <style scoped>
 .holding + .holding { margin-block-start: var(--space-4); }
-.holding__class { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.holding__class { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-muted); }
 .holding__says { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .holding__says--wrong { color: var(--danger-text); }
 .holding__bar { display: flex; gap: var(--space-1); block-size: 12px; }

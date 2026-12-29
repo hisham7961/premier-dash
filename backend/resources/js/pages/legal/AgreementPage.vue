@@ -12,16 +12,19 @@ import BoxedRegion from '../../components/legal/BoxedRegion.vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import DataTable from '../../components/DataTable.vue';
 import EvidenceTable from '../../components/legal/crossBorder/EvidenceTable.vue';
-import FactList from '../../components/legal/FactList.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
+import Desk from '../../components/legal/Desk.vue';
+import FactGrid from '../../components/legal/FactGrid.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import RecordState from '../../components/legal/RecordState.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
 import UiButton from '../../components/UiButton.vue';
 import WithholdingAnswer from '../../components/legal/crossBorder/WithholdingAnswer.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
@@ -114,87 +117,94 @@ const notes = computed(() => [
     <CrossBorderTabs />
 
     <RecordState :resource="resource" :title="word('missingTitle')" :body="word('missingBody')">
-      <StandingLead
-        :label="word('standing')"
-        :standing="word(`status.${one.status}`)"
-        :tone="one.status === 'documented' ? 'positive' : 'warning'"
-        :notes="one.reasons.map((reason) => inLocale(reason, 'text', locale))"
-      >
-        <FactList :facts="facts" />
-      </StandingLead>
+      <Gripping form="step" :rows="[130, 150]">
+        <template #lead="{ grips }">
+          <AnswerLead :label="word('standing')" :statement="word(`status.${one.status}`)" :notes="one.reasons.map((reason) => inLocale(reason, 'text', locale))" :grips="grips">
+            <FactGrid :facts="facts" />
+          </AnswerLead>
+        </template>
+        <template #beside="{ grips }">
+          <Tile v-if="one.missing.length > 0" rank="signal" :title="t('legal.folder.lacksOne')" :wide="12" :grips="grips">
+            <ul class="lacks"><li v-for="purpose in one.missing" :key="purpose">{{ word(`purpose.${purpose}`) }}</li></ul>
+            <div v-if="mayWrite" class="acts"><UiButton variant="primary" :loading="opening === 'attach'" @click="acts.attach(one, period)">{{ word('attach') }}</UiButton></div>
+          </Tile>
+          <Tile v-else hue="teal" :title="t('legal.folder.lacksOne')" :wide="12" :grips="grips"><p class="lacks">{{ t('legal.folder.complete') }}</p></Tile>
+        </template>
+        <Tile hue="violet" :title="t('legal.folder.cameTo')" :wide="12">
+          <dl class="worth"><div v-for="figure in figures" :key="figure.key"><dt>{{ figure.label }}</dt><dd><FigureText :metric="figure.metric" kind="money" reason /></dd></div></dl>
+          <p v-if="worked.total.basis && steps.rows.length === 0">{{ isolateFigures(inLocale(worked.total, 'basis', locale)) }}</p>
+        </Tile>
+      </Gripping>
 
-      <PageSection :title="word('workedOut')" :subtitle="worked.total.basis ? isolateFigures(inLocale(worked.total, 'basis', locale)) : null">
-        <div class="parts">
-          <FigureStrip :figures="figures" />
-          <div v-if="steps.rows.length > 0" class="framed">
-            <DataTable :columns="steps.columns" :rows="steps.rows" row-key="key">
-              <template #cell-when="{ row }">{{ row.from === row.to ? formatDate(row.from, locale) : formatDateRange(row.from, row.to, locale) }}</template>
-              <template #cell-days="{ row }">{{ formatNumber(row.days, { locale }) }}</template>
-              <template #cell-balance="{ row }"><MoneyText v-if="row.balance" :metric="asFigure(row.balance)" /><span v-else /></template>
-              <template #cell-amount="{ row }"><MoneyText :metric="asFigure(row.amount)" /></template>
-            </DataTable>
-          </div>
-        </div>
-      </PageSection>
+      <Desk>
+        <Paper v-if="steps.rows.length > 0" :title="word('workedOut')" :subtitle="worked.total.basis ? isolateFigures(inLocale(worked.total, 'basis', locale)) : null">
+            <div class="framed">
+              <DataTable :columns="steps.columns" :rows="steps.rows" row-key="key">
+                <template #cell-when="{ row }">{{ row.from === row.to ? formatDate(row.from, locale) : formatDateRange(row.from, row.to, locale) }}</template>
+                <template #cell-days="{ row }">{{ formatNumber(row.days, { locale }) }}</template>
+                <template #cell-balance="{ row }"><MoneyText v-if="row.balance" :metric="asFigure(row.balance)" /><span v-else /></template>
+                <template #cell-amount="{ row }"><MoneyText :metric="asFigure(row.amount)" /></template>
+              </DataTable>
+            </div>
+        </Paper>
+        <Paper v-if="one.may_enter.length > 0" :title="word('entries')" :framed="one.entries.length > 0">
+          <template #actions>
+            <UiButton v-if="mayWrite && one.entries.length > 0" size="sm" :loading="opening === 'enter'" @click="acts.enter(one)">{{ word('enter') }}</UiButton>
+          </template>
+          <DataTable v-if="one.entries.length > 0" :columns="entryColumns" :rows="one.entries">
+            <template #cell-kind="{ row }">
+              {{ t(`legal.crossBorder.flow.${row.kind}`) }}
+              <span v-if="row.period_from" class="under">{{ isolateFigures(formatDateRange(row.period_from, row.period_to, locale)) }}</span>
+              <span v-if="row.note" class="under"><bdi>{{ row.note }}</bdi></span>
+            </template>
+            <template #cell-on="{ row }">{{ formatDate(row.on, locale) }}</template>
+            <template #cell-amount="{ row }">
+              <MoneyText v-if="row.amount" :metric="asFigure(row.amount)" />
+            </template>
+            <template #cell-shares="{ row }">
+              <ul class="shares">
+                <li v-for="share in row.shares" :key="share.share_id">
+                  <span><bdi>{{ shareName(share) }}</bdi> <span class="under">{{ isolateFigures(percentText(share.percent)) }}</span></span>
+                  <MoneyText v-if="share.amount" :metric="asFigure(share.amount)" />
+                </li>
+              </ul>
+            </template>
+            <template #cell-act="{ row }">
+              <UiButton size="sm" variant="ghost" @click="acts.strike(one, row)">{{ word('remove') }}</UiButton>
+            </template>
+          </DataTable>
+          <NothingYet v-else :text="word('noEntries')">
+            <UiButton v-if="mayWrite" size="sm" :loading="opening === 'enter'" @click="acts.enter(one)">{{ word('enter') }}</UiButton>
+          </NothingYet>
+        </Paper>
+        <Paper :title="word('evidence')" :subtitle="word('evidenceNote')" framed>
+          <template #actions>
+            <UiButton v-if="mayWrite" size="sm" :loading="opening === 'attach'" @click="acts.attach(one, period)">{{ word('attach') }}</UiButton>
+          </template>
+          <EvidenceTable :evidence="one.evidence" :missing="one.missing" :may-write="mayWrite" @detach="(paper) => acts.detach(one, paper)" />
+        </Paper>
+        <template #side>
+          <Paper v-if="PAID_UNDER.includes(one.kind)" :title="t('legal.crossBorder.withhold.title')">
+            <template #actions>
+              <UiButton v-if="mayWorkOut && one.withholding" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.workAgain') }}</UiButton>
+            </template>
+            <BoxedRegion v-if="one.withholding"><WithholdingAnswer :answer="one.withholding" /></BoxedRegion>
+            <NothingYet v-else :text="t('legal.crossBorder.withhold.never')">
+              <UiButton v-if="mayWorkOut" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.work') }}</UiButton>
+            </NothingYet>
+          </Paper>
+          <Paper v-if="one.kind !== 'dividend'" :title="word('workpaper')">
+            <p class="file">
+              <router-link v-if="one.workpaper" :to="`/legal/cross-border/transfer-pricing/${one.workpaper.id}`">
+                {{ isolateFigures(t('legal.crossBorder.pricing.version', { n: one.workpaper.version })) }}
+              </router-link>
+              <template v-if="one.workpaper">{{ t(`legal.crossBorder.pricing.state.${one.workpaper.state}`) }}</template>
+              <template v-else>{{ word('noWorkpaper') }} <router-link to="/legal/cross-border/transfer-pricing">{{ t('legal.crossBorder.tabs.pricing') }}</router-link></template>
+            </p>
+          </Paper>
+        </template>
+      </Desk>
       <ListNotes :notes="notes" />
-
-      <PageSection :title="word('evidence')" :subtitle="word('evidenceNote')" framed>
-        <template #actions>
-          <UiButton v-if="mayWrite" size="sm" :loading="opening === 'attach'" @click="acts.attach(one, period)">{{ word('attach') }}</UiButton>
-        </template>
-        <EvidenceTable :evidence="one.evidence" :missing="one.missing" :may-write="mayWrite" @detach="(paper) => acts.detach(one, paper)" />
-      </PageSection>
-
-      <PageSection v-if="one.may_enter.length > 0" :title="word('entries')" :framed="one.entries.length > 0">
-        <template #actions>
-          <UiButton v-if="mayWrite && one.entries.length > 0" size="sm" :loading="opening === 'enter'" @click="acts.enter(one)">{{ word('enter') }}</UiButton>
-        </template>
-        <DataTable v-if="one.entries.length > 0" :columns="entryColumns" :rows="one.entries">
-          <template #cell-kind="{ row }">
-            {{ t(`legal.crossBorder.flow.${row.kind}`) }}
-            <span v-if="row.period_from" class="under">{{ isolateFigures(formatDateRange(row.period_from, row.period_to, locale)) }}</span>
-            <span v-if="row.note" class="under"><bdi>{{ row.note }}</bdi></span>
-          </template>
-          <template #cell-on="{ row }">{{ formatDate(row.on, locale) }}</template>
-          <template #cell-amount="{ row }">
-            <MoneyText v-if="row.amount" :metric="asFigure(row.amount)" />
-          </template>
-          <template #cell-shares="{ row }">
-            <ul class="shares">
-              <li v-for="share in row.shares" :key="share.share_id">
-                <span><bdi>{{ shareName(share) }}</bdi> <span class="under">{{ isolateFigures(percentText(share.percent)) }}</span></span>
-                <MoneyText v-if="share.amount" :metric="asFigure(share.amount)" />
-              </li>
-            </ul>
-          </template>
-          <template #cell-act="{ row }">
-            <UiButton size="sm" variant="ghost" @click="acts.strike(one, row)">{{ word('remove') }}</UiButton>
-          </template>
-        </DataTable>
-        <NothingYet v-else :text="word('noEntries')">
-          <UiButton v-if="mayWrite" size="sm" :loading="opening === 'enter'" @click="acts.enter(one)">{{ word('enter') }}</UiButton>
-        </NothingYet>
-      </PageSection>
-
-      <PageSection v-if="PAID_UNDER.includes(one.kind)" :title="t('legal.crossBorder.withhold.title')">
-        <template #actions>
-          <UiButton v-if="mayWorkOut && one.withholding" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.workAgain') }}</UiButton>
-        </template>
-        <BoxedRegion v-if="one.withholding"><WithholdingAnswer :answer="one.withholding" /></BoxedRegion>
-        <NothingYet v-else :text="t('legal.crossBorder.withhold.never')">
-          <UiButton v-if="mayWorkOut" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.work') }}</UiButton>
-        </NothingYet>
-      </PageSection>
-
-      <PageSection v-if="one.kind !== 'dividend'" :title="word('workpaper')">
-        <p class="file">
-          <router-link v-if="one.workpaper" :to="`/legal/cross-border/transfer-pricing/${one.workpaper.id}`">
-            {{ isolateFigures(t('legal.crossBorder.pricing.version', { n: one.workpaper.version })) }}
-          </router-link>
-          <template v-if="one.workpaper">{{ t(`legal.crossBorder.pricing.state.${one.workpaper.state}`) }}</template>
-          <template v-else>{{ word('noWorkpaper') }} <router-link to="/legal/cross-border/transfer-pricing">{{ t('legal.crossBorder.tabs.pricing') }}</router-link></template>
-        </p>
-      </PageSection>
     </RecordState>
 
     <LegalDialog :dialog="dialog" />
@@ -202,12 +212,16 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-3); }
+.lacks { margin: 0; padding: 0; list-style: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.acts { margin-block-start: auto; padding-block-start: var(--space-4); }
+.worth { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; }
+.worth dt { font-size: var(--type-1); line-height: var(--leading-body); }
+.worth dd { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .shares { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .shares li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .file { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.file a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.file a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;

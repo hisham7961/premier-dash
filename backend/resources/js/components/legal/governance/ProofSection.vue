@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import ApprovalsLink from '../ApprovalsLink.vue';
 import FactList from '../FactList.vue';
 import OpeningRows from '../OpeningRows.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate } from '../../../lib/format.js';
 import { isReplaced } from '../../../lib/decisionForms.js';
@@ -65,7 +65,7 @@ const canTakeBack = ({ isOver, proof }) => canAttest.value && canAsk.value && !i
 </script>
 
 <template>
-  <PageSection :title="t('legal.decision.proof.section')" :subtitle="t('legal.decision.proof.sectionBody')">
+  <Paper :title="t('legal.decision.proof.section')" :subtitle="t('legal.decision.proof.sectionBody')">
     <template v-if="canAsk" #actions>
       <UiButton size="sm" :loading="dialog.opening.value === 'attest'" @click="askToAttest(act)">{{ t('legal.decision.proof.add') }}</UiButton>
     </template>
@@ -85,14 +85,14 @@ const canTakeBack = ({ isOver, proof }) => canAttest.value && canAsk.value && !i
       </p>
       <UiButton v-if="canAttest && request.status === 'approved'" size="sm" variant="primary" @click="carryOut(act, request)">{{ t(`legal.decision.request.${request.does}`) }}</UiButton>
     </div>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
 .proof__back { margin-block-start: var(--space-2); }
-.proof__none, .proof__asked { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.proof__none, .proof__asked { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .proof__asked { margin-block-start: var(--space-3); border-style: solid; border-color: var(--border); }
 .proof__asked p { margin: var(--space-2) 0; }
-.proof__what { font-weight: 500; color: var(--text); }
-.proof__go { font-weight: 500; color: var(--brand-ink); }
+.proof__what { font-weight: var(--weight-word); color: var(--text); }
+.proof__go { font-weight: var(--weight-word); color: var(--brand-ink); }
 </style>
