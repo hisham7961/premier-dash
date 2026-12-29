@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import OpenableName from '../../OpenableName.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import UiButton from '../../UiButton.vue';
 import OpenableLink from '../OpenableLink.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -35,7 +35,7 @@ const kinds = computed(() => formatList(source.value.kinds.map((kind) => inLocal
 </script>
 
 <template>
-  <PageSection v-if="source || copies.length > 0 || mayMake || maySeeRooms" :title="t('legal.redaction.copies')">
+  <Paper v-if="source || copies.length > 0 || mayMake || maySeeRooms" :title="t('legal.redaction.copies')">
     <template #actions>
       <UiButton v-if="mayMake" size="sm" variant="ghost" @click="make">{{ t('legal.redaction.makeOne') }}</UiButton>
     </template>
@@ -61,12 +61,12 @@ const kinds = computed(() => formatList(source.value.kinds.map((kind) => inLocal
     <p v-if="maySeeRooms" class="rooms">
       <OpenableLink :to="{ name: 'legal.data-rooms', query: { entity: document.legal_entity_id, document: document.id } }">{{ t('legal.room.withThis') }}</OpenableLink>
     </p>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
 p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 a:hover { text-decoration: underline; }
 .quiet { font-size: var(--type-1); color: var(--text-muted); }
 .copies { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }

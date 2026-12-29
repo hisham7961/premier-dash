@@ -7,7 +7,7 @@
  */
 import { computed, ref } from 'vue';
 import DayDialog from './DayDialog.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ReadList from '../ReadList.vue';
 import ReadRow from '../ReadRow.vue';
 import RefusalNote from '../RefusalNote.vue';
@@ -69,7 +69,7 @@ async function oblige(on) {
 </script>
 
 <template>
-  <PageSection v-if="document.clauses.length > 0" :title="t('legal.document.clauses.title')" :subtitle="subtitle">
+  <Paper v-if="document.clauses.length > 0" :title="t('legal.document.clauses.title')" :subtitle="subtitle">
     <ReadList v-if="found.length > 0">
       <ReadRow v-for="clause in found" :key="clause.id" :name="kindOf(clause)" :passage="clause">
         <template #marks>
@@ -92,7 +92,7 @@ async function oblige(on) {
       </ReadRow>
     </ReadList>
     <p v-if="absent.length > 0" class="line line--after">{{ t('legal.document.clauses.absent', { list: formatList(absent, locale) }) }}</p>
-  </PageSection>
+  </Paper>
 
   <DayDialog
     :open="promising !== null"

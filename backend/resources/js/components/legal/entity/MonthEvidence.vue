@@ -144,7 +144,7 @@ const writes = computed(() => props.rights.prepare || props.rights.review);
 <style scoped>
 .month__why { display: grid; gap: var(--space-1); margin: 0 0 var(--space-3); padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .month__over { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.month__name { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.month__amount { font-size: var(--type-1); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.month__name { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-muted); }
+.month__amount { font-size: var(--type-1); font-weight: var(--weight-word); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 .month__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

@@ -6,7 +6,7 @@
  * page says which of the two has been done.
  */
 import { computed } from 'vue';
-import LeadFigure from '../../LeadFigure.vue';
+import AnswerLead from '../AnswerLead.vue';
 import OpenableName from '../../OpenableName.vue';
 import { answerBy, named, subjectOf } from '../../../lib/legalWords.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
@@ -14,7 +14,7 @@ import { isolateFigures } from '../../figureText.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ letter: { type: Object, required: true } });
+const props = defineProps({ letter: { type: Object, required: true }, grips: { type: Object, default: undefined } });
 
 const { t, tn, locale } = useI18n();
 const words = useLegalVocabulary();
@@ -51,11 +51,11 @@ const due = computed(() => waiting.value && answerBy(waiting.value.deadline, { t
 </script>
 
 <template>
-  <LeadFigure :label="t('legal.letter.stands')" :statement="state">
+  <AnswerLead :label="t('legal.letter.stands')" :statement="state" :grips="grips">
     <template #answer>
       <p v-for="line in lines" :key="line" class="line" :class="{ 'tone--warning': held }">{{ isolateFigures(line) }}</p>
     </template>
-    <template v-if="theirs || due" #default>
+    <template v-if="theirs || due" #facts>
       <template v-if="due">
         <p v-if="waiting.deadline.on" class="due figures">{{ isolateFigures(t('legal.letter.deadline.by', { date: formatDate(waiting.deadline.on, locale) })) }}</p>
         <p class="figures" :class="due.tone ? `tone--${due.tone}` : null">{{ isolateFigures(due.text) }}</p>
@@ -68,14 +68,14 @@ const due = computed(() => waiting.value && answerBy(waiting.value.deadline, { t
         </OpenableName>
       </p>
     </template>
-  </LeadFigure>
+  </AnswerLead>
 </template>
 
 <style scoped>
 .line { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 p { margin: 0; font-size: var(--type-1); }
-.due { font-size: var(--type-2); font-weight: 500; color: var(--text); }
-a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.tone--danger { font-weight: 500; color: var(--danger-text); }
-.tone--warning { font-weight: 500; color: var(--warning-text); }
+.due { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); }
+a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
+.tone--danger { font-weight: var(--weight-word); color: var(--danger-text); }
+.tone--warning { font-weight: var(--weight-word); color: var(--warning-text); }
 </style>

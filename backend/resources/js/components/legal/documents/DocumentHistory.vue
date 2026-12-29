@@ -24,7 +24,7 @@ const did = (row) => t(`legal.document.history.${row.action.split('.').pop()}`, 
 
 <style scoped>
 .history { font-size: var(--type-1); }
-.history summary { padding-block: var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); cursor: pointer; }
+.history summary { padding-block: var(--space-1); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); cursor: pointer; }
 .history ol { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .history li {
     display: flex;

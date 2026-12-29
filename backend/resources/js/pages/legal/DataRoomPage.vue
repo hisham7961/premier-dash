@@ -11,12 +11,18 @@ import { computed, ref } from 'vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
-import FactList from '../../components/legal/FactList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import Desk from '../../components/legal/Desk.vue';
+import LifeSpan from '../../components/legal/LifeSpan.vue';
+import FactGrid from '../../components/legal/FactGrid.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LinkOnce from '../../components/legal/LinkOnce.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import PutInDialog from '../../components/legal/rooms/PutInDialog.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
@@ -24,10 +30,9 @@ import RoomLog from '../../components/legal/rooms/RoomLog.vue';
 import RoomPapers from '../../components/legal/rooms/RoomPapers.vue';
 import RoomProof from '../../components/legal/rooms/RoomProof.vue';
 import RowList from '../../components/legal/RowList.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
 import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { formatDate, formatDateTime } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
 import { hasDaysLeft, isLive, LINK_TONES } from '../../lib/dataRoom.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalRooms as api } from '../../api/endpoints.js';
@@ -204,52 +209,62 @@ const looking = ref(false);
       <UiButton v-if="live && !isReleased && room.waiting === null" variant="secondary" @click="dialog.ask(change)">{{ t('legal.room.change') }}</UiButton>
       <UiButton v-if="live && isReleased" variant="secondary" @click="dialog.ask(extend)">{{ t('legal.room.extend.title') }}</UiButton>
       <UiButton v-if="live" variant="secondary" @click="dialog.ask(end)">{{ t('legal.room.end.title') }}</UiButton>
-      <UiButton v-if="mayRelease" variant="primary" @click="dialog.ask(release)">{{ releaseTitle }}</UiButton>
     </template>
 
     <RecordState :resource="record" :title="t('legal.room.notFound')" :body="t('legal.room.notFoundBody')">
-      <StandingLead
-        :label="t('legal.room.one')"
-        :standing="waits ? t('legal.adviser.waitsForApproval') : name(room.state_label)"
-        :tone="waits ? 'warning' : room.state === 'open' ? 'positive' : 'neutral'"
-        :why="why"
-        :notes="alsoAsked"
-      >
-        <template v-if="live" #answer>
-          <div class="soon">
-            <DaysAway v-if="hasDaysLeft(room)" :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" />
-            <UiButton v-if="room.waiting" size="sm" variant="secondary" @click="deciding = room.waiting.approval_id">{{ t(room.waiting.may_decide ? 'legal.approval.decide' : 'legal.approval.look') }}</UiButton>
-          </div>
+      <Gripping form="step" :rows="[130, 150]">
+        <template #lead="{ grips }">
+          <AnswerLead :label="t('legal.room.one')" :statement="waits ? t('legal.adviser.waitsForApproval') : name(room.state_label)" :why="why" :notes="alsoAsked" :grips="grips">
+            <template #facts><FactGrid :facts="facts" /></template>
+            <LifeSpan :from="room.from" :to="room.until" :near="3" :first-name="t('legal.room.from')" :last-name="t('legal.room.until')" />
+          </AnswerLead>
         </template>
-        <FactList :facts="facts" />
-      </StandingLead>
+        <template #beside="{ grips }">
+          <Tile v-if="live && room.waiting" rank="signal" :title="t('legal.folder.roomsWait')" :wide="12" :grips="grips">
+            <p class="says"><bdi>{{ room.waiting.asked_by }}</bdi></p>
+            <div class="acts"><UiButton variant="primary" @click="deciding = room.waiting.approval_id">{{ t(room.waiting.may_decide ? 'legal.approval.decide' : 'legal.approval.look') }}</UiButton></div>
+          </Tile>
+          <Tile v-else-if="mayRelease" rank="signal" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
+            <p class="does">{{ isolateFigures(release().body) }}</p>
+            <div class="acts"><UiButton variant="primary" @click="dialog.ask(release)">{{ releaseTitle }}</UiButton></div>
+          </Tile>
+          <Tile v-else :hue="room.state === 'open' ? 'sky' : 'graphite'" :title="t('legal.room.linksOpen')" :wide="12" :grips="grips">
+            <p class="count">{{ formatNumber(standingLinks.length, { locale }) }}</p>
+            <DotCount :count="standingLinks.length" :of="room.links.length" :lines="1" />
+          </Tile>
+        </template>
+        <Tile v-if="hasDaysLeft(room)" :title="t(room.state === 'not_begun' ? 'legal.room.from' : 'legal.room.until')" :wide="12"><p class="says"><DaysAway :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" /></p></Tile>
+      </Gripping>
 
-      <PageSection :title="t('legal.room.papers')" :subtitle="isReleased && unreleased.length > 0 ? t('legal.room.paper.someWait') : null">
-        <template #actions>
-          <UiButton v-if="live" size="sm" variant="secondary" @click="putting = true">{{ t('legal.room.paper.putIn') }}</UiButton>
-        </template>
-        <NothingYet v-if="room.documents.length === 0" :text="t('legal.room.paper.none')" />
-        <RoomPapers v-else :papers="room.documents" :entity="entityId" :over="!live">
-          <template #acts="{ paper }">
-            <UiButton v-if="live" size="sm" variant="ghost" :disabled="act.busy.value" @click="takeOut(paper)">{{ t('legal.room.paper.takeOut') }}</UiButton>
+      <Desk even>
+        <Paper :title="t('legal.room.papers')" :subtitle="isReleased && unreleased.length > 0 ? t('legal.room.paper.someWait') : null">
+          <template #actions>
+            <UiButton v-if="live" size="sm" variant="secondary" @click="putting = true">{{ t('legal.room.paper.putIn') }}</UiButton>
           </template>
-        </RoomPapers>
-        <RefusalNote :reasons="act.refusals.value" />
-      </PageSection>
-
-      <PageSection :title="t('legal.room.links')">
-        <div class="links">
-          <!-- Read before a link is made, so it stands above the button that makes one. -->
-          <AlertBanner v-if="live" tone="warning" :title="t('legal.room.limits')" :body="isolateFigures(inLocale(meta.limits, 'text', locale))" />
-          <UiButton v-if="live && isReleased" size="sm" variant="primary" @click="dialog.ask(makeLink)">{{ t('legal.room.link.make') }}</UiButton>
-          <NothingYet v-if="links.length === 0" :text="t(isReleased || !live ? 'legal.room.link.none' : 'legal.room.link.notYet')" />
-          <RowList v-else :rows="links">
-            <template #acts="{ row }">
-              <UiButton v-if="row.of.state === 'standing'" size="sm" variant="ghost" @click="dialog.ask(() => takeLinkBack(row.of))">{{ t('legal.room.link.takeBack') }}</UiButton>
+          <NothingYet v-if="room.documents.length === 0" :text="t('legal.room.paper.none')" />
+          <RoomPapers v-else :papers="room.documents" :entity="entityId" :over="!live">
+            <template #acts="{ paper }">
+              <UiButton v-if="live" size="sm" variant="ghost" :disabled="act.busy.value" @click="takeOut(paper)">{{ t('legal.room.paper.takeOut') }}</UiButton>
             </template>
-          </RowList>
-        </div>
-      </PageSection>
+          </RoomPapers>
+          <RefusalNote :reasons="act.refusals.value" />
+        </Paper>
+        <template #side>
+          <Paper :title="t('legal.room.links')">
+            <div class="links">
+              <!-- Read before a link is made, so it stands above the button that makes one. -->
+              <AlertBanner v-if="live" tone="warning" :title="t('legal.room.limits')" :body="isolateFigures(inLocale(meta.limits, 'text', locale))" />
+              <UiButton v-if="live && isReleased" size="sm" variant="primary" @click="dialog.ask(makeLink)">{{ t('legal.room.link.make') }}</UiButton>
+              <NothingYet v-if="links.length === 0" :text="t(isReleased || !live ? 'legal.room.link.none' : 'legal.room.link.notYet')" />
+              <RowList v-else :rows="links">
+                <template #acts="{ row }">
+                  <UiButton v-if="row.of.state === 'standing'" size="sm" variant="ghost" @click="dialog.ask(() => takeLinkBack(row.of))">{{ t('legal.room.link.takeBack') }}</UiButton>
+                </template>
+              </RowList>
+            </div>
+          </Paper>
+        </template>
+      </Desk>
 
       <details class="more">
         <summary>{{ t('legal.room.proof.title') }}</summary>
@@ -276,10 +291,13 @@ const looking = ref(false);
 </template>
 
 <style scoped>
-.soon { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-2); }
-.soon:empty { display: none; }
+.says { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.says :deep(.away) { font: inherit; }
+.does { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.count { margin: 0 0 var(--space-3); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.acts { margin-block-start: auto; padding-block-start: var(--space-4); }
 .links { display: grid; gap: var(--space-3); }
 .links > .btn { justify-self: start; }
-.more summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); cursor: pointer; }
+.more summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); cursor: pointer; }
 .more[open] summary { margin-block-end: var(--space-2); }
 </style>

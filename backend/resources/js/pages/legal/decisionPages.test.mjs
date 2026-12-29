@@ -78,7 +78,8 @@ test('who may sign is what was decided, with its limit in its own currency, and 
 
 test('a decision on record says that it has no effect in law, and says otherwise only when an authority registered it', async () => {
     const waiting = await decision(act({ registrations: [proof({ outcome: 'filed', standing: false, registered_on: null, authority_reference: null, instrument_kind: null })] }), {}, {}, (page) => {
-        assert.deepEqual(chips(page), [['Not registered yet', 'warning']], 'an answer still awaited is not one that was taken back');
+        assert.deepEqual(chips(page), [], 'an answer still awaited is not one that was taken back');
+        assert.ok(page.all('h2').some((head) => head.text().trim() === 'Not registered yet'), 'how far it has come heads a tile of its own');
     });
     inOrder(waiting, 'It has no effect in law until the authority registers it.', 'What the authority did', 'Filed, no answer yet', 'Example Registry, Dec 1, 2026');
     assert.doesNotMatch(waiting, /Registered with/);
@@ -127,7 +128,7 @@ test('a meeting says whether enough shares were there, and that it is not known 
 test('what is protected about a decision is withheld from a reader, and where it stands is not', async () => {
     const text = await decision(act({ masked: true, title: null, title_ar: null, particulars: null, details: [], registrations: [proof()], effect: 'registered' }), {}, { permissions: READER });
 
-    inOrder(text, 'Title withheld', 'Change of capital', 'Registered by the authority', 'Its details are withheld.', 'Registered with Example Registry');
+    inOrder(text, 'Title withheld', 'Change of capital', 'Its details are withheld.', 'Registered by the authority', 'Registered with Example Registry');
     for (const verb of ['Write one that replaces it', 'Take this decision back', 'Enter an answer', 'Take this answer back']) assert.ok(!text.includes(verb), verb);
 });
 

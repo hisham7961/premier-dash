@@ -6,7 +6,7 @@
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import QuoteText from '../QuoteText.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
@@ -53,7 +53,7 @@ function write() {
 </script>
 
 <template>
-  <PageSection :title="t('legal.letter.demand.title')" :subtitle="subtitle ? isolateFigures(subtitle) : null">
+  <Paper :title="t('legal.letter.demand.title')" :subtitle="subtitle ? isolateFigures(subtitle) : null">
     <template #actions>
       <div v-if="mayDecide" class="acts">
         <UiButton v-if="asked && !letter.requested_action_reviewed_at" size="sm" variant="secondary" :loading="busy" @click="act('extraction-review', review())">{{ t('legal.letter.demand.confirm') }}</UiButton>
@@ -66,7 +66,7 @@ function write() {
       <QuoteText v-for="(line, at) in lines" :key="at" :passage="line" />
     </div>
     <RefusalNote v-if="!writing" :reasons="refusals" />
-  </PageSection>
+  </Paper>
 
   <ActForm
     :open="writing"

@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import FigureStrip from '../../FigureStrip.vue';
 import FigureTable from '../scenario/FigureTable.vue';
 import OpenableLink from '../OpenableLink.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RecordRows from '../entity/RecordRows.vue';
 import UiButton from '../../UiButton.vue';
 import { dividendTable, paymentRow } from '../../../lib/dividendWords.js';
@@ -54,14 +54,14 @@ const canAdd = computed(() => canWrite.value && dividend.value.state === 'due' &
 </script>
 
 <template>
-  <PageSection :title="t('legal.dividend.title')" :subtitle="t('legal.dividend.body')">
+  <Paper :title="t('legal.dividend.title')" :subtitle="t('legal.dividend.body')">
     <p v-for="line in says" :key="line" class="says">{{ isolateFigures(line) }}</p>
     <FigureTable v-if="isDivided" :table="table" />
     <FigureStrip v-else :figures="figures" />
     <p v-if="rules.length > 0" class="rules">
       <OpenableLink v-for="rule in rules" :key="rule.rule_version_id" :to="{ name: 'legal.rule', params: { version: rule.rule_version_id } }">{{ isolateFigures(t('legal.dividend.openRule', { name: inLocale(rule, 'title', locale) })) }}</OpenableLink>
     </p>
-  </PageSection>
+  </Paper>
 
   <RecordRows
     v-if="dividend.state !== 'proposed' || payments.length > 0 || takenBack.length > 0"
@@ -74,6 +74,6 @@ const canAdd = computed(() => canWrite.value && dividend.value.state === 'due' &
 
 <style scoped>
 .says { max-width: 46rem; margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
+.rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); }
 .rules a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

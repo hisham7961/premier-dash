@@ -4,7 +4,7 @@
  *
  * `kinds` keeps it to some of them, for a page about dividends or meetings.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import FilterBar from '../FilterBar.vue';
 import ResourceState from '../../ResourceState.vue';
@@ -25,6 +25,9 @@ const props = defineProps({
     empty: { type: String, required: true },
 });
 
+/** What the list holds, each time it is read, for the page to say what of it waits. */
+const emit = defineEmits(['read']);
+
 const { t, locale } = useI18n();
 const { entityId, words, catalogue } = useEntityRecord();
 const kind = ref('');
@@ -43,9 +46,10 @@ const stateOptions = computed(() => ['drafted', 'recorded', 'withdrawn', 'supers
 const rows = computed(() => (acts.data.value?.data ?? [])
     .filter((act) => props.kinds === null || props.kinds.includes(act.kind))
     .map((act) => ({
-        id: act.id, title: titleOfAct(act, words.value), chip: chipOf(act, words.value),
+        id: act.id, waits: act.record_state === 'drafted' || act.effect.state === 'awaiting_registration', title: titleOfAct(act, words.value), chip: chipOf(act, words.value),
         about: [t(`legal.governance.kind.${act.kind}`), whenDecided(act, words.value), dividendLine(act, words.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
     })));
+watch(rows, (all) => emit('read', all), { immediate: true });
 const narrowed = computed(() => kind.value !== '' || state.value !== '');
 </script>
 
@@ -75,23 +79,22 @@ const narrowed = computed(() => kind.value !== '' || state.value !== '');
 </template>
 
 <style scoped>
-.register { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.register > li + li { border-block-start: 1px solid var(--border); }
+.register { margin: 0; padding: 0; list-style: none; }
 .register__one {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
-    padding: var(--space-3) var(--space-4);
+    padding-block: var(--space-3);
     color: inherit;
     text-decoration: none;
 }
 .register__one:hover .register__title { color: var(--brand-ink); text-decoration: underline; }
-.register__one:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--radius-lg); }
+.register__one:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--corner-small); }
 .register__what { min-width: 0; }
-.register__title { display: block; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.register__title { display: block; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .register__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.register__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.register__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .register__filters { margin-block-end: var(--space-3); }
 @media (max-width: 480px) { .register__one { flex-direction: column; align-items: flex-start; } }
 </style>
