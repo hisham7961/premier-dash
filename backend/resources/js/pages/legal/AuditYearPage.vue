@@ -65,7 +65,7 @@ const worst = computed(() => ['urgent', 'notable', 'informational'].map((kind) =
           <template v-if="worst.length > 0" #beside="{ grips }">
             <!-- The most pressing of them. -->
             <Tile :hue="worst[0].severity === 'urgent' ? 'coral' : 'amber'" :grips="grips" :title="t(`legal.audit.severity.${worst[0].severity}`)">
-              <WorstChecks class="push" :checks="worst" :of="(check) => check.affected" :to="checkPage" :most="5" />
+              <WorstChecks class="push" :checks="worst" :of="(check) => check.affected" :to="checkPage" />
             </Tile>
           </template>
         </Gripping>

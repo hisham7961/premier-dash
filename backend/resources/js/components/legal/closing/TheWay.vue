@@ -39,7 +39,7 @@ const all = computed(() => props.parts.map((part) => ({ key: part.step, state: p
 <template>
   <ol class="passage" :aria-label="t('legal.closing.parts.title')">
     <li v-for="part in all" :key="part.key" :class="[`is-${part.state}`, `passage--${part.key}`]">
-      <span class="passage__cells" aria-hidden="true"><i v-for="(cell, n) in part.cells" :key="n" :class="`cell-${cell}`" /></span>
+      <span class="passage__cells" aria-hidden="true"><i v-for="(cell, n) in part.cells" :key="n" :class="[`cell-${cell}`, { hatched: ['now', 'later'].includes(cell), 'hatched--now': cell === 'now' }]" /></span>
       <p class="passage__name">{{ part.name }}<small>{{ part.word }}</small></p>
       <p class="passage__who">{{ part.who }}</p>
     </li>
@@ -50,15 +50,13 @@ const all = computed(() => props.parts.map((part) => ({ key: part.step, state: p
 .passage { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .passage li { min-inline-size: 0; }
 .passage p { margin: 0; overflow-wrap: anywhere; }
-.passage__cells { display: flex; gap: 4px; block-size: 84px; margin-block-end: var(--space-3); }
+.passage__cells { display: flex; gap: var(--space-1); block-size: 84px; margin-block-end: var(--space-3); }
 .passage__cells i { flex: 1; border-radius: var(--corner-small); }
-.cell-done { background: linear-gradient(to top, var(--sky-hue), color-mix(in srgb, var(--sky-hue) 72%, white)); }
+.cell-done { background: var(--sky-fill); }
 .cell-held { background: var(--coral-hue); }
-.cell-now { background: repeating-linear-gradient(115deg, color-mix(in srgb, var(--now) 70%, transparent) 0 3px, transparent 3px 9px); box-shadow: inset 0 0 0 2px var(--now); }
-.cell-later { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 9px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .passage__name { font-size: var(--type-2); font-weight: var(--weight-name); }
 .passage__name small { margin-inline-start: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
-.is-now .passage__name small { font-weight: var(--weight-name); color: var(--now-ink, var(--text)); }
+.is-now .passage__name small { font-weight: var(--weight-name); color: var(--text); }
 .passage__who { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (max-width: 640px) { .passage { grid-template-columns: 1fr; } .passage__cells { block-size: 44px; margin-block-end: var(--space-2); } }
 </style>

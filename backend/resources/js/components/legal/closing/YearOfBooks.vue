@@ -67,14 +67,14 @@ const KEY = ['closed', 'waits', 'work', 'none'];
         <button type="button" :disabled="at === 0" :aria-label="t('legal.closing.year.before')" @click="chosen = years[at - 1]"><UiIcon name="chevron" class="year__back" :size="16" /></button>
         <button type="button" :disabled="at === years.length - 1" :aria-label="t('legal.closing.year.after')" @click="chosen = years[at + 1]"><UiIcon name="chevron" class="mirror" :size="16" /></button>
       </div>
-      <ul class="year__key" aria-hidden="true"><li v-for="key in KEY" :key="key"><i :class="`is-${key}`" />{{ t(`legal.closing.year.${key}`) }}</li></ul>
+      <ul class="year__key" aria-hidden="true"><li v-for="key in KEY" :key="key"><i :class="[`is-${key}`, { hatched: ['work', 'none'].includes(key), 'hatched--now': key === 'work' }]" />{{ t(`legal.closing.year.${key}`) }}</li></ul>
     </div>
     <div v-for="one in books" :key="one.key" class="year__books">
       <p v-if="books.length > 1" class="year__whose"><bdi>{{ one.name }}</bdi></p>
       <div class="year__line">
         <template v-for="(month, n) in months" :key="month.on">
-          <router-link v-if="one.months[n]" :to="open(one.months[n].row)" class="cell" :class="`is-${one.months[n].is}`" :style="{ gridColumn: n + 1 }" :aria-label="`${one.months[n].name}, ${one.months[n].said}`" :title="`${one.months[n].name}, ${one.months[n].said}`"><UiIcon v-if="one.months[n].is === 'closed'" name="check" :size="18" /></router-link>
-          <span v-else class="cell is-none" :class="{ 'is-ahead': month.isAhead, 'is-within': one.isWithin(n) }" :style="{ gridColumn: n + 1 }" aria-hidden="true" />
+          <router-link v-if="one.months[n]" :to="open(one.months[n].row)" class="cell" :class="[`is-${one.months[n].is}`, { 'hatched hatched--now': one.months[n].is === 'work' }]" :style="{ gridColumn: n + 1 }" :aria-label="`${one.months[n].name}, ${one.months[n].said}`" :title="`${one.months[n].name}, ${one.months[n].said}`"><UiIcon v-if="one.months[n].is === 'closed'" name="check" :size="18" /></router-link>
+          <span v-else class="cell" :class="one.isWithin(n) ? 'is-within' : month.isAhead ? 'is-ahead' : 'hatched'" :style="{ gridColumn: n + 1 }" aria-hidden="true" />
         </template>
         <router-link v-for="long in one.longer" :key="long.row.id" :to="open(long.row)" class="cell cell--long" :class="`is-${long.is}`" :style="{ gridColumn: `${long.from} / span ${long.wide}`, gridRow: long.wide === 12 ? 3 : 2 }" :aria-label="`${long.name}, ${long.said}`"><span>{{ long.name }}</span></router-link>
       </div>
@@ -93,22 +93,21 @@ const KEY = ['closed', 'waits', 'work', 'none'];
 .year__back { rotate: 180deg; }
 [dir='rtl'] .year__back { rotate: 0deg; }
 .year__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; margin-inline-start: auto; padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
-.year__key li { display: flex; align-items: center; gap: 6px; }
-.year__key i { inline-size: 12px; block-size: 12px; border-radius: 4px; }
+.year__key li { display: flex; align-items: center; gap: var(--space-2); }
+.year__key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); }
 .year__books + .year__books { margin-block-start: var(--space-3); }
 .year__whose { margin: 0 0 var(--space-1); font-size: var(--type-1); color: var(--text-2); }
-.year__line, .year__months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; }
+.year__line, .year__months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-1); }
 .year__months { margin-block-start: var(--space-2); font-size: var(--type-0); text-align: center; color: var(--text-2); }
 .year__months .is-now { font-weight: var(--weight-lead); color: var(--text); }
 .cell { grid-row: 1; display: grid; place-items: center; block-size: 104px; border-radius: var(--corner-small); color: var(--sky-on); text-decoration: none; }
 .year--several .cell { block-size: 46px; }
 .cell--long, .year--several .cell--long { block-size: 36px; overflow: hidden; padding-inline: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); white-space: nowrap; }
-.is-closed { background: linear-gradient(to top, var(--sky-hue), color-mix(in srgb, var(--sky-hue) 72%, white)); }
-.is-waits { background: linear-gradient(to top, var(--lime-hue), color-mix(in srgb, var(--lime-hue) 72%, white)); color: var(--lime-on); }
-.is-work { background: repeating-linear-gradient(115deg, color-mix(in srgb, var(--now) 60%, transparent) 0 3px, transparent 3px 9px); box-shadow: inset 0 0 0 2px var(--now); color: var(--text); }
-.cell--long.is-work { background: none; }
-.is-none { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 9px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
-.is-none.is-within { background: color-mix(in srgb, var(--sky-hue) 26%, transparent); box-shadow: none; }
-.is-none.is-ahead { background: none; box-shadow: inset 0 0 0 1.5px var(--rest); }
-@media (max-width: 640px) { .year__line, .year__months { gap: 3px; } .cell { block-size: 72px; border-radius: var(--corner-mark); } .year__months { font-size: 0; } .year__months span:nth-child(3n + 1) { grid-column: span 3; font-size: var(--type-0); text-align: start; } .year__months span:not(:nth-child(3n + 1)) { display: none; } .year__key { margin-inline-start: 0; } .cell--long span { overflow: hidden; text-overflow: ellipsis; max-inline-size: 100%; } }
+.is-closed { background: var(--sky-fill); }
+.is-waits { background: var(--lime-fill); color: var(--lime-on); }
+.cell.is-work { color: var(--text); }
+.cell--long.is-work { box-shadow: inset 0 0 0 1.5px var(--now); }
+.is-within { background: color-mix(in srgb, var(--sky-hue) 26%, transparent); box-shadow: none; }
+.is-ahead { box-shadow: inset 0 0 0 1.5px var(--rest); }
+@media (max-width: 640px) { .year__line, .year__months { gap: var(--space-1); } .cell { block-size: 72px; border-radius: var(--corner-mark); } .year__months { font-size: 0; } .year__months span:nth-child(3n + 1) { grid-column: span 3; font-size: var(--type-0); text-align: start; } .year__months span:not(:nth-child(3n + 1)) { display: none; } .year__key { margin-inline-start: 0; } .cell--long span { overflow: hidden; text-overflow: ellipsis; max-inline-size: 100%; } }
 </style>

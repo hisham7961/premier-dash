@@ -96,7 +96,7 @@ const hasMore = computed(() => unread.value.length + partial.value.length + quie
   <TileGrid>
   <Tile :title="title" :wide="hasMore ? 7 : 12">
     <NothingFound v-if="rows.length === 0" :text="t('legal.audit.foundNone')" />
-    <DataTable v-else :columns="columns" :rows="rows" row-key="check" :row-to="to">
+    <DataTable v-else :columns="columns" :rows="rows" row-key="check" :row-to="to" :most="10">
       <template #cell-check="{ row }">
         <router-link :to="to(row)" class="name" @click.stop>{{ titled(row) }}</router-link>
         <span v-if="counts === 'standing' && beside(row)" class="beside">{{ isolateFigures(beside(row)) }}</span>

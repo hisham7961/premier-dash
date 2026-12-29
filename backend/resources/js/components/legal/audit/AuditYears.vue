@@ -128,7 +128,7 @@ watch(() => company.value.id, act.forget);
             <DataTable :columns="columns" :rows="years" row-key="year" :row-to="yearPage">
               <template #cell-label="{ row }">
                 <router-link :to="yearPage(row)" class="year" @click.stop>{{ isolateFigures(row.label) }}</router-link>
-                <span class="cells" aria-hidden="true"><template v-for="key in KINDS" :key="key"><i v-for="n in row[key]" :key="n" :class="`is-${key}`" /></template></span>
+                <span class="cells" aria-hidden="true"><template v-for="key in KINDS" :key="key"><i v-for="n in row[key]" :key="n" :class="[`is-${key}`, { hatched: key === 'notMade' }]" /></template></span>
               </template>
               <template v-for="key in KINDS" :key="key" #[`cell-${key}`]="{ value }">
                 {{ number(value) }}
@@ -174,11 +174,10 @@ watch(() => company.value.id, act.forget);
 .years__title { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .year { font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 .year:hover { text-decoration: underline; text-underline-offset: 4px; }
-.cells { display: flex; gap: 2px; min-inline-size: min(42vw, 300px); margin-block-start: var(--space-2); }
-.cells i { flex: 1; max-inline-size: 26px; block-size: 34px; border-radius: 4px; }
+.cells { display: flex; gap: var(--space-1); min-inline-size: min(42vw, 300px); margin-block-start: var(--space-2); }
+.cells i { flex: 1; max-inline-size: 26px; block-size: 34px; border-radius: var(--corner-mark); }
 .is-found { background: var(--amber-hue); }
 .is-clean { background: var(--sky-hue); }
 .is-nothingOfTheKind { box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
-.is-notMade { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px var(--rest-lit); }
 .is-notReached { background: var(--rest); }
 </style>

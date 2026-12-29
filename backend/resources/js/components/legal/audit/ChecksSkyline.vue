@@ -46,28 +46,28 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
   <div class="skyline">
     <!-- The rows under it lead to the same pages by name: these are for the pointer. -->
     <div class="skyline__columns" aria-hidden="true">
-      <component :is="column.high > 0 ? RouterLink : 'span'" v-for="column in columns" :key="column.check.check" v-bind="column.high > 0 ? { to: to(column.check), tabindex: -1 } : {}" class="skyline__one" :title="titled(column)"><b v-if="column.said">{{ column.said }}</b><i :class="`is-${column.is}`" :style="{ blockSize: `max(18px, ${column.high * 100}%)` }" /></component>
+      <component :is="column.high > 0 ? RouterLink : 'span'" v-for="column in columns" :key="column.check.check" v-bind="column.high > 0 ? { to: to(column.check), tabindex: -1 } : {}" class="skyline__one" :class="{ 'is-highest': column.high === 1 }" :title="titled(column)"><b v-if="column.said">{{ column.said }}</b><i :class="[`is-${column.is}`, { hatched: column.is === 'notMade' }]" :style="{ blockSize: `max(18px, ${column.high * 100}%)` }" /></component>
     </div>
-    <ul class="skyline__key"><li v-for="one in key" :key="one.is"><i :class="`is-${one.is}`" aria-hidden="true" />{{ t(SAID[one.is]) }} <b>{{ isolateFigures(number(one.n)) }}</b></li></ul>
+    <ul class="skyline__key"><li v-for="one in key" :key="one.is"><i :class="[`is-${one.is}`, { hatched: one.is === 'notMade' }]" aria-hidden="true" />{{ t(SAID[one.is]) }} <b>{{ isolateFigures(number(one.n)) }}</b></li></ul>
   </div>
 </template>
 
 <style scoped>
 .skyline__columns { display: flex; align-items: flex-end; gap: clamp(2px, 0.4vw, 5px); block-size: 190px; }
 .skyline__one { display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; min-inline-size: 0; block-size: 100%; color: inherit; text-decoration: none; }
-.skyline__one b { align-self: center; margin-block-end: 4px; font-size: var(--type-1); font-weight: var(--weight-figure); white-space: nowrap; }
-.skyline__one i { flex: 0 1 auto; border-radius: min(var(--corner-small), 0.7vw); }
+.skyline__one b { align-self: center; margin-block-end: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-figure); white-space: nowrap; }
+.skyline__one i { flex: 0 1 auto; border-radius: var(--corner-mark); }
 .skyline__one:hover i { filter: brightness(1.12); }
-.is-urgent { background: linear-gradient(to top, var(--coral-hue), color-mix(in srgb, var(--coral-hue) 78%, white)); }
-.is-notable { background: linear-gradient(to top, var(--amber-hue), color-mix(in srgb, var(--amber-hue) 74%, white)); }
-.is-informational { background: linear-gradient(to top, var(--graphite-hue), color-mix(in srgb, var(--graphite-hue) 74%, white)); }
+.is-urgent { background: var(--coral-fill); }
+.is-notable { background: var(--amber-fill); }
+.is-informational { background: var(--graphite-hue); }
 .is-clean { background: var(--sky-hue); }
 .is-nothingOfTheKind { box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
-.is-notMade { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .is-notReached { background: var(--rest); }
 .skyline__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-2); }
-.skyline__key li { display: flex; align-items: center; gap: 6px; }
+.skyline__key li { display: flex; align-items: center; gap: var(--space-2); }
 .skyline__key b { font-weight: var(--weight-name); color: var(--text); }
-.skyline__key i { inline-size: 12px; block-size: 12px; border-radius: 4px; }
-@media (max-width: 640px) { .skyline__columns { block-size: 150px; } .skyline__one i { border-radius: 3px; } }
+.skyline__key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); }
+/* The columns are narrower there than their figures: the highest says its own. */
+@media (max-width: 640px) { .skyline__columns { block-size: 150px; } .skyline__one:not(.is-highest) b { display: none; } }
 </style>

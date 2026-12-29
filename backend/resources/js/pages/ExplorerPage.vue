@@ -463,7 +463,7 @@ watch(viewOptions, (options) => {
                                     v-for="metric in offered" :key="metric.id" type="button" class="choice hue-violet" :aria-pressed="question.metrics.includes(metric.id) ? 'true' : 'false'"
                                     :title="locale === 'ar' ? metric.description_ar : metric.description" @click="toggleMetric(metric.id)"
                                 >{{ metricLabel(metric, locale) }}</button>
-                                <p v-if="!offered.length" class="how__says">{{ t('app.noResults') }}</p>
+                                <p v-if="!offered.length" class="how__says">{{ t('table.noResults') }}</p>
                             </div>
                         </div>
                     </section>
@@ -541,13 +541,13 @@ watch(viewOptions, (options) => {
 /* The question is read as a line: figures in the hue of what is earned, what they are split by in the hue of what is in order. */
 .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .line__says { display: flex; flex: 1 1 420px; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-block-size: 60px; min-inline-size: 0; padding: var(--space-2) var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
-.line__word { min-block-size: 40px; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--hue-fill, var(--hue)); color: var(--hue-on, var(--text)); font: inherit; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); cursor: pointer; }
+.line__word { min-block-size: 40px; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--hue, var(--control)); color: var(--violet-on); font: inherit; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); cursor: pointer; }
 button.line__word:hover { filter: brightness(1.12); }
 .line__word--when { background: var(--control); color: var(--text); }
 .line__word--small { display: inline-flex; align-items: center; min-block-size: 30px; font-size: var(--type-1); cursor: default; }
 .line__small { font-size: var(--type-3); color: var(--text-2); }
 .line__none { padding: 0 var(--space-2); border: 0; background: none; font: inherit; font-size: var(--type-3); color: var(--text-2); text-align: start; cursor: pointer; }
-.line__turn { display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-start: auto; border: 0; border-radius: 50%; background: none; color: var(--text-2); cursor: pointer; }
+.line__turn { display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-start: auto; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); cursor: pointer; }
 .line__turn:hover { background: var(--body); }
 .line__acts { display: flex; gap: var(--space-2); }
 .how { margin-block-start: var(--space-3); }
@@ -566,7 +566,8 @@ button.line__word:hover { filter: brightness(1.12); }
 .choices__of { display: flex; flex-wrap: wrap; align-content: start; gap: var(--space-2); }
 .choice { min-block-size: 40px; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--up); color: var(--text); font: inherit; font-size: var(--type-1); font-weight: var(--weight-word); text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .choice:hover:not(:disabled) { background: var(--body); }
-.choice[aria-pressed='true'] { background: var(--hue-fill, var(--hue)); color: var(--hue-on, var(--text)); }
+.line__word.hue-teal { color: var(--teal-on); }
+.choice[aria-pressed='true'] { background: var(--hue, var(--control)); color: var(--violet-on); }
 .choice--more { background: none; color: var(--text-2); text-decoration: underline; text-underline-offset: 4px; }
 .choice:disabled { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-3); cursor: not-allowed; }
 .views { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); border-radius: var(--corner-pill); background: var(--up); }
@@ -578,7 +579,7 @@ button.line__word:hover { filter: brightness(1.12); }
 .saved__open { display: grid; flex: 1; min-inline-size: 0; min-block-size: 52px; align-content: center; padding: var(--space-2) var(--space-3); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .saved__name { font-size: var(--type-2); font-weight: var(--weight-name); }
 .saved__description, .saved__author { font-size: var(--type-1); color: var(--text-3); }
-.saved__remove { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: pointer; }
+.saved__remove { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-3); cursor: pointer; }
 .saved__remove:hover { color: var(--critical); }
 .kept { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--type-1); }
 .share { margin-block-start: var(--space-3); font-size: var(--type-2); }

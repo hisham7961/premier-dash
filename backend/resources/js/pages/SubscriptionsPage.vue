@@ -380,7 +380,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
             <Tile v-else-if="!bridge?.available" rank="lead" :wide="12" :title="t('subscriptions.noMovementTitle')">
                 <div class="unseen">
                     <p v-if="forRange" class="unseen__many big">{{ forRange.days_observed ?? 0 }}<small>{{ t('subscriptions.daysObservedLabel') }}</small></p>
-                    <span class="unseen__days" aria-hidden="true"><i /></span>
+                    <span class="unseen__days hatched" aria-hidden="true"><i /></span>
                     <p class="unseen__why">{{ said(forRange) ?? movementRefusal }}</p>
                     <p v-if="movementRefusal !== said(forRange)" class="unseen__why">{{ movementRefusal }}</p>
                 </div>
@@ -455,13 +455,26 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                     </template>
                     <!-- What is past its day needs somebody; where nothing is, the next one that falls due. -->
                     <template v-if="renewalTotals.overdue_count" #beside="{ grips }">
-                        <Tile hue="coral" :grips="grips" :title="t('subscriptions.renewalsOverdue')"><p class="moved big">{{ renewalTotals.overdue_count }}</p></Tile>
+                        <Tile hue="coral" :grips="grips" :title="t('subscriptions.renewalsOverdue')">
+                            <p class="moved big">{{ renewalTotals.overdue_count }}</p>
+                            <p class="push"><span class="quiet">{{ t('subscriptions.renewalsOverdueDue') }}</span><MoneyText class="moved__least big" :value="renewalTotals.overdue_total" :currency="renewalTotals.currency" /></p>
+                        </Tile>
                     </template>
                     <template v-else-if="next" #beside="{ grips }">
-                        <Tile hue="violet" :grips="grips" :title="away(next.days_until)"><p class="name"><bdi>{{ next.customer_name }}</bdi></p></Tile>
+                        <Tile hue="violet" :grips="grips" :title="away(next.days_until)">
+                            <p class="name"><bdi>{{ next.customer_name }}</bdi></p>
+                            <p class="quiet">{{ next.plan_name }}</p>
+                            <p class="push"><span class="quiet">{{ t('subscriptions.column.monthly') }}</span><MoneyText class="moved__least big" :value="next.recurring_monthly" :currency="next.recurring_currency" /></p>
+                        </Tile>
                     </template>
-                    <Tile v-if="renewalTotals.overdue_count" :title="t('subscriptions.renewalsOverdueDue')"><p class="moved big"><MoneyText :value="renewalTotals.overdue_total" :currency="renewalTotals.currency" /></p></Tile>
-                    <Tile v-else-if="next" :title="t('subscriptions.column.monthly')"><p class="moved big"><MoneyText :value="next.recurring_monthly" :currency="next.recurring_currency" /></p><p class="quiet">{{ next.plan_name }}</p></Tile>
+                    <Tile v-if="renewalTotals.overdue_count && next" :title="away(next.days_until)">
+                        <p class="name"><bdi>{{ next.customer_name }}</bdi></p>
+                        <p class="quiet"><MoneyText :value="next.recurring_monthly" :currency="next.recurring_currency" /> · {{ next.plan_name }}</p>
+                    </Tile>
+                    <!-- A total that left contracts out says which. -->
+                    <Tile v-if="renewalTotals?.unconvertible?.length" :title="t('subscriptions.unconvertibleTitle')">
+                        <ul class="plain"><li v-for="(row, index) in renewalTotals.unconvertible" :key="index">{{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency }) }}: <MoneyText :value="row.amount" :currency="row.currency" /></li></ul>
+                    </Tile>
                 </Gripping>
 
                 <!-- What Odoo has left behind is in no total of the window, so it stands in a list of its own. -->
@@ -473,10 +486,6 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                     </DataTable>
                 </Tile>
 
-                <!-- A total that left contracts out says which. -->
-                <Tile v-if="renewalTotals?.unconvertible?.length" rank="quiet" :wide="12" :title="t('subscriptions.unconvertibleTitle')">
-                    <ul class="plain"><li v-for="(row, index) in renewalTotals.unconvertible" :key="index">{{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency }) }}: <MoneyText :value="row.amount" :currency="row.currency" /></li></ul>
-                </Tile>
                 <NoteLine v-if="renewalTotals?.notes?.length" class="foot" :notes="renewalTotals.notes.map((note) => (locale === 'ar' ? note.ar : note.en))" />
             </template>
         </template>
@@ -491,7 +500,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                         <HeatGrid class="cohorts" v-bind="cohortGrid" kind="percent" hue="violet" is-time :label="t('subscriptions.retentionTitle')" :row-height="46" />
                         <ul class="sr-only"><li v-for="cohort in retention.cohorts" :key="cohort.cohort">{{ cohort.cohort }}: <template v-for="period in cohort.periods ?? []" :key="period.offset">{{ t('subscriptions.monthN', { n: period.offset }) }} {{ tn('subscriptions.stillBilling', period.still_billing ?? 0) }} </template></li></ul>
                     </template>
-                    <div v-else class="unseen"><span class="unseen__grid" aria-hidden="true"><i v-for="n in 10" :key="n" :style="{ inlineSize: `${(11 - n) * 10}%` }" /></span><p class="none">{{ t('subscriptions.noCohorts') }}</p></div>
+                    <div v-else class="unseen"><span class="unseen__grid" aria-hidden="true"><i v-for="n in 10" :key="n" class="hatched" :style="{ inlineSize: `${(11 - n) * 10}%` }" /></span><p class="none">{{ t('subscriptions.noCohorts') }}</p></div>
                     <NoteLine v-if="basis(retention)" :notes="[basis(retention)]" marked />
                 </Tile>
                 <Tile :wide="4" :hue="lives.length ? 'orchid' : null" :title="t('subscriptions.lifetimeTitle')">
@@ -515,7 +524,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 <Tile v-for="(connection, index) in coverageRows" :key="connection.id" :rank="index === 0 ? 'lead' : null" :wide="coverageRows.length > 1 ? 6 : 7" :title="connection.name ?? t('subscriptions.unnamedConnection')" :period="connection.shape">
                     <!-- A connection that has no record of observing has not observed nothing: it has observed nowhere, and says a dash. -->
                     <p class="worth big">{{ connection.daysObserved ?? '–' }}<small>{{ t('subscriptions.daysObservedLabel') }}</small></p>
-                    <span class="seen" aria-hidden="true"><i v-if="connection.daysObserved" class="seen__yes" :style="{ flexGrow: connection.daysObserved }" /><i class="seen__no" :style="{ flexGrow: connection.daysObserved ? connection.gapDays || 0 : 1 }" /></span>
+                    <span class="seen" aria-hidden="true"><i v-if="connection.daysObserved" class="seen__yes" :style="{ flexGrow: connection.daysObserved }" /><i class="seen__no hatched" :style="{ flexGrow: connection.daysObserved ? connection.gapDays || 0 : 1 }" /></span>
                     <dl class="facts">
                         <div><dt>{{ connection.observing ? t('subscriptions.observing') : t('subscriptions.notObserving') }}</dt><dd /></div>
                         <div><dt>{{ t('subscriptions.gapLabel') }}</dt><dd>{{ connection.gapDays ?? '–' }}</dd></div>
@@ -546,6 +555,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 .worth { margin: 0; font-size: clamp(34px, 4.4vw, 62px); line-height: var(--leading-tight); }
 .worth small, .unseen__many small { margin-inline-start: var(--space-3); font-size: var(--type-2); font-weight: var(--weight-text); color: var(--text-2); }
 .moved { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); }
+.moved__least { display: block; font-size: var(--type-5); line-height: var(--leading-tight); }
 .name { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); }
 .quiet, .none { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .none { font-size: var(--type-2); }
@@ -554,11 +564,11 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 .push { margin-block-start: auto; padding-block-start: var(--space-4); }
 .unseen { display: grid; gap: var(--space-4); }
 .unseen__many { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
-.unseen__days { block-size: 92px; border-radius: var(--corner-inner); background: repeating-linear-gradient(115deg, var(--rest-lit) 0 3px, transparent 3px 11px); }
+.unseen__days { block-size: 92px; border-radius: var(--corner-inner); }
 .unseen__days i { display: block; inline-size: 14px; block-size: 100%; border-radius: var(--corner-pill); background: var(--now); margin-inline-start: auto; }
 .unseen__why { max-inline-size: 72ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .unseen__grid { display: grid; gap: var(--space-1); }
-.unseen__grid i { block-size: 18px; border-radius: var(--corner-mark); background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 9px); }
+.unseen__grid i { block-size: 18px; border-radius: var(--corner-mark); }
 .within { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-block-end: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .within__one { min-block-size: 36px; padding-inline: var(--space-3); border: 0; border-radius: var(--corner-pill); background: var(--up); color: var(--text-2); font: inherit; cursor: pointer; }
 .within__one[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
@@ -578,7 +588,6 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 .seen { display: flex; gap: var(--space-1); block-size: 64px; margin-block: var(--space-4); }
 .seen i { border-radius: var(--corner-small); min-inline-size: 6px; }
 .seen__yes { background: var(--teal-hue); }
-.seen__no { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 3px, transparent 3px 11px); }
 .facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--type-1); }
 .facts div { display: flex; gap: var(--space-2); }
 .facts dt { color: var(--text-2); }

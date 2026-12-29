@@ -89,7 +89,7 @@ const remove = (row) => ({
     <template v-else>
       <!-- Each document is a paper of its own: what kind of file, for which step, and who brought it. -->
       <Tile v-for="row in rows" :key="row.key" class="paper" :wide="3" :level="3" :title="row.name">
-        <span class="paper__kind" :class="{ 'is-shut': row.row.withheld || row.row.set_aside || row.row.awaits_a_scan }" aria-hidden="true">{{ row.row.withheld ? '' : kindOf(row.row.name) }}</span>
+        <span class="paper__kind" :class="row.row.withheld || row.row.set_aside || row.row.awaits_a_scan ? 'hatched' : 'is-open'" aria-hidden="true">{{ row.row.withheld ? '' : kindOf(row.row.name) }}</span>
         <p v-for="line in row.about.filter(Boolean)" :key="line" class="paper__line">{{ isolateFigures(line) }}</p>
         <template v-if="!row.row.withheld" #foot>
           <div class="paper__acts">
@@ -110,8 +110,8 @@ const remove = (row) => ({
 
 <style scoped>
 .paper :deep(.tile__title) { font-size: var(--type-2); }
-.paper__kind { display: grid; place-items: end start; inline-size: 74px; block-size: 92px; margin-block: var(--space-2) var(--space-3); padding: var(--space-2); border-radius: var(--corner-small) 26px var(--corner-small) var(--corner-small); background: var(--sky-hue); color: var(--sky-on); font-size: var(--type-2); font-weight: var(--weight-lead); }
-.paper__kind.is-shut { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 9px); color: var(--text); }
+.paper__kind { display: grid; place-items: end start; inline-size: 74px; block-size: 92px; margin-block: var(--space-2) var(--space-3); padding: var(--space-2); border-radius: var(--corner-small) var(--corner-tile) var(--corner-small) var(--corner-small); font-size: var(--type-2); font-weight: var(--weight-lead); }
+.paper__kind.is-open { background: var(--sky-hue); color: var(--sky-on); }
 .paper__line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .paper__line:first-of-type { font-weight: var(--weight-name); color: var(--text); }
 .paper__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); }

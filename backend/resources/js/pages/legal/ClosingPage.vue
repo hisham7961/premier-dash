@@ -199,7 +199,7 @@ async function openForm() {
 
 <style scoped>
 .lead { margin: 0; font-size: clamp(34px, 4vw, var(--type-6)); line-height: var(--leading-tight); }
-.lead small { font-size: var(--type-3); font-weight: var(--weight-word); letter-spacing: 0; }
+.lead small { font-size: var(--type-3); font-weight: var(--weight-word); }
 .lead--words { font-size: clamp(28px, 3vw, var(--type-5)); }
 .says { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .says strong { font-weight: var(--weight-name); }

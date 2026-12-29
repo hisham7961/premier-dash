@@ -13,7 +13,7 @@
  * belongs. `figureOf` returns both parts, whichever shape arrived.
  */
 
-import { hueOfMetric } from './analysis.js';
+import { hueOfMetric } from './metricHues.js';
 
 /** Which view `AnalysisView` should draw for a widget kind. */
 const VIEWS = {

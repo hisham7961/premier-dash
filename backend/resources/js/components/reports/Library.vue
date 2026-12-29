@@ -75,14 +75,15 @@ const near = ref(null);
 </template>
 
 <style scoped>
-.library { display: grid; gap: var(--space-2); }
+.library { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.library > :deep(*) { grid-column: 1 / -1 !important; }
 .shelves { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-5); padding: var(--space-5); }
 .shelves__many { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
 .shelves__says { min-block-size: 64px; align-content: center; }
 .shelves__says h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .shelves__says p { max-inline-size: 72ch; margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .shelves__all { grid-column: 1 / -1; display: flex; gap: var(--space-3); block-size: 190px; border-block-end: 6px solid var(--rest); }
-.shelf { display: flex; flex: var(--of) 1 0; gap: 3px; }
+.shelf { display: flex; flex: var(--of) 1 0; gap: var(--space-1); }
 .volume { flex: 1 1 0; align-self: flex-end; block-size: 88%; border-radius: var(--corner-mark) var(--corner-mark) 0 0; background: linear-gradient(to top, var(--hue-deep, var(--hue)), var(--hue)); cursor: pointer; transition: block-size var(--time-quick) var(--spring); }
 .volume--none { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 8px); }
 .volume.is-near { block-size: 100%; }
@@ -102,6 +103,6 @@ const near = ref(null);
 .names__closed { margin: 0; padding-inline: var(--space-2); font-size: var(--type-2); color: var(--text-2); }
 .names__closed dt { display: flex; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); }
 .names__closed dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-@media (max-width: 640px) { .shelves { padding: var(--space-4); gap: var(--space-3); } .shelves__all { block-size: 120px; gap: 6px; } .shelf { gap: 1px; } }
+@media (max-width: 640px) { .shelves { padding: var(--space-4); gap: var(--space-3); } .shelves__all { block-size: 120px; gap: var(--space-2); } .shelf { gap: 0; } }
 @media (prefers-reduced-motion: reduce) { .volume { transition: none; } }
 </style>

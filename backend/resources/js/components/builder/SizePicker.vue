@@ -29,7 +29,7 @@ const words = (w, h) => `${tn('builder.columns', w, { n: w })} · ${tn('builder.
 
 <style scoped>
 .size { display: grid; gap: var(--space-2); }
-.size__cells { display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: 4px; }
+.size__cells { display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: var(--space-1); }
 .size__cell { block-size: 36px; padding: 0; border: 0; border-radius: var(--corner-mark); background: var(--rest); cursor: pointer; }
 .size__cell.is-near { background: var(--rest-lit); }
 .size__cell.is-in { background: var(--violet-hue); }

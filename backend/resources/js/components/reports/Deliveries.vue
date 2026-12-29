@@ -62,11 +62,13 @@ function daysOf({ cadence, weekday, day_of_month: day }) {
 .delivery p { color: var(--text-2); }
 .delivery .delivery__when { font-weight: var(--weight-name); color: var(--text); }
 .delivery--held :is(h3, .delivery__when) { color: var(--text-2); }
-.delivery__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-.delivery__days i { aspect-ratio: 1; border-radius: 3px; background: var(--rest); }
+.delivery__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-1); }
+.delivery__days i { aspect-ratio: 1; border-radius: var(--corner-mark); background: var(--rest); }
 .delivery__days .is-on { background: var(--teal-hue); }
 .delivery--held .delivery__days .is-on { background: var(--rest-lit); }
 .delivery__last { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .delivery__do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); }
 @media (max-width: 1100px) { .delivery { grid-template-columns: 96px minmax(0, 1fr); } .delivery > :not(.delivery__days) { grid-column: 2; } .delivery__days { grid-row: 1 / span 2; } .delivery__do { justify-content: flex-start; } }
+/* On a phone what can be done stands in one row under all of it. */
+@media (max-width: 640px) { .delivery { grid-template-columns: 72px minmax(0, 1fr); } .delivery > .delivery__do { grid-column: 1 / -1; flex-wrap: nowrap; } .delivery__do > :deep(*) { flex: 1 1 0; padding-inline: var(--space-2); white-space: nowrap; } }
 </style>

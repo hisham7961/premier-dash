@@ -8,7 +8,7 @@ defineProps({ count: { type: Number, required: true }, hue: { type: String, defa
 </template>
 
 <style scoped>
-.plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(26px, 1fr); gap: 5px; min-block-size: 58px; }
+.plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(26px, 1fr); gap: var(--space-1); min-block-size: 58px; }
 .plan i { border-radius: var(--corner-mark); background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 8px); }
 .plan .is-on { background: var(--hue); }
 </style>

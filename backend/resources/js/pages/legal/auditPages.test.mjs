@@ -308,7 +308,8 @@ test('an empty list is read by what the last run looked at, what it left, or why
     const opened = (lookedAt, query = '') => read(`/legal/audit/checks/payment_status${query}`, { [`${BOOKS}/findings`]: list([], { looked_at: lookedAt }) });
 
     const looked = await opened(ran({ state: 'clean', unjudged: leftOut }));
-    assert.match(looked, /Nothing is open from this check\.[\s\S]*The last run\nDec 22, 2026, over Dec 1, 2025 – Dec 22, 2026\n1,200 looked at\.\nWhat it did not judge\n51\n?Documents compared by their totals only\.\n?The time of posting is not copied from Odoo\./);
+    assert.match(looked, /Nothing is open from this check\./);
+    assert.match(looked, /The last run\nDec 22, 2026, over Dec 1, 2025 – Dec 22, 2026\n1,200 looked at\.\nWhat it did not judge\n51\n?Documents compared by their totals only\.\n?The time of posting is not copied from Odoo\./);
 
     const could = await opened(ran({ state: 'not_checked', code: 'source_not_held', reason: notHeld[0], reason_ar: notHeld[1], examined: null }));
     assert.match(could, /The last run\nDec 22, 2026, over [^\n]*\nBank statements are not mirrored\./);

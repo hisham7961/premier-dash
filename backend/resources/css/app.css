@@ -53,6 +53,11 @@
 /* What a tile lies on, wherever it is asked: the tile that leads has a page of its own colour in it. */
 :root { --ground: var(--page); }
 
+/* What did not happen, is not known or is only worked out lies in hatching: the same lines wherever a page draws it with a box of its own. */
+.hatched { background: repeating-linear-gradient(115deg, var(--hatch-line, var(--rest-lit)) 0 2px, transparent 2px 8px); box-shadow: inset 0 0 0 1.5px var(--hatch-line, var(--rest-lit)); }
+.hatched--now { --hatch-line: var(--now); }
+.hatched--worked-out { --hatch-line: var(--amber-hue); }
+
 /* A block of colour that is no drawn piece (`layout/Piece.vue`) lays its own ground. Its words take the one ink of the block. */
 .block,
 .on-signal { color: var(--on); }
