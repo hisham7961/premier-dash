@@ -262,6 +262,14 @@ needs, who can give it, and a way out.
 and the day it is due. Who follows it is the block of lime, and the acts stand there, because
 taking it changes that name. Who saw it and why it stands where it does are read under it.
 
+### `/enterprise/tower/requests/…` — one request
+
+**The question.** What is asked of me, what would it change, and who asks?
+
+**What leads.** What it would change, in the words that were signed. Why, who asks and the answer
+stand beside it on lime, for whoever may give it; for anybody else the block is quiet and says whose
+answer it is.
+
 ### `/enterprise/tower/weights` — the weights behind the scores
 
 **The question.** What counts how much?
