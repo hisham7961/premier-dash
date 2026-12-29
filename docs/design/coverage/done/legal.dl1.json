@@ -250,5 +250,33 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.filing.reports": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Which paper can these books be printed as for an authority, and what is each of them worth?",
+      "leads": "The drafts of returns as sheets with a hatched band, because making one files nothing; the statements and the working papers beside them by name",
+      "why": "Three lists under one another became one window. What people here put together stands under it"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.filing.report": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What does this report say for its days, and may I take the file?",
+      "leads": "The days over the amounts by their size; on the signal, the file in the format it was made for",
+      "why": "The file and its description for a program left the head for the signal. Where nothing is on record the lead says so and no empty table stands under it"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }
