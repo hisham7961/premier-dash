@@ -1,0 +1,70 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "legal.taxPosition|legal.otherTaxes",
+      "what": "the (column|table) \\\"|^(\\*|\\d)[-\\d]* \\\"(In force in this period|سريانها في هذه الفترة)|^[\\d.]+% \\\"(Rate|النسبة)|\\\"(These goods fall under|تخضع هذه السلع)",
+      "why": "A rate is a line of its own now: the figure, the rule it comes from, its days and whether it applies, in place of a table with a column for each."
+    },
+    {
+      "page": "legal.taxReconciliation",
+      "what": "the (column|table) \\\"",
+      "why": "Each measure has the two figures under one another on one scale, with their difference; the three that need no line by line stand as blocks above the list."
+    },
+    {
+      "page": "legal.taxWorkings|legal.taxWorking|legal.taxPosition|legal.taxAlternatives|legal.taxLedger|legal.withholding",
+      "what": "^من دفاتر|^From the books of|^الاحتسابات المحفوظة|^Kept workings|^الكيان القانوني|^Legal entity",
+      "why": "Whose books they are is said under the name of the page, and the entity by the choice in the bar."
+    },
+    {
+      "page": "legal.taxWorking",
+      "what": "the (column|table) \\\"|^(5%|2012941\\.535|100647\\.077) \\\"",
+      "why": "The figure that leads is not said a second time in the line that made it, and a step of nothing is no row."
+    },
+    {
+      "page": "legal.taxLedger",
+      "what": "^(ما لا يُعرف|What is not known|ما غيّر المستحق دون سداد|What changed it without a payment|ضرائب طُلب استردادها|Tax asked back)$|^(لا يوجد ربط|لم يُطلب استرداد|لا سداد مسجَّل|No assessment|Nothing has been asked back|No payment is)",
+      "why": "What nobody recorded has no part of its own; the acts that record a payment, a change or a claim stand on the tax and under the list."
+    },
+    {
+      "page": "legal.withholding",
+      "what": "^(غير متاح|Not available|الضريبة الواجب استقطاعها|المبلغ المحتسَب عليه غير متاح)|^2026 \\\"",
+      "why": "The day a document was written stands with its name, and what is not known is said once with its reason."
+    },
+    {
+      "page": "legal.otherTaxes",
+      "what": "^(يحتاج هذا الرقم إلى بيانات|This figure needs data).*(خدمة لم يصنّفها|nobody has classified)",
+      "why": "It stands on the signal in its own words, with the way to say what those services are."
+    },
+    {
+      "page": "legal(\\..*)?",
+      "what": "^(تحتاج هذه الصفحة إلى|This page needs) ",
+      "why": "What the reader lacks is said on the page of the closed door, which is one for the whole house."
+    },
+    {
+      "page": "legal.taxAlternatives|legal.taxWorking",
+      "what": "^\\\"?(كيف تُحسب هذه الأرقام|How these figures are worked out)",
+      "why": "What was behind the press is written out: what the reliefs rest on is a block of its own, and how lines are rounded is the last line of the paper."
+    },
+    {
+      "page": "legal.taxWorking|legal.taxWorkings",
+      "what": "^(2026-09-30|2025-12-31|\\*-0[17]-01) \\\"",
+      "why": "The period of a working is said once, in its name."
+    },
+    {
+      "page": "legal.taxPosition|legal.otherTaxes",
+      "what": "^لا يوجد شيء هنا بعد",
+      "why": "With no rate in force there is no block of rates, and what no approved rule states is said by name."
+    },
+    {
+      "page": "legal.withholding",
+      "what": "^المبلغ المحتسَب عليه",
+      "why": "The amount it is charged on stands under its own name in the drawing."
+    },
+    {
+      "page": "legal.taxLedger",
+      "what": "POST /legal/entities/\\d+/tax-payments",
+      "why": "The payment is recorded from the tax it is of, so that tax is chosen in the form already; the form and its boxes are as they were."
+    }
+  ]
+}
