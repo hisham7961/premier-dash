@@ -8,7 +8,7 @@
  */
 import { computed, ref, useId } from 'vue';
 import { nameOf } from '../charts/looks.js';
-import { known } from '../charts/scale.js';
+import { known, wideAs } from '../charts/scale.js';
 import { usePointer } from '../charts/pointer.js';
 import { useWidth } from '../charts/width.js';
 import { useI18n } from '../../i18n/index.js';
@@ -22,7 +22,7 @@ const width = useWidth(host, 780);
 const chosen = ref(null);
 const isRtl = computed(() => locale.value === 'ar');
 const root = (v) => Math.sign(v) * Math.sqrt(Math.abs(v)) * (v < 0 ? 0.5 : 1);
-const EDGE = computed(() => ({ start: 46, end: Math.min(props.largest + 4, width.value * 0.12), top: 44, foot: 66 }));
+const EDGE = computed(() => ({ start: 46, end: Math.min(props.largest + 4, width.value * 0.12), top: 56, foot: 66 }));
 const placed = computed(() => {
     const rows = props.bodies.filter((one) => known(one.along) !== null && known(one.up) !== null);
     const far = Math.max(30, ...rows.map(({ along }) => Number(along)));
@@ -31,7 +31,7 @@ const placed = computed(() => {
     const best = Math.max(1, ...rows.map(({ worth }) => known(worth) ?? 0));
     const x = (days) => { const s = EDGE.value.start + ((Math.log(Math.max(near, days)) - Math.log(near)) / (Math.log(far * 1.06) - Math.log(near))) * (width.value - EDGE.value.start - EDGE.value.end); return isRtl.value ? width.value - s : s; };
     const y = (v) => EDGE.value.top + ((root(high) - root(v)) / (root(high) - root(low) || 1)) * (props.height - EDGE.value.top - EDGE.value.foot);
-    const spots = rows.map((one) => ({ ...one, x: x(Number(one.along)), y: y(Number(one.up)), r: Math.max(4.5, Math.sqrt((known(one.worth) ?? 0) / best) * Math.min(props.largest, width.value * 0.07 + 8)) })).sort((a, b) => Number(Boolean(a.hue)) - Number(Boolean(b.hue)) || b.r - a.r);
+    const spots = rows.map((one) => ({ ...one, x: x(Number(one.along)), y: y(Number(one.up)), r: Math.max(4.5, Math.sqrt((known(one.worth) ?? 0) / best) * Math.min(props.largest, width.value * 0.06 + 4)) })).sort((a, b) => Number(Boolean(a.hue)) - Number(Boolean(b.hue)) || b.r - a.r);
     const step = [1e3, 1e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 5e6, 1e7].filter((v) => v < high * 1.02 && v > high * 0.06);
 
     return { spots, x, y, zero: y(0), far, rows: step.slice(-4) };
@@ -49,23 +49,32 @@ const { at, on } = usePointer({
 /** The days that find room at the foot: a mark whose words would lie on the one before it stays a line. */
 const days = computed(() => props.marks.filter((m) => m <= placed.value.far * 1.04).reduce((kept, m) => (kept.every((one) => Math.abs(placed.value.x(one) - placed.value.x(m)) > 58) ? [...kept, m] : kept), []));
 const shown = computed(() => (at.value === null ? null : placed.value.spots[at.value] ?? null));
-/** The names of the largest: in the body where it is wide enough, else over it or beside it where nothing else stands. One without a free place is read by pointing. */
+/**
+ * The names of the largest: in the body where it is wide enough, else beside it, else further off and tied to it by a line. A name lies on no
+ * body, on no other name and not on the surface. One without a free place is read by pointing.
+ */
+const LINE = 16;
+const AROUND = [[0, -1], [0, 1], [1, 0], [-1, 0], [0.8, -0.6], [-0.8, -0.6], [0.8, 0.6], [-0.8, 0.6]];
 const names = computed(() => {
     const kept = [];
+    const [bodies, zero] = [placed.value.spots, placed.value.zero];
     // Those that are known lie over those that are not; the names go to the largest of either.
-    const spots = [...placed.value.spots].sort((a, b) => b.r - a.r);
-    const meets = (box, self) => kept.some((other) => Math.abs(other.x - box.x) < (other.w + box.w) / 2 + 4 && Math.abs(other.y - box.y) < (other.h + box.h) / 2)
-        || spots.slice(0, 40).some((other) => other !== self && Math.max(0, Math.abs(other.x - box.x) - box.w / 2) ** 2 + Math.max(0, Math.abs(other.y - box.y) - 6) ** 2 < (other.r * 0.9) ** 2);
-    spots.slice(0, 30).forEach((spot) => {
-        if (kept.length >= props.named) return;
-        const w = spot.name.length * 6.4 + 6;
-        const places = [
-            ...(spot.r > 30 ? [{ x: spot.x, y: spot.y, w: spot.r * 1.6, h: 28, isIn: true }] : []),
-            { x: spot.x, y: spot.y - spot.r - 10, w, h: 15 }, { x: spot.x, y: spot.y + spot.r + 11, w, h: 15 }, { x: spot.x + spot.r + 6 + w / 2, y: spot.y, w, h: 15 }, { x: spot.x - spot.r - 6 - w / 2, y: spot.y, w, h: 15 },
-        ];
-        const free = places.find((box) => box.x - w / 2 > 40 && box.x + w / 2 < width.value - 40 && !meets(box, spot));
+    const spots = [...bodies].sort((a, b) => b.r - a.r);
+    const most = Math.min(props.named, Math.round(width.value / 72));
+    const isFree = (box, self) => box.x - box.w / 2 > 48 && box.x + box.w / 2 < width.value - 48 && box.y > 9 && box.y < props.height - 34
+        && Math.abs(box.y - zero) > LINE / 2 + 5
+        && kept.every((other) => Math.abs(other.x - box.x) > (other.w + box.w) / 2 + 6 || Math.abs(other.y - box.y) > (other.h + box.h) / 2 + 2)
+        && bodies.every((other) => other === self || Math.hypot(Math.max(0, Math.abs(other.x - box.x) - box.w / 2), Math.max(0, Math.abs(other.y - box.y) - box.h / 2)) > other.r + 3);
+    // A body that lies on another one over its middle leaves no room for words in it.
+    const isBare = (spot) => bodies.slice(bodies.indexOf(spot) + 1).every((other) => Math.hypot(other.x - spot.x, other.y - spot.y) > other.r + spot.r * 0.62);
+    for (const spot of spots.slice(0, 30)) {
+        if (kept.length >= most) break;
+        const w = wideAs(spot.name, 6.8) + 6;
+        if (spot.r > 30 && isBare(spot) && wideAs(spot.name, 6.8) < spot.r * 3 && Math.abs(spot.y - zero) > 22) { kept.push({ x: spot.x, y: spot.y, w: spot.r * 1.6, h: 28, isIn: true, spot }); continue; }
+        const at = (gap) => AROUND.map(([dx, dy]) => ({ x: spot.x + dx * (spot.r + gap + w / 2), y: spot.y + dy * (spot.r + gap + LINE / 2), w, h: LINE, far: gap > 12, tie: [spot.x + dx * spot.r, spot.y + dy * spot.r, spot.x + dx * (spot.r + gap), spot.y + dy * (spot.r + gap)] }));
+        const free = [...at(4).slice(0, 4), ...at(22), ...at(40)].find((box) => isFree(box, spot));
         if (free) kept.push({ ...free, spot });
-    });
+    }
 
     return kept;
 });
@@ -90,6 +99,7 @@ const isOff = (spot) => props.off.includes(spot.kind);
         <circle :cx="spot.x" :cy="spot.y" :r="spot.r" :fill="spot.hue ? `url(#${id}-${nameOf(spot.hue)})` : 'url(#hatch-plain)'" :class="{ 'shoal__none': !spot.hue }" />
         <circle v-if="at === n" :cx="spot.x" :cy="spot.y" :r="spot.r + 5" class="shoal__ring" />
       </g>
+      <template v-if="at === null"><path v-for="one in names.filter(({ far }) => far)" :key="`t${one.spot.key}`" class="shoal__tie" :d="`M${one.tie[0]} ${one.tie[1]}L${one.tie[2]} ${one.tie[3]}`" /></template>
     </svg>
     <span v-for="mark in days" :key="`m${mark}`" class="shoal__day" :style="{ left: `${placed.x(mark)}px` }">{{ sayAlong(mark) }}</span>
     <span v-for="v in placed.rows" :key="`v${v}`" class="shoal__sum num" :style="{ top: `${placed.y(v)}px`, [isRtl ? 'right' : 'left']: 0 }">{{ say(v) }}</span>
@@ -103,7 +113,7 @@ const isOff = (spot) => props.off.includes(spot.kind);
 </template>
 
 <style scoped>
-.shoal { position: relative; border-radius: 20px; cursor: crosshair; }
+.shoal { position: relative; border-radius: var(--corner-inner); cursor: crosshair; }
 .shoal svg { position: absolute; inset: 0; display: block; overflow: visible; }
 .shoal__wave { fill: none; stroke: var(--azure-hue); stroke-opacity: 0.4; stroke-width: 1.6; }
 .shoal__surface { stroke: var(--azure-hue); stroke-width: 2.5; }
@@ -112,6 +122,7 @@ const isOff = (spot) => props.off.includes(spot.kind);
 .shoal__body.is-quiet { opacity: 0.28; }
 .shoal__edge { fill: var(--behind, var(--fill-b)); }
 .shoal__none { stroke: var(--rest-lit); stroke-width: 1.5; }
+.shoal__tie { fill: none; stroke: var(--text-2); stroke-width: 1; }
 .shoal__ring { fill: none; stroke: var(--now); stroke-width: 3; }
 .shoal__day { position: absolute; inset-block-end: 0; translate: -50% 0; font-size: var(--type-0); color: var(--text-3); white-space: nowrap; }
 .shoal__sum { position: absolute; translate: 0 -115%; font-size: var(--type-0); color: var(--text-3); }
@@ -119,7 +130,7 @@ const isOff = (spot) => props.off.includes(spot.kind);
 .shoal__name--in { max-inline-size: 78px; line-height: var(--leading-tight); text-align: center; white-space: normal; }
 .shoal__card { display: grid; gap: 0; min-inline-size: 200px; }
 .shoal__card b { font-size: var(--type-2); }
-.shoal__card span { display: flex; justify-content: space-between; gap: 14px; }
-@media (prefers-reduced-motion: no-preference) { .shoal__body { animation: body-up 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--n) * 12ms + 80ms) both; } }
+.shoal__card span { display: flex; justify-content: space-between; gap: var(--space-3); }
+@media (prefers-reduced-motion: no-preference) { .shoal__body { animation: body-up var(--time-slow) cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--n) * var(--time-quick) + var(--time-quick)) both; } }
 @keyframes body-up { from { opacity: 0; transform: translateY(26px); } }
 </style>

@@ -120,16 +120,16 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .falls__goal:dir(rtl) { translate: 50% -50%; }
 .falls__goal .num { font-size: clamp(24px, calc(var(--wide) * 0.27), 36px); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .falls__goal small { font-size: var(--type-0); line-height: var(--leading-head); }
-.falls__goal b { margin-block-start: 3px; font-size: var(--type-0); font-weight: var(--weight-name); }
+.falls__goal b { margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }
 /* What is left is too narrow to hold its own figure: it stands under it like the others. */
 .falls__goal.is-out { inline-size: 92px; translate: -50% 0; color: var(--text); }
 .falls__goal.is-out:dir(rtl) { translate: 50% 0; }
 .falls__goal.is-out .num { font-size: var(--type-4); }
 /* In a list under the water the share of what is left stands on its block. */
 .falls__goal.is-out.is-listed { inset-block: auto; inset-block-start: 0; translate: none; display: none; }
-.falls__list { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
-.falls__list li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 9px; }
-.falls__source + :not(.falls__source) { margin-block-start: 8px; padding-block-start: 12px; border-block-start: 1px solid var(--line); }
+.falls__list { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
+.falls__list li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
+.falls__source + :not(.falls__source) { margin-block-start: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--line); }
 .falls__list svg { display: block; }
 .falls__list b { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); }
 .falls__well b { text-align: center; }
@@ -141,9 +141,9 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .block .falls__streams path { stroke: var(--off); }
 @media (prefers-reduced-motion: no-preference) {
     .falls__body { clip-path: inset(-20px 0 -20px 0); animation: falls-in var(--time-slow) cubic-bezier(0.3, 0.1, 0.2, 1) both; }
-    .falls__lane { animation: falls-down var(--time-slow) cubic-bezier(0.5, 0, 0.7, 1) calc(0.35s + var(--n) * 110ms) both; }
-    .falls__run { display: inline; animation: river-off var(--time-slow) 3.4s both; }
-    .falls__run path { animation: falls-run var(--time-slow) cubic-bezier(0.4, 0.1, 0.6, 1) 0.8s both; }
+    .falls__lane { animation: falls-down var(--time-slow) cubic-bezier(0.5, 0, 0.7, 1) calc(var(--time-slow) + var(--n) * 110ms) both; }
+    .falls__run { display: inline; animation: river-off var(--time-slow) var(--time-slow) both; }
+    .falls__run path { animation: falls-run var(--time-slow) cubic-bezier(0.4, 0.1, 0.6, 1) var(--time-slow) both; }
 }
 @keyframes falls-in { from { clip-path: inset(-20px 100% -20px 0); } }
 @keyframes falls-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-20px -60px -20px -60px); } }

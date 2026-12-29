@@ -30,7 +30,7 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
 </script>
 
 <template>
-  <div v-if="state === 'loading'" class="coming" aria-busy="true" role="status" :aria-label="t('states.loading')">
+  <div v-if="state === 'loading'" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
     <Gripping :form="form" :wide="wide" :reach="reach" :rows="rows">
       <template #lead="{ grips }">
         <Piece hue="ink" class="coming__lead" :grips="grips" aria-hidden="true">

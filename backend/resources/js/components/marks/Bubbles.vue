@@ -67,7 +67,7 @@ const unknown = computed(() => props.items.filter(({ value }) => value === null 
 <style scoped>
 .bubbles { position: relative; min-width: 0; }
 svg { display: block; direction: ltr; font-family: var(--face); }
-.bubble { cursor: pointer; transform-box: fill-box; transform-origin: 50% 50%; animation: blow 520ms var(--spring) both; animation-delay: calc(var(--i) * 6ms); }
+.bubble { cursor: pointer; transform-box: fill-box; transform-origin: 50% 50%; animation: blow var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 6ms); }
 @keyframes blow { from { opacity: 0; transform: scale(0.2); } }
 .bubble circle { transition: fill var(--time-quick); }
 .bubble--best circle { fill: var(--text); }
@@ -82,6 +82,6 @@ svg { display: block; direction: ltr; font-family: var(--face); }
 .bubble.near text { fill: var(--on-now); stroke: none; }
 .bubble__name { font-size: var(--type-0); text-anchor: middle; }
 .bubble__figure { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; }
-.bubbles__told { position: absolute; inset-block-end: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 14px; border-radius: 99px; background: var(--bone); color: var(--on-bone); font-size: var(--type-1); pointer-events: none; }
+.bubbles__told { position: absolute; inset-block-end: 0; display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: 7px 14px; border-radius: 99px; background: var(--bone); color: var(--on-bone); font-size: var(--type-1); pointer-events: none; }
 .bubbles__told b { font-weight: var(--weight-name); }
 </style>

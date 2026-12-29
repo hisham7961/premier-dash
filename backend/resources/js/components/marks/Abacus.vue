@@ -68,7 +68,7 @@ const thread = (one) => { const at = props.rows.map(({ key }, n) => (one.on.has(
 .abacus__thing { transition: opacity var(--time-base) var(--spring); }
 .abacus__thing.is-quiet { opacity: 0.25; }
 .abacus__thread { stroke: color-mix(in srgb, var(--text) 38%, transparent); stroke-width: 2.5; }
-.abacus__bead { fill: var(--hue); animation: abacus-come var(--time-slow) var(--spring) both; animation-delay: calc(var(--n) * 18ms); }
+.abacus__bead { fill: var(--hue); animation: abacus-come var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--n) * 18ms); }
 .abacus__bead.is-unsure { fill: var(--behind, var(--tile)); stroke: var(--text-2); stroke-width: 3; stroke-dasharray: 3 3; }
 .abacus__bead.is-unsure.is-small { stroke-width: 1.6; stroke-dasharray: none; }
 .abacus__rest { fill: var(--ring-rest); }

@@ -75,7 +75,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .gauge__goal { stroke: var(--text); stroke-width: 4; }
 .gauge__bite { stroke: var(--behind); stroke-width: 10; }
 .is-unknown .gauge__way { stroke-dasharray: 2 6; }
-@media (prefers-reduced-motion: no-preference) { .gauge__reach { transform-origin: 120px 116px; animation: gauge-run 0.75s var(--spring) backwards; } }
+@media (prefers-reduced-motion: no-preference) { .gauge__reach { transform-origin: 120px 116px; animation: gauge-run var(--time-slow) var(--spring) backwards; } }
 @keyframes gauge-run { from { opacity: 0; transform: rotate(-50deg); } }
 .gauge p { margin: 0; }
 .gauge__figure { position: absolute; inset-inline: 24%; inset-block-end: calc(100% - 100cqw * 0.503); }

@@ -210,8 +210,8 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .rosy__parts li { display: flex; align-items: center; gap: var(--space-2); transition: opacity var(--time-base); }
 .rosy__parts i { flex: none; inline-size: 11px; block-size: 11px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b)); }
 .rosy__parts .is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--hatch); }
-.rosy__parts span { min-width: 0; line-height: var(--leading-head); }
-.rosy__parts b { flex: none; margin-inline-start: auto; color: var(--text); font-size: var(--type-1); }
+.rosy__parts span { flex: 1; min-width: 0; line-height: var(--leading-head); }
+.rosy__parts b { flex: none; color: var(--text); font-size: var(--type-1); }
 .is-quiet { opacity: 0.35; }
 .say { margin: calc(-1 * var(--space-2)) 0 var(--space-2); }
 .say strong { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
@@ -219,7 +219,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .pile i { inline-size: 13px; block-size: 13px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 1.5px 0 -0.5px var(--shine); }
 .aims { gap: var(--space-3); }
 .aims li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); }
-.aims span { min-width: 0; line-height: var(--leading-body); text-align: start; overflow-wrap: anywhere; }
+.aims span { min-width: 0; line-height: var(--leading-body); text-align: match-parent; overflow-wrap: anywhere; }
 .aims b { color: var(--text); }
 .aims__way { grid-column: 1 / -1; block-size: 13px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 8%, transparent); }
 .aims__way.is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 6px); }
@@ -234,7 +234,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .decide li { position: relative; display: grid; gap: var(--space-1); padding-block: var(--space-2); padding-inline-start: var(--space-5); }
 .decide li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 11px; inline-size: 11px; block-size: 11px; border-radius: var(--corner-pill); background: linear-gradient(180deg, var(--a), var(--b)); }
 .decide li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 5px; inset-block: 25px -8px; inline-size: 1.5px; background: var(--line); }
-.decide :is(a, li > span) { color: var(--text); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); text-decoration: none; text-align: start; overflow-wrap: anywhere; }
+.decide :is(a, li > span) { color: var(--text); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); text-decoration: none; text-align: match-parent; overflow-wrap: anywhere; }
 .decide a:hover { text-decoration: underline; }
 .decide small { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--type-0); color: var(--text-3); }
 .decide .is-dated { color: var(--watch); font-weight: var(--weight-name); }

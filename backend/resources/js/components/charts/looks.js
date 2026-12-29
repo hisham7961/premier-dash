@@ -34,14 +34,23 @@ export function nameOf(colour) {
     return ALL.includes(hue) ? hue : null;
 }
 
+/** The ink of a small figure in the foot of a mark, where it is darkest (`--foot-…` of marks.css). */
+export const footOf = (hue) => `var(--${`foot-${hue}`}, white)`;
+
 /** The three steps a mark runs through, as a style: from the name of a hue, a colour that belongs to one, or any other colour. */
 export function toneOf(colour) {
     if (!colour) return null;
     const hue = nameOf(colour);
-    if (hue) return { '--a': `var(--${hue}-lit)`, '--b': `var(--${hue}-hue)`, '--c': `var(--${hue}-deep)`, '--foot': `var(${`--foot-${hue}`}, white)`, '--ink-b': `var(--${hue}-on)` };
+    if (hue) return { '--a': `var(--${hue}-lit)`, '--b': `var(--${hue}-hue)`, '--c': `var(--${hue}-deep)`, '--foot': footOf(hue), '--ink-b': `var(--${hue}-on)` };
 
     return { '--a': `color-mix(in oklab, ${colour} 60%, white)`, '--b': colour, '--c': `color-mix(in oklab, ${colour} 70%, black)` };
 }
 
 /** What a mark of a picture (SVG) is filled with: `hue-` from head to foot, `run-` along the row, `fade-` that thins out, `hatch-`, `wave-`. */
 export const inkOf = (way, colour) => `url(#${way}-${nameOf(colour) ?? 'graphite'})`;
+
+/**
+ * What a mark is filled with where a small figure lies on it: the hue, and where the ink of that hue would be too faint on it the step beside it
+ * (`--ground-…` of marks.css). Every one of them holds 4.5 to 1 with its `--{hue}-on` in both themes; marks.test.mjs measures it.
+ */
+export const groundOf = (colour) => { const hue = nameOf(colour) ?? 'graphite'; return `var(--${`ground-${hue}`}, var(--${hue}-hue))`; };

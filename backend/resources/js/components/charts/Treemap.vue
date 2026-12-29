@@ -79,20 +79,20 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 
 <style scoped>
 .land { position: relative; margin: -2.5px; }
-.land__tile { position: absolute; display: flex; flex-direction: column; justify-content: space-between; padding: 0; border: 2.5px solid transparent; border-radius: 20px; background: color-mix(in oklab, var(--b) var(--much), var(--behind)) padding-box; overflow: hidden; color: var(--text); transition: opacity var(--time-base) var(--spring); }
+.land__tile { position: absolute; display: flex; flex-direction: column; justify-content: space-between; padding: 0; border: 2.5px solid transparent; border-radius: var(--corner-inner); background: color-mix(in oklab, var(--b) var(--much), var(--behind)) padding-box; overflow: hidden; color: var(--text); transition: opacity var(--time-base) var(--spring); }
 .land__tile.is-toned { background: linear-gradient(165deg, color-mix(in oklab, var(--b) 88%, var(--a)), var(--b)) padding-box; color: var(--ink-b); }
 .land__tile.is-strong { color: var(--ink-b); }
 .land__tile.is-away { opacity: 0.55; }
 .land__tile p { margin: 0; padding: 0 15px; overflow: hidden; font-size: var(--type-1); line-height: var(--leading-head); }
 .land__tile bdi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: calc(var(--lines) + 1); }
 .land__tile p:first-child { padding-block-start: 11px; font-weight: var(--weight-word); }
-.land__tile .land__figure { flex: none; padding-block-end: 12px; white-space: nowrap; }
+.land__tile .land__figure { flex: none; padding-block-end: var(--space-3); white-space: nowrap; }
 .land__figure strong { font-size: var(--type-3); font-weight: var(--weight-figure); }
 .is-large .land__figure strong { font-size: var(--type-5); line-height: var(--leading-tight); }
 .land__figure span { font-size: var(--type-0); }
 .land__tile.is-rest { background: var(--hatching) padding-box; }
 .land__tile.is-at { box-shadow: 0 0 0 1px var(--behind), 0 0 0 3.5px var(--now); }
 .land__hold { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
-.land__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: 20px; }
+.land__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: var(--corner-inner); }
 .land__say { min-block-size: 20px; margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-0); }
 </style>

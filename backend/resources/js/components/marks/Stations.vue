@@ -38,7 +38,7 @@ const isBehind = (n) => ['done', 'now'].includes(props.items[n].state) || props.
 
 <style scoped>
 .way { --thick: 12px; --mark: 34px; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.way li { position: relative; display: grid; align-content: start; justify-items: center; gap: 12px; min-width: 0; text-align: center; }
+.way li { position: relative; display: grid; align-content: start; justify-items: center; gap: var(--space-3); min-width: 0; text-align: center; }
 .way__line { position: absolute; inset-block-start: calc((var(--mark) - var(--thick)) / 2); inset-inline-end: calc(50% + 12px); inline-size: calc(100% - 24px); block-size: var(--thick); border-radius: 0; background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .is-behind > .way__line { background: var(--hue); box-shadow: none; }
 .way__under { display: none; }
@@ -51,19 +51,19 @@ const isBehind = (n) => ['done', 'now'].includes(props.items[n].state) || props.
 .way__tick { fill: none; stroke: var(--teal-on); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .is-late .way__tick { stroke: var(--coral-on); }
 .way__bead { fill: var(--on-now); }
-.way__words { display: grid; gap: 0; max-inline-size: 100%; padding-inline: 8px; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
+.way__words { display: grid; gap: 0; max-inline-size: 100%; padding-inline: var(--space-2); font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
 /* A name in the other language stands under its station like the rest. */
 .way__words :is(a, b) { text-align: inherit; color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); text-underline-offset: 3px; }
 .way__words em { font-style: normal; font-weight: var(--weight-name); color: var(--text); }
 .is-late .way__words em { color: var(--coral-ink); }
 .is-done .way__words em { color: var(--text-2); font-weight: var(--weight-text); }
 .way--down { grid-template-columns: 1fr; }
-.way--down li { grid-template-columns: var(--mark) minmax(0, 1fr); justify-items: start; gap: 14px; padding-block-end: 22px; text-align: start; }
+.way--down li { grid-template-columns: var(--mark) minmax(0, 1fr); justify-items: start; gap: var(--space-3); padding-block-end: 22px; text-align: start; }
 .way--down li:last-child { padding-block-end: 0; }
 .way--down .way__words { padding: 5px 0 0; }
 .way--down .way__line { display: none; }
 .way--down .way__under { display: block; position: absolute; inset-block: 28px -6px; inset-inline-start: calc((var(--mark) - var(--thick)) / 2); inline-size: var(--thick); background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .way--down .way__under.is-solid { background: var(--hue); box-shadow: none; }
-@media (prefers-reduced-motion: no-preference) { .way__mark { animation: way-in 360ms var(--spring) calc(var(--n) * 70ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .way__mark { animation: way-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
 @keyframes way-in { from { opacity: 0; transform: scale(0.6); } }
 </style>

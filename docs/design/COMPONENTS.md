@@ -8,10 +8,10 @@
 |---|---|---|
 | `Piece` | the outline itself: one path, so that a corner can be cut out or a neighbour let in and the light still runs along the whole edge | `hue`, `cuts` and `grips` `{ ts, te, be, bs: [wide, high] }`; slot `cut` |
 | `Tile` | one matter, with its name, its way on and its states | `title period wide tall rank hue tint icon to loading grips`; slots `acts` |
-| `TileGrid` | twelve columns for tiles of different rank | |
+| `TileGrid` | twelve columns for tiles of different rank; between 720 and 1100 two, where a lone half is joined by the next one or takes its row | |
 | `Gripping` | two pieces that grip into each other and what stands round them | `form` `step` `bay` `plain`, `wide`, `reach`, `rows`, `even` (what stands under the lead is equally wide); slots `lead` and `beside` with `{ grips }`, the rest by default |
 | `LeadArea` | the first window of a page about one figure: the figure, four beside it, the drawing, and what waits rising into its foot | `label period metric facts finding form rows reach across even beside-first` (what is confirmed wrong is read before the share). A fact writes its currency where the figure that leads does not say it; slots `change acts beside others foot` |
-| `NeedsYou` | what waits, on the one lime of the window; the first can be decided there | `title items nothing grips`; slots `first acts` |
+| `NeedsYou` | what waits, on the one lime of the window; the first can be decided there. Between 720 and 1100 what comes after the first stands beside it | `title items nothing grips`; slots `first acts` |
 | `RoundWay` | the round button of a cut corner | `to label`, or `icon` and a press; `on` within a block |
 | `Strip` | three to six figures over a register, a record or a form | `items` |
 | `DotCount` | how many wait: one dot is one thing, and a dot is as large everywhere; in a wide place more stand beside each other. `lines` is how many rows it may take before a dot stands for several and says so | `count lines hue` |

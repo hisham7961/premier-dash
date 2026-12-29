@@ -39,6 +39,6 @@ const rows = computed(() => Math.max(1, Math.ceil(dots.value.length / row.value)
 .dots { margin: 0; }
 .dots svg { display: block; }
 html[dir='rtl'] .dots svg { transform: scaleX(-1); }
-.dots circle { fill: var(--hue); animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 3ms); }
+.dots circle { fill: var(--hue); animation: mark-appear var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 3ms); }
 .dots figcaption { margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-3); }
 </style>

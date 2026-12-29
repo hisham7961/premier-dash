@@ -59,7 +59,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .work { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--type-1); }
 .work strong { font-weight: var(--weight-name); font-size: var(--type-3); color: var(--text); }
 .work b { font-weight: var(--weight-name); color: var(--out); }
-.work__dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.work__dots { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
 .work__dots i { inline-size: 18px; block-size: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--rest-lit); }
 .work__dots .is-done { background: var(--b); box-shadow: none; }
 .work__dots .is-late { background: var(--coral-hue); box-shadow: none; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border-radius: 0; }

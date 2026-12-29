@@ -29,7 +29,7 @@ const mark = computed(() => (props.goal === null ? null : [at(r.value + 2, props
     <svg :width="size" :height="size / 2 + 4" role="img" :aria-label="label">
       <line v-for="one in ticks" v-show="!one.done" :key="one.part" :x1="one.from[0]" :y1="one.from[1]" :x2="one.to[0]" :y2="one.to[1]" class="dial__tick" />
       <path v-if="reach" :d="reach" class="dial__reach" :style="{ fill: open ? `url(#hatch-${hue})` : 'var(--hue)' }" />
-      <template v-if="tip && !open"><circle :cx="tip[0]" :cy="tip[1]" :r="thick * 0.2" class="dial__tip" /></template>
+      <template v-if="reach && !open"><circle :cx="tip[0]" :cy="tip[1]" :r="thick * 0.2" class="dial__tip" /></template>
       <line v-if="mark" :x1="mark[0][0]" :y1="mark[0][1]" :x2="mark[1][0]" :y2="mark[1][1]" class="dial__goal" />
     </svg>
     <div class="dial__says"><slot /></div>
@@ -40,7 +40,7 @@ const mark = computed(() => (props.goal === null ? null : [at(r.value + 2, props
 .dial { position: relative; flex: none; }
 svg { display: block; direction: ltr; overflow: visible; }
 .dial__tick { stroke: var(--rest-lit); stroke-width: 2; stroke-linecap: round; }
-.dial__reach { animation: sweep 700ms var(--spring) both; transform-origin: 50% 100%; }
+.dial__reach { animation: sweep var(--time-slow) var(--spring) both; transform-origin: 50% 100%; }
 @keyframes sweep { from { opacity: 0; transform: rotate(-60deg); } }
 .dial__tip { fill: var(--fill-b); }
 .dial__goal { stroke: var(--text); stroke-width: 3; stroke-linecap: round; }

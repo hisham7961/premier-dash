@@ -78,7 +78,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
           <stop offset="0" style="stop-color: var(--trunk)" /><stop offset="0.24" :style="{ stopColor: `color-mix(in oklch, var(--trunk), var(--${one.hue}-hue) 55%)` }" /><stop offset="0.5" :style="{ stopColor: `var(--${one.hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `var(--${one.hue}-lit)` }" />
         </linearGradient>
         <linearGradient :id="`${id}f`" gradientUnits="userSpaceOnUse" :x1="river.x0" y1="0" :x2="river.xEnd" y2="0">
-          <stop offset="0" stop-color="white" /><stop :offset="part(river.xT, -0.02)" stop-color="white" stop-opacity="0.75" /><stop :offset="part(river.xT, 0.07)" stop-color="white" stop-opacity="0" /><stop :offset="part(river.goal.x0, 0.04)" stop-color="white" stop-opacity="0" /><stop :offset="part(river.goal.x0, 0.16)" stop-color="white" stop-opacity="0.9" /><stop offset="1" stop-color="white" />
+          <stop offset="0" stop-color="white" /><stop :offset="part(river.xT, -0.07)" stop-color="white" stop-opacity="0.75" /><stop :offset="part(river.xT, 0.01)" stop-color="white" stop-opacity="0" /><stop :offset="part(river.goal.x0, 0.04)" stop-color="white" stop-opacity="0" /><stop :offset="part(river.goal.x0, 0.16)" stop-color="white" stop-opacity="0.9" /><stop offset="1" stop-color="white" />
         </linearGradient>
         <mask :id="`${id}m`" maskUnits="userSpaceOnUse" x="0" y="-20" :width="width" :height="tallest + 40"><rect x="0" y="-20" :width="width" :height="tallest + 40" :fill="`url(#${id}f)`" /></mask>
         <clipPath :id="`${id}c`"><rect class="river__fills" x="0" y="-20" :width="width" :height="tallest + 40" /></clipPath>
@@ -125,7 +125,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
 .river__name { translate: 0 -50%; font-size: var(--type-0); color: var(--text-2); }
 .river__name b { font-weight: var(--weight-word); overflow-wrap: break-word; }
 .river__name .num { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
-.river__name small { margin-inline-start: 7px; font-size: 0.8em; font-weight: var(--weight-word); color: var(--text-2); }
+.river__name small { margin-inline-start: var(--space-2); font-size: 0.8em; font-weight: var(--weight-word); color: var(--text-2); }
 .river__name--start { inset-inline-start: 0; text-align: start; }
 .river__name--end { inset-inline-end: 0; text-align: start; }
 .river__at { color: var(--on-trunk); font-size: var(--type-0); pointer-events: none; }
@@ -134,15 +134,16 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
 .river__goal { translate: 0 -50%; justify-items: center; text-align: center; pointer-events: none; }
 .river__goal .num { font-size: var(--big, 38px); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .river__goal small, .river__of { font-size: var(--type-0); }
-.river__goal b { margin-block-start: 4px; font-size: var(--type-0); font-weight: var(--weight-name); }
+.river__goal :is(b, small) { max-inline-size: calc(100% - var(--space-3)); text-wrap: balance; }
+.river__goal b { margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }
 :is(.river__name, .river__at, .river__goal).is-quiet { opacity: 0.32; }
 /* In a block of colour the water is the ink of the block, and what leaves it is the same ink, further off. What is left stays lime. */
 .block .river { --trunk: color-mix(in oklab, var(--on) 88%, var(--off)); --on-trunk: var(--off); --violet-hue: color-mix(in oklab, var(--on) 88%, var(--off)); --violet-lit: var(--on); --violet-on: var(--off); --amber-hue: color-mix(in oklab, var(--on) 62%, var(--off)); --amber-lit: color-mix(in oklab, var(--on) 74%, var(--off)); --coral-hue: color-mix(in oklab, var(--on) 42%, var(--off)); --coral-lit: color-mix(in oklab, var(--on) 54%, var(--off)); --orchid-hue: color-mix(in oklab, var(--on) 70%, var(--off)); --orchid-lit: color-mix(in oklab, var(--on) 82%, var(--off)); --azure-hue: color-mix(in oklab, var(--on) 54%, var(--off)); --azure-lit: color-mix(in oklab, var(--on) 66%, var(--off)); --rest: color-mix(in oklab, var(--on) 18%, transparent); }
 .block .river__streams path { stroke: var(--off); }
 @media (prefers-reduced-motion: no-preference) {
     .river__fills { animation: river-fill var(--time-slow) cubic-bezier(0.3, 0.1, 0.2, 1) both; }
-    .river__run { display: inline; animation: river-gone var(--time-slow) 3.4s both; }
-    .river__run path { animation: river-run var(--time-slow) cubic-bezier(0.4, 0.1, 0.5, 1) 0.8s both; }
+    .river__run { display: inline; animation: river-gone var(--time-slow) var(--time-slow) both; }
+    .river__run path { animation: river-run var(--time-slow) cubic-bezier(0.4, 0.1, 0.5, 1) var(--time-slow) both; }
 }
 @keyframes river-fill { from { width: 0; } }
 @keyframes river-run { from { stroke-dashoffset: 6; } to { stroke-dashoffset: -100; } }

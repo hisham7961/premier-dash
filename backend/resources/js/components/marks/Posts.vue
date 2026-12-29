@@ -114,7 +114,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .posts__axis line.floor { stroke-dasharray: none; stroke: var(--rest-lit); }
 .posts__axis text { font-size: var(--type-0); fill: var(--text-3); }
 .posts__level { stroke: var(--now); stroke-dasharray: 4 5; opacity: 0.75; }
-.post__body { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * var(--pace)); }
+.post__body { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * var(--pace)); }
 @keyframes rise { from { transform: scaleY(0.02); } }
 .post--now .post__body { fill: var(--now-fill); }
 .post--near:not(.post--now) .post__body { filter: brightness(1.18); }

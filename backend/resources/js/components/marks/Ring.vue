@@ -46,7 +46,7 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 <style scoped>
 .whole { position: relative; flex: none; }
 svg { display: block; }
-.ring__part { transform-origin: 50% 50%; animation: turn 700ms var(--spring) both; animation-delay: calc(var(--i) * 45ms); transition: opacity var(--time-quick); }
+.ring__part { transform-origin: 50% 50%; animation: turn var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 45ms); transition: opacity var(--time-quick); }
 .ring__part--quiet { opacity: 0.35; }
 @keyframes turn { from { opacity: 0; transform: rotate(-50deg) scale(0.92); } }
 .ring__middle { position: absolute; inset: 24%; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; }

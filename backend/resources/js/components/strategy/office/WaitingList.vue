@@ -50,5 +50,6 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 .all strong { font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .all small { font-size: var(--type-5); }
 .note { margin: var(--space-2) 0 0; padding-inline: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+@media (min-width: 720px) and (max-width: 1099px) { .waits { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .note { padding-inline: var(--space-4); } }
 </style>

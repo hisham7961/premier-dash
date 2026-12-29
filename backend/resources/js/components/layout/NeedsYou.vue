@@ -106,6 +106,12 @@ a.needs__row:hover .needs__rowName { text-decoration: underline; }
 .needs__more a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; color: var(--text); font-weight: var(--weight-name); text-decoration: none; }
 .needs__more a:hover { text-decoration: underline; }
 @media (min-width: 1100px) { .needs { grid-column: span 3; } }
+/* Between: under what leads it has the whole row, and what comes after the first stands beside it. */
+@media (min-width: 720px) and (max-width: 1099px) {
+    .needs { grid-column: 1 / -1; }
+    .needs:not(.needs--grips):has(> .needs__first + .needs__rest) { flex-direction: row; }
+    .needs:not(.needs--grips):has(> .needs__first + .needs__rest) > * { flex: 1 1 0; min-inline-size: 0; }
+}
 
 /* In the tongue: the head stands over the shoulder of what leads, and the rest keeps to its own side. */
 .gripping--step.is-gripping .needs--grips .needs__top { min-block-size: 82px; max-block-size: 82px; padding-block: 0; }

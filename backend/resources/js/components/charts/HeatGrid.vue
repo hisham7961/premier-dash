@@ -47,7 +47,7 @@ const each = computed(() => width.value / Math.max(1, wide.value));
 const cells = computed(() => props.rows.map((row, line) => props.columns.map((column, place) => { const value = props.values[line]?.[place] ?? null; return { value, ...stepOf.value(value), text: say.short(value) }; })));
 /** The most of them all, the measure of the dots by their area. */
 const most = computed(() => Math.max(1e-9, ...props.values.flat().map((value) => Math.abs(known(value) ?? 0))));
-const weight = (value) => `${Math.max(14, Math.sqrt(Math.abs(known(value) ?? 0) / most.value) * 100).toFixed(1)}%`;
+const weight = (value) => (known(value) === 0 ? '0%' : `${Math.max(14, Math.sqrt(Math.abs(known(value) ?? 0) / most.value) * 100).toFixed(1)}%`);
 const longest = computed(() => Math.max(0, ...cells.value.flat().filter(({ value }) => known(value) !== null).map(({ text }) => text.length)));
 const isWritten = computed(() => each.value > longest.value * 6.4 + 6);
 const written = computed(() => thinned(props.columns.map(({ name }) => name), width.value, { room: 8 }));
@@ -86,13 +86,13 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 </template>
 
 <style scoped>
-.board { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px var(--space-3); font-size: var(--type-0); color: var(--text-2); }
+.board { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: var(--space-2) var(--space-3); font-size: var(--type-0); color: var(--text-2); }
 .board p { margin: 0; }
-.board__rows { display: grid; grid-auto-rows: var(--tall); gap: 4px; max-inline-size: clamp(5rem, 24vw, 17rem); }
-.board__rows span { align-content: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: var(--leading-tight); overflow-wrap: anywhere; align-self: center; }
-.board__field { position: relative; display: grid; gap: 4px; }
-.board__line { display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: 4px; block-size: var(--tall); }
-.board__line i { display: grid; place-items: center; border-radius: 12px; font-style: normal; font-weight: var(--weight-word); color: var(--text); transition: scale var(--time-quick) var(--spring); white-space: nowrap; overflow: hidden; }
+.board__rows { display: grid; grid-auto-rows: var(--tall); gap: var(--space-1); max-inline-size: clamp(5rem, 24vw, 17rem); }
+.board__rows span { align-content: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: clip; overflow-clip-margin: 1px; line-height: var(--leading-tight); overflow-wrap: anywhere; align-self: center; }
+.board__field { position: relative; display: grid; gap: var(--space-1); }
+.board__line { display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: var(--space-1); block-size: var(--tall); }
+.board__line i { display: grid; place-items: center; border-radius: var(--corner-small); font-style: normal; font-weight: var(--weight-word); color: var(--text); transition: scale var(--time-quick) var(--spring); white-space: nowrap; overflow: hidden; }
 .board__line i.is-deep { color: var(--ink); }
 .board__line i[data-step='5'] { color: var(--behind); }
 .board__line i.is-at { box-shadow: 0 0 0 2px var(--behind), 0 0 0 4.5px var(--now); }
@@ -106,11 +106,11 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .spot.is-at b { background: var(--now); box-shadow: 0 0 0 4px var(--behind), 0 0 0 7px var(--now); }
 .board__field { container-type: inline-size; }
 .board__hold { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
-.board__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; border-radius: 8px; }
-.board__names { grid-column: 2; display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: 3px; color: var(--text-3); }
+.board__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; border-radius: var(--corner-mark); }
+.board__names { grid-column: 2; display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: var(--space-1); color: var(--text-3); }
 .board__names span { display: grid; justify-content: center; min-inline-size: 0; white-space: nowrap; }
 .board__names b { font-weight: 400; }
 .board__names.is-roomy span { white-space: normal; text-align: center; }
-.board__names.is-roomy b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: var(--leading-head); overflow-wrap: anywhere; }
+.board__names.is-roomy b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-height: var(--leading-head); overflow-wrap: anywhere; }
 .board__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-4); min-block-size: 20px; margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--type-0); }
 </style>

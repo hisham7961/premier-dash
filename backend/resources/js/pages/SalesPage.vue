@@ -17,6 +17,7 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import MetricNotes from '../components/MetricNotes.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import StateBlock from '../components/StateBlock.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';

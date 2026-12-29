@@ -15,9 +15,7 @@ export const EXCEPTIONS = [
   { is: /^(font-size|padding|margin|gap)[a-z-]*:.*\d(em|cqi|cqw|vw|ch|%)/, why: 'it follows the letters or the box it stands in' },
   { is: /^animation:.*infinite/, why: 'a sign of waiting turns for as long as somebody waits, and has no way to go' },
   { at: /components\/(charts|marks|current)\/\w+\.vue$/, is: /^(border-[a-z-]*radius|margin[a-z-]*|padding[a-z-]*|(row-|column-)?gap):/, why: 'inside a drawing it is measured on the marks and not on the page' },
-  { at: /components\/(charts|marks|current)\/\w+\.vue$/, is: /^animation:/, why: 'a drawing enters once and at its own pace: a large one takes longer to come than a page does' },
-  { at: /components\/(charts|marks|current)\/\w+\.vue$/, is: /^line-height:\s*\d+px$/, why: 'a line as high as the mark it stands in' },
-  { at: /components\/(charts|marks|current)\/\w+\.vue$/, is: /^font-size:.*var\(--(wide|big)/, why: 'the figure is as large as the mark it stands in allows' },
+  { at: /components\/current\/(Falls|River)\.vue$/, is: /^font-size:.*(--wide|--big)/, why: 'the share at the end of a current is as large as the block it stands in' },
   { at: /workforce\/office\/(FlatPlan|OfficeStage|RoomPlate)\.vue$/, is: /./, why: 'the plates over the model of the Virtual Office are measured on the model' },
 ];
 

@@ -3,9 +3,11 @@
  * one thing and with a giant; its names and figures are there for whoever hears the page; and no path is made of what is no number.
  */
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { show } from '../../testing/drawings.mjs';
+import { groundOf, HUES } from '../charts/looks.js';
+import { lacks, settled } from './orbit.js';
 import { turned } from './words.js';
 
 const part = async (name) => (await import(`./${name}.vue`)).default;
@@ -92,4 +94,32 @@ test('a count in a legend is written as a count, and money with its places', asy
     const money = await show(await part('Legend'), { items: [{ key: 'a', name: 'Paid', value: '19', hue: 'azure' }], currency: 'KWD', compact: false });
     assert.match(money.text(), /19\.0/);
     money.close();
+});
+
+test('no body of an orbit lies on another, and each stays in the part of its question', () => {
+    const bodies = [0, 1, 2, 3].flatMap((g) => Array.from({ length: 8 }, (_, n) => ({ key: `${g}${n}`, to: '/there', far: n < 3 ? 150 : n < 6 ? 115 : 80, least: g / 4 + 0.01, most: g / 4 + 0.24, turn: g / 4 + 0.03 + n * 0.02, size: 22 + n * 3 })));
+    const all = settled(bodies);
+    all.forEach((one, a) => {
+        all.slice(a + 1).forEach((other) => assert.ok(lacks(one, other, 0) <= 0.2, `${one.key} lies on ${other.key}`));
+        assert.ok(one.turn >= one.least && one.turn <= one.most, one.key);
+        assert.equal(one.to, '/there', 'where it leads is kept');
+    });
+    assert.deepEqual(settled([]), []);
+});
+
+test('a white word on the ground of a hue can be read, in the dark and in the light', () => {
+    const tokens = readFileSync(new URL('../../../css/tokens.css', import.meta.url), 'utf8'), sheet = readFileSync(new URL('../charts/marks.css', import.meta.url), 'utf8');
+    const read = (texts) => new Map(texts.flatMap((text) => [...text.matchAll(/(--[\w-]+):\s*([^;}]+)/g)].map(([, name, value]) => [name, value.trim()])));
+    const under = (text, isLight) => [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, who]) => who.split(',').some((one) => one.trim() === (isLight ? ":root[data-theme='light']" : ':root'))).map(([, , body]) => body);
+    const dark = read([...under(tokens, false), ...under(sheet, false)]), light = new Map([...dark, ...read([...under(tokens, true), ...under(sheet, true)])]);
+    const colour = (map, value) => { const found = /^var\((--[\w-]+)(?:,\s*(.+))?\)$/.exec(value); return found ? colour(map, map.get(found[1]) ?? found[2]) : value; };
+    const light2 = (hex) => { const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const contrast = (a, b) => { const [x, y] = [light2(a), light2(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    for (const [theme, map] of [['dark', dark], ['light', light]]) {
+        for (const hue of HUES) {
+            const [ground, ink] = [colour(map, groundOf(hue)), colour(map, `var(--${hue}-on, #ffffff)`)];
+            assert.match(ground, /^#[0-9a-f]{6}$/i, `${theme} ${hue}: ${ground}`);
+            assert.ok(contrast(ground, ink) >= 4.5, `${theme} ${hue}: ${contrast(ground, ink).toFixed(2)} of ${ink} on ${ground}`);
+        }
+    }
 });

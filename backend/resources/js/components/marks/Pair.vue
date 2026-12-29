@@ -4,7 +4,8 @@ import { computed } from 'vue';
 
 const props = defineProps({ now: { type: [String, Number], default: null }, before: { type: [String, Number], default: null }, hue: { type: String, default: 'violet' }, open: { type: Boolean, default: false } });
 const most = computed(() => Math.max(Math.abs(Number(props.now ?? 0)), Math.abs(Number(props.before ?? 0))) || 1);
-const wide = (v) => `${Math.max(1.5, (Math.abs(Number(v ?? 0)) / most.value) * 100)}%`;
+/** The least that is seen is for what there is of it: nought has no bar. */
+const wide = (v) => (Number(v ?? 0) === 0 ? '0%' : `${Math.max(1.5, (Math.abs(Number(v)) / most.value) * 100)}%`);
 </script>
 
 <template>
@@ -15,7 +16,7 @@ const wide = (v) => `${Math.max(1.5, (Math.abs(Number(v ?? 0)) / most.value) * 1
 </template>
 
 <style scoped>
-.pair { display: grid; gap: 4px; justify-items: start; inline-size: 100%; }
+.pair { display: grid; gap: var(--space-1); justify-items: start; inline-size: 100%; }
 svg { display: block; }
 i { display: block; block-size: 5px; border-radius: 3px; background: var(--rest-lit); }
 </style>

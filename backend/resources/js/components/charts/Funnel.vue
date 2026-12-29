@@ -45,7 +45,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
         </li>
         <li class="steps__one">
           <p><component :is="opens(row.step.to) ? 'router-link' : 'span'" class="steps__name" :to="opens(row.step.to) ?? undefined">{{ isolateFigures(row.step.name) }}</component><strong>{{ say.full(row.step.value) }}</strong><small v-if="row.step.note">{{ isolateFigures(row.step.note) }}</small></p>
-          <span class="steps__rail" aria-hidden="true"><i v-if="row.wide !== null" class="mk is-along mk--on" :style="{ '--n': index * 3, inlineSize: `max(6px, ${percent(row.wide)})` }" /><i v-else class="mk is-none" /></span>
+          <span class="steps__rail" aria-hidden="true"><i v-if="row.wide !== null" class="mk is-along mk--on" :style="{ '--n': index * 3, inlineSize: row.wide > 0 ? `max(6px, ${percent(row.wide)})` : 0 }" /><i v-else class="mk is-none" /></span>
         </li>
       </template>
     </ol>
@@ -54,7 +54,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 
 <style scoped>
 .steps { margin: 0; padding: 0; list-style: none; }
-.steps__one p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 6px; }
+.steps__one p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-2); }
 .steps__name { color: var(--text-2); }
 a.steps__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .steps__one strong { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-tight); }

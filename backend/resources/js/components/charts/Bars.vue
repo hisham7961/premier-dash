@@ -117,34 +117,34 @@ watch(lines, () => {
 .bars__list.is-ranked { grid-template-columns: [mark] auto [name] minmax(0, 15rem) [track] minmax(0, 1fr) [figure] auto; }
 .bars__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-block-size: 44px; padding-block: var(--space-1); }
 .bars__mark { grid-column: mark; min-inline-size: 1.4em; color: var(--text-3); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
-.bars__mark i { position: relative; display: block; inline-size: 13px; block-size: 13px; border-radius: 5px; background: var(--b); }
+.bars__mark i { position: relative; display: block; inline-size: 13px; block-size: 13px; border-radius: var(--corner-mark); background: var(--b); }
 .bars__name { grid-column: name; min-inline-size: 0; line-height: var(--leading-head); }
 .bars__name :is(a, span) { color: var(--text); overflow-wrap: anywhere; }
 .bars__name a { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
-.bars__name a:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
+.bars__name a:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
 .bars__row small { display: block; color: var(--text-3); font-size: var(--type-0); }
 /* To the right in both languages, so that the points stand under each other. */
 .bars__figure { grid-column: figure; text-align: var(--side-of-figures); font-weight: var(--weight-name); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bars__figure small { font-weight: 400; }
-.bars__track { grid-column: track; grid-row: 1; position: relative; block-size: 26px; border-radius: 13px; background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }
+.bars__track { grid-column: track; grid-row: 1; position: relative; block-size: 26px; border-radius: var(--corner-small); background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }
 .bars__row { transition: opacity var(--time-base) var(--spring); }
 .bars__row.is-away { opacity: 0.5; }
-.bars__bar { position: absolute; inset-block: 0; border-radius: 6px 13px 13px 6px; }
-:dir(rtl) > .bars__bar { border-radius: 13px 6px 6px 13px; }
-.bars__bar.is-below { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); border-radius: 13px 6px 6px 13px; background: linear-gradient(270deg, var(--c), var(--b) 50%, var(--a)); }
-:dir(rtl) > .bars__bar.is-below { border-radius: 6px 13px 13px 6px; background: linear-gradient(90deg, var(--c), var(--b) 50%, var(--a)); }
+.bars__bar { position: absolute; inset-block: 0; border-radius: var(--corner-mark) var(--corner-small) var(--corner-small) var(--corner-mark); }
+:dir(rtl) > .bars__bar { border-radius: var(--corner-small) var(--corner-mark) var(--corner-mark) var(--corner-small); }
+.bars__bar.is-below { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); border-radius: var(--corner-small) var(--corner-mark) var(--corner-mark) var(--corner-small); background: linear-gradient(270deg, var(--c), var(--b) 50%, var(--a)); }
+:dir(rtl) > .bars__bar.is-below { border-radius: var(--corner-mark) var(--corner-small) var(--corner-small) var(--corner-mark); background: linear-gradient(90deg, var(--c), var(--b) 50%, var(--a)); }
 .is-plain .bars__bar.is-below { --a: inherit; --b: inherit; --c: inherit; }
-.bars__none { position: absolute; inset: 0; border-radius: 13px; }
+.bars__none { position: absolute; inset: 0; border-radius: var(--corner-small); }
 .bars__nought { position: absolute; inset-block: -13px; inline-size: 1.5px; background: var(--rest-lit); }
 .bars__was { position: absolute; inset-block: -4px; inline-size: 3px; margin-inline-start: -1.5px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
 .bars__more { min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--type-0); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.bars__more:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
+.bars__more:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
 /* A whole laid out in loose parts, each with its share in it where there is room. */
-.bars__strip { display: flex; gap: 4px; block-size: 64px; margin-block-end: var(--space-4); }
+.bars__strip { display: flex; gap: var(--space-1); block-size: 64px; margin-block-end: var(--space-4); }
 .bars__strip i { --round: 18px; position: relative; display: grid; place-items: center; flex: 1 1 0; min-inline-size: 4px; border-radius: min(18px, 50%) / 18px; transition: opacity var(--time-base) var(--spring); overflow: hidden; font-style: normal; }
 .bars__strip b { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--foot); }
 .bars__strip .is-large b { font-size: var(--type-5); font-weight: var(--weight-figure); }
-.bars__strip .is-ahead b { padding: 0 6px; border-radius: 8px; background: var(--behind); color: var(--text); }
+.bars__strip .is-ahead b { padding: 0 6px; border-radius: var(--corner-mark); background: var(--behind); color: var(--text); }
 .bars__list.is-parts { grid-template-columns: [mark] auto [name] minmax(0, 1fr) [figure] auto; column-gap: var(--space-3); }
 /* Parts of a whole read down their figures, held apart by the room between them and not by a rule. */
 .is-parts .bars__row { min-block-size: 44px; }
@@ -152,7 +152,7 @@ watch(lines, () => {
 @container (max-width: 560px) {
     .bars__list { grid-template-columns: [name] minmax(0, 1fr) [figure] auto; column-gap: var(--space-3); }
     .bars__list.is-ranked { grid-template-columns: [mark] auto [name] minmax(0, 1fr) [figure] auto; }
-    .bars__row { row-gap: 6px; padding-block: 9px; }
+    .bars__row { row-gap: var(--space-2); padding-block: 9px; }
     .bars__mark { align-self: start; padding-block-start: 2px; }
     .bars__track { grid-column: name / -1; grid-row: 2; block-size: 12px; }
     .bars__nought { position: absolute; inset-block: -13px; inline-size: 1.5px; background: var(--rest-lit); }

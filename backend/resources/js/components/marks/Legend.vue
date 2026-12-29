@@ -22,7 +22,7 @@ const { locale } = useI18n();
 
 <style scoped>
 .legend { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); min-width: 0; }
-li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; align-items: center; gap: 0 10px; min-height: 30px; padding-inline: 8px; margin-inline: -8px; border-radius: 10px; transition: background-color var(--time-quick); }
+li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--space-2); min-height: 30px; padding-inline: var(--space-2); margin-inline: -8px; border-radius: var(--corner-small); transition: background-color var(--time-quick); }
 li.near { background: var(--control); }
 .legend__name { overflow-wrap: break-word; line-height: var(--leading-head); color: var(--text-2); text-align: match-parent; }
 .legend__share { color: var(--text-3); }

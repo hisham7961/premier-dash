@@ -155,19 +155,19 @@ defineExpose({ found, width });
 .plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(min(0px, 100cqw - 100%), var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
 .plot__reading--mark { inline-size: max-content; max-inline-size: calc(100cqw + var(--spare)); }
 .plot__stem { position: absolute; z-index: 1; inset-block-start: 0; inset-inline-start: 0; inline-size: 2.5px; block-size: calc(var(--long) * 100cqh + 9px); background: var(--now); pointer-events: none; transform: translate(calc(var(--way) * (var(--x) * 100cqw - 1.25px)), calc(var(--from) * 100cqh - 9px)); }
-.plot__pill { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0; padding: 2px 13px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; box-shadow: 0 8px 18px -6px var(--shade); }
+.plot__pill { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: 0; padding: 2px 13px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; box-shadow: 0 8px 18px -6px var(--shade); }
 .plot__pill strong { font-weight: var(--weight-name); }
 .plot__pill.is-brief { padding: 1px 12px; }
 .plot__pill :is(span, em) { font-style: normal; font-size: var(--type-0); opacity: 0.8; }
-.plot__second i { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: 5px; border-radius: 3px; background: linear-gradient(180deg, var(--a), var(--b)); }
+.plot__second i { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: var(--space-1); border-radius: 3px; background: linear-gradient(180deg, var(--a), var(--b)); }
 .plot__reading--beside { inset-block-start: 0; transform: translateX(calc(var(--way) * (var(--x) * 100cqw + 14px))); }
 .plot__reading--back { transform: translateX(calc(var(--way) * (var(--x) * 100cqw - 100% - 14px))); }
 .plot__panel { position: static; inline-size: max-content; max-inline-size: min(300px, 78cqw); }
-.plot__panel p { margin-block-end: 3px; }
+.plot__panel p { margin-block-end: var(--space-1); }
 .plot__names { grid-area: 3 / 2; position: relative; block-size: 28px; container-type: inline-size; line-height: var(--leading-head); }
 .plot__names span { position: absolute; inset-block-start: 9px; inset-inline-start: 0; white-space: nowrap; transform: translateX(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%))); }
 .plot__names b { font-weight: inherit; }
 .plot__names .is-at { color: var(--text); font-weight: var(--weight-name); }
-.plot--roomy .plot__names { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); block-size: auto; min-block-size: 28px; padding-block-start: 8px; }
+.plot--roomy .plot__names { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); block-size: auto; min-block-size: 28px; padding-block-start: var(--space-2); }
 .plot--roomy .plot__names span { position: static; transform: none; padding-inline: 3px; text-align: center; white-space: normal; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; }
 </style>
