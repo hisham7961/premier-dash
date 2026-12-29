@@ -1,7 +1,7 @@
 <script setup>
 /*
- * One skill: what it takes, leaves and gives, and beside it whether it can be used in this office now and what is in the way, then who of
- * the office has it, how it was used, and what was looked at before it was put on.
+ * One skill: whether it can be used in this office now, what is in the way and the act that takes it out of it, beside what it takes, leaves
+ * and gives, then who of the office has it, how it was used, and what was looked at before it was put on.
  *
  * Nobody runs a skill from here. An employee who has it uses it inside work, under the rights of whoever asked.
  */
@@ -47,26 +47,25 @@ const holders = computed(() => (skill.value?.holders ?? []).map((one) => ({ ...o
 
 <template>
   <WorkforcePage :title="skill ? inLocale(skill, 'name', locale) : word('pages.skill')" :subtitle="skill ? inLocale(skill, 'purpose', locale) : null">
-    <template v-if="skill && (mayPutOn || mayTurnOff)" #actions>
-      <UiButton v-if="mayTurnOff" @click="turnOff(known)">{{ word('acts.turnOff') }}</UiButton>
-      <UiButton v-if="mayPutOn" variant="primary" @click="putOn([known])">{{ word('acts.putOn') }}</UiButton>
-    </template>
+    <template v-if="skill && mayTurnOff" #actions><UiButton @click="turnOff(known)">{{ word('acts.turnOff') }}</UiButton></template>
 
     <RecordState :resource="here" :title="word('page.notThere')" :body="word('page.notThereBody')">
       <div class="parts">
+        <Piece as="section" class="here" :hue="isReady ? 'ink' : 'amber'">
+          <h2>{{ word('here.title') }}</h2>
+          <SkillStands :skill="skill" />
+          <UiButton v-if="mayPutOn" variant="primary" @click="putOn([known])">{{ word('acts.putOn') }}</UiButton>
+        </Piece>
         <WorkforceRegion class="does" :title="word('terms.title')" :subtitle="word('terms.note')"><SkillTerms :skill="skill" /></WorkforceRegion>
-        <div class="beside">
-          <Piece as="section" class="here" :hue="isReady ? 'ink' : 'amber'"><h2>{{ word('here.title') }}</h2><SkillStands :skill="skill" /></Piece>
-          <WorkforceRegion :title="word('holders.title')" :is-empty="() => holders.length === 0" :empty="word('holders.none')" :subtitle="word('holders.how')">
-            <ul class="holders">
-              <li v-for="one in holders" :key="one.deployment">
-                <WhoLine :who="one.who" />
-                <StateMark v-if="one.state !== 'active' || one.is_older" of="deployment" :state="one.state" :why="one.is_older ? word('holders.older', { n: one.version, now: skill.version }) : null" />
-              </li>
-            </ul>
-            <OpenableLink class="ask" to="/workforce/work">{{ word('holders.toWork') }}</OpenableLink>
-          </WorkforceRegion>
-        </div>
+        <WorkforceRegion class="has" :title="word('holders.title')" :is-empty="() => holders.length === 0" :empty="word('holders.none')" :subtitle="word('holders.how')">
+          <ul class="holders">
+            <li v-for="one in holders" :key="one.deployment">
+              <WhoLine :who="one.who" />
+              <StateMark v-if="one.state !== 'active' || one.is_older" of="deployment" :state="one.state" :why="one.is_older ? word('holders.older', { n: one.version, now: skill.version }) : null" />
+            </li>
+          </ul>
+          <OpenableLink class="ask" to="/workforce/work">{{ word('holders.toWork') }}</OpenableLink>
+        </WorkforceRegion>
         <WorkforceRegion :title="word('uses.title')"><SkillUses :uses="skill.uses" :version="skill.version" /></WorkforceRegion>
         <WorkforceRegion :title="word('versions.title')" :subtitle="word('versions.note')" :resource="shared" :rows="2"><SkillVersions v-if="known" :skill="known" /></WorkforceRegion>
       </div>
@@ -77,11 +76,11 @@ const holders = computed(() => (skill.value?.holders ?? []).map((one) => ({ ...o
 
 <style scoped>
 .parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); align-items: start; }
-.beside { display: grid; gap: var(--frame-gap); min-width: 0; }
-.here { display: grid; gap: var(--space-3); padding: var(--space-5); }
+.here { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-5); }
 .here h2 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .holders { display: grid; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
 .holders li { display: grid; justify-items: start; gap: var(--space-1); }
 .ask { display: inline-flex; align-items: center; min-height: 40px; margin-block-start: var(--space-3); color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; }
-@media (min-width: 1100px) { .parts { grid-template-columns: minmax(0, 1fr) 372px; } }
+/* Whether it can be used here is read first on a handset, and stands beside what it does where there is room. */
+@media (min-width: 1100px) { .parts { grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto 1fr; } .here, .has { grid-column: 2; } .does { grid-column: 1; grid-row: 1 / span 2; } }
 </style>

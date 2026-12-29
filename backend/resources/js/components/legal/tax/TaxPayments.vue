@@ -33,7 +33,9 @@ const word = (key, params) => t(`cashFlow.tax.${key}`, params);
 
 const ASIDE = { beyond_the_horizon: 'afterIt', before_the_statement_begins: 'beforeIt' };
 const items = computed(() => props.taxes.items.map((item) => {
-    const what = word('item', { tax: inLocale(item, 'label', locale.value), place: inLocale(item, 'place', locale.value) });
+    // Whoever may not see the tax itself is told no place either, and the name then ends with the tax.
+    const [tax, place] = ['label', 'place'].map((one) => inLocale(item, one, locale.value));
+    const what = place ? word('item', { tax, place }) : tax;
     const period = formatDateRange(item.period.from, item.period.to, locale.value);
 
     return {

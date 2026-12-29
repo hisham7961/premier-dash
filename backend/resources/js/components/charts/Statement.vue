@@ -166,8 +166,8 @@ async function toggle(row) {
 .panel__track em { position: absolute; inset-block: 0; display: grid; align-items: center; font-style: normal; font-size: var(--type-0); color: var(--text-2); white-space: nowrap; }
 .is-total .panel__track em { color: var(--text); font-weight: var(--weight-name); }
 .is-total .panel__track.is-full em { color: white; }
-/* On a hatched bar the share has a plate of its own, as every word on hatching. */
-.is-total .panel__track.is-full .is-ahead ~ em { inset-block: 11px auto; block-size: 22px; padding-inline: var(--space-2); border-radius: var(--corner-mark); background: var(--behind); color: var(--text); }
+/* On a hatched bar the share has a plate of its own, as every word on hatching, and so has one that no total's violet carries. */
+.panel tr:not(.is-total) .panel__track.is-full em, .is-total .panel__track.is-full .is-ahead ~ em { inset-block: 11px auto; block-size: 22px; padding-inline: var(--space-2); border-radius: var(--corner-mark); background: var(--behind); color: var(--text); }
 .is-better { color: var(--in); }
 .is-worse { color: var(--out); }
 /* In a narrow place, on a phone or in a panel: the name and the amount, how it changed under the amount, and the bar under both. */

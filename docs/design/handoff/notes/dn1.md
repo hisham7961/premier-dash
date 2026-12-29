@@ -17,6 +17,14 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). Not judged; `judged` is not mine to
 - Walls of note prose: NoteLine folds by sentences (shared, own commit).
 - Half-empty colour blocks: a figure of up to four signs is type-6 from 240px and type-7 from 420px of block.
 - A name in six lines beside a table that runs sideways: long names keep 18rem.
+## The front page, integrations, data, marketing, commerce thought anew (29 December, third hand)
+- A figure stands once in a window. What is drawn on the lead (with its name, its note and its value before) has no coloured block beside it; what waits stands on the lime by the names of its rows (`waits` in `lib/enterprise/matters.js`), and a table the lime tells whole does not stand under it again.
+- `lib/enterprise/composition.js` chooses a drawing by what the numbers are to each other, and draws none where they do not come to their whole: `wovenOf`, `bandsOf`, `stepsOfTable`, `pointsOf`, `askedOf`, each with a test that holds the refusal.
+- One sentence alone lies across the page under the lead; a list parts the height of its piece; a few bars grow with their piece; a figure with nothing drawn stands at the foot of it; a reader who may see no drawing gets a lower opening.
+- Sources that stand alike for one reason stand under one head (`SourcesCovered.vue`).
+- Seen in pictures: all 43 views Arabic, light, 1440; a part of them English dark 1440, both languages on a phone, and three as the reader of marketing. Not seen by eye in this round: the same views while loading, offline or refused (not touched), 768 and 1920.
+
 ## Weak still
-- The lead of several views draws the same counts as the colour blocks beside it (audit, connected systems, campaigns: two or three giant columns for two or three numbers).
+- commerce.leaks: nothing is missing in the invented business, so the page is four times nought; how it stands with something missing was not seen.
+- The composition lands on treasury, supply, technology and excellence too. They were not gone through here.
 - The settings page says "Company by company" on the teal block and again over the table.

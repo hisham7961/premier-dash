@@ -54,13 +54,14 @@ const isBehind = (n) => ['done', 'now'].includes(props.items[n].state) || props.
 .way__words { display: grid; gap: 0; max-inline-size: 100%; padding-inline: var(--space-2); font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
 /* A name in the other language stands under its station like the rest. */
 .way__words :is(a, b) { text-align: inherit; color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); text-underline-offset: 3px; }
+.way__words small { font-size: inherit; }
 .way__words em { font-style: normal; font-weight: var(--weight-name); color: var(--text); }
 .is-late .way__words em { color: var(--coral-ink); }
 .is-done .way__words em { color: var(--text-2); font-weight: var(--weight-text); }
 .way--down { grid-template-columns: 1fr; }
 .way--down li { grid-template-columns: var(--mark) minmax(0, 1fr); justify-items: start; gap: var(--space-3); padding-block-end: 22px; text-align: start; }
 .way--down li:last-child { padding-block-end: 0; }
-.way--down .way__words { padding: 5px 0 0; }
+.way--down .way__words { padding: var(--space-1) 0 0; }
 .way--down .way__line { display: none; }
 .way--down .way__under { display: block; position: absolute; inset-block: 28px -6px; inset-inline-start: calc((var(--mark) - var(--thick)) / 2); inline-size: var(--thick); background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .way--down .way__under.is-solid { background: var(--hue); box-shadow: none; }

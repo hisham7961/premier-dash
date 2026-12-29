@@ -7,7 +7,6 @@ import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import Colleague from '../../../components/workforce/studio/Colleague.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RoleStands from '../../../components/workforce/studio/RoleStands.vue';
@@ -22,6 +21,7 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useStudioWords } from '../../../composables/useStudioWords.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
 import { useWhatWasRead } from '../../../composables/useWhatWasRead.js';
@@ -34,10 +34,13 @@ const record = useWorkforceResource((ask) => ask(`/studio/templates/${id}`));
 const told = computed(() => record.data.value?.data ?? null);
 const may = (act) => told.value?.may.includes(act) ?? false;
 const own = (row, what = 'name') => inLocale(row, what, locale.value);
+const openable = useOpenable();
+/** Where somebody is begun with it, for whoever may and can go there. */
+const begins = computed(() => (may('begin') ? openable({ path: '/workforce/studio/new', query: { from: `template:${id}` } }) : null));
 const { words, choices, office: here } = useStudioWords({ writes: () => may('change'), ready: () => told.value !== null });
 
-/** The same steps as an employee has, without its name and place, its money and the people in it. */
-const steps = computed(() => choices.value.steps.filter(({ key }) => key in TERMS_OF).map((one) => ({ ...one, ...(one.key === 'where' ? { name: word('madeFor'), name_ar: word('madeFor') } : {}), terms: Object.fromEntries(TERMS_OF[one.key].map((key) => [key, told.value.terms[key]])), missing: [], thoughts: [] })));
+/** The same steps as an employee has, without its name and place, its money and the people in it. What it does leads; whom it is made for, often left open, closes it. */
+const steps = computed(() => choices.value.steps.filter(({ key }) => key in TERMS_OF).sort((a, b) => (a.key === 'where') - (b.key === 'where')).map((one) => ({ ...one, ...(one.key === 'where' ? { name: word('madeFor'), name_ar: word('madeFor') } : {}), terms: Object.fromEntries(TERMS_OF[one.key].map((key) => [key, told.value.terms[key]])), missing: [], thoughts: [] })));
 const office = computed(() => ({ ...here.value, skills: withNamed(here.value.skills, told.value.names.skills), people: [], termsOnly: true, withoutMoney: true, keepsInstructions: told.value.has_instructions && told.value.terms.instructions === null }));
 
 /** What is in the boxes and not saved yet. */
@@ -68,7 +71,7 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
       <UiButton v-if="may('close')" variant="ghost" @click="turn('close')">{{ word('close.act') }}</UiButton>
       <UiButton v-if="may('reopen')" @click="turn('reopen')">{{ word('reopen.act') }}</UiButton>
       <UiButton v-if="may('change')" @click="rename">{{ word('rename') }}</UiButton>
-      <OpenableLink v-if="may('begin')" class="way" :to="{ path: '/workforce/studio/new', query: { from: `template:${id}` } }">{{ word('begin') }}</OpenableLink>
+      <UiButton v-if="begins" variant="primary" :to="begins">{{ word('begin') }}</UiButton>
     </template>
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="told" class="template">
@@ -98,6 +101,5 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
 .begun h2 { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .begun p { font-size: var(--type-1); color: var(--text-2); }
 .quiet { margin: 0 0 var(--space-3); padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; }
 @media (max-width: 1100px) { .template { grid-template-columns: minmax(0, 1fr); } }
 </style>

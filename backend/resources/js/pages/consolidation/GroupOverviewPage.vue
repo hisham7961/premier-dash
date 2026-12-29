@@ -13,6 +13,7 @@ import GroupReasons from '../../components/consolidation/GroupReasons.vue';
 import HeldCompanies from '../../components/consolidation/HeldCompanies.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import DotCount from '../../components/layout/DotCount.vue';
 import NeedsYou from '../../components/layout/NeedsYou.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import OpenableName from '../../components/OpenableName.vue';
@@ -80,7 +81,7 @@ const waiting = computed(() => {
         const paper = hand[what];
 
         return {
-            key: kind, icon: 'file',
+            key: kind, icon: 'invoices',
             kind: word('version', { what: t(`consolidation.tabs.${kind}`), n: number(paper.number) }),
             title: said(paper.status, locale.value),
             to: { name: PAPER_PAGES[kind], params: { group: id.value, paper: paper.id } },
@@ -98,7 +99,7 @@ const waiting = computed(() => {
             note: word('twiceBody', { signs: formatList(signs.map((sign) => inSentence(sign, locale.value)), locale.value) }),
         })),
         ...(figures && hand.matches_to_check > 0 ? [{
-            key: 'matches', icon: 'file',
+            key: 'matches', icon: 'reconcile',
             kind: t('consolidation.tabs.matches'),
             figure: counted(hand.matches_to_check),
             title: tn('consolidation.overview.matchesLeft', hand.matches_to_check),
@@ -106,7 +107,7 @@ const waiting = computed(() => {
             note: word('matchesBody'),
         }] : []),
         ...(figures && hand.entries > 0 ? [{
-            key: 'entries', icon: 'file',
+            key: 'entries', icon: 'invoices',
             kind: t('consolidation.tabs.entries'),
             figure: counted(hand.entries),
             title: tn('consolidation.overview.entriesLeft', hand.entries),
@@ -215,8 +216,9 @@ const keysLacking = computed(() => formatList((may.value.lacks ?? []).map((one) 
 
       <template #beside="{ grips }">
         <NeedsYou :title="word('waiting')" :items="waiting" :nothing="word('nothingWaits')" :grips="grips" :more="first">
-          <template v-if="waiting.length > 1" #first>
-            <ul class="also">
+          <template v-if="waiting.length > 1 || waiting[0]?.figure" #first="{ item: now }">
+            <DotCount v-if="now.figure" class="also__dots" :count="Number(now.figure.metric.value)" :lines="4" />
+            <ul v-if="waiting.length > 1" class="also">
               <li v-for="item in waiting.slice(1)" :key="item.key"><OpenableName :to="item.to">{{ item.kind }}</OpenableName><b><bdi>{{ item.figure ? number(item.figure.metric.value) : item.title }}</bdi></b></li>
             </ul>
           </template>
@@ -263,6 +265,7 @@ const keysLacking = computed(() => formatList((may.value.lacks ?? []).map((one) 
 .leads { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .leads :deep(.leads__on) { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: var(--weight-word); text-decoration: none; }
 .ready { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.also__dots { margin-block: var(--space-4); }
 .also { display: grid; margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .also li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); }
 .also :deep(a) { color: inherit; font-weight: var(--weight-word); text-decoration: none; }

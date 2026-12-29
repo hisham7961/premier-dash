@@ -476,6 +476,8 @@ function ariaSort(column) {
         padding: var(--space-4) var(--inset);
         background: var(--ground);
     }
+    /* In a piece it lies on the piece itself, whose ground may run from one tone to another. */
+    .tile .table tr { background: none; }
     /* Folded, a row is a block of its own and the space between two blocks is what tells them apart. */
     .table tbody tr + tr { padding-block-start: var(--space-5); }
     .table tbody tr:first-child { border-start-start-radius: var(--corner-tile); border-start-end-radius: var(--corner-tile); }

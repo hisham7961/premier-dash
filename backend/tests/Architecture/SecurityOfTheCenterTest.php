@@ -174,10 +174,10 @@ final class SecurityOfTheCenterTest extends TestCase
         self::assertMatchesRegularExpression('/^permissions:\n  contents: read\n\n/m', $pipeline);
         self::assertDoesNotMatchRegularExpression('/\bsecrets\.|\bdocker push\b|\bpush: true\b|\bgh (?:release|pr|api)\b|\bgit (?:push|merge)\b/', $pipeline);
 
-        // What a job leaves behind: pictures of the invented world, for some days, from what somebody asks for by itself, page by page or on a telephone.
+        // What a job leaves behind: pictures of the invented world, for some days, from what somebody asks for by itself, page by page, on a telephone or in motion.
         self::assertMatchesRegularExpression("/^  proof-world:\\n    name: .*\\n(?:    [a-z-]+: .*\\n)*    if: github\\.event_name == 'workflow_dispatch' && inputs\\.only == 'proof'\\n/m", $pipeline);
         $left = '';
-        foreach (['proof', 'device'] as $job) {
+        foreach (['proof', 'device', 'look'] as $job) {
             self::assertSame(1, preg_match('/^  '.$job.':\n(.*?)(?=^  [a-z][a-z-]*:\n|\z)/ms', $pipeline, $steps), $job);
             self::assertStringContainsString("\n    needs: proof-world\n", $steps[1]);
             $left .= $steps[1];
