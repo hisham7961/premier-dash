@@ -114,7 +114,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/PricingFilesPage.vue:65`: "Files nobody has approved" (1 lines)
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/TaxMattersPage.vue:101`: "A record is missing" (1 lines)
-- finding, `pages/legal/TaxReconciliationPage.vue:143`: "Tax on purchases, by what it was declared to be" (1 lines)
+- finding, `pages/legal/TaxReconciliationPage.vue:145`: "Tax on purchases, by what it was declared to be" (1 lines)
 - finding, `pages/legal/TaxWithholdingPage.vue:134`: "Tax to hold back" (1 lines)
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
@@ -326,7 +326,7 @@ Built of the new parts, and not finished:
 - `web:legal.related-party`: paper ×1; first components/legal/crossBorder/PairRows.vue:75
 - `web:legal.pricing-file`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.report`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:legal.taxReconciliation`: finding ×1, paper ×3; first pages/legal/TaxReconciliationPage.vue:143
+- `web:legal.taxReconciliation`: finding ×1, paper ×3; first pages/legal/TaxReconciliationPage.vue:145
 - `web:legal.taxWorkings`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.taxAlternatives`: paper ×1; first components/layout/LeadArea.vue:132
 - `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:134

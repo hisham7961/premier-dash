@@ -2051,7 +2051,7 @@
 {"id":"part:legal/ModuleTabs","kind":"part","name":"ModuleTabs","file":"components/legal/ModuleTabs.vue","center":"shared","onPages":98},
 {"id":"part:legal/NameCell","kind":"part","name":"NameCell","file":"components/legal/NameCell.vue","center":"legal","onPages":8},
 {"id":"part:legal/NoneIn","kind":"part","name":"NoneIn","file":"components/legal/NoneIn.vue","center":"legal","onPages":16},
-{"id":"part:legal/NothingYet","kind":"part","name":"NothingYet","file":"components/legal/NothingYet.vue","center":"shared","onPages":274},
+{"id":"part:legal/NothingYet","kind":"part","name":"NothingYet","file":"components/legal/NothingYet.vue","center":"shared","onPages":275},
 {"id":"part:legal/OpenableLink","kind":"part","name":"OpenableLink","file":"components/legal/OpenableLink.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":215},
 {"id":"part:legal/OpeningRows","kind":"part","name":"OpeningRows","file":"components/legal/OpeningRows.vue","center":"shared","onPages":10},
 {"id":"part:legal/OptionalSection","kind":"part","name":"OptionalSection","file":"components/legal/OptionalSection.vue","center":"legal","why":"no press led to it","met":false,"on":["legal.source","legal.sources","legal.taxPosition"]},
