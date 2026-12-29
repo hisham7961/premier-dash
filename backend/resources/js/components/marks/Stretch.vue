@@ -21,7 +21,8 @@ defineProps({
 </template>
 
 <style scoped>
-.stretch { display: block; }
+/* As wide as its box, until its parent says how wide. */
+:where(.stretch) { display: block; inline-size: 100%; min-inline-size: 0; }
 .stretch--full rect { fill: var(--hue); }
 .stretch--rest rect { fill: var(--up); }
 .stretch--empty rect { fill: none; stroke: var(--hatch); stroke-width: 1.5; stroke-dasharray: 5 5; }

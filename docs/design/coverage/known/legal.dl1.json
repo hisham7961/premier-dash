@@ -138,7 +138,7 @@
     },
     {
       "page": "legal.tax",
-      "what": "Cedarline Trading FZ|^PUT /tax/settings|^1 \\\"(الإقرارات|ما سُدِّد)|^النسبة الأساسية",
+      "what": "^PUT /tax/settings|^\\d+ \\\"(الإقرارات|ما سُدِّد|أخرى)|^النسبة الأساسية|^[05]%( VAT)? \\\"|^3 \\\"ضرائب لم|^VAT #|^(# ضرائب لم|الضرائب التي لم|خاضع لنسبة|صفري أو معفى|لم يُبتّ فيها|على أي بند)",
       "why": "The company is chosen in the bar in place of a row of tabs, and the tour stays with the first; the other shows the same parts."
     },
     {
@@ -175,6 +175,61 @@
       "page": "legal.taxLedger.register",
       "what": "^(السارية|سارية|لا مخصص|لا نتيجة|النتائج المسجَّلة)",
       "why": "An empty register says in one line what is not recorded and gives the act that records it."
+    },
+    {
+      "page": "legal.tax",
+      "what": "^لا توجد نتائج",
+      "why": "A company with no taxes in its books says so in one line."
+    },
+    {
+      "page": "legal.taxWorking",
+      "what": "^\\d+ \\\"أخرى\\\"",
+      "why": "The magnifier of the centre stands in the command bar, and its counts are not read here."
+    },
+    {
+      "page": "legal.taxReconciliation",
+      "what": "^-\\d+ \\\"In the books\\\"",
+      "why": "What is still owed by the books stands once, large, on its own piece, in place of a second time in the list."
+    },
+    {
+      "page": "legal.otherTaxes",
+      "what": "^المبلغ المحتسَب عليه غير متاح",
+      "why": "The amount it is worked on says that it is not available beside its own name still, in two pieces of text in place of one."
+    },
+    {
+      "page": "legal.taxLedger",
+      "what": "^لم يحلّ اليوم المختار|^2026-12-29 \\\"كما كان",
+      "why": "The page says so still when a day to come is chosen; the tour did not come to that day here."
+    },
+    {
+      "page": "legal.transfer-pricing",
+      "what": "^0 \\\"|^(ملفات لم يعتمدها أحد|لا ملفات عن هذه الفترة|Files nobody has approved|Out of # files)",
+      "why": "Without a file for the period there is nothing to count: the page says that none is recorded and gives the act that writes one."
+    },
+    {
+      "page": "legal.pricing-file",
+      "what": "^\\S+ \\\"(الفترة|Period)\\\"",
+      "why": "The period stands beside the name of what leads."
+    },
+    {
+      "page": "legal.pricing-file",
+      "what": "^2026-10-\\d\\d \\\"(INV|BILL) EX",
+      "why": "Every document stands in the list with its day, its movement and its amount; the count follows how often the tour read the list."
+    },
+    {
+      "page": "legal.treaties",
+      "what": "^\\d+ \\\"(حذف السطر|أخرى)|^\\\"|^(إضافة نسبة|الإمارات العربية المتحدة|المملكة العربية السعودية|ما زال مطلوباً)",
+      "why": "The form of a treaty asks the same as before; the tour opened it one time fewer."
+    },
+    {
+      "page": "legal.treaties",
+      "what": "^(ما بُحث من البلدان|Which pairs have been looked at)",
+      "why": "What leads is the map of those countries itself, and each says how far it was looked at."
+    },
+    {
+      "page": "legal.taxPosition",
+      "what": "^ما تقوله القواعد المعتمدة$|^\\d+ \\\"أخرى\\\"",
+      "why": "The books and the rules stand on one scale, each side under its own name, in place of a heading over the second."
     }
   ]
 }
