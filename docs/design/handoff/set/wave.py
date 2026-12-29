@@ -23,7 +23,7 @@ piece('dl3', 'legal', 8502, 'the companies, their papers and their contracts (23
     ('`documents`, `document`, `decision`, `letter`, `correspondence`, `agreements`, `agreement`, `contractTexts`, `contractText`, `redacted-copy`, `data-rooms`, `data-room`', ''),
 ])
 piece('dc0', 'dashboard', 8503, 'the main dashboard and its tools, the closing and the audit (20 pages; the closing has the centre `closing` and its own files)', say='All twenty have their line (`notes/dc0.md`).', parts=[
-    ('what `notes/dc0.md` names as left, over all twenty', 'The dashboard is the first thing the owner sees every morning: hold it against `docs/design/handoff/pictures/web-home` with the eyes of somebody who pays for it, and make it the best page of the house. Then the closing and the audit: what stands between today and a closed month.'),
+    ('what `notes/dc0.md` names as left, over all twenty', 'The dashboard is the first thing the owner sees every morning: hold it against `docs/design/handoff/pictures/web-home` with the eyes of somebody who pays for it, and make it the best page of the house. Then the closing and the audit: what stands between today and a closed month. Seen by the lead on `/insights`: a decision is sent with `follow_up_on` where it went without it before (what the server is asked does not change: a day nobody chose is not sent), and the Latin name of a company in an Arabic heading wants its isolation, for its full stop jumps to the wrong end.'),
 ], judge=[
     ('`dashboard` (every arrangement, its panels, the way one is built), `dashboards`, `reports` with its catalogue, `exports`, `targets`, `definitions`', ''),
     ('`insights`, `decisions`, `statistics`, `explorer`, `abc`, `subscriptions`; and of the centre `closing`: `legal.closing`, `legal.closing.period`, `legal.closing.people`, `legal.audit`, `legal.audit.year`, `legal.audit.check`, `legal.audit.finding`, `legal.audit.comparison`', ''),
@@ -100,6 +100,12 @@ piece('dg0', 'sales', 8515, 'sales, customers, stock, supply and forecasts (19 p
 ])
 
 if __name__ == '__main__':
+    # A proof of every page that stood when the wave began: "RUN PARTSFILE" in tmp/wave/proof.txt, the parts as specs.py names them.
+    try:
+        run, parts = open('/tmp/premier-v4/tmp/wave/proof.txt').read().split()
+        for words in map(str.split, open(parts)):
+            if words[0] in P: P[words[0]]['runs'] = [f"{run} {' '.join(words[1:])}: every page of the piece that had its line, as it stood before this wave began (`told.sh {run} {' '.join(words[1:])}`)"]
+    except FileNotFoundError: pass
     out, lanes, keys = sys.argv[1], [one.split('+') for one in sys.argv[2].split(',')], sys.argv[3:]
     try:
         from waves import more; more(piece)
