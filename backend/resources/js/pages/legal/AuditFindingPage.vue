@@ -30,7 +30,7 @@ import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
 import { useNamedBooks } from '../../composables/useBooks.js';
-import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
 import { inLanguage, monthsLabel, SEVERITY_TONES } from '../../lib/legalAudit.js';
@@ -41,7 +41,7 @@ const { entityId } = useNamedBooks();
 const ui = useUiStore();
 const id = useRecordId('finding');
 
-const resource = useEntityResource((entity, signal) => api.finding(entity, id.value, signal), () => id.value);
+const resource = useRecordResource((entity, signal) => api.finding(entity, id.value, signal), () => id.value);
 const finding = computed(() => resource.data.value?.data ?? null);
 const meta = computed(() => resource.data.value?.meta ?? {});
 const words = (of, key) => inLanguage(locale.value, of?.[key], of?.[`${key}_ar`]);

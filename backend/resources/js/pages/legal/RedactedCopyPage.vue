@@ -31,7 +31,7 @@ import { redaction as api } from '../../api/endpoints.js';
 import { refusalsOf } from '../../lib/refusals.js';
 import { titleOf } from '../../lib/legalWords.js';
 import { useAct } from '../../composables/useAct.js';
-import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
 
@@ -40,7 +40,7 @@ const router = useRouter();
 const ui = useUiStore();
 const { entityId } = useLegalEntity();
 const id = useRecordId('document');
-const record = useEntityResource((entity, signal) => api.words(entity, id.value, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.words(entity, id.value, signal), () => id.value);
 const words = computed(() => record.data.value?.data.words ?? null);
 /** The paper the copy is made from, which this page belongs to. */
 const original = computed(() => (record.data.value ? { label: titleOf(record.data.value.data, locale.value) } : null));

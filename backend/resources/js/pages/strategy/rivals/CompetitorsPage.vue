@@ -63,7 +63,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
     id: one.id, one, name: inLocale(one, 'name', locale.value), kind: labelOf(one.kind, locale.value), hue: KIND_HUES[one.kind.value] ?? 'graphite', markets: placesOf(one.markets),
     // One engine works out both. A kind that somebody said is no answer of it.
     before: sentenceOf(one.fit?.out_of_date ?? (one.kind.is_said_by_a_person ? null : one.kind.out_of_date), locale.value),
-    read: one.last_read_at ? formatDate(one.last_read_at, locale.value) : word(one.pages > 0 ? 'neverRead' : 'noPage'),
+    read: one.last_read_at ? `${word('columns.read')}: ${formatDate(one.last_read_at, locale.value)}` : word(one.pages > 0 ? 'neverRead' : 'noPage'),
 })));
 /** Nothing was seen of them and nobody has to say anything about them: a name, and no row of nothings. */
 const isOnlyNamed = ({ one, before }) => !one.fit?.value && !before && one.items === 0 && one.material_changes === 0 && one.pages === 0 && !one.our_company && one.state.value === 'confirmed';
@@ -74,7 +74,7 @@ const named = computed(() => {
 
     return [...groups].map(([kind, all]) => ({ kind, hue: all[0].hue, all }));
 });
-const columns = computed(() => [['name', { primary: true }], ['fit', { sentence: true, figure: true }], ['markets', { sentence: true }], ['seenOf', { sentence: true }], ['read', { nowrap: true }]].map(([key, more]) => ({ key, label: key === 'seenOf' ? word(key) : word(`columns.${key}`), ...more })));
+const columns = computed(() => [['name', { primary: true }], ['fit', { sentence: true, figure: true }], ['markets', { sentence: true }], ['seenOf', { sentence: true }]].map(([key, more]) => ({ key, label: key === 'seenOf' ? word(key) : word(`columns.${key}`), ...more })));
 
 const marks = computed(() => rows.value.map(({ id, one, name: called, kind, hue }) => ({ key: id, name: called, kind, hue, fit: one.fit?.value ?? null, moved: one.material_changes > 0, to: at(id) })));
 const notWorkedOut = computed(() => marks.value.filter(({ fit }) => fit === null).length);
@@ -126,12 +126,11 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
           </span>
         </template>
         <template #cell-fit="{ row }">
-          <div v-if="row.one.fit?.value" class="fit" :class="`hue-${row.hue}`"><b class="num">{{ pointsOf(row.one.fit.value, locale) }}</b><span class="fit__room" aria-hidden="true"><i :style="{ inlineSize: `${row.one.fit.value}%` }" /></span><small>{{ isolateFigures(t('strategy.parts.coverage.says', { share: shareOf(row.one.fit.coverage, locale) })) }}</small></div>
+          <div v-if="row.one.fit?.value" class="fit"><b class="num">{{ pointsOf(row.one.fit.value, locale) }}</b><small>{{ isolateFigures(t('strategy.parts.coverage.says', { share: shareOf(row.one.fit.coverage, locale) })) }}</small></div>
           <span v-else class="line">{{ word('noFit') }}</span>
           <span v-if="row.before" class="line">{{ row.before }}</span>
         </template>
-        <template #cell-seenOf="{ row }"><div>{{ isolateFigures(word('itemsSeen', { n: count(row.one.items) })) }}<span v-if="row.one.material_changes > 0" class="line line--moved"><i aria-hidden="true" />{{ isolateFigures(word('moved', { n: count(row.one.material_changes) })) }}</span></div></template>
-        <template #cell-read="{ row }"><div>{{ row.read }}<span v-if="row.one.pages_not_read > 0" class="line">{{ word('notRead', { n: count(row.one.pages_not_read), of: count(row.one.pages) }) }}</span></div></template>
+        <template #cell-seenOf="{ row }"><div><span v-if="row.one.material_changes > 0" class="moves"><i aria-hidden="true" />{{ isolateFigures(word('moved', { n: count(row.one.material_changes) })) }}</span>{{ isolateFigures(word('itemsSeen', { n: count(row.one.items) })) }}<span class="line">{{ row.read }}</span><span v-if="row.one.pages_not_read > 0" class="line">{{ word('notRead', { n: count(row.one.pages_not_read), of: count(row.one.pages) }) }}</span></div></template>
       </DataTable>
       <NothingHere v-if="rows.length === 0" :list="list" :none="word('none')" :opens-with="word('live')"><UiButton v-if="mayName" size="sm" @click="name">{{ word('name') }}</UiButton></NothingHere>
       <section v-if="named.length > 0" class="named">
@@ -164,13 +163,12 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
 .who { display: block; }
 .name { font-weight: var(--weight-name); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .line { display: block; width: fit-content; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.line--moved { display: flex; align-items: center; gap: var(--space-2); color: var(--text); }
-.line--moved i { flex: none; inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); box-shadow: 0 0 0 2px var(--signal-ink); }
-.fit { display: grid; grid-template-columns: 3.2rem minmax(5rem, 11rem); align-items: center; gap: 0 var(--space-3); }
+.moves { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-name); }
+.moves i { flex: none; inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); box-shadow: 0 0 0 2px var(--signal-ink); }
+.fit { display: grid; justify-items: start; line-height: var(--leading-head); }
 .fit b { font-size: var(--type-4); font-weight: var(--weight-figure); }
-.fit__room { block-size: 12px; border-radius: var(--corner-mark); background: var(--ring-rest); overflow: hidden; }
-.fit__room i { display: block; block-size: 100%; border-radius: var(--corner-mark); background: var(--hue); }
-.fit small { grid-column: 2; font-size: var(--type-0); color: var(--text-3); }
+.fit small, .moves { white-space: nowrap; }
+.fit small { font-size: var(--type-0); color: var(--text-3); }
 .named { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-5); }
 @media (max-width: 640px) { .named { padding-inline: var(--space-4); } }
 .named h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }

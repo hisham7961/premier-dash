@@ -17,6 +17,8 @@ export default {
     notKnownOf: 'غير معروف: {names}.',
     noneOf: 'لا شيء في: {names}.',
     ofThem: '{n} من {all}',
+    notYetSteps: 'لم يحن بعد: {steps} وما بعده.',
+    ofGoal: 'من أصل {goal}',
     rowByRow: 'صفاً صفاً',
     step: 'الخطوة',
     slow: 'ما زالت الأرقام تُجمع. يستغرق هذا وقتاً أطول من المعتاد.',

@@ -15,7 +15,7 @@ import { usePointer } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { known, slotAt, wideAs } from './scale.js';
 import { useWidth } from './width.js';
-import { formatDate } from '../../lib/format.js';
+import { formatDate, formatDateRange } from '../../lib/format.js';
 
 const props = defineProps({
     ...frameProps,
@@ -110,7 +110,7 @@ const table = computed(() => props.table ?? { head: [t('chart.table.period'), t(
           <p class="cal__days"><span v-for="(name, index) in weekdays" :key="index">{{ index % 2 === 1 || cell > 17 ? name : '' }}</span></p>
           <div class="cal__grid"><span v-for="(week, column) in band" :key="column"><i v-for="(day, row) in week" :key="row" :class="day === null ? 'is-out' : [`heat is-${stepOf(all[day].value).look}`, { 'is-at': day === found }]" :data-step="day === null ? undefined : stepOf(all[day].value).step" /></span></div>
         </div>
-        <div class="cal__hold" tabindex="0" role="slider" :aria-label="label || title || ''" aria-valuemin="1" :aria-valuemax="all.length" :aria-valuenow="found === null ? undefined : found + 1" :aria-valuetext="spoken" @pointermove="on.pointermove" @pointerleave="on.pointerleave" @pointerdown="on.pointerdown" @click="on.click" @keydown="keys" />
+        <div class="cal__hold" tabindex="0" role="slider" :aria-label="label || title || ''" aria-valuemin="0" :aria-valuemax="all.length" :aria-valuenow="found === null ? 0 : found + 1" :aria-valuetext="spoken ?? formatDateRange(all[0]?.date, all.at(-1)?.date, locale)" @pointermove="on.pointermove" @pointerleave="on.pointerleave" @pointerdown="on.pointerdown" @click="on.click" @keydown="keys" />
       </div>
       <p class="cal__foot"><span aria-hidden="true">{{ spoken ? isolateFigures(spoken) : '' }}</span><HeatScale :has-under="all.some((day) => known(day.value) < 0)" :has-unknown="all.some((day) => known(day.value) === null)" /></p>
     </div>

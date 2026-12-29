@@ -12,9 +12,6 @@ import AlertBanner from '../../components/AlertBanner.vue';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
-import Gripping from '../../components/layout/Gripping.vue';
-import Tile from '../../components/layout/Tile.vue';
-import AnswerLead from '../../components/legal/AnswerLead.vue';
 import DotCount from '../../components/layout/DotCount.vue';
 import FigureText from '../../components/ui/FigureText.vue';
 import Desk from '../../components/legal/Desk.vue';
@@ -25,6 +22,7 @@ import LinkOnce from '../../components/legal/LinkOnce.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import Paper from '../../components/legal/Paper.vue';
 import PutInDialog from '../../components/legal/rooms/PutInDialog.vue';
+import RecordLead from '../../components/legal/RecordLead.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import RoomLog from '../../components/legal/rooms/RoomLog.vue';
@@ -35,13 +33,13 @@ import WhoSaw from '../../components/legal/rooms/WhoSaw.vue';
 import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
-import { hasDaysLeft, isLive, LINK_TONES } from '../../lib/dataRoom.js';
+import { hasDaysLeft, isLive, LINK_TONES, standingOf, stillAskedOf } from '../../lib/dataRoom.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalRooms as api } from '../../api/endpoints.js';
 import { roomFields } from '../../components/legal/rooms/roomFields.js';
 import { useAct } from '../../composables/useAct.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
 
@@ -49,7 +47,7 @@ const { t, tn, locale } = useI18n();
 const ui = useUiStore();
 const { entityId } = useLegalEntity();
 const id = useRecordId('room');
-const record = useEntityResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
 const room = computed(() => record.data.value?.data ?? null);
 const meta = computed(() => record.data.value?.meta ?? null);
 
@@ -76,38 +74,22 @@ const standingLinks = computed(() => room.value.links.filter(({ state }) => stat
 /** Nobody has agreed to it yet, and somebody was asked to. */
 const waits = computed(() => room.value.waiting !== null && !isReleased.value);
 
-const why = computed(() => {
-    const { state, from, until, waiting, ended_by: by, ended_at: at } = room.value;
-    if (state === 'ended') return t('legal.room.endedBy', { who: asWritten(by), at: when(at) });
-    if (state === 'over') return t('legal.room.lead.over', { date: day(until) });
-    if (state === 'not_begun') return t('legal.room.lead.notBegun', { date: day(from) });
-    if (state === 'open' && standingLinks.value.length === 0) return t('legal.room.lead.noLink', { date: day(until) });
-    if (state === 'open') return tn('legal.room.lead.open', standingLinks.value.length, { date: day(until) });
-    if (waiting) return t('legal.room.lead.waiting', { who: asWritten(waiting.asked_by), at: when(waiting.asked_at) });
-
-    return t(room.value.documents.length === 0 ? 'legal.room.lead.empty' : 'legal.room.lead.ready');
-});
-/** What was released stays open while more is asked for: more documents, a later day, or both. */
-const alsoAsked = computed(() => {
-    const { waiting, until } = room.value;
-    if (!waiting || !isReleased.value) return [];
-
-    const asked = { who: asWritten(waiting.asked_by), at: when(waiting.asked_at) };
-    const later = waiting.until !== null && waiting.until !== until;
-
-    return [
-        ...(unreleased.value.length > 0 || !later ? [t('legal.room.lead.waitingAgain', asked)] : []),
-        ...(later ? [t('legal.room.lead.waitingLater', { ...asked, date: day(waiting.until) })] : []),
-    ];
-});
+const spoken = computed(() => ({ t, tn, day, when }));
+const why = computed(() => standingOf(room.value, standingLinks.value.length, spoken.value));
+const alsoAsked = computed(() => stillAskedOf(room.value, unreleased.value.length, spoken.value));
 const facts = computed(() => [
     { key: 'why', label: t('legal.adviser.why'), value: room.value.ended_reason },
-    { key: 'recipient', label: t('legal.room.recipient'), value: room.value.recipient },
     { key: 'purpose', label: t('legal.room.purpose'), value: room.value.purpose },
-    { key: 'from', label: t('legal.room.from'), value: day(room.value.from) },
-    { key: 'until', label: t('legal.room.until'), value: day(room.value.until), note: name(room.value.zone_label) },
     { key: 'by', label: t('legal.room.madeBy'), value: room.value.made_by },
 ]);
+
+/** The corner of the head: who has to answer, what comes next, or who came in. A room that went out to nobody has none. */
+const corner = computed(() => {
+    if (live.value && room.value.waiting) return { is: 'waits', title: t('legal.folder.roomsWait'), isLime: true };
+    if (mayRelease.value) return { is: 'release', title: t('legal.folder.nextStep'), isLime: true };
+
+    return { is: 'came', title: wasOpened.value ? t('legal.room.seen.entered') : null };
+});
 
 /* ── The papers ────────────────────────────────────────────────────────────────────────── */
 
@@ -214,7 +196,7 @@ const looking = ref(false);
 </script>
 
 <template>
-  <LegalPage :title="room?.name ?? t('legal.room.one')" :subtitle="room ? t('legal.room.for', { recipient: asWritten(room.recipient) }) : null" whose>
+  <LegalPage :title="room?.name ?? t('legal.room.one')" :record="t('legal.room.one')" :under="room ? t('legal.room.for', { recipient: asWritten(room.recipient) }) : null" whose>
     <template v-if="room" #actions>
       <UiButton v-if="live && !isReleased && room.waiting === null" variant="secondary" @click="dialog.ask(change)">{{ t('legal.room.change') }}</UiButton>
       <UiButton v-if="live && isReleased" variant="secondary" @click="dialog.ask(extend)">{{ t('legal.room.extend.title') }}</UiButton>
@@ -222,31 +204,37 @@ const looking = ref(false);
     </template>
 
     <RecordState :resource="record" :title="t('legal.room.notFound')" :body="t('legal.room.notFoundBody')">
-      <Gripping form="step" :rows="[130, 150]">
-        <template #lead="{ grips }">
-          <AnswerLead :label="t('legal.room.one')" :statement="waits ? t('legal.adviser.waitsForApproval') : name(room.state_label)" :why="why" :notes="alsoAsked" :grips="grips">
-            <template #facts><FactGrid :facts="facts" /></template>
-            <LifeSpan :from="room.from" :to="room.until" :near="3" :first-name="t('legal.room.from')" :last-name="t('legal.room.until')" />
-          </AnswerLead>
+      <RecordLead
+        :label="t('legal.room.state')"
+        :statement="waits ? t('legal.adviser.waitsForApproval') : name(room.state_label)"
+        :why="why"
+        :notes="alsoAsked"
+        :standing-title="corner.title"
+        :stands-in="corner.isLime ? 'lime' : null"
+      >
+        <template #answer>
+          <p v-if="hasDaysLeft(room)" class="says">{{ t(room.state === 'not_begun' ? 'legal.room.from' : 'legal.room.until') }} <DaysAway :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" /></p>
+          <p>{{ name(room.zone_label) }}</p>
         </template>
-        <template v-if="(live && room.waiting) || mayRelease || wasOpened" #beside="{ grips }">
-          <Tile v-if="live && room.waiting" rank="signal" :title="t('legal.folder.roomsWait')" :wide="12" :grips="grips">
+        <template #facts><FactGrid :facts="facts" /></template>
+        <LifeSpan :from="room.from" :to="room.until" :near="3" :first-name="t('legal.room.from')" :last-name="t('legal.room.until')" />
+        <template v-if="corner.title" #standing>
+          <template v-if="corner.is === 'waits'">
             <p class="says"><bdi>{{ room.waiting.asked_by }}</bdi></p>
             <div class="acts"><UiButton variant="primary" @click="deciding = room.waiting.approval_id">{{ t(room.waiting.may_decide ? 'legal.approval.decide' : 'legal.approval.look') }}</UiButton></div>
-          </Tile>
-          <Tile v-else-if="mayRelease" rank="signal" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
+          </template>
+          <template v-else-if="corner.is === 'release'">
             <p class="does">{{ isolateFigures(release().body) }}</p>
             <div class="acts"><UiButton variant="primary" @click="dialog.ask(release)">{{ releaseTitle }}</UiButton></div>
-          </Tile>
-          <!-- Who it was opened for, and who of them came: a room that went out to nobody has no such piece. -->
-          <Tile v-else :hue="room.state === 'open' ? 'sky' : null" :title="t('legal.room.seen.entered')" :wide="12" :grips="grips">
+          </template>
+          <!-- Who it was opened for, and who of them came. -->
+          <template v-else>
             <p class="count"><FigureText :value="cameIn.length" kind="count" /> <span class="count__of">{{ isolateFigures(t('legal.room.seen.ofLinks', { n: formatNumber(guests.length, { locale }) })) }}</span></p>
-            <DotCount :count="cameIn.length" :of="guests.length" :lines="1" :hue="room.state === 'open' ? 'chalk' : 'sky'" />
+            <DotCount :count="cameIn.length" :of="guests.length" :lines="1" hue="sky" />
             <p class="came">{{ cameIn.length > 0 ? formatList(cameIn.map(({ name: who }) => asWritten(who)), locale) : t('legal.room.seen.nobody') }}</p>
-          </Tile>
+          </template>
         </template>
-        <Tile v-if="hasDaysLeft(room)" :title="t(room.state === 'not_begun' ? 'legal.room.from' : 'legal.room.until')" :wide="12"><p class="says"><DaysAway :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" /></p></Tile>
-      </Gripping>
+      </RecordLead>
 
       <Desk even>
         <Paper :title="t('legal.room.papers')" :subtitle="isReleased && unreleased.length > 0 ? t('legal.room.paper.someWait') : null">
@@ -306,13 +294,13 @@ const looking = ref(false);
 </template>
 
 <style scoped>
-.says { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.says { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .says :deep(.away) { font: inherit; }
 .does { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
-.count { margin: 0 0 var(--space-3); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.count { margin: 0 0 var(--space-2); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .count__of { font-size: var(--type-3); font-weight: var(--weight-name); color: inherit; opacity: 0.8; }
-.came { margin: var(--space-3) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.acts { margin-block-start: auto; padding-block-start: var(--space-4); }
+.came { margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.acts { margin-block-start: var(--space-3); }
 .links { display: grid; gap: var(--space-3); }
 .links > .btn { justify-self: start; }
 .more summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); cursor: pointer; }
