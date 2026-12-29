@@ -95,6 +95,36 @@
             "page": "workforce\\.(studio)",
             "what": "\\(\\d\\)\"|^(موظف ذكاء اصطناعي|AI employee|الخطورة|التكلفة|Risk|Cost|المنتجات والمشتريات|Products and procurement)$|was called|^\\d{4}-|^4 \"",
             "why": "The stages are one road with everybody under the stage they stand at, so there are no tabs. A colleague is called by name, and the link of a draft says what is done with it. What all proposals of a kind have in common, with its day, is said once over them."
+        },
+        {
+            "page": "workforce\\.(studio\\.new)",
+            "what": "^(موظف آخر|دور من الدليل|قالب من هذا المكتب|Another employee|Somebody else|A role of the catalogue|A template of this office)|: (متوفر|there)$|(ينقص|ينتظر) هذ|\\(button\\)$|^\".*\" is \"|^(سالم|يارا|منى|تركي|كبيرة المدققين|مراقب |مدقق |مديرة |محلل|مدير |باحثة|المدير|كبير )|لا يبدأ شيئاً|^(أعطه|بلا مسمى|يُسأل عنه|اذكر مهمة|اختر مهارة|نموذج كتبه|يأخذ ما|يعمل لعدة|لا يوجد موظف مشترك|تكتب كل شيء|حدث خطأ|تعذّر على)|عرض الكل|^Written by the tour|^POST .*/employees",
+            "why": "The three questions, the five ways to begin and the choice of a role are all there with the same words. Each choice stands under its way, and whoever is chosen is written on the same paper. The time a page is given does not reach the last of the fifty roles and forty employees that can be pressed, and the words under those speak of the one that was chosen; nobody who was pressed is asked otherwise or sent otherwise."
+        },
+        {
+            "page": "workforce\\.(studio\\.template)",
+            "what": "الخطوات|Steps|^PUT .*/studio/templates",
+            "why": "All steps of a template stand open on one paper, each with its own way to change it, so there is no list of steps to choose from. What a step sends is the same; the tour chose two activities where it chose one before."
+        },
+        {
+            "page": "workforce\\.(studio\\.version)",
+            "what": "^: |الخطوات|Steps|من يراجع عمله|كلما زاد أثر|العمل المعتاد|العمل متوسط|العمل الحساس|من يُبلَّغ|Who looks at|Routine work|Work of some weight|Sensitive work|Difficulties|احفظ|\"Save|^\\d \"(الإصدار|Version)|^PUT .*/versions/",
+            "why": "All steps of a version stand open on one paper, each with its own way to change it; the form of a step opens in its place and sends the same. The tour changes the first of them. A stage that is not reached yet is an empty station of the road, and the number of the version is said once beside the face."
+        },
+        {
+            "page": "workforce\\.(studio\\.preview)",
+            "what": "^(نعم|لا|Yes|No)$|^(الكتابة في أودو|Writing into Odoo|Writing in Odoo)|^\\d",
+            "why": "How far each act reaches is a bar: when asked, at a set time, by itself, with a hatch where an approval comes first. What never happens stands one by one under its own name."
+        },
+        {
+            "page": "workforce\\.(studio\\.compare)",
+            "what": "^(نشط|Active)$",
+            "why": "The state after a change stands in the sentence of the change where it has no mark of its own."
+        },
+        {
+            "page": "workforce\\.(studio)",
+            "what": "لا شيء هنا يستدعي|Nothing here calls",
+            "why": "It is said where nothing is proposed. Eight proposals stand there in this world."
         }
     ]
 }
