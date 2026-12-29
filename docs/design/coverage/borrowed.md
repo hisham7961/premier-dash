@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 177 | 813 | 300 |
+| Ruled paper (`paper`) | 176 | 810 | 300 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 53 | 102 | 52 |
-| Any of the three | 268 | 990 of 3328 | 378 |
+| Any of the three | 267 | 987 of 3328 | 378 |
 
 ## Where mending reaches furthest
 
@@ -50,9 +50,9 @@ A place in a shared part goes from every surface at once.
 - paper, `kit/rows.dart:160`: a line between one row and the next (18 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
-- paper, `components/enterprise/SourcesCovered.vue:70`: .source + .source has a line of its own (17 lines)
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
+- paper, `components/enterprise/opening/OpeningNeeds.vue:102`: .needs-of__others li has a line of its own (16 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -168,7 +168,7 @@ Built of the new parts, and not finished:
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
 - `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:380
 - `web:reports`: paper ×4; first pages/ReportsPage.vue:1108
-- `web:dashboards`: paper ×5, flow ×2; first components/AnalysisView.vue:381
+- `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:381
 - `phone:RowSheet`: paper ×1; first kit/rows.dart:160
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:495
@@ -221,7 +221,7 @@ Built of the new parts, and not finished:
 
 - `web:outlook`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:budgets`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:what-if`: paper ×6, flow ×2; first components/layout/SheetPart.vue:37
+- `web:what-if`: paper ×5, flow ×2; first components/layout/SheetPart.vue:37
 - `web:reorder`: paper ×2; first components/MetricNotes.vue:58
 
 And 2 that wait for their redesign.
@@ -492,7 +492,7 @@ Built of the new parts, and not finished:
 
 And 69 that wait for their redesign.
 
-## Enterprise center (V7) (64 of 229 lines)
+## Enterprise center (V7) (63 of 229 lines)
 
 Built of the new parts, and not finished:
 
@@ -514,7 +514,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.authority`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:enterprise/ViewPage`: paper ×7, flow ×5; first components/enterprise/opening/RegisterOpening.vue:97
+- `part:enterprise/ViewPage`: paper ×6, flow ×5; first components/enterprise/opening/RegisterOpening.vue:97
 - `part:enterprise/opening/NoAnswer`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
 - `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:246
 - `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
@@ -524,7 +524,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:495
 
-And 37 that wait for their redesign.
+And 36 that wait for their redesign.
 
 ## Settings and administration (23 of 49 lines)
 
@@ -548,7 +548,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (226 of 1278 lines)
+## Between the centers (224 of 1278 lines)
 
 Built of the new parts, and not finished:
 
@@ -596,7 +596,7 @@ Built of the new parts, and not finished:
 - `part:charts/Stacks`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Timeline`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Treemap`: paper ×1; first components/charts/ChartFrame.vue:131
-- `part:enterprise/ViewBlock`: paper ×4, flow ×2; first components/enterprise/blocks/FoundBlock.vue:41
+- `part:enterprise/ViewBlock`: paper ×3, flow ×2; first components/enterprise/blocks/FoundBlock.vue:41
 - `part:layout/LeadArea`: paper ×1; first components/layout/LeadArea.vue:132
 - `part:layout/NeedsYou`: paper ×1; first components/layout/NeedsYou.vue:101
 - `part:layout/SheetPart`: paper ×1; first components/layout/SheetPart.vue:37
@@ -635,4 +635,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:495
 
-And 144 that wait for their redesign.
+And 142 that wait for their redesign.
