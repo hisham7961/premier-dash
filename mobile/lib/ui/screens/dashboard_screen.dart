@@ -220,7 +220,8 @@ class _Lead extends StatelessWidget {
       grip: grip,
       matter: (hues) => hues.violet,
       runsUpToNow: true,
-      high: 132,
+      // What waits under it is answered in the first window, over the bar of places.
+      high: grip == null ? 132 : 104,
       // Through Formats, and as one isolated run: two bare ISO dates around an arrow swap their ends in an
       // Arabic paragraph.
       about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
@@ -339,7 +340,8 @@ class _Waiting extends StatelessWidget {
       key: one.fingerprint ?? '${one.kind} ${one.subject}',
       kind: strings.or('insights.kind.${one.kind}', one.kind),
       due: strings.or('insights.severity.${one.severity}', one.severity),
-      what: prose(one.title),
+      what: prose(one.finding),
+      whose: one.whose,
       // What is drawn beneath is not told as well.
       why: _compared(strings, one) == null ? prose(one.body) : null,
       yes: mayAnswer ? answer('follow_up', Signs.clock) : null,

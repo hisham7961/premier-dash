@@ -324,25 +324,27 @@ class _Earned extends StatelessWidget {
         if (found != null && plots.length < 2) return const SizedBox.shrink();
         final unit = found?.totals['operating_profit'];
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              strings('finance.course'),
-              style: context.type.labelLarge?.copyWith(color: context.shades.text2),
-            ),
-            if (found == null)
-              const Shape(height: 150)
-            else
-              Columns(
+        final name = Text(
+          strings('finance.course'),
+          style: context.type.labelLarge?.copyWith(color: context.shades.text2),
+        );
+
+        // The day is told once the finger asks for one: the last of them is often a day with nothing posted yet, and
+        // its nought stood under the profit of the whole period as if it were a second answer.
+        return found == null
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [name, const Shape(height: 150)],
+              )
+            : Columns(
                 plots,
                 says: strings('finance.course'),
                 measure: Measure(currency: unit?.currency, decimals: unit?.displayDecimals ?? 3),
                 high: 112,
                 runsUpToNow: true,
-              ),
-          ],
-        );
+                waitsForFinger: true,
+                atRest: name,
+              );
       },
     );
   }
