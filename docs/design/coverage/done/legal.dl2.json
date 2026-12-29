@@ -452,5 +452,383 @@
         "looked": "dl2, in the pictures"
       }
     }
+  },
+  "web:legal.controls": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "What among what this company owes is past its day or comes soon, and in which area does something want a hand?",
+      "leads": "The days as one line with today on it: what is past behind today in coral, what comes before it, each on a stem with its name. Beside it the count of what is past with each of them by name, and under that the next three to come.",
+      "why": "A figure over a table of five dates, a table of areas with chips and a list of tools became one first window and one sheet. The dates left their table for the line and the two blocks. The areas left theirs: they stand under what is known of them, ranked by what wants a hand, and where nobody knows whether an area applies that is said once over them and hatched. What is asked is one line with a bar for each who asks. The tools are the margin of the sheet."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:RequirementsOfEvery": "Over every company the page is still the list of what is asked of each, with its filter over it; that view was not laid out anew",
+      "part:legal/LeftOut": {
+        "words": "What the reader may not see is said under the first window, as it was",
+        "looked": "dl2: nothing is left out for the owner of the invented world; the test of the page reads it"
+      },
+      "part:legal/compliance/AppliesHere": {
+        "words": "No table any more: the areas stand under what is known of them (applies, not known, does not apply), the one with the most to put right first, each with what wants a hand as words beside a mark; those where nothing waits are one line",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/DueRows": {
+        "words": "New: what is past its day on the coral block and what comes next on the amber one, each a line that opens where it is dealt with",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/RequirementGroups": {
+        "words": "Each who asks is one line with a bar: what is met solid, what failed in coral, what nobody judged hatched; its rows open under it",
+        "looked": "dl2, in the pictures and in the test of the page"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "the view over every company",
+        "why": "It keeps the list of what is asked of each and the names of the registers as they were; only one company has dates and areas."
+      }
+    ]
+  },
+  "web:legal.controls.module": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Does this area reach the company, and what in it is past its day or comes soon?",
+      "leads": "Whether it applies as one word with the sentence that decided it, over the days of the area as one line. Beside it what is past its day by name, or else what comes next.",
+      "why": "A box with a chip and a table of dates became the first window. What is asked went into a sheet at the foot, one line with a bar for each who asks. The parts between them, what has to be shown for the area and its registers, keep the order and the look they had."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:RegisterSection": "As it was; not laid out anew",
+      "filter:RequirementsOfEvery": "As it was; not laid out anew",
+      "steps:WorkflowRun": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:CasesPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:ChangesPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:ControlsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "filter:CostBudget": "As it was; not laid out anew",
+      "panel:CostPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:EvidencePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:HeldPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:InvoicePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "form:KnowledgePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "filter:KnowledgePanel": "As it was; not laid out anew",
+      "panel:KnowledgePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:MarketsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:PartiesPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:RegimePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:RegistrationsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "filter:ReportsPanel": "As it was; not laid out anew",
+      "panel:ReportsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:ScreeningPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:WorkflowsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "filter:ComplianceModulePage": "The state of what is asked is chosen over the groups, where there are more than six",
+      "part:legal/LeftOut": {
+        "words": "Under the first window, as it was",
+        "looked": "dl2: nothing is left out for the owner of the invented world"
+      },
+      "part:legal/compliance/DueRows": {
+        "words": "What is past its day on the coral block beside the lead, what comes next on the amber one",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/compliance/EntryDates": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/EvidenceList": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/FoldedRow": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/ListedMark": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/ModuleApplies": {
+        "words": "It is the leading piece now: the answer as the largest word, the sentence that decided it under it, country by country behind a fold",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/RegistersOfEvery": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/ReportTable": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/RequirementGroups": {
+        "words": "A part of the sheet at the foot; each who asks is one line with a bar and its rows under it",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/RunRows": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/panels/DecidedLikenesses": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/panels/MethodsTried": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/source/ChangeRows": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "the fifteen kinds of panel and the registers of an area",
+        "why": "They were not laid out anew: none is ranked by what fails and none is folded. Only the first window and what is asked were rethought."
+      }
+    ]
+  },
+  "web:legal.technology": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "What among what this company owes is past its day or comes soon, and in which area does something want a hand?",
+      "leads": "The days as one line with today on it: what is past behind today in coral, what comes before it, each on a stem with its name. Beside it the count of what is past with each of them by name, and under that the next three to come.",
+      "why": "A figure over a table of five dates, a table of areas with chips and a list of tools became one first window and one sheet. The dates left their table for the line and the two blocks. The areas left theirs: they stand under what is known of them, ranked by what wants a hand, and where nobody knows whether an area applies that is said once over them and hatched. What is asked is one line with a bar for each who asks. The tools are the margin of the sheet."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:RequirementsOfEvery": "Over every company the page is still the list of what is asked of each, with its filter over it; that view was not laid out anew",
+      "part:legal/LeftOut": {
+        "words": "What the reader may not see is said under the first window, as it was",
+        "looked": "dl2: nothing is left out for the owner of the invented world; the test of the page reads it"
+      },
+      "part:legal/compliance/AppliesHere": {
+        "words": "No table any more: the areas stand under what is known of them (applies, not known, does not apply), the one with the most to put right first, each with what wants a hand as words beside a mark; those where nothing waits are one line",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/DueRows": {
+        "words": "New: what is past its day on the coral block and what comes next on the amber one, each a line that opens where it is dealt with",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/RequirementGroups": {
+        "words": "Each who asks is one line with a bar: what is met solid, what failed in coral, what nobody judged hatched; its rows open under it",
+        "looked": "dl2, in the pictures and in the test of the page"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "the view over every company",
+        "why": "It keeps the list of what is asked of each and the names of the registers as they were; only one company has dates and areas."
+      }
+    ]
+  },
+  "web:legal.technology.module": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Does this area reach the company, and what in it is past its day or comes soon?",
+      "leads": "Whether it applies as one word with the sentence that decided it, over the days of the area as one line. Beside it what is past its day by name, or else what comes next.",
+      "why": "A box with a chip and a table of dates became the first window. What is asked went into a sheet at the foot, one line with a bar for each who asks. The parts between them, what has to be shown for the area and its registers, keep the order and the look they had."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:RegisterSection": "As it was; not laid out anew",
+      "filter:RequirementsOfEvery": "As it was; not laid out anew",
+      "steps:WorkflowRun": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:CasesPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:ChangesPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:ControlsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "filter:CostBudget": "As it was; not laid out anew",
+      "panel:CostPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:EvidencePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:HeldPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:InvoicePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "form:KnowledgePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "filter:KnowledgePanel": "As it was; not laid out anew",
+      "panel:KnowledgePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:MarketsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:PartiesPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:RegimePanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:RegistrationsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "filter:ReportsPanel": "As it was; not laid out anew",
+      "panel:ReportsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:ScreeningPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "panel:WorkflowsPanel": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "filter:ComplianceModulePage": "The state of what is asked is chosen over the groups, where there are more than six",
+      "part:legal/LeftOut": {
+        "words": "Under the first window, as it was",
+        "looked": "dl2: nothing is left out for the owner of the invented world"
+      },
+      "part:legal/compliance/DueRows": {
+        "words": "What is past its day on the coral block beside the lead, what comes next on the amber one",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/compliance/EntryDates": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/EvidenceList": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/FoldedRow": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/ListedMark": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/ModuleApplies": {
+        "words": "It is the leading piece now: the answer as the largest word, the sentence that decided it under it, country by country behind a fold",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/RegistersOfEvery": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/ReportTable": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/RequirementGroups": {
+        "words": "A part of the sheet at the foot; each who asks is one line with a bar and its rows under it",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/RunRows": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/panels/DecidedLikenesses": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/compliance/panels/MethodsTried": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      },
+      "part:legal/source/ChangeRows": {
+        "words": "As it was; this part was not laid out anew",
+        "looked": "dl2: not looked at closely"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "the fifteen kinds of panel and the registers of an area",
+        "why": "They were not laid out anew: none is ranked by what fails and none is folded. Only the first window and what is asked were rethought."
+      }
+    ]
   }
 }

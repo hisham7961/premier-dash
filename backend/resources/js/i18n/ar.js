@@ -1022,6 +1022,7 @@ export default {
             hideEnded: 'إخفاء المنتهي',
             countOf: '{what}: {n}',
             duty: 'المجال',
+            nothingWaits: 'لا شيء ينتظر في',
             duties: 'ما ينطبق على هذا الكيان',
             appliesHere: 'هل ينطبق هنا',
             needsAttention: 'يحتاج إلى متابعة',
@@ -1078,6 +1079,7 @@ export default {
                 approved_versions_disagree: 'نسختان معتمدتان من قاعدة واحدة تسريان اليوم معاً في {place}، فلا يُبنى حكم على أي منهما.',
             },
             due: {
+                next: 'ما يحلّ بعدها',
                 title: 'المواعيد',
                 passed: 'مواعيد فاتت',
                 what: 'الموضوع',

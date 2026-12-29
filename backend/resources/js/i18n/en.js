@@ -905,6 +905,7 @@ export default {
             hideEnded: 'Hide what ended',
             countOf: '{what}: {n}',
             duty: 'Area',
+            nothingWaits: 'Nothing waits in',
             duties: 'What applies to this entity',
             appliesHere: 'Applies here',
             needsAttention: 'Needs attention',
@@ -961,6 +962,7 @@ export default {
                 approved_versions_disagree: 'Two approved versions of one rule both claim today in {place}, so nothing is concluded from either.',
             },
             due: {
+                next: 'What comes next',
                 title: 'Dates',
                 passed: 'Dates already passed',
                 what: 'What',

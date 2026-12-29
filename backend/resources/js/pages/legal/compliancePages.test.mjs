@@ -52,7 +52,10 @@ test('it leads with the dates that have passed, and counts what each kind of ask
     }), {}, async (page) => {
         const text = page.text();
 
-        assert.match(text, /Dates already passed\n1\n1 more falls due within 90 days\./);
+        // The days lead as one line; what is past is counted and named beside it, and what comes next under that.
+        assert.match(text, /Dates\n1 more falls due within 90 days\./);
+        assert.match(text, /Dates already passed\n1\nTrade licence 2026 ?15 days ago/);
+        assert.match(text, /What comes next\nLease ?in 19 days/);
         assert.match(text, /1 entry read from a document is not confirmed, so its date is not counted\./);
         assert.match(text, /2 more are in areas you may not open\./);
         assert.match(text, /Law ?1 of 2 met ?Not assessed: 1/, 'nobody having looked is not a pass');
@@ -70,10 +73,11 @@ test('an area nobody has looked into is not known, and its reason is said once f
     }), {}, async (page) => {
         const text = page.text();
 
-        assert.match(text, /Hosting\nNot known/);
+        assert.match(text, /Not known\nNothing on record decides this yet\.\nHosting\nCybersecurity\n/);
+        assert.doesNotMatch(text, /Nothing waits in/, 'nobody knowing whether an area applies is not nothing waiting in it');
         assert.equal(times(text, 'Nothing on record decides this yet.'), 1);
         assert.match(text, /That is not the same as owing nothing\./);
-        assert.match(text, /Dates already passed\n0/);
+        assert.match(text, /Dates\nNothing falls due\.\nDates already passed\n0/);
     });
 });
 
@@ -179,7 +183,7 @@ test('a company that is only planned is told what would apply, and is not asked 
     const planned = { '/legal/entities': legalEntities({ kind: 'planned', status: 'draft', company_links: [] }) };
 
     await look('/legal/controls', { ...landing(), ...planned }, {}, async (page) => {
-        assert.match(page.text(), /Licences and permits\nWould apply/);
+        assert.match(page.text(), /Would apply\nLicences and permits\n/);
         assert.match(page.text(), /This company does not exist yet, so nothing is asked of it\./);
     });
     await look('/legal/controls/licences_permits', { ...areaAnswers(), ...planned }, {}, async (page) => {

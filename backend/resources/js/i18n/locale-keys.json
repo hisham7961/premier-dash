@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35329,
-    "web_count": 32547,
+    "count": 35331,
+    "web_count": 32549,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -10817,6 +10817,7 @@
         "legal.compliance.due.inDays.one",
         "legal.compliance.due.inDays.other",
         "legal.compliance.due.inDaysOne",
+        "legal.compliance.due.next",
         "legal.compliance.due.none",
         "legal.compliance.due.notConfirmed",
         "legal.compliance.due.notConfirmed.one",
@@ -10964,6 +10965,7 @@
         "legal.compliance.nobody",
         "legal.compliance.notHereBody",
         "legal.compliance.notRecorded",
+        "legal.compliance.nothingWaits",
         "legal.compliance.notice.approvalNote",
         "legal.compliance.notice.approved",
         "legal.compliance.notice.askApproval",

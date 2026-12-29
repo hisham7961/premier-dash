@@ -1,6 +1,8 @@
 <script setup>
 /*
- * One duty of the business: whether it applies here, what has to be shown for it, the registers
+ * One duty of the business. It answers: does this area reach the company, and what in it is past its day or comes
+ * soon. Whether it applies leads as one word with the sentence that decided it, over the days of the area as one line;
+ * what is past stands beside it by name, or else what comes next. Then come what has to be shown for it, the registers
  * that show it, and what is asked, by who asks.
  *
  * Every module of both workspaces is this page. What it draws follows what the server says the
@@ -10,14 +12,17 @@
  * what falls due. Whether the duty applies is worked out for the company as a whole.
  */
 import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import CasesPanel from '../../components/legal/compliance/panels/CasesPanel.vue';
 import ChangesPanel from '../../components/legal/compliance/panels/ChangesPanel.vue';
 import ControlsPanel from '../../components/legal/compliance/panels/ControlsPanel.vue';
 import CostPanel from '../../components/legal/compliance/panels/CostPanel.vue';
 import DeclaredForm from '../../components/legal/compliance/DeclaredForm.vue';
-import DueTable from '../../components/legal/compliance/DueTable.vue';
+import DayLine from '../../components/DayLine.vue';
+import DueRows from '../../components/legal/compliance/DueRows.vue';
 import EvidencePanel from '../../components/legal/compliance/panels/EvidencePanel.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import HeldPanel from '../../components/legal/compliance/panels/HeldPanel.vue';
 import InvoicePanel from '../../components/legal/compliance/panels/InvoicePanel.vue';
 import KnowledgePanel from '../../components/legal/compliance/panels/KnowledgePanel.vue';
@@ -36,6 +41,9 @@ import RegistrationsPanel from '../../components/legal/compliance/panels/Registr
 import ReportsPanel from '../../components/legal/compliance/panels/ReportsPanel.vue';
 import RequirementGroups from '../../components/legal/compliance/RequirementGroups.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
 import ScreeningPanel from '../../components/legal/compliance/panels/ScreeningPanel.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -46,8 +54,10 @@ import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useEntityResource, useLegalEntity, useLegalView, useRecordId } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
+import { isolateFigures } from '../../components/figureText.js';
 import { useI18n } from '../../i18n/index.js';
-import { choicesFrom, isTool, said, whyNothingAsked } from '../../lib/compliance.js';
+import { choicesFrom, isTool, placeOfDue, said, whyNothingAsked } from '../../lib/compliance.js';
+import { formatNumber } from '../../lib/format.js';
 import { entryFields, entryPayload, requirementFields } from '../../lib/complianceForms.js';
 import { EVERY } from '../../lib/everyCompany.js';
 
@@ -61,7 +71,8 @@ const PANELS = {
     cost: CostPanel, evidence: EvidencePanel,
 };
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
+const router = useRouter();
 const { entity, entityId } = useLegalEntity();
 const planned = computed(() => entity.value?.kind === 'planned');
 const key = useRecordId('module');
@@ -92,6 +103,19 @@ const across = useEntityResource(
 );
 const module = computed(() => (every.value ? across.data.value?.meta.module : answer.data.value?.data) ?? null);
 const tool = computed(() => isTool(module.value));
+
+/* The days of this area: all of them on the line, the ones that are past by name beside it, or else the next to come. */
+const dates = computed(() => (due.state.value === 'ready' ? due.data.value.data : []));
+const late = computed(() => dates.value.filter((item) => item.days_left < 0));
+const ahead = computed(() => dates.value.filter((item) => item.days_left >= 0));
+const beads = computed(() => dates.value.map((item) => ({ key: item.key, name: said(item, locale.value, 'title'), days: item.days_left })));
+function far(days) {
+    if (days === 0) return t('legal.compliance.due.today');
+    const n = formatNumber(Math.abs(days), { locale: locale.value });
+
+    return isolateFigures(tn(days < 0 ? 'legal.compliance.due.daysAgo' : 'legal.compliance.due.inDays', Math.abs(days), { n }));
+}
+const openDue = (key) => { const item = dates.value.find((one) => one.key === key); if (item) router.push(placeOfDue(item, props.workspace, entityId.value)); };
 
 watch(version, () => { answer.load(); due.load(); requirements.load(); });
 
@@ -152,14 +176,26 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
       <RegistersOfEvery :answer="across.data.value" :asked="asked" :workspace="workspace" />
     </ResourceState>
     <RecordState v-else :resource="answer" :title="t('legal.compliance.noArea')" :body="t('legal.compliance.noAreaBody')">
-      <div v-if="!tool">
-        <ModuleApplies :module="module" :planned="planned" />
-        <ListNotes :notes="viewed ? [t('legal.compliance.wholeCompany')] : []" />
-      </div>
-
-      <PageSection v-if="due.state.value === 'ready' && due.data.value.data.length > 0" :title="t('legal.compliance.due.title')" framed>
-        <DueTable :items="due.data.value.data" :modules="[module]" :workspace="workspace" :entity="entityId" :most="5" />
-      </PageSection>
+      <Gripping v-if="!tool || dates.length > 0" form="step" :wide="7">
+        <template #lead="{ grips }">
+          <Tile rank="lead" class="first" :title="t(tool ? 'legal.compliance.due.title' : 'legal.compliance.appliesHere')" :wide="12" :grips="grips">
+            <ModuleApplies v-if="!tool" :module="module" :planned="planned" />
+            <DayLine v-if="beads.length > 1" class="first__line" :items="beads" :label="t('legal.compliance.due.title')" :today="t('legal.compliance.due.today')" :write="far" :height="220" @choose="openDue" />
+            <ListNotes :notes="viewed ? [t('legal.compliance.wholeCompany')] : []" />
+          </Tile>
+        </template>
+        <template v-if="dates.length > 0" #beside="{ grips }">
+          <Tile v-if="late.length > 0" hue="coral" :title="t('legal.compliance.due.passed')" :grips="grips">
+            <DueRows :items="late" :workspace="workspace" :entity="entityId" />
+          </Tile>
+          <Tile v-else hue="amber" :title="t('legal.compliance.due.next')" :grips="grips">
+            <DueRows :items="ahead" :workspace="workspace" :entity="entityId" />
+          </Tile>
+        </template>
+        <Tile v-if="late.length > 0 && ahead.length > 0" hue="amber" :title="t('legal.compliance.due.next')">
+          <DueRows :items="ahead" :workspace="workspace" :entity="entityId" />
+        </Tile>
+      </Gripping>
       <LeftOut :meta="due.data.value?.meta" />
 
       <component :is="panel" v-for="{ name, panel, given } in panels" :key="name" v-bind="given" />
@@ -177,21 +213,23 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
         </ul>
       </PageSection>
 
-      <PageSection v-if="!tool" :title="t('legal.compliance.asked')" :subtitle="asked.rows.value.length > 0 ? t('legal.compliance.askedApart') : null">
-        <template v-if="mayWrite && words" #actions>
-          <UiButton v-if="!planned" size="sm" :loading="actions.busy.value === 'rules'" @click="askTheRules">{{ t('legal.compliance.requirement.askTheRules') }}</UiButton>
-          <UiButton size="sm" @click="addRequirement">{{ t('legal.compliance.requirement.add') }}</UiButton>
-        </template>
-        <UiField v-if="words && (asked.meta.value.total > 6 || status)" :label="t('legal.compliance.report.status')" for-id="requirement-status" class="only">
-          <UiSelect id="requirement-status" :model-value="status" :options="choicesFrom(words.statuses, locale)" :placeholder="t('legal.compliance.report.every')" @update:model-value="asked.set({ status: $event })" />
-        </UiField>
-        <ResourceState :resource="requirements" :rows="3">
-          <RequirementGroups v-if="asked.rows.value.length > 0 && words" :requirements="asked.rows.value" :words="words" :totals="asked.meta.value.by_source" :workspace="workspace" :entity="entityId" />
-          <StateBlock v-else-if="status" state="empty" :title="t('legal.compliance.requirement.noneOfStatus')" />
-          <p v-else class="none">{{ t(viewed ? 'legal.view.nothing' : `legal.compliance.requirement.${whyNothingAsked([module], entity)}`) }}</p>
-          <LeftOut :meta="asked.meta.value" />
-        </ResourceState>
-      </PageSection>
+      <Sheet v-if="!tool">
+        <SheetPart :title="t('legal.compliance.asked')" :note="asked.rows.value.length > 0 ? t('legal.compliance.askedApart') : null">
+          <template v-if="mayWrite && words" #acts>
+            <UiButton v-if="!planned" size="sm" :loading="actions.busy.value === 'rules'" @click="askTheRules">{{ t('legal.compliance.requirement.askTheRules') }}</UiButton>
+            <UiButton size="sm" @click="addRequirement">{{ t('legal.compliance.requirement.add') }}</UiButton>
+          </template>
+          <UiField v-if="words && (asked.meta.value.total > 6 || status)" :label="t('legal.compliance.report.status')" for-id="requirement-status" class="only">
+            <UiSelect id="requirement-status" :model-value="status" :options="choicesFrom(words.statuses, locale)" :placeholder="t('legal.compliance.report.every')" @update:model-value="asked.set({ status: $event })" />
+          </UiField>
+          <ResourceState :resource="requirements" :rows="3">
+            <RequirementGroups v-if="asked.rows.value.length > 0 && words" :requirements="asked.rows.value" :words="words" :totals="asked.meta.value.by_source" :workspace="workspace" :entity="entityId" />
+            <StateBlock v-else-if="status" state="empty" :title="t('legal.compliance.requirement.noneOfStatus')" />
+            <p v-else class="none">{{ t(viewed ? 'legal.view.nothing' : `legal.compliance.requirement.${whyNothingAsked([module], entity)}`) }}</p>
+            <LeftOut :meta="asked.meta.value" />
+          </ResourceState>
+        </SheetPart>
+      </Sheet>
 
       <ExplainNotes v-if="!tool" :notes="[answer.data.value.meta.absence_note]" :title="t('legal.compliance.howToRead')" />
     </RecordState>
@@ -207,7 +245,9 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
 .unused__name { font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .unused__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .unused li :deep(button) { justify-self: start; }
-.none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.none { margin: 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.first :deep(.tile__body) { display: flex; flex-direction: column; gap: var(--space-5); }
+.first__line { margin-block-start: auto; }
 .only { max-width: 16rem; margin-block-end: var(--space-3); }
 @media (min-width: 820px) { .unused li { grid-template-columns: 16rem minmax(0, 1fr) auto; align-items: baseline; } }
 </style>
