@@ -41,7 +41,7 @@ const does = useId();
       <RefusalNote :reasons="refusals" />
     </form>
     <template #footer="{ goAway }">
-      <p v-if="body" :id="does" class="act__does">{{ body }}</p>
+      <p v-if="body" :id="does" class="act__does" :class="{ 'act__does--long': body.length > 120 }">{{ body }}</p>
       <slot name="aside" />
       <!-- The two ways out stay on one line, whatever stands beside them. -->
       <div class="act__ways">
@@ -65,4 +65,6 @@ const does = useId();
 .act:not(:has(*)) { display: none; }
 .act__ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-inline-start: auto; }
 .act__does { flex: 1 1 18rem; min-width: 0; margin: 0; align-self: center; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* More than two lines stand over the buttons, not squeezed beside them. */
+.act__does--long { flex-basis: 100%; }
 </style>

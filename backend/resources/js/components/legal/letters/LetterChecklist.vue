@@ -57,10 +57,14 @@ function decide(item, payload) {
 
     return run(() => api.decideRequirement(...here(), item.id, payload));
 }
-function remove(item) {
-    acting.value = item.id;
-
-    return run(() => api.removeRequirement(...here(), item.id));
+const removing = ref(null);
+function askRemove(item) {
+    forget();
+    removing.value = item;
+}
+async function remove() {
+    acting.value = removing.value.id;
+    if (await run(() => api.removeRequirement(...here(), acting.value))) removing.value = null;
 }
 
 const choosing = ref(null);
@@ -108,13 +112,13 @@ const add = (body) => api.actOnLetter(...here(), 'requirements', {
         <p v-if="item.state === 'satisfied' && !item.is_answered" class="line line--stale">{{ t(`legal.letter.checklist.${item.document?.is_privileged ? 'privileged' : 'stale'}`) }}</p>
         <p v-if="item.note && !letter.masked" class="line"><bdi>{{ item.note }}</bdi></p>
         <p v-if="item.decided_by" class="line">{{ isolateFigures(t('legal.document.decided', { who: named(item.decided_by), when: formatDate(item.decided_at, locale) })) }}</p>
-        <RefusalNote v-if="acting === item.id && !choosing" :reasons="refusals" />
+        <RefusalNote v-if="acting === item.id && !choosing && !removing" :reasons="refusals" />
 
         <template v-if="mayDecide" #acts>
           <template v-if="item.state === 'outstanding'">
             <UiButton size="sm" variant="secondary" @click="choose(item)">{{ t('legal.letter.checklist.choose') }}</UiButton>
             <UiButton size="sm" variant="ghost" @click="decide(item, { state: 'missing' })">{{ t('legal.letter.checklist.missing') }}</UiButton>
-            <UiButton size="sm" variant="ghost" @click="remove(item)">{{ t('legal.letter.checklist.remove') }}</UiButton>
+            <UiButton size="sm" variant="ghost" @click="askRemove(item)">{{ t('legal.letter.checklist.remove') }}</UiButton>
           </template>
           <UiButton v-else-if="item.state === 'satisfied'" size="sm" variant="ghost" @click="choose(item)">{{ t('legal.letter.checklist.change') }}</UiButton>
           <UiButton v-if="item.state !== 'outstanding'" size="sm" variant="ghost" @click="decide(item, { state: 'outstanding' })">{{ t('legal.letter.checklist.reopen') }}</UiButton>
@@ -140,10 +144,23 @@ const add = (body) => api.actOnLetter(...here(), 'requirements', {
     </UiField>
   </ActDialog>
 
+  <ActDialog
+    :open="removing !== null"
+    :title="t('legal.folder.removeAsked')"
+    :action="t('legal.letter.checklist.remove')"
+    :body="t('legal.folder.removeDoes')"
+    :busy="busy"
+    :refusals="refusals"
+    danger
+    @close="removing = null"
+    @done="remove"
+  ><p v-if="removing" class="asked"><bdi>{{ name(removing) }}</bdi></p></ActDialog>
+
   <ActForm :open="adding" :title="t('legal.letter.checklist.add')" :action="t('app.save')" :fields="fields" :send="add" @close="adding = false" @done="answered" />
 </template>
 
 <style scoped>
+.asked { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .line a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .line--stale { color: var(--warning-text); }

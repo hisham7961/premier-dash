@@ -122,6 +122,18 @@ test('an item is found only with a document, and a list with nothing on it claim
     }, { [`${ENTITY}/documents`]: papers([paperRow({ id: 4, title: 'Audit report' })]), [`PATCH ${THEIRS}/requirements/7`]: letter() });
 });
 
+test('an item leaves the list only after what follows is said and somebody says yes', async () => {
+    const listed = letter({ requirements: [item()], checklist: { required: 1, satisfied: 0, missing: 0, outstanding: 1, complete: false } });
+    await theirs(listed, {}, async (page) => {
+        await page.click('Remove');
+        assert.equal(last(page, `${THEIRS}/requirements/7`, 'DELETE'), undefined, 'nothing is sent before the question is answered');
+        assert.match(dialog(page).text(), /It leaves the list, and is no longer asked for with the answer\./);
+
+        await press(page, 'Remove');
+        assert.ok(last(page, `${THEIRS}/requirements/7`, 'DELETE'));
+    }, { [`DELETE ${THEIRS}/requirements/7`]: letter() });
+});
+
 test('an item whose document cannot go with the letter is still to be found, and says why where it may', async () => {
     const found = (document) => letter({ requirements: [item({ state: 'satisfied', document })], checklist: { required: 1, satisfied: 0, missing: 0, outstanding: 1, complete: false } });
 
