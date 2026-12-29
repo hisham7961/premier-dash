@@ -16,21 +16,25 @@ class Block extends StatelessWidget {
     super.key,
     required this.name,
     required this.series,
-    required this.block,
+    this.block,
     this.kind = MetricKind.money,
     this.hint,
     this.drawing,
     this.foot,
     this.onOpen,
     this.openSays,
+    this.isPreviousShown = false,
   });
 
   final String name;
   final MetricSeries series;
   final MetricKind kind;
 
-  /// The hue of its matter.
-  final HueStep Function(Spectrum hues) block;
+  /// The hue of its matter. None for a figure that stands beside the block of a window.
+  final HueStep Function(Spectrum hues)? block;
+
+  /// Says what it was before as well.
+  final bool isPreviousShown;
 
   /// Behind the name: the way to what it means.
   final Widget? hint;
@@ -72,7 +76,7 @@ class Block extends StatelessWidget {
             const SizedBox(height: Space.two),
             Figure(series.current, kind: kind, size: FigureSize.high, marked: false),
             if (why != null) Text(why, style: context.type.bodySmall),
-            if (series.movement != null) Moved(series, isPreviousShown: false),
+            if (series.movement != null) Moved(series, isPreviousShown: isPreviousShown),
             if (drawing != null) ...[const SizedBox(height: Space.four), drawing!],
             if (foot != null) ...[const SizedBox(height: Space.three), foot!(context)],
           ],
