@@ -372,7 +372,19 @@ class _Finding extends StatefulWidget {
 const _notForTheCard = {
   'customer_id', 'metric', 'grain', 'sort', 'view', 'direction', 'dataset', //
   'basis', 'scenario', 'chain', 'spread_basis',
+  // Which budget it was measured against: the title names the company and the line in words.
+  'measure',
+  'scope',
+  'member_key',
+  'period_type',
+  'cover_basis',
+  'ceiling_basis',
+  'beyond_forecast',
+  'affected_figures',
 };
+
+/// A value that is a name of the code and no word or figure: `beyond_horizon`, `None`, `True`.
+final _isACode = RegExp(r'^(None|True|False|null|[a-z]+(_[a-z0-9]+)+)$');
 
 class _FindingState extends State<_Finding> {
   bool _method = false;
@@ -473,13 +485,16 @@ class _FindingState extends State<_Finding> {
     // 'unusually_low' and 'records_only' have no spelling in either dictionary and would print
     // as themselves. The payload keeps them for an export. Nor is a figure told twice: what the
     // sentence or the drawing says is not listed again under it.
-    final figures = [
+    final read = [
       for (final one in insight.figures)
         if (!_notForTheCard.contains(one.key) &&
+            !_isACode.hasMatch(one.value) &&
             !(drawn != null && _drawn.contains(one.key)) &&
             !_says(told, _inWords(strings, one.value) ?? one.value))
           one,
     ];
+    // The one that leads says three of them; the others come with how it was decided.
+    final figures = isFirst && !_method ? read.take(3).toList() : read;
 
     final kind = Text(
       [
