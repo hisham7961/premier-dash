@@ -99,10 +99,12 @@ const books = computed(() => found.value.books.map((book) => {
         isOwed: [owed?.modelled, owed?.recorded].filter(isAvailable).slice(0, 1).some(({ value }) => decimalSign(value) > 0),
         way: wayBetween(book, measure),
         restatedIn: isRestated(book) ? book.tax.currency : null,
+        // What the measure that leads counts is said under the page where it has no piece of its own.
+        about: isAvailable(net.difference) ? null : `${net.name}: ${net.about}`,
         rest: rows.filter(({ key }) => !FIRST.includes(key)),
         facts: [
-            { key: 'tax', label: t('legal.taxLedger.balances.tax'), text: named(book.tax) },
-            { key: 'books', label: t('legal.filing.books'), text: inLocale(book.company, 'name', locale.value) },
+            { key: 'tax', label: t('legal.taxLedger.balances.tax'), text: named(book.tax), isWord: true },
+            { key: 'books', label: t('legal.filing.books'), text: inLocale(book.company, 'name', locale.value), isWord: true },
         ],
     };
 }));
@@ -129,7 +131,8 @@ const accountColumns = computed(() => [
           <BooksAndRules v-else :rows="[{ key: 'books', name: word('recorded'), metric: book.net.restated ?? book.net.recorded }, { key: 'rules', name: word('modelled'), metric: book.net.modelled, open: true }]" />
           <template v-if="book.owed" #beside="{ grips }"><MeasureTile :row="book.owed" full :hue="book.isOwed ? 'coral' : 'sky'" :grips="grips" /></template>
           <template #others>
-            <MeasureTile :row="book.net" />
+            <!-- Where there is no difference the lead says this measure itself, with both its sides. -->
+            <MeasureTile v-if="isAvailable(book.net.difference)" :row="book.net" />
             <MeasureTile v-if="book.paid" :row="book.paid"><OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></MeasureTile>
           </template>
         </LeadArea>
@@ -153,7 +156,7 @@ const accountColumns = computed(() => [
         </Sheet>
       </template>
 
-      <ExplainNotes :notes="[!found.every_book_is_here && t('legal.taxWork.partial'), workedOut]" />
+      <ExplainNotes :notes="[...new Set(books.map(({ says, about }) => says && about)), !found.every_book_is_here && t('legal.taxWork.partial'), workedOut]" />
     </ResourceState>
   </LegalPage>
 </template>

@@ -32,6 +32,6 @@ html[dir='rtl'] .counted__way { padding: 0 var(--space-3) 0 var(--space-4); }
 button.counted__way { cursor: pointer; }
 .counted__way i { inline-size: 14px; block-size: 14px; border-radius: var(--corner-pill); background: var(--hue); }
 .counted__way strong { font-size: var(--type-3); font-weight: var(--weight-lead); color: var(--text); }
-button.counted__way:hover { color: var(--text); }
+button.counted__way:not([aria-pressed='true']):hover { color: var(--text); }
 .counted__way[aria-pressed='true'], .counted__way[aria-pressed='true'] strong { background: var(--bone); color: var(--on-bone); }
 </style>

@@ -1,7 +1,8 @@
 <script setup>
-/* What can be said of the rows that are ticked, and of all rows of the page in one press. */
+/* What waits for a word on this page: ticked one by one or all at once, and said in one press. It stands on the signal, because nothing else here waits. */
 import { ref } from 'vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -10,6 +11,8 @@ import { useI18n } from '../../../i18n/index.js';
 defineProps({
     /** From `useChosen`. */
     count: { type: Number, required: true },
+    /** How many of the page wait for a word. */
+    waiting: { type: Number, required: true },
     isAll: { type: Boolean, default: false },
     /** Whether what is chosen may be named in public searches once it is confirmed. */
     mayBePublic: { type: Boolean, default: true },
@@ -22,7 +25,7 @@ const isPublic = ref(false);
 </script>
 
 <template>
-  <div class="chosen">
+  <Tile rank="signal" :title="tn('strategy.know.decide.waits', waiting, { n: formatNumber(waiting, { locale }) })" :wide="12"><div class="chosen">
     <label class="chosen__tick"><input type="checkbox" :checked="isAll" @change="$emit('all', $event.target.checked)" /> <span>{{ t('strategy.know.decide.all') }}</span></label>
     <template v-if="count > 0">
       <span class="chosen__count">{{ isolateFigures(tn('strategy.know.decide.chosen', count, { n: formatNumber(count, { locale }) })) }}</span>
@@ -33,13 +36,13 @@ const isPublic = ref(false);
       </div>
     </template>
     <RefusalNote :reasons="refusals" />
-  </div>
+  </div></Tile>
 </template>
 
 <style scoped>
-.chosen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-height: 44px; margin-block-end: var(--space-2); font-size: var(--type-1); color: var(--text); }
+.chosen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-height: 44px; font-size: var(--type-1); color: inherit; }
 .chosen__tick { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; cursor: pointer; }
-.chosen__tick input { width: 18px; height: 18px; accent-color: var(--bone); }
-.chosen__count { color: var(--text-3); }
+.chosen__tick input { width: 18px; height: 18px; accent-color: currentColor; }
+.chosen__count { font-weight: var(--weight-name); }
 .chosen__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

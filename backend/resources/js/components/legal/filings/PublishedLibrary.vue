@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import DataTable from '../../DataTable.vue';
 import OpenableName from '../../OpenableName.vue';
+import DotCount from '../../layout/DotCount.vue';
 import FilingsTabs from './FilingsTabs.vue';
 import LeadArea from '../../layout/LeadArea.vue';
 import LegalDialog from '../LegalDialog.vue';
@@ -56,7 +57,8 @@ const columns = computed(() => [
 const inUse = computed(() => rows.value.filter(({ status }) => status === 'approved').length);
 /** Written and not approved: it waits for the word of somebody, or for whoever writes it. */
 const waits = computed(() => rows.value.find(({ status }) => status === 'draft') ?? null);
-const places = computed(() => [...new Set(rows.value.map((row) => said(row, 'authority')))]);
+/** Each authority, with how many versions are described for it and how many of them filings may use. */
+const places = computed(() => [...Map.groupBy(rows.value, (row) => said(row, 'authority'))].map(([name, all]) => ({ name, all: all.length, inUse: all.filter(({ status }) => status === 'approved').length })));
 const spans = computed(() => rows.value.map((row) => ({
     key: row.id, name: said(row, 'title'), about: `${row.code} ${row.version}`, from: row.effective_from, until: row.effective_to,
     isOpen: row.status === 'draft', isRetired: row.status === 'retired', to: acts.page(row.id),
@@ -84,11 +86,11 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
                 <p class="says">{{ t('legal.filing.versionOf', { n: waits.version }) }}</p>
                 <p class="says">{{ t(waits.request_id === null ? 'legal.filing.published.draftWhy' : 'legal.filing.published.waitingWhy') }}</p>
               </template>
-              <p v-for="place in places" v-else :key="place" class="large"><bdi>{{ place }}</bdi></p>
+              <p v-for="place in places" v-else :key="place.name" class="large"><bdi>{{ place.name }}</bdi></p>
             </Tile>
           </template>
           <template v-if="waits" #others>
-            <Tile :title="t('legal.filing.published.places')" hue="sky"><p v-for="place in places" :key="place" class="place"><bdi>{{ place }}</bdi></p></Tile>
+            <Tile :title="t('legal.filing.published.places')" hue="sky"><div v-for="place in places" :key="place.name" class="place"><bdi>{{ place.name }}</bdi><DotCount :count="place.inUse" :of="place.all" :lines="3" /></div></Tile>
           </template>
         </LeadArea>
         <p v-if="rows.some(({ status, test_only: invented }) => status === 'approved' && !invented)" class="proof">{{ t(`legal.filing.${kind}.proof`) }}</p>
@@ -122,7 +124,7 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
 <style scoped>
 .large { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.place { margin: 0; padding-block: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.place { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .what { font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 .what:hover { text-decoration: underline; }
 .proof { margin: 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

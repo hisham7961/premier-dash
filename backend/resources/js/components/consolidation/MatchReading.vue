@@ -102,7 +102,7 @@ const lines = computed(() => [
 .match__bed--whole { background: none; }
 .match__bar { display: flex; align-items: center; min-block-size: 64px; padding-inline: var(--space-4); border-radius: var(--corner-inner); background: var(--ground); color: var(--over); font-size: var(--type-4); font-weight: var(--weight-figure); box-shadow: 0 0 0 3px var(--tile); }
 .match__bed--whole .match__bar { box-shadow: none; }
-.match__bar { --text: var(--over); --text-2: var(--over); --text-3: color-mix(in srgb, var(--over) 82%, transparent); }
+.match__bar { --text: var(--over); --text-2: var(--over); --text-3: var(--over); }
 .match__gap:not(:has(.num)) { line-height: var(--leading-head); }
 .match__tax, .match__closed { margin: var(--space-3) 0 0; font-size: var(--type-1); color: var(--text-3); }
 .match__remarks { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }

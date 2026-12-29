@@ -20,16 +20,21 @@
  *   and inventing one — even from the tile beside it — is exactly the class of thing this
  *   product must never do.
  */
-import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import DashboardWidget from '../components/DashboardWidget.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import StateBlock from '../components/StateBlock.vue';
-import StatusChip from '../components/StatusChip.vue';
 import UiButton from '../components/UiButton.vue';
-import UiCard from '../components/UiCard.vue';
+import KindSketch from '../components/builder/KindSketch.vue';
+import PageComing from '../components/layout/PageComing.vue';
+import PlanCells from '../components/builder/PlanCells.vue';
+import Tile from '../components/layout/Tile.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
+import WidgetSettings from '../components/builder/WidgetSettings.vue';
+import Workbench from '../components/layout/Workbench.vue';
 import UiField from '../components/UiField.vue';
 import UiIcon from '../components/UiIcon.vue';
 import UiInput from '../components/UiInput.vue';
@@ -38,16 +43,13 @@ import UiSelect from '../components/UiSelect.vue';
 import UiSwitch from '../components/UiSwitch.vue';
 import { dashboards as api, intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
-import { useFilterStore, RANGE_PRESETS, TAX_PRESENTATIONS } from '../stores/filters.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
-import { metricLabel } from '../lib/analysis.js';
 import { formatFacts } from '../lib/format.js';
-import { spanOf } from '../lib/widgets.js';
+import { useUnsaved } from '../composables/useUnsaved.js';
+import { askOf, dressOf, questionOf, sourceOf, spanOf } from '../lib/widgets.js';
 import { useI18n } from '../i18n/index.js';
-
-/* Fetched by whoever chooses a part of a page of the connectivity center. */
-const WhichPart = defineAsyncComponent(() => import('../components/enterprise/dashboard/WhichPart.vue'));
 
 const { t, tn, locale } = useI18n();
 const filters = useFilterStore();
@@ -68,7 +70,6 @@ const savedLayout = ref([]);
 const saving = ref(false);
 
 const filterOpen = ref(false);
-const addOpen = ref(false);
 const settingsOpen = ref(false);
 const createOpen = ref(false);
 const configIndex = ref(null);
@@ -88,6 +89,10 @@ const limits = computed(() => catalogue.data.value?.meta ?? { max_widgets: 24, m
 const metrics = computed(() => metricCatalogue.data.value?.data ?? []);
 
 const answer = computed(() => rendered.data.value?.data ?? null);
+/** The hues of the plans, one after another: a plan is of no matter yet. */
+const PLAN_HUES = ['violet', 'violet', 'azure', 'amber', 'orchid', 'teal', 'sky', 'graphite', 'petrol'];
+const nameIn = (template) => (template ? (locale.value === 'ar' ? template.label_ar : template.label) : '');
+
 const refusedCount = computed(() => rendered.data.value?.meta?.refused ?? 0);
 
 /** The rendered answers, by widget id, so an arrangement can be re-ordered without re-asking. */
@@ -141,14 +146,55 @@ const tiles = computed(() => {
     return draft.value.map((config, index) => ({
         key: config.id ?? `w${index}`,
         index,
-        // The answer is to the SAVED question, and the draft is the one being written: the
-        // size and the order come from the draft so a resize moves the tile at once, while
-        // the figures stay the last ones the server actually answered.
-        widget: answers.value.get(config.id) ?? { ...config, state: 'pending' },
+        widget: { ...seenOf(config), width: config.width, height: config.height, title: config.title, title_ar: config.title_ar },
         config,
         spec: specOf(config.kind),
     }));
 });
+
+/*
+ * What a part shows while it is arranged. Where it still asks what is stored, the answer it has stands. Where it asks something else,
+ * that question is put as it is, to the same engine that answers the stored one, and until it is answered its form stands there alone.
+ */
+const previews = ref(new Map());
+const stored = computed(() => new Map(savedLayout.value.map((widget) => [widget.id, widget])));
+const asksWhatIsStored = (config) => { const was = stored.value.get(config.id); return Boolean(was) && was.kind === config.kind && questionOf(was) === questionOf(config); };
+function seenOf(config) {
+    if (specOf(config.kind)?.shape === 'panel') {
+        const was = answers.value.get(config.id);
+        const isSame = was && was.view === config.view && was.block === config.block;
+
+        return isSame ? was : { ...config, state: 'panel', source: sourceOf(config.kind), companies: selected.value?.company ? [selected.value.company.id] : filters.analyticsQuery.companies ?? auth.companies.map(({ id }) => id) };
+    }
+    const was = answers.value.get(config.id);
+    if (was && asksWhatIsStored(config)) return was;
+    const seen = previews.value.get(questionOf(config));
+
+    return seen ? { ...config, ...seen, kind: config.kind } : { ...config, state: 'pending' };
+}
+const unanswered = computed(() => (editing.value ? draft.value.filter((config) => specOf(config.kind)?.shape === 'query' && !(answers.value.get(config.id) && asksWhatIsStored(config)) && !previews.value.has(questionOf(config))) : []));
+let waits = null;
+watch(unanswered, (rows) => {
+    clearTimeout(waits);
+    if (rows.length === 0) return;
+    waits = setTimeout(() => rows.forEach(async (config) => {
+        const key = questionOf(config);
+        let seen;
+        try {
+            const payload = await intelligence.query(askOf(config, filters.analyticsQuery, selected.value?.company?.id ?? null));
+            seen = { state: 'ok', ...payload.data, meta: payload.meta };
+        } catch (cause) {
+            seen = { state: cause?.status === 403 ? 'not_permitted' : 'failed', reason: cause?.message ?? t('states.errorBody') };
+        }
+        previews.value = new Map(previews.value).set(key, seen);
+    }), 350);
+});
+onBeforeUnmount(() => clearTimeout(waits));
+watch(() => filters.analyticsQuery, () => { previews.value = new Map(); }, { deep: true });
+
+const dress = computed(() => dressOf(tiles.value.map(({ widget }) => widget)));
+const isChanged = computed(() => editing.value && JSON.stringify(draft.value) !== JSON.stringify(savedLayout.value));
+const mayLeave = useUnsaved(() => isChanged.value);
 
 const full = computed(() => draft.value.length >= (limits.value.max_widgets ?? 24));
 
@@ -156,41 +202,6 @@ const companyOptions = computed(() => [
     { value: '', label: t('builder.followPage') },
     ...auth.companies.map((company) => ({ value: String(company.id), label: company.display_name || company.name })),
 ]);
-
-const currencyOptions = computed(() => {
-    const codes = new Set();
-    if (auth.reportingCurrency) codes.add(auth.reportingCurrency);
-    auth.companies.forEach((company) => company.currency_code && codes.add(company.currency_code));
-    return [
-        { value: '', label: t('builder.followPage') },
-        ...[...codes].sort().map((code) => ({ value: code, label: code })),
-    ];
-});
-
-const presetOptions = computed(() => [
-    { value: '', label: t('builder.followPage') },
-    ...RANGE_PRESETS.map((key) => ({ value: key, label: t(`range.${key}`) })),
-]);
-
-const taxOptions = computed(() => [
-    { value: '', label: t('builder.followPage') },
-    ...TAX_PRESENTATIONS.map((id) => ({ value: id, label: t(`taxPresentation.${id}`) })),
-]);
-
-const comparisonOptions = computed(() =>
-    comparisons.value.map((mode) => ({ value: mode.id, label: locale.value === 'ar' ? mode.ar : mode.en })),
-);
-
-const grainOptions = computed(() =>
-    grains.value.map((grain) => ({ value: grain.id, label: locale.value === 'ar' ? grain.ar : grain.en })),
-);
-
-const dashboardOptions = computed(() =>
-    all.value.map((row) => ({
-        value: String(row.id),
-        label: row.is_default ? `${nameOf(row)} (${t('builder.isDefault')})` : nameOf(row),
-    })),
-);
 
 const subtitle = computed(() => {
     if (!selected.value) return t('builder.subtitle');
@@ -204,6 +215,10 @@ const subtitle = computed(() => {
 });
 
 /* ---------------------------------------------------------------- loading */
+
+async function choose(id) {
+    if (id !== selectedId.value && mayLeave()) await openDashboard(id);
+}
 
 async function openDashboard(id) {
     selectedId.value = id;
@@ -255,6 +270,7 @@ function startEditing() {
 function discard() {
     draft.value = JSON.parse(JSON.stringify(savedLayout.value));
     editing.value = false;
+    configIndex.value = null;
 }
 
 function move(index, delta) {
@@ -265,7 +281,41 @@ function move(index, delta) {
     draft.value = copy;
 }
 
+/** Where a part stands now, for whoever moves it without seeing it. */
+const told = ref('');
+async function step(tile, delta) {
+    const to = tile.index + delta;
+    if (to < 0 || to >= draft.value.length) return;
+    move(tile.index, delta);
+    if (configIndex.value === tile.index) configIndex.value = to;
+    else if (configIndex.value === to) configIndex.value = tile.index;
+    told.value = t('builder.place', { name: kindLabel(tile.spec), n: to + 1, of: draft.value.length });
+}
+
+/* Dragged by its handle, a part takes the place of the one it is over, and the others make room at once. */
+const held = ref(null);
+function hold(tile, event) {
+    held.value = tile.key;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', tile.key);
+    const cell = event.target.closest('.grid__cell');
+    if (cell) event.dataTransfer.setDragImage(cell, 24, 24);
+}
+function over(tile, event) {
+    if (held.value === null) return;
+    event.preventDefault();
+    if (held.value === tile.key) return;
+    const from = draft.value.findIndex(({ id }) => id === held.value);
+    if (from < 0) return;
+    const open = configured.value?.id ?? null;
+    const copy = [...draft.value];
+    copy.splice(tile.index, 0, ...copy.splice(from, 1));
+    draft.value = copy;
+    if (open !== null) configIndex.value = copy.findIndex(({ id }) => id === open);
+}
+
 function remove(index) {
+    configIndex.value = null;
     draft.value = draft.value.filter((_, i) => i !== index);
 }
 
@@ -326,7 +376,6 @@ function addWidget(spec) {
     }
 
     draft.value = [...draft.value, widget];
-    addOpen.value = false;
     configIndex.value = draft.value.length - 1;
 }
 
@@ -340,6 +389,7 @@ async function saveLayout() {
         savedLayout.value = payload?.data?.widgets ?? [];
         draft.value = JSON.parse(JSON.stringify(savedLayout.value));
         editing.value = false;
+        configIndex.value = null;
         await Promise.all([list.load(), rendered.load(selected.value.id)]);
         ui.toast(t('builder.saved'), 'success');
     } catch (cause) {
@@ -355,153 +405,11 @@ async function saveLayout() {
 const configured = computed(() => (configIndex.value === null ? null : draft.value[configIndex.value] ?? null));
 const configuredSpec = computed(() => (configured.value ? specOf(configured.value.kind) : null));
 
-/** The kinds this widget could become without throwing away what it is already asking. */
-const swapOptions = computed(() => {
-    const widget = configured.value;
-    const spec = configuredSpec.value;
-    if (!widget || !spec || spec.shape !== 'query') return [];
-
-    const chosen = widget.metrics?.length ?? 0;
-    const grouped = widget.dimensions?.length ?? 0;
-
-    return kinds.value
-        .filter((candidate) => candidate.shape === 'query' && candidate.permitted)
-        .filter(
-            (candidate) =>
-                chosen >= candidate.metrics[0]
-                && chosen <= candidate.metrics[1]
-                && grouped >= candidate.dimensions[0]
-                && grouped <= candidate.dimensions[1],
-        )
-        .map((candidate) => ({ value: candidate.key, label: kindLabel(candidate) }));
-});
-
-/*
- * Ninety-odd figures is a catalogue, not a menu. The chips are searchable and the list is
- * capped so that the period, the comparison and the size stay reachable without scrolling
- * past every metric the product has.
- */
-const metricSearch = ref('');
-
-const metricGroups = computed(() => {
-    const term = metricSearch.value.trim().toLowerCase();
-    const groups = new Map();
-
-    metrics.value.forEach((metric) => {
-        const matches = term === ''
-            || metric.id.includes(term)
-            || String(metric.label ?? '').toLowerCase().includes(term)
-            || String(metric.label_ar ?? '').includes(metricSearch.value.trim());
-
-        if (!matches) return;
-        if (!groups.has(metric.group)) groups.set(metric.group, []);
-        groups.get(metric.group).push(metric);
-    });
-
-    return [...groups.entries()].map(([id, items]) => ({ id, label: t(`metricGroup.${id}`, {}, id), items }));
-});
-
-/** A grouping every chosen figure is recorded against. Said here rather than refused later. */
-const offeredDimensions = computed(() => {
-    const widget = configured.value;
-    if (!widget) return [];
-
-    return dimensions.value.map((dimension) => {
-        const missing = (widget.metrics ?? []).filter(
-            (id) => !metrics.value.find((metric) => metric.id === id)?.dimensions?.includes(dimension.id),
-        );
-
-        return {
-            ...dimension,
-            offered: missing.length === 0,
-            why: missing.length ? t('builder.notRecordedFor', { n: missing.length }) : null,
-        };
-    });
-});
-
-const sortOptions = computed(() => {
-    const widget = configured.value;
-    if (!widget) return [];
-
-    return [
-        { value: '', label: t('builder.sortDefault') },
-        ...(widget.metrics ?? []).map((id) => ({
-            value: id,
-            label: metricLabel(metrics.value.find((metric) => metric.id === id), locale.value) || id,
-        })),
-    ];
-});
-
-const sizeOptions = computed(() => ({
-    width: Array.from({ length: limits.value.max_width ?? 4 }, (_, i) => ({
-        value: String(i + 1),
-        label: tn('builder.columns', i + 1, { n: i + 1 }),
-    })),
-    height: Array.from({ length: limits.value.max_height ?? 3 }, (_, i) => ({
-        value: String(i + 1),
-        label: tn('builder.rows', i + 1, { n: i + 1 }),
-    })),
-}));
-
 function patch(changes) {
     if (configIndex.value === null) return;
     const copy = [...draft.value];
     copy[configIndex.value] = { ...copy[configIndex.value], ...changes };
     draft.value = copy;
-}
-
-function toggleMetric(id) {
-    const widget = configured.value;
-    const spec = configuredSpec.value;
-    if (!widget || !spec) return;
-
-    let chosen = [...(widget.metrics ?? [])];
-    const at = chosen.indexOf(id);
-
-    if (at >= 0) {
-        if (chosen.length <= spec.metrics[0]) return;
-        chosen.splice(at, 1);
-    } else if (spec.metrics[1] === 1) {
-        // A widget that holds exactly one figure should SWAP when another is picked. Refusing
-        // the click because the single slot is taken reads as a broken control.
-        chosen = [id];
-    } else {
-        if (chosen.length >= spec.metrics[1]) return;
-        chosen.push(id);
-    }
-
-    patch({
-        metrics: chosen,
-        // Dropping a figure can make the chosen grouping or sort impossible; drop those with
-        // it rather than sending a question the server will refuse.
-        sort: chosen.includes(widget.sort) ? widget.sort : null,
-        dimensions: (widget.dimensions ?? []).filter((dimension) =>
-            chosen.every((metric) => metrics.value.find((m) => m.id === metric)?.dimensions?.includes(dimension)),
-        ),
-    });
-}
-
-function toggleDimension(id) {
-    const widget = configured.value;
-    const spec = configuredSpec.value;
-    if (!widget || !spec) return;
-
-    const chosen = [...(widget.dimensions ?? [])];
-    const at = chosen.indexOf(id);
-
-    if (at >= 0) {
-        if (chosen.length <= spec.dimensions[0]) return;
-        chosen.splice(at, 1);
-    } else {
-        if (chosen.length >= spec.dimensions[1]) return;
-        chosen.push(id);
-    }
-
-    patch({ dimensions: chosen });
-}
-
-function setPreset(preset) {
-    patch({ range: preset ? { preset } : null });
 }
 
 /* ------------------------------------------------- the dashboard itself */
@@ -588,8 +496,11 @@ async function duplicate() {
     ui.toast(t('builder.duplicated'), 'success');
 }
 
+/** What is asked once before it is done, with what follows from it: `reset` or `delete`. */
+const asked = ref(null);
+
 async function reset() {
-    if (!window.confirm(t('builder.resetConfirm'))) return;
+    asked.value = null;
     const payload = await api.reset(selected.value.id);
     savedLayout.value = payload?.data?.widgets ?? [];
     draft.value = JSON.parse(JSON.stringify(savedLayout.value));
@@ -607,7 +518,7 @@ async function makeDefault() {
 }
 
 async function destroy() {
-    if (!window.confirm(t('builder.deleteConfirm', { name: nameOf(selected.value) }))) return;
+    asked.value = null;
     await api.remove(selected.value.id);
     settingsOpen.value = false;
     editing.value = false;
@@ -618,348 +529,82 @@ async function destroy() {
 
 <template>
     <PageBody>
-        <PageHeader
-            :title="selected ? nameOf(selected, t('builder.title')) : t('builder.title')"
-            :subtitle="subtitle"
-            show-range
-            @open-filters="filterOpen = true"
-        >
-            <template #actions>
-                <div class="head">
-                    <UiSelect
-                        v-if="all.length > 1"
-                        class="head__pick"
-                        :model-value="String(selectedId ?? '')"
-                        :options="dashboardOptions"
-                        :aria-label="t('builder.dashboard')"
-                        @update:model-value="openDashboard(Number($event))"
-                    />
-
-                    <template v-if="selected">
-                        <UiButton v-if="!editing && selected.mine" variant="secondary" size="sm" @click="startEditing">
-                            {{ t('builder.edit') }}
-                        </UiButton>
-
-                        <template v-if="editing">
-                            <UiButton variant="secondary" size="sm" :disabled="full" @click="addOpen = true">
-                                {{ t('builder.addWidget') }}
-                            </UiButton>
-                            <UiButton variant="ghost" size="sm" @click="discard">{{ t('builder.discard') }}</UiButton>
-                            <UiButton variant="primary" size="sm" :loading="saving" @click="saveLayout">
-                                {{ t('builder.save') }}
-                            </UiButton>
-                        </template>
-
-                        <button
-                            v-if="selected.mine"
-                            type="button"
-                            class="head__tool"
-                            :title="t('builder.settings')"
-                            @click="openSettings"
-                        >
-                            <UiIcon name="sliders" :size="15" />
-                            <span class="sr-only">{{ t('builder.settings') }}</span>
-                        </button>
-                    </template>
-
-                    <button type="button" class="head__tool" :title="t('builder.create')" @click="openCreate">
-                        <UiIcon name="plus" :size="15" />
-                        <span class="sr-only">{{ t('builder.create') }}</span>
-                    </button>
-                </div>
+        <PageHeader :title="selected ? nameOf(selected, t('builder.title')) : t('builder.title')" :subtitle="subtitle" show-range @open-filters="filterOpen = true">
+            <template v-if="selected && !editing" #actions>
+                <UiButton v-if="selected.mine" variant="secondary" size="sm" icon="sliders" @click="openSettings">{{ t('builder.settings') }}</UiButton>
+                <UiButton v-if="selected.mine" variant="primary" size="sm" @click="startEditing">{{ t('builder.edit') }}</UiButton>
             </template>
         </PageHeader>
 
-        <StateBlock v-if="list.blocked.value" :state="list.state.value" @retry="list.load" />
-        <StateBlock v-else-if="list.isLoading.value && !all.length" state="loading" :rows="4" />
+        <!-- The dashboards themselves, one press from each other, and a new one at their end. -->
+        <nav v-if="all.length && !editing" class="boards" :aria-label="t('builder.dashboard')">
+            <button v-for="row in all" :key="row.id" type="button" class="board" :aria-current="row.id === selectedId ? 'true' : null" @click="choose(row.id)">
+                <bdi>{{ nameOf(row) }}</bdi><small v-if="row.is_default">{{ t('builder.isDefault') }}</small><small v-else-if="!row.mine">{{ t('builder.sharedBy', { name: row.owner ?? '' }) }}</small>
+            </button>
+            <button type="button" class="board board--new" @click="openCreate"><UiIcon name="plus" :size="16" />{{ t('builder.create') }}</button>
+        </nav>
 
-        <!-- Nothing built yet: the templates, named and sized, rather than an empty grid. -->
-        <UiCard v-else-if="!all.length" :title="t('builder.noneTitle')" :subtitle="t('builder.noneBody')">
-            <div class="templates">
-                <button
-                    v-for="template in templates"
-                    :key="template.key"
-                    type="button"
-                    class="template"
-                    @click="startFromTemplate(template.key)"
-                >
-                    <span class="template__name">{{ locale === 'ar' ? template.label_ar : template.label }}</span>
-                    <span class="template__body">{{ locale === 'ar' ? template.description_ar : template.description }}</span>
-                    <span class="template__count">{{ tn('builder.widgets', template.widget_count, { n: template.widget_count }) }}</span>
-                </button>
-            </div>
-        </UiCard>
+        <PageComing v-if="list.blocked.value || (list.isLoading.value && !all.length)" :state="list.state.value" :rows="[120, 260]" @retry="list.load" />
+
+        <!-- Nothing built yet: what each template brings, as so many parts, and one press makes it. -->
+        <TileGrid v-else-if="!all.length" class="starts">
+            <Tile v-for="(template, index) in templates" :key="template.key" class="start" :class="{ 'start--none': !template.widget_count }" :rank="index === 0 ? 'lead' : null" :wide="index === 0 ? 6 : 3" :tall="index === 0 ? 2 : 1" :title="nameIn(template)">
+                <p v-if="index === 0" class="start__first">{{ t('builder.noneBody') }}</p>
+                <PlanCells :count="template.widget_count" :hue="PLAN_HUES[index % PLAN_HUES.length]" />
+                <p class="start__what">{{ locale === 'ar' ? template.description_ar : template.description }}</p>
+                <template #foot>
+                    <span class="start__count">{{ tn('builder.widgets', template.widget_count, { n: template.widget_count }) }}</span>
+                    <UiButton :variant="index === 0 ? 'signal' : 'secondary'" size="sm" :aria-label="`${t('builder.start')}: ${nameIn(template)}`" @click="startFromTemplate(template.key)">{{ t('builder.start') }}</UiButton>
+                </template>
+            </Tile>
+        </TileGrid>
 
         <template v-else>
-            <AlertBanner
-                v-if="editing"
-                tone="info"
-                :title="t('builder.editingTitle')"
-                :body="t('builder.editingBody')"
-            />
-
             <!-- Said, not hidden: how much of this dashboard is closed to whoever is reading it. -->
-            <AlertBanner
-                v-else-if="refusedCount > 0"
-                tone="info"
-                :title="tn('builder.refusedTitle', refusedCount, { n: refusedCount })"
-                :body="t('builder.refusedBody')"
-            />
+            <AlertBanner v-if="!editing && refusedCount > 0" tone="info" :title="tn('builder.refusedTitle', refusedCount, { n: refusedCount })" :body="t('builder.refusedBody')" />
 
-            <StateBlock v-if="rendered.blocked.value" :state="rendered.state.value" @retry="rendered.load(selectedId)" />
-            <StateBlock v-else-if="rendered.isLoading.value && !answer" state="loading" :rows="6" />
+            <PageComing v-if="rendered.blocked.value || (rendered.isLoading.value && !answer)" :state="rendered.state.value" :rows="[120, 260]" @retry="rendered.load(selectedId)" />
 
-            <!--
-                While the dashboard is being edited, a widget that is moved travels to its new
-                cell rather than appearing there: the reader has to be able to see that the
-                thing that moved is the thing they moved.
-            -->
-            <TransitionGroup v-else-if="tiles.length" name="cells" tag="div" class="grid">
-                <div
-                    v-for="tile in tiles"
-                    :key="tile.key"
-                    class="grid__cell"
-                    :class="[
-                        `grid__cell--w${spanOf(tile.config, limits.max_width ?? 4).width}`,
-                        `grid__cell--h${spanOf(tile.config, 4).height}`,
-                    ]"
-                >
-                    <DashboardWidget
-                        :widget="tile.widget"
-                        :spec="tile.spec"
-                        :editing="editing"
-                        :first="tile.index === 0"
-                        :last="tile.index === tiles.length - 1"
-                        @edit="configIndex = tile.index"
-                        @remove="remove(tile.index)"
-                        @move="move(tile.index, $event)"
-                    />
-                </div>
-            </TransitionGroup>
-
-            <StateBlock
-                v-else
-                state="empty"
-                :title="t('builder.emptyTitle')"
-                :body="selected?.mine ? t('builder.emptyBody') : t('builder.emptyShared')"
-            />
-        </template>
-
-        <!-- Which widget to add. Kinds the reader may not use are listed and said to be closed. -->
-        <UiModal :open="addOpen" :title="t('builder.addTitle')" size="lg" @close="addOpen = false">
-            <div class="kinds">
-                <section v-for="shape in ['query', 'panel']" :key="shape" class="kinds__group">
-                    <h3 class="kinds__heading">{{ t(`builder.shape.${shape}`) }}</h3>
-                    <div class="kinds__row">
-                        <button
-                            v-for="spec in kinds.filter((kind) => kind.shape === shape)"
-                            :key="spec.key"
-                            type="button"
-                            class="kind"
-                            :class="{ 'kind--off': !spec.permitted }"
-                            :disabled="!spec.permitted || full"
-                            @click="addWidget(spec)"
-                        >
-                            <span class="kind__name">{{ kindLabel(spec) }}</span>
-                            <span class="kind__body">{{ kindDescription(spec) }}</span>
-                            <StatusChip v-if="!spec.permitted" tone="neutral" :label="t('builder.closed')" />
+            <!-- Arranging: what can be added at one side, the dashboard as it will be in the middle, and the settings of the chosen part at the other. -->
+            <component :is="editing ? Workbench : 'div'" v-else class="canvas" v-bind="editing ? { label: t('builder.editingTitle'), toolsLabel: t('builder.addWidget'), handLabel: kindLabel(configuredSpec) || t('builder.configure'), hand: configured !== null } : {}" @update:hand="configIndex = null">
+                <template v-if="editing" #bar>
+                    <p class="canvas__said"><b>{{ t('builder.editingTitle') }}</b> {{ t('builder.editingBody') }}</p>
+                    <span class="sr-only" role="status">{{ told }}</span>
+                    <UiButton variant="ghost" @click="discard">{{ t('builder.discard') }}</UiButton>
+                    <UiButton :variant="isChanged ? 'signal' : 'secondary'" :loading="saving" @click="saveLayout">{{ t('builder.save') }}</UiButton>
+                </template>
+                <template v-if="editing" #tools>
+                    <p v-if="full" class="kinds__full">{{ t('builder.full', { n: limits.max_widgets }) }}</p>
+                    <section v-for="shape in ['query', 'panel']" :key="shape" class="kinds">
+                        <h3>{{ t(`builder.shape.${shape}`) }}</h3>
+                        <button v-for="spec in kinds.filter((kind) => kind.shape === shape)" :key="spec.key" type="button" class="kind" :disabled="!spec.permitted || full" @click="addWidget(spec)">
+                            <KindSketch :kind="spec.key" />
+                            <span><b>{{ kindLabel(spec) }}</b><small>{{ spec.permitted ? kindDescription(spec) : t('builder.closed') }}</small></span>
                         </button>
-                    </div>
-                </section>
-                <p v-if="full" class="kinds__full">{{ t('builder.full', { n: limits.max_widgets }) }}</p>
-            </div>
-        </UiModal>
-
-        <!-- One widget's own question. -->
-        <UiModal
-            :open="configured !== null"
-            :title="kindLabel(configuredSpec) || t('builder.configure')"
-            size="lg"
-            @close="configIndex = null"
-        >
-            <div v-if="configured" class="config">
-                <div class="config__row">
-                    <UiField :label="t('builder.titleLabel')" for-id="widget-title">
-                        <UiInput
-                            id="widget-title"
-                            :model-value="configured.title ?? ''"
-                            :placeholder="kindLabel(configuredSpec)"
-                            @update:model-value="patch({ title: $event || null })"
-                        />
-                    </UiField>
-                    <UiField :label="t('builder.titleArLabel')" for-id="widget-title-ar">
-                        <UiInput
-                            id="widget-title-ar"
-                            :model-value="configured.title_ar ?? ''"
-                            @update:model-value="patch({ title_ar: $event || null })"
-                        />
-                    </UiField>
-                </div>
-
-                <WhichPart v-if="configured.kind === 'enterprise_view'" :view="configured.view ?? null" :block="configured.block ?? null" @choose="patch($event)" />
-
-                <template v-if="configuredSpec?.shape === 'query'">
-                    <section class="config__group">
-                        <h3 class="config__heading">
-                            {{ t('builder.figures') }}
-                            <span class="config__count">
-                                {{ (configured.metrics ?? []).length }}/{{ configuredSpec.metrics[1] }}
-                            </span>
-                        </h3>
-                        <UiInput
-                            :model-value="metricSearch"
-                            :placeholder="t('builder.findFigure')"
-                            @update:model-value="metricSearch = $event"
-                        />
-                        <div class="config__scroll">
-                        <div v-for="group in metricGroups" :key="group.id" class="chips">
-                            <p class="chips__label">{{ group.label }}</p>
-                            <div class="chips__row">
-                                <button
-                                    v-for="metric in group.items"
-                                    :key="metric.id"
-                                    type="button"
-                                    class="chip"
-                                    :class="{ 'chip--on': (configured.metrics ?? []).includes(metric.id) }"
-                                    :aria-pressed="(configured.metrics ?? []).includes(metric.id) ? 'true' : 'false'"
-                                    :title="locale === 'ar' ? metric.description_ar : metric.description"
-                                    @click="toggleMetric(metric.id)"
-                                >
-                                    {{ metricLabel(metric, locale) }}
-                                </button>
-                            </div>
-                        </div>
-                        <p v-if="!metricGroups.length" class="config__hint">{{ t('builder.noFigure') }}</p>
-                        </div>
-                    </section>
-
-                    <section v-if="configuredSpec.dimensions[1] > 0" class="config__group">
-                        <h3 class="config__heading">
-                            {{ t('builder.grouping') }}
-                            <span class="config__count">
-                                {{ (configured.dimensions ?? []).length }}/{{ configuredSpec.dimensions[1] }}
-                            </span>
-                        </h3>
-                        <div class="chips__row">
-                            <button
-                                v-for="dimension in offeredDimensions"
-                                :key="dimension.id"
-                                type="button"
-                                class="chip"
-                                :class="{
-                                    'chip--on': (configured.dimensions ?? []).includes(dimension.id),
-                                    'chip--off': !dimension.offered,
-                                }"
-                                :disabled="!dimension.offered"
-                                :title="dimension.why ?? undefined"
-                                @click="toggleDimension(dimension.id)"
-                            >
-                                {{ locale === 'ar' ? dimension.label_ar : dimension.label }}
-                            </button>
-                        </div>
                     </section>
                 </template>
+                <template v-if="configured" #hand>
+                    <WidgetSettings :key="configured.id" :widget="configured" :spec="configuredSpec" :kinds="kinds" :metrics="metrics" :dimensions="dimensions" :grains="grains" :comparisons="comparisons" :limits="limits" @patch="patch" />
+                    <UiButton class="kinds__done" @click="configIndex = null">{{ t('builder.done') }}</UiButton>
+                </template>
 
-                <div class="config__row">
-                    <UiField v-if="swapOptions.length > 1" :label="t('builder.kindLabel')">
-                        <UiSelect
-                            :model-value="configured.kind"
-                            :options="swapOptions"
-                            @update:model-value="patch({ kind: $event })"
+                <!-- A part that is moved travels to its new place, so that the reader sees it is the one they moved. -->
+                <TransitionGroup v-if="tiles.length" name="cells" tag="div" class="grid">
+                    <div
+                        v-for="tile in tiles" :key="tile.key" class="grid__cell" :class="[`grid__cell--w${spanOf(tile.config, limits.max_width ?? 4).width}`, `grid__cell--h${spanOf(tile.config, 4).height}`, { 'is-held': held === tile.key }]"
+                        @dragover="over(tile, $event)" @drop.prevent="held = null"
+                    >
+                        <DashboardWidget
+                            :widget="tile.widget" :spec="tile.spec" :editing="editing" :first="tile.index === 0" :last="tile.index === tiles.length - 1" :chosen="editing && configIndex === tile.index" v-bind="dress[tile.index]"
+                            @edit="configIndex = configIndex === tile.index ? null : tile.index" @remove="remove(tile.index)" @move="step(tile, $event)" @hold="hold(tile, $event)" @drop="held = null"
                         />
-                    </UiField>
-
-                    <UiField :label="t('builder.period')" :hint="t('builder.periodHint')">
-                        <UiSelect
-                            :model-value="configured.range?.preset ?? ''"
-                            :options="presetOptions"
-                            @update:model-value="setPreset($event)"
-                        />
-                    </UiField>
-
-                    <UiField v-if="configuredSpec?.grain" :label="t('builder.bucket')">
-                        <UiSelect
-                            :model-value="configured.grain ?? 'month'"
-                            :options="grainOptions"
-                            @update:model-value="patch({ grain: $event })"
-                        />
-                    </UiField>
-
-                    <template v-if="configuredSpec?.shape === 'query'">
-                        <UiField :label="t('builder.compare')">
-                            <UiSelect
-                                :model-value="configured.compare ?? 'none'"
-                                :options="comparisonOptions"
-                                @update:model-value="patch({ compare: $event })"
-                            />
-                        </UiField>
-
-                        <UiField :label="t('builder.tax')">
-                            <UiSelect
-                                :model-value="configured.tax ?? ''"
-                                :options="taxOptions"
-                                @update:model-value="patch({ tax: $event || null })"
-                            />
-                        </UiField>
-
-                        <UiField :label="t('builder.currency')">
-                            <UiSelect
-                                :model-value="configured.currency ?? ''"
-                                :options="currencyOptions"
-                                @update:model-value="patch({ currency: $event || null })"
-                            />
-                        </UiField>
-
-                        <UiField v-if="configuredSpec.dimensions[1] > 0" :label="t('builder.sortBy')">
-                            <UiSelect
-                                :model-value="configured.sort ?? ''"
-                                :options="sortOptions"
-                                @update:model-value="patch({ sort: $event || null })"
-                            />
-                        </UiField>
-
-                        <UiField v-if="configured.sort" :label="t('builder.direction')">
-                            <UiSelect
-                                :model-value="configured.direction ?? 'desc'"
-                                :options="[
-                                    { value: 'desc', label: t('builder.highestFirst') },
-                                    { value: 'asc', label: t('builder.lowestFirst') },
-                                ]"
-                                @update:model-value="patch({ direction: $event })"
-                            />
-                        </UiField>
-
-                        <UiField v-if="configuredSpec.dimensions[1] > 0" :label="t('builder.rowsLabel')">
-                            <UiSelect
-                                :model-value="String(configured.limit ?? 10)"
-                                :options="[5, 10, 20, 50].map((n) => ({ value: String(n), label: String(n) }))"
-                                @update:model-value="patch({ limit: Number($event) })"
-                            />
-                        </UiField>
-                    </template>
-
-                    <UiField :label="t('builder.width')">
-                        <UiSelect
-                            :model-value="String(configured.width ?? 1)"
-                            :options="sizeOptions.width"
-                            @update:model-value="patch({ width: Number($event) })"
-                        />
-                    </UiField>
-
-                    <UiField :label="t('builder.height')">
-                        <UiSelect
-                            :model-value="String(configured.height ?? 1)"
-                            :options="sizeOptions.height"
-                            @update:model-value="patch({ height: Number($event) })"
-                        />
-                    </UiField>
-                </div>
-            </div>
-
-            <template #footer>
-                <UiButton variant="ghost" @click="configIndex = null">{{ t('builder.done') }}</UiButton>
-            </template>
-        </UiModal>
+                    </div>
+                </TransitionGroup>
+                <StateBlock v-else state="empty" :title="t('builder.emptyTitle')" :body="editing ? null : selected?.mine ? t('builder.emptyBody') : t('builder.emptyShared')" :retryable="false">
+                    <UiButton v-if="selected?.mine && !editing" variant="signal" @click="startEditing">{{ t('builder.edit') }}</UiButton>
+                </StateBlock>
+            </component>
+        </template>
 
         <!-- The dashboard's own settings, and the things that are done to a whole dashboard. -->
         <UiModal :open="settingsOpen" :title="t('builder.settings')" @close="settingsOpen = false">
@@ -981,13 +626,13 @@ async function destroy() {
 
                 <div class="config__acts">
                     <UiButton variant="secondary" size="sm" @click="duplicate">{{ t('builder.duplicate') }}</UiButton>
-                    <UiButton v-if="selected?.template" variant="secondary" size="sm" @click="reset">
+                    <UiButton v-if="selected?.template" variant="secondary" size="sm" @click="asked = 'reset'">
                         {{ t('builder.reset') }}
                     </UiButton>
                     <UiButton v-if="!selected?.is_default" variant="secondary" size="sm" @click="makeDefault">
                         {{ t('builder.makeDefault') }}
                     </UiButton>
-                    <UiButton variant="danger" size="sm" @click="destroy">{{ t('builder.delete') }}</UiButton>
+                    <UiButton variant="danger" size="sm" @click="asked = 'delete'">{{ t('builder.delete') }}</UiButton>
                 </div>
             </div>
 
@@ -997,47 +642,36 @@ async function destroy() {
             </template>
         </UiModal>
 
-        <!-- A new dashboard, from a template or from nothing. -->
-        <UiModal :open="createOpen" :title="t('builder.create')" @close="createOpen = false">
+        <!-- Asked once, with what follows from it. -->
+        <UiModal :open="asked !== null" size="sm" :title="asked === 'reset' ? t('builder.reset') : t('builder.delete')" @close="asked = null">
+            <p class="asked">{{ asked === 'reset' ? t('builder.resetConfirm') : t('builder.deleteConfirm', { name: nameOf(selected) }) }}</p>
+            <template #footer>
+                <UiButton variant="ghost" @click="asked = null">{{ t('builder.cancel') }}</UiButton>
+                <UiButton variant="danger" @click="asked === 'reset' ? reset() : destroy()">{{ asked === 'reset' ? t('builder.reset') : t('builder.delete') }}</UiButton>
+            </template>
+        </UiModal>
+
+        <!-- A new dashboard, from a template or from nothing: what each brings is seen before it is chosen. -->
+        <UiModal :open="createOpen" size="lg" :title="t('builder.create')" @close="createOpen = false">
             <div class="config">
-                <UiField :label="t('builder.template')" for-id="new-template">
-                    <UiSelect
-                        id="new-template"
-                        v-model="newForm.template"
-                        :options="templates.map((template) => ({
-                            value: template.key,
-                            label: locale === 'ar' ? template.label_ar : template.label,
-                        }))"
-                    />
-                </UiField>
-
-                <p class="config__hint">
-                    {{
-                        locale === 'ar'
-                            ? templates.find((template) => template.key === newForm.template)?.description_ar
-                            : templates.find((template) => template.key === newForm.template)?.description
-                    }}
-                </p>
-
-                <UiField :label="t('builder.name')" :error="errors.name?.[0]" for-id="new-name">
-                    <UiInput
-                        id="new-name"
-                        v-model="newForm.name"
-                        :placeholder="locale === 'ar'
-                            ? templates.find((template) => template.key === newForm.template)?.label_ar
-                            : templates.find((template) => template.key === newForm.template)?.label"
-                        :invalid="Boolean(errors.name)"
-                    />
-                </UiField>
-
-                <UiField :label="t('builder.company')" :hint="t('builder.companyHint')" for-id="new-company">
-                    <UiSelect id="new-company" v-model="newForm.company_id" :options="companyOptions" />
-                </UiField>
+                <div class="choices" role="group" :aria-label="t('builder.template')">
+                    <button v-for="(template, index) in templates" :key="template.key" type="button" class="choice" :aria-pressed="newForm.template === template.key ? 'true' : 'false'" @click="newForm.template = template.key">
+                        <PlanCells :count="template.widget_count" :hue="PLAN_HUES[index % PLAN_HUES.length]" />
+                        <b>{{ nameIn(template) }}</b><small>{{ locale === 'ar' ? template.description_ar : template.description }}</small>
+                    </button>
+                </div>
+                <div class="config__row">
+                    <UiField :label="t('builder.name')" :error="errors.name?.[0]" for-id="new-name">
+                        <UiInput id="new-name" v-model="newForm.name" :placeholder="nameIn(templates.find((template) => template.key === newForm.template))" :invalid="Boolean(errors.name)" />
+                    </UiField>
+                    <UiField :label="t('builder.company')" :hint="t('builder.companyHint')" for-id="new-company">
+                        <UiSelect id="new-company" v-model="newForm.company_id" :options="companyOptions" />
+                    </UiField>
+                </div>
             </div>
-
             <template #footer>
                 <UiButton variant="ghost" @click="createOpen = false">{{ t('builder.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="saving" @click="create">{{ t('builder.create') }}</UiButton>
+                <UiButton variant="signal" :loading="saving" @click="create">{{ t('builder.create') }}</UiButton>
             </template>
         </UiModal>
 
@@ -1046,145 +680,57 @@ async function destroy() {
 </template>
 
 <style scoped>
-.head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.head__pick { min-width: 180px; }
-.head__tool {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    color: var(--text-muted);
-    cursor: pointer;
-}
-.head__tool:hover { color: var(--text); background: var(--up); }
+.boards { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+.board { display: flex; flex: none; align-items: baseline; gap: var(--space-2); min-block-size: 44px; padding: 0 var(--space-4); align-content: center; align-items: center; border: 0; border-radius: var(--corner-pill); background: var(--tile); color: var(--text-2); font: inherit; font-size: var(--type-2); cursor: pointer; }
+.board small { font-size: var(--type-0); opacity: 0.8; }
+.board:hover { color: var(--text); }
+.board[aria-current='true'] { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
+.board--new { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
 
-/*
- * Four columns, and a widget spans as many as it asked for. A span wider than the grid is
- * clamped by the browser, which is what makes the same layout readable on a phone without a
- * second set of sizes stored per screen width.
- */
-.grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-3);
-    /* Each tile keeps its own height: a signpost beside a chart should not be stretched into
-       a tall empty box to match it. */
-    align-items: start;
-}
-.grid__cell { min-width: 0; display: flex; }
-.grid__cell > * { flex: 1; min-width: 0; }
+.start__first { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); max-inline-size: 26ch; }
+.start > :deep(.tile__body) { gap: var(--space-3); }
+.start :deep(.plan) { flex: 1; }
+.start__what { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.start__count { margin-inline-end: auto; font-size: var(--type-1); color: var(--text-2); }
+
+.canvas.bench :deep(.bench__piece) { padding: var(--space-3); background: var(--ground); }
+.canvas__said { flex: 1 1 320px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.canvas__said b { font-weight: var(--weight-name); color: var(--text); }
+.kinds { display: grid; gap: var(--space-1); }
+.kinds + .kinds { margin-block-start: var(--space-5); }
+.kinds h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
+.kinds__full { margin: 0 0 var(--space-3); font-size: var(--type-1); color: var(--watch); }
+.kinds__done { inline-size: 100%; margin-block-start: var(--space-5); }
+.kind { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: var(--space-3); padding: var(--space-2); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.kind:hover:not(:disabled) { background: var(--up); }
+.kind:disabled { opacity: 0.5; cursor: default; }
+.kind > .sketch { inline-size: 60px; block-size: 36px; color: var(--violet-ink); }
+.kind b { display: block; font-size: var(--type-1); font-weight: var(--weight-name); }
+.kind small { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
+
+/* Four columns, and a part takes as many as it asked for. In a narrower window it takes what there is. */
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(156px, auto); gap: var(--space-2); }
+.grid__cell { display: grid; min-inline-size: 0; }
+.grid__cell > :deep(*) { grid-column: auto !important; }
 .grid__cell--w2 { grid-column: span 2; }
 .grid__cell--w3 { grid-column: span 3; }
-.grid__cell--w4 { grid-column: span 4; }
-.grid__cell--h2 { min-height: 260px; }
-.grid__cell--h3 { min-height: 380px; }
+.grid__cell--w4 { grid-column: 1 / -1; }
+.grid__cell--h2 { grid-row: span 2; }
+.grid__cell--h3 { grid-row: span 3; }
+.grid__cell.is-held { opacity: 0.35; }
+.cells-move { transition: transform var(--time-base) var(--spring); }
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid__cell--w3 { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } .grid__cell { grid-column: 1 / -1; grid-row: auto; } }
+@media (prefers-reduced-motion: reduce) { .cells-move { transition: none; } }
 
-/*
- * A span wider than the grid is NOT clamped: the browser adds implicit columns for it, which
- * is how a four-wide table in a one-column phone layout silently turned the whole page into
- * two uneven columns. Every span is therefore narrowed explicitly at each width.
- */
-@media (max-width: 1100px) {
-    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .grid__cell--w4 { grid-column: span 3; }
-}
-@media (max-width: 860px) {
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid__cell--w3,
-    .grid__cell--w4 { grid-column: span 2; }
-}
-/*
- * Two columns on a phone rather than one. Four figures stacked in a single column is most of
- * a screen of scrolling before the first chart; side by side they are one glance, which is
- * the whole point of a figure. Anything wider than a figure takes the full width.
- */
-@media (max-width: 560px) {
-    .grid { gap: var(--space-2); }
-    .grid__cell--w3,
-    .grid__cell--w4 { grid-column: span 2; }
-    .grid__cell--h2,
-    .grid__cell--h3 { min-height: 0; }
-}
-
-.templates { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.template {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
-    text-align: start;
-    border-radius: var(--radius-lg);
-    background: var(--up);
-    cursor: pointer;
-}
-.template:hover { background: var(--body); }
-.template__name { font-weight: 500; font-size: var(--type-1); color: var(--text); }
-.template__body { font-size: var(--type-0); color: var(--text-muted); }
-.template__count { font-size: var(--type-0); color: var(--text-subtle); }
-
-.kinds { display: flex; flex-direction: column; gap: var(--space-4); }
-.kinds__heading { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.kinds__row { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-.kinds__full { margin: 0; font-size: var(--type-0); color: var(--warning-text); }
-.kind {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-3);
-    text-align: start;
-    border-radius: var(--radius-md);
-    background: var(--up);
-    cursor: pointer;
-}
-.kind:hover:not(:disabled) { background: var(--body); }
-.kind:disabled { cursor: default; opacity: 0.75; }
-.kind__name { font-weight: 500; font-size: var(--type-1); color: var(--text); }
-.kind__body { font-size: var(--type-0); color: var(--text-muted); }
-
-.config { display: flex; flex-direction: column; gap: var(--space-3); }
-.config__row { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-.config__group { display: flex; flex-direction: column; gap: var(--space-2); }
-.config__heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2);
-    margin: 0;
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--text-muted);
-}
-.config__count { font-size: var(--type-0); color: var(--text-subtle); font-variant-numeric: tabular-nums; }
-.config__hint { margin: 0; font-size: var(--type-0); color: var(--text-muted); }
-.config__scroll {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    max-height: 250px;
-    overflow-y: auto;
-    padding-inline-end: var(--space-1);
-}
-.config__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-1); border-top: 1px solid var(--border); }
-
-.chips { display: flex; flex-direction: column; gap: var(--space-1); }
-.chips__label { margin: 0; font-size: var(--type-0); color: var(--text-subtle); }
-.chips__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.chip {
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--corner-pill);
-    background: var(--up);
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    cursor: pointer;
-}
-.chip--on {
-    background: var(--bone);
-    color: var(--on-bone);
-    font-weight: 500;
-}
-.chip--off { opacity: 0.45; cursor: default; }
+.config { display: grid; gap: var(--space-4); }
+.config__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); }
+.config__hint, .asked { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.asked { font-size: var(--type-2); }
+.config__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-2); }
+.choice { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-3); border: 0; border-radius: var(--corner-inner); background: var(--up); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.choice b { margin-block-start: var(--space-1); font-weight: var(--weight-name); }
+.choice small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.choice[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--signal); }
 </style>

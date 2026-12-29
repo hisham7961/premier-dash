@@ -29,6 +29,7 @@ const holding = (pattern, among = SOURCES) => among.filter((path) => pattern.tes
  */
 const GRIDS = [
     'components/legal/calendar/MonthsAhead.vue',
+    'components/legal/closing/PartsOfPeople.vue', // who takes which part: a block where a person and a part meet
     'components/legal/crossBorder/EntityColumns.vue',
     'components/legal/expansion/ComparisonTable.vue',
     'components/legal/expansion/RulesOnFile.vue',

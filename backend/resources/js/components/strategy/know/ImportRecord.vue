@@ -11,9 +11,11 @@ import FormFields from '../../legal/FormFields.vue';
 import OpenedRecord from './OpenedRecord.vue';
 import PageSection from '../../PageSection.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
+import RowCounts from './RowCounts.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDateTime, formatFacts, formatList, formatNumber } from '../../../lib/format.js';
@@ -79,12 +81,11 @@ const REGISTERS = { offers: '/strategy/brands?tab=offers&state=proposed', assets
 <template>
   <OpenedRecord :resource="table" :back="word('back')" @back="emit('back')">
     <template v-if="one">
-      <header class="head">
-        <h2><bdi>{{ one.file_name }}</bdi></h2>
-        <StatusChip :tone="{ read: 'warning', taken: 'positive' }[one.state] ?? 'neutral'" :label="know.nameOf('import_states', one.state)" />
-        <DecisionBar :acts="acts" :act="act" @done="table.load(); emit('changed')" />
-        <router-link v-if="one.state === 'taken'" class="way" :to="REGISTERS[one.kind]">{{ word('toWhatWaits') }}</router-link>
-      </header>
+      <Tile rank="lead" :title="know.nameOf('import_states', one.state)" :wide="12">
+        <h3 class="name"><bdi>{{ one.file_name }}</bdi></h3>
+        <RowCounts v-if="one.counts && isWaiting" :counts="one.counts" />
+        <template #foot><DecisionBar :acts="acts" :act="act" @done="table.load(); emit('changed')" /><router-link v-if="one.state === 'taken'" class="way" :to="REGISTERS[one.kind]">{{ word('toWhatWaits') }}</router-link></template>
+      </Tile>
       <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
       <template v-if="isWaiting">
         <PageSection :title="word('mapping')" :subtitle="word('mappingNote')">
@@ -108,10 +109,9 @@ const REGISTERS = { offers: '/strategy/brands?tab=offers&state=proposed', assets
 </template>
 
 <style scoped>
-.head { display: grid; justify-items: start; gap: var(--space-2); }
-.head h2 { margin: 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .map { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--tile); border-radius: var(--corner-tile); }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .why { display: block; margin-block-start: var(--space-1); }
 .way { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
+.name { margin: auto 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 </style>

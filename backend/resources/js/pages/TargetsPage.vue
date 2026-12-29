@@ -2,6 +2,9 @@
 /*
  * Targets.
  *
+ * What was reached of the target that runs now leads, each capsule the target once, from the answer the home page has of it.
+ * The targets themselves stand under it, each with the days it covers as a bar that is filled as far as today.
+ *
  * A target's metric and period are what it *is* — the API refuses to change either, because
  * rewriting them would silently restate a card someone has been watching all month. The form
  * reflects that: editing offers the amount, the currency and the note, and nothing else.
@@ -9,26 +12,32 @@
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
-import UiCard from '../components/UiCard.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import MoneyText from '../components/MoneyText.vue';
+import PageComing from '../components/layout/PageComing.vue';
+import StateBlock from '../components/StateBlock.vue';
+import Tile from '../components/layout/Tile.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
 import UiButton from '../components/UiButton.vue';
-import UiModal from '../components/UiModal.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
+import UiModal from '../components/UiModal.vue';
 import UiSelect from '../components/UiSelect.vue';
-import DataTable from '../components/DataTable.vue';
-import MoneyText from '../components/MoneyText.vue';
-import StatusChip from '../components/StatusChip.vue';
-import { targets as targetsApi } from '../api/endpoints.js';
+import Units from '../components/marks/Units.vue';
+import { analytics, targets as targetsApi } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useAuthStore } from '../stores/auth.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, toApiDate } from '../lib/format.js';
-import { moneyDecimals } from '../lib/money.js';
+import { formatDate, formatNumber, toApiDate } from '../lib/format.js';
+import { formatPercent, moneyDecimals } from '../lib/money.js';
+import { isAvailable } from '../lib/metric.js';
 import { ApiError } from '../api/client.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
+const filters = useFilterStore();
 const { t, tn, locale } = useI18n();
 
 const { data, state, load, blocked } = useResource(() => targetsApi.index());
@@ -76,13 +85,27 @@ const currencyOptions = computed(() => {
     return [...codes].sort().map((code) => ({ value: code, label: code }));
 });
 
-const columns = computed(() => [
-    { key: 'scope', label: t('targets.company') },
-    { key: 'metric', label: t('targets.metric') },
-    { key: 'period', label: t('targets.period') },
-    { key: 'target_amount', label: t('targets.amount'), align: 'end', numeric: true },
-    { key: 'actions', label: '', align: 'end' },
-]);
+/* How far the target that runs now is reached: the home page asks the same, and whoever has no home page has only the targets. */
+const standing = useResource((signal) => analytics.dashboard({ ...filters.query, range: 'this_month', start: undefined, end: undefined }, signal));
+const running = computed(() => {
+    const said = standing.data.value?.data?.target;
+
+    return (said?.by_metric?.length ? said.by_metric : [said]).filter((one) => isAvailable(one?.percent)).map((one) => ({
+        key: one.metric_key ?? 'target',
+        name: (locale.value === 'ar' ? one.metric_label_ar : one.metric_label) || t('targets.target'),
+        percent: one.percent.value, achieved: one.achieved, target: one.target, remaining: one.remaining,
+        days: tn('targets.daysElapsed', one.period.days_total, { elapsed: number(one.period.days_elapsed), total: number(one.period.days_total) }),
+        pace: isAvailable(one.pace) ? { by: `${formatPercent(String(one.pace.value).replace('-', ''), { locale: locale.value, decimals: 1 })}`, isBehind: Number(one.pace.value) < 0 } : null,
+    }));
+});
+const number = (value) => formatNumber(value, { locale: locale.value, decimals: 0 });
+const lead = computed(() => running.value[0] ?? null);
+
+/** How far into its days a target is today, of a hundred. */
+const today = toApiDate(new Date());
+const stands = (on) => Date.parse(`${on}T00:00:00Z`);
+const into = (row) => Math.round(Math.min(1, Math.max(0, (stands(today) - stands(row.period_start) + 86_400_000) / (stands(row.period_end) - stands(row.period_start) + 86_400_000))) * 100);
+const whose = (row) => row.brand || row.salesperson_name || null;
 
 function startCreate() {
     editing.value = null;
@@ -135,18 +158,27 @@ async function submit() {
     }
 }
 
-async function remove(row) {
-    if (!window.confirm(`${t('app.delete')}: ${row.scope ?? row.id}`)) return;
+/** The one that is about to be deleted: asked once, with what it is. */
+const leaving = ref(null);
+async function remove() {
+    const row = leaving.value;
+    busy.value = true;
     try {
         await targetsApi.remove(row.id);
+        leaving.value = null;
         ui.toast(t('app.saved'), 'success');
         await load();
     } catch (cause) {
         ui.toast(cause.message, 'danger');
+    } finally {
+        busy.value = false;
     }
 }
 
-onMounted(load);
+onMounted(() => {
+    load();
+    if (auth.pageOf('dashboard') !== null) standing.load();
+});
 </script>
 
 <template>
@@ -157,44 +189,59 @@ onMounted(load);
             </template>
         </PageHeader>
 
-        <UiCard :padded="false">
-            <DataTable
-                :columns="columns"
-                :rows="rows"
-                :loading="state === 'loading' && !rows.length"
-                :state="state"
-                :empty-text="t('targets.empty')"
-                @retry="load"
-            >
-                <template #cell-scope="{ row }">
-                    <span class="cell">
-                        <span>{{ row.company }}</span>
-                        <span v-if="row.brand" class="cell__sub">{{ row.brand }}</span>
-                        <span v-else-if="row.salesperson_name" class="cell__sub">{{ row.salesperson_name }}</span>
-                    </span>
-                </template>
-                <template #cell-metric="{ row }">
-                    <StatusChip tone="brand" :label="t(`dashboard.${row.metric}`, {}, row.metric)" />
-                </template>
-                <template #cell-period="{ row }">
-                    <span class="cell">
-                        <span>{{ t(`targets.${row.period_type}`) }}</span>
-                        <span class="cell__sub figures">
-                            {{ formatDate(row.period_start, locale) }} – {{ formatDate(row.period_end, locale) }}
-                        </span>
-                    </span>
-                </template>
-                <template #cell-target_amount="{ row }">
-                    <MoneyText :value="row.target_amount" :currency="row.currency_code" :decimals="moneyDecimals(row.currency_decimals)" />
-                </template>
-                <template #cell-actions="{ row }">
-                    <span v-if="canManage" class="actions">
-                        <button type="button" class="link" @click.stop="startEdit(row)">{{ t('app.edit') }}</button>
-                        <button type="button" class="link link--danger" @click.stop="remove(row)">{{ t('app.delete') }}</button>
-                    </span>
-                </template>
-            </DataTable>
-        </UiCard>
+        <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :rows="[196, 120]" @retry="load" />
+        <StateBlock v-else-if="!rows.length" state="empty" :title="t('targets.empty')" :retryable="false"><UiButton v-if="canManage" variant="primary" @click="startCreate">{{ t('targets.setTarget') }}</UiButton></StateBlock>
+
+        <template v-else>
+            <TileGrid v-if="lead">
+                <Tile rank="lead" :wide="8" :title="lead.name" :period="lead.days">
+                    <p class="reached big"><FigureText :value="lead.percent" kind="percent" /></p>
+                    <Units class="reached__units" :percent="lead.percent" hue="violet" :label="`${lead.name}: ${lead.percent}%`" style="--units: 132px" />
+                </Tile>
+                <Tile :wide="4" :title="t('targets.pace')" :hue="lead.pace?.isBehind ? 'coral' : 'lime'">
+                    <template v-if="lead.pace"><p class="side__pace big">{{ lead.pace.by }}</p><p class="side__says">{{ t(lead.pace.isBehind ? 'targets.paceBehind' : 'targets.paceAhead') }}</p></template>
+                    <dl class="side__facts">
+                        <div><dt>{{ t('targets.achieved') }}</dt><dd><FigureText :metric="lead.achieved" /></dd></div>
+                        <div><dt>{{ t('targets.target') }}</dt><dd><FigureText :metric="lead.target" /></dd></div>
+                    </dl>
+                </Tile>
+                <Tile v-for="one in running.slice(1)" :key="one.key" :wide="4" :title="one.name" :period="one.days">
+                    <p class="other big"><FigureText :value="one.percent" kind="percent" /></p>
+                    <Units :percent="one.percent" hue="violet" :label="`${one.name}: ${one.percent}%`" style="--units: 44px" />
+                    <dl class="side__facts"><div><dt>{{ t('targets.achieved') }}</dt><dd><FigureText :metric="one.achieved" /></dd></div><div><dt>{{ t('targets.target') }}</dt><dd><FigureText :metric="one.target" /></dd></div></dl>
+                </Tile>
+            </TileGrid>
+
+            <Tile :title="t('targets.title')" :period="number(rows.length)" :wide="12">
+                <ul class="rows">
+                    <li v-for="row in rows" :key="row.id" class="row">
+                        <div class="row__is"><h3>{{ t(`dashboard.${row.metric}`, {}, row.metric) }}</h3><p><bdi>{{ row.company }}</bdi><bdi v-if="whose(row)">{{ whose(row) }}</bdi></p><p v-if="row.note" dir="auto">{{ row.note }}</p></div>
+                        <div class="row__days">
+                            <p><b>{{ t(`targets.${row.period_type}`) }}</b><bdi>{{ formatDate(row.period_start, locale) }} – {{ formatDate(row.period_end, locale) }}</bdi></p>
+                            <span class="row__bar" aria-hidden="true"><i :style="{ inlineSize: `${into(row)}%` }" /></span>
+                        </div>
+                        <p class="row__amount big"><MoneyText :value="row.target_amount" :currency="row.currency_code" :decimals="moneyDecimals(row.currency_decimals)" /></p>
+                        <div v-if="canManage" class="row__acts">
+                            <UiButton size="sm" @click="startEdit(row)">{{ t('app.edit') }}</UiButton>
+                            <UiButton size="sm" variant="danger-quiet" @click="leaving = row">{{ t('app.delete') }}</UiButton>
+                        </div>
+                    </li>
+                </ul>
+            </Tile>
+        </template>
+
+        <!-- What goes is named, and asked about once. -->
+        <UiModal :open="leaving !== null" size="sm" :title="t('app.delete')" @close="leaving = null">
+            <p v-if="leaving" class="leaving">
+                <b>{{ t(`dashboard.${leaving.metric}`, {}, leaving.metric) }}</b>
+                <span>{{ [leaving.company, whose(leaving), t(`targets.${leaving.period_type}`)].filter(Boolean).join(' · ') }}</span>
+                <MoneyText :value="leaving.target_amount" :currency="leaving.currency_code" :decimals="moneyDecimals(leaving.currency_decimals)" />
+            </p>
+            <template #footer>
+                <UiButton variant="ghost" @click="leaving = null">{{ t('app.cancel') }}</UiButton>
+                <UiButton variant="danger" :loading="busy" @click="remove">{{ t('app.delete') }}</UiButton>
+            </template>
+        </UiModal>
 
         <UiModal :open="open" :title="editing ? t('targets.editTarget') : t('targets.setTarget')" @close="open = false">
             <div class="form">
@@ -238,19 +285,28 @@ onMounted(load);
 </template>
 
 <style scoped>
-.cell { display: flex; flex-direction: column; }
-.cell__sub { color: var(--text-subtle); font-size: var(--type-0); }
-.form { display: flex; flex-direction: column; gap: var(--space-3); }
-.actions { display: inline-flex; gap: var(--space-2); }
-.link {
-    border: 0;
-    background: transparent;
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-    padding: var(--space-1);
-}
-.link--danger { color: var(--danger-text); }
+.reached { margin: 0; font-size: clamp(40px, 5vw, 72px); line-height: var(--leading-tight); }
+.reached__units { margin-block-start: var(--space-5); }
+.side__pace { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); }
+.side__says { margin: var(--space-1) 0 var(--space-5); font-size: var(--type-2); }
+.side__facts { display: grid; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-1); }
+.side__facts > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); }
+.side__facts dd { margin: 0; font-size: var(--type-3); }
+.other { margin: 0 0 var(--space-3); font-size: var(--type-5); }
+.rows { display: grid; gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
+.row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr) auto; align-items: center; gap: var(--space-2) var(--space-5); padding: var(--space-3); border-radius: var(--corner-inner); }
+.row:hover { background: var(--up); }
+.row h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.row p { margin: 0; }
+.row__is p { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.row__days p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.row__days b { font-weight: var(--weight-name); color: var(--text); }
+.row__bar { display: block; block-size: 10px; margin-block-start: var(--space-2); overflow: hidden; border-radius: var(--corner-pill); background: var(--rest); }
+.row__bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--violet-hue); }
+.row__amount { font-size: var(--type-4); text-align: end; }
+.row__acts { display: flex; gap: var(--space-1); }
+.leaving { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-2); }
+.leaving span { color: var(--text-2); }
+.form { display: grid; gap: var(--space-3); }
+@media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr) auto; } .row__days { grid-column: 1 / -1; grid-row: 2; } .row__acts { grid-column: 1 / -1; } }
 </style>

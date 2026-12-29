@@ -29,7 +29,7 @@ const lines = computed(() => [
 <style scoped>
 .stands { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); line-height: var(--leading-body); }
 li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--space-2); }
-li > :first-child { margin-block-start: var(--space-1); color: var(--text-muted); }
+li > :first-child { margin-block-start: var(--space-1); color: var(--text-2); }
 .stands__one--true > :first-child { color: var(--positive-text); }
 .stands__one--false > :first-child { color: var(--danger-text); }
 </style>

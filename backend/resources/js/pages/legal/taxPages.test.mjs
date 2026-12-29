@@ -173,12 +173,29 @@ test('a sale no rate covers says why in the reader’s language', async () => {
     }] } });
 
     const english = await taxPosition(answer);
-    assert.match(english, /Customer country\nSaudi Arabia/);
-    assert.match(english, /Not recorded\nNo approved rate covers it\./);
+    assert.match(english, /Customer country\s+Saudi Arabia/);
+    assert.match(english, /Not recorded[\s\S]+No approved rate covers it\./);
 
     const arabic = await taxPosition(answer, { locale: 'ar' });
     assert.match(arabic, /لا تغطّيها نسبة معتمدة\./);
     assert.ok(!arabic.includes('No approved rate'), 'an English sentence on an Arabic page');
+});
+
+test('what every kind of sale under a rate has in common is said once, beside the rate', async () => {
+    const kind = (category, country, rate, value, relief = null) => ({
+        state: 'decided', rate, base: money(value), lines: 2, from: '2026-10-01', to: '2026-12-31', agreed_with: [], reason: null, reason_ar: null,
+        attributes: { product_category: category, customer_country: country, fiscal_position: null }, relief: relief && { treatment: 'zero_rated', title: relief, title_ar: relief },
+    });
+    const text = await taxPosition(position({ classification: { state: 'ok', shapes: [
+        kind('Devices', 'SA', '0', '90.000', 'Sales abroad (example)'), kind('Services', 'OM', '0', '120.000', 'Sales abroad (example)'),
+        kind('Services', 'KW', '5', '250.000'), kind('Devices', 'KW', '5', '400.000'),
+    ] } }));
+    const kinds = text.slice(text.indexOf('Sales by kind'));
+
+    assert.equal(kinds.split('Taxed at nought: Sales abroad (example).').length, 2, 'a relief is named once for all it covers');
+    assert.equal(kinds.split('Customer country: Kuwait').length, 2);
+    assert.equal(kinds.split('Fiscal position: Not recorded').length, 2);
+    assert.match(kinds, /5%[\s\S]+Devices[\s\S]+400\.000[\s\S]+Services[\s\S]+250\.000[\s\S]+0%[\s\S]+Services Customer country Oman[\s\S]+120\.000[\s\S]+Devices Customer country Saudi Arabia[\s\S]+90\.000/, 'the highest rate is first, and under each the largest');
 });
 
 test('the kinds of sale are withheld by name from a reader who may not see sales', async () => {
@@ -195,7 +212,7 @@ test('a sale a relief lets go of is one with no tax to charge, and names the rel
     }] }, figures: { base_relieved: money('250.000') } });
 
     const exempt = await taxPosition(relieved('exempt', 'relieved'));
-    assert.match(exempt, /Customer is a business\nYes\nExempt: Sales abroad \(example\)\.\n0%\s*No tax to charge/);
+    assert.match(exempt, /0%\s*No tax to charge\s*Customer is a business\s+Yes[\s\S]+Exempt: Sales abroad \(example\)\./);
     assert.match(exempt, /Sales with no tax to charge\n250\.000/);
     assert.match(await taxPosition(relieved('zero_rated', 'decided')), /Taxed at nought: Sales abroad \(example\)\./);
     assert.doesNotMatch(await taxPosition(position()), /Sales with no tax to charge/, 'nothing is said where there are none');

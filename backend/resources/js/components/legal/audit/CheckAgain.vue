@@ -8,7 +8,7 @@
 import { computed, reactive, ref, useId, watch } from 'vue';
 import FigureRows from './FigureRows.vue';
 import LeftOut from './LeftOut.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import RecordLink from './RecordLink.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
@@ -75,7 +75,7 @@ const verdict = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.audit.check.another')">
+  <Tile :title="t('legal.audit.check.another')">
     <form class="days" @submit.prevent="look">
       <UiField :label="t('legal.audit.check.from')" :for-id="`${id}-from`">
         <UiInput :id="`${id}-from`" v-model="days.from" type="date" />
@@ -101,7 +101,7 @@ const verdict = computed(() => {
       </ul>
       <LeftOut v-if="result?.unjudged?.length > 0" class="answer__left" :title="t('legal.audit.check.leftOut')" :notes="result.unjudged" />
     </div>
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>

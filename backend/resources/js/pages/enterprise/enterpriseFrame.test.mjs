@@ -214,6 +214,16 @@ test('while every center is off the menu leads whoever may turn this one to its 
     for (const permissions of [['enterprise.view', 'enterprise.administer'], ['enterprise.view']]) assert.deepEqual(await lines(true, permissions), ['/enterprise']);
 });
 
+test('every place of the rail has its name for whoever hears it, while the name beside its mark is not drawn', async () => {
+    const { default: SideNav } = await import('../../components/SideNav.vue');
+    const page = await open('/enterprise/settings', { may: ['turn'] }, { beside: SideNav, otherwise: { data: [] } });
+    const places = [...page.all('a'), ...page.all('button')].filter((one) => (one.getAttribute('class') ?? '').includes('dock__'));
+
+    assert.ok(places.length > 3);
+    assert.deepEqual(places.filter((one) => !one.getAttribute('aria-label')).map((one) => one.text()), []);
+    page.close();
+});
+
 test('the center and a company are turned with a reason, by whoever may, and by nobody else', async () => {
     const turned = enterpriseCenter({ may: ['turn'], states: { 8: 'on' } });
     const page = await open('/enterprise/settings', { may: ['turn'], states: { 8: 'off' } }, { answers: { 'PUT /enterprise/companies/8/switch': turned } });

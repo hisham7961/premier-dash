@@ -1,11 +1,15 @@
 <script setup>
-/* How complete and how fresh the profile is, what waits for somebody, and what it is enough for. */
+/* What is known, part by part with who says so; what waits for somebody beside it; and what the profile is enough for. */
 import { computed } from 'vue';
-import FoldedPart from '../../legal/FoldedPart.vue';
-import LeadFigure from '../../LeadFigure.vue';
+import Gripping from '../../layout/Gripping.vue';
+import KnownParts from './KnownParts.vue';
+import NeedsYou from '../../layout/NeedsYou.vue';
+import NoteMark from '../../ui/NoteMark.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import PageSection from '../../PageSection.vue';
 import RowList from '../../legal/RowList.vue';
 import SaidLines from '../SaidLines.vue';
+import Tile from '../../layout/Tile.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -45,11 +49,19 @@ const WAYS = [
 const waiting = computed(() => [
     ...WAYS.filter(([key]) => how.value.waiting[key] > 0).map(([key, to]) => ({ key, to, count: how.value.waiting[key] })),
     ...(props.profile.changes_since.count > 0 ? [{ key: 'version', to: '/strategy/knowledge?tab=version', count: props.profile.changes_since.count }] : []),
-].map((one) => ({ ...one, name: tn(`strategy.know.standing.waits.${one.key}`, one.count, { n: n(one.count) }), about: [{ text: word(`why.${one.key}`), tone: one.key === 'conflicts' ? 'danger' : null }] })));
+].map((one) => ({ key: one.key, kind: word('waiting'), line: word(`why.${one.key}`), said: isolateFigures(tn(`strategy.know.standing.waits.${one.key}`, one.count, { n: n(one.count) })), to: one.to })));
 
-const TONES = { ready: 'positive', exploratory: 'warning', missing: 'danger' };
+/** What a statement stands on: the records, the word of the company, a public page, or a conclusion; where sources disagree or nobody knows it is open. */
+const BLOCKS = { verified_internal: 'proven', owner_stated: 'said', observed_public: 'found', inferred: 'guess', estimated: 'guess', conflicting: 'open', unknown: 'open' };
+const parts = computed(() => know.optionsOf('sections').filter(({ value }) => !props.profile.withheld.includes(value)).map(({ value, label }) => {
+    const said = props.profile.sections[value] ?? [];
+
+    return { key: value, name: label, held: n(said.length), says: said.length === 0 ? t('strategy.know.sections.missing') : '', blocks: said.map(({ standing }) => BLOCKS[standing]).sort(), to: null };
+}).sort((one, other) => (other.blocks.length > 0) - (one.blocks.length > 0)));
+const legend = computed(() => ['proven', 'said', 'found', 'guess', 'open'].filter((key) => parts.value.some(({ blocks }) => blocks.includes(key))).map((key) => ({ key, name: word(`blocks.${key}`) })));
+
 const ready = computed(() => how.value.ready_for.map((one) => ({
-    key: one.purpose, name: know.nameOf('purposes', one.purpose), state: word(`ready.${one.state}`), tone: TONES[one.state], about: sentencesOf(one.gaps, locale.value),
+    key: one.purpose, name: know.nameOf('purposes', one.purpose), state: one.state, says: word(`ready.${one.state}`), gaps: sentencesOf(one.gaps, locale.value),
 })));
 const doubles = computed(() => props.profile.doubles.map(({ by, number, ids }) => ({
     key: `${by}-${number}`, name: word(`double.${by}`, { number: asWritten(number) }), about: [word('doubleNote')], ids,
@@ -59,15 +71,19 @@ const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missin
 </script>
 
 <template>
-  <LeadFigure :label="word('title')" :statement="shareOf(how.percent, locale)">
-    <template #answer><p class="parts">{{ isolateFigures(word('parts', { there: n(how.sections_there), of: n(how.sections_asked) })) }}</p></template>
-    <ul class="lines"><li v-for="line in lines" :key="line">{{ isolateFigures(line) }}</li></ul>
-  </LeadFigure>
-
-  <PageSection :title="word('waiting')">
-    <RowList v-if="waiting.length > 0" :rows="waiting" />
-    <p v-else class="none">{{ word('nothingWaits') }}</p>
-  </PageSection>
+  <Gripping form="step" :rows="[214, 200]" :wide="8">
+    <template #lead="{ grips }">
+      <Tile rank="lead" :title="word('title')" :wide="12" :grips="grips">
+        <p class="share"><b class="num">{{ shareOf(how.percent, locale) }}</b><span>{{ isolateFigures(word('parts', { there: n(how.sections_there), of: n(how.sections_asked) })) }}</span></p>
+        <KnownParts :parts="parts" :legend="legend" :label="word('title')" />
+        <template #foot><p class="lines">{{ isolateFigures(lines.join(' ')) }}</p></template>
+      </Tile>
+    </template>
+    <template #beside="{ grips }"><NeedsYou :title="word('waiting')" :items="waiting" :nothing="word('nothingWaits')" :grips="grips"><template #first="{ item }"><OpenableLink class="first" :to="item.to">{{ item.said }}</OpenableLink><small class="first__why">{{ item.line }}</small></template></NeedsYou></template>
+    <Tile :title="word('readyFor')" :wide="12">
+      <ul class="ready"><li v-for="one in ready" :key="one.key" :class="`is-${one.state}`"><i aria-hidden="true" /><span><b>{{ one.name }}</b> <small :class="{ 'sr-only': one.state === 'ready' }">{{ one.says }}</small></span><NoteMark v-if="one.gaps.length > 0" :title="one.name"><p v-for="gap in one.gaps" :key="gap">{{ isolateFigures(gap) }}</p></NoteMark></li></ul>
+    </Tile>
+  </Gripping>
 
   <PageSection v-if="doubles.length > 0" :title="word('doubles')">
     <RowList :rows="doubles">
@@ -76,12 +92,22 @@ const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missin
   </PageSection>
 
   <PageSection v-if="gaps.length > 0" :title="t('strategy.parts.gaps')"><SaidLines :said="gaps" /></PageSection>
-  <FoldedPart :label="word('readyFor')"><RowList :rows="ready" /></FoldedPart>
 </template>
 
 <style scoped>
-.parts, .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); }
-.ways a { color: var(--text); text-decoration-line: underline; }
+.share { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-2); color: var(--text-2); }
+.share b { font-size: var(--type-5); line-height: 1; font-weight: var(--weight-lead); color: var(--text); }
+.lines { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.first { display: block; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: inherit; text-decoration: none; }
+.first:hover { text-decoration: underline; }
+.first__why { display: block; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
+.ready { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
+.ready li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-block-size: 32px; }
+.ready i { inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--teal-hue); }
+.ready .is-exploratory i { background: linear-gradient(90deg, var(--amber-hue) 50%, transparent 50%); box-shadow: inset 0 0 0 2.5px var(--amber-hue); }
+.ready .is-missing i { background: none; box-shadow: inset 0 0 0 2.5px var(--rest-lit); }
+.ready b { font-size: var(--type-2); font-weight: var(--weight-word); }
+.ready small { font-size: var(--type-1); color: var(--text-3); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; font-size: var(--type-1); }
+.ways a { color: var(--text); }
 </style>

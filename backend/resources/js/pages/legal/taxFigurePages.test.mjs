@@ -137,6 +137,14 @@ test('a tax is read line by line, with the records and the rule behind each line
     });
 });
 
+test('a working one of whose lines has no figure says that its total is not known, and by which line', async () => {
+    const lines = [...LINES.slice(0, 3), line('net', 'total', 'Net payable or reclaimable', { amount: unavailable('a_part_is_missing', 'One of its lines has no figure.', 'في أحد سطوره رقم غير معروف.') })];
+    const text = await read(WORKINGS, workings(working({ lines })));
+
+    assert.match(text, /Value added tax Q4 2026\s+Not known\s+One of its lines has no figure\. First Trading\s+Category: Nutrition\s+60\.000 KWD\s+Keep this working/);
+    assert.doesNotMatch(text.slice(0, text.indexOf('Keep this working')), /Category: Devices/, 'what is settled holds nothing up');
+});
+
 test('the steps of a working run from the largest to the smallest, what is not known before them, and nothing is folded', async () => {
     const taken = (n, value) => line(`sales:${n}`, 'line', `Kind ${n}`, { base: money('10.000'), rate: '5', amount: estimate(value) });
     const lines = [LINES[0], taken(1, '20.000'), taken(2, '0.000'), taken(3, '70.000'), LINES[2], line('output_tax', 'total', 'Output tax', { amount: estimate('90.000'), made_of: { 'sales:1': 1, 'sales:3': 1 } })];

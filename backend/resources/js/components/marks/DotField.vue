@@ -38,7 +38,7 @@ const dots = computed(() => props.items.flatMap((one, i) => Array.from({ length:
 const n = (v) => formatNumber(v, { locale: locale.value, decimals: 0 });
 const at = computed(() => near.value ?? props.items.length - 1);
 const heads = computed(() => props.items.map((one, i) => ({ ...one, i, x: slot.value * (i + 0.5), y: floor.value - Math.ceil(Math.round(Number(one.value ?? 0) / each.value) / across.value) * pitch.value - 7 })));
-const every = computed(() => Math.max(1, Math.ceil(44 / slot.value)));
+const every = computed(() => Math.max(1, Math.ceil((Math.max(...props.items.map((one) => String(one.short ?? one.name).length)) * 9 + 12) / slot.value)));
 /** The name of the last stands under its own dots as far as the drawing goes, and never beyond it. */
 const nameAt = (one) => { const half = String(one.short ?? one.name).length * 3.6; return Math.max(half, Math.min(width.value - half, one.x)); };
 const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null ? '–' : n(one.value)}`).join('، ')}`);

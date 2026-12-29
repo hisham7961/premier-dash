@@ -1,7 +1,7 @@
 export default {
     pages: { skills: 'Skills', skill: 'Skill', reviews: 'Reviewing skills' },
     subtitle: 'What the AI employees can do, from the services Premier Dash already has. A skill reads and prepares; it changes nothing in Odoo and sends nothing outside.',
-    shelves: { finance: 'Finance', trade: 'Trade', law: 'Law and compliance', strategy: 'Strategy and market', work: 'Everyday work' },
+    shelves: { finance: 'Finance', trade: 'Trade', law: 'Law and compliance', strategy: 'Strategy and market', connected: 'Across departments', work: 'Everyday work' },
     leaves: { none: 'Only reads', draft: 'A draft', task: 'A task', notice: 'A message or a notice inside Premier Dash' },
     looks: { none: 'Nobody has to', checks: 'Automatic checks', person: 'A person', qualified: 'A qualified person' },
     costs: { none: 'Nothing', model: 'Use of an AI model', research: 'The research budget' },
@@ -13,8 +13,9 @@ export default {
     },
     stands: { label: 'Whether it can be used here', all: 'All', ready: 'Ready', missing: 'Something is missing', refused: 'Not permitted to you', closed: 'Not on' },
     list: {
+        unheld: 'Skills nobody has yet', shelf: '{shelf}: {n}', inWay: 'What is in the way', review: 'Skills that wait to be read',
         costs: 'Costs: {what}', looks: 'Looked at by: {who}',
-        skill: 'Skill', stands: 'In this office', held: 'Who has it', nobody: 'Nobody yet', holders: { one: '{n} employee', other: '{n} employees' },
+        held: 'Who has it', nobody: 'Nobody yet', holders: { one: '{n} employee', other: '{n} employees' },
         none: 'The library holds no skill yet.', noneFits: 'No skill fits what is chosen above.',
         toReview: { one: 'Review {n} waiting skill', other: 'Review {n} waiting skills' },
     },
@@ -34,7 +35,7 @@ export default {
         how: 'An employee who has it uses it while doing a task you ask for.', toWork: 'Open tasks',
     },
     uses: {
-        title: 'Used lately', when: 'When', who: 'By', ended: 'How it ended', took: 'Took', version: 'Version', byThemselves: 'A person, without an employee', notKnown: 'Not known', seconds: '{n} s',
+        title: 'Used lately', took: 'Took', byThemselves: 'A person, without an employee', notKnown: 'Not known', seconds: '{n} s',
         none: { yours: 'It was not used for you here in the last {days} days.', everybody: 'It was not used here in the last {days} days.' },
         count: {
             yours: { one: 'Used {n} time for you in the last {days} days.', other: 'Used {n} times for you in the last {days} days.' },
@@ -49,7 +50,7 @@ export default {
     },
     review: {
         subtitle: 'A skill that prepares something, costs something or reads sensitive data waits here until somebody has read what it may do.',
-        waiting: 'Waiting', off: 'Turned off', none: 'Nothing waits for a review.', read: 'Read it', close: 'Close', tick: 'I have read it',
+        waiting: 'Waiting', none: 'Nothing waits for a review.', tick: 'I have read it',
         notYours: 'Whoever administers the center, or governs every office, puts it on.',
         chosen: { one: '{n} skill read', other: '{n} skills read' },
     },
