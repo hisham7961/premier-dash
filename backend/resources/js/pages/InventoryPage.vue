@@ -25,7 +25,6 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import MetricNotes from '../components/MetricNotes.vue';
-import StateBlock from '../components/StateBlock.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import Bullet from '../components/charts/Bullet.vue';
 import DataTable from '../components/DataTable.vue';
@@ -33,6 +32,7 @@ import FoldedPart from '../components/legal/FoldedPart.vue';
 import DayLine from '../components/DayLine.vue';
 import DotCount from '../components/layout/DotCount.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
 import NeedsYou from '../components/layout/NeedsYou.vue';
 import Tile from '../components/layout/Tile.vue';
@@ -72,12 +72,12 @@ const withoutCostNote = computed(() => {
     return count > 0 ? tn('inventory.excludedWithoutCost', count) : null;
 });
 
-// Two counts, two nouns to agree with: the sentence is built from a pluralised half each.
+// The figure stands over it, so the sentence says what it counts and how many are watched.
 const thresholdsBody = computed(() => {
     const row = unconfigured.value;
     if (!row) return '';
 
-    return `${tn('inventory.thresholdsNotSetBody', row.count, { n: row.count })} ${tn('inventory.thresholdsCoveredBody', row.covered, { covered: row.covered })}`;
+    return `${t('inventory.unwatchedSays')} ${tn('inventory.thresholdsCoveredBody', row.covered, { covered: row.covered })}`;
 });
 
 const position = computed(() => payload.value?.position ?? {});
@@ -86,8 +86,14 @@ const lots = computed(() => attention.value.expiring_lots ?? []);
 const past = computed(() => lots.value.filter((lot) => lot.days_remaining < 0));
 const count = (value) => ({ metric: { state: 'ok', value: String(value) }, kind: 'count' });
 
+/** Two measures: what Odoo recorded, and each quantity at its cost of today. Where they come to the same amount it is written once, and said. */
+const agrees = computed(() => {
+    const [kept, reckoned] = [position.value.stock_value, position.value.estimated_stock_value];
+
+    return isAvailable(kept) && isAvailable(reckoned) && kept.currency === reckoned.currency && kept.value === reckoned.value;
+});
 const facts = computed(() => [
-    { key: 'estimated', label: t('inventory.estimated_stock_value'), metric: position.value.estimated_stock_value },
+    ...(agrees.value ? [] : [{ key: 'estimated', label: t('inventory.estimated_stock_value'), metric: position.value.estimated_stock_value }]),
     { key: 'onHand', label: t('inventory.quantity_on_hand'), metric: position.value.quantity_on_hand, kind: 'quantity' },
     { key: 'products', label: t('inventory.products_in_stock'), metric: position.value.products_in_stock, kind: 'count' },
 ]);
@@ -159,8 +165,7 @@ watch(() => filters.query, () => load(), { deep: true });
             </template>
         </PageHeader>
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !payload" state="loading" :rows="6" />
+        <PageComing v-if="blocked || (state === 'loading' && !payload)" :state="state" form="bay" :reach="96" :rows="[470, 200]" @retry="load" />
 
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
@@ -169,8 +174,8 @@ watch(() => filters.query, () => load(), { deep: true });
                 The register with its summary drawn over it: what the stock is worth stands on the days its batches have left, what
                 may not be sold any more grips into the foot, and the batches themselves are read under it.
             -->
-            <LeadArea :label="t('inventory.stock_value')" :metric="position.stock_value" :facts="facts" to="/stock" form="bay" :rows="[486, 200]">
-                <DayLine v-if="expiring.length" v-model:near="near" :items="expiring" :label="t('inventory.expiringLots')" :today="t('range.today')" :write="daysLeft" />
+            <LeadArea :label="t('inventory.stock_value')" :metric="position.stock_value" :facts="facts" :finding="agrees ? t('inventory.sameAtCost') : null" to="/stock" form="bay" :reach="96" :rows="[470, 200]">
+                <DayLine v-if="expiring.length" v-model:near="near" :items="expiring" :label="t('inventory.expiringLots')" :today="t('range.today')" :write="daysLeft" :height="288" />
                 <p v-else class="quiet">{{ emptyText(stock, t('inventory.noExpiring'), t, locale) }}</p>
                 <NoteLine :notes="notes" />
                 <!-- All three quantities are defined here, because "available" has been read as each of them. -->
@@ -192,7 +197,7 @@ watch(() => filters.query, () => load(), { deep: true });
                             <ul v-if="item.lots" class="waits__lots">
                                 <li v-for="one in item.lots" :key="one.key" @pointerenter="near = one.key" @pointerleave="near = null"><b dir="auto">{{ one.name }}</b><span>{{ daysLeft(one.days) }}</span><i class="num">{{ formatNumber(one.lot.quantity, { locale }) }}</i></li>
                             </ul>
-                            <DotCount v-else class="waits__dots" :count="item.count" :across="12" />
+                            <DotCount v-else class="waits__dots" :count="item.count" :lines="4" />
                         </template>
                         <template #acts="{ item }"><OpenableLink v-if="item.leads" class="waits__act" :to="item.leads.to">{{ item.leads.label }}</OpenableLink></template>
                     </NeedsYou>
@@ -201,7 +206,7 @@ watch(() => filters.query, () => load(), { deep: true });
                     <Tile :title="t('inventory.thresholdsNotSet')" hue="amber" :to="unconfigured?.count > 0 ? '/admin/thresholds' : null">
                         <p class="also__figure big">{{ formatNumber(unconfigured?.count ?? 0, { locale }) }}</p>
                         <p class="also__says">{{ thresholdsBody }}</p>
-                        <DotCount class="also__dots" :count="Number(unconfigured?.count ?? 0)" :across="30" />
+                        <DotCount class="also__dots" :count="Number(unconfigured?.count ?? 0)" />
                     </Tile>
                 </template>
             </LeadArea>
@@ -220,7 +225,7 @@ watch(() => filters.query, () => load(), { deep: true });
             </Tile>
 
             <!-- One act and not a page of names: the line says how many, and the names open from it. -->
-            <FoldedPart v-if="(unconfigured?.products ?? []).length" :label="t('inventory.thresholdsNotSet')" :says="thresholdsBody">
+            <FoldedPart v-if="(unconfigured?.products ?? []).length" :label="t('inventory.unwatchedNames')" says="">
                 <p class="unwatched"><OpenableLink to="/admin/thresholds">{{ t('inventory.setThreshold') }}</OpenableLink><span v-if="!short.length">{{ emptyText(stock, t('inventory.noLowStock'), t, locale) }}</span></p>
                 <DataTable :columns="unwatchedColumns" :rows="unconfigured.products" row-key="product_id" :most="10" :row-to="(row) => `/products/${row.product_id}`">
                     <template #cell-name="{ row }"><span dir="auto" class="item">{{ row.name }}</span><span v-if="row.sku" class="item__sku num" dir="ltr">{{ row.sku }}</span></template>
@@ -238,7 +243,7 @@ watch(() => filters.query, () => load(), { deep: true });
 .waits__act { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
 .waits__lots { display: grid; gap: var(--space-2); margin: 0 0 auto; padding: 0; list-style: none; }
 .waits__lots li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--on) 10%, transparent); font-size: var(--type-1); line-height: var(--leading-head); }
-.waits__lots b { overflow: hidden; font-weight: var(--weight-name); text-overflow: ellipsis; white-space: nowrap; }
+.waits__lots b { font-weight: var(--weight-name); overflow-wrap: anywhere; text-align: match-parent; }
 .waits__lots span { grid-row: 2; font-size: var(--type-0); }
 .waits__lots i { grid-area: 1 / 2 / 3 / 3; align-self: center; font-size: var(--type-3); font-style: normal; font-weight: var(--weight-name); }
 .waits__dots { max-inline-size: 280px; margin-block: var(--space-4) auto; }

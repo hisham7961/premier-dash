@@ -91,31 +91,18 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
     html[dir='rtl'] .select { background-position: left 12px center, left 17px center; }
 }
 @supports (appearance: base-select) {
-    .select { appearance: base-select; display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-2); overflow: hidden; white-space: nowrap; }
+    /* The room for the mark is always kept, so no name runs under it: one that needs more goes on in a second line. */
+    .select { position: relative; appearance: base-select; display: inline-flex; align-items: center; padding-block: var(--space-1); padding-inline-end: calc(var(--space-6) + var(--space-1)); line-height: var(--leading-head); white-space: normal; overflow-wrap: anywhere; }
     .select::picker-icon {
         content: '';
-        flex: none;
+        position: absolute;
+        inset-block-start: calc(50% - 7px);
+        inset-inline-end: var(--space-4);
         inline-size: 14px;
         block-size: 14px;
         background: var(--text-3);
         mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
         transition: transform var(--time-quick) var(--spring);
-    }
-    /* In a small window a long name goes on beneath the mark, which stays at the edge and has the ground of the control. */
-    @media (max-width: 899px) {
-        .select:not(:disabled) { background-color: color-mix(in srgb, var(--text) 5%, var(--tile)); }
-        .select { padding-inline-end: 0; text-overflow: clip; }
-        .select::picker-icon {
-            position: sticky;
-            inset-inline-end: 0;
-            inline-size: 32px;
-            block-size: 20px;
-            mask: none;
-            background:
-                linear-gradient(45deg, transparent 40%, var(--text-3) 40% 60%, transparent 60%) 12px 8px / 5px 5px no-repeat,
-                linear-gradient(135deg, transparent 40%, var(--text-3) 40% 60%, transparent 60%) 16px 8px / 5px 5px no-repeat;
-            background-color: inherit;
-        }
     }
     .select:open::picker-icon { transform: rotate(180deg); }
     .select::picker(select) {

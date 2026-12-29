@@ -57,7 +57,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .steps__one p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 6px; }
 .steps__name { color: var(--text-2); }
 a.steps__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
-.steps__one strong { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: 1.2; }
+.steps__one strong { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .steps__one small { color: var(--text-3); font-size: var(--type-0); }
 .steps__rail { display: block; block-size: 40px; border-radius: 16px; background: color-mix(in srgb, var(--ring-rest) 40%, transparent); }
 .steps__rail i { display: block; block-size: 100%; border-radius: 16px; }

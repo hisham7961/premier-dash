@@ -102,16 +102,16 @@ const pairs = computed(() => { const seen = new Map(); woven.value.paths.forEach
 .weave__thread path { fill: none; stroke-linecap: round; }
 .weave__thread.is-quiet { opacity: 0.13; }
 .weave ul { margin: 0; padding: 0; list-style: none; }
-.weave__ask { position: absolute; inset-inline-start: 0; margin: 0; translate: 0 -50%; font-size: var(--type-1); line-height: 1.35; font-weight: var(--weight-name); }
-.weave--slim .weave__gate b { font-size: 24px; }
-.weave__name { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; line-height: 13px; color: var(--text-2); transition: opacity var(--time-base); }
+.weave__ask { position: absolute; inset-inline-start: 0; margin: 0; translate: 0 -50%; font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.weave--slim .weave__gate b { font-size: var(--type-4); }
+.weave__name { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: var(--type-0); line-height: 13px; color: var(--text-2); transition: opacity var(--time-base); }
 .weave__name a, .weave__name > span:first-child { padding-block: 2px; color: inherit; text-decoration: none; }
 .weave__name:is(:hover, .is-lit) { color: var(--text); }
 .weave__name.is-lit a { text-decoration: underline; text-underline-offset: 3px; }
-.weave__name b { font-size: 13px; color: var(--text); }
+.weave__name b { font-size: var(--type-1); color: var(--text); }
 .weave__name.is-quiet { opacity: 0.4; }
-.weave__gate { position: absolute; inset-inline-end: 0; display: grid; translate: 0 -50%; font-size: var(--type-1); line-height: 1.2; color: var(--text-2); cursor: default; }
-.weave__gate b { font-size: 34px; line-height: 1; font-weight: var(--weight-figure); letter-spacing: -0.03em; color: var(--of); text-align: start; justify-self: start; }
+.weave__gate { position: absolute; inset-inline-end: 0; display: grid; translate: 0 -50%; font-size: var(--type-1); line-height: var(--leading-tight); color: var(--text-2); cursor: default; }
+.weave__gate b { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); color: var(--of); text-align: start; justify-self: start; }
 .weave__says { position: absolute; z-index: 2; inline-size: max-content; margin: 0; translate: 0 -50%; }
 @media (prefers-reduced-motion: no-preference) { .weave__thread { animation: weave-in 0.9s cubic-bezier(0.3, 0.1, 0.2, 1) calc(var(--n) * 26ms) both; } }
 @keyframes weave-in { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px -20px -20px -20px); } }

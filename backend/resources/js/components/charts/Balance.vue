@@ -173,7 +173,7 @@ watch(line, () => { become?.(); become = null; }, { flush: 'post' });
 .bal__pill::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(16%, calc(50% - 10px)); border-radius: 999px; background: repeating-linear-gradient(135deg, var(--a) 0 2.4px, transparent 2.4px 6px); box-shadow: 0 0 0 2px var(--behind), inset 0 0 0 1.5px var(--a); }
 .bal__pill.is-at::before { background: var(--now); }
 .bal__today { position: absolute; inset-block: -6px 0; border-inline-start: 1.5px dotted var(--text-3); }
-.bal__told { position: absolute; z-index: 1; inset-inline-start: 0; padding: 2px 12px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: 1.45; white-space: nowrap; transform: translate(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%)), calc(-100% - 12px)); }
+.bal__told { position: absolute; z-index: 1; inset-inline-start: 0; padding: 2px 12px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); white-space: nowrap; transform: translate(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%)), calc(-100% - 12px)); }
 .bal__dot { position: absolute; z-index: 1; inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--bone); box-shadow: 0 0 0 4px var(--behind); }
 .bal__dot.is-at { background: var(--now); }
 </style>

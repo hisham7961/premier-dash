@@ -77,11 +77,11 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 
 <template>
   <!-- Where the area cannot answer, its question is said once, by the state that explains why; not twice, 150px apart. -->
-  <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="area?.state === 'empty' ? null : wouldHold">
+  <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="area?.state === 'empty' || isListed ? null : wouldHold">
     <template v-if="begins" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
     <div v-else class="area" :class="{ 'area--listed': isListed }">
-      <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open" />
+      <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open"><template #end><div id="view-acts" class="area__acts" /></template></ViewContents>
       <StateBlock v-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
       <!--
           Nothing here yet: what the area would answer, then why it cannot answer it for each company it is true of,
@@ -94,7 +94,7 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
         <UiButton v-else-if="hasFirstStep && opens('/enterprise/integrations')" size="sm" variant="primary" @click="router.push('/enterprise/integrations')">{{ t('enterprise.base.area.toIntegrations') }}</UiButton>
       </StateBlock>
       <ResourceState v-else :resource="offered" :rows="6">
-        <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" />
+        <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" :asks="isListed ? wouldHold : null" :beside="isListed" />
       </ResourceState>
     </div>
 
@@ -110,4 +110,5 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 .area__waits li + li { margin-block-start: var(--space-2); }
 .area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .area__view { min-width: 0; }
+.area__acts { display: flex; flex: none; gap: var(--space-1); margin-inline-start: auto; }
 </style>

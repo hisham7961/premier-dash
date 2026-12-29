@@ -45,6 +45,6 @@ svg { display: block; direction: ltr; overflow: visible; }
 .dial__tip { fill: var(--fill-b); }
 .dial__goal { stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
 /* Inside the arc and never on it: a word that has no room beside the figure stands under it. */
-.dial__says { position: absolute; inset-inline: var(--rim); inset-block-end: 0; display: grid; justify-items: center; text-align: center; line-height: 1.15; }
+.dial__says { position: absolute; inset-inline: var(--rim); inset-block-end: 0; display: grid; justify-items: center; text-align: center; line-height: var(--leading-tight); }
 .dial__says :deep(.fig) { justify-content: center; }
 </style>

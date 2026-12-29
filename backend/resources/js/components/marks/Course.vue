@@ -60,7 +60,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .course__today { fill: var(--text); }
 .course__point { fill: var(--text); }
 .course__plate { fill: var(--text); }
-.course__figure { font-size: 13px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--course-ink, var(--fill-b)); }
-.course__name, .course__nought { font-size: 12px; fill: var(--text); }
+.course__figure { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; fill: var(--fill-b); }
+.course__name, .course__nought { font-size: var(--type-0); fill: var(--text); }
 .course__name--end { text-anchor: end; }
 </style>

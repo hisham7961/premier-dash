@@ -87,7 +87,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 .climb__says { pointer-events: none; }
 .climb__says :is(rect, path) { fill: var(--now); }
-.climb__says text { font-size: 13px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--on-now); }
-.climb__name { font-size: 12px; text-anchor: middle; fill: var(--text-3); }
+.climb__says text { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; fill: var(--on-now); }
+.climb__name { font-size: var(--type-0); text-anchor: middle; fill: var(--text-3); }
 .climb__name.is-at { fill: var(--text); font-weight: var(--weight-name); }
 </style>

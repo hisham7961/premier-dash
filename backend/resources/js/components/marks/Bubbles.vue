@@ -71,17 +71,17 @@ svg { display: block; direction: ltr; font-family: var(--face); }
 @keyframes blow { from { opacity: 0; transform: scale(0.2); } }
 .bubble circle { transition: fill var(--time-quick); }
 .bubble--best circle { fill: var(--text); }
-.bubble--best text { fill: var(--bubble-ink, var(--fill-b)); }
-.bubble--rest circle { fill: var(--bubble-rest, var(--hue, var(--orchid-hue))); }
-.bubble--rest text { fill: var(--bubble-rest-ink, var(--orchid-on)); }
+.bubble--best text { fill: var(--fill-b); }
+.bubble--rest circle { fill: var(--hue, var(--orchid-hue)); }
+.bubble--rest text { fill: var(--orchid-on); }
 .block .bubble--rest circle { fill: white; }
 .block .bubble--rest text { fill: black; }
 .bubble--open circle { fill: transparent; stroke: var(--text); stroke-width: 3; }
 .bubble--open text { fill: var(--text); }
 .bubble.near circle { fill: var(--now); }
 .bubble.near text { fill: var(--on-now); stroke: none; }
-.bubble__name { font-size: 12px; text-anchor: middle; }
-.bubble__figure { font-size: 13px; font-weight: var(--weight-name); text-anchor: middle; }
+.bubble__name { font-size: var(--type-0); text-anchor: middle; }
+.bubble__figure { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; }
 .bubbles__told { position: absolute; inset-block-end: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 14px; border-radius: 99px; background: var(--bone); color: var(--on-bone); font-size: var(--type-1); pointer-events: none; }
 .bubbles__told b { font-weight: var(--weight-name); }
 </style>

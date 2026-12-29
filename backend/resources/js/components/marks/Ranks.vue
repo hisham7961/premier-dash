@@ -68,12 +68,12 @@ const written = computed(() => thinned(props.periods.map((one) => one.short ?? o
 .ranks__way { transition: opacity var(--time-base) var(--spring); }
 .ranks__way path { fill: none; stroke: var(--of); stroke-width: 7; stroke-linecap: round; }
 .ranks__way circle { fill: var(--of); stroke: var(--fill-b); stroke-width: 3; }
-.ranks__way text { font-size: 13px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--ink); }
+.ranks__way text { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; fill: var(--ink); }
 .is-quiet { opacity: 0.2; }
-.ranks__name { position: absolute; right: 0; display: grid; translate: 0 -50%; color: var(--text); font-size: var(--type-0); line-height: 1.25; text-decoration: none; transition: opacity var(--time-base); }
+.ranks__name { position: absolute; inset-inline-end: 0; display: grid; translate: 0 -50%; color: var(--text); font-size: var(--type-0); line-height: var(--leading-head); text-decoration: none; transition: opacity var(--time-base); }
 .ranks__name.is-quiet { opacity: 0.4; }
 .ranks__name b { font-weight: var(--weight-name); }
-.ranks__name :is(b, small) { text-align: left; }
+.ranks__name :is(b, small) { text-align: match-parent; }
 .ranks__name small { display: flex; gap: 10px; font-size: var(--type-0); color: var(--text-2); }
 .ranks__name:is(a):hover b { text-decoration: underline; text-underline-offset: 3px; }
 .is-up { color: var(--good); }

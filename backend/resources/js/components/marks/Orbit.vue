@@ -81,18 +81,18 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
 .orbit__ring.is-out { stroke-dasharray: none; stroke: var(--rest); stroke-width: 14; }
 .orbit__cut { stroke: var(--fill-b); stroke-width: 8; stroke-linecap: round; }
 .orbit__body { position: absolute; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; translate: -50% -50%; background: var(--of); box-shadow: 0 0 0 3px var(--fill-b); color: var(--ink-of); font: inherit; text-decoration: none; cursor: pointer; transition: opacity var(--time-quick), scale var(--time-quick) var(--spring); }
-.orbit__body b { font-size: 14px; font-weight: var(--weight-name); }
+.orbit__body b { font-size: var(--type-1); font-weight: var(--weight-name); }
 .orbit__body.is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, var(--fill-b) 1.5px 5px); box-shadow: 0 0 0 3px var(--fill-b), inset 0 0 0 1.5px var(--rest-lit); }
 .orbit__body.is-quiet { opacity: 0.45; }
 .orbit__body:is(:hover, :focus-visible) { z-index: 2; scale: 1.1; outline: 3px solid var(--now); outline-offset: 3px; }
 /* What a finger finds is never smaller than a finger. */
 .orbit__body::after { content: ''; position: absolute; inset: 50%; min-inline-size: 40px; min-block-size: 40px; translate: -50% -50%; }
-.orbit__middle { position: absolute; display: grid; justify-items: center; translate: -50% -50%; text-align: center; line-height: 1.2; }
+.orbit__middle { position: absolute; display: grid; justify-items: center; translate: -50% -50%; text-align: center; line-height: var(--leading-tight); }
 .orbit__says { display: grid; margin: 0; inline-size: max-content; max-inline-size: 230px; translate: -50% -100%; }
 .orbit__side { grid-column: 1; align-self: center; min-width: 0; }
 .orbit__side.is-end { grid-column: 3; }
-.orbit__side h3 { margin: 0 0 6px; font-size: var(--type-1); font-weight: var(--weight-name); line-height: 1.35; }
-.orbit__side ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: 1.4; color: var(--text-2); }
+.orbit__side h3 { margin: 0 0 6px; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.orbit__side ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
 .orbit__side li { display: flex; align-items: center; gap: 7px; }
 .orbit__side li b { color: var(--text); font-weight: var(--weight-name); }
 .orbit__side svg { flex: none; }

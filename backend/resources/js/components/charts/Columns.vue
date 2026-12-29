@@ -13,7 +13,7 @@ import Plot from './Plot.vue';
 import RangeStrip from './RangeStrip.vue';
 import { toneOf } from './looks.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
-import { down, known, percent, reach, roundness, stretch, thickness } from './scale.js';
+import { down, known, percent, reach, roundness, stretch, thickness, wideAs } from './scale.js';
 import { useSpan, within } from './span.js';
 import { goesFrom } from '../../lib/motion.js';
 
@@ -85,6 +85,8 @@ const marks = computed(() => drawn.value.map((one) => {
         nought: down(0, scale.value),
     };
 }));
+/** A figure stands in the foot of all of them or of none: where the widest has room at both sides. */
+const widest = computed(() => Math.max(0, ...marks.value.filter(({ amount, isHatched }) => amount !== null && !isHatched).map(({ value }) => wideAs(say.short(value)))));
 const top = (index) => {
     const one = marks.value[index];
     // Over the ground of a period with no figure, not at its foot where a nought would be.
@@ -131,7 +133,7 @@ watch(() => marks.value.map(({ mark }) => mark), (now, was) => {
             <span v-for="(one, index) in marks" :key="index" class="col" :class="{ 'is-at': index === found, 'is-found': index === found && asked }" :style="{ '--n': drawn.length > 40 ? index / 6 : index, ...(one.colour ? toneOf(one.colour) : {}) }">
               <i v-if="one.plan" class="col__plan" :class="{ 'is-passed': one.isPassed }" :style="{ insetBlockStart: percent(one.plan.at), blockSize: one.isPassed ? undefined : percent(one.plan.length) }" />
               <i v-if="one.mark" class="col__bar mk" :data-at="index" :class="[one.isBelow ? 'mk--down is-foot' : 'mk--up', { 'is-worse': one.isBelow && !plain, 'is-ahead': one.isHatched, 'is-now': isTime && from + index === rest && !one.isHatched, 'has-bead': !one.isHatched && !one.isPassed && thickness(drawn.length, width) >= 24 && one.mark.length * height > 40 }]" :style="{ insetBlockStart: percent(one.mark.at), blockSize: percent(one.mark.length) }">
-                <b v-if="feet && !quiet && !one.isHatched && index !== found && thickness(drawn.length, width) >= 40 && one.mark.length * height > 78" class="col__foot">{{ say.short(one.value) }}</b>
+                <b v-if="feet && !quiet && !one.isHatched && index !== found && thickness(drawn.length, width) >= widest + 12 && one.mark.length * height > 78" class="col__foot">{{ say.short(one.value) }}</b>
               </i>
               <i v-if="one.under" class="col__bar col__under mk mk--down is-foot" :class="{ 'is-ahead': one.isHatched, 'has-bead': !one.isHatched && !one.isPassed && thickness(drawn.length, width) >= 24 && one.under.length * height > 40 }" :style="{ insetBlockStart: percent(one.under.at), blockSize: percent(one.under.length), ...toneOf(underHue) }" />
               <i v-if="one.mark && one.kind === 'part' && !one.plan" class="col__rest mk is-ahead" :style="{ insetBlockEnd: percent(1 - one.mark.at), '--over': `${one.isBelow ? 0 : (one.mark.length * height).toFixed(1)}px` }" />
@@ -156,7 +158,7 @@ watch(() => marks.value.map(({ mark }) => mark), (now, was) => {
 .col__bar.is-foot { border-radius: min(7px, var(--round)) min(7px, var(--round)) var(--round) var(--round); }
 .col__bar.is-worse:not(.is-now) { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); --foot: white; }
 .col__under { margin-block-start: 3px; }
-.col__foot { position: absolute; inset-inline: 0; inset-block-end: 8px; text-align: center; font-size: var(--type-0); font-weight: var(--weight-word); line-height: 1.3; color: var(--foot); direction: ltr; white-space: nowrap; }
+.col__foot { position: absolute; inset-inline: 0; inset-block-end: 8px; text-align: center; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-head); color: var(--foot); direction: ltr; white-space: nowrap; }
 .is-foot > .col__foot { inset-block: 8px auto; }
 .is-now > .col__foot { z-index: 1; inset-inline: 5px; border-radius: 6px; background: var(--now); color: var(--on-now); font-weight: var(--weight-name); }
 .col > .col__none { inset-block: 0; border-radius: var(--round); opacity: 0.42; }

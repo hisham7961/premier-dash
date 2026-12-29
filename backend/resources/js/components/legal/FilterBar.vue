@@ -77,7 +77,8 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 .filters > :deep(.field) > :is(.select, .input) { flex: 1 1 auto; width: auto; min-width: 0; border: 0; padding-inline: var(--space-1) var(--space-3); border-radius: var(--corner-pill); }
 /* The letters that go under the line are Arabic ones for the most part, and a field cuts off at its line. */
 .filters :deep(.input) { line-height: var(--leading-read); }
-.filters > :deep(.field) > .select { max-width: 260px; }
+/* The mark at the end of a list keeps its own room beside the words. */
+.filters > :deep(.field) > .select { max-width: 260px; padding-inline-end: calc(var(--space-6) + var(--space-1)); }
 .filters > :deep(.field) > .select--chosen { font-weight: 500; }
 .filters > :deep(.field:has(.select--chosen)) { box-shadow: inset 0 0 0 1px var(--edge); }
 .filters > :deep(.field:focus-within) { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
@@ -97,7 +98,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 /* One that stands there without a name. */
 .filters > :deep(:is(.select, .input)) { width: auto; min-width: 0; padding-inline: var(--space-4); border: 0; border-radius: var(--corner-tile); background-color: var(--control-ground, var(--tile)); }
 .filters > :deep(.input) { flex: 1 1 180px; }
-.filters > :deep(.select) { flex: 0 1 auto; max-width: 280px; }
+.filters > :deep(.select) { flex: 0 1 auto; max-width: 280px; padding-inline-end: calc(var(--space-6) + var(--space-1)); }
 .filters > :deep(.switch) { min-height: 44px; padding-inline: var(--space-4); border-radius: var(--corner-tile); background: var(--control-ground, var(--tile)); }
 
 .filters__more { min-width: 0; }

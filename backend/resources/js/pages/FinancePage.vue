@@ -20,6 +20,7 @@ import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import Gripping from '../components/layout/Gripping.vue';
 import RoundWay from '../components/layout/RoundWay.vue';
 import Piece from '../components/layout/Piece.vue';
@@ -319,8 +320,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
             </template>
         </PageHeader>
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !payload" state="loading" :rows="6" />
+        <PageComing v-if="blocked || (state === 'loading' && !payload)" :state="state" form="bay" :reach="262" :rows="[492, 236]" @retry="load" />
 
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
@@ -430,6 +430,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                         :decimals="money.decimals"
                         :label="t('finance.statement')"
                         :against="t('metric.previous')"
+                        :share-name="`${t('chart.kit.share')} ${t('current.ofInvoiced')}`"
                         :height="300"
                     />
                 </SheetPart>

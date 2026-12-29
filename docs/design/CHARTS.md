@@ -175,6 +175,7 @@ Pointer, finger and arrow keys move over it, Enter opens. `v-model:near` ties a 
 
 - `say` and `share` are what the server said, written by the page. The water computes no figure but its own thickness.
 - **The server says the sums, not which money went where.** So the lines run along the edges and are gone in the trunk, and no source has a line to a cost.
+- The words on a goal say what its share is of (`goal.of`). The goal is drawn in `--trunk`, on which white is read at 4.5 to 1 in both themes.
 - What has no figure is a dashed way without a thickness, with its name and the word for it.
 - A river needs 520 pixels for its block with the share in it; narrower it stands slim and the share stands at the name. Falls set their names in two
   rows, and in a list on a phone. Up to six sources and eight costs.
@@ -182,7 +183,8 @@ Pointer, finger and arrow keys move over it, Enter opens. `v-model:near` ties a 
 ### At the edges
 
 Every drawing stands in the gallery with nothing but noughts, one value, all alike, a giant beside dwarfs, less than nothing, missing months, sixty
-places, names of forty letters in both languages, and money of three places. A name is never cut: it turns, or it stands where it has room, or it
+places, names of forty letters in both languages, and money of three places. A bar is as long as its share of the longest, from nought, however short that makes it, with its figure at the end of its row.
+The tag of the chosen or the next place is joined to its point by a stem; a name at either edge stands within the drawing. A name is never cut: it turns, or it stands where it has room, or it
 is told by pointing and read out. A figure that would touch its neighbour gives way to the one that is larger or chosen.
 
 `ChartFrame` alone holds a drawing the kit does not have; `Plot` in it gives the axis, the names below and the figure over the chosen place.

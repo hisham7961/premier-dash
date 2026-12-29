@@ -84,6 +84,8 @@ const rise = computed(() => {
 
     return Math.min(...Array.from({ length: last - first + 1 }, (_, index) => props.top(first + index)));
 });
+/** From the figure down to its own mark, however high its neighbours made it stand. */
+const stem = computed(() => (props.head > 0 && props.top && shown.value !== null && !props.noNames ? { '--x': middle(shown.value), '--from': rise.value, '--long': Math.max(0, props.top(shown.value) - rise.value) } : null));
 const middle = (index) => (index + 0.5) / Math.max(1, props.count);
 const each = computed(() => width.value / Math.max(1, props.count));
 /** A few names may take two lines in the width of their mark; many are thinned out. */
@@ -111,6 +113,7 @@ defineExpose({ found, width });
         <i v-if="band && shown !== null" class="plot__band" :style="{ '--at': shown }" />
         <slot :at="shown" :found="found" :width="width" :asked="asked" />
       </div>
+      <i v-if="reading && stem" class="plot__stem" :style="stem" aria-hidden="true" />
       <!-- One figure stands over its mark. Several float beside the finger, on the side that has the room. -->
       <div v-if="reading" class="plot__reading" :class="head > 0 ? 'plot__reading--mark' : ['plot__reading--beside', { 'plot__reading--back': middle(shown) > 0.5 }]" :style="{ '--x': middle(shown), '--y': rise }" aria-hidden="true">
         <p v-if="head > 0" class="plot__pill" :class="{ 'is-brief': isBrief }" :dir="direction"><span v-if="reading.name && !isBrief">{{ isolateFigures(reading.name) }}</span><strong>{{ isBrief ? reading.brief : reading.lines[0]?.text }}</strong><strong v-if="reading.lines[1] && !isBrief" class="plot__second"><i :style="toneOf(reading.lines[1].colour)" />{{ reading.lines[1].text }}</strong><em v-if="reading.note && (!isBrief || reading.stays)">{{ isolateFigures(reading.note) }}</em></p>
@@ -151,6 +154,7 @@ defineExpose({ found, width });
 }
 .plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(min(0px, 100cqw - 100%), var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
 .plot__reading--mark { inline-size: max-content; max-inline-size: calc(100cqw + var(--spare)); }
+.plot__stem { position: absolute; z-index: 1; inset-block-start: 0; inset-inline-start: 0; inline-size: 2.5px; block-size: calc(var(--long) * 100cqh + 9px); background: var(--now); pointer-events: none; transform: translate(calc(var(--way) * (var(--x) * 100cqw - 1.25px)), calc(var(--from) * 100cqh - 9px)); }
 .plot__pill { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0; padding: 2px 13px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; box-shadow: 0 8px 18px -6px var(--shade); }
 .plot__pill strong { font-weight: var(--weight-name); }
 .plot__pill.is-brief { padding: 1px 12px; }

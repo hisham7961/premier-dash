@@ -55,7 +55,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 @keyframes rise { from { transform: scaleY(0.02); } }
 .ages__band.credit { fill: none; stroke: var(--text); stroke-width: 2; }
 .ages__floor { stroke: var(--text); opacity: 0.6; }
-.ages__figure { font-size: 14px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--text); }
-.ages--slim .ages__figure { font-size: 13px; }
-.ages__name { font-size: 12px; text-anchor: middle; fill: var(--text); }
+.ages__figure { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; fill: var(--text); }
+.ages--slim .ages__figure { font-size: var(--type-1); }
+.ages__name { font-size: var(--type-0); text-anchor: middle; fill: var(--text); }
 </style>

@@ -39,14 +39,15 @@ const share = (cell) => known(cell.share);
 <style scoped>
 .caps { container-type: inline-size; overflow-x: auto; border-radius: 16px; }
 .caps table { inline-size: 100%; border-collapse: separate; border-spacing: 8px 8px; margin: -8px; }
-.caps thead :is(th, td) { padding: 0; font-size: var(--type-0); font-weight: var(--weight-word); line-height: 1.3; color: var(--text-2); text-align: start; vertical-align: bottom; }
-.caps tbody th { position: sticky; inset-inline-start: 0; z-index: 1; inline-size: 30%; min-inline-size: 104px; padding: 0; background: linear-gradient(var(--fill-a), var(--fill-b)); background-attachment: fixed; font-size: var(--type-1); font-weight: var(--weight-word); line-height: 1.35; text-align: start; }
+.caps thead :is(th, td) { padding: 0; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-head); color: var(--text-2); text-align: start; vertical-align: bottom; }
+.caps tbody th { position: sticky; inset-inline-start: 0; z-index: 1; inline-size: 30%; min-inline-size: 104px; padding: 0; background: linear-gradient(var(--fill-a), var(--fill-b)); background-attachment: fixed; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); text-align: start; }
 .caps th a { color: inherit; text-underline-offset: 3px; }
 .caps td { min-inline-size: 78px; padding: 0; }
 .caps__one { position: relative; display: block; block-size: 40px; border-radius: 20px; overflow: hidden; background: var(--rest); color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); line-height: 40px; text-decoration: none; }
 .caps__one i { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: max(var(--part), 14px); border-radius: 20px; background: var(--of); }
-.caps__one > span { position: relative; display: block; padding-inline: 14px; text-align: left; }
-.caps__one:dir(rtl) > span { text-align: right; }
+.caps__one > span { position: relative; display: block; padding-inline: 14px; text-align: start; }
+/* The figure runs from left to right in either language, and begins where the capsule does. */
+.caps__one:dir(rtl) > span { text-align: end; }
 /* The figure in the ink of the fill where the fill lies under it, and in the ink of the piece beside it. */
 .caps__one .is-in { position: absolute; inset: 0; color: var(--ink-of); clip-path: inset(0 calc(100% - var(--part)) 0 0); }
 .caps__one:dir(rtl) .is-in { clip-path: inset(0 0 0 calc(100% - var(--part))); }

@@ -38,7 +38,7 @@ export function nameOf(colour) {
 export function toneOf(colour) {
     if (!colour) return null;
     const hue = nameOf(colour);
-    if (hue) return { '--a': `var(--${hue}-lit)`, '--b': `var(--${hue}-hue)`, '--c': `var(--${hue}-deep)`, '--foot': `var(--foot-${hue}, white)`, '--ink-b': `var(--${hue}-on)` };
+    if (hue) return { '--a': `var(--${hue}-lit)`, '--b': `var(--${hue}-hue)`, '--c': `var(--${hue}-deep)`, '--foot': `var(${`--foot-${hue}`}, white)`, '--ink-b': `var(--${hue}-on)` };
 
     return { '--a': `color-mix(in oklab, ${colour} 60%, white)`, '--b': colour, '--c': `color-mix(in oklab, ${colour} 70%, black)` };
 }

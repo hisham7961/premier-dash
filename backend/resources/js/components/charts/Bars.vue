@@ -143,7 +143,7 @@ watch(lines, () => {
 .bars__strip { display: flex; gap: 4px; block-size: 64px; margin-block-end: var(--space-4); }
 .bars__strip i { --round: 18px; position: relative; display: grid; place-items: center; flex: 1 1 0; min-inline-size: 4px; border-radius: min(18px, 50%) / 18px; transition: opacity var(--time-base) var(--spring); overflow: hidden; font-style: normal; }
 .bars__strip b { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--foot); }
-.bars__strip .is-large b { font-size: 26px; font-weight: var(--weight-figure); }
+.bars__strip .is-large b { font-size: var(--type-5); font-weight: var(--weight-figure); }
 .bars__strip .is-ahead b { padding: 0 6px; border-radius: 8px; background: var(--behind); color: var(--text); }
 .bars__list.is-parts { grid-template-columns: [mark] auto [name] minmax(0, 1fr) [figure] auto; column-gap: var(--space-3); }
 /* Parts of a whole read down their figures, held apart by the room between them and not by a rule. */

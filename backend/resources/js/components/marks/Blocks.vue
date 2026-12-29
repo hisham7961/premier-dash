@@ -62,6 +62,6 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .block-body--down { transform-origin: 50% 0; }
 .blocks__edge { fill: none; stroke: var(--hue); stroke-width: 1.5; }
 @keyframes rise { from { transform: scaleY(0.05); } }
-.blocks__figure { font-size: 15px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--text); }
-.blocks__name { font-size: 12px; text-anchor: middle; fill: var(--text-2); }
+.blocks__figure { font-size: var(--type-2); font-weight: var(--weight-name); text-anchor: middle; fill: var(--text); }
+.blocks__name { font-size: var(--type-0); text-anchor: middle; fill: var(--text-2); }
 </style>

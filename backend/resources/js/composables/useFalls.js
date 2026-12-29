@@ -49,7 +49,7 @@ export function useFalls(figures) {
                 { after: 'cost_of_sales', name: t('current.gross'), say: short(profit.gross_profit?.value) },
                 { after: drops.filter(({ key }) => key !== 'unclassified_expenses').at(-1).key, name: t('finance.operating_profit'), say: short(profit.operating_profit?.value) },
             ],
-            goal: { key: 'net', name: t('finance.net_profit'), value: net, say: short(net), share: share ?? short(net), hue: 'violet' },
+            goal: { key: 'net', name: t('finance.net_profit'), value: net, say: short(net), share: share ?? short(net), of: share ? t('current.ofLedger') : null, hue: 'violet' },
         };
     });
 }

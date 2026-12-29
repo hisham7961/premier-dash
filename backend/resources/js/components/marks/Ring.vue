@@ -50,6 +50,6 @@ svg { display: block; }
 .ring__part--quiet { opacity: 0.35; }
 @keyframes turn { from { opacity: 0; transform: rotate(-50deg) scale(0.92); } }
 .ring__middle { position: absolute; inset: 24%; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; }
-.ring__middle :deep(b) { font-size: 28px; line-height: 1.1; font-weight: var(--weight-figure); direction: ltr; }
-.ring__middle :deep(span) { font-size: var(--type-0); line-height: 1.3; color: var(--text-3); }
+.ring__middle :deep(b) { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); direction: ltr; }
+.ring__middle :deep(span) { font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
 </style>

@@ -41,7 +41,7 @@ export function useRiver(figures) {
                 ...(Number(open) > 0 ? [{ key: 'open', name: t('current.unclassified'), value: open, hue: 'orchid', say: short(open), isUnsure: true }] : []),
             ],
             goal: {
-                key: 'net', name: t('dashboard.net_profit'), value: net.value, say: short(net.value), nameIn: t('current.left'), hue: 'violet',
+                key: 'net', name: t('dashboard.net_profit'), value: net.value, say: short(net.value), nameIn: t('current.left'), of: t('current.ofInvoiced'), hue: 'violet',
                 share: formatPercent((Number(net.value) / total) * 100, { locale: locale.value, decimals: 1 }),
             },
             gates: [{ key: 'in', name: t('current.invoiced'), say: short(invoiced.value) }],

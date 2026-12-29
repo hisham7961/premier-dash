@@ -88,7 +88,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .land__tile p:first-child { padding-block-start: 11px; font-weight: var(--weight-word); }
 .land__tile .land__figure { flex: none; padding-block-end: 12px; white-space: nowrap; }
 .land__figure strong { font-size: var(--type-3); font-weight: var(--weight-figure); }
-.is-large .land__figure strong { font-size: var(--type-5); line-height: 1.1; }
+.is-large .land__figure strong { font-size: var(--type-5); line-height: var(--leading-tight); }
 .land__figure span { font-size: var(--type-0); }
 .land__tile.is-rest { background: var(--hatching) padding-box; }
 .land__tile.is-at { box-shadow: 0 0 0 1px var(--behind), 0 0 0 3.5px var(--now); }

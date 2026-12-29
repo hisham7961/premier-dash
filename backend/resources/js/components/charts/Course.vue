@@ -115,24 +115,28 @@ const dots = computed(() => props.lines.flatMap((line, order) => {
     return values.map((value, index) => ({ value, index })).filter(({ value, index }) => value !== null && (
         unsure.has(index + from.value) || (shaped.value !== 'step' && values.length <= 31)
         || (values[index - 1] ?? null) === null && (values[index + 1] ?? null) === null || (isAlone.value && index === last && props.ahead.length === 0)
-    )).map(({ value, index }) => ({ isLast: isAlone.value && index === last && props.ahead.length === 0 && props.partFrom === null, key: `${line.key}-${index}`, x: middleOf(index), y: down(value, scale.value), colour: colourOf(line, order), look: unsure.has(index + from.value) ? 'ring' : isAlone.value ? 'bead' : markOf(order), order }));
+    )).map(({ value, index }) => ({ isLast: isAlone.value && index === last && props.ahead.length === 0, key: `${line.key}-${index}`, x: middleOf(index), y: down(value, scale.value), colour: colourOf(line, order), look: unsure.has(index + from.value) ? 'ring' : isAlone.value ? 'bead' : markOf(order), order }));
 }));
 const flagged = computed(() => props.flags.map((place) => ({ place, index: place - from.value, y: down(props.lines[0]?.values[place], scale.value) })).filter(({ index, y }) => index >= 0 && index < drawn.value.length && y !== null));
 const touched = (index) => props.lines.map((line, order) => ({ key: line.key, y: down(whole(line.values)[index], scale.value), colour: colourOf(line, order) })).filter(({ y }) => y !== null);
 const plot = ref(null);
-/** One line says its last figure where it ends, over everything the words stand on or under it, whichever has the room. */
+/** One line says its last figure where it ends, or the first that is expected where today is, over everything the words stand on or under it, whichever has the room. */
 const ends = computed(() => {
-    if (!isAlone.value || props.ahead.length > 0 || drawn.value.length < 2) return null;
-    const values = whole(props.lines[0].values);
-    const index = values.findLastIndex((value) => known(value) !== null);
+    if (!isAlone.value || drawn.value.length < 2) return null;
+    const isAhead = props.ahead.length > 0;
+    const values = isAhead ? pills.value.map((one) => one?.high ?? one?.middle ?? null) : whole(props.lines[0].values);
+    const index = isAhead ? values.findIndex((value) => known(value) !== null) : values.findLastIndex((value) => known(value) !== null);
     if (index < 0) return null;
-    const text = say.short(values[index]);
+    const text = say.short(isAhead ? pills.value[index].middle : values[index]);
     const covers = values.length * Math.min(0.5, (wideAs(text) + 6) / Math.max(1, plot.value?.width ?? 640));
-    const near = values.slice(Math.max(0, Math.floor(index + 1 - covers + 0.1)), index + 1).map((value) => down(value, scale.value)).filter((y) => y !== null);
+    const near = (isAhead ? values.slice(index, Math.ceil(index + covers)) : values.slice(Math.max(0, Math.floor(index + 1 - covers + 0.1)), index + 1)).map((value) => down(value, scale.value)).filter((y) => y !== null);
     const [top, foot] = [Math.min(...near), Math.max(...near)];
     const isUnder = top < 0.14 && foot < 0.84;
 
-    return { x: (index + 1) / values.length, y: isUnder ? foot : Math.max(top, 0.1), isUnder, text };
+    // Its own mark, and the way from there to where the words found room.
+    const own = down(isAhead ? pills.value[index].middle : values[index], scale.value), stands = isUnder ? foot : Math.max(top, 0.1);
+
+    return { isAhead, x: (isAhead ? index : index + 1) / values.length, mid: middleOf(index), own, from: Math.min(own, stands), long: Math.abs(own - stands), y: stands, isUnder, text };
 });
 const today = computed(() => { const place = past.value - from.value; return props.ahead.length > 0 && place > 0 && place < drawn.value.length ? place / drawn.value.length : null; });
 
@@ -164,7 +168,7 @@ function read(index) {
 const hasBefore = computed(() => props.lines.some((line) => line.before?.some((value) => known(value) !== null)));
 const legend = computed(() => [
     ...(isAlone.value ? [] : props.lines.map((line, index) => ({ key: line.key, name: line.name, look: line.look === 'dashed' ? 'dashed' : 'line', colour: colourOf(line, index) }))),
-    ...(props.ahead.length > 0 ? [{ key: 'ahead', name: props.aheadName ?? t('chart.kit.forecast'), look: 'hatched' }] : []),
+    ...(props.ahead.length > 0 ? [{ key: 'ahead', name: props.aheadName ?? t('chart.kit.forecast'), ...(props.ahead.some((one) => known(one.low) !== null && known(one.high) !== null) ? { look: 'hatched' } : { look: 'dashed', colour: 'var(--text)' }) }] : []),
     ...(props.band && props.bandName ? [{ key: 'band', name: props.bandName, look: 'hatched' }] : []),
     ...(props.lines.some((line) => line.unsure?.length > 0) ? [{ key: 'unsure', name: t('metric.estimate'), look: 'ring' }] : []),
     ...(compare.value && hasBefore.value ? [{ key: 'before', name: t('chart.kit.before'), look: 'dashed' }] : []),
@@ -207,7 +211,9 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
         <i v-for="mark in marks" :key="mark.at" class="course__mark" :style="{ insetInlineStart: percent(middleOf(mark.at - from)) }"><b>{{ mark.number ?? '' }}</b></i>
         <i v-for="dot in dots" :key="dot.key" class="course__dot" :class="[`is-${dot.look}`, { 'is-last': dot.isLast }]" :style="{ insetInlineStart: percent(dot.x), insetBlockStart: percent(dot.y), '--of': dot.colour }" />
         <i v-for="one in flagged" :key="`f${one.place}`" class="course__flag" :style="{ insetInlineStart: percent(middleOf(one.index)), insetBlockStart: percent(one.y) }" />
-        <b v-if="ends && under === null" class="course__end" :class="{ 'is-under': ends.isUnder }" :style="{ insetInlineEnd: percent(1 - ends.x), insetBlockStart: percent(ends.y) }">{{ ends.text }}</b>
+        <i v-if="ends && under === null" class="course__stem" :class="{ 'is-under': ends.isUnder }" :style="{ insetInlineStart: percent(ends.mid), insetBlockStart: percent(ends.from), '--long': ends.long }" />
+        <b v-if="ends && under === null" class="course__end" :class="{ 'is-under': ends.isUnder }" :style="{ [ends.isAhead ? 'insetInlineStart' : 'insetInlineEnd']: percent(ends.isAhead ? ends.x : 1 - ends.x), insetBlockStart: percent(ends.y) }">{{ ends.text }}</b>
+        <i v-if="ends?.isAhead" class="course__dot course__next" :style="{ insetInlineStart: percent(ends.mid), insetBlockStart: percent(ends.own) }" />
         <template v-if="under !== null"><i v-for="one in touched(under)" :key="`t${one.key}`" class="course__dot course__dot--at" :style="{ insetInlineStart: percent(middleOf(under)), insetBlockStart: percent(one.y), '--of': one.colour }" /></template>
       </template>
     </Plot>
@@ -240,12 +246,16 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 .course__dot { position: absolute; inline-size: 9px; block-size: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--of); box-shadow: 0 0 0 2.5px var(--behind); }
 .course__dot.is-bead { background: var(--behind); box-shadow: inset 0 0 0 2.6px var(--a); }
 .course__dot.is-bead.is-last { inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; background: var(--now); box-shadow: 0 0 0 4px var(--behind); }
+/* What comes next is not there yet: the same mark, and hollow. */
+.course__next { inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; background: var(--behind); box-shadow: inset 0 0 0 3px var(--now), 0 0 0 3px var(--behind); }
 .course__dot.is-square, .course__dot.is-corner { border-radius: 1.5px; }
 .course__dot.is-corner, .course__dot.is-diamond { rotate: 45deg; }
 .course__dot.is-ring, .course__dot.is-frame, .course__dot.is-diamond { background: var(--behind); box-shadow: inset 0 0 0 2px var(--of); }
 .course__dot.is-frame, .course__dot.is-diamond { border-radius: 1.5px; }
 .course__dot--at { inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; background: var(--of); box-shadow: 0 0 0 4px var(--behind); }
 .course__end { position: absolute; padding: 2px 12px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); transform: translateY(calc(-100% - 12px)); }
+.course__stem { position: absolute; inline-size: 2.5px; margin-inline-start: -1.25px; block-size: calc(var(--long) * 100cqh + 13px); translate: 0 -13px; background: var(--now); }
+.course__stem.is-under { translate: 0 2px; }
 .course__end.is-under { transform: translateY(14px); }
 .course__flag { position: absolute; inline-size: 16px; block-size: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--watch); }
 </style>

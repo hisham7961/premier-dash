@@ -21,6 +21,7 @@ import ChangeBadge from '../components/ChangeBadge.vue';
 import StateBlock from '../components/StateBlock.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
 import RankingPanel from '../components/RankingPanel.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
 import DotCount from '../components/layout/DotCount.vue';
 import NeedsYou from '../components/layout/NeedsYou.vue';
@@ -110,13 +111,15 @@ const most = computed(() => {
 const atDay = ref(null);
 const finding = computed(() => (most.value === null ? null : t('sales.mostOnOne', { when: most.value.name, share: formatPercent(String(most.value.share), { locale: locale.value, decimals: 0 }) })));
 
+/** The steps the server may send, each with its own sentence: a column of a month is not the revenue of a day. */
+const STEPS = ['day', 'week', 'month', 'quarter', 'year'];
 /** What the columns are in, and why a figure beside them is not there. */
 const notes = computed(() => {
     const currency = trend.value?.total?.currency ?? meta.value?.currency ?? null;
     const units = totals.value.units_sold;
 
     return [
-        currency ? t('sales.trendNote', { currency, basis: t(`sales.${headlineKey.value}`) }) : null,
+        currency ? t(`sales.trendNotes.${STEPS.includes(trend.value?.granularity) ? trend.value.granularity : 'day'}`, { currency, basis: t(`sales.${headlineKey.value}`) }) : null,
         units && !isAvailable(units) ? unavailableText(units, t, locale.value) : null,
     ].filter(Boolean);
 });
@@ -153,9 +156,6 @@ const seesAnalysis = computed(() => !auth.closedPartOf('sales', 'analysis'));
 
 onMounted(loadAll);
 watch(() => filters.query, loadAll, { deep: true });
-
-/** So many dots in a row that all of them together fill a room so many times as wide as it is high. */
-const acrossOf = (count, shape) => Math.max(6, Math.ceil(Math.sqrt(Math.min(count, 192) * shape)));
 </script>
 
 <template>
@@ -166,8 +166,7 @@ const acrossOf = (count, shape) => Math.max(6, Math.ceil(Math.sqrt(Math.min(coun
             </template>
         </PageHeader>
 
-        <StateBlock v-if="blocked" :state="state" page @retry="loadAll" />
-        <StateBlock v-else-if="state === 'loading' && !payload" state="loading" page :rows="6" />
+        <PageComing v-if="blocked || (state === 'loading' && !payload)" :state="state" form="bay" :reach="60" :rows="[500, 262]" @retry="loadAll" />
 
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
@@ -176,7 +175,7 @@ const acrossOf = (count, shape) => Math.max(6, Math.ceil(Math.sqrt(Math.min(coun
                 What was sold takes the whole first window, on the columns of its days. What waits rises into its foot, one dot for
                 each of them, and what else is under way stands beside it as blocks of its own matter.
             -->
-            <LeadArea :label="t('sales.value')" :period="about" :metric="headline" :finding="finding" :facts="facts" :form="isBeside ? 'bay' : null" :rows="[446, 232]">
+            <LeadArea :label="t('sales.value')" :period="about" :metric="headline" :finding="finding" :facts="facts" :form="isBeside ? 'bay' : null" :reach="60" :rows="[500, 262]">
                 <template v-if="movement?.percent" #change>
                     <ChangeBadge
                         :percent="movement.percent"
@@ -194,8 +193,7 @@ const acrossOf = (count, shape) => Math.max(6, Math.ceil(Math.sqrt(Math.min(coun
                     :currency="trend.total?.currency"
                     :decimals="trend.total?.decimals ?? 2"
                     :label="t('dashboard.trend')"
-                    :notes="notes"
-                    :height="224"
+                    :height="280"
                 />
                 <StateBlock
                     v-else
@@ -203,12 +201,13 @@ const acrossOf = (count, shape) => Math.max(6, Math.ceil(Math.sqrt(Math.min(coun
                     :retryable="false"
                     :body="emptyText(trend?.total, t('table.noResults'), t, locale)"
                 />
+                <NoteLine :notes="notes" />
 
                 <!-- That nothing waits is said once everybody has answered, and not while one of them is still asked. -->
                 <template v-if="isBeside" #beside="{ grips }">
                     <Tile v-if="waiting.length === 0 && counts.isAsking.value" :title="t('finance.needsYou')" loading />
                     <NeedsYou v-else :title="t('finance.needsYou')" :items="waiting" :nothing="t('sales.nothingWaits')" :grips="grips">
-                        <template #first="{ item }"><DotCount v-if="item.count" class="waits__dots" :count="item.count" :across="acrossOf(item.count, 1.8)" /></template>
+                        <template #first="{ item }"><DotCount v-if="item.count" class="waits__dots" :count="item.count" :lines="9" /></template>
                         <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
                     </NeedsYou>
                 </template>
@@ -217,7 +216,7 @@ const acrossOf = (count, shape) => Math.max(6, Math.ceil(Math.sqrt(Math.min(coun
                     <Tile v-for="one in waiting.slice(1)" :key="one.key" :title="one.kind" :hue="one.hue" :to="one.to">
                         <p class="also__figure big"><FigureText :metric="one.figure.metric" :kind="one.figure.kind ?? 'money'" /></p>
                         <p v-if="one.title ?? one.note" class="also__says">{{ one.title ?? one.note }}</p>
-                        <DotCount v-if="one.count" class="also__dots" :count="one.count" :across="acrossOf(one.count, 1.7)" />
+                        <DotCount v-if="one.count" class="also__dots" :count="one.count" :lines="9" />
                     </Tile>
                 </template>
             </LeadArea>

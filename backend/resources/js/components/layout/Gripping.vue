@@ -27,6 +27,8 @@ const props = defineProps({
     reach: { type: Number, default: 176 },
     /** What stands beside is read before the lead, and where the pieces come apart it stands above it. */
     besideFirst: Boolean,
+    /** In a `bay`: the pieces under the lead are as wide as each other, where the first has no more to say than the next. */
+    even: Boolean,
     /** The least height of each row. */
     rows: { type: Array, default: () => [200, 208] },
 });
@@ -46,7 +48,7 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 </script>
 
 <template>
-  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
+  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
     <div v-if="$slots.beside && besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
     <div class="gripping__lead"><slot name="lead" :grips="LEAD[form]()" /></div>
     <div v-if="$slots.beside && !besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
@@ -68,7 +70,6 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 .is-gripping.gripping--step > .gripping__lead :deep(> .tile > .tile__head) { min-block-size: 64px; }
 .is-gripping.gripping--step > .gripping__beside :deep(> .tile > .tile__body) { padding-inline-start: var(--reach); }
 .is-gripping.gripping--bay > .gripping__lead { --clear: calc((100% + 10px) * var(--lead-wide) / 12); }
-.is-gripping.gripping--bay > .gripping__lead :deep(.area__drawing) { padding-inline-end: var(--clear); }
 .is-gripping:not(.gripping--plain) { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(var(--row-1), auto) minmax(var(--row-2), auto); }
 
 .is-gripping.gripping--step > .gripping__lead { grid-column: 1 / span var(--lead-wide); grid-row: 1 / 3; }
@@ -80,5 +81,5 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 .is-gripping.gripping--bay > .gripping__lead { grid-column: 1 / -1; grid-row: 1; }
 .is-gripping.gripping--bay > .gripping__beside { grid-column: calc(13 - var(--lead-wide)) / -1; grid-row: 2; margin-block-start: calc(-1 * var(--rise)); }
 .is-gripping.gripping--bay > .gripping__others { grid-column: 1 / span calc(12 - var(--lead-wide)); grid-row: 2; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
-.is-gripping.gripping--bay > .gripping__others > :deep(:first-child:nth-last-child(2)) { grid-column: span 2 !important; }
+.is-gripping.gripping--bay:not(.gripping--even) > .gripping__others > :deep(:first-child:nth-last-child(2)) { grid-column: span 2 !important; }
 </style>

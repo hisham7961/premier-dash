@@ -49,6 +49,8 @@ const closed = computed(() => {
         </AlertBanner>
         <slot />
     </div>
+    <!-- A page that knows its own shape draws it here (`coming`), with the same state and the same way to ask again. -->
+    <slot v-else-if="$slots.coming" name="coming" :state="state === 'idle' ? 'loading' : state" :closed="closed" :again="() => resource.load()" />
     <StateBlock
         v-else
         :state="state === 'idle' ? 'loading' : state"

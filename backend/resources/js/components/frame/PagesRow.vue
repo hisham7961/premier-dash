@@ -83,6 +83,8 @@ onMounted(() => {
     fit();
     watches = new ResizeObserver(fit);
     if (outer.value) watches.observe(outer.value);
+    // What stands after the row may come later than the row, and takes of its room.
+    [...outer.value?.children ?? []].filter((one) => one !== row.value && one.dataset?.more === undefined).forEach((one) => watches.observe(one));
     document.fonts?.ready?.then(fit);
 });
 onBeforeUnmount(() => watches?.disconnect());

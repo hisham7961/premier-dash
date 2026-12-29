@@ -9,15 +9,17 @@
 | `Piece` | the outline itself: one path, so that a corner can be cut out or a neighbour let in and the light still runs along the whole edge | `hue`, `cuts` and `grips` `{ ts, te, be, bs: [wide, high] }`; slot `cut` |
 | `Tile` | one matter, with its name, its way on and its states | `title period wide tall rank hue tint icon to loading grips`; slots `acts` |
 | `TileGrid` | twelve columns for tiles of different rank | |
-| `Gripping` | two pieces that grip into each other and what stands round them | `form` `step` `bay` `plain`, `wide`, `reach`, `rows`; slots `lead` and `beside` with `{ grips }`, the rest by default |
-| `LeadArea` | the first window of a page about one figure: the figure, four beside it, the drawing, and what waits rising into its foot | `label period metric facts finding form rows beside-first` (what is confirmed wrong is read before the share). A fact writes its currency where the figure that leads does not say it; slots `change acts beside others` |
+| `Gripping` | two pieces that grip into each other and what stands round them | `form` `step` `bay` `plain`, `wide`, `reach`, `rows`, `even` (what stands under the lead is equally wide); slots `lead` and `beside` with `{ grips }`, the rest by default |
+| `LeadArea` | the first window of a page about one figure: the figure, four beside it, the drawing, and what waits rising into its foot | `label period metric facts finding form rows reach across even beside-first` (what is confirmed wrong is read before the share). A fact writes its currency where the figure that leads does not say it; slots `change acts beside others foot` |
 | `NeedsYou` | what waits, on the one lime of the window; the first can be decided there | `title items nothing grips`; slots `first acts` |
 | `RoundWay` | the round button of a cut corner | `to label`, or `icon` and a press; `on` within a block |
 | `Strip` | three to six figures over a register, a record or a form | `items` |
-| `DotCount` | how many wait: one dot is one thing. `across` is the least in a row; in a wide place more stand beside each other and a dot stays a dot | `count across most hue` |
+| `DotCount` | how many wait: one dot is one thing, and a dot is as large everywhere; in a wide place more stand beside each other. `lines` is how many rows it may take before a dot stands for several and says so | `count lines hue` |
+| `PageComing` | a page before its figures: the shape of its first pieces while they come, and what is wrong with the way on once they do not. In the slot `coming` of `ResourceState` | `state told form wide reach rows`, `@retry` |
+| `legal/FoldedPart` | the same matter once more in words, behind its name | |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |
-| `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it | |
+| `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it; under 1080 the chosen one leads, what waits stands under it and the names follow | |
 | `Workbench`, `FormAndEffect` | what is built, and what it comes to | |
 | `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows; the head of one record; a paper and its parts | |
 
@@ -29,7 +31,7 @@ A tile `hue` makes the whole piece a block of that matter; `tint` only gives its
 |---|---|
 | `SideNav`, `lib/menu.js` | the rail; and what the menu holds, which the rail, the map and the search read alike |
 | `TopBar` | name, search, scope, state, person; under it the pages of the center |
-| `frame/PageMap` | every center and page, and the search over them (Ctrl K) |
+| `frame/PageMap` | every center first, at any width, then the pages of the chosen one, and the search over them (Ctrl K). A sign at the foot says that more pages lie below |
 | `frame/CenterLight` | the light of a center: its pattern in its two hues, behind what is read |
 | `lib/centerOf.js` | which center a page is of, and which hue a place has on the map |
 | `useSlidingMark` | a mark that slides to the chosen one |
@@ -38,10 +40,12 @@ A tile `hue` makes the whole piece a block of that matter; `tint` only gives its
 
 | Part | One thing it is for |
 |---|---|
-| `DayLine` | things that end on a day, along the days: what is past to one side of today, what comes to the other. `items today height names`, `v-model:near`, `@choose` |
+| `DayLine` | things that end on a day, along the days: what is past to one side of today, what comes to the other. The days that are gone are whole. What has no room for its name on the line is named under it. `items today height names chosen` (the one read elsewhere: a ring, and the others keep their light), `v-model:near`, `@choose` |
+| `marks/Abacus` | which of so many hold for several questions at once: a thing a column, a question a row, its count at the end of the row. The rows are no parts of a whole |
+| `legal/tower/Waits` | what is late, or soon, as a block of its matter: a sentence and its dots for each |
 | `current/River` with `useRiver` | from the countries to what is left. The composable gives nothing where the parts do not come to the whole, and the page leaves the place out |
 | `current/Falls` with `useFalls` | the same by account, seen from the side; where it gives nothing the page draws `Split` |
-| `legal/calendar/MonthsAhead` | the days ahead as squares, the fuller the brighter |
+| `legal/calendar/MonthsAhead` | the days ahead as squares, the fuller the brighter, with what each strength means under them; on a phone one whole month, and the names of its neighbours lead to them |
 | `WeekShares` | what each day of the week carries of a period |
 
 A row that is pointed at and its place in a drawing share one `near`: the page holds it, both take it by `v-model:near`.

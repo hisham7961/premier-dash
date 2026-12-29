@@ -97,7 +97,7 @@ A drawing fills its piece. Where a block is half empty the drawing is too small 
 | A strip | `Strip` | three to six figures over a register, a record or a form |
 | A pair | `Gripping`, `LeadArea form` | what leads and what waits, or two that belong together |
 
-**States of a piece.** Pointed at: the round button turns, the edge lights, what belongs to it elsewhere stays and the rest steps back; let go, all of it comes back. At rest nothing is dimmed. Focus: a ring of 2 in `--signal-ink`. Pressed: 0.98. Loading: the shape of what comes.
+**States of a piece.** Pointed at: the round button turns, the edge lights, what belongs to it elsewhere stays and the rest steps back; let go, all of it comes back. At rest nothing is dimmed. Focus: a ring of 2 in `--signal-ink`. Pressed: 0.98. Loading: the shape of what comes (`PageComing` for a page), dark where the lead will be dark.
 
 ## Compositions
 
@@ -147,7 +147,7 @@ One figure is a figure and no drawing. Never two scales, never a map, never a ri
 
 **Map and search** (Ctrl K) are one place: the field over everything, a coloured piece for each center, and on a black piece the pages of the chosen one. What is found takes the place of the map.
 
-**Head.** The name of the page and, in capsules, search, whose figures and which days, the state of the data, notices, the person. Under it one row with the pages of the center; what has no room is under "more". From 900 to 1240 the search is its sign alone. Under 900 the rail gives way to one button that opens the map.
+**Head.** The name of the page and, in capsules, search, whose figures and which days, the state of the data, notices, the person. Under it one row with the pages of the center; what has no room is under "more". From 900 to 1240 the search is its sign alone. Under 900 the rail gives way to one button that opens the map, where every center is in sight before any page. A control keeps its mark: a name that needs more room goes on in a second line, and never runs under it. What a page is there for stands behind one mark at the end of the row of its pages, and not over its first figure.
 
 ## Movement
 
@@ -167,6 +167,9 @@ Everything is written with start and end, never with left and right. Time runs w
 - Two pieces of lime in one window; or lime for what is merely good.
 - The highest column marked as if it were now. The wave is for now alone.
 - Everything dimmed at rest because something is chosen from the start.
+- One question with two answers on a page, each on its own basis. The basis stands beside the figure: of net invoiced, of ledger revenue, by orders.
+- A tag that floats. It is joined to its mark by a stem.
+- A figure said twice in one window.
 - A drawing under the round button. In a cut corner nothing stands but the button.
 - A hue taken because it is pretty. Ask what the matter is.
 - Hatching for decoration. It says: this did not happen, or is not known.

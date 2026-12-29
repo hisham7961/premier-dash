@@ -25,10 +25,10 @@ const drawn = computed(() => props.items.map((one, i) => ({ ...one, i, share: Ma
 .reaches { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .reaches li { flex: 1 1 0; min-width: 0; }
 .reaches :is(a, li > span) { display: grid; grid-template-columns: 100%; justify-items: center; gap: 6px; color: var(--text); text-align: center; text-decoration: none; }
-.reaches b { font-size: var(--type-1); font-weight: 600; }
+.reaches b { font-size: var(--type-1); font-weight: var(--weight-name); }
 .reaches__tube { position: relative; inline-size: 100%; max-inline-size: 46px; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 45%, transparent); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 38%, transparent) 0 2px, transparent 2px 7px); }
 .reaches__tube i { position: absolute; inset-inline: 0; inset-block-end: 0; border-radius: 15px; background: var(--text); animation: fill 640ms var(--spring) both; animation-delay: calc(var(--i) * 60ms); }
 @keyframes fill { from { block-size: 0; } }
-.reaches small { font-size: 12px; line-height: 1.3; min-block-size: 2.6em; }
+.reaches small { font-size: var(--type-0); line-height: var(--leading-head); min-block-size: 2.6em; }
 .reaches a:hover small { text-decoration: underline; }
 </style>

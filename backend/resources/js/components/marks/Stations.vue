@@ -51,7 +51,7 @@ const isBehind = (n) => ['done', 'now'].includes(props.items[n].state) || props.
 .way__tick { fill: none; stroke: var(--teal-on); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .is-late .way__tick { stroke: var(--coral-on); }
 .way__bead { fill: var(--on-now); }
-.way__words { display: grid; gap: 1px; max-inline-size: 100%; padding-inline: 8px; font-size: var(--type-0); line-height: 1.4; color: var(--text-2); }
+.way__words { display: grid; gap: 0; max-inline-size: 100%; padding-inline: 8px; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
 /* A name in the other language stands under its station like the rest. */
 .way__words :is(a, b) { text-align: inherit; color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); text-underline-offset: 3px; }
 .way__words em { font-style: normal; font-weight: var(--weight-name); color: var(--text); }

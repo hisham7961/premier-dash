@@ -16,6 +16,7 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import Gripping from '../components/layout/Gripping.vue';
 import Piece from '../components/layout/Piece.vue';
 import Tile from '../components/layout/Tile.vue';
@@ -259,8 +260,7 @@ watch(() => filters.query, () => {
             </template>
         </PageHeader>
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !payload" state="loading" :rows="6" />
+        <PageComing v-if="blocked || (state === 'loading' && !payload)" :state="state" :rows="[196, 206]" @retry="load" />
 
         <!--
             An empty scope is not an empty result. Every metric in this payload is unavailable for the reason
@@ -307,8 +307,8 @@ watch(() => filters.query, () => {
                   </div>
                   <div class="needs__more">
                     <div v-if="waiting[0].sides" class="needs__sides">
-                      <span class="needs__side"><b class="num">{{ formatDecimal(waiting[0].sides.now, { decimals: 0, compact: true, locale }) }}</b><i :style="{ inlineSize: wideOf(waiting[0].sides, 'now') }"><span>{{ waiting[0].sides.nowAt }}</span></i></span>
-                      <span class="needs__side needs__side--was"><b class="num">{{ formatDecimal(waiting[0].sides.before, { decimals: 0, compact: true, locale }) }}</b><i :style="{ inlineSize: wideOf(waiting[0].sides, 'before') }"><span>{{ waiting[0].sides.beforeAt }}</span></i></span>
+                      <span class="needs__side"><span><b class="num">{{ formatDecimal(waiting[0].sides.now, { decimals: 0, compact: true, locale }) }}</b><small v-if="waiting[0].sides.nowAt">{{ waiting[0].sides.nowAt }}</small></span><i :style="{ inlineSize: wideOf(waiting[0].sides, 'now') }" /></span>
+                      <span class="needs__side needs__side--was"><span><b class="num">{{ formatDecimal(waiting[0].sides.before, { decimals: 0, compact: true, locale }) }}</b><small v-if="waiting[0].sides.beforeAt">{{ waiting[0].sides.beforeAt }}</small></span><i :style="{ inlineSize: wideOf(waiting[0].sides, 'before') }" /></span>
                     </div>
                     <p v-else class="needs__note">{{ waiting[0].note }}</p>
                     <router-link v-if="opens('/insights')" :to="opens('/insights')" class="round" :aria-label="t('insights.title')"><UiIcon name="opens" class="mirror" :size="20" /></router-link>
@@ -339,7 +339,7 @@ watch(() => filters.query, () => {
 
             <TileGrid>
               <!-- The current of the money: in by country, out by cost, and what arrives. -->
-              <Tile v-if="flow" rank="lead" :wide="12" :title="t('current.flow')" :period="period" to="/finance">
+              <Tile v-if="flow" rank="lead" :wide="12" :title="t('current.flow')" :period="[period, t('current.byInvoices')].filter(Boolean).join(' · ')" to="/finance">
                 <River v-model:near="nearFlow" v-bind="flow" :label="t('current.flowLabel')" :height="300" />
               </Tile>
 
@@ -372,17 +372,17 @@ watch(() => filters.query, () => {
             </TileGrid>
 
             <TileGrid>
-              <Tile v-if="byLine.length" :title="t('look.byLine')" :wide="5" icon="abc" tint="violet">
+              <Tile v-if="byLine.length" :title="t('look.byLine')" :period="t('current.byOrders')" :wide="5">
                 <div class="parts">
                   <Ring v-model:near="nearLine" :parts="byLine" :label="t('look.byLine')" :size="232"><b>{{ lines.answer.value?.total_groups }}</b><span>{{ t('look.lines') }}</span></Ring>
                   <Legend v-model:near="nearLine" class="parts__names" :items="byLine" :currency="money.currency" />
                 </div>
               </Tile>
-              <Tile v-if="byLand.length" :title="t('look.byCountry')" :wide="4" icon="explorer" tint="aqua">
+              <Tile v-if="byLand.length" :title="t('look.byCountry')" :period="t('current.byOrders')" :wide="4">
                 <Hills :items="byLand" :label="t('look.byCountry')" :height="168" :currency="money.currency" :decimals="money.decimals" />
                 <Legend class="gap" :items="byLand" />
               </Tile>
-              <Tile v-if="waiting.length > 1" :title="t('insights.title')" :wide="3" to="/insights" icon="insights" tint="coral">
+              <Tile v-if="waiting.length > 1" :title="t('insights.title')" :wide="3" to="/insights">
                 <ul class="found">
                   <li v-for="one in waiting.slice(1)" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
                     <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span>{{ one.title }}<small>{{ one.kind }}</small></span>
@@ -401,7 +401,7 @@ watch(() => filters.query, () => {
                   </div>
                 </dl>
               </Tile>
-              <Tile v-if="byPerson.length" :title="t('look.byPerson')" :wide="4" icon="person" tint="violet">
+              <Tile v-if="byPerson.length" :title="t('look.byPerson')" :period="t('current.byOrders')" :wide="4">
                 <ol class="ranks">
                   <li v-for="(one, i) in byPerson.filter(({ isRest }) => !isRest)" :key="one.key">
                     <span class="ranks__no">{{ i + 1 }}</span><span class="ranks__name" dir="auto">{{ one.name }}</span><b class="num">{{ formatDecimal(one.value, { decimals: 0, compact: true, locale }) }}</b>
@@ -450,12 +450,13 @@ watch(() => filters.query, () => {
 .needs__title { margin: 0; font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-name); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .needs__title a { color: inherit; text-decoration: none; }
 .needs__more { display: flex; flex: 1; align-items: end; gap: var(--space-4); padding: 0 var(--space-5) var(--space-4); }
-.needs__sides { display: grid; flex: 1; gap: var(--space-2); }
-.needs__side { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: var(--space-2); }
-.needs__side b { font-size: var(--type-3); font-weight: var(--weight-name); }
-.needs__side i { container-type: inline-size; display: flex; align-items: center; padding-inline: var(--space-4); overflow: hidden; font-style: normal; font-size: var(--type-0); white-space: nowrap; color: var(--off); block-size: 32px; border-radius: var(--corner-inner); background: var(--on); }
+.needs__sides { display: grid; grid-template-columns: auto minmax(0, 1fr); flex: 1; gap: var(--space-2); }
+.needs__side { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; gap: var(--space-2); }
+.needs__side b { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.needs__side small { display: block; font-size: var(--type-0); font-weight: 400; white-space: nowrap; }
+.needs__side i { block-size: 32px; border-radius: var(--corner-inner); background: var(--on); }
 .needs__side--was b { font-weight: 400; }
-.needs__side--was i { color: var(--text); background: var(--rest); }
+.needs__side--was i { background: var(--rest); }
 .needs__note { flex: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
 .round { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border-radius: var(--corner-pill); background: var(--on); color: var(--off); transition: scale var(--time-quick) var(--spring); }
@@ -472,7 +473,6 @@ watch(() => filters.query, () => {
 
 .parts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); margin-block: auto; }
 .parts__names { flex: 1 1 210px; }
-@container (max-width: 90px) { .needs__side i > span { display: none; } }
 .found { display: grid; flex: 1 !important; align-content: space-evenly; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .found :is(a, li > span) { display: flex; gap: var(--space-3); align-items: center; min-height: 56px; color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .found i { display: grid; place-items: center; flex: none; inline-size: 38px; block-size: 38px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--hue) 20%, transparent); color: var(--hue); }

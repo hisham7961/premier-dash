@@ -12,6 +12,7 @@ import AnalysisView from './AnalysisView.vue';
 import { intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { useI18n } from '../i18n/index.js';
 import { isAdditive } from '../lib/series.js';
 
@@ -27,10 +28,14 @@ const props = defineProps({
     to: { type: [String, Object], default: null },
 });
 
+/** What its answer rests on: the page says it once for all of them. */
+const emit = defineEmits(['rests']);
 const { t, locale } = useI18n();
+const isPhone = useNarrow('row');
 const filters = useFilterStore();
 
-const view = ref(props.panel.visualisation ?? 'table');
+/** The great answer of the wall has its ground filled: one line over so much room is thin. */
+const view = ref(props.leads && props.panel.visualisation === 'line' ? 'area' : props.panel.visualisation ?? 'table');
 const sort = ref(props.panel.sort ?? null);
 const direction = ref('desc');
 
@@ -95,6 +100,7 @@ function onSort(event) {
     load();
 }
 
+watch(meta, (now) => { if (now) emit('rests', { id: props.panel.id, name: title.value, range: now.range, currency: now.currency, tax: now.tax, says: Object.values(now.sources ?? {}).map((one) => (locale.value === 'ar' ? one.ar : one.en)).join('؛ ') }); }, { immediate: true });
 onMounted(load);
 watch(() => filters.analyticsQuery, () => load(), { deep: true });
 watch(views, (options) => {
@@ -109,7 +115,7 @@ watch(views, (options) => {
             <button v-for="option in views" :key="option.value" type="button" class="views__item" :aria-pressed="option.value === view ? 'true' : 'false'" @click="view = option.value">{{ option.label }}</button>
         </div>
         <AnalysisView
-            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? 560 : 240"
+            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? (isPhone ? 300 : 600) : 240" :conditions="false"
             :loading="state === 'loading'" :state="state" figures
             @sort="onSort" @retry="load"
         />

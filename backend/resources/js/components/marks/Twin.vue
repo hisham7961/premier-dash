@@ -61,7 +61,7 @@ const inside = (one) => { const [a, b] = [known(one.first), known(one.second)]; 
 .twin__bar i.is-loss { background: var(--coral-hue); }
 :is(.twin__bar, .twin__bar i).is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 7px); }
 .twin__bar.is-none { block-size: 100%; }
-.twin__name { order: 2; text-align: center; min-block-size: 2.7em; font-size: var(--type-0); line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
+.twin__name { order: 2; text-align: center; min-block-size: 2.7em; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); overflow-wrap: anywhere; }
 .twin__share { order: 1; font-size: var(--type-1); font-weight: var(--weight-name); }
 .twin__one:is(a):hover .twin__name { text-decoration: underline; text-underline-offset: 3px; }
 @keyframes twin-up { from { transform: scaleY(0.04); } }

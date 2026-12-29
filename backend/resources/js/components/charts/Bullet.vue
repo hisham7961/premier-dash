@@ -69,7 +69,7 @@ watch(drawn, (now, was) => nextTick(() => list.value?.querySelectorAll('[data-ba
 <style scoped>
 .goals { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .goals p { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0 0 6px; }
-.goals strong { font-weight: var(--weight-name); font-size: var(--type-3); line-height: 1.2; }
+.goals strong { font-weight: var(--weight-name); font-size: var(--type-3); line-height: var(--leading-tight); }
 .goals__name { min-inline-size: 0; color: var(--text); overflow-wrap: anywhere; }
 a.goals__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .goals div { position: relative; block-size: 32px; border-radius: 16px; background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }

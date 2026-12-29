@@ -89,12 +89,12 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .board { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px var(--space-3); font-size: var(--type-0); color: var(--text-2); }
 .board p { margin: 0; }
 .board__rows { display: grid; grid-auto-rows: var(--tall); gap: 4px; max-inline-size: clamp(5rem, 24vw, 17rem); }
-.board__rows span { align-content: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: 1.12; overflow-wrap: anywhere; align-self: center; }
+.board__rows span { align-content: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: var(--leading-tight); overflow-wrap: anywhere; align-self: center; }
 .board__field { position: relative; display: grid; gap: 4px; }
 .board__line { display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: 4px; block-size: var(--tall); }
 .board__line i { display: grid; place-items: center; border-radius: 12px; font-style: normal; font-weight: var(--weight-word); color: var(--text); transition: scale var(--time-quick) var(--spring); white-space: nowrap; overflow: hidden; }
 .board__line i.is-deep { color: var(--ink); }
-.board__line i[data-step='5'] { color: var(--deepest, var(--behind)); }
+.board__line i[data-step='5'] { color: var(--behind); }
 .board__line i.is-at { box-shadow: 0 0 0 2px var(--behind), 0 0 0 4.5px var(--now); }
 /* As dots: the ground of the matter for each, coral and open under nought, hatched where nobody knows. */
 .board__line .spot { overflow: visible; }

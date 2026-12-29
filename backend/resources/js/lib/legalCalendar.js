@@ -39,6 +39,25 @@ export function byMonth(entries, holidays = []) {
     return [...months].map(([month, held]) => ({ month, days: held }));
 }
 
+/**
+ * The days of a month under whose they are, so that a company is named once and not on every line: `[{ key, entity, days }]`, in the
+ * order their first days come. Days off are no company's, and stand first under no name.
+ */
+export function byCompany(days) {
+    const whose = new Map();
+    days.filter(({ holidays }) => holidays.length > 0).forEach(({ on, holidays }) => whose.set('none', [...(whose.get('none') ?? []), { on, holidays, entries: [] }]));
+    const companies = new Map();
+    days.forEach(({ on, entries }) => entries.forEach((entry) => {
+        const key = entry.entity?.id ?? 'none';
+        const held = whose.get(key) ?? whose.set(key, []).get(key);
+        const day = held.find((one) => one.on === on) ?? held[held.push({ on, holidays: [], entries: [] }) - 1];
+        day.entries.push(entry);
+        companies.set(key, entry.entity ?? null);
+    }));
+
+    return [...whose].map(([key, held]) => ({ key, entity: companies.get(key) ?? null, days: held }));
+}
+
 /** A month as rows of seven days from Sunday, with null where the row reaches into another month. */
 export function weeksOf(month) {
     const first = at(`${month}-01`);

@@ -42,7 +42,7 @@ const laps = computed(() => {
 .laps circle { fill: none; }
 .laps__way { stroke: var(--rest); }
 .laps circle.laps__bead { fill: var(--behind, var(--fill-b)); }
-.laps__mid { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; line-height: 1.15; text-align: center; }
+.laps__mid { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; line-height: var(--leading-tight); text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .laps__run { animation: lap 0.9s cubic-bezier(0.3, 0.1, 0.2, 1) calc(var(--n) * 160ms + 200ms) both; } }
 @keyframes lap { from { stroke-dasharray: 0 1.2; } }
 </style>

@@ -7,6 +7,7 @@
  * stays above every one of them. A figure that is missing is never a nought.
  */
 import { computed, ref } from 'vue';
+import AboutView from './AboutView.vue';
 import CoverageLine from './CoverageLine.vue';
 import InBar from '../frame/InBar.vue';
 import NoteLine from '../ui/NoteLine.vue';
@@ -29,6 +30,10 @@ const props = defineProps({
     view: { type: String, required: true },
     /** Whose it is, as the server takes it: `3`, `3,5` or `all`. */
     companies: { type: String, default: null },
+    /** What the area is there for, said with what the page is asked. */
+    asks: { type: String, default: null },
+    /** There is a row over the page with a place at its end: what explains stands there, and not over the first figure. */
+    beside: Boolean,
 });
 const { t, locale } = useI18n();
 const question = useViewQuestion(() => props.view, () => props.companies);
@@ -50,14 +55,14 @@ const isNarrow = useRoomFor(host, 34);
 /** Where the page as a whole says that there is nothing, a part with nothing in it would say so again. */
 const blocks = computed(() => (['empty', 'unavailable'].includes(told.value.state) ? told.value.blocks.filter((block) => !holdsNothing(block)) : told.value.blocks));
 /**
- * What wants a hand is read one at a time where there is room for a list and the one that is read beside it: the first view of the tower.
+ * What wants a hand is read one at a time: the list and the one that is read, beside it or, where there is less room, over it.
  * The rows are the server's, and nothing of them is left out. What waits keeps its own table under it, whole.
  */
-const isTight = useRoomFor(host, 68);
+const isTight = useRoomFor(host, 67.5);
 const SPLIT = 'tower.today';
 const split = computed(() => {
     const part = (key, kind) => blocks.value.find((block) => block.key === key && block.kind === kind && (block.rows ?? block.sentences).length > 0) ?? null;
-    if (props.view !== SPLIT || isTight.value || part('now', 'table') === null) return null;
+    if (props.view !== SPLIT || part('now', 'table') === null) return null;
 
     return { now: part('now', 'table'), waits: part('waits', 'table'), said: part('sources', 'said') };
 });
@@ -97,8 +102,9 @@ const inRows = computed(() => {
         What the view is asked is one line, the rest a press away, and it stands with the choices rather than over them:
         a paragraph of prose above the first figure pushed every answer of this centre out of the first screen.
     -->
-    <NoteLine v-if="known" class="view__about" :notes="[said(known.view.about)]" />
-    <ViewFilters v-if="known" :question="question" :view="known.view" :choices="known.choices" :folded="isNarrow" />
+    <Teleport v-if="known && beside" defer to="#view-acts"><AboutView :notes="[asks, said(known.view.about)]" /></Teleport>
+    <NoteLine v-else-if="known" class="view__about" :notes="[said(known.view.about)]" />
+    <ViewFilters v-if="known" :beside="beside" :question="question" :view="known.view" :choices="known.choices" :folded="isNarrow" />
     <ResourceState v-if="!isRefused && !isNotHere" :resource="resource" :rows="6">
       <div v-if="told" class="view__answer">
         <!-- How far the answer can be believed is the state of the data, which has its own place in the command bar. -->
@@ -111,7 +117,7 @@ const inRows = computed(() => {
           <UiButton size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
         </StateBlock>
         <StateBlock v-else-if="told.state === 'unavailable'" state="unknown" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')" :retryable="false" />
-        <SplitView v-if="split" v-bind="split" />
+        <SplitView v-if="split" v-bind="split" :tight="isTight" />
         <div v-for="row in inRows" :key="row[0].key" class="view__row" :class="{ 'view__row--pair': row.length > 1 }">
           <ViewBlock v-for="block in row" :key="block.key" :block="block" :companies="told.asked.companies" />
         </div>

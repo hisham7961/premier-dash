@@ -112,15 +112,17 @@ async function signOut() {
 .bar__page { flex: 1 1 200px; min-width: 0; margin-inline-start: var(--space-1); container: called / inline-size; }
 .bar__name :deep(h1), .bar__called { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; text-wrap: balance; }
 .bar__name:has(h1) + .bar__called { display: none; }
-.bar__under { margin: 0; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
+.bar__under { margin: var(--space-1) 0 0; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
 
-@container called (max-width: 290px) { .bar__name :deep(h1), .bar__called { font-size: var(--type-4); } }
+@container called (max-width: 340px) { .bar__name :deep(h1), .bar__called { font-size: var(--type-4); } }
 
 /* A cluster is one capsule, and what is in it is chosen in it. */
 .bar__scope { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); min-width: 0; }
 .bar__scope, .bar__own { --one: calc(var(--frame-round) - 6px); }
 .bar__scope:not(:has(> :nth-child(3))) { flex-wrap: nowrap; gap: 0; padding: var(--space-1); border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b); }
 .bar__scope:not(:has(> :nth-child(3))) :deep(:is(.pill, .btn, .choice > select, .choice > button)) { min-height: var(--one); background-color: transparent; box-shadow: none; white-space: nowrap; }
+/* A long name of a company goes on in a second line, and the mark of the list keeps its place beside it. */
+.bar__scope:not(:has(> :nth-child(3))) :deep(.choice > select) { padding-block: 0; line-height: var(--leading-head); white-space: normal; }
 .bar__scope :deep(:is(.pill, .btn, .choice > select, .choice > button):hover) { background-color: var(--up); }
 .bar__scope:empty, .bar__state:empty { display: none; }
 .bar__scope:not(:has(> *)) { display: none; }

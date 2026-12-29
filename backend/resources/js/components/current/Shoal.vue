@@ -113,12 +113,12 @@ const isOff = (spot) => props.off.includes(spot.kind);
 .shoal__edge { fill: var(--behind, var(--fill-b)); }
 .shoal__none { stroke: var(--rest-lit); stroke-width: 1.5; }
 .shoal__ring { fill: none; stroke: var(--now); stroke-width: 3; }
-.shoal__day { position: absolute; inset-block-end: 0; translate: -50% 0; font-size: 11px; color: var(--text-3); white-space: nowrap; }
-.shoal__sum { position: absolute; translate: 0 -115%; font-size: 11px; color: var(--text-3); }
-.shoal__name { position: absolute; translate: -50% -50%; font-size: 11.5px; font-weight: var(--weight-word); color: var(--text); white-space: nowrap; pointer-events: none; }
-.shoal__name--in { max-inline-size: 78px; line-height: 1.2; text-align: center; white-space: normal; }
-.shoal__card { display: grid; gap: 1px; min-inline-size: 200px; }
-.shoal__card b { font-size: 15px; }
+.shoal__day { position: absolute; inset-block-end: 0; translate: -50% 0; font-size: var(--type-0); color: var(--text-3); white-space: nowrap; }
+.shoal__sum { position: absolute; translate: 0 -115%; font-size: var(--type-0); color: var(--text-3); }
+.shoal__name { position: absolute; translate: -50% -50%; font-size: var(--type-0); font-weight: var(--weight-word); color: var(--text); white-space: nowrap; pointer-events: none; }
+.shoal__name--in { max-inline-size: 78px; line-height: var(--leading-tight); text-align: center; white-space: normal; }
+.shoal__card { display: grid; gap: 0; min-inline-size: 200px; }
+.shoal__card b { font-size: var(--type-2); }
 .shoal__card span { display: flex; justify-content: space-between; gap: 14px; }
 @media (prefers-reduced-motion: no-preference) { .shoal__body { animation: body-up 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--n) * 12ms + 80ms) both; } }
 @keyframes body-up { from { opacity: 0; transform: translateY(26px); } }

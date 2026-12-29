@@ -28,7 +28,7 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.ask { flex: 1 1 auto; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-3); margin: 0; }
-.ask > :deep(.field) { flex: 1 1 56px; flex-wrap: nowrap; max-block-size: 76px; }
+.ask { flex: 0 0 auto; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-3); margin: 0; }
+.ask > :deep(.field) { flex: 0 0 auto; flex-wrap: nowrap; }
 .ask > :deep(.field) > .select { max-inline-size: none; }
 </style>
