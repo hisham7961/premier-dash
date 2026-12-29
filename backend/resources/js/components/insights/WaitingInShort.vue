@@ -48,5 +48,6 @@ watch(() => (read.data.value ? rows.value.length : null), (many) => emit('waits'
 .waits__many { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); }
 .waits__many b { font-size: var(--figure-middle); line-height: var(--leading-tight); }
 .waits ol { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.waits li { overflow: hidden; font-size: var(--type-1); line-height: var(--leading-head); text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+/* A matter is said in two lines at most: the first words of several are the same company. */
+.waits li { display: -webkit-box; overflow: hidden; font-size: var(--type-1); line-height: var(--leading-head); -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 </style>
