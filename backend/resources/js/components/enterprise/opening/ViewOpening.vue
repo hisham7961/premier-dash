@@ -43,6 +43,8 @@ const all = computed(() => [lead.value, ...props.opening.figures.tiles.filter(({
 const areEstimates = computed(() => areAllEstimates(all.value.map(({ value }) => value)));
 const hue = computed(() => hueOfFigure(lead.value.key));
 const says = computed(() => sentenceOf(props.opening.figures.says, locale.value));
+/** Two sentences one after the other, each with its end. */
+const notes = computed(() => [lead.value.note, says.value].filter(Boolean).map((one, at, all) => (at < all.length - 1 && /[^.!?؟:]$/.test(one) ? `${one}.` : one)).join(' '));
 const isAlone = computed(() => !asks.value && beside.value.length === 0);
 /** Under a block that stands beside the lead by itself the strip has its place. */
 const fills = computed(() => inStrip.value.length > 0 && inStrip.value.length <= 6 && others.value.length === 0 && !isAlone.value);
@@ -59,7 +61,7 @@ const form = computed(() => (isAlone.value ? 'plain' : 'step'));
             <div class="opening__answer">
               <p class="opening__figure big" :class="{ 'opening__figure--long': lead.signs > 11 }"><BigFigure :metric="lead.value" /></p>
               <p v-if="lead.before || lead.moved" class="opening__before"><ChangeBadge v-if="lead.moved" :percent="lead.change" :said="lead.moved" :favourable="lead.welcome" :unjudged="lead.welcome === null" /><span v-if="lead.before" class="figures">{{ lead.before }}</span></p>
-              <p v-if="lead.note || says" class="opening__note">{{ isolateFigures([lead.note, says].filter(Boolean).join(' ')) }}</p>
+              <p v-if="lead.note || says" class="opening__note">{{ isolateFigures(notes) }}</p>
             </div>
             <dl v-if="facts.length > 0" class="opening__facts">
               <div v-for="one in facts" :key="one.key"><dt><OpenableName :to="one.link">{{ one.label }}</OpenableName></dt><dd class="big"><BigFigure :metric="one.value" /></dd><dd v-if="one.moved || one.before || one.note" class="opening__small"><ChangeBadge v-if="one.moved" :percent="one.change" :said="one.moved" :favourable="one.welcome" :unjudged="one.welcome === null" />{{ [one.before, one.note].filter(Boolean).join(' ') }}</dd></div>

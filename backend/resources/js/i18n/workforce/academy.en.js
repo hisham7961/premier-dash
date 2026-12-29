@@ -11,6 +11,9 @@ export default {
     replaced: 'A newer version took its place.',
     onePerson: 'Written and approved by the same person.', anotherApproves: 'You wrote it, so somebody else approves it.',
     overview: {
+        skyline: 'Skills they showed', tested: 'Tested', neverNote: 'They use no skill until they are tested.', see: 'Show',
+        towerSays: { one: '{shown} of 1 skill', other: '{shown} of {n} skills' },
+        said: { neverTried: { one: 'Never tested', other: 'Never tested' }, due: { one: 'Test runs out within 30 days', other: 'Tests run out within 30 days' }, toRead: { one: 'Paper to read or approve', other: 'Papers to read or approve' }, remarks: { one: 'Remark to answer', other: 'Remarks to answer' }, lessons: { one: 'Lesson not settled', other: 'Lessons not settled' } },
         subtitle: 'An AI employee may use a skill here once it passed the exercises for it.',
         waits: 'What waits', waitsNone: 'Nothing waits.',
         neverTried: { one: '1 employee was never tested', other: '{n} employees were never tested' }, due: { one: '1 test runs out within 30 days', other: '{n} tests run out within 30 days' },
@@ -25,6 +28,7 @@ export default {
         missing: { one: '1 skill not proven yet', other: '{n} skills not proven yet' }, may: 'May use', mayNothing: 'Uses no skill yet', noSkills: 'It has no skills in its terms.', open: 'See its exercises',
     },
     employee: {
+        testNote: 'It works through all its exercises in an invented company. What passes is what it may use from then on.', missingOnes: 'Still to be shown', lastTest: 'Last test',
         holds: 'What it showed', may: 'May use', not: 'Not yet', allOfIt: 'Every skill in its terms.', nothingYet: 'No skill yet.', never: 'It was never tested in this version.',
         earlier: 'What counts comes from the test of an earlier version. Nothing that matters for it has changed since.',
         test: 'Test now', testAgain: 'Test again', asked: 'The test has begun', running: 'The test is running. This takes up to half a minute.', seeTest: 'See the last test',
@@ -37,15 +41,17 @@ export default {
         tests: 'Earlier tests', testsNone: 'No test yet.', gone: 'This employee is not here', goneBody: 'It may belong to another office.', part: 'Tests', partOpen: 'See what it can do',
     },
     trial: {
+        lets: 'What it may use now', stillOpen: 'What is still missing', everyThing: 'Every exercise', ofAll: 'right of {n}', runsNow: 'It is at work on them',
         subtitle: 'Version {n}, asked for by {who} on {when}', running: 'The test is running', runningBody: 'It works on exercises in an invented company. Nothing of it stays, and nothing leaves the house. The answers appear here when it is done.',
         covers: 'It may use', chosen: 'Only chosen exercises were tried. Whether it may work is decided by a test of all of them.',
-        isIt: 'Right?', right: 'Right', wrong: 'Wrong', notRun: 'Not run', wrongOnes: 'What was not right', notRunOnes: 'What was not run', notRunNote: 'Neither passed nor failed: it could not be tried here.', rightOnes: { one: '1 exercise was right', other: '{n} exercises were right' },
+        isIt: 'Right?', right: 'Right', wrong: 'Wrong', notRun: 'Not run', wrongOnes: 'What was not right', notRunOnes: 'What was not run', notRunNote: 'Neither passed nor failed: it could not be tried here.', rightTitle: 'What was right',
         point: 'What was looked at', expected: 'Expected', got: 'Got', nothing: 'Nothing came', isRight: 'Right', isWrong: 'Wrong', reckoning: 'How it was worked out', noPoints: 'Nothing was compared.',
         until: 'Holds until {day}', ranOut: 'Ran out on {day}. Test it again.', invented: 'All figures here belong to an invented company. They are not figures of yours, and no test counts as work.',
         toEmployee: 'Its exercises', gone: 'There is no such test', goneBody: 'It may belong to another office.', notPassed: 'An employee works with the skills that passed. What is missing stays closed to it until a later test.',
     },
     whose: { label: 'For whom', all: 'Everybody in this office', department: 'A department', role: 'A role', employee: 'One AI employee' },
     papers: {
+        step: { added: 'Added', read: 'Confirming the words', used: 'Approval', ended: 'Ended' },
         subtitle: 'Procedures, policies, standards and examples. A paper is used from the day somebody read and approved it.', add: 'Add a paper',
         none: 'No paper yet. Add a procedure or an example, and read it before it is used.', about: 'About this paper', words: 'Its words', wordsNote: 'This is what employees are told. Hold it against the paper itself.',
         wordsKept: 'These words were read and confirmed.', orders: { one: '1 sentence in it reads like an order to an AI. It is told to no employee.', other: '{n} sentences in it read like orders to an AI. They are told to no employee.' },
@@ -74,6 +80,8 @@ export default {
         books: 'The books of the invented company', booksNote: 'Exercises are worked on here and nowhere else. The dates move with the calendar.', day: 'Day', what: 'What happened', amount: 'Amount', sold: 'What is sold', price: 'Sold at', cost: 'Costs',
     },
     remarks: {
+        said: 'What was said', next: 'What comes of it', nextNote: 'If it is right, it becomes something the employee remembers, an exercise, an addition to its terms, or nothing further. If not, it is turned down with a word to whoever said it.',
+        about: 'On this result',
         subtitle: 'What people say of results, and what was made of it.', mine: 'You see what you said yourself.', none: 'Nobody said anything of a result yet. The buttons for it stand under each result.', result: 'Open the result', work: 'Open the work', right: 'The right answer', closed: 'This is about work that is closed to you.',
         saidBy: '{who}, {when}', became: 'What came of it', answeredBy: 'Answered by {who} on {when}', answer: 'Answer it', toMemory: 'Open the correction', toExercise: 'Open the exercises', toVersion: 'Open the new version', step: 'About one step of the work',
         act: {
