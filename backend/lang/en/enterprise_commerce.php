@@ -396,6 +396,7 @@ return [
         'short_c' => 'Least',
         'worth_a_look' => 'Worth a look',
         'says_nothing' => 'Too little to say',
+        'by_chance' => 'May be chance',
         'together_how' => 'Something is said of a pair from :orders orders on, when :both held both and it is clearly more than chance. It does not say that one sells the other.',
         'size_1' => 'One article',
         'size_2' => 'Two articles',
