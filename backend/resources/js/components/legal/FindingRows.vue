@@ -17,6 +17,8 @@ const props = defineProps({
     rows: { type: Array, required: true },
 });
 
+/** So many letters of a state leave the name its room beside them on a phone. A longer one stands under the name there. */
+const SHORT = 16;
 const { isSaid, usual } = useUsualState(() => props.rows);
 </script>
 
@@ -28,7 +30,7 @@ const { isSaid, usual } = useUsualState(() => props.rows);
         <span v-else class="findings__name"><bdi>{{ row.name }}</bdi></span>
         <span v-if="row.about" class="findings__about">{{ isolateFigures(row.about) }}</span>
       </div>
-      <StatusChip v-if="isSaid(row)" class="findings__state" :tone="row.tone" :label="row.state" />
+      <StatusChip v-if="isSaid(row)" class="findings__state" :class="{ 'findings__state--long': row.state.length > SHORT }" :tone="row.tone" :label="row.state" />
       <span v-else class="sr-only">{{ row.state }}</span>
       <p v-if="row.says" class="findings__says"><bdi>{{ isolateFigures(row.says) }}</bdi></p>
       <div v-if="$slots.act" class="findings__act"><slot name="act" :row="row" /></div>
@@ -59,6 +61,7 @@ a.findings__name:hover { text-decoration: underline; }
 .findings__says { grid-column: 1 / -1; margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .findings__act { grid-column: 1 / -1; margin-inline-start: calc(-1 * var(--space-3)); }
 .findings__act:empty { display: none; }
+@container (max-width: 420px) { .findings__state--long { grid-column: 1 / -1; justify-self: start; } }
 @container (min-width: 44rem) {
     .findings > li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto auto; }
     .findings__says { grid-column: 2; grid-row: 1; }

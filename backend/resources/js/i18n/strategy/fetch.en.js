@@ -10,6 +10,7 @@ export default {
     notAllowedNote: 'Reading the web is turned off on this server. Whoever runs it can turn it on.',
     pause: 'Stop all reading',
     resume: 'Let reading go on',
+    costs: 'Costs money', costsNothing: 'Costs nothing', allReady: 'Every way that is turned on is ready.',
     saved: 'Saved',
     lastSuccess: 'Last success',
     lastError: 'Last error',
@@ -20,6 +21,7 @@ export default {
         body: 'It reads public pages under its own name. It never signs in, answers a riddle, passes a guard or a pay wall, sends a form, follows, comments or buys. A page that asks for any of that is told as one that cannot be read.',
     },
     ways: {
+        each: 'What each way does',
         title: 'Ways to the web',
         subtitle: 'The free ways are asked first. At most one that costs money is asked after them.',
         states: { ready: 'Ready', off: 'Off', not_ready: 'Not ready', held: 'On hold' },
@@ -224,6 +226,7 @@ export default {
         kinds: { page: 'Page', robots: 'Robots file', render: 'Browser', search: 'Search' },
     },
     page: {
+        days: 'Its days',
         subtitle: 'What this page said when it was read',
         missing: 'This page is not here',
         missingBody: 'The address names no page that was read.',
@@ -241,6 +244,7 @@ export default {
         translatedBy: 'Translated by {name}, {date}',
     },
     versions: {
+        publishedOn: 'Published on {day}',
         title: 'Versions',
         note: { one: 'The page has said the same since it was first read.', other: 'The last {n} versions' },
         none: 'Not read yet',

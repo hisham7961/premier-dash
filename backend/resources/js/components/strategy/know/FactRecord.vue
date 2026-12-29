@@ -5,18 +5,18 @@
  */
 import { computed } from 'vue';
 import DecisionBar from '../DecisionBar.vue';
-import EvidenceList from '../EvidenceList.vue';
 import FactList from '../../legal/FactList.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import OpenedRecord from './OpenedRecord.vue';
 import PageSection from '../../PageSection.vue';
 import RecordHead from './RecordHead.vue';
+import RecordSides from './RecordSides.vue';
 import RowList from '../../legal/RowList.vue';
 import UiButton from '../../UiButton.vue';
-import { NEVER_OUTSIDE, WRITTEN } from '../../../lib/strategy/know.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { countryName, languageName } from '../../../lib/countries.js';
 import { formatDate, formatDateTime, formatFacts } from '../../../lib/format.js';
+import { NEVER_OUTSIDE, WRITTEN } from '../../../lib/strategy/know.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow } from '../../../composables/useKnow.js';
@@ -101,19 +101,20 @@ const tasks = computed(() => one.value.tasks.map((task) => ({
 <template>
   <OpenedRecord :resource="fact" :back="word('back')" @back="emit('back')">
     <template v-if="one">
-      <RecordHead :name="said.text ?? t('strategy.parts.notKnown')" :about="said.title" :state="one.state" :state-name="know.nameOf('fact_states', one.state)" :standing="one.is_disputed ? 'conflicting' : one.standing" :why="one.found_as ? [one.found_as] : []">
-        <p v-if="one.is_disputed" class="disputed">{{ word('disputed') }}</p>
-        <div class="acts">
-          <UiButton v-if="know.may.value.profile && one.state === 'confirmed' && WRITTEN.includes(one.section)" class="acts__first" variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(form.correct(one))">{{ word('correct') }}</UiButton>
-          <DecisionBar :acts="acts" :act="act" @done="again(null)" />
-        </div>
-      </RecordHead>
-      <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
-      <PageSection v-if="tasks.length > 0" :title="word('tasks')"><RowList :rows="tasks" /></PageSection>
-      <PageSection :title="t('strategy.parts.evidence.open')"><EvidenceList :evidence="one.evidence" /></PageSection>
-      <PageSection v-if="history.length > 0" :title="word('history')" :subtitle="word('historyNote')">
-        <RowList :rows="history"><template #acts="{ row }"><UiButton size="sm" variant="ghost" @click="emit('open', row.id)">{{ word('open') }}</UiButton></template></RowList>
-      </PageSection>
+      <RecordSides :evidence="one.evidence">
+        <RecordHead :name="said.text ?? t('strategy.parts.notKnown')" :about="said.title" :state="one.state" :state-name="know.nameOf('fact_states', one.state)" :standing="one.is_disputed ? 'conflicting' : one.standing" :why="one.found_as ? [one.found_as] : []">
+          <template v-if="one.is_disputed" #draw><p class="disputed">{{ word('disputed') }}</p></template>
+          <div class="acts">
+            <UiButton v-if="know.may.value.profile && one.state === 'confirmed' && WRITTEN.includes(one.section)" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(form.correct(one))">{{ word('correct') }}</UiButton>
+            <DecisionBar :acts="acts" :act="act" @done="again(null)" />
+          </div>
+        </RecordHead>
+        <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
+        <PageSection v-if="history.length > 0" :title="word('history')" :subtitle="word('historyNote')">
+          <RowList :rows="history"><template #acts="{ row }"><UiButton size="sm" variant="ghost" @click="emit('open', row.id)">{{ word('open') }}</UiButton></template></RowList>
+        </PageSection>
+        <template v-if="tasks.length > 0" #beside><PageSection :title="word('tasks')"><RowList :rows="tasks" /></PageSection></template>
+      </RecordSides>
     </template>
     <LegalDialog :dialog="dialog" />
   </OpenedRecord>

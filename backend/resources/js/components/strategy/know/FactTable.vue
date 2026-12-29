@@ -5,6 +5,7 @@ import ConflictPairs from './ConflictPairs.vue';
 import DataTable from '../../DataTable.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
+import ListNotes from '../../legal/ListNotes.vue';
 import NothingHere from '../NothingHere.vue';
 import ResourceState from '../../ResourceState.vue';
 import StandingChip from '../StandingChip.vue';
@@ -12,14 +13,15 @@ import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
-import { NEVER_OUTSIDE, WRITTEN } from '../../../lib/strategy/know.js';
 import { formatDate, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
+import { NEVER_OUTSIDE, WRITTEN } from '../../../lib/strategy/know.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useChosen, useDecisions } from '../../../composables/useDecisions.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow, useOpened } from '../../../composables/useKnow.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
+import { useUsualState } from '../../../composables/useUsualState.js';
 
 const emit = defineEmits(['changed']);
 const { t, locale } = useI18n();
@@ -43,15 +45,17 @@ const mayBePublic = computed(() => list.rows.value.filter(({ id }) => chosen.val
 const rows = computed(() => list.rows.value.map((one) => {
     const words = know.wordsOf(one);
 
-    return { ...one, title: words.title, says: words.text ?? t('strategy.parts.notKnown'), notes: formatFacts([...words.notes, sentenceOf(one.found_as, locale.value)], locale.value) };
+    return { ...one, title: words.title, says: words.text ?? t('strategy.parts.notKnown'), notes: formatFacts([...words.notes, one.is_disputed ? null : t(`strategy.parts.standing.${one.standing}`), sentenceOf(one.found_as, locale.value)], locale.value) };
 }));
 const columns = computed(() => [
     ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
     { key: 'title', label: word('about') }, { key: 'says', label: word('says'), prose: true, primary: true },
-    { key: 'standing', label: word('standing') }, { key: 'said_on', label: word('on'), nowrap: true },
-    ...(state.value === 'proposed' ? [] : [{ key: 'state', label: word('state') }]),
+    { key: 'said_on', label: word('on'), nowrap: true },
 ]);
 const TONES = { proposed: 'warning', confirmed: 'positive' };
+const stateOf = (row) => ({ state: know.nameOf('fact_states', row.state), tone: TONES[row.state] ?? 'neutral' });
+/** How most of them stand is said once under the table; the odd one says it beside its words. */
+const { isSaid, usual } = useUsualState(() => list.rows.value.map(stateOf));
 </script>
 
 <template>
@@ -65,18 +69,17 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
       <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('nothing')" :none-so="word(state === 'conflicts' ? 'noConflicts' : state === 'proposed' && !list.filters.value.section && !list.filters.value.origin ? 'nothing' : 'noneSo')" :opens-with="know.nameOf('fact_states', 'proposed')" />
       <ConflictPairs v-else-if="state === 'conflicts'" :facts="list.rows.value" @changed="list.resource.load(); emit('changed')" />
       <template v-else>
-        <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" />
+        <DecideChosen v-if="mayDecide" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" />
         <DataTable framed :columns="columns" :rows="rows" :row-to="(row) => opened.at(row.id)">
           <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.says}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
           <template #cell-title="{ row }"><bdi>{{ row.title }}</bdi></template>
           <template #cell-says="{ row }">
-            <router-link class="says" :to="opened.at(row.id)" @click.stop><bdi>{{ row.says }}</bdi></router-link>
+            <router-link class="says" :to="opened.at(row.id)" @click.stop><bdi>{{ row.says }}</bdi></router-link><StatusChip v-if="isSaid(stateOf(row))" class="how" :tone="stateOf(row).tone" :label="stateOf(row).state" /><StandingChip v-if="row.is_disputed" class="how" standing="conflicting" />
             <span v-if="row.notes" class="notes">{{ isolateFigures(row.notes) }}</span>
           </template>
-          <template #cell-standing="{ row }"><StandingChip :standing="row.is_disputed ? 'conflicting' : row.standing" /></template>
           <template #cell-said_on="{ row }">{{ formatDate(row.last_found_on, locale) }}</template>
-          <template #cell-state="{ row }"><StatusChip :tone="TONES[row.state] ?? 'neutral'" :label="know.nameOf('fact_states', row.state)" /></template>
         </DataTable>
+        <ListNotes v-if="usual.length > 0" :notes="usual" />
       </template>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
     </ResourceState>
@@ -84,8 +87,9 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
 </template>
 
 <style scoped>
-.list { display: grid; gap: var(--space-3); min-width: 0; }
+.list { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .tick { width: 18px; height: 18px; accent-color: var(--bone); }
 .says { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .notes { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.how { margin-inline-start: var(--space-2); }
 </style>

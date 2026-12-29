@@ -1,0 +1,570 @@
+{
+  "web:finance": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Did the business make money over these days, and where did it go?",
+      "leads": "The net profit over the falls: what was sold runs down and every cost leaves it",
+      "why": "What is owed, what is owing and the balance were said twice, once as drawings and once as a row of equal figures. They are said once now; the ages of what is owed stand line by line beside what came in"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:charts/Statement": "The statement keeps every line of the books with its bar on one scale",
+      "part:marks/Ages": "The ages of what is owed as posts on the block of receivables",
+      "part:marks/Course": "The balance ahead as a dashed course, because none of it has happened",
+      "part:marks/Dial": "The gross margin as an arc, hatched where it is an estimate"
+    }
+  },
+  "web:invoices": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Who has not paid, and how long ago should they have?",
+      "leads": "What is owed in all over a band by its age, with the overdue on the signal",
+      "why": "The register is a list beside the document that is read, so an invoice is opened without losing the place"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:InvoicesPage": "Search, type, payment and order are one bar; what is overdue, not paid or a credit note is one press"
+    }
+  },
+  "web:invoice": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is still open on this document, and what stands behind it?",
+      "leads": "The amount outstanding on its colour, with the way from raised to settled gripped into it",
+      "why": "The papers there are stand side by side, each with its amount; those there are none of are one line and not a box each"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:account-kinds": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "How much was spent that nobody has said the kind of, and which account comes first?",
+      "leads": "The amount of no kind known as the hatched end of all that was spent",
+      "why": "The accounts are gone through one by one: a list with what is open before what is done, and beside it the account, what was said of it and the act. Amounts of two companies are never one figure"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:accountKinds.propose": "The kind comes first, then the days, then why it is so and what that rests on"
+    }
+  },
+  "web:consolidation": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which groups are there, and what did each come to?",
+      "leads": "The latest group with its result and its companies as a band each",
+      "why": "A group was a row of text; it shows now what it came to and whose it is"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:consolidation.groups.new": "A name in both languages, and the head of the group; nothing else is asked"
+    }
+  },
+  "web:consolidation.group": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What did the group come to, and what keeps its report from being whole?",
+      "leads": "The result of its latest ready report over the falls, with what waits on the signal",
+      "why": "The three papers in force are numbered blocks, the companies are bands of what is owned, and the reports lie on a line of time"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:consolidation.overview.add": "One choice: the company",
+      "dialog:consolidation.overview.rename": "The two names",
+      "dialog:consolidation.overview.removeTitle": "It says what stays of the company",
+      "dialog:consolidation.overview.putAwayTitle": "It says that what was worked out stays to read"
+    }
+  },
+  "web:consolidation.reports": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which report is the one to read, and for which days?",
+      "leads": "The days of the latest reports as bars on one line of time",
+      "why": "The place of a report on the line says at once which period has none; a report that is not whole is hatched"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:GroupReportsPage.filters.kind": "All, combined or formal, over the line of time"
+    }
+  },
+  "web:consolidation.report": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What did the group come to once what its companies did with each other is taken out?",
+      "leads": "The result of the group over the falls from income to what is the owners'",
+      "why": "The statement stays a paper for an accountant, with the companies, what is taken out and the total; columns in which nothing stands leave. On a phone one side is read at a time beside the group"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:GroupReportPage.view": "The statement, how it was checked, the companies, and what it rests on",
+      "dialog:consolidation.report.save": "The kind of file, with what it holds said beside the button",
+      "part:consolidation/ReportAgreement": "What agrees is a line; what does not has its amounts and their difference",
+      "part:consolidation/ReportBasis": "The papers with their versions, and the rates in one table",
+      "part:consolidation/ReportCompanies": "Each company as a band of what is owned",
+      "part:consolidation/ReportStatement": "Every line with its bar, and a way to what it is made of"
+    }
+  },
+  "web:consolidation.line": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is this line made of?",
+      "leads": "Its amount, over the way from the companies to the group where more than one side stands in it",
+      "why": "The parts are rows with their bars; rate and amount in the currency of its books stand in each"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:GroupLinePage": "Company and kind of part"
+    }
+  },
+  "web:consolidation.part": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which entries of the books is this amount?",
+      "leads": "The amount in the report beside the amount in the books, with the rate between them",
+      "why": "The rate was a row among others and is the step between the two amounts now"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.matches": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Are these two documents one dealing?",
+      "leads": "The two documents face to face as two bars on one scale, their difference hatched",
+      "why": "The pairs are gone through one by one: the list at one side and beside it the pair with its reasons and the decision"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:GroupMatchesPage.state": "To check, verified, refused, without a pair and contacts to settle, each with its count",
+      "dialog:consolidation.contacts.settleTitle": "The company it is, with the likely ones already named as buttons",
+      "dialog:consolidation.matches.verifyTitle": "It is asked only where the two differ, and says how they do",
+      "dialog:consolidation.matches.refuseTitle": "The reason alone, and that both documents stay in the figures",
+      "dialog:consolidation.matches.findTitle": "The days, with the usual ones filled in",
+      "part:consolidation/DocumentCell": "The document is a side of the reading now: number, company, day and amount",
+      "part:consolidation/GroupContacts": "A tile for each contact, with the likely companies as buttons",
+      "part:consolidation/LoneDocuments": "The two sides in two columns, each document once"
+    }
+  },
+  "web:consolidation.entries": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What did the group itself correct, and does any of it wait?",
+      "leads": "The entry that is read, its amount and its state",
+      "why": "List and reading: the two sides of the entry stand beside each other"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.entry": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What does this entry move, and does it count?",
+      "leads": "Its state, with the way to approval and this reader's act on the signal",
+      "why": "Debit and credit are two sides on one scale, each account a block, in place of a table"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.structures": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Who is in the group from which day?",
+      "leads": "The version in force, as a numbered block",
+      "why": "The versions before and after it are a list only where there are any"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.structure": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which companies are in the group, whose are they, and is it approved?",
+      "leads": "The state of the paper, with the way to approval",
+      "why": "Each company is a band: what the group owns is solid, what others own is hatched. Companies that are one business twice stand under it"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.policies": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "By which rules are the figures of the group put together today?",
+      "leads": "The version in force, as a numbered block",
+      "why": "As with the structure"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.policy": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "At which rates, over which days and with what share of others?",
+      "leads": "The state of the paper, and the currency of the group as a block",
+      "why": "The rates and the rules are two short lists in place of one long one"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.charts": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "On which accounts is the group read?",
+      "leads": "The version in force, as a numbered block",
+      "why": "As with the structure"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.chart": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which accounts has the group, and does any account of a company stand nowhere?",
+      "leads": "The state of the paper, then the accounts by class with how many stand on each",
+      "why": "The companies are pressed to be looked at, each with a band of what is placed; what has no place is its hatched end"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.chart.changeTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "Number and class, then the two names; what a new number does is said beside the button",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.chart.removeTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "How many accounts of the companies are left with no place",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.structure.stateTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "Who controls it and how it is taken in, then the share and the days",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.structure.newPair": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The two companies and what they are to each other",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.structure.forgetTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The two companies by name",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.drafting.changePolicy": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The day and the currency lead; under each rule stands what follows from it",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.drafting.changeDay": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The day and a note for whoever approves",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.drafting.new.entries": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "Kind and day, then the lines",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.drafting.changeEntry@usePaperDrafting": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "Kind and day, then the lines",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.drafting.changeEntry@usePaperDrafting~2": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The day and the reason, because the lines of a reversal are those of its entry",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.drafting.reverse": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The day, the reason and what shows it is right; that both entries stay is said beside the button",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.ask.title": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "Kind, companies and days, with the usual ones filled in; what will be worked out stands beside the button",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.paper.putUpTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "A note to whoever decides, and that nothing can be changed while it waits",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.paper.takeBackTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "That it is a draft again",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.paper.approveTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "From which day it counts",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.paper.refuseTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The reason alone",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "dialog:consolidation.paper.dropTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "That it stays on record and counts for nothing",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "filter:ChartPlacings": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which accounts are looked at?",
+      "leads": "The company, pressed, with how much of it is placed",
+      "why": "The companies were a list to choose from and are bands now; what has no place and a search stand under them"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "file:Report.export": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Does the file say what the page says?",
+      "leads": "The lines of the report",
+      "why": "It holds what it rests on and what its checks found missing as well, and is as it was"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  }
+}

@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 230 | 795 | 236 |
+| Ruled paper (`paper`) | 222 | 813 | 243 |
 | A flow in bands (`flow`) | 35 | 338 | 84 |
-| A heading that states the finding (`finding`) | 30 | 63 | 21 |
-| Any of the three | 295 | 944 of 3277 | 285 |
+| A heading that states the finding (`finding`) | 33 | 75 | 25 |
+| Any of the three | 290 | 966 of 3285 | 293 |
 
 ## Where mending reaches furthest
 
@@ -19,26 +19,30 @@ A place in a shared part goes from every surface at once.
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (163 lines)
 - paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (121 lines)
 - paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (92 lines)
-- paper, `components/layout/NeedsYou.vue:98`: .needs__others li + li has a line of its own (76 lines)
+- paper, `components/layout/NeedsYou.vue:98`: .needs__others li + li has a line of its own (85 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (38 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (38 lines)
+- paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (35 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (30 lines)
-- paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (28 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
+- finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (23 lines)
+- paper, `components/strategy/know/VersionLine.vue:27`: .versions .is-now::before lies on ruled paper (22 lines)
 - paper, `components/workforce/arrange/ModesPart.vue:64`: li + li has a line of its own (22 lines)
 - paper, `components/workforce/office/FigurePanel.vue:201`: .part has a line of its own (22 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (21 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:90`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:69`: "It is at work on them" (20 lines)
 - paper, `screens/legal/market_pieces.dart:246`: a line between one row and the next (20 lines)
+- finding, `components/strategy/know/AssetList.vue:106`: "Nobody can open it" (18 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:61`: "Pages by the month they were found" (18 lines)
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
 - paper, `components/enterprise/SourcesCovered.vue:50`: .source + .source has a line of its own (17 lines)
+- finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - paper, `components/consolidation/ChartPlacings.vue:205`: .accounts li + li has a line of its own (16 lines)
 - paper, `components/enterprise/opening/OpeningNeeds.vue:51`: .needs-of__others li has a line of its own (16 lines)
@@ -49,10 +53,6 @@ A place in a shared part goes from every surface at once.
 - paper, `kit/rows.dart:160`: a line between one row and the next (14 lines)
 - paper, `screens/consolidation/group_pieces.dart:482`: a line between one row and the next (14 lines)
 - paper, `components/enterprise/opening/RegisterOpening.vue:90`: .register__first li + li has a line of its own (11 lines)
-- paper, `screens/workforce/parts/further_pages.dart:58`: a line between one row and the next (11 lines)
-- paper, `components/legal/compliance/RequirementGroups.vue:116`: .group + .group has a line of its own (10 lines)
-- paper, `components/legal/compliance/RequirementGroups.vue:122`: .row has a line of its own (10 lines)
-- paper, `components/legal/compliance/WorkflowRun.vue:93`: .step + .step has a line of its own (10 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -74,6 +74,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
 - finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
 - flow, `components/marks/Ranks.vue:31`: a shape with edges that curve (1 lines)
+- finding, `components/strategy/know/AssetList.vue:106`: "Nobody can open it" (18 lines)
+- finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/brand.dart:69`: a shape with edges that curve (4 lines)
@@ -106,11 +108,12 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:457`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:203`: "The order they are asked in" (1 lines)
 - finding, `pages/legal/OnboardingStepsPage.vue:130`: "Part {n} of {all}" (1 lines)
-- finding, `pages/legal/PricingFilesPage.vue:64`: "Files nobody has approved" (1 lines)
+- finding, `pages/legal/PricingFilesPage.vue:65`: "Files nobody has approved" (1 lines)
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/TaxMattersPage.vue:101`: "A record is missing" (1 lines)
-- finding, `pages/legal/TaxReconciliationPage.vue:142`: "Tax on purchases, by what it was declared to be" (1 lines)
-- finding, `pages/legal/TaxWithholdingPage.vue:131`: "Tax to hold back" (1 lines)
+- finding, `pages/legal/TaxReconciliationPage.vue:143`: "Tax on purchases, by what it was declared to be" (1 lines)
+- finding, `pages/legal/TaxWithholdingPage.vue:134`: "Tax to hold back" (1 lines)
+- finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:61`: "Pages by the month they were found" (18 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:90`: "The test has begun" (20 lines)
@@ -293,30 +296,30 @@ And 2 that wait for their redesign.
 
 36 that wait for their redesign.
 
-## Legal and compliance (279 of 786 lines)
+## Legal and compliance (277 of 786 lines)
 
 Built of the new parts, and not finished:
 
-- `web:legal.taxWorking`: paper ×3; first components/layout/LeadArea.vue:132
+- `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.review`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.officerRun`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.related-party`: paper ×1; first components/legal/crossBorder/PairRows.vue:75
-- `web:legal.pricing-file`: paper ×3; first pages/legal/PricingFilePage.vue:191
+- `web:legal.pricing-file`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.report`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:legal.taxReconciliation`: finding ×1, paper ×3; first pages/legal/TaxReconciliationPage.vue:142
-- `web:legal.taxWorkings`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:legal.taxAlternatives`: paper ×2; first pages/legal/TaxAlternativesPage.vue:125
-- `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:131
+- `web:legal.taxReconciliation`: finding ×1, paper ×3; first pages/legal/TaxReconciliationPage.vue:143
+- `web:legal.taxWorkings`: paper ×2; first components/layout/LeadArea.vue:132
+- `web:legal.taxAlternatives`: paper ×1; first components/layout/LeadArea.vue:132
+- `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:134
 - `web:legal.taxStanding`: paper ×1; first components/layout/LeadArea.vue:132
-- `web:legal.taxMatters`: paper ×2, finding ×1; first pages/legal/TaxMattersPage.vue:160
+- `web:legal.taxMatters`: finding ×1, paper ×1; first pages/legal/TaxMattersPage.vue:101
 - `web:legal.outside`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.supply-kinds`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:legal.transfer-pricing`: finding ×1, paper ×2; first pages/legal/PricingFilesPage.vue:64
+- `web:legal.transfer-pricing`: finding ×1, paper ×2; first pages/legal/PricingFilesPage.vue:65
 - `web:legal.entities-compared`: paper ×3; first components/legal/crossBorder/EntityColumns.vue:73
-- `web:legal.treaties`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:legal.filing.reports`: paper ×3; first components/layout/LeadArea.vue:132
+- `web:legal.treaties`: paper ×2; first components/layout/LeadArea.vue:132
+- `web:legal.filing.reports`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.adjustments`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:legal.filing.connections`: paper ×3; first pages/legal/FilingConnectionsPage.vue:174
+- `web:legal.filing.connections`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.entity-day`: paper ×1; first pages/legal/EntityDayPage.vue:263
 - `web:legal.redacted-copy`: paper ×1; first pages/legal/RedactedCopyPage.vue:214
 - `web:legal.onboarding.steps`: finding ×1, paper ×2; first pages/legal/OnboardingStepsPage.vue:130
@@ -339,13 +342,12 @@ Built of the new parts, and not finished:
 - `web:legal.entities`: paper ×1; first components/layout/LeadArea.vue:132
 - `web:legal.onboarding`: paper ×1; first components/legal/entity/AlikeCompanies.vue:48
 - `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:211
-- `web:legal.thresholds`: paper ×2; first pages/legal/ThresholdsPage.vue:266
+- `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:132
 - `web:legal.correspondence`: paper ×1; first components/legal/letters/MailboxPanel.vue:84
 - `web:legal.filings`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.overview`: paper ×2; first components/legal/tower/Waits.vue:52
 - `dialog:legal.filing.published.removeFile`: paper ×1; first components/layout/SheetPart.vue:37
 - `dialog:legal.filing.published.addFiles`: paper ×1; first components/layout/SheetPart.vue:37
-- `steps:WorkingBody`: paper ×1; first components/legal/tax/WorkingBody.vue:71
 - `part:legal/filings/PublishedFiles`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:legal/filings/PublishedLibrary`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:legal/filings/PublishedStanding`: paper ×1; first components/layout/LeadArea.vue:132
@@ -360,13 +362,15 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 217 that wait for their redesign.
+And 216 that wait for their redesign.
 
-## Strategy (138 of 286 lines)
+## Strategy (143 of 286 lines)
 
 Built of the new parts, and not finished:
 
+- `web:strategy.readPage`: finding ×1, paper ×1; first pages/strategy/fetch/ReadPage.vue:88
 - `web:strategy.presenceSite`: paper ×1; first components/layout/NeedsYou.vue:98
+- `web:strategy.sources`: paper ×1; first components/layout/NeedsYou.vue:98
 - `web:strategy.presence`: flow ×1, paper ×1; first lib/pieces.js:70
 - `web:strategy.channels`: finding ×1, paper ×1; first pages/strategy/presence/ChannelsPage.vue:53
 - `web:strategy.reputation`: finding ×1, paper ×1, flow ×1; first pages/strategy/presence/ReputationPage.vue:61
@@ -379,9 +383,9 @@ Built of the new parts, and not finished:
 - `phonepart:LinesOverTime`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 126 that wait for their redesign.
+And 129 that wait for their redesign.
 
-## AI workforce and virtual office (74 of 250 lines)
+## AI workforce and virtual office (76 of 250 lines)
 
 Built of the new parts, and not finished:
 
@@ -393,7 +397,7 @@ Built of the new parts, and not finished:
 - `web:workforce.lessons`: paper ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.approvals`: paper ×1; first components/layout/NeedsYou.vue:98
 
-And 67 that wait for their redesign.
+And 69 that wait for their redesign.
 
 ## Enterprise center (V7) (68 of 228 lines)
 
@@ -451,7 +455,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (185 of 1245 lines)
+## Between the centers (202 of 1253 lines)
 
 Built of the new parts, and not finished:
 
@@ -460,12 +464,15 @@ Built of the new parts, and not finished:
 - `tabs:ComparisonsPage.asked.price`: paper ×2; first components/layout/NeedsYou.vue:98
 - `dialog:Stacks.read@Stacks`: paper ×1; first components/charts/ChartFrame.vue:131
 - `dialog:Stacks.read@Stacks~2`: paper ×1; first components/charts/ChartFrame.vue:131
+- `dialog:strategy.know.versions.makeTitle`: paper ×1; first components/strategy/know/VersionLine.vue:27
 - `dialog:strategy.rivals.overview.changeKind`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:98
 - `dialog:strategy.rivals.overview.changeTerms`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:98
 - `dialog:strategy.presence.mentions.addTitle`: finding ×1, paper ×1, flow ×1; first pages/strategy/presence/ReputationPage.vue:61
 - `dialog:strategy.rivals.directory.name`: paper ×1; first components/layout/NeedsYou.vue:98
 - `steps:Funnel`: paper ×1; first components/charts/ChartFrame.vue:131
 - `steps:Waterfall`: paper ×1; first components/charts/ChartFrame.vue:131
+- `filter:AssetList`: finding ×2, paper ×1; first components/strategy/know/AssetList.vue:106
+- `filter:BrandList`: finding ×1, paper ×1; first components/strategy/know/DecideChosen.vue:28
 - `filter:ChangeList`: paper ×1; first components/layout/NeedsYou.vue:98
 - `filter:ApprovalsPage`: paper ×1; first components/layout/NeedsYou.vue:98
 - `filter:EmployeesPage`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
@@ -493,6 +500,9 @@ Built of the new parts, and not finished:
 - `part:layout/StoryPart`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:strategy/CenterFigure`: paper ×1; first components/layout/LeadArea.vue:132
 - `part:strategy/ScoreRose`: flow ×1; first components/current/Rose.vue:28
+- `part:strategy/know/DecideChosen`: finding ×1; first components/strategy/know/DecideChosen.vue:28
+- `part:strategy/know/ProfileStanding`: paper ×1; first components/layout/NeedsYou.vue:98
+- `part:strategy/know/ProfileVersions`: paper ×1; first components/strategy/know/VersionLine.vue:27
 - `part:strategy/office/CompanyTower`: flow ×3, paper ×1; first components/current/Rose.vue:28
 - `part:strategy/office/WaitingList`: paper ×1; first components/layout/NeedsYou.vue:98
 - `part:strategy/presence/AdviceList`: paper ×1; first components/layout/NeedsYou.vue:98
@@ -503,6 +513,7 @@ Built of the new parts, and not finished:
 - `part:workforce/academy/LessonTold`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:workforce/ops/HealthOf`: paper ×1; first components/layout/LeadArea.vue:132
 - `part:workforce/ops/ThisTower`: paper ×2; first components/layout/LeadArea.vue:132
+- `part:workforce/studio/StepsBoard`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:workforce/work/YoursPart`: paper ×1; first components/layout/NeedsYou.vue:98
 - `phonepart:Ages`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:AnalysisRanking`: flow ×2; first kit/draw/drawing.dart:495
@@ -517,4 +528,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:495
 
-And 124 that wait for their redesign.
+And 134 that wait for their redesign.

@@ -11,6 +11,7 @@ export default {
     },
     missing: { title: 'This is not here', body: 'It was removed, or it belongs to another company. Go back to the list.' },
     decide: {
+        waits: { one: '{n} waits for your word', other: '{n} wait for your word' },
         all: 'Choose all on this page', chosen: { one: '{n} chosen', other: '{n} chosen' }, public: 'May be used in public searches', confirm: 'Confirm', refuse: 'Refuse',
         confirmOf: 'It is so: {name}', refuseOf: 'It is not so: {name}', isSo: 'It is so', isNotSo: 'It is not so',
         confirmDone: { one: '{n} confirmed.', other: '{n} confirmed.' }, refuseDone: { one: '{n} refused.', other: '{n} refused.' },
@@ -32,6 +33,7 @@ export default {
         toOnboarding: 'Start the onboarding', toDraft: 'See the first version',
     },
     standing: {
+        blocks: { proven: 'In the records', said: 'The company’s word', found: 'Seen outside', guess: 'Concluded or estimated', open: 'Disputed or not known' },
         title: 'How complete the profile is', parts: '{there} of {of} parts are written.', nobody: 'nobody by name', version: 'Version {n}, made on {day} by {name}.', noVersion: 'No version has been made yet.',
         planned: 'The company is planned, so nothing comes from books.', noBooks: 'No Odoo company is linked. What is known comes from people, files and public pages.', books: { one: 'Linked to {n} Odoo company.', other: 'Linked to {n} Odoo companies.' },
         hidden: 'Some confirmed changes are not open to you.', old: { one: '{n} statement is older than a season and worth another look.', other: '{n} statements are older than a season and worth another look.' },
@@ -72,6 +74,7 @@ export default {
         what: { added: 'New', removed: 'Gone', changed: 'Changed' }, was: 'Was: {says}', is: 'Is now: {says}', restsOtherwise: '{says}. {before} before, {after} now.', none: 'Nothing has changed.', hidden: 'Other changes are not open to you.',
     },
     versions: {
+        holds: 'The version in use',
         next: 'What the next version would change', nextNote: 'Confirmed since the last version. Research, comparisons and advice use a version, so nothing changes for them until you make one.',
         make: 'Make the version', makeTitle: 'Make this version of the profile?', makeBody: 'It is kept as it is and never changed. Advice that rests on what changed is looked at again.', made: 'The new version holds from now on.', note: 'Note', noteHint: 'What was the reason for the change?',
         somebodyElse: 'Somebody who may see every change has to make this version.', all: 'Versions', none: 'No version has been made yet.', version: 'Version', madeOn: 'Made on', madeBy: 'Made by', number: 'Version {n}', madeLine: 'Made on {day} by {name}.',
@@ -103,6 +106,10 @@ export default {
         enter: { brands: 'Add a brand', offers: 'Add a product or service', assets: 'Add an address', aliases: 'Add a name or a keyword' }, toRegister: 'Open the list', mayNot: 'You can read this. Answers come from those who may write the profile.',
     },
     assets: {
+        board: 'Where the company is found',
+        lost: 'Nobody can open it',
+        noneLost: 'Every place that was read could be opened.',
+        families: { places: 'Sites and shops', accounts: 'Accounts', names: 'Names and words' },
         title: 'Our digital assets', subtitle: 'The sites, shops, accounts, names and words the company is found by.', noPassword: 'Only public pages are read. No password and no right to post is ever needed.',
         search: 'Search addresses and names', state: 'State', by: 'Side by side by', alive: 'In use and waiting', all: 'All', noGroups: 'No grouping', kind: 'Kind', role: 'Official or reseller', language: 'Language', audience: 'Audience', everyKind: 'Every kind', everyRole: 'Both', everyLanguage: 'Every language', everyAudience: 'Every audience',
         groups: { brand: 'Brand', activity: 'Activity', role: 'Role', country: 'Country', language: 'Language', audience: 'Audience' }, groupless: '{by}: not said', choose: 'Choose', address: 'Address or name', ours: 'Whose it is', look: 'How it is read',
@@ -111,6 +118,13 @@ export default {
         whoseReseller: 'It belongs to a reseller. It is read, and never counted as ours.', whoseSupported: 'The company says it is its own, and other evidence shows it too:', seenOn: '{said}. Last seen on {day}', whoseWord: 'The company says it is its own. Nothing else shows it yet.', belongs: 'Where it belongs', every: 'Read', last: 'Last read', went: 'How that went',
     },
     brands: {
+        field: 'What is sold under each',
+        open: 'To settle',
+        allProven: 'A document proves every role.',
+        roleUnsaid: 'Nobody has said what we are to it',
+        where: 'Where we carry them',
+        offersOf: { one: '{n} product', other: '{n} products' },
+        assetsOf: { one: '{n} address', other: '{n} addresses' },
         title: 'Brands and products', subtitle: 'What the company is to each brand, and what it sells.', tabs: { brands: 'Brands', offers: 'Products and services' }, search: 'Search brands', state: 'State', alive: 'In use and waiting', all: 'All', choose: 'Choose',
         name: 'Brand', role: 'What the company is to it', offers: 'Products in it', assets: 'Addresses', everywhere: 'everywhere', unproven: 'No proof named for part of it', noRole: 'Not said yet', none: 'No brand was entered or found yet.', noneSo: 'No brand fits what is chosen.', clear: 'Show all in use',
     },
@@ -120,6 +134,7 @@ export default {
         prices: 'Prices', pricesNote: 'What the company asks and what it was paid are two things and stay apart.', asked: 'What we ask', noneAsked: 'No price of ours is on record.', openPrice: 'What it rests on', paid: 'What we were paid on average', paidDays: 'From sales of {days}.',
     },
     brand: {
+        nameProof: 'Name a document',
         title: 'Brand', roleIs: 'What the company is to this brand', noRole: 'Not said yet', roles: 'Role by country', rolesNote: 'A role is never concluded from sales. It is said by a person and proven by a document.', noRoles: 'Nobody has said yet what the company is to this brand.', everywhere: 'everywhere',
         fromTo: 'From {from} to {to}', from: 'Since {from}', to: 'Until {to}', proof: 'Proven by: {title}', proofNotOpen: 'Proven by a document that is not open to you', noProof: 'No proof named', proofLapsed: 'The document or registration that was named no longer holds. Name a newer one.', saidBy: 'Stated by {name}', withdrawn: 'Withdrawn on {day}', isWithdrawn: 'Withdrawn', isProven: 'Proven', notProven: 'Not proven', hasLapsed: 'Proof has lapsed', openProof: 'Open the document',
         offers: 'What is sold under it', noOffers: 'No product or service is entered for this brand.', assets: 'Where it is found', noAssets: 'No address and no name is entered for this brand.', about: 'About it', otherName: 'Other name', books: 'In the books', inBooks: 'Linked to a brand of the books.', notInBooks: 'Not linked to a brand of the books.',

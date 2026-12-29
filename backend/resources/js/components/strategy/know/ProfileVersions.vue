@@ -5,12 +5,17 @@
  */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
-import DataTable from '../../DataTable.vue';
 import DifferenceList from './DifferenceList.vue';
+import Gripping from '../../layout/Gripping.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
+import ResourceState from '../../ResourceState.vue';
 import TablePager from '../../TablePager.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import VersionLine from './VersionLine.vue';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatDateTime, formatFacts, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow, useOpened } from '../../../composables/useKnow.js';
@@ -18,7 +23,7 @@ import { useStrategyApi, useStrategyResource } from '../../../composables/useStr
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const emit = defineEmits(['changed']);
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const know = useKnow();
 const api = useStrategyApi();
 const opened = useOpened('version');
@@ -42,31 +47,43 @@ const make = () => dialog.ask({
     },
 });
 
-const columns = computed(() => [
-    { key: 'version', label: word('version'), primary: true }, { key: 'made_at', label: word('madeOn'), nowrap: true }, { key: 'made_by', label: word('madeBy') }, { key: 'note', label: word('note'), prose: true },
-]);
+const versions = computed(() => [...list.rows.value].reverse().map((one) => ({
+    key: one.version, name: word('number', { n: formatNumber(one.version, { locale: locale.value }) }), to: opened.at(one.version), note: one.note, isNow: one.version === newest.value,
+    when: formatFacts([formatDateTime(one.made_at, locale.value), one.made_by?.name ? asWritten(one.made_by.name) : null], locale.value),
+})));
+const newest = computed(() => (list.meta.value?.page > 1 ? null : list.rows.value[0]?.version ?? null));
+const waits = computed(() => { const { changes = [], may_make: may = false } = draft.data.value?.data ?? {}; return may && changes.length > 0 ? changes.length : 0; });
 </script>
 
 <template>
-  <CenterRegion :title="word('next')" :subtitle="word('nextNote')" :resource="draft">
-    <template #actions><UiButton v-if="draft.data.value?.data.may_make" variant="primary" size="sm" @click="make">{{ word('make') }}</UiButton></template>
-    <template #default="{ answer }">
-      <DifferenceList :changes="answer.data.changes" :hidden="answer.data.hidden" />
-      <p v-if="answer.data.hidden > 0 && know.may.value.profile" class="note">{{ word('somebodyElse') }}</p>
-    </template>
-  </CenterRegion>
+  <ResourceState :resource="draft">
+    <Gripping v-if="draft.data.value" form="step" :rows="[150, 120]" :wide="8">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="word('next')" :wide="12" :grips="grips">
+          <DifferenceList :changes="draft.data.value.data.changes" :hidden="draft.data.value.data.hidden" />
+          <template #foot><p class="note">{{ word('nextNote') }}</p></template>
+        </Tile>
+      </template>
+      <template #beside="{ grips }">
+        <Tile :rank="waits > 0 ? 'signal' : null" :title="word('make')" :wide="12" :grips="grips">
+          <p class="ready"><b v-if="waits > 0">{{ isolateFigures(tn('strategy.know.standing.waits.version', waits, { n: formatNumber(waits, { locale }) })) }}</b><template v-else>{{ t('strategy.know.changes.none') }}</template></p>
+          <p v-if="draft.data.value.data.hidden > 0 && know.may.value.profile" class="ready">{{ word('somebodyElse') }}</p>
+          <template v-if="draft.data.value.data.may_make" #foot><UiButton size="sm" @click="make">{{ word('make') }}</UiButton></template>
+        </Tile>
+      </template>
+      <Tile :title="word('holds')" :wide="12"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p class="note">{{ versions.length > 0 ? isolateFigures(versions.at(-1).when) : word('none') }}</p></Tile>
+    </Gripping>
+  </ResourceState>
   <CenterRegion :title="word('all')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
-    <DataTable :columns="columns" :rows="list.rows.value" row-key="version" :row-to="(row) => opened.at(row.version)">
-      <template #cell-version="{ row }"><router-link class="number" :to="opened.at(row.version)" @click.stop>{{ word('number', { n: formatNumber(row.version, { locale }) }) }}</router-link></template>
-      <template #cell-made_at="{ row }">{{ formatDateTime(row.made_at, locale) }}</template>
-      <template #cell-made_by="{ row }"><bdi>{{ row.made_by?.name }}</bdi></template>
-    </DataTable>
+    <VersionLine :versions="versions" :label="word('all')" />
     <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
   </CenterRegion>
   <LegalDialog :dialog="dialog" />
 </template>
 
 <style scoped>
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.number { font-weight: 500; color: var(--text); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.ready { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.ready b { display: block; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.holds { margin: 0; font-size: var(--type-5); line-height: 1; font-weight: var(--weight-lead); }
 </style>
