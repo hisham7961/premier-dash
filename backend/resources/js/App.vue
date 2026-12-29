@@ -136,7 +136,9 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell__main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; }
 .shell__content { flex: 1; min-width: 0; outline: none; }
 .shell__pages { min-width: 0; }
-.shell__scope { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-3) var(--space-2); }
+/* What the page is asked for stands in one row, which runs on sideways: the first figure is what a small window is for. */
+.shell__scope { position: relative; display: flex; gap: var(--space-2); overflow-x: auto; padding: var(--space-1) var(--space-3) var(--space-2); scrollbar-width: none; overscroll-behavior-x: contain; }
+.shell__scope > * > :deep(*) { flex: none; }
 .shell__scope:not(:has(> * > *)) { display: none; }
 .shell__scope > * { display: contents; }
 .shell__skip {
