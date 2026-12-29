@@ -10,7 +10,7 @@ import RefusalNote from '../RefusalNote.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { changedFields } from '../../../lib/documentUpload.js';
-import { formatDate } from '../../../lib/format.js';
+import { formatDate, formatList } from '../../../lib/format.js';
 import { kindText, nameOf } from '../../../lib/legalWords.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
@@ -29,25 +29,28 @@ const words = useLegalVocabulary();
 const { busy, refusals, edit, forget, mayFile } = useDocumentActs(props, emit);
 
 const acts = computed(() => (props.leads ? 'acts' : 'actions'));
-const NONE = computed(() => t('legal.document.field.notRecorded'));
 const kind = computed(() => words.label('documents', 'category_labels', props.document.classification));
 
-const facts = computed(() => {
+/** What the register holds about it. What nobody recorded is no fact: those are named together in one line under the others. */
+const all = computed(() => {
     const paper = props.document;
 
     return [
         { key: 'kind', label: t('legal.document.kind'), value: kindText(paper, kind.value, t) },
-        { key: 'reference', label: t('legal.document.field.reference'), value: paper.masked && paper.reference ? t('legal.document.file.withheld') : paper.reference ?? NONE.value },
-        { key: 'issued', label: t('legal.document.field.issued'), value: paper.issued_on ? formatDate(paper.issued_on, locale.value) : NONE.value },
+        { key: 'reference', label: t('legal.document.field.reference'), value: paper.masked && paper.reference ? t('legal.document.file.withheld') : paper.reference },
+        { key: 'issued', label: t('legal.document.field.issued'), value: paper.issued_on ? formatDate(paper.issued_on, locale.value) : null },
         {
-            key: 'ends', label: t('legal.document.field.ends'),
+            key: 'ends', label: t('legal.document.field.ends'), mayLack: true,
             value: paper.expires_on ? formatDate(paper.expires_on, locale.value) : null,
             note: paper.expires_on ? t(`legal.document.provenance.${paper.expiry_provenance}`) : null,
         },
-        { key: 'country', label: t('legal.document.field.country'), value: nameOf(paper.jurisdiction, locale.value) ?? NONE.value },
-        { key: 'authority', label: t('legal.document.authority'), value: nameOf(paper.authority, locale.value) ?? t('legal.document.noAuthority') },
+        { key: 'country', label: t('legal.document.field.country'), value: nameOf(paper.jurisdiction, locale.value) },
+        { key: 'authority', label: t('legal.document.authority'), value: nameOf(paper.authority, locale.value) },
     ];
 });
+const facts = computed(() => all.value.filter(({ value }) => value));
+/** A paper that never ends lacks no last day. */
+const unsaid = computed(() => all.value.filter(({ value, mayLack }) => !value && !mayLack).map(({ label }) => label));
 
 const editing = ref(false);
 const fields = ref({});
@@ -72,6 +75,7 @@ async function save() {
       <UiButton v-if="mayFile && !document.masked && !document.drafted_as" size="sm" variant="ghost" @click="open">{{ t('legal.document.edit') }}</UiButton>
     </template>
     <component :is="leads ? FactGrid : FactList" :facts="facts" />
+    <p v-if="unsaid.length > 0" class="unsaid">{{ t('legal.record.particulars.blank', { fields: formatList(unsaid, locale) }) }}</p>
     <UiButton
       v-if="document.classification_is_suggested && !document.bytes_discarded_at && mayFile"
       class="kind"
@@ -90,4 +94,5 @@ async function save() {
 
 <style scoped>
 .kind { margin-block-start: var(--space-2); }
+.unsaid { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

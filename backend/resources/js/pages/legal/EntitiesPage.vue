@@ -7,6 +7,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import Bars from '../../components/charts/Bars.vue';
 import CompanyPlates from '../../components/legal/entity/CompanyPlates.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -20,6 +21,8 @@ import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { counted } from '../../lib/legalRisk.js';
 import { formatNumber } from '../../lib/format.js';
+import { nameOf } from '../../lib/entityWords.js';
+import { partPath } from '../../lib/entityParts.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { entityRecord, legal as api } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -54,6 +57,14 @@ const facts = computed(() => [
     ...(planned.value.length > 0 ? [{ key: 'planned', label: t('legal.entities.source.planned'), metric: counted(planned.value.length), kind: 'count' }] : []),
 ]);
 
+/**
+ * How much is on record of each company that exists, on one scale: the one nobody has written anything about stands out by having no
+ * bar. One company alone has nothing to be measured against.
+ */
+const recorded = computed(() => [...standing.value].sort((a, b) => b.fact_count - a.fact_count)
+    .map((row) => ({ key: row.id, name: nameOf(row, locale.value), value: row.fact_count, to: partPath(row.id, 'standing') })));
+const isDrawn = computed(() => standing.value.length > 1 && standing.value.some(({ fact_count: held }) => held > 0));
+
 const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?.length ?? 0);
 </script>
 
@@ -67,6 +78,7 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
     <ResourceState :resource="list" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
       <LeadArea v-if="standing.length > 0" :label="t('legal.entities.title')" :metric="counted(standing.length)" kind="count" :finding="planned.length > 0 && !isNarrowed ? t('legal.entities.plannedBody') : null" :facts="facts">
+        <template v-if="isDrawn" #default><p class="companies__what" aria-hidden="true">{{ t('legal.entities.onRecord') }}</p><Bars bare kind="number" :decimals="0" hue="sky" :label="t('legal.entities.onRecord')" :items="recorded" :height="Math.max(120, recorded.length * 36)" /></template>
         <template v-if="waits" #beside="{ grips }">
           <Tile rank="signal" :title="t('legal.onboarding.unfinished')" :grips="grips">
             <StateBlock v-if="begun.blocked.value" :state="begun.state.value" @retry="begun.load" />
@@ -83,4 +95,5 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
 
 <style scoped>
 .companies__search { flex: 1 1 280px; max-width: 480px; }
+.companies__what { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>
