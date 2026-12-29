@@ -52,6 +52,6 @@ const common = computed(() => (props.skills.length < 3 ? [] : terms(props.skills
 .purpose { font-size: var(--type-1); color: var(--text-2); }
 .term { font-size: var(--type-1); }
 .held { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
-.held__marks { display: inline-flex; gap: 3px; }
-.held__marks i { inline-size: 9px; block-size: 9px; border-radius: 3px; background: var(--sky); }
+.held__marks { display: inline-flex; gap: var(--space-1); }
+.held__marks i { inline-size: 9px; block-size: 9px; border-radius: var(--corner-mark); background: var(--sky); }
 </style>

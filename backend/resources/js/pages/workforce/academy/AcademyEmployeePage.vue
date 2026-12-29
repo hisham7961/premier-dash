@@ -80,6 +80,7 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
 
 <template>
   <WorkforcePage :title="title" :subtitle="one ? role : null" :whose="one ? t('workforce.academy.pages.academyEmployee') : null">
+    <template v-if="one" #actions><OpenableLink class="begin__way" :to="`/workforce/employees/${id}`">{{ t('workforce.studio.build.employee') }}</OpenableLink></template>
     <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
       <div v-if="one" class="learns">
         <RefusalNote :reasons="refusals" />

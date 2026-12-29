@@ -29,5 +29,5 @@ const about = computed(() => [props.one.employee ? inLocale(props.one.employee, 
 .row__state--waits { color: var(--text); }
 .row__state--waits::before { content: ''; inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); background: var(--amber); }
 .row__about { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-3); }
-.row__came { grid-column: 1 / -1; display: grid; gap: 2px; font-size: var(--type-1); }
+.row__came { grid-column: 1 / -1; display: grid; gap: var(--space-1); font-size: var(--type-1); }
 </style>

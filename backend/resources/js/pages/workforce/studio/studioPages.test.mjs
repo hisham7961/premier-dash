@@ -107,7 +107,7 @@ test('the first question offers roles by what the office lacks, and finds them b
     await new Promise((then) => { setTimeout(then, 600); }); // it asks once the typing stops
     says(page.text(), /Market Researcher/);
     assert.doesNotMatch(page.text(), /Chief of Staff/);
-    await page.fill('From nothing', 'own');
+    await page.click('From nothing');
     says(page.text(), /at least one duty and one skill/);
     page.close();
 });

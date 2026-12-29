@@ -4,6 +4,7 @@
  * go by themselves, and what they have by now, each as marks that can be counted. It stands beside the form and changes with every
  * answer, before anything is saved.
  */
+import { SWATCHES } from '../../../lib/workforce/swatches.js';
 import { computed } from 'vue';
 import FigureText from '../../ui/FigureText.vue';
 import Piece from '../../layout/Piece.vue';
@@ -35,7 +36,7 @@ const money = computed(() => {
 
     return most ? t(`workforce.studio.told.budget.${most}`, { value: `\u2066${budget[most]} ${budget.currency ?? ''}\u2069` }) : t('workforce.studio.told.budget.none');
 });
-const cloth = computed(() => (props.who?.look?.cloth ? { '--cloth': `var(--hq-cloth-${props.who.look.cloth})`, '--accent': `var(--hq-accent-${props.who.look.accent})` } : {}));
+const cloth = computed(() => (props.who?.look?.cloth ? { '--cloth': SWATCHES.cloth[props.who.look.cloth], '--accent': SWATCHES.accent[props.who.look.accent] } : {}));
 </script>
 
 <template>
@@ -62,21 +63,21 @@ const cloth = computed(() => (props.who?.look?.cloth ? { '--cloth': `var(--hq-cl
 .stand :is(p, dl, dd) { margin: 0; }
 .stand__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); }
 /* What they wear shows under the face as it does in the office. */
-.stand__face { position: relative; display: grid; justify-items: center; padding: 10px 10px 0; border-radius: 34px 34px var(--corner-inner) var(--corner-inner); background: linear-gradient(to top, var(--cloth, var(--up)) 0 34px, transparent 34px), var(--up); padding-block-end: 22px; }
-.stand__face::after { content: ''; position: absolute; inset-block-end: 0; inline-size: 14px; block-size: 14px; border-radius: 4px 4px 0 0; background: var(--accent, transparent); }
+.stand__face { position: relative; display: grid; justify-items: center; padding: var(--space-3) var(--space-3) 0; border-radius: var(--corner-tile) var(--corner-tile) var(--corner-inner) var(--corner-inner); background: linear-gradient(to top, var(--cloth, var(--up)) 0 34px, transparent 34px), var(--up); padding-block-end: var(--space-5); }
+.stand__face::after { content: ''; position: absolute; inset-block-end: 0; inline-size: 14px; block-size: 14px; border-radius: var(--corner-mark) var(--corner-mark) 0 0; background: var(--accent, transparent); }
 .stand__face :deep(.face__mark) { inset-block-end: -2px; inset-inline-end: -2px; transform: scale(0.7); }
 .stand__name { flex: 1 1 130px; display: grid; gap: var(--space-1); min-width: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
 .stand__name strong { font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .stand__name span { font-size: var(--type-2); color: var(--text-2); }
 .stand__name small { font-size: var(--type-0); color: var(--text-3); }
 .stand__level { display: grid; gap: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
-.stand__level > span { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
-.stand__level i { block-size: 12px; border-radius: 6px; background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 6px); }
+.stand__level > span { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-1); }
+.stand__level i { block-size: 12px; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 6px); }
 .stand__level .on { background: var(--sky); }
 .stand__has { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: var(--space-3); }
 .stand__has dt { font-size: var(--type-1); color: var(--text-3); line-height: var(--leading-body); }
 .stand__has .big { font-size: var(--figure-middle); line-height: var(--leading-head); }
-.stand__marks { display: flex; flex-wrap: wrap; gap: 3px; }
-.stand__marks i { inline-size: 9px; block-size: 9px; border-radius: 3px; background: var(--sky); }
+.stand__marks { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.stand__marks i { inline-size: 9px; block-size: 9px; border-radius: var(--corner-mark); background: var(--sky); }
 .stand__money { font-size: var(--type-1); color: var(--text-2); }
 </style>
