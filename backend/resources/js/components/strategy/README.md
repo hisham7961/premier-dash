@@ -19,7 +19,7 @@ What is null is shown as not known. Texts of a page are handed over translated.
 |---|---|---|
 | `StrategyPage` | `title, subtitle, whose, within`; slot `actions` | Around every page: heading, trail, the view |
 | `CenterRegion` | `title, subtitle, resource, is-empty, empty, withheld, stale, framed, plain, quiet, rows`; slots `default="{ answer }"`, `actions`, `empty` | Around everything that is asked for. It says waiting, empty, failed, offline, refused and off, so a page writes none of these. `framed`: a table that runs to its edges; `plain`: tiles beside each other |
-| `CenterRegister` | `label, list` (of `useStrategyList`), `notes, exception` (`label, held, lens`), `lenses, on, lacks, withheld`; slots `acts, bar, default` | A list of the centre with its count, those that want somebody, its narrowings and its pages |
+| `CenterRegister` | `label, list` (of `useStrategyList`), `notes, exception` (`label, held, lens`), `lenses, on, lacks, withheld`, `opening` (`line` for a head of one line), `drawn, hue`; slots `acts, bar, default`, `drawing` for what leads the list, `second` for the piece under the signal | A list of the centre with its count, those that want somebody, its narrowings and its pages |
 
 ## Saying
 
@@ -57,6 +57,23 @@ What is null is shown as not known. Texts of a page are handed over translated.
 | `CasesRange` | `cases` of `{ key, name, worst, base, best }`, `currency, label, goals, write` | The cases of several things on one scale, in one currency |
 | `plans/GoalWay` | a key result | Its way from the start to the target: solid as far as it came, hatched as far as it is expected |
 | `StageBar` | `steps, at, stopped` | The step something is at |
+
+## Pieces that lead a page
+
+They were made for one page and serve any that has the same question.
+
+| Part | Shows |
+|---|---|
+| `look/SeenLanes`, `look/StandColumns` | When each followed thing was last seen, a lane each; and all of them gathered by how they stand |
+| `look/MovedField` | What moved, as the step it took from before to now |
+| `look/UseScales` | What was used of what is allowed, what is expected yet, and the limit |
+| `know/RecordHead`, `know/RecordSides`, `know/OpenedRecord` | A record that is open: what it is, what waits, what it rests on beside it; and one that is not there |
+| `know/DecideChosen` | What waits for a word in a list, ticked and answered in one press |
+| `know/VersionLine`, `know/RowCounts` | The versions of something in their order; what the rows of a brought table would be |
+| `markets/GapShelves`, `markets/GapNames` | What is missing by kind; the names under the kind they are |
+| `spend/MonthRoom` | The money of a month as one room with its days under it |
+| `board/CameOf`, `board/HeldTrue` | What came beside what was expected; how often what was foretold held |
+| `marks/NearField`, `marks/ValueCourse`, `marks/StandMark`, `marks/VisitMark` | Told in `docs/design/CHARTS.md` |
 
 ## Charts
 
