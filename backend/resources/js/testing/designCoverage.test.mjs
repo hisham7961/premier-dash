@@ -14,7 +14,7 @@ import test from 'node:test';
 import { keepFound, needs, repeated, takeIn, together } from '../../../../docs/design/coverage.mjs';
 import { closes, keysIn, phone, phoneNames } from '../../../../docs/design/surfaces.mjs';
 import { comparedAll, written } from '../../../../tools/screens/compare.mjs';
-import { parts } from '../../../../tools/screens/proof/parts.mjs';
+import { parts, telephones } from '../../../../tools/screens/proof/parts.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
 import { fileName, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
 import { recordOf, saysOf } from '../../../../tools/screens/tour/phone-says.mjs';
@@ -363,4 +363,9 @@ test('pages that are proven on many machines are dealt out once each, and what n
     assert.notDeepEqual(keyOf('legal:page-1$'), keyOf('legal:page-2$'), 'other pages of one center are never taken for each other');
     assert.deepEqual(parts('phone/legal:Plan legal:page-2$', app).map(({ phone, only }) => [phone, only]), [[true, '^(?:plans/PlanScreen)$'], [false, '^(?:legal\\.page-2)$']]);
     for (const asked of ['', 'nowhere', 'sales:legal', 'phone/sales']) assert.throws(() => parts(asked, app));
+    // The app itself on a telephone is no page of the register: it is asked for beside the pages or alone.
+    assert.deepEqual(telephones('device sales device/ios').map(({ system }) => system), ['android', 'ios']);
+    assert.deepEqual([parts('device', app), telephones('legal:page-2$')], [[], []]);
+    assert.deepEqual(parts('device/ios legal:page-2$', app).map(({ center }) => center), ['legal']);
+    assert.throws(() => telephones('device/desk'));
 });

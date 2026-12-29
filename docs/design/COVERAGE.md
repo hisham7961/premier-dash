@@ -73,6 +73,12 @@ It makes the invented world from nothing (`tools/screens/proof/world.sh`, a quar
 PROOF_HOME=/that/folder node tools/screens/prove.mjs sales --compare
 ```
 
+The app itself is gone through on two telephones as well, Android's emulator and Apple's simulator: built for them, signed in by typing, with larger letters, on white, away and back, and while no answer comes. The hand is `mobile/test/device.dart`, the walk `tools/screens/device/walk.mjs`; the pictures lie with the run for five days.
+
+```bash
+gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=device          # or device/android, device/ios
+```
+
 What a person writes:
 
 - `coverage/known/<center>.json`, for what `whole.md` names and was meant: `{"renamed": [{"before": "Old name", "after": "New name", "why": "…"}], "reasons": [{"page": "orders", "what": "a pattern of the line in whole.md", "why": "…"}]}`. Whatever has no reason goes back on the page.
