@@ -113,7 +113,6 @@ const lines = computed(() => [
 .match__lines { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--type-1); }
 .match__lines th { inline-size: 22%; padding: var(--space-3) 0; font-weight: var(--weight-text); text-align: start; color: var(--text-3); }
 .match__lines td { padding: var(--space-3) 0 var(--space-3) var(--space-3); font-weight: var(--weight-word); overflow-wrap: anywhere; }
-.match__lines tr + tr > * { border-block-start: 1px solid var(--line); }
 .match__none { color: var(--text-3); }
 .match__said { margin-block-start: var(--space-4); font-size: var(--type-1); color: var(--text-2); }
 .match__said p, .match__said blockquote { margin: 0; }
@@ -122,7 +121,6 @@ const lines = computed(() => [
 .match__acts p { flex: 1 1 14rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (max-width: 640px) {
     .match__lines tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-3); padding-block: var(--space-2); }
-    .match__lines tr + tr { border-block-start: 1px solid var(--line); }
     .match__lines tr > * { inline-size: auto; padding: 0 !important; border: 0 !important; }
     .match__lines th { grid-column: 1 / -1; }
 }

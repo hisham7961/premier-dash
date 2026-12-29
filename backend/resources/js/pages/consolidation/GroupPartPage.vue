@@ -127,7 +127,6 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
 .aside { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .entries { margin: 0; padding: 0 var(--table-inset); list-style: none; }
 .entries li { padding-block: var(--space-3); }
-.entries li + li { border-block-start: 1px solid var(--line); }
 .entries__side { display: grid; justify-items: end; }
 .entries__side small { font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-3); }
 .into { block-size: 100%; }

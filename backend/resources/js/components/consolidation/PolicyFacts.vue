@@ -38,8 +38,7 @@ const rules = computed(() => ['rate_source', 'period_alignment', 'minority_metho
 .policy dd.policy__none { font-weight: var(--weight-text); color: var(--watch); }
 .policy__rates { display: grid; }
 .policy__rates > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: baseline; gap: var(--space-1) var(--space-4); padding-block: var(--space-4); }
-.policy__rates > div + div { border-block-start: 1px solid var(--line); }
-.policy__rules { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4) var(--space-6); padding-block-start: var(--space-5); border-block-start: 1px solid var(--line); }
+.policy__rules { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4) var(--space-6); padding-block-start: var(--space-3); }
 .policy__rules dt { margin-block-end: var(--space-1); }
 .policy .policy__rules dd { font-size: var(--type-2); }
 @media (max-width: 720px) {

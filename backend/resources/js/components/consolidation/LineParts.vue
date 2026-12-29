@@ -55,7 +55,7 @@ const rest = computed(() => Math.max(0, (listed.data.value.meta?.total ?? props.
 
 <style scoped>
 .parts { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.parts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) var(--space-5); border-block-start: 1px solid var(--line); font-size: var(--type-1); }
+.parts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) var(--space-5); font-size: var(--type-1); }
 .parts__name { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
 .parts__name small { font-size: var(--type-0); color: var(--text-3); }
 .parts__all { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; margin-inline-start: var(--space-5); color: inherit; font-size: var(--type-1); font-weight: var(--weight-word); text-decoration: none; }

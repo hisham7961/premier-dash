@@ -113,7 +113,7 @@ const remove = (account) => dialog.ask({
 .kinds h3 { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding-block-end: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); }
 .kinds h3 i { inline-size: 8px; block-size: 24px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--hue-lit), var(--hue)); }
 .kinds ul { margin: 0; padding: 0; list-style: none; }
-.kinds li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-block-size: 44px; border-block-start: 1px solid var(--line); font-size: var(--type-2); }
+.kinds li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-block-size: 40px; font-size: var(--type-2); }
 .kinds__name { display: flex; flex: 1 1 10rem; align-items: baseline; gap: var(--space-3); min-inline-size: 0; overflow-wrap: anywhere; }
 .kinds__code { flex: none; min-inline-size: 3.2em; font-size: var(--type-1); color: var(--text-3); }
 .kinds__on { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-2); font-size: var(--type-1); }
