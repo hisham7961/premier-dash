@@ -164,7 +164,8 @@ export async function web(root) {
     const read = reader();
     const short = (file) => relative(root, file).replace('backend/resources/js/', '');
     const base = (file) => basename(file).replace(/\.\w+$/, '');
-    const brings = (file) => [...read(file).matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)].map(([, way]) => resolve(dirname(file), way)).filter((found) => /\.(vue|js)$/.test(found) && !/\/(i18n|testing|stores)\//.test(found) && existsSync(found));
+    const brought = new Map();
+    const brings = (file) => brought.get(file) ?? brought.set(file, [...read(file).matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)].map(([, way]) => resolve(dirname(file), way)).filter((found) => /\.(vue|js)$/.test(found) && !/\/(i18n|testing|stores)\//.test(found) && existsSync(found))).get(file);
     const known = new Map();
     const closure = (file) => {
         if (known.has(file)) return known.get(file);
@@ -194,14 +195,33 @@ export async function web(root) {
     const users = new Map();
     for (const file of all) for (const part of new Set(brings(file))) users.set(part, [...(users.get(part) ?? []), file]);
 
+    // What a page is asked about its text is asked of each file once: a part stands in many pages.
+    const HINTS = [[/busy|:loading=/, 'sending'], [/toast\(|said:/, 'done'], [/refusals/, 'refused'], [/waiting|awaiting|pending/i, 'waiting']];
+    const onceRead = new Map();
+    const readOnce = (file) => {
+        if (!onceRead.has(file)) {
+            const text = read(file);
+            const isMark = CHARTS[base(file)] || /UiIcon|SideNav|TopBar|OfficerMark|WhoFace|MarkSign/.test(file);
+            onceRead.set(file, {
+                draws: new Set(isMark ? [] : DRAWN.filter(([mark]) => mark.test(text))),
+                folds: (text.match(/<details/g) ?? []).length,
+                asks: /useResource\(/.test(text),
+                says: [...text.matchAll(/state="(loading|empty|missing|error|forbidden|off|offline|unknown)"/g)].map(([, one]) => one),
+                hints: new Set(HINTS.filter(([hint]) => hint.test(text))),
+            });
+        }
+
+        return onceRead.get(file);
+    };
+
     const pages = router.getRoutes().filter(({ name, redirect }) => typeof name === 'string' && redirect === undefined).map(({ name, path, meta }) => {
         const file = files.get(name) ?? null;
         const parts = file ? closure(file) : new Set();
         const names = new Set([...parts].map(base));
         const sources = [file, ...parts].filter(Boolean);
         const own = file ? brings(file).filter((one) => one.endsWith('.vue')) : [];
-        const drawn = DRAWN.filter(([mark]) => sources.some((one) => !CHARTS[base(one)] && !/UiIcon|SideNav|TopBar|OfficerMark|WhoFace|MarkSign/.test(one) && mark.test(read(one)))).map(([, word]) => word);
-        const text = sources.map(read).join('\n');
+        const texts = sources.map(readOnce);
+        const drawn = DRAWN.filter((mark) => texts.some(({ draws }) => draws.has(mark))).map(([, word]) => word);
 
         return {
             id: `web:${name}`, kind: 'page', name, center: centerOf(path), file: file ? short(file) : null, on: [name], address: path.replace(/\(\\\\?d\+\)/g, ''),
@@ -209,8 +229,8 @@ export async function web(root) {
             frame: Object.keys(FRAMES).filter((one) => names.has(one)).map((one) => FRAMES[one])[0] ?? 'none',
             shared: [...new Set(own.filter((one) => (users.get(one) ?? []).length > 1).map(base))].filter((one) => !FRAMES[one]).sort(),
             charts: [...[...names].filter((one) => CHARTS[one]), ...drawn], parts: [...parts].filter((one) => one.endsWith('.vue')).length,
-            folds: (text.match(/<details/g) ?? []).length,
-            states: [...new Set([...(names.has('ResourceState') || /useResource\(/.test(text) ? STATES_OF_AN_ANSWER : []), ...[...text.matchAll(/state="(loading|empty|missing|error|forbidden|off|offline|unknown)"/g)].map(([, one]) => one), ...(/busy|:loading=/.test(text) ? ['sending'] : []), ...(/toast\(|said:/.test(text) ? ['done'] : []), ...(/refusals/.test(text) ? ['refused'] : []), ...(/waiting|awaiting|pending/i.test(text) ? ['waiting'] : [])])],
+            folds: texts.reduce((sum, { folds }) => sum + folds, 0),
+            states: [...new Set([...(names.has('ResourceState') || texts.some(({ asks }) => asks) ? STATES_OF_AN_ANSWER : []), ...texts.flatMap(({ says }) => says), ...HINTS.filter((hint) => texts.some(({ hints }) => hints.has(hint))).map(([, state]) => state)])],
         };
     });
     const pagesOf = new Map();
@@ -360,7 +380,10 @@ export function phone(root) {
     const short = (file) => relative(root, file).replace('mobile/lib/ui/', '');
     const nameOf = phoneNames(root);
     const files = under(join(LIB, 'ui'), /\.dart$/);
-    const usersOf = (name, own) => files.filter((file) => new RegExp(`\\b${name}(?:\\.\\w+)?\\(`).test(file === own ? read(file).replace(new RegExp(`(?:const |^  )${name}(?:\\.\\w+)?\\(`, 'gm'), '') : read(file)));
+    // Every word of a file that is called, or that something of it is called by: each file is read for them once.
+    const calls = new Map(files.map((file) => [file, new Set([...read(file).matchAll(/\b(\w+)(?=(?:\.\w+)?\()/g)].map(([, one]) => one))]));
+    const usersOf = (name, own) => files.filter((file) => calls.get(file).has(name)
+        && (file !== own || new RegExp(`\\b${name}(?:\\.\\w+)?\\(`).test(read(file).replace(new RegExp(`(?:const |^  )${name}(?:\\.\\w+)?\\(`, 'gm'), ''))));
     const [screens, opens, parts, within] = [[], [], [], []];
     for (const file of files) {
         const source = read(file);
