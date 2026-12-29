@@ -12,7 +12,13 @@ import '../../l10n/strings.dart';
 
 /// A page as the search finds it.
 class NamedPage {
-  const NamedPage({required this.title, required this.names, required this.open, this.within});
+  const NamedPage({
+    required this.title,
+    required this.names,
+    required this.open,
+    this.within,
+    this.sign,
+  });
 
   /// By the keys of its names, of which it is shown by the first, and of where it stands. [title] is
   /// what this business calls it, where that is another word.
@@ -21,8 +27,10 @@ class NamedPage {
     List<String> keys, {
     List<String> within = const [],
     String? title,
+    IconData? sign,
     required void Function(BuildContext context) open,
   }) => NamedPage(
+    sign: sign,
     title: title ?? strings(keys.first),
     within: within.isEmpty ? null : strings(within.first),
     names: [
@@ -33,6 +41,8 @@ class NamedPage {
     open: open,
   );
 
+  /// The one it has in the menu, where it stands in one.
+  final IconData? sign;
   final String title;
   final String? within;
 

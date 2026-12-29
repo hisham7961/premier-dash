@@ -898,7 +898,15 @@ class LinkText extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
             ),
             onPressed: onTap,
-            child: ProseText(words),
+            // The arrow of every way on: a word alone does not say that it opens something.
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: Space.one,
+              children: [
+                Flexible(child: ProseText(words)),
+                const Icon(Signs.onward, size: 16),
+              ],
+            ),
           ),
         );
 }

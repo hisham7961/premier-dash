@@ -10,7 +10,9 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' hide valueText;
-import '../../../kit/kit.dart' show CountDots, FigureSize, Rank, Space, Tile;
+import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart'
+    show Act, ActKind, BesideGrip, CountDots, Cuts, FigureSize, Gripping, Rank, Signs, Space, Tile;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
@@ -97,33 +99,135 @@ class WaitingCard extends StatelessWidget {
       );
     }
 
-    // How much waits leads, the first of it is the one block of lime, and what comes after it is a list.
+    // How much waits leads, the first of it is the one block of lime that grips into it, and what comes after it is a
+    // list.
+    Widget much([Cuts? grip]) {
+      final notch = grip?.bottomEnd;
+
+      return Tile(
+        rank: Rank.lead,
+        title: t('title'),
+        grip: grip,
+        padding: notch == null ? Tile.room : Tile.room.copyWith(bottom: 0),
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The mark of there being more stands inside the edge of the tile with the figure.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${countOf(context, count)}${hasMore ? '+' : ''}',
+                    textDirection: TextDirection.ltr,
+                    style: FigureSize.lead.style(context),
+                  ),
+                ),
+              ),
+              const SizedBox(height: Space.three),
+              CountDots([(t('title'), count, (hues) => hues.amber)], says: t('title')),
+              if (notch != null)
+                Container(
+                  constraints: BoxConstraints(minHeight: notch.height + Space.two),
+                  alignment: AlignmentDirectional.centerStart,
+                  padding: EdgeInsetsDirectional.only(
+                    top: Space.three,
+                    bottom: 14,
+                    end: notch.width,
+                  ),
+                  child: SaidLines(notes, isQuiet: true),
+                )
+              else if (notes.isNotEmpty) ...[
+                const SizedBox(height: Space.three),
+                SaidLines(notes, isQuiet: true),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget foremost([Cuts? grip]) => _Foremost(first.first, desk: desk, grip: grip);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        Tile(
-          rank: Rank.lead,
-          title: t('title'),
-          child: Builder(
-            builder: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.three,
-              children: [
-                Text(
-                  isolated('${countOf(context, count)}${hasMore ? '+' : ''}'),
-                  style: FigureSize.lead.style(context),
-                ),
-                CountDots([(t('title'), count, (hues) => hues.teal)], says: t('title')),
-                if (notes.isNotEmpty) SaidLines(notes, isQuiet: true),
-              ],
-            ),
-          ),
-        ),
-        RowsCard(title: null, rank: Rank.signal, rows: [row(first.first)]),
+        if (Gripping.isFor(context))
+          Gripping(above: much, below: foremost)
+        else ...[
+          much(),
+          foremost(),
+        ],
         if (first.length > 1)
           RowsCard(title: null, rows: [for (final one in first.skip(1)) row(one)]),
       ],
+    );
+  }
+}
+
+/// The first of what waits, on the one block of lime: how grave, since when, what it is, and the way into it.
+class _Foremost extends StatelessWidget {
+  const _Foremost(this.one, {required this.desk, this.grip});
+
+  final Json one;
+  final OfficeDesk desk;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    String t(String key, Map<String, Object?> args) => say(context, 'waiting.$key', args);
+    final open = desk.tap(context, one['link'] as String?);
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(
+              grip,
+              child: Row(
+                spacing: Space.two,
+                children: [
+                  const Icon(Signs.bell, size: 20),
+                  Expanded(
+                    child: Text(
+                      one['due_on'] != null
+                          ? t('due', {'day': isolated(dayOf(context, one['due_on']) ?? '')})
+                          : t('since', {
+                              'day': isolated(dayOf(context, one['since']) ?? notKnown(context)),
+                            }),
+                      style: context.type.labelLarge,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.three),
+            ProseText(sentence(context, one['title']) ?? '', style: context.type.headlineSmall),
+            if (one['is_theirs'] == false)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.one),
+                child: ProseText(say(context, 'waiting.others'), style: context.type.bodySmall),
+              ),
+            const SizedBox(height: Space.four),
+            Wrap(
+              spacing: Space.three,
+              runSpacing: Space.two,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (open != null)
+                  Act(Strings.of(context)('kit.open'), kind: ActKind.bone, onPressed: open),
+                if (one['severity'] case final String severity) SeverityChip(severity),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -210,7 +314,14 @@ class _PointActsState extends State<_PointActs> with Acts {
                 style: style,
                 onPressed: () =>
                     showEvidence(context, load: () async => evidence, what: widget.said),
-                child: Text(say(context, 'brief.evidence')),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: Space.one,
+                  children: [
+                    Flexible(child: Text(say(context, 'brief.evidence'))),
+                    const Icon(Signs.onward, size: 16),
+                  ],
+                ),
               ),
             if (widget.desk.mayPrepare)
               TextButton(

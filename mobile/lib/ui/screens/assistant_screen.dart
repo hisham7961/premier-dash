@@ -29,12 +29,7 @@ import '../../models/ask_about.dart' show AskCapability;
 import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/bar.dart' show HeadOfPlaces;
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart' hide Figure, Measure;
 import '../widgets/choice_menu.dart';
 import '../widgets/file_needs.dart';
 import '../widgets/primitives.dart';
@@ -50,7 +45,6 @@ import 'record_detail_screens.dart';
 import 'reports_screen.dart';
 import 'suppliers_screen.dart';
 import 'workforce/parts/behind_it.dart' show BehindIt;
-import '../kit/sheet.dart' show openBareSheet;
 
 /// Everything the screen needs to open: whether the assistant may be used, and what has been
 /// asked before.
@@ -87,76 +81,129 @@ class _AssistantScreenState extends State<AssistantScreen> {
           final conversations = await widget.auth.assistant.conversations();
           return (status: status, conversations: conversations);
         },
-        builder: (context, opening, state) => ListView(
-          padding: pageRoom(context),
-          children: [
-            if (!opening.status.ready)
-              SectionCard(
-                title: strings('assistant.notReady'),
-                child: Text(
-                  opening.status.blockers.join(' '),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: PremierColors.of(context).muted),
-                ),
-              ),
+        builder: _front,
+      ),
+    );
+  }
 
-            const SizedBox(height: 12),
+  /// What it is for and the way to ask lead; where it cannot be asked yet, why grips into that. Then what was asked
+  /// before.
+  Widget _front(BuildContext context, _Opening opening, LoadState state) {
+    final strings = Strings.of(context);
+    final isReady = opening.status.ready;
+    final work = legalLink(
+      context,
+      '/strategy/workspace',
+      auth: widget.auth,
+      filters: widget.filters,
+    );
+
+    Widget lead([Cuts? grip]) => Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DecoratedBox(
+              decoration: Skin.of(
+                context,
+                stuff: Stuff.block,
+                hue: context.hues.aqua,
+                shape: const CircleBorder(),
+                isLifted: false,
+              ),
+              child: SizedBox.square(
+                dimension: 52,
+                child: Icon(Signs.sparkle, size: 24, color: context.hues.aqua.on),
+              ),
+            ),
+            const SizedBox(height: Space.four),
+            Semantics(
+              header: true,
+              child: Text(strings('assistant.openerTitle'), style: context.type.headlineSmall),
+            ),
+            const SizedBox(height: Space.two),
+            ProseText(
+              strings('assistant.openerBody'),
+              style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+            ),
+            const SizedBox(height: Space.four),
             FilledButton.icon(
-              onPressed: opening.status.ready ? () => _open(null) : null,
+              onPressed: isReady ? () => _open(null) : null,
               icon: const Icon(Signs.talkAdd, size: 18),
               label: Text(strings('assistant.new')),
             ),
-            if (legalLink(
-                  context,
-                  '/strategy/workspace',
-                  auth: widget.auth,
-                  filters: widget.filters,
-                )
-                case final open?)
-              LinkText(strings('strategy.cso.fromAssistant'), onTap: open),
-            const SizedBox(height: 16),
-
-            if (opening.conversations.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: StateBlock(
-                  state: LoadState.empty,
-                  title: strings('assistant.openerTitle'),
-                  body: strings('assistant.openerBody'),
-                ),
-              )
-            else
-              for (final conversation in opening.conversations)
-                Card(
-                  child: ListTile(
-                    title: Text(
-                      // Three states, not two. A withheld title is not an absent one: the
-                      // conversation has a name and this reader may no longer be told it,
-                      // and saying "Untitled" would be the application lying about why.
-                      conversation.titleWithheld
-                          ? strings('assistant.titleWithheld')
-                          : conversation.title.isEmpty
-                          ? strings('assistant.untitled')
-                          : conversation.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      // The title is the reader's own first question, which may run the
-                      // other way from the interface.
-                      textAlign: readersEdge(context),
-                      textDirection: directionOf(conversation.title),
-                    ),
-                    subtitle: Text(
-                      strings.plural('assistant.turns', conversation.messageCount, {
-                        'n': '${conversation.messageCount}',
-                      }),
-                    ),
-                    trailing: const Icon(Signs.onward),
-                    onTap: () => _open(conversation.id),
-                  ),
-                ),
+            if (grip?.bottomEnd case final notch?) SizedBox(height: notch.height),
           ],
         ),
       ),
+    );
+    Widget why([Cuts? grip]) => Tile(
+      block: (hues) => hues.amber,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: Semantics(
+                header: true,
+                child: Text(strings('assistant.notReady'), style: context.type.titleSmall),
+              ),
+            ),
+            ProseText(opening.status.blockers.join(' '), style: context.type.bodyMedium),
+          ],
+        ),
+      ),
+    );
+
+    return PageBody(
+      pieces: [
+        if (isReady)
+          lead()
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: why, share: 0.38, deep: 66)
+        else
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [lead(), why()],
+          ),
+        if (work case final open?)
+          RowSheet(
+            children: [
+              EntryRow(name: strings('strategy.cso.fromAssistant'), goesOn: true, onTap: open),
+            ],
+          ),
+        if (opening.conversations.isNotEmpty)
+          RowSheet(
+            children: [
+              for (final conversation in opening.conversations)
+                EntryRow(
+                  // Three states, not two. A withheld title is not an absent one: the
+                  // conversation has a name and this reader may no longer be told it,
+                  // and saying "Untitled" would be the application lying about why. The title
+                  // is the reader's own first question, which may run the other way from the
+                  // interface.
+                  name: conversation.titleWithheld
+                      ? strings('assistant.titleWithheld')
+                      : conversation.title.isEmpty
+                      ? strings('assistant.untitled')
+                      : conversation.title,
+                  about: strings.plural('assistant.turns', conversation.messageCount, {
+                    'n': '${conversation.messageCount}',
+                  }),
+                  lead: SignMark(Signs.talk, hue: (hues) => hues.aqua),
+                  goesOn: true,
+                  onTap: () => _open(conversation.id),
+                ),
+            ],
+          ),
+      ],
     );
   }
 

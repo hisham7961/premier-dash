@@ -12,6 +12,7 @@
 /// `SHOT_AS`       whose token, `owner` unless said otherwise
 /// `SHOT_HEIGHT`   844 unless said otherwise; a taller one shows more of the page
 /// `SHOT_TAP`      texts to press once the page is up, separated by `|`; one that starts with `key:` is a key
+/// `SHOT_TYPE`     what to write into the first field, after the presses
 /// `SHOT_DRAG`     how far to scroll once the page is up
 /// `SHOT_RANGE`    the days the figures are of, `last_30_days` unless said otherwise
 /// `SHOT_NAME`     put before the name of every picture
@@ -158,6 +159,10 @@ void main() {
                   )
                 : find.textContaining(words),
           );
+        }
+        if (_env['SHOT_TYPE'] case final words? when words.isNotEmpty) {
+          await tester.enterText(find.byType(TextField).first, words);
+          await settle();
         }
         if (double.tryParse(_env['SHOT_DRAG'] ?? '') case final far?) {
           await tester.dragFrom(Offset(double.parse(wide) / 2, height * 0.7), Offset(0, -far));

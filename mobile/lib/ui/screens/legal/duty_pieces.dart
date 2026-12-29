@@ -42,7 +42,16 @@ class StatusWord extends StatelessWidget {
 /// Above every share and every filter. A share can be high while one of these stands, and a filter
 /// that hid one would look exactly like its being over.
 class ConfirmedFindings extends StatelessWidget {
-  const ConfirmedFindings(this.found, {super.key, required this.link, this.named = false});
+  const ConfirmedFindings(
+    this.found, {
+    super.key,
+    required this.link,
+    this.named = false,
+    this.grip,
+  });
+
+  /// The corner taken out of its head for the foot of what stands above it.
+  final Cuts? grip;
 
   /// The `confirmed_critical` block of an answer.
   final Json found;
@@ -64,6 +73,7 @@ class ConfirmedFindings extends StatelessWidget {
     // What is known to be wrong is the block of coral of the page. Where nothing is, there is none.
     return Tile(
       padding: EdgeInsets.zero,
+      grip: grip,
       block: (hues) => hues.coral,
       child: Builder(builder: (context) => _within(context, strings, items, count)),
     );
@@ -76,19 +86,25 @@ class ConfirmedFindings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+          padding: EdgeInsets.fromLTRB(18, grip == null ? 16 : 0, 18, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 3,
             children: [
-              Row(
-                spacing: Space.two,
-                children: [
-                  const Icon(Signs.alert, size: 20),
-                  Expanded(child: Headline(strings('legal.duty.confirmed'))),
-                ],
+              BesideGrip(
+                grip,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.two,
+                  children: [
+                    const Icon(Signs.alert, size: 20),
+                    Expanded(child: Headline(strings('legal.duty.confirmed'))),
+                  ],
+                ),
               ),
-              Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
+              // It speaks of the share below it, and stands in the share where the page leads with that.
+              if (!named)
+                Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
             ],
           ),
         ),

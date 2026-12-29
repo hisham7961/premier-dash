@@ -295,7 +295,11 @@ class LeadFigure extends StatelessWidget {
     this.statement,
     this.answer = const [],
     this.scope = const [],
+    this.grip,
   });
+
+  /// The corner taken out of its foot for what grips into it. [scope] stands beside that corner.
+  final Cuts? grip;
 
   final String label;
   final Metric metric;
@@ -321,6 +325,8 @@ class LeadFigure extends StatelessWidget {
     return Tile(
       title: label,
       rank: Rank.lead,
+      grip: grip,
+      padding: grip == null ? Tile.room : Tile.room.copyWith(bottom: 0),
       child: Builder(builder: (inner) => _said(inner, context.shades)),
     );
   }
@@ -384,7 +390,18 @@ class LeadFigure extends StatelessWidget {
           const SizedBox(height: Space.three),
           _inked(part, page, context.shades),
         ],
-        if (scope.isNotEmpty) ...[
+        if (grip?.bottomEnd case final notch?)
+          Container(
+            constraints: BoxConstraints(minHeight: notch.height + Space.two),
+            alignment: AlignmentDirectional.centerStart,
+            padding: EdgeInsetsDirectional.only(top: Space.three, bottom: 14, end: notch.width),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final line in scope) _inked(line, page, context.shades)],
+            ),
+          )
+        else if (scope.isNotEmpty) ...[
           const SizedBox(height: Space.three),
           const Divider(),
           const SizedBox(height: Space.three),

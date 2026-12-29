@@ -32,11 +32,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 import '../widgets/reading.dart';
 import '../widgets/states.dart';
@@ -312,99 +308,153 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: HeadBar(
-        title: TextField(
-          controller: _field,
-          focusNode: _focus,
-          autocorrect: false,
-          textInputAction: TextInputAction.search,
-          onChanged: _onChanged,
-          onSubmitted: (value) {
-            _pending?.cancel();
-            final term = value.trim();
-            if (term.length >= SearchScreen.minimumTerm) _run(term);
-          },
-          decoration: InputDecoration(
-            hintText: strings(widget.within?.hint ?? 'search.hint'),
-            hintMaxLines: 2,
-            border: InputBorder.none,
-            isDense: true,
-            suffixIcon: _field.text.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(Signs.close),
-                    tooltip: strings('app.clear'),
-                    onPressed: () {
-                      _field.clear();
-                      _onChanged('');
-                      _focus.requestFocus();
-                    },
-                  ),
+      appBar: HeadBar(title: ScreenTitle(strings('search.title'))),
+      body: Column(
+        children: [
+          // On the ground of the page and inside its gutters, in sight while what was found is read.
+          Padding(
+            padding: pageRoom(context, above: 0, below: 0).copyWith(bottom: Space.two),
+            child: FindField(
+              says: strings(widget.within?.hint ?? 'search.hint'),
+              controller: _field,
+              focus: _focus,
+              onChanged: _onChanged,
+              onSubmitted: (value) {
+                _pending?.cancel();
+                final term = value.trim();
+                if (term.length >= SearchScreen.minimumTerm) _run(term);
+              },
+            ),
           ),
-        ),
+          Expanded(child: _body(context, strings)),
+        ],
       ),
-      body: _body(context, strings),
     );
   }
 
-  Widget _body(BuildContext context, Strings strings) {
-    final colors = PremierColors.of(context);
-    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted);
-
-    if (_term.length < SearchScreen.minimumTerm) {
-      return Padding(
-        padding: const EdgeInsets.all(32),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Text(strings('search.prompt'), style: muted, textAlign: TextAlign.center),
-        ),
-      );
+  /// Before anything is looked for: where this reader can go, the places of the app first.
+  Widget _places(BuildContext context, Strings strings) {
+    final places = widget.within?.pages(context) ?? widget.pages;
+    final quiet = context.type.bodySmall;
+    final groups = <String?, List<NamedPage>>{};
+    for (final one in places) {
+      groups.putIfAbsent(widget.within == null ? one.within : null, () => []).add(one);
     }
+
+    return ListView(
+      padding: pageRoom(context, above: 0),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 0, 6, Space.three),
+          child: Text(strings('search.prompt'), style: quiet),
+        ),
+        for (final (at, MapEntry(key: name, value: own)) in groups.entries.indexed) ...[
+          if (at > 0) const SizedBox(height: Space.two),
+          // The first are the ones gone to most: each a tile of its own. The rest are rows.
+          if (at == 0 && own.length <= 10)
+            Bento([
+              for (final page in own)
+                Span(
+                  Wide.pair,
+                  child: Tile(
+                    padding: EdgeInsets.zero,
+                    child: InkWell(
+                      onTap: () => page.open(context),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+                        child: Row(
+                          spacing: Space.two,
+                          children: [
+                            if (page.sign case final sign?) Icon(sign, size: 20),
+                            Expanded(child: Text(page.title, style: context.type.titleSmall)),
+                            Icon(Signs.onward, size: 16, color: context.shades.text3),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ])
+          else
+            RowSheet(
+              title: name ?? strings('search.groups.page'),
+              children: [
+                for (final page in own)
+                  EntryRow(
+                    name: page.title,
+                    lead: page.sign == null ? null : SignMark(page.sign!),
+                    goesOn: true,
+                    onTap: () => page.open(context),
+                  ),
+              ],
+            ),
+        ],
+      ],
+    );
+  }
+
+  /// The sign and the hue of each kind of record, so that a kind is known before its name is read.
+  static (IconData, HueStep Function(Spectrum hues)) _kindOf(String type) => switch (type) {
+    'page' => (Signs.map, (hues) => hues.mute),
+    'order' => (Signs.cart, (hues) => hues.violet),
+    'invoice' => (Signs.receipt, (hues) => hues.violet),
+    'customer' => (Signs.people, (hues) => hues.orchid),
+    'supplier' => (Signs.truck, (hues) => hues.azure),
+    'purchase_order' => (Signs.box, (hues) => hues.amber),
+    'product' => (Signs.tag, (hues) => hues.amber),
+    'consolidation_group' => (Signs.layers, (hues) => hues.azure),
+    _ => (Signs.scale, (hues) => hues.sky),
+  };
+
+  Widget _body(BuildContext context, Strings strings) {
+    final muted = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+    if (_term.length < SearchScreen.minimumTerm) return _places(context, strings);
 
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final pages = _pages(context);
     final answer = _failed ? null : _answer;
 
-    Widget heading(String name, int total) => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              name,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: colors.muted),
-            ),
-          ),
-          Text(formats.count(total), style: muted),
-        ],
-      ),
-    );
-    Widget row(String title, String? under, {String? on, VoidCallback? onTap}) => ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      title: Text(title),
-      subtitle: under == null ? null : Text(under),
-      trailing: on == null ? null : Text(on, style: muted),
-      onTap: onTap,
-    );
     // "+4 more" rather than a page of results: the reader narrows the term, which is
     // faster than scrolling, and the list screens already exist for browsing.
-    Widget more(int left) => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
-      child: Text(strings.plural('search.more', left), style: muted),
-    );
+    Widget group(String type, String name, int total, List<Widget> rows, {int left = 0}) {
+      final (sign, hue) = _kindOf(type);
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Space.two),
+        child: RowSheet(
+          title: name,
+          beside: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Space.two,
+            children: [
+              Text(formats.count(total), style: context.type.titleSmall),
+              SignMark(sign, hue: hue, size: 34),
+            ],
+          ),
+          foot: left > 0 ? Text(strings.plural('search.more', left), style: muted) : null,
+          children: rows,
+        ),
+      );
+    }
 
     return ListView(
-      padding: pageRoom(context),
+      padding: pageRoom(context, above: 0),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
-        if (pages.isNotEmpty) ...[
-          heading(strings('search.groups.page'), pages.length),
-          for (final page in pages.take(_pagesShown))
-            row(page.title, page.within, onTap: () => page.open(context)),
-          if (pages.length > _pagesShown) more(pages.length - _pagesShown),
-        ],
+        if (pages.isNotEmpty)
+          group('page', strings('search.groups.page'), pages.length, [
+            for (final page in pages.take(_pagesShown))
+              EntryRow(
+                name: page.title,
+                about: page.within,
+                goesOn: true,
+                onTap: () => page.open(context),
+              ),
+          ], left: pages.length - _pagesShown),
         if (_failed)
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 28, 4, 0),
+            padding: const EdgeInsets.only(top: 28),
             child: StateBlock(
               state: LoadState.error,
               body: strings('search.failed'),
@@ -414,42 +464,43 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
         // The word plus the shape of what is coming, rather than a spinner over a blank page.
         if (_busy && answer == null) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 16, 4, 16),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: Space.two),
             child: Text(strings('search.searching'), style: muted),
           ),
           const PanelSkeleton(panel: false, rows: 5, scrollable: false),
         ],
         if (widget.within?.notAsked case final why? when _isAskedOfNobody)
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
+            padding: const EdgeInsets.fromLTRB(6, 16, 6, 0),
             child: ProseText(strings(why), style: muted),
           ),
         if (answer != null && answer.isEmpty && pages.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 48),
-            child: Text(
-              strings('search.nothing', {'term': _term}),
-              style: muted,
-              textAlign: TextAlign.center,
-            ),
+            padding: const EdgeInsets.only(top: 28),
+            child: Blank(title: strings('search.nothing', {'term': _term}), sign: Signs.search),
           ),
-        for (final group in answer?.groups ?? const <SearchGroup>[]) ...[
-          heading(switch (group.label) {
-            final own? => strings.isArabic ? own.ar : own.en,
-            null => strings('search.groups.${group.type}'),
-          }, group.total),
-          for (final hit in group.hits)
-            row(
-              hit.title,
-              hit.subtitle,
-              on: hit.date == null ? null : formats.dateShort(hit.date),
-              onTap: _isOpen(group.type, hit) ? () => _open(group.type, hit) : null,
-            ),
-          if (!group.isComplete) more(group.total - group.hits.length),
-        ],
+        for (final found in answer?.groups ?? const <SearchGroup>[])
+          group(
+            found.type,
+            switch (found.label) {
+              final own? => strings.isArabic ? own.ar : own.en,
+              null => strings('search.groups.${found.type}'),
+            },
+            found.total,
+            [
+              for (final hit in found.hits)
+                EntryRow(
+                  name: hit.title,
+                  about: hit.subtitle,
+                  figure: hit.date == null ? null : Text(formats.dateShort(hit.date), style: muted),
+                  onTap: _isOpen(found.type, hit) ? () => _open(found.type, hit) : null,
+                ),
+            ],
+            left: found.isComplete ? 0 : found.total - found.hits.length,
+          ),
         if (answer != null && answer.skipped.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 28, 4, 0),
+            padding: const EdgeInsets.fromLTRB(6, Space.three, 6, 0),
             child: Text(
               strings('search.skipped', {
                 'groups': answer.skipped

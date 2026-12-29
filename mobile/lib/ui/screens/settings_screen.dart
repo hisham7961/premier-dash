@@ -394,11 +394,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     // "only where a biometric is enrolled", which the gate above has never
                     // asked and which no code in `lib/` asks anywhere.
                     onChanged: settings.biometricAvailable ? settings.setBiometricLock : null,
-                    title: Text(strings('settings.biometric')),
+                    // Only the switch is quiet where it cannot be turned: what it is and why it cannot are read.
+                    title: Text(strings('settings.biometric'), style: context.type.bodyLarge),
                     subtitle: Text(
                       settings.biometricAvailable
                           ? strings('settings.biometricBody')
                           : strings('metric.notConfigured'),
+                      style: context.type.bodySmall,
                     ),
                   ),
                   const Divider(height: 20),
@@ -471,10 +473,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     label: strings('settings.privacy'),
                     value: _privacyUrl(widget.auth.serverBase),
                   ),
-                  TextButton(
-                    onPressed: () =>
-                        showLicensePage(context: context, applicationName: strings('app.name')),
-                    child: Text(strings('settings.licences')),
+                  Transform.translate(
+                    offset: Offset(
+                      Directionality.of(context) == TextDirection.rtl ? Space.three : -Space.three,
+                      0,
+                    ),
+                    child: WordLink.on(
+                      strings('settings.licences'),
+                      onPressed: () =>
+                          showLicensePage(context: context, applicationName: strings('app.name')),
+                    ),
                   ),
                 ],
               ),

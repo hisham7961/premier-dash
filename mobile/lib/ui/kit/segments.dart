@@ -100,12 +100,18 @@ class Segments<T> extends StatelessWidget {
         final fits =
             room.maxWidth.isFinite && (widest + Space.two) * choices.length <= room.maxWidth;
         final plate = ShapeDecoration(color: ground ?? Ground.raised(context), shape: _shape);
-        if (isWide && fits) {
+        // Names of unlike lengths that stand beside each other, but not in equal parts, share the line by their length.
+        final all = each.fold(0.0, (sum, one) => sum + one + 2 * Space.three);
+        if (isWide && (fits || room.maxWidth.isFinite && all <= room.maxWidth)) {
           return DecoratedBox(
             decoration: plate,
             child: Row(
               children: [
-                for (final at in choices.indexed) Expanded(child: one(at.$1, fills: true)),
+                for (final (at, width) in each.indexed)
+                  Expanded(
+                    flex: fits ? 1 : (width + 2 * Space.three).round(),
+                    child: one(at, fills: true),
+                  ),
               ],
             ),
           );

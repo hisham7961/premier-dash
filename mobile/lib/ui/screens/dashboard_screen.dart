@@ -337,19 +337,11 @@ class _Waiting extends StatelessWidget {
     );
   }
 
-  static final _amount = RegExp(r'^(-?[\d,]+(?:\.\d+)?) [A-Z]{3}$');
-
   /// The two amounts a finding compares, where it compares two of one currency.
   Widget? _compared(Strings strings, Insight one) {
-    Decimal? amount(String key) {
-      final text = one.figures.where((own) => own.key == key).firstOrNull?.value ?? '';
-      final found = _amount.firstMatch(text)?.group(1);
-
-      return found == null ? null : Decimal.tryParse(found.replaceAll(',', ''));
-    }
-
-    final (now, was) = (amount('current'), amount('previous'));
-    if (now == null || was == null || now.negative || was.negative) return null;
+    final two = twoAmountsOf(one);
+    if (two == null) return null;
+    final (now, was) = two;
 
     return WasNow(
       now: double.parse('$now'),

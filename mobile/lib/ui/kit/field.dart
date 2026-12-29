@@ -15,6 +15,7 @@ class FindField extends StatefulWidget {
     required this.says,
     this.onChanged,
     this.controller,
+    this.focus,
     this.onSubmitted,
     this.help,
     this.direction,
@@ -28,6 +29,7 @@ class FindField extends StatefulWidget {
   /// With every letter. Null where what is written goes to the server, and only when it is sent.
   final ValueChanged<String>? onChanged;
   final TextEditingController? controller;
+  final FocusNode? focus;
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
   final Color? ground;
@@ -61,6 +63,8 @@ class _FindFieldState extends State<FindField> {
       listenable: _words,
       builder: (context, _) => TextField(
         controller: _words,
+        focusNode: widget.focus,
+        autocorrect: false,
         autofocus: widget.autofocus,
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
@@ -68,9 +72,16 @@ class _FindFieldState extends State<FindField> {
         textDirection: widget.direction,
         style: context.type.bodyLarge,
         decoration: InputDecoration(
-          hintText: widget.says,
-          // What can be looked for is said whole, on two lines where it must.
-          hintMaxLines: 3,
+          // What can be looked for is said whole, on two lines where it must, and clear of the line that says where
+          // the next letter goes.
+          hint: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4),
+            child: Text(
+              widget.says,
+              maxLines: 3,
+              style: context.type.bodyLarge?.copyWith(color: shades.text3),
+            ),
+          ),
           helperText: widget.help,
           helperMaxLines: 3,
           fillColor: widget.ground ?? Ground.raised(context),
