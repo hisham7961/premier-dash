@@ -28,7 +28,14 @@ The builders were stopped in the middle by the limit of the account. All they ha
 **The look in pictures** lies in `pictures/`: open them before building or judging a page.
 
 **What to do next, in this order**
-1. Run the whole pipeline over the branch: `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`, and mend what is red. The open work was joined without a full run. The run before (52439247814) was red in the web guards listed in `set/guards.txt`, most of them mended since, and once in `TextRecognitionTest::a_program_is_given_no_key…`, which passed every time after.
+1. Mend what the whole pipeline names (run 52463605703 over `0f31c98df`; the open work was joined unproven, so most of it is unfinished work), then run it again: `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`.
+   - Web, a fault a reader meets: `pages/DashboardPage.vue` calls `unavailableText` without bringing it in from `lib/metric.js` (`names.test.mjs`).
+   - Web: `pages/PaymentsPage.vue` asks the engine and also builds from `filters.query`; look whether the question to the engine carries the tax presentation, `analyticsQuery` (`stores/filters.test.mjs`).
+   - Web, `dl2` begun: four tests of `pages/legal/sourcePages.test.mjs`; own numbers in `LawSeal`, `RuleLines`, `WatchLanes`; `LawGrid` as a table of its own; `LawSeal` as a drawing of its own.
+   - Web, small: the example in the comment of `components/records/JournalSides.vue` states a number of decimals (`moneyPrecision.test.mjs`).
+   - Phone: `company_chip_test` (the scope control opens on the period), `data_quality_test` (two: from a dashboard panel to its screen), `strategy_office_test` (a dashboard draws that panel).
+   - Server: `TextRecognitionTest::a_program_is_given_no_key_of_ours…` failed on GitHub for the second time in the same group (part 2 of 8) and passes alone. It is not chance: seek what stands beside it there. Never skip or weaken it, it guards our keys.
+   - Parts 1 and 5 of the server's tests were still running when this was written: read them.
 2. Finish the pieces marked open, then have each judged by somebody else (`JUDGE.md`), then begin the others (`START.md`, `pieces/KEY.md`). At most eight at once.
 3. "After the pieces" below. The owner looks and approves before anything goes into `main`; deploying needs the owner's own word.
 
