@@ -70,4 +70,6 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
 .skyline__key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); }
 /* The columns are narrower there than their figures: the highest says its own. */
 @media (max-width: 640px) { .skyline__columns { block-size: 150px; } .skyline__one:not(.is-highest) b { display: none; } }
+/* Under a finger a column is too thin to be meant: there the drawing is a picture, and the rows under it are what is pressed. */
+@media (pointer: coarse), (max-width: 640px) { .skyline__one { pointer-events: none; } }
 </style>

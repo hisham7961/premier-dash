@@ -88,11 +88,11 @@
   },
   "with": {
    "filter:NarrowBy": "One row of choices over the list, the same on every list of the academy",
-   "dialog:workforce.academy.exercises.act.skillTitle": "Only the skill is asked, the rest follows on the page",
+   "dialog:workforce.academy.exercises.act.skillTitle": "Only the skill is asked, out of those of the library that read and prepare; the rest follows on the page",
    "dialog:workforce.academy.exercises.act.changeTitle": "The question before what a right answer holds",
    "dialog:workforce.academy.exercises.act.approveCurriculumTitle": "Says what is counted by it from then on",
    "dialog:workforce.academy.exercises.act.endTitle": "Asks why, and says what stays",
-   "dialog:workforce.academy.exercises.act.curriculumTitle": "For whom, then what belongs to it",
+   "dialog:workforce.academy.exercises.act.curriculumTitle": "Its name, for whom, then what belongs to it; what it follows and how long its test holds wait behind one line",
    "dialog:useExerciseActs.describe": "The question before what a right answer holds",
    "dialog:useExerciseActs.box": "The question before what a right answer holds"
   }

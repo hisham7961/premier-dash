@@ -10,6 +10,7 @@ Black ground with charcoal pieces, or cool chalk with white ones and **one** pie
 |---|---|---|
 | `CenterLight` | the two hues a page falls back on, by its center | `CenterLight(HouseCenter.finance, child: page)` |
 | `InHue` | the matter of what is drawn beneath it | `InHue((hues) => hues.azure, child: Columns(...))` |
+| `Tile` | a ground: `Rank.lead` (black in both themes, one in a window), `.signal` (lime, one on a page), `.usual`, `.quiet`; inside another tile it draws no second box; `padding:` of a line where all it holds is one fold or one sentence | `Tile(title: 'Cash', child: ...)` |
 | `Tile(block:)` | a whole block of colour. Its child is built in a `Builder`, so that `context.type`, `context.shades` and `context.hues` are the ink written on it | `Tile(block: (hues) => hues.coral, child: Builder(builder: ...))` |
 | `Tile(onOpen:)` | cuts the corner and sets the round button into it | `Tile(onOpen: (tile) => growPage(tile, page))` |
 | `Gripping`, `BesideGrip` | two pieces that hold each other: the foot of the upper one beside the head of the lower. Only where `Gripping.isFor(context)`; otherwise under one another | `Gripping(above: lead, below: waiting)` |
@@ -56,7 +57,6 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 
 | Part | What for | Example |
 |---|---|---|
-| `Tile` | a ground; `Rank.lead`, `.signal` (one on a page), `.usual`, `.quiet`; inside another tile it draws no second box | `Tile(title: 'Cash', onOpen: (tile) => ..., child: ...)` |
 | `RowSheet`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, no rule between the rows | `RowSheet(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
 | `NameAndFigure` | that rule on its own, for a line that is not a row: the figure beside a name that would read there in two lines, under it otherwise | `NameAndFigure(least: column, way: Directionality.of(context), children: [name, figure])` |
 | `MatterRow`, `Swipe` | a row that is answered where it stands | `MatterRow(what: 'Rent', due: 'Today', acts: [...])` |
@@ -72,7 +72,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 
 Each has a sentence for whoever hears the page, a readout under the finger and a table behind one press. Solid happened, hatched did not (plan, estimate, not known). Time runs left to right in both languages; bars grow the way the page is read.
 
-`Columns` amounts of days or months · `Balance` the columns of the days with the running balance stepped over them · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `Spark` beside a figure.
+`Columns` amounts of days or months · `Balance` the columns of the days with the running balance stepped over them · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `Spark` beside a figure.
 
 `River` what was invoiced by where it came from, what was taken out of it, and the part that is left as water: it stands up on a phone, enters violet, loses amber and coral, and ends in lime; what nobody can explain is a dotted thread and has a name · `Falls` from a sum to what is left · `Pillars` amounts with a sign on one line, those that are owed hanging under it · `Capsules` how much of a goal is there, the part past the goal hatched where it is not yet · `ShareDots` a share of a hundred · `CountDots` one dot for each of what is counted, up to 240, and a ring where its state is not known (`unsure`) · `WasNow` two amounts, before and now · `Course` the days in small columns inside a block · `DaysAround` what runs out, each on a line of its own from today to its day, how far it is said in words · `WeekShares` the days of a week by their part, lying where seven names have no room beside each other · `Bodies` a few of one kind as round bodies whose areas are as their amounts · `Strata` layers of a whole, each as thick as its amount and named inside itself · `BrandWater` the water of the house, at the front door only.
 
@@ -107,12 +107,12 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 | `RowTile`, `PanelRow`, `ListTile` | `EntryRow`, `MatterRow` |
 | `FactRow` one under another | `Pairs` |
 | `MetricGrid`, `MetricTile` | `LeadTile` for one of them, then `RowSheet`, `Bars` or `Bento` by what they answer together |
-| `LeadFigure`, `FigureStrip` | `LeadTile`, `LeadWords`; `RowSheet` |
+| `FigureStrip`, and `LeadFigure` without a grip | `RowSheet`; `LeadTile`, `LeadWords` |
 | `StatementView` | `Statement` |
 | `MoneyText`, `MetricText`, `MetricFigure` | `Figure`, `Digits` |
 | `ChangeBadge` | `Moved`, `Delta` |
 | `ExplainNotes`, the notes under a grid | `Basis`, `explains` |
-| `StatusChip`, `StateChip`, `ToneMark` | `NewsMark` |
+| `StatusChip`, `StateChip`, `ToneMark` | `NewsMark`; on a row of a register `EntryRow(state:)`, and nothing at all for the usual state |
 | `ProgressBar` | `Bullet`, `Gauge`, `Dots` |
 | `TrendChart`, `ForecastChart`, `AnalysisSeries` | `Columns(plotsOf(...))`, `Balance(daysOf(...))` |
 | `BarList` | `Bars` |
@@ -123,11 +123,32 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 | `StateBlock`, `NothingYet`, `Skeleton`, `PanelSkeleton` | `Blank`, `Again`, `Shape` |
 | `CenterTabs`, `ChoiceChip` | `Segments`, `Choices` |
 | the count over a list, a search field standing on the page, a row of view chips, a sentence about the view | `RegisterLine` with `FindPick` and the views in a sheet |
-| `StatusChip` on every row of a register | `EntryRow(state:)`, and nothing at all for the usual state |
 | `SearchField`, a dropdown for whom or what | `FindField`, `ScopePick` |
 | `LinkLine`, `LinkText`, `TextButton` | `EntryRow(goesOn: true)`, `WordLink` |
 | `openBareSheet` (a sheet that has its own head and foot), `SnackBar`, `sayDone` | `openSheet`, `toast` |
 | `SegmentedButton`, `DropdownButtonFormField` | `Segments`; `ScopePick` or `ChoiceRow` in a sheet |
+
+## What the daily screens settled (home, finance, treasury), for every other screen
+
+These five shapes were settled on the screens the owner opens every day. A screen of another centre follows them and does not invent a sixth.
+
+**The black piece.** `LeadTile`, or `Tile(rank: Rank.lead)` where the answer is not a figure over days. In this order and nothing else: one quiet line of whose and which days; the name of what it holds in two or three words; a mark only where the state is news; the figure; its drawing, as wide as the piece and readable with the thumb; the one or two acts that belong to it. No sentence stands in it that is not the answer: where the figures come from, what they leave out and how they are counted is `PageBody(cautions:)`, which sets one line that opens directly under the piece (`definitions_screen.dart`, `cash_flow_screen.dart`). A page of a group shows the same shape in `GroupLead`.
+
+**The line of the scope.** Whom and what a page is shown for is one line over the black piece: `ScopeLine` with at most three `ScopePick`, each saying what is chosen in words ("90 days · expected · base"). It is the only thing that may stand before the piece that leads. Company and days of the whole app stay the two capsules of the head (`FilterButton`), never repeated on the page.
+
+**The sheet of choices.** A pick opens `openSheet` with `Choices` or `ChoiceRow`: every choice a row for the hand with one line of what it means, the chosen one marked, and it closes on the choice. Where several choices belong together (horizon, basis and scenario of the cash plan; days and companies in `filter_sheet.dart`) they are groups with a name in one sheet and one press that applies them. One or two questions are asked on a sheet (`openSheet` with `NamedField`); from three on, or where an answer decides the next question, it is `StepForm` on a page of its own (`targets_screen.dart`). A day is picked on the system's own picker.
+
+**A register.** `PagedList(lead:, picks:, cautions:, order:)`: the one line (`RegisterLine`) with the picks and what must be known, then a black piece made of what the server says of all rows (what is still owed over its ages in `InvoicesScreen`, what was collected over its days in `PaymentsScreen`), and the first rows gripping into its foot under a head that says once how they are ordered and how many of how many are shown. A row is two lines: the name with the figure at the end, under it what differs; the usual state has no word. A register whose rows are matters (pairs to verify, proposals to approve) puts the first one on lime with its answers on it and the next ones as rows that open under themselves (`matches_screen.dart`, `account_kinds_screen.dart`).
+
+**A record.** One page: the black piece with the counterparty, what is news and the amount; then its lines; then the money as a `Statement` with the currency said once; then the facts as `Pairs`; then what other centres know of it. A part that has nothing takes one line (`Tile(padding:)` with `Blank(room: Room.row)`) and not a named, empty piece. What is done to the record stands on its black piece. A paper with versions leads with the one in force and lists the others as rows (`versions_screen.dart`).
+
+**A statement of several columns** on a narrow page is `Against`: what all columns come to stands still at the reader's end, one of the others beside it, changed by its name or a stroke of the thumb; a name stands over its figures where it would have less than a third of the line, and a wide window shows all columns. A drawing of parts on a block of colour (`Parts`) writes the first part whole and each after it fainter, since a block has one ink.
+
+**Large letters.** A sentence that is set large already (the sentence of a matter in `Matters`, the headline on a block of colour) grows by a quarter at most (`MediaQuery.withClampedTextScaling(maxScaleFactor: 1.25)`), so that what it is about stays in the window; running text grows in full. A name beside its bar goes over the bar once the letters are a third larger (`Falls`).
+
+**A value that is a name of the code is not printed** (`operating_expenses`, `month`, `None`): the sentence of the server says it in words, and a figure nobody can read is left to the export (`insights_screen.dart`).
+
+**What all rows agree on is said once**, under the rows it is true of (`group_screen.dart`: one version, one day and one approver for the three governing papers).
 
 ## What keeps it so
 

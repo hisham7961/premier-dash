@@ -303,6 +303,10 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
               openSays: strings.plural('statistics.showAll', result.totalGroups),
             ),
             Tile(
+              // Where how it was counted is all there is under the drawing, it takes a line and not the room of a piece.
+              padding: (isCourse || result.isSingleFigure) && all == null
+                  ? const EdgeInsets.symmetric(horizontal: 18, vertical: Space.one)
+                  : Tile.room,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

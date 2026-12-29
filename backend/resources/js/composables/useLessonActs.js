@@ -37,9 +37,10 @@ export function useLessonActs(after) {
             },
             fields: [
                 { key: 'title', type: 'text', label: word('title'), required: true, wide: true },
-                { key: 'language', type: 'choice', label: word('language'), required: true, options: ['ar', 'en'].map((value) => ({ value, label: t(`workforce.academy.papers.languages.${value}`) })) },
                 { key: 'deliverable_id', type: 'pick', label: word('result'), hint: word('resultHint'), search, options: result ? [{ value: result, label: word('noTitle', { n: result }) }] : [] },
                 { key: 'recommended', type: 'long', label: word('recommended'), required: true },
+                // What it is written in is the reader's own language unless they say otherwise: asked after what the lesson says.
+                { key: 'language', type: 'choice', label: word('language'), required: true, options: ['ar', 'en'].map((value) => ({ value, label: t(`workforce.academy.papers.languages.${value}`) })) },
                 { key: 'assumed', type: 'rows', label: word('assumed'), add: word('assumedAdd'), startsEmpty: true, of: [{ key: 'said', type: 'text', label: word('assumedOne'), required: true, wide: true }] },
                 { key: 'decided', type: 'long', label: word('decided') }, { key: 'decided_on', type: 'date', label: word('decidedOn') },
                 { key: 'measure', type: 'text', label: word('measure'), hint: word('measureHint') }, { key: 'unit', type: 'text', label: word('unit'), hint: word('unitHint') },

@@ -136,7 +136,8 @@ const { isSaid, usual } = useUsualState(() => rows.value);
 .ask__cost { margin: var(--space-2) 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .ways { display: flex; align-items: baseline; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-2); }
 .ways b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.found { font-size: var(--type-2); font-weight: var(--weight-figure); white-space: nowrap; }
+/* What a search brought stands before its name, in a column of its own: the eye runs down the counts and reads the name beside each. */
+.found { order: -1; flex: none; inline-size: 7rem; font-size: var(--type-2); font-weight: var(--weight-figure); white-space: nowrap; }
 .words__title { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); }
 .words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0 0 var(--space-4); }
 .words dt { font-size: var(--type-1); color: var(--text-3); }

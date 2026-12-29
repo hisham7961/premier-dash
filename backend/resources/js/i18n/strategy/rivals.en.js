@@ -96,7 +96,7 @@ export default {
         exact: 'The same', substitute: 'Could stand instead', refuse: 'Does not match', refuseTitle: 'Do these two not match?', refuseNote: 'They are no longer compared, and are not suggested again.',
     },
     seen: {
-        quoted: '“{words}”',
+        quoted: '\u2068“{words}”\u2069',
         title: 'What was seen', note: 'With the day it was seen and what it rests on.', onlyTitle: 'Campaigns and channels', onlyNote: 'What they show in public to be seen by customers.',
         none: 'Nothing beside items and prices has been seen yet.', onlyNone: 'No campaign and no channel has been seen yet.',
         side: 'Side', gone: 'No longer seen', nowOnly: 'Leave out', goneToo: 'Show them too', byHand: 'Entered by hand',
