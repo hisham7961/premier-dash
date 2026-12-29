@@ -830,5 +830,18 @@
         "why": "They were not laid out anew: none is ranked by what fails and none is folded. Only the first window and what is asked were rethought."
       }
     ]
+  },
+  "web:legal.scenarioCompare": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Where do these scenarios differ, and what is the same whichever is chosen?",
+      "leads": "The lines on which they differ as one table on the leading piece, each scenario a column and each figure large; under it, on a block of sky, every line that reads the same in all of them, said once, with the day whose rules they were asked under.",
+      "why": "The table listed every line, so two scenarios that differ in three things showed sixteen rows of which most said the same twice. Only what differs lies side by side now; a line that is known for one and not for another counts as differing. Nothing is ranked, and the server's warning about that stands under the table."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    }
   }
 }
