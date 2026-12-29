@@ -51,7 +51,7 @@ const foot = computed(() => [
     ...(props.block.isWhole ? alike.value.map((column) => { const said = cellOf(column, props.block.rows[0].cells[column.key]); return ['words', 'state'].includes(column.type) ? `${words(column.title)}: ${said}` : said; }) : []),
     ...(props.block.isWhole ? [columnsBeside.value.filter(({ key, type }) => type === 'figure' && props.block.rows.every(({ cells }) => cells[key] && !isAvailable(cells[key]) && !isRange(cells[key])))].filter(({ length }) => length > 0).map((none) => t('enterprise.ground.notKnownOf', { names: formatList(none.map(({ title }) => words(title)), locale.value) })) : []),
     ...(props.block.says && (props.block.kind !== 'rows' || props.block.isWhole) ? [words(props.block.says)] : []),
-]);
+].map((one, at, every) => (at < every.length - 1 && !/[.!?؟]$/.test(one) ? `${one}.` : one)));
 const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((row) => ({ said: words(row.cells[props.block.columns[0].key]?.said ?? row.cells[props.block.columns[0].key]) ?? t('enterprise.ground.unnamed'), more: under(row).join(' · '), link: row.link, tone: null })) : props.block.kind === 'leads'
     ? props.block.leads.filter(({ link }) => opens(link)).map(({ title, says, link }) => ({ said: words(title), more: words(says), link }))
     : props.block.sentences.map(({ said, link, tone }) => ({ said: words(said), link, tone }))));
@@ -96,7 +96,8 @@ const hidden = computed(() => all.value.length - 1 - FIRST);
 .needs-of--whole .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
 .needs-of--whole .needs-of__under { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); }
 .needs-of__more { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.needs-of__others { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+/* Beside a tall drawing its rows part the height among them. */
+.needs-of__others { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 1fr); max-block-size: 560px; display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs-of__others li { padding-block-start: var(--space-2); border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); overflow-wrap: anywhere; }
 .needs-of__all { align-self: flex-start; min-block-size: 36px; margin-block-start: var(--space-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; }
 .needs-of__says { margin: auto 0 0; padding-block-start: var(--space-3); color: inherit; font-size: var(--type-0); line-height: var(--leading-body); }

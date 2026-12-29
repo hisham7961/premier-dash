@@ -49,7 +49,14 @@ const notes = computed(() => [lead.value.note, says.value].filter(Boolean).map((
 const isAlone = computed(() => !asks.value && beside.value.length === 0);
 /** Under a block that stands beside the lead by itself the strip has its place. */
 const fills = computed(() => inStrip.value.length > 0 && inStrip.value.length <= 6 && others.value.length === 0 && !isAlone.value);
-const form = computed(() => (isAlone.value ? 'plain' : 'step'));
+/** One sentence alone does not fill a piece as tall as a drawing: it lies across the page under the lead, which takes the width. */
+const isBand = computed(() => {
+    const needs = props.opening.needs;
+
+    return needs !== null && figure.value === null && (needs.sentences ?? needs.rows).length === 1 && needs.kind !== 'rows' && others.value.length === 0 && !fills.value;
+});
+const stands = computed(() => !isAlone.value && !isBand.value);
+const form = computed(() => (stands.value ? 'step' : 'plain'));
 </script>
 
 <template>
@@ -71,7 +78,7 @@ const form = computed(() => (isAlone.value ? 'plain' : 'step'));
           <OpeningDrawing v-if="opening.drawing" class="opening__drawing area__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
         </Tile>
       </template>
-      <template v-if="!isAlone" #beside="{ grips }">
+      <template v-if="stands" #beside="{ grips }">
         <OpeningNeeds v-if="opening.needs" :block="opening.needs" :figure="figure" :grips="grips" />
         <FigureTile v-else-if="signal" :tile="signal" rank="signal" :grips="grips" />
         <FigureTile v-else :tile="first" :grips="grips" />
@@ -82,6 +89,7 @@ const form = computed(() => (isAlone.value ? 'plain' : 'step'));
       </template>
     </Gripping>
 
+    <OpeningNeeds v-if="isBand" :block="opening.needs" class="opening__band" />
     <FactStrip v-if="!fills && inStrip.length > 0" :facts="inStrip" />
     <div class="opening__why"><p v-if="areEstimates">{{ t('enterprise.ground.allEstimated') }}</p><WhyMissing :figures="all.map(({ label, value }) => ({ label, metric: value }))" /></div>
   </section>

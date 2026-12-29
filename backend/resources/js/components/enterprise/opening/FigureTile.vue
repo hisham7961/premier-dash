@@ -39,7 +39,7 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
 .block-of__figure { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .block-of__figure--long { font-size: var(--type-4); }
 .block-of__before { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-0); }
-.block-of__note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.block-of__note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .block-of__mark { margin-block-start: auto; padding-block-start: var(--space-3); }
 @container (min-width: 300px) { .block-of__figure--long { font-size: var(--type-5); } }
 @container (min-width: 420px) { .block-of__figure--long { font-size: var(--type-6); } }
