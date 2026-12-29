@@ -292,6 +292,13 @@ test('what waits for the reader stands right under how somebody stands, before e
     idle.close();
 });
 
+test('several reviews of one employee say which work each is about', async () => {
+    const reviews = [{ id: 5, what: 'gets', order: 31, is_yours: false, to: '/workforce/quality/reviews/5' }, { id: 6, what: 'gets', order: 90, is_yours: false, to: '/workforce/quality/reviews/6' }];
+    const page = await open('/workforce/office?office=21&at=f1&picked=d1', { [`${O}/figures/d1`]: panel('d1', { reviews }) }, { pages: ['workforce.quality', 'workforce.quality.item', 'workforce.quality.reviews'] });
+    assert.match(clean(page.text()), /See the review: Week of the bank ?See the review: 2/);
+    page.close();
+});
+
 test('what kind of being needs somebody is written once where all are alike, and at each where they are not', async () => {
     const page = await open();
     assert.equal(clean(page.text()).match(/All of them AI employees/g)?.length, 1);
