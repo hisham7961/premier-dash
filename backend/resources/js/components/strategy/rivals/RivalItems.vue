@@ -1,7 +1,7 @@
 <script setup>
 /*
- * What they offer, as a range, as prices or as what is on offer at the moment. One list with three sets
- * of columns: an offer price never stands in the column of list prices.
+ * What they offer and what it costs, or only what is on offer at the moment. The prices stand on one scale down the list, as far as
+ * they are in one money; an offer price never stands in the column of list prices.
  */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
@@ -9,6 +9,7 @@ import DataTable from '../../DataTable.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import NothingHere from '../NothingHere.vue';
+import PriceTrack from './PriceTrack.vue';
 import RivalPrice from './RivalPrice.vue';
 import SearchField from '../../legal/SearchField.vue';
 import TablePager from '../../TablePager.vue';
@@ -16,8 +17,8 @@ import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { formatDate } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
-import { labelOf } from '../../../lib/strategy/rivals.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { labelOf, oneCurrency } from '../../../lib/strategy/rivals.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -28,7 +29,7 @@ import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const props = defineProps({
     rival: { type: Object, required: true },
-    /** items | prices | offers */
+    /** items | offers */
     shows: { type: String, required: true },
 });
 const emit = defineEmits(['changed']);
@@ -42,15 +43,23 @@ const list = useStrategyList((ask, params) => ask(`/rivals/${props.rival.id}/ite
 const { resource, meta, filters, set } = list;
 const dialog = useDialog(() => { list.resource.load(); emit('changed'); });
 
+/** One scale for all the prices on the page, and none where they are in more than one money or all the same. */
+const amounts = (prices) => ['list', 'offer', 'from', 'to'].map((key) => prices[key]?.amount).filter(Boolean);
+const scale = computed(() => {
+    const all = list.rows.value.flatMap(({ prices }) => amounts(prices));
+    const [low, high] = [Math.min(...all.map(({ amount }) => Number(amount))), Math.max(...all.map(({ amount }) => Number(amount)))];
+
+    return oneCurrency(all) && high > low ? { low, high } : null;
+});
+const plainOf = (prices) => Object.fromEntries(['list', 'offer', 'from', 'to'].map((key) => [key, prices[key]?.amount.amount ?? null]));
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 const columns = computed(() => ({
-    items: [['name', true], ['category'], ['beside'], ['first'], ['last']],
-    prices: [['name', true], ['list'], ['offer'], ['range'], ['last']],
-    offers: [['name', true], ['list'], ['offer'], ['until'], ['beside']],
-}[props.shows].map(([key, primary]) => ({ key, label: word(`columns.${key}`), primary }))));
+    items: [['name', { primary: true }], ...(scale.value ? [['scale', { sentence: true }]] : []), ['list', { figure: true }], ['offer'], ['range'], ['last']],
+    offers: [['name', { primary: true }], ...(scale.value ? [['scale', { sentence: true }]] : []), ['list'], ['offer', { figure: true }], ['until']],
+}[props.shows].filter(([key]) => key !== 'range' || list.rows.value.some(({ prices }) => prices.from || prices.to)).map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more }))));
 const rows = computed(() => list.rows.value.map((one) => ({
-    ...one, one, name: inLocale(one, 'name', locale.value), about: [labelOf({ label: one.kind_label }, locale.value), sentenceOf(one.size?.said, locale.value), one.period ? labelOf(one.period, locale.value) : null].filter(Boolean).join('. '),
-    beside: one.is_beside_ours ? word('besideOurs') : word('besideNone'), first: day(one.first_seen_on), last: one.gone_since ? word('goneSince', { day: day(one.gone_since) }) : day(one.last_seen_on),
+    ...one, one, name: inLocale(one, 'name', locale.value), about: [labelOf({ label: one.kind_label }, locale.value), sentenceOf(one.size?.said, locale.value), one.period ? labelOf(one.period, locale.value) : null, one.category ? asWritten(one.category) : null].filter(Boolean).join('. '),
+    beside: one.is_beside_ours ? word('besideOurs') : null, last: one.gone_since ? word('goneSince', { day: day(one.gone_since) }) : day(one.last_seen_on),
     until: one.prices.offer?.valid_until ? day(one.prices.offer.valid_until) : word('noEnd'),
 })));
 const some = (family) => [{ value: '', label: t('strategy.rivals.all') }, { value: '1', label: word(`${family}.yes`) }, { value: '0', label: word(`${family}.no`) }];
@@ -70,7 +79,8 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
       </template>
     </FilterBar>
     <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :row-to="(row) => `/strategy/competitors/${rival.id}?tab=${shows}&item=${row.id}`">
-      <template #cell-name="{ row }"><bdi class="name">{{ row.name }}</bdi><span class="about">{{ row.about }}</span></template>
+      <template #cell-name="{ row }"><bdi class="name">{{ row.name }}</bdi><span class="about">{{ row.about }}</span><span v-if="row.beside" class="about about--ours"><i aria-hidden="true" />{{ row.beside }}</span></template>
+      <template #cell-scale="{ row }"><PriceTrack v-if="amounts(row.prices).length > 0" :prices="plainOf(row.prices)" :low="scale.low" :high="scale.high" /></template>
       <template #cell-list="{ row }"><RivalPrice :price="row.prices.list" plain /></template>
       <template #cell-offer="{ row }"><RivalPrice :price="row.prices.offer" plain /></template>
       <template #cell-range="{ row }">
@@ -87,5 +97,7 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
 <style scoped>
 .narrow { margin-block-end: var(--space-3); }
 .name { font-weight: 500; overflow-wrap: anywhere; }
+.about--ours { display: flex !important; align-items: center; gap: var(--space-2); color: var(--text-2) !important; }
+.about--ours i { inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--teal-hue); }
 .about { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

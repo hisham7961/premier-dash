@@ -1,0 +1,81 @@
+{
+  "web:strategy.rivals": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Who takes customers from us, and what did they change this week?",
+      "leads": "how near each of them stands to us, on one drawing",
+      "why": "A list of news stood over a table in which most rows said four times that nothing is known. Nearness is a distance now, those not worked out stand in a hatched band of their own, and the table keeps the ones of whom something was seen."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.rivals.directory.name": "The act stands in the head; the form opens in the kind of competitor and where they sell, in the order they are asked.",
+      "tabs:CompetitorsPage.filters.state": "The states are the lenses over the list, with the search and the kind in one bar beside them."
+    }
+  },
+  "web:strategy.rival": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Where do they stand to us, and what did they do last?",
+      "leads": "what their nearness is made of, a petal for each part",
+      "why": "The score was a figure over a table of its parts, and the sides of them a table that mostly said that nothing was seen. The parts are petals now, the last change stands beside them with its two prices, and what was seen is counted in marks."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:CompetitorPage.tab": "Five instead of six: what they offer and what it costs is one list. An address of the prices leads there.",
+      "dialog:strategy.rivals.item.enterPrice": "The currency of the last reading is filled in; the day it was seen is asked and never supposed.",
+      "dialog:strategy.rivals.item.match": "Our offer and the verdict are asked; a reason only where the answer is no.",
+      "dialog:strategy.rivals.items.add": "The act stands in the head of the list it adds to.",
+      "dialog:strategy.rivals.overview.changeKind": "It stands with who they are to us, and opens with what a person said.",
+      "dialog:strategy.rivals.overview.changeTerms": "It stands with who they are to us; where two answers stand against each other the field is left open.",
+      "dialog:strategy.rivals.read.add": "The act stands with the pages that are read, beside who they are.",
+      "dialog:strategy.rivals.seen.add": "The act stands in the head of what was seen; words of others are given in quotation marks and how they came to us in one quiet line."
+    }
+  },
+  "web:strategy.rivalsCompare": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Where are they cheaper than us, and by how much?",
+      "leads": "our price as the line down the middle, and each of theirs as far from it as it lies",
+      "why": "Most cells of the grid said that nothing is known. Every pair stands on the basis both share, so all distances may stand on one scale; the one furthest below ours is on the signal."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:ComparisonsPage.view": "Prices or what belongs together, over the page.",
+      "tabs:ComparisonsPage.asked.price": "List prices or prices of an offer, beside the choice of offers and competitors.",
+      "filter:MatchList": "Two choices over the pairs; a pair is our offer and theirs facing each other with the sign of what they are to each other."
+    }
+  },
+  "web:strategy.rivalsChanges": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What moved at them, when, and what does it mean for us?",
+      "leads": "the line of what moved over time, prices that fell under it and those that rose on it",
+      "why": "Nineteen rows each carried two marks and two ways to press. The day leads a group of rows, how much a change weighs and why is one quiet line, and what could be done is options side by side."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:ChangesPage.view": "What changed, what may follow and our answers, over the page.",
+      "filter:ChangeList": "Weight and side stand open, the days behind one press.",
+      "filter:OutlookList": "Kind and state over the list, which stands kind by kind.",
+      "filter:ResponseList": "One choice of how far an answer is.",
+      "dialog:ResponseChoices.actsOn@ResponseChoices": "Each way to answer has its act under it; why, how one would see that it worked and the day to look again are asked.",
+      "dialog:ResponseChoices.actsOn@ResponseChoices~2": "The same form from an outlook."
+    }
+  }
+}

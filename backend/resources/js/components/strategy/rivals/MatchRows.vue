@@ -1,13 +1,12 @@
 <script setup>
 /* An offer of ours and an item of theirs: whether they are the same, what speaks for and against it, and who looked at it. A person decides, and what they said is not taken back by the reckoning. */
 import { computed } from 'vue';
-import ConfidenceNote from '../ConfidenceNote.vue';
 import DecisionBar from '../DecisionBar.vue';
-import RowList from '../../legal/RowList.vue';
-import StatusChip from '../../StatusChip.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import { asWritten } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../figureText.js';
 import { formatDate } from '../../../lib/format.js';
-import { inTheWayOfThePage, labelOf, MATCH_TONES } from '../../../lib/strategy/rivals.js';
+import { labelOf } from '../../../lib/strategy/rivals.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -21,16 +20,15 @@ const center = useStrategyApi();
 const word = (key, values) => t(`strategy.rivals.match.${key}`, values);
 
 const rows = computed(() => props.matches.map((one) => ({
-    key: one.id, one, name: inTheWayOfThePage(word('pair', { ours: asWritten(one.offer_name), theirs: asWritten(one.item.name) }), locale.value), to: `/strategy/competitors/${one.item.party_id}?tab=items&item=${one.item.id}`,
+    key: one.id, one, name: word('pair', { ours: one.offer_name, theirs: one.item.name }), to: `/strategy/competitors/${one.item.party_id}?tab=items&item=${one.item.id}`,
     about: [
-        one.look_again ? sentenceOf(one.look_again, locale.value) : null,
-        word('of', { who: asWritten(one.item.party) }),
         sentencesOf(one.basis, locale.value).join(' '),
         one.against.length > 0 ? word('against', { why: sentencesOf(one.against, locale.value).join(' ') }) : null,
         one.decided_by ? word('decided', { name: asWritten(one.decided_by), day: formatDate(one.decided_at, locale.value) }) : null,
         // What was decided of one who turned out to be the same, where that was another answer or another person's.
         ...(one.also_said ?? []).map((other) => word('alsoSaid', { what: labelOf(other, locale.value), name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value), why: other.because ? asWritten(other.because) : '' }).trim()),
-    ],
+    ].filter(Boolean),
+    verdict: [labelOf(one.verdict, locale.value), labelOf(one.state, locale.value), one.state.value === 'suggested' ? t('strategy.parts.confidence.says', { level: t(`strategy.parts.confidence.${one.confidence.level}`) }) : null].filter(Boolean).join('. '),
     quote: one.decided_because,
 })));
 const actsOn = (one) => (!auth.can('strategy.evaluate_sources') ? [] : [
@@ -42,15 +40,40 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
 </script>
 
 <template>
-  <RowList :rows="rows">
-    <template #within="{ row }">
-      <div class="chips"><StatusChip :label="labelOf(row.one.verdict, locale)" /><StatusChip :tone="row.one.look_again ? 'warning' : MATCH_TONES[row.one.state.value]" :label="labelOf(row.one.state, locale)" /></div>
-      <ConfidenceNote v-if="row.one.state.value === 'suggested'" :confidence="{ ...row.one.confidence, because: [] }" />
-    </template>
-    <template #acts="{ row }"><DecisionBar :acts="actsOn(row.one)" :act="act(row.one)" @done="emit('done')" /></template>
-  </RowList>
+  <ul class="matches">
+    <li v-for="row in rows" :key="row.key" class="match">
+      <div class="match__two">
+        <p class="match__side match__side--ours"><small>{{ word('ourSide') }}</small><b><bdi>{{ row.one.offer_name }}</bdi></b></p>
+        <span class="match__sign" :class="{ 'is-same': row.one.verdict.value === 'exact', 'is-not': row.one.verdict.value === 'refused' }" aria-hidden="true">{{ { exact: '=', substitute: '≈' }[row.one.verdict.value] ?? '≠' }}</span>
+        <p class="match__side"><small><bdi>{{ row.one.item.party }}</bdi></small><OpenableLink :to="row.to" :aria-label="row.name"><bdi>{{ row.one.item.name }}</bdi></OpenableLink></p>
+      </div>
+      <div class="match__says">
+        <p class="match__verdict">{{ row.verdict }}</p>
+        <p v-if="row.one.look_again" class="match__again">{{ sentenceOf(row.one.look_again, locale) }}</p>
+        <p v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</p>
+        <blockquote v-if="row.quote"><bdi>{{ row.quote }}</bdi></blockquote>
+      </div>
+      <DecisionBar class="match__acts" :acts="actsOn(row.one)" :act="act(row.one)" @done="emit('done')" />
+    </li>
+  </ul>
 </template>
 
 <style scoped>
-.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2) var(--space-1); }
+.matches { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.match { display: grid; gap: var(--space-3) var(--space-5); align-items: center; padding: var(--space-4); border-radius: var(--corner-inner); background: var(--up); }
+.match__two { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.match__side { display: grid; gap: 0; margin: 0; line-height: var(--leading-head); }
+.match__side b, .match__side a { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; overflow-wrap: anywhere; }
+.match__side a:hover { text-decoration: underline; }
+.match__side small { font-size: var(--type-1); color: var(--text-3); }
+.match__sign { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; background: var(--amber-hue); color: var(--amber-on); font-size: var(--type-3); font-weight: var(--weight-lead); }
+.match__sign.is-same { background: var(--teal-hue); color: var(--teal-on); }
+.match__sign.is-not { background: var(--rest-lit); color: var(--text); }
+.match__says { display: grid; gap: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.match__says p { margin: 0; }
+.match__says .match__verdict { color: var(--text); font-weight: var(--weight-word); }
+.match__says .match__again { color: var(--warning); }
+.match__says blockquote { margin: var(--space-1) 0 0; color: var(--text-2); }
+.match__says blockquote::before { content: '«'; } .match__says blockquote::after { content: '»'; }
+@media (min-width: 1000px) { .match { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) auto; } .match__acts { justify-self: end; } }
 </style>

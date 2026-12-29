@@ -10,6 +10,7 @@ import ForecastChart from '../../ForecastChart.vue';
 import LawCard from '../LawCard.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import PriceMove from './PriceMove.vue';
 import PlainForm from '../../legal/PlainForm.vue';
 import RecordState from '../../legal/RecordState.vue';
 import ResponseChoices from './ResponseChoices.vue';
@@ -80,6 +81,7 @@ const suppose = [
 <template>
   <RecordState :resource="effect" :title="word('missing')" :body="word('missingBody')">
     <template v-if="one">
+      <div class="pair">
       <CenterRegion :title="isolateFigures(sentenceOf(about.said, locale))">
         <div class="head">
           <StatusChip :tone="NATURE_TONES[nature.value]" :dot="nature.value === 'to_watch'" :label="labelOf(nature, locale)" />
@@ -90,6 +92,7 @@ const suppose = [
         <p v-if="about.out_of_date" class="note" role="status">{{ sentenceOf(about.out_of_date, locale) }}</p>
         <p v-if="became" class="note">{{ became }}</p>
         <p class="note">{{ of === 'change' ? word('asSeen') : t(`strategy.rivals.ahead.means.${nature.value}`) }}</p>
+        <PriceMove v-if="about.is?.amount" class="moved" :was="about.was" :is="about.is" :percent="about.percent" bars />
         <FactList :facts="facts" />
         <SaidLines :said="about.because ?? about.limits" :title="word(of === 'change' ? 'why' : 'limitsOfIt')" />
         <SaidLines v-if="about.instead" :said="about.instead" :title="word('instead')" />
@@ -105,6 +108,7 @@ const suppose = [
         <EffectFigures :effect="one" />
         <PlainForm v-if="hasCases(one)" class="suppose" :fields="suppose" :action="word('suppose.act')" :send="(body) => { supposed = body; }" />
       </CenterRegion>
+      </div>
 
       <LawCard v-if="one.law" :standing="one.law.standing" :title="word('law', { country: countryName(one.law.country, locale) })" />
       <ResponseChoices :about="{ [of]: about.id }" :responses="one.responses" :suppose="supposed" @chosen="$emit('chosen', $event)" />
@@ -113,6 +117,9 @@ const suppose = [
 </template>
 
 <style scoped>
+.pair { display: grid; align-items: start; gap: var(--space-2); }
+@media (min-width: 1180px) { .pair { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.moved { margin-block: var(--space-3); max-inline-size: 30rem; color: var(--violet-ink); }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .note { margin: var(--space-2) 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

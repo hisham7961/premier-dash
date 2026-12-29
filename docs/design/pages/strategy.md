@@ -109,6 +109,15 @@ Nearly everything here is an estimate or was read somewhere, and a mark on every
 | `strategy.settings` | Is the centre on, and what may I do in it? | Whether it is on, for whom | The rights that can do harm have a heading of their own instead of a mark each; the other settings are a row of ways |
 | `strategy.onboarding` | What is still to be said about this company? | One question, large, with what was found for it | How far one is, what it is needed for, and the questions to come stand beside it; what is settled is folded |
 
+### Brands, rivals, presence and what we know
+
+| Page | Question | What leads now | What moved |
+| --- | --- | --- | --- |
+| `strategy.rivals` | Who takes customers from us, and what did they change this week? | How near each of them stands to us, on one drawing | The weightiest change stands on the signal with what the price was and is; those only named, of whom nothing was seen, left the table and are names under it |
+| `strategy.rival` | Where do they stand to us, and what did they do last? | What their nearness is made of, a petal for each part | What they offer and what it costs is one list with the prices on one scale; the sides nothing was seen of are lines and no rows |
+| `strategy.rivalsCompare` | Where are they cheaper than us, and by how much? | Our price as the line down the middle, and each of theirs as far from it as it lies | The grid of offers and competitors became rows under each offer; whom nothing like it is known of is one line at the end |
+| `strategy.rivalsChanges` | What moved at them, when, and what does it mean for us? | The line of what moved over time, prices that fell under it and those that rose on it | The changes stand day by day with what the price was and is; what may follow stands under its kind, whose meaning is said once |
+
 ## For whoever takes the next room
 
 1. A register: `CenterRegister`. Three things are asked first: which state is the exception (`held` counts it, `lens` narrows
