@@ -160,7 +160,7 @@ const { columns, same, isUsual } = useQuietColumns(() => [
 /* On a phone the one act of a row that has no kind stands beside its name, and the row is as high as the name. */
 @media (max-width: 640px) {
     :deep(tr:has(.acts--one)) { position: relative; min-block-size: 64px; }
-    :deep(tr:has(.acts--one) > :first-child) { padding-inline-end: 6rem; }
+    :deep(tr:has(.acts--one) > :first-child) { padding-inline-end: calc(var(--space-7) * 2); }
     :deep(td:has(.acts--one)) { position: absolute; inset-block-start: var(--space-3); inset-inline-end: 0; inline-size: auto; padding: 0; }
 }
 </style>
