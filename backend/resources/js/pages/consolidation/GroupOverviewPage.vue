@@ -21,6 +21,7 @@ import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiIcon from '../../components/UiIcon.vue';
+import StateBlock from '../../components/StateBlock.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -52,8 +53,9 @@ const latest = computed(() => (may.value.see_figures ? group.value.reports.find(
 const opened = useResource((signal) => api.report(id.value, latest.value.id, signal));
 watch(() => latest.value?.id, (now) => { if (now) opened.load(); }, { immediate: true });
 const report = computed(() => opened.data.value?.data ?? null);
-/** Where its figures do not come, the page leads with what can be asked for. */
-const leads = computed(() => latest.value !== null && (report.value !== null || ['idle', 'loading'].includes(opened.state.value)));
+const leads = computed(() => latest.value !== null);
+/** Where its figures do not come, that is said in their place, and they can be asked for again. */
+const isMissing = computed(() => leads.value && report.value === null && !['idle', 'loading'].includes(opened.state.value));
 const { falls, words } = useGroupFalls(report);
 const totalOf = (what) => report.value?.totals?.find((total) => total.what.code === what);
 const facts = computed(() => ['income', 'net_worth'].map(totalOf).filter(Boolean).map((total) => ({ key: total.what.code, label: said(total.what, locale.value), metric: total.all })));
@@ -187,13 +189,14 @@ const keysLacking = computed(() => formatList((may.value.lacks ?? []).map((one) 
     </template>
 
     <LeadArea
-      form="step" :rows="[250, 236]" :aria-busy="leads && report === null ? 'true' : null"
+      form="step" :rows="[250, 236]" :aria-busy="leads && report === null && !isMissing ? 'true' : null"
       :label="leads ? words.result : t(formal === null ? 'consolidation.overview.leadPart' : 'consolidation.overview.lead')"
       :period="leads ? formatDateRange(latest.period.from, latest.period.to, locale) : null"
-      :metric="leads ? totalOf('result')?.all : null" :statement="leads ? (report === null ? '…' : null) : statement"
+      :metric="leads ? totalOf('result')?.all : null" :statement="leads ? (report === null ? (isMissing ? '–' : '…') : null) : statement"
       :finding="leads ? finding : null" :facts="leads ? facts : []"
     >
       <Falls v-if="leads && falls" v-bind="falls" :label="t('consolidation.report.falls')" :height="318" :most="124" :start="110" />
+      <StateBlock v-else-if="isMissing" :state="opened.state.value" @retry="opened.load()" />
       <div v-else-if="!leads" class="can">
         <p v-if="!may.see_figures">{{ word('noFiguresBody', { keys: keysLacking }) }}</p>
         <p v-if="formal === null">{{ isolateFigures(tn('consolidation.partOfIt', group.company_count, { held: number(group.companies.length), n: number(group.company_count) })) }} {{ word('partBody') }}</p>
