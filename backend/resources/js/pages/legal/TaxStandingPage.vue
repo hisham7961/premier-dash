@@ -109,7 +109,7 @@ const facts = computed(() => [
       </LeadArea>
 
       <ListAndReading v-if="asked.length > 0" v-model:chosen="chosen" :items="asked" :label="t('legal.taxRegister.standing.asked')" :name-of="(one) => `${one.asks} ${one.whose}`">
-        <template #item="{ item: one }"><RowLine :name="one.asks" :when="one.whose" :standing="[one.conclusion ? { word: t('legal.taxRegister.standing.concluded'), rests: true } : null]"><span class="outcome">{{ one.says }}</span></RowLine></template>
+        <template #item="{ item: one }"><RowLine words :name="one.asks" :when="one.whose" :standing="[one.conclusion ? { word: t('legal.taxRegister.standing.concluded'), rests: true } : null]">{{ one.says }}</RowLine></template>
         <template #reading="{ item: one }">
           <RecordHead :level="3" :name="one.whose" :under="ofASupplier(one) ? t('legal.taxRegister.standing.suppliers') : formatDate(one.as_of, locale)" />
           <Piece class="reading">
@@ -132,7 +132,6 @@ const facts = computed(() => [
 .says { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .act { margin: auto 0 0; padding-block-start: var(--space-3); }
 .go { font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }
-.outcome { font-size: var(--type-1); font-weight: var(--weight-word); }
 .counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-7); margin: 0; font-size: var(--type-1); }
 .counts dd { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .reading { margin-block-start: var(--frame-gap); padding: var(--space-2); overflow: hidden; }
