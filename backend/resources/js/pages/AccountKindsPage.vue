@@ -178,10 +178,9 @@ function propose(account) {
                 <template #foot><UiButton :variant="item.now.length === 0 ? 'primary' : 'secondary'" :aria-label="t('accountKinds.proposeFor', { account: nameOf(item) })" @click="propose(item)">{{ t('accountKinds.propose') }}</UiButton></template>
               </Tile>
 
-              <details v-if="item.before.length > 0" class="before">
-                <summary>{{ t('accountKinds.before', { n: item.before.length }) }}</summary>
+              <Tile v-if="item.before.length > 0" :wide="12" :title="t('accountKinds.before', { n: item.before.length })">
                 <RowList bare :rows="item.before" />
-              </details>
+              </Tile>
             </TileGrid>
           </template>
         </ListAndReading>
@@ -198,7 +197,5 @@ function propose(account) {
 .kind { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .why { margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .on-signal .of { color: inherit; }
-.before { grid-column: 1 / -1; padding: var(--space-2) var(--space-4); }
-.before summary { inline-size: fit-content; min-block-size: 44px; padding-block: var(--space-3); font-size: var(--type-1); color: var(--text-2); cursor: pointer; }
 @media (max-width: 640px) { .read { font-size: var(--type-5); } }
 </style>

@@ -59,7 +59,7 @@ const leaf = computed(() => {
 </script>
 
 <template>
-  <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf, 'line--long': standing.filter(Boolean).length === 0 && !$slots.beside }]">
+  <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf, 'line--long': standing.filter(Boolean).length === 0 && !$slots.beside, 'line--beside': $slots.beside }]">
     <span v-if="leaf" class="line__leaf" aria-hidden="true"><b class="num">{{ leaf.number }}</b><span>{{ leaf.month }}</span></span>
     <span class="line__name" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span><bdi>{{ name }}</bdi></span>
     <span class="line__figure figure-column">
@@ -110,5 +110,11 @@ const leaf = computed(() => {
 .line__beside { font-weight: var(--weight-word); color: var(--text); white-space: nowrap; }
 .line__standing > .is-resting::before { background: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
 /* A card stands by itself: its name has the room, and its amount is as wide as it is. */
-@media (max-width: 640px) { .line__figure { min-inline-size: 0; } }
+@media (max-width: 640px) {
+    .line__figure { min-inline-size: 0; }
+    /* What is read with the figure has a line of its own there, and never lies over the mark. */
+    .line--beside :is(.line__under, .line__standing) { grid-column: 1 / -1; }
+    .line--beside.line--day :is(.line__under, .line__standing) { grid-column-start: 2; }
+    .line--beside .line__standing { justify-content: space-between; flex-direction: row-reverse; }
+}
 </style>
