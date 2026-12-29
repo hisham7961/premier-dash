@@ -24,6 +24,8 @@ const open = (path, { answers = {}, permissions = RIGHTS, ...over } = {}) => ope
     companies: [{ id: 1, name: 'First Trading' }], selected: [1], permissions, answers: answersOf(answers), ...over,
 });
 const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').map(({ method, path, body }) => [method, path.replace(AT, ''), body]);
+/** The form of a new search opens at the button beside the last ones. */
+const askFor = async (page, kind) => { await page.click('Look for something'); await page.fill('What to look for', kind); };
 const showWords = (page) => page.fire(page.all('form').find((form) => form.text().includes('Show the words')), 'submit');
 const PAGES = ['research', 'research/runs/1', 'finds', 'finds/1', 'exclusions', 'watchlists', 'watchlists/2', 'watched/4', 'coverage'];
 const refused = (status, code, en) => new Response(JSON.stringify({ message: en, message_ar: en, problems: [code], details: [{ code, en, ar: en }] }), { status, headers: { 'Content-Type': 'application/json' } });
@@ -41,7 +43,7 @@ test('every page is whole in both languages, and no figure drifts in an Arabic s
 
 test('the words are shown with where each is from, and leave only when somebody sends them', async () => {
     const page = await open('research', { answers: { 'POST /research/plan': fixture('research-plan'), 'POST /research/runs': { data: fixture('research-runs-one').data, meta: { is_new: true } } } });
-    await page.fill('What to look for', 'supplier');
+    await askFor(page, 'supplier');
     await showWords(page);
     assert.deepEqual(sent(page).map(([, path]) => path), ['/research/plan'], 'a plan sends nothing outside');
 
@@ -57,7 +59,7 @@ test('the words are shown with where each is from, and leave only when somebody 
 test('a plan that may not begin says why and has no button', async () => {
     const plan = { ...fixture('research-plan').data, may_begin: false, searches: [], addresses: [], stopped: [], problems: [{ code: 'nothing_is_public', en: 'Nothing in the profile is marked as public.', ar: 'لا شيء' }] };
     const page = await open('research', { answers: { 'POST /research/plan': { data: plan } } });
-    await page.fill('What to look for', 'supplier');
+    await askFor(page, 'supplier');
     await showWords(page);
     assert.match(page.text(), /This cannot begin yet[\s\S]*Nothing in the profile is marked as public\./);
     assert.ok(!page.text().includes('Start research'));
@@ -86,7 +88,7 @@ test('a weak lead is called one, and a fit that is not known is no nought', asyn
 
 test('two sources that disagree both stand there with their day, and a copy is counted once', async () => {
     const text = (await open('finds/1')).text();
-    for (const words of ['Sources disagree', '5.000 KWD', 'market.example.test', 'Published on Dec 1, 2026', '1 copy of the same text was not counted.', 'May be the same as', 'Both name the same register number.', 'in stock', '90.7 of 100']) assert.ok(text.includes(words), words);
+    for (const words of ['Sources disagree', '5.000 KWD', 'market.example.test', 'Published on Dec 1, 2026', '1 copy of the same text was not counted.', 'May be the same as', 'Both name the same register number.', 'in stock', '90.7Out of 100']) assert.ok(text.includes(words), words);
     assert.ok(!text.includes('in_stock'));
 });
 

@@ -85,5 +85,5 @@ const waits = computed(() => { const { changes = [], may_make: may = false } = d
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .ready { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .ready b { display: block; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.holds { margin: 0; font-size: var(--type-5); line-height: 1; font-weight: var(--weight-lead); }
+.holds { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 </style>

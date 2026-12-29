@@ -1,21 +1,27 @@
 <script setup>
 /*
- * What is followed and how far it is really seen: on time, late, never yet, refused, waiting for money.
- * What is seen on time is said of all of it, so that a list with gaps is never read as a full view.
+ * What is followed and how far it is really seen: a column for on time, late, never yet, refused and waiting, which can be pressed to see only
+ * what is in it. What is seen on time is said of all of it, so that a list with gaps is never read as a full view. What nobody can open stands
+ * on the signal. Then each thing up to today: when it was seen, and since when it should have been.
  */
 import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
-import DataTable from '../../../components/DataTable.vue';
-import FactList from '../../../components/legal/FactList.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
+import FirstFew from '../../../components/FirstFew.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import NeedsYou from '../../../components/layout/NeedsYou.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import StatusChip from '../../../components/StatusChip.vue';
+import ResourceState from '../../../components/ResourceState.vue';
+import SeenLanes from '../../../components/strategy/look/SeenLanes.vue';
+import StandColumns from '../../../components/strategy/look/StandColumns.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { formatNumber } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
-import { paidOf, STANDS_TONES } from '../../../lib/strategy/look.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { paidOf, standOrder } from '../../../lib/strategy/look.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -38,31 +44,14 @@ const fresh = computed(() => stands.value.find(({ code }) => code === 'fresh')?.
 const lead = computed(() => word(followed.value === 0 ? 'noneFollowed' : 'lead', { fresh: count(fresh.value), all: count(followed.value) }));
 
 const options = computed(() => [{ value: '', label: t('strategy.look.any') }, ...stands.value.map((one) => ({ value: one.code, label: t('strategy.look.run.each', { what: said(one, locale.value), n: count(one.count) }) }))]);
-const columns = computed(() => [
-    { key: 'name', label: word('what'), prose: true },
-    { key: 'stands', label: word('stands') },
-    { key: 'seen', label: word('seen') },
-    { key: 'last', label: word('last'), prose: true },
-    { key: 'next', label: word('next') },
-]);
-/** The last try with what became of it, or why there is none. */
-function lastOf(item) {
-    if (item.stands.code === 'suggested') return word('notTried');
-    if (item.last.asked_at === null) return ['snoozed', 'paused'].includes(item.stands.code) ? words.trouble(item) : word('notTried');
-
-    return word('lastIs', { when: words.at(item.last.asked_at), what: said(item.last.reason, locale.value) ?? said(item.last.came_to, locale.value) ?? '–' });
-}
-const rows = computed(() => (all.value?.items ?? []).filter((item) => filters.value.stands === '' || item.stands.code === filters.value.stands).map((item) => ({
-    id: item.id, item, name: item.name, of: [said(item.kind, locale.value), inLocale(item.list, 'name', locale.value)].join('. '),
-    seen: words.at(item.seen_at) ?? t('strategy.look.item.notSeen'),
-    last: lastOf(item), next: item.next_at && Date.parse(item.next_at) <= Date.now() ? word('due') : words.at(item.next_at) ?? word('noNext'),
-})));
+const columns = computed(() => stands.value.map((one) => ({ key: one.code, name: said(one, locale.value), count: one.count, says: word('pick', { what: said(one, locale.value) }) })).sort((one, other) => standOrder(one.key) - standOrder(other.key)));
+const lanes = computed(() => (all.value?.items ?? []).filter((item) => filters.value.stands === '' || item.stands.code === filters.value.stands).sort((one, other) => standOrder(one.stands.code) - standOrder(other.stands.code)).map((item) => words.lane(item, { list: true, tries: true })));
+const refused = computed(() => lanes.value.map(({ item }) => item).filter(({ stands: { code } }) => ['cannot', 'held'].includes(code)).slice(0, 1).map((item) => ({ key: item.id, kind: said(item.stands, locale.value), title: item.name, note: isolateFigures(words.trouble(item) ?? words.seen(item)), to: `/strategy/watched/${item.id}` })));
 const cost = computed(() => [
-    { key: 'pages', label: word('pagesRead'), value: count(all.value.cost.pages), sentence: true },
-    { key: 'renders', label: word('renders'), value: count(all.value.cost.renders), sentence: true },
-    { key: 'searches', label: word('searches'), value: count(all.value.cost.searches), sentence: true },
-    { key: 'paid', label: word('paid'), value: paidOf(all.value.cost.paid, locale.value) ?? t('strategy.look.run.nothing'), sentence: true },
-    { key: 'expected', label: word('expected'), value: count(all.value.cost.pages_expected), sentence: true },
+    { key: 'renders', label: word('renders'), value: count(all.value.cost.renders) },
+    { key: 'searches', label: word('searches'), value: count(all.value.cost.searches) },
+    { key: 'paid', label: word('paid'), value: paidOf(all.value.cost.paid, locale.value) ?? t('strategy.look.run.nothing') },
+    { key: 'expected', label: word('expected'), value: count(all.value.cost.pages_expected) },
 ]);
 </script>
 
@@ -72,33 +61,42 @@ const cost = computed(() => [
       <OpenableLink class="way" to="/strategy/watchlists">{{ t('strategy.look.pages.watchlists') }}</OpenableLink>
       <OpenableLink class="way" to="/strategy/sources">{{ word('toSources') }}</OpenableLink>
     </template>
-    <CenterRegion framed :title="word('title')" :resource="coverage" :is-empty="(answer) => answer.data.items.length === 0" :empty="word('none')">
-      <div class="inside">
-        <p class="lead">{{ lead }}</p>
-        <ul class="stands"><li v-for="one in stands" :key="one.code"><StatusChip :tone="STANDS_TONES[one.code]" :label="said(one, locale)" /><span class="num">{{ count(one.count) }}</span></li></ul>
-        <p class="note">{{ word('note') }}</p>
-      </div>
-    </CenterRegion>
+    <ResourceState :resource="coverage" :rows="6">
+      <NothingYet v-if="all.items.length === 0" :text="word('none')" />
+      <template v-else>
+        <Gripping form="step" :rows="[190, 176]" :wide="8">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="word('title')" :wide="12" :grips="grips">
+              <p class="lead">{{ isolateFigures(lead) }}</p>
+              <StandColumns :columns="columns" :label="word('stands')" :picked="filters.stands" @pick="set({ stands: $event })" />
+              <template #foot><p class="note">{{ word('note') }}</p></template>
+            </Tile>
+          </template>
+          <template #beside="{ grips }"><NeedsYou :title="word('stands')" :items="refused" :nothing="word('allSeen')" :grips="grips" /></template>
+          <Tile :title="word('cost')" :period="word('costSubtitle')" hue="sky" :wide="12">
+            <p class="cost__lead"><b class="num">{{ count(all.cost.pages) }}</b><span>{{ word('pagesRead') }}</span></p>
+            <dl class="cost"><div v-for="one in cost" :key="one.key"><dt>{{ one.label }}</dt><dd>{{ isolateFigures(one.value) }}</dd></div></dl>
+          </Tile>
+        </Gripping>
 
-    <CenterRegion v-if="all && all.items.length > 0" framed :title="word('each')" :subtitle="word('eachSubtitle')">
-      <FilterBar class="filters"><UiField :label="word('stands')" for-id="coverage-stands"><UiSelect id="coverage-stands" :options="options" :model-value="filters.stands" @update:model-value="set({ stands: $event })" /></UiField></FilterBar>
-      <DataTable :columns="columns" :rows="rows" :row-to="(row) => `/strategy/watched/${row.id}`" :most="25" :empty-text="t('strategy.parts.region.narrowed')">
-        <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi><small>{{ row.of }}</small></template>
-        <template #cell-stands="{ row }"><StatusChip :tone="STANDS_TONES[row.item.stands.code]" :label="said(row.item.stands, locale)" /></template>
-      </DataTable>
-    </CenterRegion>
-    <CenterRegion v-if="all && all.items.length > 0" :title="word('cost')" :subtitle="word('costSubtitle')"><FactList :facts="cost" /></CenterRegion>
+        <CenterRegion :title="word('each')" :subtitle="word('eachSubtitle')">
+          <FilterBar class="filters"><UiField :label="word('stands')" for-id="coverage-stands"><UiSelect id="coverage-stands" :options="options" :model-value="filters.stands" @update:model-value="set({ stands: $event })" /></UiField></FilterBar>
+          <FirstFew v-if="lanes.length > 0" v-slot="{ rows }" :rows="lanes" :most="25"><SeenLanes :items="rows" :label="word('each')" /></FirstFew>
+          <NothingYet v-else :text="t('strategy.parts.region.narrowed')" />
+        </CenterRegion>
+      </template>
+    </ResourceState>
   </StrategyPage>
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.inside, .filters { padding: var(--space-4) var(--space-5); }
-.filters { padding-block-end: var(--space-1); }
-@media (max-width: 640px) { .inside, .filters { padding: 0; } .filters { margin-block-end: var(--space-3); } }
-.lead { margin: 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.stands { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0; padding: 0; list-style: none; }
-.stands li { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
+.filters { margin-block-end: var(--space-4); }
+.lead { margin: 0; max-inline-size: 30rem; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-small { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
+.cost__lead { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--type-2); }
+.cost__lead b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.cost { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); }
+.cost div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.cost dd { margin: 0; font-weight: var(--weight-figure); }
 </style>

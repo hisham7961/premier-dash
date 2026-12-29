@@ -31,11 +31,13 @@ const decide = (one, isTaken) => dialog.ask({
     title: word(isTaken ? 'take' : 'leave'), body: sentenceOf(one.does, locale.value), action: word(isTaken ? 'take' : 'leave'), said: word(isTaken ? 'taken' : 'left'), fields: [{ key: 'note', type: 'long', label: t('strategy.board.form.note'), required: true }],
     send: (body) => center.put(`/calibrations/${one.id}`, { ...body, is_taken: isTaken }),
 });
+/** A page that shows one of them elsewhere asks about it here. */
+defineExpose({ decide });
 </script>
 
 <template>
-  <div v-if="rows.length > 0">
-    <RowList :rows="rows">
+  <div>
+    <RowList v-if="rows.length > 0" :rows="rows">
       <template v-if="auth.can('strategy.administer')" #acts="{ row }">
         <UiButton v-if="row.one.state === 'suggested'" size="sm" variant="primary" @click="decide(row.one, true)">{{ word('take') }}</UiButton>
         <UiButton v-if="['suggested', 'in_force'].includes(row.one.state)" size="sm" variant="ghost" @click="decide(row.one, false)">{{ word(row.one.state === 'in_force' ? 'end' : 'leave') }}</UiButton>

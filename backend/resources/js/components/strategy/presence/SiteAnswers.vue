@@ -49,7 +49,7 @@ const saysOf = (day) => inOneLine([`${dayOf(day.on, locale.value)}: ${word('dayW
 <style scoped>
 .answers { display: grid; gap: var(--space-4); min-width: 0; }
 .answers__share { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-2); }
-.answers__share b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1.1; color: var(--text); }
+.answers__share b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 .answers__failed, .answers__days { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .answers__failed b { font-weight: var(--weight-name); color: var(--coral-ink); }
 </style>
