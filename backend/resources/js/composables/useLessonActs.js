@@ -64,7 +64,8 @@ export function useLessonActs(after) {
         review: (one, causes) => ({
             title: word('reviewTitle'), body: word('reviewBody'), action: word('review'), said: word('reviewed'), size: 'lg', held: { cause: one.cause?.key, cause_note: one.cause_note, better: one.better },
             fields: [
-                { key: 'cause', type: 'choice', label: word('cause'), required: true, options: causes }, { key: 'cause_note', type: 'long', label: word('causeNote') }, { key: 'better', type: 'long', label: word('better'), required: true },
+                // How sure one is decides what may be learned: it is answered from what stands there, and not out of a closed list.
+                { key: 'cause', type: 'choice', cards: true, label: word('cause'), required: true, options: causes }, { key: 'cause_note', type: 'long', label: word('causeNote') }, { key: 'better', type: 'long', label: word('better'), required: true },
             ],
         }),
         propose: () => ({ title: word('proposeTitle'), body: word('proposeBody'), action: word('propose'), said: word('proposed'), fields: [{ key: 'note', type: 'long', label: word('note') }] }),

@@ -66,7 +66,6 @@ const shareOf = (row) => (largest.value > 0 && row.allocated_company !== null ? 
 
 const facts = computed(() => [
     ...sourceFacts.value,
-    { key: 'reconciled', label: t('payments.reconciled'), value: t(props.payment.is_reconciled ? 'app.yes' : 'app.no') },
     { key: 'memo', label: t('payments.memo'), value: props.payment.memo },
     { key: 'read', label: t('record.lastRead'), value: props.payment.synced_at ? formatDate(props.payment.synced_at, locale.value) : null },
 ]);

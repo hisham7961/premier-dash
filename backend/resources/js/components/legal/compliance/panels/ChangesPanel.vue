@@ -8,9 +8,12 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import ChangeRows from '../../source/ChangeRows.vue';
-import LeadFigure from '../../../LeadFigure.vue';
-import PageSection from '../../../PageSection.vue';
+import DotCount from '../../../layout/DotCount.vue';
+import FigureText from '../../../ui/FigureText.vue';
+import Gripping from '../../../layout/Gripping.vue';
+import NoteLine from '../../../ui/NoteLine.vue';
 import ResourceState from '../../../ResourceState.vue';
+import Tile from '../../../layout/Tile.vue';
 import { isolateFigures } from '../../../figureText.js';
 import { legalChanges as api } from '../../../../api/endpoints.js';
 import { counted } from '../../../../lib/legalDuty.js';
@@ -37,22 +40,30 @@ const drawn = computed(() => about.value || rows.value.length > 0 || !['idle', '
 </script>
 
 <template>
-  <template v-if="about">
-    <ResourceState :resource="changes" :rows="3">
-      <LeadFigure :label="t('legal.compliance.change.waiting')" :metric="counted(meta.unread)" kind="count">
-        <p v-if="read > 0" class="line">{{ isolateFigures(tn('legal.compliance.change.read', read)) }}</p>
-        <p class="line">{{ t('legal.compliance.change.notAFinding') }}</p>
-        <p v-if="isBuilt(router, '/legal/sources')" class="line"><router-link :to="{ path: '/legal/sources', query: { entity } }" class="link">{{ t('legal.compliance.change.review') }}</router-link></p>
-      </LeadFigure>
-      <PageSection v-if="rows.length > 0" :title="t('legal.compliance.change.list')" framed><ChangeRows :changes="rows" /></PageSection>
-    </ResourceState>
-  </template>
-  <PageSection v-else-if="drawn" :title="t('legal.compliance.change.ofItsRules')" :subtitle="rows.length > 0 ? t('legal.compliance.change.notAFinding') : null" :framed="rows.length > 0">
+  <ResourceState v-if="about" :resource="changes" :rows="3">
+    <Gripping form="step" :wide="5" :rows="[180, 120]">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="t('legal.compliance.change.waiting')" :wide="12" :grips="grips">
+          <p class="figure"><FigureText :metric="counted(meta.unread)" kind="count" /></p>
+          <DotCount v-if="meta.total > 0" class="dots" :count="meta.unread" :of="meta.total" hue="lime" />
+          <p v-if="read > 0" class="line">{{ isolateFigures(tn('legal.compliance.change.read', read)) }}</p>
+          <p class="line">{{ t('legal.compliance.change.notAFinding') }}</p>
+          <p v-if="isBuilt(router, '/legal/sources')" class="line line--way"><router-link :to="{ path: '/legal/sources', query: { entity } }">{{ t('legal.compliance.change.review') }}</router-link></p>
+        </Tile>
+      </template>
+      <template v-if="rows.length > 0" #beside="{ grips }"><Tile :title="t('legal.compliance.change.list')" :grips="grips"><ChangeRows :changes="rows" /></Tile></template>
+    </Gripping>
+  </ResourceState>
+  <Tile v-else-if="drawn" :title="t('legal.compliance.change.ofItsRules')" :wide="12" icon="alert" tint="amber">
     <ResourceState :resource="changes" :rows="2"><ChangeRows :changes="rows" /></ResourceState>
-  </PageSection>
+    <NoteLine v-if="rows.length > 0" :notes="[t('legal.compliance.change.notAFinding')]" />
+  </Tile>
 </template>
 
 <style scoped>
-.line { margin: 0; }
-.link { color: var(--brand-ink); text-decoration-line: underline; }
+.figure { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
+.dots { margin-block: var(--space-3); }
+.line { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.line a { color: var(--text); text-decoration-line: underline; }
+.line--way { margin-block-start: auto; padding-block-start: var(--space-4); }
 </style>

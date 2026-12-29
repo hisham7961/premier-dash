@@ -7,6 +7,7 @@
  *   node tools/screens/proof/parts.mjs 'phone/sales phone/legal:^Risk'   the same of the app: its screens
  *   node tools/screens/proof/parts.mjs 'everything phone/everything'
  *   node tools/screens/proof/parts.mjs --telephones 'device/android device/ios'   the telephones the app itself is gone through on
+ *   node tools/screens/proof/parts.mjs --looks 'look/access look/speed look/films'   what else both releases are looked at for
  *
  * The pages are those of the register (`docs/design/coverage/register.json`). A part has a key made of the pages in it, so the
  * same pages are the same part the next time, and what the release before said of them is not taken down twice.
@@ -23,23 +24,36 @@ const TELEPHONES = {
     'device/android': { name: "Android's emulator", system: 'android', machine: 'ubuntu-latest' },
     'device/ios': { name: "Apple's simulator", system: 'ios', machine: 'macos-latest' },
 };
-const isTelephone = (word) => word === 'device' || word.startsWith('device/');
+/** What is asked of both releases besides what they say (`tools/screens/looks`), and among how many machines. All of it is asked for with `look`. */
+const LOOKS = {
+    'look/access': ['for whoever cannot see them', 2],
+    'look/speed': ['how quickly they come', 1],
+    'look/films': ['in motion', 2],
+};
+const isOf = (group) => (word) => word === group || word.startsWith(`${group}/`);
+const isNoPage = (word) => isOf('device')(word) || isOf('look')(word);
+/** The words of one group that somebody asked for: all there are, where the group itself is named. */
+const wordsOf = (group, all, asked) => [...new Set(asked.split(/\s+/).filter(isOf(group)).flatMap((word) => (word === group ? Object.keys(all) : [word])))].map((word) => {
+    if (!all[word]) throw new Error(`There is no "${word}": ${Object.keys(all).join(', ')}.`);
 
-export function telephones(asked) {
-    return [...new Set(asked.split(/\s+/).filter(isTelephone).flatMap((word) => (word === 'device' ? Object.keys(TELEPHONES) : [word])))].map((word) => {
-        if (!TELEPHONES[word]) throw new Error(`There is no telephone "${word}": ${Object.keys(TELEPHONES).join(', ')}.`);
+    return word;
+});
 
-        return TELEPHONES[word];
-    });
-}
+export const telephones = (asked) => wordsOf('device', TELEPHONES, asked).map((word) => TELEPHONES[word]);
+
+export const looks = (asked) => wordsOf('look', LOOKS, asked).flatMap((word) => {
+    const [[called, many], look] = [LOOKS[word], word.slice('look/'.length)];
+
+    return Array.from({ length: many }, (_, at) => ({ name: many > 1 ? `${called}, part ${at + 1} of ${many}` : called, look, part: `${at + 1}/${many}`, key: `${look}-${at + 1}` }));
+});
 
 /** @param {{id: string, kind: string, name: string, center: string, gone?: boolean}[]} register */
 export function parts(asked, register, together = TOGETHER) {
     const [pages, screens] = ['page', 'screen'].map((of) => register.filter(({ kind, gone }) => kind === of && !gone));
     const centersOf = (some) => [...new Set(some.map(({ center }) => center))];
-    const [phones, some] = [telephones(asked), asked.split(/\s+/).filter((word) => word && !isTelephone(word))];
+    const [others, some] = [[...telephones(asked), ...looks(asked)], asked.split(/\s+/).filter((word) => word && !isNoPage(word))];
     const words = some.flatMap((word) => (word === 'everything' ? centersOf(pages) : word === `${PHONE}everything` ? centersOf(screens).map((one) => PHONE + one) : [word]));
-    if (words.length === 0 && phones.length > 0) return [];
+    if (words.length === 0 && others.length > 0) return [];
     if (words.length === 0) throw new Error(`Say what is to be proven: everything, or ${centersOf(pages).join(', ')}.`);
 
     return words.flatMap((word) => {
@@ -70,8 +84,8 @@ export function parts(asked, register, together = TOGETHER) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const register = JSON.parse(readFileSync(new URL('../../../docs/design/coverage/register.json', import.meta.url), 'utf8'));
     try {
-        const [asked, isOfTelephones] = [process.argv.slice(2).filter((one) => one !== '--telephones').join(' '), process.argv.includes('--telephones')];
-        console.log(JSON.stringify(isOfTelephones ? telephones(asked) : parts(asked, register)));
+        const asked = process.argv.slice(2).filter((one) => !one.startsWith('--')).join(' ');
+        console.log(JSON.stringify(process.argv.includes('--telephones') ? telephones(asked) : process.argv.includes('--looks') ? looks(asked) : parts(asked, register)));
     } catch (error) {
         console.error(error.message);
         process.exit(2);

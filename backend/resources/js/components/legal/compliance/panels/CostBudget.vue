@@ -8,13 +8,14 @@
  */
 import { computed, ref, watch } from 'vue';
 import DataTable from '../../../DataTable.vue';
-import FigureStrip from '../../../FigureStrip.vue';
+import FigureText from '../../../ui/FigureText.vue';
 import FigureValue from '../../../FigureValue.vue';
 import FoldedPart from '../../FoldedPart.vue';
 import ListNotes from '../../ListNotes.vue';
-import PageSection from '../../../PageSection.vue';
 import ProgressBar from '../../../ProgressBar.vue';
 import ResourceState from '../../../ResourceState.vue';
+import Sheet from '../../../layout/Sheet.vue';
+import SheetPart from '../../../layout/SheetPart.vue';
 import StatusChip from '../../../StatusChip.vue';
 import UiButton from '../../../UiButton.vue';
 import UiSelect from '../../../UiSelect.vue';
@@ -123,17 +124,18 @@ const remove = (book, set) => props.actions.ask({
 </script>
 
 <template>
-  <PageSection :title="word('title')" :subtitle="word('about')">
-    <template v-if="years.length > 0" #actions>
+  <Sheet :title="word('title')" :notes="[word('about')]">
+    <template v-if="years.length > 0" #acts>
       <UiSelect class="year" :model-value="answer.year" :options="years" :aria-label="word('year')" @update:model-value="chosen = Number($event)" />
     </template>
+    <SheetPart>
     <ResourceState :resource="budget" :rows="3">
       <div class="budget">
         <div v-for="book in answer.books" :key="book.company.id" class="budget__book">
           <h3 v-if="answer.books.length > 1" class="budget__whose"><bdi>{{ book.company.name }}</bdi></h3>
 
           <template v-for="one in book.budgets" :key="one.periods[0].id">
-            <FigureStrip :figures="figuresOf(one)" />
+            <dl class="budget__figures"><div v-for="part in figuresOf(one)" :key="part.key"><dt>{{ part.label }}</dt><dd :class="{ budget__why: !isAvailable(part.metric) }"><FigureText :metric="part.metric" kind="money" reason /></dd></div></dl>
             <div v-if="goneOf(one)">
               <ProgressBar :percent="goneOf(one).percent" :tone="goneOf(one).tone" :label="goneOf(one).said" />
               <p class="budget__line">{{ isolateFigures(goneOf(one).said) }}</p>
@@ -159,7 +161,7 @@ const remove = (book, set) => props.actions.ask({
           </template>
 
           <template v-if="book.budgets.length === 0">
-            <FigureStrip :figures="[spentOf(book.spent)]" />
+            <dl class="budget__figures"><div><dt>{{ spentOf(book.spent).label }}</dt><dd :class="{ budget__why: !isAvailable(book.spent) }"><FigureText :metric="book.spent" kind="money" reason /></dd></div></dl>
             <p class="budget__line">{{ word('none', { year: answer.year }) }}</p>
             <div v-if="maySet" class="budget__do"><UiButton size="sm" @click="write(book)">{{ word('set') }}</UiButton></div>
           </template>
@@ -171,19 +173,24 @@ const remove = (book, set) => props.actions.ask({
         </div>
 
         <div v-if="answer.expected">
-          <FigureStrip :figures="[owed]" basis />
+          <dl class="budget__figures"><div><dt>{{ owed.label }}</dt><dd :class="{ budget__why: !isAvailable(owed.metric) }"><FigureText :metric="owed.metric" kind="money" reason /></dd><dd v-if="owed.note" class="budget__why">{{ owed.note }}</dd></div></dl>
           <ListNotes :notes="answer.expected.left_out.map((one) => one[locale])" />
         </div>
         <p v-if="answer.note" class="budget__line">{{ isolateFigures(answer.note[locale]) }}</p>
       </div>
     </ResourceState>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
 .year { width: auto; min-width: 6.5rem; }
 .budget, .budget__book { display: grid; gap: var(--space-3); }
-.budget__whose { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.budget__line { margin: var(--space-2) var(--space-1) 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.budget__figures { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-7); margin: 0; }
+.budget__figures dt { font-size: var(--type-1); color: var(--text-2); }
+.budget__figures dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); color: var(--text); }
+.budget__figures dd.budget__why { max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-read); font-weight: var(--weight-text); color: var(--text-2); }
+.budget__whose { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+.budget__line { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .budget__do { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

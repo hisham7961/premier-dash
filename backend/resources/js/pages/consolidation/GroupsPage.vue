@@ -121,7 +121,7 @@ const open = () => dialog.ask(async () => {
 .group__whose { min-inline-size: 0; }
 .has-result .count b { font-size: var(--type-5); }
 .has-result .whose { margin-block-start: var(--space-3); }
-.has-result .whose li { min-block-size: 96px; }
+.has-result .whose li { min-block-size: 132px; }
 @media (min-width: 1000px) { .tile--row .has-result { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; } }
 .count { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; }
 .count b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }

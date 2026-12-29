@@ -66,7 +66,7 @@ if (props.page) useWindowName(() => [titled()]);
         <p v-if="told()" class="t-body-sm state__body">
             {{ told() }}
         </p>
-        <UiButton v-if="retryable && (state === 'error' || state === 'offline' || state === 'old')" variant="primary" :size="page ? 'md' : 'sm'" icon="refresh" @click="$emit('retry')">
+        <UiButton v-if="retryable && (state === 'error' || state === 'offline' || state === 'old')" variant="primary" :size="page ? 'md' : 'sm'" icon="sync" @click="$emit('retry')">
             {{ t('app.retry') }}
         </UiButton>
         <slot />

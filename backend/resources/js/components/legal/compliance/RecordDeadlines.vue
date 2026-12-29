@@ -34,11 +34,10 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.clocks { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
-.clocks li { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-1); }
-.clocks li + li { border-block-start: 1px solid var(--border); }
-.clocks__place { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.clocks { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.clocks li { display: grid; gap: var(--space-1) var(--space-4); }
+.clocks__place { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .clocks__when { display: grid; gap: var(--space-1); font-size: var(--type-2); }
-.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (min-width: 700px) { .clocks li { grid-template-columns: 14rem minmax(0, 1fr); } }
 </style>

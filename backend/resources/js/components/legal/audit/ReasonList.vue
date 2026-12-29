@@ -33,8 +33,7 @@ const { locale } = useI18n();
     background: var(--surface);
     border-radius: var(--radius-lg);
 }
-.reasons__one { padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); }
-.reasons__one:last-child { border-block-end: 0; }
+.reasons__one { padding: var(--space-3) var(--space-4); }
 .reasons p { margin: 0; line-height: var(--leading-body); }
 .reasons__names { font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .reasons__why { max-width: 76ch; font-size: var(--type-1); color: var(--text-muted); }

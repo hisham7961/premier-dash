@@ -9,9 +9,10 @@
 import { computed } from 'vue';
 import EachCompany from '../EachCompany.vue';
 import ListNotes from '../ListNotes.vue';
-import PageSection from '../../PageSection.vue';
 import RegisterSection from './RegisterSection.vue';
 import RequirementsOfEvery from './RequirementsOfEvery.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import StateBlock from '../../StateBlock.vue';
 import { isTool, said } from '../../../lib/compliance.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -45,17 +46,18 @@ const each = computed(() => [
   <!-- A way to work keeps nothing of its own to list. -->
   <StateBlock v-if="isTool(answer.meta.module)" state="empty" :body="t('legal.frame.chooseOne')" />
   <template v-else>
-    <EachCompany v-if="registers.length > 0" :meta="answer.meta" :address="asked.address" :figures="each" />
-    <RegisterSection v-for="{ kind, held } in used" :key="kind.key" :kind="kind" :held="held" :workspace="workspace" />
-    <PageSection v-if="unused.length > 0" :title="t(used.length > 0 ? 'legal.compliance.otherRegisters' : 'legal.compliance.registers')">
-      <ul class="unused"><li v-for="name in unused" :key="name">{{ name }}</li></ul>
-    </PageSection>
+    <EachCompany v-if="registers.length > 0" leads :meta="answer.meta" :address="asked.address" :figures="each" />
+    <Sheet v-if="registers.length > 0" :title="t('legal.compliance.registers')">
+      <RegisterSection v-for="{ kind, held } in used" :key="kind.key" :kind="kind" :held="held" :workspace="workspace" />
+      <SheetPart v-if="unused.length > 0" :title="used.length > 0 ? t('legal.compliance.otherRegisters') : null">
+        <p class="unused"><span v-for="name in unused" :key="name">{{ name }}</span></p>
+      </SheetPart>
+    </Sheet>
     <RequirementsOfEvery :asked="asked" :workspace="workspace" />
     <ListNotes :notes="[t('legal.compliance.oneByOne')]" />
   </template>
 </template>
 
 <style scoped>
-.unused { display: grid; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (min-width: 640px) { .unused { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
+.unused { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 </style>

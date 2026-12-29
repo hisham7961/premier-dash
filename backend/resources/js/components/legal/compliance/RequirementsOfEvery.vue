@@ -6,9 +6,10 @@
 import { computed } from 'vue';
 import EachCompany from '../EachCompany.vue';
 import LeftOut from '../LeftOut.vue';
-import PageSection from '../../PageSection.vue';
 import RequirementGroups from './RequirementGroups.vue';
 import ResourceState from '../../ResourceState.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import StateBlock from '../../StateBlock.vue';
 import TablePager from '../../TablePager.vue';
 import UiField from '../../UiField.vue';
@@ -34,13 +35,16 @@ const TOLD = { not_met: 'danger', needs_review: 'warning', unknown: null, met: n
 const each = computed(() => Object.entries(TOLD).map(([status, tone]) => ({
     key: status, label: wordFor(words.value.statuses, status, locale.value), tone, opens: { status }, of: (counts) => counts.by_status[status],
 })));
+/** Where nothing is written down for any of them, that is said once, under what is asked. */
+const anyAsked = computed(() => meta.value && ((meta.value.turned_off_for ?? 0) > 0 || (meta.value.companies ?? []).some(({ counts }) => Object.values(counts.by_status).some((n) => n !== 0))));
 const status = computed(() => props.asked.filters.value.status);
 </script>
 
 <template>
-  <PageSection :title="t('legal.compliance.askedOfEvery')" :subtitle="t('legal.compliance.askedApart')">
+  <EachCompany v-if="anyAsked" :meta="meta" :address="asked.address" :figures="each" />
+  <Sheet :title="t('legal.compliance.askedOfEvery')" :notes="[t('legal.compliance.askedApart')]">
+    <SheetPart>
     <div class="asked">
-      <EachCompany v-if="meta" :meta="meta" :address="asked.address" :figures="each" />
       <UiField v-if="meta && (meta.total > 6 || status)" :label="t('legal.compliance.report.status')" for-id="requirement-status" class="only">
         <UiSelect id="requirement-status" :model-value="status" :options="choicesFrom(words.statuses, locale)" :placeholder="t('legal.compliance.report.every')" @update:model-value="asked.set({ status: $event })" />
       </UiField>
@@ -52,11 +56,12 @@ const status = computed(() => props.asked.filters.value.status);
       </ResourceState>
       <LeftOut :meta="meta" />
     </div>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
-.asked { display: grid; gap: var(--space-3); }
+.asked { display: grid; gap: var(--space-4); }
 .only { max-width: 16rem; }
-.none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>
