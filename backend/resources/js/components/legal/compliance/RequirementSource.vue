@@ -81,8 +81,8 @@ const passage = (one) => together([
 
 <style scoped>
 .source { display: grid; gap: var(--space-2); }
-.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .cited { margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
-.none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.link { color: var(--brand-ink); text-decoration-line: underline; }
+.none { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.link { color: var(--text); text-decoration-line: underline; }
 </style>

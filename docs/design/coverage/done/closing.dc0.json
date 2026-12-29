@@ -1,226 +1,238 @@
 {
- "web:legal.closing": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "Which books are not closed yet, and what waits on them?",
-   "leads": "The nearest filing that rests on books not yet closed, over the year as twelve months of books",
-   "why": "A calendar of the books instead of a table of periods: each month is a block by its state, the longer periods lie under the months they cover, and the period that waits for a signature stands on the signal with the way into it. The approved follow as rows."
+  "dialog:legal.audit.finding.ask": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "why": "Asking for a finding to be put right says that it becomes a task and that nothing is sent to Odoo: whoever takes it on makes the change there. It is one dialog for the finding and for the check."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    }
   },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
+  "web:legal.audit": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "What in the books draws the eye, and what could not be checked?",
+      "leads": "How many findings are open, over the skyline of every check by what it found",
+      "why": "The checks are drawn as a skyline, the highest where most was found, coloured by how pressing; what should not wait stands beside it on coral with its checks by name. What was found is no table: the checks stand in three groups by how grave they are, that said once over each, every row pressed whole with its count and a mark on one scale; on a phone the mark lies under the name. Earlier years and the law of earlier periods are views of the same page."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:AuditPage.view": {
+        "words": "Open findings, earlier years and the law of earlier periods under one bar",
+        "looked": "dc0 opened the view of periods by its address on 8503 and followed its comparison"
+      },
+      "dialog:legal.audit.file.title": "The findings are downloaded as a file that says what it leaves out: what needs the right to see parties, and what lies between two companies",
+      "dialog:legal.audit.years.lookBackTitle": "Looking back over past years goes year by year in the background and can be stopped; a year without records is reported as not looked at",
+      "dialog:legal.audit.law.compare": "Comparing past periods says that periods not ended and periods no approved rule covers are reported as not compared",
+      "filter:AuditBar": "The company and its entity in the bar; the page says whose books the figures are",
+      "part:legal/audit/AuditBooks": "The books of one company as the lead: the count, the skyline, what should not wait",
+      "part:legal/audit/AuditFile": "The file of findings and where it is fetched",
+      "part:legal/audit/AuditNow": "The open findings as rows by check, each with its weight and its count on one scale",
+      "part:legal/audit/AuditPeriods": "The comparisons made with the law of earlier periods, each with its state",
+      "part:legal/audit/AuditYears": "The earlier years, each with what its checks found",
+      "part:legal/audit/LookBack": "How far back the books were looked at, and the act of going further",
+      "part:legal/audit/OwnChecks": "What could not be checked, each with why, and that this is no word of soundness",
+      "part:legal/audit/StartComparison": "Starting a comparison: which duty, from when, how often"
+    }
   },
-  "with": {
-   "dialog:legal.closing.open.title": "A period is opened by its company, its kind and its days, in one dialog",
-   "part:legal/closing/YearOfBooks": "The year as months of books by their state; on a phone the name of a longer period is read whole"
+  "web:legal.audit.check": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "What did this one check find, and what is to be done about it?",
+      "leads": "How many of its findings are open, with the band of the open among all it looked at",
+      "why": "One check as a record: its count leads with whose books and how pressing, what is to be done stands beside it on sky, the last run says what it looked at and what it did not judge. Its findings are rows by state, and the same check can be asked about other days at the foot."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:AuditCheckPage.state": "Open, explained and no longer found, as one bar over the findings",
+      "form:CheckAgain": "The same check over other days: from, to, and one act",
+      "part:legal/audit/FigureRows": "The figures of a finding as rows on one scale",
+      "part:legal/audit/LastRun": "When it last ran, over which days, how much it looked at and what it left unjudged"
+    }
+  },
+  "web:legal.audit.comparison": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "Did the earlier periods follow the rule that was in force then?",
+      "leads": "How many earlier periods were compared and how many could not be, as pairs of bars by period",
+      "why": "Each period is two bars, what was recorded and what the rule of its day gives, and a period that could not be compared is hatched with the reason in words beside it. What differs follows as rows with both amounts and the difference."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:legal/audit/DutiesByYear": "The duties of a year with what each period came to",
+      "part:legal/audit/DutyYears": "The years a comparison covers, one press each",
+      "part:legal/audit/PeriodFinding": "One period where the recorded differs from the rule: both amounts and the difference",
+      "part:legal/audit/RecordBesideRule": "The record beside the rule in force on its day"
+    }
+  },
+  "web:legal.audit.finding": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "What exactly is wrong here, and what do I do?",
+      "leads": "The finding as a sentence, with what the books say as bars under it",
+      "why": "A finding is read as a statement and not as a form: what was found leads in words, the figures of both sides stand against each other on one scale, and what is needed stands on the signal with its two acts, asking for it to be put right or explaining why it is right."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.audit.finding.explain": "Saying why a finding is right: it is no longer counted as open, and opens again if its amount changes"
+    }
+  },
+  "web:legal.audit.year": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "What did the checks find in the books of this one year?",
+      "leads": "How many checks found something in that year, over their skyline from one side of the window to the other",
+      "why": "The skyline takes the whole row, and only a year with something that should not wait has a block beside it: a second telling of the three largest was taken away. Under it the checks that found something stand by how grave they are, said once over each group, each row with its count and a mark on one scale, beside what could not be looked at and why."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    }
+  },
+  "web:legal.closing": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "Which books are not closed yet, and what waits on them?",
+      "leads": "The nearest filing that rests on books not yet closed, over the year as twelve months of books",
+      "why": "A calendar of the books instead of a table of periods: each month is a block by its state, the longer periods lie under the months they cover, and the period that waits for a signature stands on the signal with the way into it. What is approved is no table any more: four to a row by name and day, who approved said once over all of them, and only the one somebody asked to open again carries a word, so the whole year stands in one window."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.closing.open.title": "A period is opened by its company, its kind and its days, in one dialog",
+      "part:legal/closing/YearOfBooks": "The year as months of books by their state; on a phone the name of a longer period is read whole"
+    }
+  },
+  "web:legal.closing.people": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "Who may prepare, review and approve each company, and is that enough?",
+      "leads": "Whether enough people can approve, said as a sentence over the companies, with who does what in the chosen one",
+      "why": "The table of rights became a statement about the duty it serves: a company where one person holds every part is named in coral, and the people stand by what they do. Granting a part of the closing for a time is the act on the signal; what was granted for a time follows."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.closing.people.give": "A part of the closing is given for the companies and the days named and can be taken back at any time; whoever prepares may neither review nor approve",
+      "part:legal/closing/PartsOfPeople": "Each person with the parts they hold: prepares, reviews, approves"
+    }
+  },
+  "web:legal.closing.period": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "How far is this period, who holds it now, and what keeps it open?",
+      "leads": "How it stands now in words, the steps that are still open by name, and under them the line of its way with who holds each part",
+      "why": "The state leads as a sentence and what stands between today and the review follows it by name, the step the books themselves hold first, in the same marks as the cells of the way under it. What holds it is counted by kind on coral beside it; the act of the step takes that place on the signal once there is one, with what follows said beside its button. Who did the steps is said once where it was one person on one day. The work itself is five views under one bar."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:ClosingPeriodPage.view": "Checklist, figures, documents, signing and history under one bar",
+      "dialog:legal.closing.advice.add": {
+        "words": "What an adviser asked for is added with who asked and by when",
+        "looked": "dc0 pressed it on the November period on 8503 and read the form"
+      },
+      "dialog:legal.closing.checks.explainTitle": "A check that found something is explained in words that stay with the period",
+      "dialog:legal.closing.documents.attach": "A document is attached to the period with what it is evidence of",
+      "dialog:legal.closing.exceptions.ask": {
+        "words": "Closing without something asks what is missing, chosen from what holds the period open",
+        "looked": "dc0 opened it on the November period and read the list of what is missing"
+      },
+      "dialog:legal.closing.exceptions.accept": {
+        "words": "Accepting a lack says until when the period may be closed without it, and that it is named on every pack made from it",
+        "looked": "dc0 opened it on the November period on 8503 with an answer that allowed it, at 390: in whose name one signs, a note, and until when it holds"
+      },
+      "dialog:legal.closing.exceptions.refuse": "Refusing a lack asks for the reason, which goes back with it",
+      "dialog:legal.closing.missing.ask": {
+        "words": "Asking for a piece of information: what, why, from whom and by when, in both languages",
+        "looked": "dc0 pressed Ask for something on the November period and read the form"
+      },
+      "dialog:ClosingMissing.subject": {
+        "words": "Giving a request to somebody else names the request and asks who takes it",
+        "looked": "dc0 pressed it on the returned goods of November and read the names offered"
+      },
+      "dialog:legal.closing.signing.nameOne": {
+        "words": "A reviewer is named from those who may review, or nobody in particular",
+        "looked": "dc0 pressed Change on the review of October and read the names"
+      },
+      "dialog:legal.closing.signing.reopen": {
+        "words": "Opening an approved period again says that two approvers who did not prepare it have to agree, and that its approval stays on record and no longer stands",
+        "looked": "dc0 opened it on the November period on 8503 with an answer that allowed it: the reason is asked, the two approvers are said beside the red act"
+      },
+      "dialog:ClosingWork.complete": {
+        "words": "Recording a step as done asks where the evidence is, and says that whoever records it has prepared and may not review or approve",
+        "looked": "dc0 pressed it on the tax step of November and read what follows"
+      },
+      "dialog:useClosingActs.sign": {
+        "words": "Asking for review says that the reviewer sees the period as it is now, and that changed figures mean asking again",
+        "looked": "dc0 pressed Ask for review on October, whose review no longer stood"
+      },
+      "dialog:useClosingActs.turnDown": {
+        "words": "Turning a period down asks what has to change; it goes back to work with that reason",
+        "looked": "dc0 pressed it on October and read the question"
+      },
+      "dialog:legal.closing.signing.takeBack": "A signature is taken back with its reason; the dialog says what stops counting at once and that both stay on the record",
+      "dialog:ClosingAdvice.untie": {
+        "words": "Not waiting for what an adviser asked: the adviser still waits for an answer, this period no longer does",
+        "looked": "dc0 opened it on the November period on 8503 with an answer that allowed it, in the dark: the request stands as its title, what stays open is said beside the act"
+      },
+      "dialog:legal.closing.checks.withdrawTitle": {
+        "words": "An explanation of a check is withdrawn, and the finding holds the close again",
+        "looked": "dc0 opened it on the November period on 8503 with an answer that allowed it, under the bank check that was explained"
+      },
+      "dialog:legal.closing.documents.removeTitle": "A document is removed from the period by its name, asked once",
+      "dialog:legal.closing.versions.make": "The approved versions of a period, each as it was signed then, and the making of a pack from one",
+      "dialog:ClosingStanding.ask": {
+        "words": "What is no longer needed says that it stays on record and no longer holds the closing",
+        "looked": "dc0 pressed No longer needed on the bank statement of November"
+      },
+      "dialog:legal.closing.work.undoTitle": {
+        "words": "Undoing a step says that it is open again and that no earlier signature stands",
+        "looked": "dc0 pressed Undo on a finished step of November"
+      },
+      "part:legal/closing/ClosingAdvice": "What advisers asked for, each with who asked, by when, and whether it holds the closing",
+      "part:legal/closing/ClosingChecks": "What the books themselves say against the period, with the way to each check",
+      "part:legal/closing/ClosingDocuments": "The papers of the period by what they are evidence of",
+      "part:legal/closing/ClosingExceptions": "What it was closed without, with who accepted it and until when",
+      "part:legal/closing/ClosingFigures": "The figures of the period as its statements, read as papers",
+      "part:legal/closing/ClosingMissing": "What is asked of others: from whom, since when, late or not, and its answer",
+      "part:legal/closing/ClosingPackages": "The packs made for the auditor, each with its day and its file",
+      "part:legal/closing/ClosingParts": "The five views of a period and which of them is open",
+      "part:legal/closing/ClosingPast": "Everything that happened to the period, in the order it happened",
+      "part:legal/closing/ClosingSigning": "Preparing, review and approval as three pieces, each with who and when",
+      "part:legal/closing/ClosingStanding": "Whose turn it is, the nearest filing, the reviewer and when it was opened",
+      "part:legal/closing/ClosingStatements": "The statements of the period with the period before beside them",
+      "part:legal/closing/ClosingWork": "The steps of the checklist, the open ones first, each with its one act",
+      "part:legal/closing/SignedOn": "What was signed: asked by whom, signed by whom, in what capacity",
+      "part:legal/closing/TheWay": "The way of a period as blocks: done, now, later, with the name under each step"
+    }
   }
- },
- "web:legal.closing.period": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "How far is this period, who holds it now, and what keeps it open?",
-   "leads": "How it stands now in words, over the line of its three steps with who holds each",
-   "why": "The state leads as a sentence, the way from preparing through review to approval is drawn under it with the name at each step, and what holds it open is counted beside it on coral. The act of the step stands on the signal with what follows said beside its button. The work itself is five views under one bar."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "tabs:ClosingPeriodPage.view": "Checklist, figures, documents, signing and history under one bar",
-   "dialog:legal.closing.advice.add": {
-    "words": "What an adviser asked for is added with who asked and by when",
-    "looked": "dc0 pressed it on the November period on 8503 and read the form"
-   },
-   "dialog:legal.closing.checks.explainTitle": "A check that found something is explained in words that stay with the period",
-   "dialog:legal.closing.documents.attach": "A document is attached to the period with what it is evidence of",
-   "dialog:legal.closing.exceptions.ask": {
-    "words": "Closing without something asks what is missing, chosen from what holds the period open",
-    "looked": "dc0 opened it on the November period and read the list of what is missing"
-   },
-   "dialog:legal.closing.exceptions.accept": "Accepting a lack says until when the period may be closed without it, and that it is named on every pack made from it",
-   "dialog:legal.closing.exceptions.refuse": "Refusing a lack asks for the reason, which goes back with it",
-   "dialog:legal.closing.missing.ask": {
-    "words": "Asking for a piece of information: what, why, from whom and by when, in both languages",
-    "looked": "dc0 pressed Ask for something on the November period and read the form"
-   },
-   "dialog:ClosingMissing.subject": {
-    "words": "Giving a request to somebody else names the request and asks who takes it",
-    "looked": "dc0 pressed it on the returned goods of November and read the names offered"
-   },
-   "dialog:legal.closing.signing.nameOne": {
-    "words": "A reviewer is named from those who may review, or nobody in particular",
-    "looked": "dc0 pressed Change on the review of October and read the names"
-   },
-   "dialog:legal.closing.signing.reopen": "Opening an approved period again says that two approvers who did not prepare it have to agree, and that its approval stays on record and no longer stands",
-   "dialog:ClosingWork.complete": {
-    "words": "Recording a step as done asks where the evidence is, and says that whoever records it has prepared and may not review or approve",
-    "looked": "dc0 pressed it on the tax step of November and read what follows"
-   },
-   "dialog:useClosingActs.sign": {
-    "words": "Asking for review says that the reviewer sees the period as it is now, and that changed figures mean asking again",
-    "looked": "dc0 pressed Ask for review on October, whose review no longer stood"
-   },
-   "dialog:useClosingActs.turnDown": {
-    "words": "Turning a period down asks what has to change; it goes back to work with that reason",
-    "looked": "dc0 pressed it on October and read the question"
-   },
-   "dialog:legal.closing.signing.takeBack": "A signature is taken back with its reason; the dialog says what stops counting at once and that both stay on the record",
-   "dialog:ClosingAdvice.untie": "Not waiting for what an adviser asked: the adviser still waits for an answer, this period no longer does",
-   "dialog:legal.closing.checks.withdrawTitle": "An explanation of a check is withdrawn, and the finding holds the close again",
-   "dialog:legal.closing.documents.removeTitle": "A document is removed from the period by its name, asked once",
-   "dialog:legal.closing.versions.make": "The approved versions of a period, each as it was signed then, and the making of a pack from one",
-   "dialog:ClosingStanding.ask": {
-    "words": "What is no longer needed says that it stays on record and no longer holds the closing",
-    "looked": "dc0 pressed No longer needed on the bank statement of November"
-   },
-   "dialog:legal.closing.work.undoTitle": {
-    "words": "Undoing a step says that it is open again and that no earlier signature stands",
-    "looked": "dc0 pressed Undo on a finished step of November"
-   },
-   "part:legal/closing/ClosingAdvice": "What advisers asked for, each with who asked, by when, and whether it holds the closing",
-   "part:legal/closing/ClosingChecks": "What the books themselves say against the period, with the way to each check",
-   "part:legal/closing/ClosingDocuments": "The papers of the period by what they are evidence of",
-   "part:legal/closing/ClosingExceptions": "What it was closed without, with who accepted it and until when",
-   "part:legal/closing/ClosingFigures": "The figures of the period as its statements, read as papers",
-   "part:legal/closing/ClosingMissing": "What is asked of others: from whom, since when, late or not, and its answer",
-   "part:legal/closing/ClosingPackages": "The packs made for the auditor, each with its day and its file",
-   "part:legal/closing/ClosingParts": "The five views of a period and which of them is open",
-   "part:legal/closing/ClosingPast": "Everything that happened to the period, in the order it happened",
-   "part:legal/closing/ClosingSigning": "Preparing, review and approval as three pieces, each with who and when",
-   "part:legal/closing/ClosingStanding": "Whose turn it is, the nearest filing, the reviewer and when it was opened",
-   "part:legal/closing/ClosingStatements": "The statements of the period with the period before beside them",
-   "part:legal/closing/ClosingWork": "The steps of the checklist, the open ones first, each with its one act",
-   "part:legal/closing/SignedOn": "What was signed: asked by whom, signed by whom, in what capacity",
-   "part:legal/closing/TheWay": "The way of a period as blocks: done, now, later, with the name under each step"
-  }
- },
- "web:legal.closing.people": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "Who may prepare, review and approve each company, and is that enough?",
-   "leads": "Whether enough people can approve, said as a sentence over the companies, with who does what in the chosen one",
-   "why": "The table of rights became a statement about the duty it serves: a company where one person holds every part is named in coral, and the people stand by what they do. Granting a part of the closing for a time is the act on the signal; what was granted for a time follows."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.closing.people.give": "A part of the closing is given for the companies and the days named and can be taken back at any time; whoever prepares may neither review nor approve",
-   "part:legal/closing/PartsOfPeople": "Each person with the parts they hold: prepares, reviews, approves"
-  }
- },
- "web:legal.audit": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "What in the books draws the eye, and what could not be checked?",
-   "leads": "How many findings are open, over the skyline of every check by what it found",
-   "why": "The checks are drawn as a skyline, the highest where most was found, coloured by how pressing; what should not wait stands beside it on coral with its checks by name. The last run, what was found as rows on one scale, and what could not be checked with the reason follow. Earlier years and the law of earlier periods are views of the same page."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "tabs:AuditPage.view": {
-    "words": "Open findings, earlier years and the law of earlier periods under one bar",
-    "looked": "dc0 opened the view of periods by its address on 8503 and followed its comparison"
-   },
-   "dialog:legal.audit.file.title": "The findings are downloaded as a file that says what it leaves out: what needs the right to see parties, and what lies between two companies",
-   "dialog:legal.audit.years.lookBackTitle": "Looking back over past years goes year by year in the background and can be stopped; a year without records is reported as not looked at",
-   "dialog:legal.audit.law.compare": "Comparing past periods says that periods not ended and periods no approved rule covers are reported as not compared",
-   "filter:AuditBar": "The company and its entity in the bar; the page says whose books the figures are",
-   "part:legal/audit/AuditBooks": "The books of one company as the lead: the count, the skyline, what should not wait",
-   "part:legal/audit/AuditFile": "The file of findings and where it is fetched",
-   "part:legal/audit/AuditNow": "The open findings as rows by check, each with its weight and its count on one scale",
-   "part:legal/audit/AuditPeriods": "The comparisons made with the law of earlier periods, each with its state",
-   "part:legal/audit/AuditYears": "The earlier years, each with what its checks found",
-   "part:legal/audit/LookBack": "How far back the books were looked at, and the act of going further",
-   "part:legal/audit/OwnChecks": "What could not be checked, each with why, and that this is no word of soundness",
-   "part:legal/audit/StartComparison": "Starting a comparison: which duty, from when, how often"
-  }
- },
- "web:legal.audit.year": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "What did the checks find in the books of this one year?",
-   "leads": "How many checks found something in that year, over their skyline",
-   "why": "The same composition as the audit of today, held to one year, so that a year is read the way the present is: the skyline, what should not wait on coral, the rows of what was found and what could not be checked."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  }
- },
- "web:legal.audit.check": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "What did this one check find, and what is to be done about it?",
-   "leads": "How many of its findings are open, with the band of the open among all it looked at",
-   "why": "One check as a record: its count leads with whose books and how pressing, what is to be done stands beside it on sky, the last run says what it looked at and what it did not judge. Its findings are rows by state, and the same check can be asked about other days at the foot."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "tabs:AuditCheckPage.state": "Open, explained and no longer found, as one bar over the findings",
-   "form:CheckAgain": "The same check over other days: from, to, and one act",
-   "part:legal/audit/FigureRows": "The figures of a finding as rows on one scale",
-   "part:legal/audit/LastRun": "When it last ran, over which days, how much it looked at and what it left unjudged"
-  }
- },
- "web:legal.audit.finding": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "What exactly is wrong here, and what do I do?",
-   "leads": "The finding as a sentence, with what the books say as bars under it",
-   "why": "A finding is read as a statement and not as a form: what was found leads in words, the figures of both sides stand against each other on one scale, and what is needed stands on the signal with its two acts, asking for it to be put right or explaining why it is right."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:legal.audit.finding.explain": "Saying why a finding is right: it is no longer counted as open, and opens again if its amount changes"
-  }
- },
- "web:legal.audit.comparison": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "Did the earlier periods follow the rule that was in force then?",
-   "leads": "How many earlier periods were compared and how many could not be, as pairs of bars by period",
-   "why": "Each period is two bars, what was recorded and what the rule of its day gives, and a period that could not be compared is hatched with the reason in words beside it. What differs follows as rows with both amounts and the difference."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "part:legal/audit/DutiesByYear": "The duties of a year with what each period came to",
-   "part:legal/audit/DutyYears": "The years a comparison covers, one press each",
-   "part:legal/audit/PeriodFinding": "One period where the recorded differs from the rule: both amounts and the difference",
-   "part:legal/audit/RecordBesideRule": "The record beside the rule in force on its day"
-  }
- },
- "dialog:legal.audit.finding.ask": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "why": "Asking for a finding to be put right says that it becomes a task and that nothing is sent to Odoo: whoever takes it on makes the change there. It is one dialog for the finding and for the check."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  }
- }
 }

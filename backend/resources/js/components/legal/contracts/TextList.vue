@@ -13,6 +13,8 @@ const props = defineProps({
     /** `{ kind, list, over }`: draft or template, its `useLegalList`, and whether those that ended are shown. */
     of: { type: Object, required: true },
     nothing: { type: String, required: true },
+    /** What the list leaves out until it is asked for, in words. */
+    opensWith: { type: String, required: true },
 });
 
 const { t } = useI18n();
@@ -34,7 +36,7 @@ const isBare = computed(() => list.resource.isReady.value && rows.value.length =
       <router-link :to="list.address({ over: over ? undefined : '1' })" class="over">{{ t(`legal.contractText.list.${over ? 'hideOver' : 'showOver'}`) }}</router-link>
     </template>
     <ResourceState :resource="list.resource" :rows="kind === 'draft' ? 5 : 3">
-      <HiddenByOpening v-if="hidden > 0" :list="list" :opens-with="t('legal.view.notEnded')" />
+      <HiddenByOpening v-if="hidden > 0" :list="list" :opens-with="opensWith" />
       <NothingYet v-else-if="rows.length === 0" :text="nothing" />
       <ContractRows v-else :rows="rows" />
     </ResourceState>
