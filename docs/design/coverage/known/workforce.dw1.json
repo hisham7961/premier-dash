@@ -125,6 +125,21 @@
             "page": "workforce\\.(studio)",
             "what": "لا شيء هنا يستدعي|Nothing here calls",
             "why": "It is said where nothing is proposed. Eight proposals stand there in this world."
+        },
+        {
+            "page": "workforce\\.(materials|exercises|feedback|lessons)",
+            "what": "^# (إجمالاً|in total)$|^(صفحة # من #|Page # of #)$|^\"(السابق|التالي|Previous|Next)\"( \\(button\\)| is )|^\\d+ \"(صفحة من|إجمالاً|Page of|in total)\"",
+            "why": "A list that fits on one page has no pager: no count of pages and no Previous and Next. How many there are is seen in its rows, and the pager stands again once there is a second page."
+        },
+        {
+            "page": "workforce\\.exercises",
+            "what": "^بين # و365|^\\d+ \"بين و365|^\"ما يعرفه محلل المبيعات عندنا\" \\(checkbox\\)|^\"أيام صلاحية الاختبار\" \\(text\\)",
+            "why": "What a curriculum follows and how long its test holds have their usual answer, so they wait behind \"Can be added\" in the same form, by name, and are sent as before once they are written. The line opens by itself where one of them holds something."
+        },
+        {
+            "page": "workforce\\.exercises",
+            "what": "^(POST|PUT) /workforce/offices/1/academy/exercises(/2)?(/act)?\\?",
+            "why": "Setting an exercise opens its first step, the skill, and the tour goes on from there: it writes the form of an exercise once, in that place, so the form of a change is sent as it stood, and the acts follow the draft it wrote. Approving the exercise that waited by hand sends the same as before and it is in use after."
         }
     ]
 }

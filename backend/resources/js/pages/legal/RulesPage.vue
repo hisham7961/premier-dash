@@ -109,7 +109,7 @@ const bringing = ref(false);
                   <p class="one__of"><bdi>{{ nameOf(row) }}</bdi>, {{ inOneLine([versionLine(row.version, words), said(row.version.worded, locale)], locale) }}<template v-if="row.pack.test_only">, {{ t('legal.law.invented') }}</template></p>
                   <div class="one__done">
                     <DotCount v-if="row.rules > 0" :count="row.rules_done" :of="row.rules" :lines="1" />
-                    <span>{{ isolateFigures(row.rules > 0 ? t('legal.law.readyOf', { n: n(row.rules_done), total: n(row.rules) }) : t('legal.place.noRules')) }}</span>
+                    <span>{{ isolateFigures(row.rules > 0 ? tn('legal.law.readyOf', row.rules, { n: n(row.rules_done), total: n(row.rules) }) : t('legal.place.noRules')) }}</span>
                     <span v-if="row.proposed_by_a_model > 0">{{ isolateFigures(tn('legal.place.byModel', row.proposed_by_a_model)) }}</span>
                   </div>
                   <ul :aria-label="t('legal.law.waitsFor')"><li v-for="line in waitsFor(row)" :key="line">{{ isolateFigures(line) }}</li></ul>
