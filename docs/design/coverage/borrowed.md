@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 220 | 812 | 250 |
 | A flow in bands (`flow`) | 36 | 339 | 86 |
-| A heading that states the finding (`finding`) | 38 | 80 | 30 |
-| Any of the three | 294 | 969 of 3291 | 304 |
+| A heading that states the finding (`finding`) | 39 | 81 | 31 |
+| Any of the three | 295 | 970 of 3291 | 305 |
 
 ## Where mending reaches furthest
 
@@ -101,6 +101,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/river.dart:510`: a shape with edges that curve (1 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (38 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (38 lines)
+- finding, `pages/AccountKindsPage.vue:181`: "What was said before ({n})" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:284`: "No corpus is installed" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:285`: "No model is enabled" (1 lines)
 - finding, `pages/admin/ErrorsPage.vue:283`: "The last {count} times" (1 lines)
@@ -193,7 +194,7 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Finance (47 of 77 lines)
+## Finance (48 of 77 lines)
 
 Built of the new parts, and not finished:
 
@@ -210,6 +211,7 @@ Built of the new parts, and not finished:
 - `web:consolidation.policies`: paper ×5; first pages/consolidation/VersionsPage.vue:130
 - `web:consolidation.charts`: paper ×5; first pages/consolidation/VersionsPage.vue:130
 - `web:consolidation.group`: paper ×4; first pages/consolidation/GroupOverviewPage.vue:264
+- `web:account-kinds`: finding ×1; first pages/AccountKindsPage.vue:181
 - `web:finance`: paper ×4, flow ×2; first components/layout/SheetPart.vue:37
 - `web:invoices`: paper ×3; first components/records/Sums.vue:56
 - `dialog:consolidation.chart.changeTitle`: paper ×3; first components/consolidation/ChartPaper.vue:116
@@ -234,7 +236,7 @@ And 17 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:cash-flow`: paper ×6; first pages/CashFlowPage.vue:418
+- `web:cash-flow`: paper ×6; first pages/CashFlowPage.vue:419
 - `web:payments`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:records/PaymentRecord`: paper ×1; first components/layout/SheetPart.vue:37
 - `phone:PaymentsScreen`: paper ×1; first screens/legal/searched_list.dart:678
