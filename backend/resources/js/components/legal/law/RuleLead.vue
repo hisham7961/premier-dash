@@ -146,9 +146,9 @@ const live = computed(() => (!isLive.value && props.sheet.live_version_id ? prop
 .clause__if :deep(.node__text) { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .clause__if :deep(.node__under .node__text) { font-size: var(--type-2); font-weight: var(--weight-text); }
 /* The turn of the sentence: a stem that ends in a point, toward what follows. */
-.clause__then { position: relative; inline-size: var(--space-6); }
-.clause__then i { position: absolute; inset-block: var(--space-2); inset-inline-start: 50%; inline-size: 2px; border-radius: var(--corner-mark); background: var(--sky); }
-.clause__then::after { content: ''; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 10px; block-size: 10px; margin-block-start: -5px; margin-inline-start: -4px; border-radius: var(--corner-pill); background: var(--sky); }
+.clause__then { position: relative; display: grid; place-items: center; inline-size: var(--space-6); }
+.clause__then i { position: absolute; inset-block: var(--space-2); inset-inline-start: calc(50% - 1px); inline-size: 2px; border-radius: var(--corner-mark); background: var(--sky); }
+.clause__then::after { content: ''; position: relative; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--corner-pill); background: var(--sky); }
 .clause__gives { display: grid; gap: var(--space-3); margin: 0; }
 .clause__gives dt { font-size: var(--type-1); color: var(--text-2); }
 .clause__gives dd { display: grid; margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
@@ -183,9 +183,8 @@ const live = computed(() => (!isLive.value && props.sheet.live_version_id ? prop
 
 @media (max-width: 720px) {
     .clause { grid-template-columns: minmax(0, 1fr); }
-    .clause__then { inline-size: auto; block-size: var(--space-5); }
-    .clause__then i { inset-block: 0; inset-inline-start: var(--space-3); }
-    .clause__then::after { inset-block-start: auto; inset-block-end: 0; inset-inline-start: var(--space-3); margin-block-start: 0; }
+    .clause__then { place-items: end start; inline-size: var(--space-6); block-size: var(--space-6); }
+    .clause__then i { inset-block: 0; inset-inline-start: calc(var(--space-3) / 2 - 1px); }
     .clause__gives .is-first dd .big { font-size: var(--type-5); }
 }
 </style>
