@@ -5876,7 +5876,7 @@ export default {
                 on_hold: 'تحت الحجز القانوني',
             },
             search: 'بحث',
-            searchHint: 'عنوان أو رقم أو كلمة من النص',
+            searchHint: 'عنوان أو رقم أو كلمة فيه',
             kind: 'النوع',
             anyKind: 'كل الأنواع',
             authority: 'الجهة',
