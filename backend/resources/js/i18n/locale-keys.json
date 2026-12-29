@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35144,
-    "web_count": 32422,
+    "count": 35148,
+    "web_count": 32426,
     "handset_count": 22574,
     "keys": [
         "abc.bandCount",
@@ -34063,6 +34063,7 @@
         "workforce.studio.compare.one",
         "workforce.studio.compare.same",
         "workforce.studio.compare.sides",
+        "workforce.studio.compare.stays",
         "workforce.studio.compare.usual",
         "workforce.studio.compare.version",
         "workforce.studio.department.body",
@@ -34332,6 +34333,9 @@
         "workforce.studio.stage.yours.in_review",
         "workforce.studio.stage.yours.limited",
         "workforce.studio.stage.yours.testing",
+        "workforce.studio.stand.sees",
+        "workforce.studio.stand.skills",
+        "workforce.studio.stand.times",
         "workforce.studio.subtitle",
         "workforce.studio.tab",
         "workforce.studio.templates.about",
