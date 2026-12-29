@@ -40,6 +40,16 @@
       "page": "^legal\\.closing$",
       "what": "(What is filed|ما يُقدَّم|Every step is done|اكتملت كل الخطوات|Stage|المرحلة|Still open|ما بقي|Next filing|أقرب إقرار|Approved by|اعتمدها|Approved on)",
       "why": "A period that is not finished is a row that is read by its name: the stage as a word, what is left as steps and the next filing under it, without a head of columns. What was approved is a list of links with who approved it said once."
+    },
+    {
+      "page": "^legal\\.closing\\.period$",
+      "what": "gone: (PUT /legal/closing/periods/\\d+/(reviewer|adviser-requests/\\d+)|POST /legal/closing/periods/\\d+/missing-data)\\?",
+      "why": "The three acts stand on the period and ask the same: who reviews it in its parts, what is missing in its own list, and which answer of the adviser it waits for. In that window the tour did not come to their last press."
+    },
+    {
+      "page": "^legal\\.closing$",
+      "what": "gone: GET /legal/closing/periods/\\d+\\?",
+      "why": "The tour opened another period of the same list: each row leads to its own."
     }
   ]
 }

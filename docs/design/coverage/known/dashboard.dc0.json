@@ -55,6 +55,31 @@
       "page": "^subscriptions$",
       "what": "(يُحسب بالأشهر تماماً|Exact in months|لا يوجد شيء هنا بعد|There is nothing here yet)",
       "why": "A way of billing that is no exact number of months says so and is hatched; one that is exact says its months. What a part has nothing to show for is said in that part, in its own words."
+    },
+    {
+      "page": "^insights$",
+      "what": "act: \"(كيف تقرّر هذا|احفظ|للمتابعة|استبعِد|How this was decided|Save|Follow up|Dismiss)\", \\d+ times before",
+      "why": "The three acts and how it was decided stand once, with the finding that is open."
+    },
+    {
+      "page": "^insights$",
+      "what": "\"(أيام الفترة|Days in period)\", \\d+ times before",
+      "why": "One finding stands open beside the list with every figure of its own; the others say theirs when their row is pressed."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(لا يُعرف ما نوع المصروف|It is not known what kind of expense)",
+      "why": "What a figure does not hold is said once where it stands with its drawing and in the notes of the page, not beside each figure it touches."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(\"عروض الأسعار المفتوحة\"|\"المبيعات\"|\"مقارنة بالفترة السابقة\"|\"vs previous period\") stands under another name",
+      "why": "The same figure with its name in the lead of the page: the value of the orders and its change against the period before."
+    },
+    {
+      "page": "^subscriptions$",
+      "what": "(شهر لكل دورة|الشركات المعروضة: كل الشركات)",
+      "why": "The number stands in the word itself for one month and for two, as the language has it; the filter says what is chosen without repeating its name."
     }
   ]
 }

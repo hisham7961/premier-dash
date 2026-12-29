@@ -32,7 +32,7 @@
       "part:current/River": "The current of the money from where it was sold to what is left, eight columns wide once the companies stand beside it",
       "part:marks/DotField": "Who buys, as a field of dots under the count of customers",
       "part:marks/Hills": "The orders of the days as hills in the piece of the orders",
-      "part:marks/Twin": "The companies against each other, each as two bars lying on one scale: what it sold these days and the days before"
+      "part:marks/Twin": "The companies against each other, each as two bars lying on one scale: what it sold, and within it what was left of it as profit"
     }
   },
   "web:dashboards": {
