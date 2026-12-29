@@ -14,8 +14,7 @@ import SidesSeen from './SidesSeen.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten } from '../../../lib/bilingual.js';
-import { countryName } from '../../../lib/countries.js';
-import { formatDate, formatList } from '../../../lib/format.js';
+import { formatDate } from '../../../lib/format.js';
 import { changeAsMatter, labelOf } from '../../../lib/strategy/rivals.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -41,7 +40,7 @@ const answersOn = (term) => {
     return [...said].map((one) => t(`strategy.rivals.words.${term}.${one}`)).join(locale.value === 'ar' ? '، ' : ', ');
 };
 const facts = computed(() => {
-    const { kind, markets, scope, tax, shipping, terms, address, aliases } = props.rival;
+    const { kind, markets, tax, shipping, terms, address, aliases } = props.rival;
     const termsOf = (one) => `${t(`strategy.rivals.words.tax.${one.tax}`)}. ${t(`strategy.rivals.words.shipping.${one.shipping}`)}`;
     const saidOn = (term, value) => (terms?.disputed?.includes(term) ? word('twoAnswers', { said: answersOn(term) }) : `${t(`strategy.rivals.words.${term}.${value}`)}.`);
     const before = (kind.is_said_by_a_person ? kind.worked_out !== kind.value : true) && kind.out_of_date ? sentenceOf(kind.out_of_date, locale.value) : null;
@@ -57,13 +56,13 @@ const facts = computed(() => {
         ...(kind.also_said ?? []).map((other, at) => line('alsoSaid', labelOf(other, locale.value), {
             key: `alsoSaid${at}`, note: [word('saidBy', { name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value) }), other.because ? asWritten(other.because) : null].filter(Boolean).join(' '),
         })),
-        line('markets', markets?.length ? formatList(markets.map((code) => countryName(code, locale.value)), locale.value) : t('strategy.parts.notKnown')),
-        line('scope', scope ? asWritten(scope) : null),
+        // Where they sell and in what they compete stands at the head of the page. Here only that it is not known.
+        line('markets', markets?.length ? null : t('strategy.parts.notKnown')),
         line('terms', `${saidOn('tax', tax)} ${saidOn('shipping', shipping)}`, { note: word(terms?.disputed?.length ? 'termsDisputed' : 'termsNote') }),
         ...(terms?.also_said ?? []).map((other, at) => line('alsoSaid', [termsOf(other), other.scope ? asWritten(other.scope) : null].filter(Boolean).join(' '), {
             key: `alsoTerms${at}`, note: word('saidBy', { name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value) }),
         })),
-        line('address', address, { sentence: false }),
+        line('address', props.rival.pages.some((page) => page.address === address) ? null : address, { sentence: false }),
         line('aliases', aliases?.length ? aliases.map(asWritten).join(locale.value === 'ar' ? '، ' : ', ') : null),
     ];
 });

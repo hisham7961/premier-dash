@@ -41,6 +41,9 @@ const sent = (page, method) => page.asked.filter((one) => one.method === method)
 
 test('each way says how it stands, whom it asks and what it costs, and why it is not ready', async () => {
     const shown = await open('/strategy/sources');
+    const first = shown.text();
+    assert.ok(first.includes('No browser is set up on this server.') && !first.includes('Brave Search'), 'the one that waits is read first, and the others are chosen');
+    await shown.click('Search service');
     const text = shown.text();
 
     for (const words of ['No browser is set up on this server.', 'Brave Search', '0.005 USD', 'Entered, and shown to nobody', 'rival.example.test', 'Open register', '31']) assert.ok(text.includes(words), words);

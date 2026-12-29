@@ -83,7 +83,7 @@ const sayOf = (one) => [one.name, one.kind, one.fit === null || one.fit === unde
       <span v-if="told && !told.isNamed" class="nears__told" :style="{ left: `${Math.min(width - 90, Math.max(90, told.x))}px`, top: `${told.y}px`, '--under': told.y < 60 ? 1 : 0 }" :class="{ 'nears__told--under': told.y < 60 }" aria-hidden="true"><bdi>{{ told.name }}</bdi></span>
     </div>
     <ul v-if="isNarrow && marks.length > 0" class="nears__key">
-      <li v-for="one in marks" :key="one.key" :class="`hue-${one.hue}`"><i aria-hidden="true" /><bdi>{{ one.name }}</bdi><b class="num">{{ one.words }}</b></li>
+      <li v-for="one in marks" :key="one.key" :class="`hue-${one.hue}`"><i aria-hidden="true" /><span><bdi>{{ one.name }}</bdi></span><b class="num">{{ one.words }}</b></li>
     </ul>
   </div>
 </template>
@@ -100,7 +100,7 @@ const sayOf = (one) => [one.name, one.kind, one.fit === null || one.fit === unde
 .nears__ring + .nears__ring + .nears__ring + .nears__ring { fill: color-mix(in srgb, var(--teal-hue) 44%, var(--tile)); }
 .nears__us { fill: var(--teal-hue); }
 .nears__stem { stroke: var(--text); stroke-width: 1.5; opacity: 0.55; }
-.nears__name { position: absolute; inset-inline: 0; text-align: center; color: var(--teal-on); font-size: var(--type-2); font-weight: var(--weight-lead); pointer-events: none; }
+.nears__name { position: absolute; inset-inline: 0; inline-size: fit-content; margin-inline: auto; background: var(--teal-hue); text-align: center; color: var(--teal-on); font-size: var(--type-2); font-weight: var(--weight-lead); pointer-events: none; }
 .nears__mark { position: absolute; inline-size: 22px; block-size: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 3px var(--tile); transition: transform var(--time-quick) var(--spring); }
 .nears__mark::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
 .nears__mark.is-open { inline-size: 14px; block-size: 14px; margin: -7px 0 0 -7px; background: var(--tile); box-shadow: inset 0 0 0 2.5px var(--hue-lit); }

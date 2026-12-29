@@ -58,7 +58,7 @@ const score = computed(() => (now.value.score?.value ? now.value.score : null));
       <div class="parts">
         <NothingYet v-if="isBare" :text="word('nothing')"><OpenableLink class="way" to="/strategy/onboarding">{{ word('toProfile') }}</OpenableLink></NothingYet>
         <template v-else>
-          <Gripping form="step" :rows="[218, 210]">
+          <Gripping form="step" :rows="[190, 220]">
             <template #lead="{ grips }">
               <Tile rank="lead" :title="word('found')" :wide="12" :grips="grips">
                 <SiteLights v-if="sites.length > 0" :sites="sites" :label="word('sites')" />
