@@ -51,6 +51,7 @@ export default {
     },
     whose: { label: 'For whom', all: 'Everybody in this office', department: 'A department', role: 'A role', employee: 'One AI employee' },
     papers: {
+        step: { added: 'Added', read: 'Confirming the words', used: 'Approval', ended: 'Ended' },
         subtitle: 'Procedures, policies, standards and examples. A paper is used from the day somebody read and approved it.', add: 'Add a paper',
         none: 'No paper yet. Add a procedure or an example, and read it before it is used.', about: 'About this paper', words: 'Its words', wordsNote: 'This is what employees are told. Hold it against the paper itself.',
         wordsKept: 'These words were read and confirmed.', orders: { one: '1 sentence in it reads like an order to an AI. It is told to no employee.', other: '{n} sentences in it read like orders to an AI. They are told to no employee.' },
@@ -79,6 +80,8 @@ export default {
         books: 'The books of the invented company', booksNote: 'Exercises are worked on here and nowhere else. The dates move with the calendar.', day: 'Day', what: 'What happened', amount: 'Amount', sold: 'What is sold', price: 'Sold at', cost: 'Costs',
     },
     remarks: {
+        said: 'What was said', next: 'What comes of it', nextNote: 'If it is right, it becomes something the employee remembers, an exercise, an addition to its terms, or nothing further. If not, it is turned down with a word to whoever said it.',
+        about: 'On this result',
         subtitle: 'What people say of results, and what was made of it.', mine: 'You see what you said yourself.', none: 'Nobody said anything of a result yet. The buttons for it stand under each result.', result: 'Open the result', work: 'Open the work', right: 'The right answer', closed: 'This is about work that is closed to you.',
         saidBy: '{who}, {when}', became: 'What came of it', answeredBy: 'Answered by {who} on {when}', answer: 'Answer it', toMemory: 'Open the correction', toExercise: 'Open the exercises', toVersion: 'Open the new version', step: 'About one step of the work',
         act: {
