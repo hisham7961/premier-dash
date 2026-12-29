@@ -14,7 +14,7 @@ import { useAct } from './useAct.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 
-/** @param {{fields: Array, held: object, send: Function, said: ?string}} form a component's props */
+/** @param {{fields: Array, held: object, send: Function, said: string|Function|null}} form a component's props */
 export function useForm(form) {
     const { t, locale } = useI18n();
     const { busy, refusals, error, run, forget } = useAct();
@@ -54,7 +54,11 @@ export function useForm(form) {
         // A change that waits for somebody else has not happened, so it is never called saved.
         const waits = answer?.meta?.waits;
         if (waits) useUiStore().toast(inLocale(waits, 'text', locale.value), 'info');
-        else if (form.said) useUiStore().toast(form.said, 'success');
+        else {
+            // A form that has a second one behind it says nothing yet: `said` is then asked with the answer.
+            const said = typeof form.said === 'function' ? form.said(answer) : form.said;
+            if (said) useUiStore().toast(said, 'success');
+        }
 
         return { answer };
     }

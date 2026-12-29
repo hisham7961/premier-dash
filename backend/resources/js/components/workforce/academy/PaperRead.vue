@@ -126,6 +126,8 @@ defineExpose({ add, dialog });
 .paper__words { max-block-size: 60vh; overflow-y: auto; inline-size: fit-content; max-inline-size: min(68ch, 100%); padding-block: var(--space-2); font-size: var(--type-3); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
 .paper__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .paper__ways a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
+/* Under the paper what is known of it is a strip of two facts to a line, and not a column of one. */
+@container (max-width: 59.99rem) { .paper__about :deep(.facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); } .paper__about :deep(.facts__row) { grid-template-columns: minmax(0, 1fr); align-content: start; } }
 /* On a page of its own what is known of it stands beside the paper. */
 @container (min-width: 60rem) { .paper__in { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto auto 1fr; } .paper__about { grid-column: 2; grid-row: 1 / 4; } }
 </style>

@@ -1,7 +1,8 @@
 <script setup>
 /*
- * One entry of a register: what is wrong with it first, then what it says, what it rests on, and
- * what may be done with it.
+ * One entry of a register. How it stands leads, with what is wrong with it and the length of its time; its days stand beside it, on
+ * coral once one of them is gone, and where the entry waits for somebody that one step stands on lime. What it says, what it rests on and
+ * what was done with it are parts of one sheet under them, and what nobody recorded is one line there.
  *
  * The server says what may be done. A decision is made by somebody else on the approvals page, and
  * the document an entry rests on is kept by version.
@@ -10,30 +11,31 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import DeclaredForm from '../../components/legal/compliance/DeclaredForm.vue';
 import DeclaredValue from '../../components/legal/compliance/DeclaredValue.vue';
+import EntryLead from '../../components/legal/compliance/EntryLead.vue';
 import EntryDates from '../../components/legal/compliance/EntryDates.vue';
 import EvidenceList from '../../components/legal/compliance/EvidenceList.vue';
 import ItsDraft from '../../components/legal/contracts/ItsDraft.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import ListedMark from '../../components/legal/compliance/ListedMark.vue';
 import NoticeList from '../../components/legal/compliance/NoticeList.vue';
-import PageSection from '../../components/PageSection.vue';
 import QuoteText from '../../components/legal/QuoteText.vue';
 import ReadInItsPaper from '../../components/legal/compliance/ReadInItsPaper.vue';
 import RecordDeadlines from '../../components/legal/compliance/RecordDeadlines.vue';
 import RunRows from '../../components/legal/compliance/RunRows.vue';
 import RequirementGroups from '../../components/legal/compliance/RequirementGroups.vue';
 import RecordState from '../../components/legal/RecordState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import WorkOn from '../../components/legal/work/WorkOn.vue';
 import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
-import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useStepsAbout } from '../../components/legal/compliance/useStepsAbout.js';
-import { entryName, quoted, recordPlace, referenceOf, said, toneOf, wordFor } from '../../lib/compliance.js';
+import { entryName, quoted, recordPlace, said, toneOf, wordFor } from '../../lib/compliance.js';
 import { decisionFields, entryFields, entryHeld, entryPayload, evidenceFields, reviewFields } from '../../lib/complianceForms.js';
-import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
 import { isOpenReview } from '../../lib/legalWork.js';
 
 const props = defineProps({ workspace: { type: String, required: true } });
@@ -48,7 +50,7 @@ const version = ref(0);
 const actions = useComplianceActions(() => { version.value += 1; });
 const { form, mayWrite, busy } = actions;
 
-const answer = useEntityResource((entity, signal) => api.record(entity, id.value, signal), () => id.value);
+const answer = useRecordResource((entity, signal) => api.record(entity, id.value, signal), () => id.value);
 watch(version, () => answer.load());
 
 const record = computed(() => answer.data.value?.data ?? null);
@@ -65,6 +67,19 @@ const wrong = computed(() => {
         ...(record.value.missing.length > 0 ? [t('legal.compliance.stillMissing', { fields: formatList(record.value.missing.map((key) => names[key] ?? key), locale.value) })] : []),
     ];
 });
+
+/** The one step the entry waits for. */
+const waits = computed(() => {
+    const { may, decided } = record.value;
+    if (mayWrite.value && may.confirm) return 'confirm';
+    if (mayWrite.value && may.ask_for_decision) return 'ask';
+
+    return decided?.state === 'pending' ? 'pending' : null;
+});
+/** What it says, and the names of what nobody recorded. */
+const isBlank = (one) => !one || (!one.withheld && !one.erased && (one.value === null || one.value === '' || one.value === undefined || (Array.isArray(one.value) && one.value.length === 0)));
+const written = computed(() => kind.value.fields.filter((field) => !isBlank(line(field.key))));
+const blank = computed(() => kind.value.fields.filter((field) => isBlank(line(field.key))).map((field) => said(field, locale.value)));
 
 /** What is known about the entry besides its register's own fields, where it is known. */
 const about = computed(() => {
@@ -151,21 +166,13 @@ const addUnder = (child) => actions.ask({
     :within="{ label: record ? said(record, locale, 'module_label') : t(`legal.modules.${workspace}`) }"
   >
     <RecordState :resource="answer" :title="t('legal.compliance.entry.notHere')" :body="t('legal.compliance.notHereBody')">
-      <section class="stands">
-        <p class="stands__line">
-          <StatusChip :tone="toneOf(record.standing)" :label="said(record, locale, 'standing_label')" />
-          <span>{{ said(record, locale, 'status_label') }}</span>
-          <span v-if="record.reference">{{ referenceOf(kind, record, locale).label }} <bdi class="mono">{{ record.reference }}</bdi></span>
-          <span v-if="kind.versioned">{{ t('legal.compliance.evidence.version', { n: formatNumber(record.version, { locale }) }) }}</span>
-          <router-link v-if="record.superseded_by_id" :to="recordPlace(workspace, moduleKey, record.superseded_by_id, entityId)" class="link">{{ t('legal.compliance.entry.newerVersion') }}</router-link>
-          <router-link v-if="record.supersedes_id" :to="recordPlace(workspace, moduleKey, record.supersedes_id, entityId)" class="link">{{ t('legal.compliance.entry.olderVersion') }}</router-link>
-        </p>
-        <EntryDates :record="record" :kind="kind" />
-        <ul v-if="wrong.length > 0" class="wrong"><li v-for="sentence in wrong" :key="sentence">{{ sentence }}</li></ul>
-        <ListedMark v-for="mark in record.listed ?? []" :key="mark.name" :mark="mark" :name="mark.name" :entity="entityId" />
-        <p v-if="mayWrite" class="do">
-          <UiButton v-if="record.may.confirm" size="sm" variant="primary" :loading="busy === 'confirm'" @click="confirm">{{ t('legal.compliance.entry.confirm') }}</UiButton>
-          <UiButton v-if="record.may.ask_for_decision" size="sm" variant="primary" @click="askDecision">{{ t('legal.compliance.decision.ask') }}</UiButton>
+      <EntryLead :record="record" :kind="kind" :workspace="workspace" :entity="entityId" :wrong="wrong" :waits="waits">
+        <template #step>
+          <UiButton v-if="waits === 'confirm'" size="sm" variant="primary" :loading="busy === 'confirm'" @click="confirm">{{ t('legal.compliance.entry.confirm') }}</UiButton>
+          <UiButton v-else-if="waits === 'ask'" size="sm" variant="primary" @click="askDecision">{{ t('legal.compliance.decision.ask') }}</UiButton>
+          <router-link v-else to="/legal/approvals" class="link">{{ t('legal.compliance.decision.where') }}</router-link>
+        </template>
+        <template v-if="mayWrite" #acts>
           <UiButton v-if="record.may.revise" size="sm" @click="revise">{{ t('legal.compliance.revise') }}</UiButton>
           <UiButton v-if="record.may.supersede" size="sm" @click="replace()">{{ t('legal.compliance.entry.newVersion') }}</UiButton>
           <UiButton v-if="!isAsked" size="sm" @click="askReview">{{ t('legal.compliance.review.ask') }}</UiButton>
@@ -173,82 +180,73 @@ const addUnder = (child) => actions.ask({
           <UiButton v-for="status in record.may.move_to" :key="status" size="sm" variant="ghost" :loading="busy === `move-${status}`" @click="move(status)">
             {{ t('legal.compliance.entry.markAs', { status: wordFor(kind.statuses, status, locale) }) }}
           </UiButton>
-        </p>
-      </section>
+        </template>
+      </EntryLead>
 
-      <PageSection v-if="record.work.length > 0" :title="t('legal.workOn.title')">
-        <WorkOn :work="record.work" @changed="answer.load()" />
-      </PageSection>
+      <Sheet :title="t('legal.compliance.entry.says')" quiet>
+        <SheetPart v-if="record.work.length > 0" beside :title="t('legal.workOn.title')"><WorkOn :work="record.work" @changed="answer.load()" /></SheetPart>
+        <SheetPart v-if="record.runs.length > 0" beside :title="t('legal.compliance.workflow.about')">
+          <RunRows v-model:shown="shown" :runs="record.runs" :entity="entityId" :actions="actions" :version="version" />
+        </SheetPart>
+        <SheetPart v-if="record.deadlines.length > 0" beside :title="t('legal.compliance.deadline.title')"><RecordDeadlines :deadlines="record.deadlines" :settled="record.standing === 'ended'" /></SheetPart>
 
-      <PageSection v-if="record.runs.length > 0" :title="t('legal.compliance.workflow.about')">
-        <RunRows v-model:shown="shown" :runs="record.runs" :entity="entityId" :actions="actions" :version="version" />
-      </PageSection>
+        <SheetPart beside :title="t('legal.compliance.entry.says')">
+          <dl v-if="written.length > 0" class="fields">
+            <div v-for="field in written" :key="field.key">
+              <dt>{{ said(field, locale) }}</dt>
+              <dd><DeclaredValue :field="field" :line="line(field.key)" :place="place" /></dd>
+            </div>
+          </dl>
+          <p v-if="blank.length > 0" class="quiet">{{ t('legal.compliance.notRecorded') }}: {{ formatList(blank, locale) }}</p>
+          <div v-if="wasRead(record)" class="cited">
+            <p class="quiet">{{ t('legal.compliance.form.citation') }}</p>
+            <span v-if="record.citation_withheld" class="quiet">{{ t('legal.compliance.withheld') }}</span>
+            <QuoteText :passage="passageOf(record)" />
+          </div>
+          <dl class="fields fields--about"><div v-for="[label, words] in about" :key="label"><dt>{{ label }}</dt><dd>{{ words }}</dd></div></dl>
+        </SheetPart>
 
-      <PageSection v-if="record.deadlines.length > 0" :title="t('legal.compliance.deadline.title')">
-        <RecordDeadlines :deadlines="record.deadlines" :settled="record.standing === 'ended'" />
-      </PageSection>
+        <SheetPart v-if="record.decided && !(waits === 'ask' && record.decided.state === 'none')" beside :title="t('legal.compliance.decision.title')">
+          <div class="decided">
+            <StatusChip :tone="toneOf(record.decided.state)" :label="said(record.decided, locale)" />
+            <p v-if="record.decided.requested_at" class="quiet">{{ t('legal.compliance.decision.requested', { name: quoted(record.decided.requested_by), moment: formatDateTime(record.decided.requested_at, locale) }) }}</p>
+            <p v-if="record.decided.decided_at" class="quiet">{{ t('legal.compliance.decision.decided', { name: quoted(record.decided.decided_by), moment: formatDateTime(record.decided.decided_at, locale) }) }}</p>
+            <p v-if="record.decided.reason" class="quiet"><bdi>{{ record.decided.reason }}</bdi></p>
+            <p v-if="record.decided.changed_since" class="warn">{{ t('legal.compliance.decision.changedSince') }}</p>
+          </div>
+        </SheetPart>
 
-      <PageSection v-if="record.decided" :title="t('legal.compliance.decision.title')">
-        <div class="decided">
-          <StatusChip :tone="toneOf(record.decided.state)" :label="said(record.decided, locale)" />
-          <p v-if="record.decided.requested_at" class="quiet">{{ t('legal.compliance.decision.requested', { name: quoted(record.decided.requested_by), moment: formatDateTime(record.decided.requested_at, locale) }) }}</p>
-          <p v-if="record.decided.decided_at" class="quiet">{{ t('legal.compliance.decision.decided', { name: quoted(record.decided.decided_by), moment: formatDateTime(record.decided.decided_at, locale) }) }}</p>
-          <p v-if="record.decided.reason" class="quiet"><bdi>{{ record.decided.reason }}</bdi></p>
-          <p v-if="record.decided.changed_since" class="warn">{{ t('legal.compliance.decision.changedSince') }}</p>
-          <router-link v-if="record.decided.state === 'pending'" to="/legal/approvals" class="link">{{ t('legal.compliance.decision.where') }}</router-link>
-        </div>
-      </PageSection>
+        <SheetPart v-for="child in record.registers_under" :key="child.key" beside :title="said(child, locale, 'plural')">
+          <template v-if="mayWrite" #acts><UiButton size="sm" @click="addUnder(child)">{{ t('legal.compliance.addTo') }}</UiButton></template>
+          <p v-if="!record.under_it.some((one) => one.kind === child.key)" class="quiet">{{ t('legal.compliance.noEntries') }}</p>
+          <ul v-else class="under">
+            <li v-for="one in record.under_it.filter((entry) => entry.kind === child.key)" :key="one.id">
+              <div class="under__what">
+                <p class="under__head"><router-link :to="recordPlace(workspace, one.module, one.id, entityId)" class="under__name">{{ entryName(child, one, { t, locale }) }}</router-link> <StatusChip :tone="toneOf(one.standing)" :label="said(one, locale, 'standing_label')" /></p>
+                <span v-if="wordingOf(one)" class="quiet" dir="auto">{{ wordingOf(one) }}</span>
+                <QuoteText v-if="wasRead(one)" :passage="passageOf(one)" />
+                <span v-for="finding in one.findings" :key="finding.key" class="warn">{{ locale === 'ar' ? finding.ar : finding.en }}</span>
+              </div>
+              <EntryDates :record="one" :kind="child" />
+            </li>
+          </ul>
+        </SheetPart>
+
+        <SheetPart v-if="record.requirements.length > 0" beside :title="t('legal.compliance.asked')">
+          <RequirementGroups :requirements="record.requirements" :words="answer.data.value.meta.words" :workspace="workspace" :entity="entityId" />
+        </SheetPart>
+
+        <SheetPart beside :title="t('legal.compliance.evidence.title')">
+          <template v-if="mayWrite" #acts><UiButton size="sm" @click="attach">{{ t('legal.compliance.evidence.add') }}</UiButton></template>
+          <p v-if="record.evidence.length === 0 && !record.document" class="quiet">{{ t('legal.compliance.evidence.none') }}</p>
+          <EvidenceList v-if="record.document" :evidence="[{ id: 'own', document: record.document, version: record.document.version, replaced_since: !record.document.is_current }]" :entity="entityId" />
+          <EvidenceList v-if="record.evidence.length > 0" :evidence="record.evidence" :entity="entityId" :may-remove="mayWrite" @remove="detach" />
+        </SheetPart>
+      </Sheet>
 
       <NoticeList v-if="answer.data.value.meta.notices" :record="record" :words="answer.data.value.meta.notices" :entity="entityId" :actions="actions" />
-
-      <PageSection :title="t('legal.compliance.entry.says')">
-        <dl class="fields">
-          <div v-for="field in kind.fields" :key="field.key">
-            <dt>{{ said(field, locale) }}</dt>
-            <dd><DeclaredValue :field="field" :line="line(field.key)" :place="place" /></dd>
-          </div>
-          <div v-if="wasRead(record)" class="fields__wide">
-            <dt>{{ t('legal.compliance.form.citation') }}</dt>
-            <dd>
-              <span v-if="record.citation_withheld" class="quiet">{{ t('legal.compliance.withheld') }}</span>
-              <QuoteText :passage="passageOf(record)" />
-            </dd>
-          </div>
-          <div v-for="[label, words] in about" :key="label"><dt>{{ label }}</dt><dd>{{ words }}</dd></div>
-        </dl>
-      </PageSection>
-
-      <ItsDraft v-if="record.kind === 'contract'" :key="record.id" :record="record" :entity="entityId" />
-
       <ReadInItsPaper v-if="record.from_its_paper" :record="record" :entity="entityId" :workspace="workspace" :actions="actions" @replace="replace" />
-
-      <PageSection v-for="child in record.registers_under" :key="child.key" :title="said(child, locale, 'plural')">
-        <template v-if="mayWrite" #actions><UiButton size="sm" @click="addUnder(child)">{{ t('legal.compliance.addTo') }}</UiButton></template>
-        <p v-if="!record.under_it.some((one) => one.kind === child.key)" class="quiet">{{ t('legal.compliance.noEntries') }}</p>
-        <ul v-else class="under">
-          <li v-for="one in record.under_it.filter((entry) => entry.kind === child.key)" :key="one.id">
-            <div class="under__what">
-              <router-link :to="recordPlace(workspace, one.module, one.id, entityId)" class="under__name">{{ entryName(child, one, { t, locale }) }}</router-link>
-              <span v-if="wordingOf(one)" class="quiet" dir="auto">{{ wordingOf(one) }}</span>
-              <QuoteText v-if="wasRead(one)" :passage="passageOf(one)" />
-              <span v-for="finding in one.findings" :key="finding.key" class="warn">{{ locale === 'ar' ? finding.ar : finding.en }}</span>
-            </div>
-            <StatusChip :tone="toneOf(one.standing)" :label="said(one, locale, 'standing_label')" />
-            <EntryDates :record="one" :kind="child" />
-          </li>
-        </ul>
-      </PageSection>
-
-      <PageSection v-if="record.requirements.length > 0" :title="t('legal.compliance.asked')">
-        <RequirementGroups :requirements="record.requirements" :words="answer.data.value.meta.words" :workspace="workspace" :entity="entityId" />
-      </PageSection>
-
-      <PageSection :title="t('legal.compliance.evidence.title')">
-        <template v-if="mayWrite" #actions><UiButton size="sm" @click="attach">{{ t('legal.compliance.evidence.add') }}</UiButton></template>
-        <p v-if="record.evidence.length === 0 && !record.document" class="quiet">{{ t('legal.compliance.evidence.none') }}</p>
-        <EvidenceList v-if="record.document" :evidence="[{ id: 'own', document: record.document, version: record.document.version, replaced_since: !record.document.is_current }]" :entity="entityId" />
-        <EvidenceList v-if="record.evidence.length > 0" :evidence="record.evidence" :entity="entityId" :may-remove="mayWrite" @remove="detach" />
-      </PageSection>
+      <ItsDraft v-if="record.kind === 'contract'" :key="record.id" :record="record" :entity="entityId" />
     </RecordState>
 
     <DeclaredForm v-bind="form" :entity="entityId" @close="actions.close" @saved="actions.saved" />
@@ -256,24 +254,20 @@ const addUnder = (child) => actions.ask({
 </template>
 
 <style scoped>
-.stands { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.stands__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.wrong { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--warning-text); }
-.do { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-1) 0 0; }
-.link { font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; }
-.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.warn { margin: 0; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--warning-text); }
-.decided { display: grid; justify-items: start; gap: var(--space-2); }
-.fields { display: grid; gap: 0 var(--space-6); margin: 0; border-block-end: 1px solid var(--border); }
-.fields > div { padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
-.fields dt { font-size: var(--type-1); color: var(--text-muted); }
-.fields__wide { grid-column: 1 / -1; }
-.fields dd { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
-.under { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
-.under li { display: grid; gap: var(--space-1) var(--space-4); align-items: baseline; padding: var(--space-3) var(--space-1); }
-.under li + li { border-block-start: 1px solid var(--border); }
+.link { font-size: var(--type-1); color: var(--text); text-decoration-line: underline; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.warn { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--watch); }
+.decided { display: grid; justify-items: start; gap: var(--space-1); }
+.fields { display: grid; gap: var(--space-4) var(--space-6); margin: 0; }
+.fields dt { font-size: var(--type-1); color: var(--text-2); }
+.fields dd { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.fields--about { padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.fields--about dd { font-size: var(--type-1); }
+.under { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.under li { display: grid; gap: var(--space-1) var(--space-4); align-items: baseline; }
 .under__what { display: grid; gap: var(--space-1); min-width: 0; }
-.under__name { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration: none; }
+.under__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; }
+.under__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 .under__name:hover { text-decoration: underline; }
-@media (min-width: 760px) { .fields { grid-template-columns: 1fr 1fr; } .under li { grid-template-columns: minmax(0, 1fr) 9rem 16rem; } }
+@media (min-width: 760px) { .fields { grid-template-columns: 1fr 1fr; } .under li { grid-template-columns: minmax(0, 1fr) 16rem; } }
 </style>

@@ -1,9 +1,10 @@
 <script setup>
 /* One of theirs beside one of ours, as a row: whose it is and what, how far apart on the basis both share or why that cannot be said, and the recorded price, which stands in either case. */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RivalPrice from './RivalPrice.vue';
 import SaidLines from '../SaidLines.vue';
+import UiButton from '../../UiButton.vue';
 import UiIcon from '../../UiIcon.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { distanceOf, labelOf, moneyOf, wayOf } from '../../../lib/strategy/rivals.js';
@@ -25,6 +26,7 @@ const mind = computed(() => [...props.cell.limits, ...props.cell.differences]);
 const way = computed(() => (pair.value ? wayOf(pair.value.percent) : null));
 /** How the two belong together, and that nobody has looked at it where that is so. */
 const known = computed(() => [labelOf(props.cell.match.verdict, locale.value), props.cell.match.state.value === 'suggested' ? labelOf(props.cell.match.state, locale.value) : null].filter(Boolean).join('. '));
+const isOpen = ref(false);
 const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 </script>
 
@@ -32,8 +34,7 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
   <div class="cell">
     <div class="cell__who">
       <OpenableLink :to="`/strategy/competitors/${cell.party_id}`"><bdi>{{ name }}</bdi></OpenableLink>
-      <OpenableLink v-if="cell.item" class="cell__item" :to="`/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`"><bdi>{{ inLocale(cell.item, 'name', locale) }}</bdi></OpenableLink>
-      <p v-if="cell.item" class="cell__quiet">{{ known }}</p>
+      <p v-if="cell.item" class="cell__quiet"><OpenableLink class="cell__item" :to="`/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`"><bdi>{{ inLocale(cell.item, 'name', locale) }}</bdi></OpenableLink>. {{ known }}</p>
     </div>
     <div class="cell__far">
       <template v-if="pair">
@@ -44,16 +45,18 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
       <p v-if="cell.is_far_off" class="cell__mind">{{ word('farOff') }}</p>
     </div>
     <RivalPrice v-if="price" class="cell__price" :price="price" />
-    <details v-if="mind.length > 0" class="cell__more"><summary :aria-label="word('differencesOf', { what: asWritten(cell.item.name) })">{{ word('differences') }}</summary><SaidLines :said="mind" /></details>
+    <UiButton v-if="mind.length > 0" class="cell__ask" size="sm" variant="ghost" :aria-expanded="isOpen" :aria-label="word('differencesOf', { what: asWritten(cell.item.name) })" @click="isOpen = !isOpen">{{ word('differences') }}</UiButton>
+    <SaidLines v-if="isOpen" class="cell__more" :said="mind" />
   </div>
 </template>
 
 <style scoped>
-.cell { display: grid; gap: var(--space-1) var(--space-5); min-width: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-1); line-height: var(--leading-body); }
+.cell { display: grid; gap: var(--space-1) var(--space-5); min-width: 0; padding-block: var(--space-3); border-block-start: 1px solid var(--line); font-size: var(--type-1); line-height: var(--leading-body); }
 .cell p { margin: 0; }
+.cell__ask { justify-self: start; }
 .cell__who { min-inline-size: 0; display: grid; justify-items: start; }
 .cell a { min-block-size: 28px; color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; overflow-wrap: anywhere; }
-.cell a.cell__item { font-size: var(--type-1); font-weight: var(--weight-text); }
+.cell a.cell__item { font-size: var(--type-1); font-weight: var(--weight-word); }
 .cell a:hover { text-decoration: underline; }
 .cell strong { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .cell strong svg { display: inline-block; vertical-align: baseline; }
@@ -62,6 +65,5 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 .cell__quiet { color: var(--text-3); }
 .cell__mind { color: var(--warning); font-weight: var(--weight-word); }
 .cell__more { grid-column: 1 / -1; }
-.cell__more summary { width: fit-content; padding-block: var(--space-1); font-weight: var(--weight-word); color: var(--text-3); cursor: pointer; }
-@media (min-width: 900px) { .cell { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); } }
+@media (min-width: 900px) { .cell { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr) 11rem; align-items: start; } .cell__ask { grid-column: 4; justify-self: end; white-space: nowrap; } }
 </style>

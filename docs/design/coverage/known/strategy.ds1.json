@@ -240,6 +240,99 @@
       "page": "strategy\\.reputation",
       "what": "^PUT /strategy/companies/\\d+/presence/mentions/\\d+/law-link",
       "why": "The link to a legal matter is kept on the record of a page that asks the law, as before; the tour stops at the same number of presses as before and opens another record first."
+    },
+    {
+      "page": "strategy\\.exclusions",
+      "what": "the column \"(أضافه|الإجراء|Added by|Action)\"",
+      "why": "The table became lines under the kind they belong to: who left it out and on which day is the quiet line of each, and the act that lets it in again stands at its end."
+    },
+    {
+      "page": "strategy\\.channels",
+      "what": "the column \"(Figure|Value|Counted over|الرقم|القيمة|محسوب على)\"",
+      "why": "The three columns of our own statistics are one figure each now, with its name over it and what it was counted over under it."
+    },
+    {
+      "page": "strategy\\.brand",
+      "what": "the column \"(Kind|Item code|النوع|رمز الصنف)\"",
+      "why": "Each product is a tile with its name; its kind, its category and its code stand in one line under the name, on a phone too."
+    },
+    {
+      "page": "strategy\\.brand",
+      "what": "(field|word|act): .*|(POST) /strategy/companies/1/(brands/5/roles|assets)",
+      "after": "أرشفة|إضافة صفة|سحب الصفة|إضافة منتج أو خدمة|إضافة عنوان أو اسم",
+      "why": "The four forms of a brand (a role, a product, an address, the archive) are each offered once, in the head of the list they add to, and open the same form with the same fields; the tour presses a button of one name once and had two of each before."
+    },
+    {
+      "page": "strategy\\.brand",
+      "what": "2 times before and 1 now|7 times before and 2 now|4 times before and 2 now|3 times before and 2 now|sends? .*\"(role|activity)\"|سحب الصفة: ",
+      "why": "Each act of a brand stands once, in the head of the list it adds to; ending a role says in its name which role it ends."
+    },
+    {
+      "page": "strategy\\.presenceAdvice",
+      "what": "presence/advice/1/draft",
+      "why": "The draft is written and changed as before (AdviceDraft, the button under the draft); the tour met the advice that is taken up in another order and pressed another one."
+    },
+    {
+      "page": "strategy\\.watchlist",
+      "what": "شوهد|لم يُشاهد|آخر محاولة|النسخة المحفوظة|Seen|Last tried|Not seen yet|Price\\. Changed|سعر\\. تغيّر|سعر تغيّر|Price Changed",
+      "why": "What is followed became lanes: the ball stands on the day it was last seen and the line to today says since when it is late. The day it changed and the next visit are said in the line of each where there is one, and what became of the last try where nobody came in."
+    },
+    {
+      "page": "strategy\\.watchlist",
+      "what": "خلال|last (# )?days|What changed|ما تغيّر|No change was seen|لم يُشاهد أي",
+      "why": "The changes of thirty days stand once, as steps from before to now on one scale; where nothing changed the piece leaves and the lanes say when each was seen."
+    },
+    {
+      "page": "strategy\\.watchlist",
+      "what": "صفحات (قُرئت )?هذا الشهر|Pages this month|pages this month",
+      "why": "The pages read this month are a measure beside the lanes, filled to what was read, with what is expected and what is allowed under it, and no sentence among the rules any more."
+    },
+    {
+      "page": "strategy\\.finds",
+      "what": "(field|word|figure): .*(النوع|مدى القرب|الترتيب|Kind|How close|Order|مُستبعد|تطابق قوي|Set aside|Strong match)",
+      "why": "How strongly a find fits is a mark in the field and the figure at the end of its row, with how much of what counts is known in its line; the kinds stand once at the head of their own. Kind, closeness and order are chosen behind \"more filters\" on a phone."
+    },
+    {
+      "page": "strategy\\.research",
+      "what": "اللغات|اللغتان|اتركها فارغة|خمس على الأكثر|ست على الأكثر|صفحات عامة، عشر|المعتاد|العربية|الإنجليزية|كلمات من ملف|كلماتك|الدول|عناوين للقراءة|تحديد حدود|ابحث عن شيء|Languages|Both, if you|Leave it empty|Up to (five|six)|Public pages, up to|Usually|\"(Arabic|English)\"|Words of the profile|Your own words|Countries|Addresses to read|Set other limits|Look for something",
+      "after": "البحث|Research",
+      "why": "Every field of the form stands as before (kind, languages, words of the profile, own words, countries, addresses, limits), each with its hint; it opens by the button \"Look for something\", which lost the second line it carried, and the tour knew the button by both lines."
+    },
+    {
+      "page": "strategy\\.knowledge",
+      "what": "\"(المصدر|Where it comes from)\"|Estimated|2 times before and 1 now|times before and \\d now|المصادر مختلفة|facts/(decisions|7/public)|السماح به في البحث العام",
+      "why": "The parts of the profile say in their names what is unsettled in them. The tour was led to another statement by it: the act that allows a statement in public searches stands on the record of every statement that may be named there, as before; where it comes from is chosen behind \"more filters\" on a phone."
+    },
+    {
+      "page": "strategy\\.sources",
+      "what": "sources/adapters/model",
+      "why": "Each way to the web is read and turned on in its own place: a press on its road opens it, with the same acts as before. The tour finds the button of the way that is open."
+    },
+    {
+      "page": "strategy\\.rivals",
+      "what": "had \\d+ rows and has|times before and \\d now|stands under another name|\"a row\"",
+      "why": "The table leaves out whom nothing was seen of; those are names under it with their markets, each with its way. A nought of what was seen is not said, and the last day of a reading is said where it is not the day of the others."
+    },
+    {
+      "page": "strategy\\.brands",
+      "what": "link: .*tab=offers|word: .*(piece|# ml|# sachets|[A-Z]{3}-\\d+)|الباركود|(Hair|Sun|Skin) care|Food supplements|موزع حصري|بائع \\(|وكيل \\(|علامة خاصة|لم تُحدَّد بعد|جزء منها بلا إثبات|figure: \\d+ \".*(Sachets|Caps|ml|sachets)\"",
+      "why": "The list of products has its code, its barcode, its kind and what it belongs to in columns and under the name, and the list of brands the roles with their places and what is not proven, as before. The tour went through the two tabs in the other order, so what it read there stands on another address."
+    },
+    {
+      "page": "strategy\\..*",
+      "what": "تغيير المعروض|ما هو معروض",
+      "why": "The list of the records of the centre opens with the names of its groups; what is shown is chosen in the bar over the page."
+    },
+    {
+      "page": "strategy\\.run",
+      "what": "الخطوات المنجزة|steps done|word: (Finished|تمت)",
+      "why": "How many steps are over is said while some are still ahead; a search whose steps are all over shows its way whole and says nothing more of them."
+    },
+    {
+      "page": "strategy\\.rival",
+      "after": "إدخال عرض لهم",
+      "what": "field: \"الفئة|كما على العبوة|أدق طريقة|مستخدم واحد",
+      "why": "The form of an offer of theirs keeps its fields and hints (useRivalForms); the act stands in the head of the list it adds to and the tour opened it on another rival."
     }
   ]
 }

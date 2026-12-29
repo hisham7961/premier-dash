@@ -2,21 +2,21 @@
 
 Kept by whoever works in `wt/dl3`. Latest first under each heading.
 
-## Where it stands (29 December, evening, the second builder)
+## Where it stands (29 December, night, the third builder)
 
-- Every one of the 23 pages has its line in `docs/design/coverage/done/legal.dl3.json` (question, what leads, what moved; words of
-  its own for each of the 167 parts, dialogs, forms and filters under it) and its row in `docs/design/pages/legal.md`.
-- All 23 pages went through the proof once as the first builder left them, and 15 of them again after the changes below.
-  After the reasons in `known/legal.dl3.json`, what stays open in every run is the frame round the page (side navigation, top bar).
+- Every one of the 23 pages has its line in `docs/design/coverage/done/legal.dl3.json` and its row in `docs/design/pages/legal.md`.
+- Thought anew in this round: letter, document, decision, contractText, agreement, related-party and data-room (one head each,
+  `components/legal/RecordLead.vue`); contractTexts, entities-compared, related-parties, onboarding and entities.
+- Looked at and left as they were, because each already leads with one answer: entity, entity-day, entity-file, entity-access,
+  documents, correspondence, agreements, data-rooms, redacted-copy, onboarding.steps, settings.
+- The five dialogs the invented data has no record for were opened in the browser with the answer of the server changed by hand
+  (Playwright `route`, one record added to the JSON). Their lines say which record was added.
+- Choosing another company beside a record leads to the register of that company (`useRecordOwner`, `useRecordResource` in
+  `composables/useLegalScope.js`, `registerOf` in `lib/legalTrail.js`). `ComplianceRequirementPage` and `ComplianceModulePage` do not use it.
 - Still open, plainly:
-  - Five dialogs nobody opened, because the invented data offers no record for them: the papers a bank asked for, who reviews and
-    approves the books, taking back that nothing was booked, entering a formed company as registered, taking a dividend payment back.
-    Their lines say so and carry no `looked`; `coverage.mjs` keeps `web:legal.entity` and `web:legal.decision` open on "seen" for them.
-  - When the tour chooses other companies in the bar of the frame while a record of one company is open, the centre moves to another
-    company and the record page asks for the same number under it: the server answers 404 and the page shows that the record is not
-    there. It comes from `composables/useLegalScope.js`, which every record page of the centre shares; the proof names it on
-    whichever record page its run meets first (`AgreementPage.vue` in run 52528888148). Not mended here.
   - The contrast of the centre's name in `components/SideNav.vue` (1.02 to 1) is of the frame.
+  - `documents`: the column of what waits to be checked says 0 in most rows, quietly.
+  - A letter whose demand is the passage that sets the day says that passage in its head and again under what it asks for.
 - Pictures while at work: `bash /tmp/premier-v4/tools/xserve.sh dl3 8502`, then `node /tmp/premier-v4/tools/snap.mjs --port=8502 --out=DIR --type=jpg "name|/address|ar-light-1440|full"`.
 
 ## What was changed by the second builder
@@ -45,6 +45,8 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
 | 52518118691 | contractTexts, contractText, redacted-copy, data-rooms, data-room, onboarding, onboarding.steps, settings (as left) | 116 of 121 whole; 2 faults, both the frame |
 | 52528888148 | entities, documents, document, letter, entity-day, entity-access, agreement (after the changes) | 165 of 170 whole; 6 faults: the 404 above four times, the frame twice |
 | 52538089516 | entities, entity, contractText, contractTexts, data-room, onboarding.steps, settings, redacted-copy (after the changes) | see below |
+| 52625026097 | all 23 before this round, in five parts | three parts read (cd25b681, 1f5d9ad5, 1bacf92e): no fault; the row links and the folded bar of documents and entities have their reasons since (written, not held against the proof again); left without one: two tabs and one act of agreement, which was built anew since, one line at the foot of documents told 2 times in place of 3, and the frame; e9a55845 and bd72ad35 had not come |
+| 52635221411 | all 23 after this round, in five parts | handed over, nobody has read it yet |
 
 What is not whole in each run is the frame: its buttons, its menu and the counts in it.
 
@@ -55,3 +57,5 @@ What is not whole in each run is the frame: its buttons, its menu and the counts
 - `prove.mjs --compare` rewrites `docs/design/coverage/found` and `proven`: `git checkout --` both before a commit, with the generated lists.
 - The guards of `proof.sh` hold a word put together from a record (`t(\`…${x}\`)`) to the list in `WordsOfCodesTest`; three words are written out one by one in `WhoSaw` instead.
 - `:decimals="0"` bound on a drawing is taken for money by `lib/moneyPrecision.test.mjs`; `kind="number"` writes a count whole by itself.
+- The five dialogs again: a Playwright page with `page.route` on the one address, `route.fetch()`, the record put into the JSON, `route.fulfill`.
+  Requests other than GET are aborted there, so nothing is written.

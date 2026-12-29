@@ -5,13 +5,13 @@
  * follow under it, whole.
  */
 import { computed } from 'vue';
-import Blocks from '../../marks/Blocks.vue';
 import DayLine from '../../DayLine.vue';
 import DotCount from '../../layout/DotCount.vue';
 import Gripping from '../../layout/Gripping.vue';
 import OpenableName from '../../OpenableName.vue';
 import OpeningDrawing from './OpeningDrawing.vue';
 import OpeningNeeds from './OpeningNeeds.vue';
+import Split from '../../marks/Split.vue';
 import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
 import { daysBetween, howFar } from '../../../lib/legalDuty.js';
@@ -56,12 +56,16 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
     <template #lead="{ grips }">
       <Tile rank="lead" :title="words(block.title)" :wide="12" :grips="grips">
         <p v-if="all !== null" class="register__all big">{{ count(all) }}</p>
-        <template v-if="soonest">
+        <template v-if="opening.first">
+          <p class="register__soon register__soon--long"><OpenableName :to="opening.first.link"><bdi>{{ isolateFigures(words(opening.first.cells[name])) }}</bdi></OpenableName></p>
+          <OpeningDrawing class="register__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
+        </template>
+        <template v-else-if="soonest">
           <p class="register__soon big">{{ soonest.name }}</p>
           <p class="register__far">{{ far(soonest.days) }}</p>
           <DayLine class="register__days" :items="ahead" :label="words(block.title)" :today="t('legal.when.today')" :write="far" :height="250" />
         </template>
-        <Blocks v-else-if="stands.length > 1" class="register__drawing" :items="stands" :label="words(block.title)" :height="230" />
+        <Split v-else-if="stands.length > 1" class="register__drawing" :parts="stands" :label="words(block.title)" :height="112" />
         <DotCount v-else-if="!opening.drawing" class="register__drawing" :count="all" :lines="10" />
         <OpeningDrawing v-else class="register__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
       </Tile>
@@ -69,9 +73,9 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
     <template v-if="opening.needs || grave" #beside="{ grips }">
       <OpeningNeeds v-if="opening.needs" :block="opening.needs" :grips="grips" />
       <Tile v-else :title="grave.name" rank="signal" :wide="12" :to="grave.rows[0].link" :grips="grips">
+        <!-- How many they are stands in the band of the lead. -->
         <p v-if="grave.by && grave.all !== all" class="register__grave big">{{ count(grave.all) }}</p>
-        <p v-else-if="!grave.by && grave.rows.length !== all" class="register__grave big">{{ t('enterprise.ground.ofThem', { n: count(grave.rows.length), all: count(all) }) }}</p>
-        <ul class="register__first"><li v-for="row in grave.rows.slice(0, 4)" :key="row.key" dir="auto"><OpenableName :to="row.link">{{ isolateFigures(words(row.cells[grave.by ?? name])) }}</OpenableName></li></ul>
+                <ul class="register__first"><li v-for="row in grave.rows.slice(0, 4)" :key="row.key" dir="auto"><OpenableName :to="row.link">{{ isolateFigures(words(row.cells[grave.by ?? name])) }}</OpenableName></li></ul>
       </Tile>
     </template>
   </Gripping>
@@ -80,6 +84,9 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
 <style scoped>
 .register__all { margin: 0; font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .register__soon { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.register__soon--long { font-size: var(--type-5); line-height: var(--leading-head); }
+.register__soon :deep(a) { color: inherit; text-decoration: none; }
+.register__soon :deep(a:hover) { text-decoration: underline; }
 .register__far { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-3); }
 .register__days { margin-block-start: var(--space-5); }
 .register__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }

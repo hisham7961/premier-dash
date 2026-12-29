@@ -1,44 +1,280 @@
 {
-  "web:legal.rules": {
+  "web:legal.change": {
     "rethought": {
       "by": "dl2",
       "on": "2026-12-29",
-      "question": "Which law is in force where, and what is being written?",
-      "leads": "One sheet of subjects and places: every version in force stands where it belongs, what is not in force is hatched, and an empty place is a subject nobody recorded there. What is being prepared grips into it on lime with how many of its rules are ready.",
-      "why": "The table of packs and the list of what is in hand are one sheet and one block; the days nearly all of them hold for are said once."
+      "question": "What does the text say now that it did not, what does that mean, and what do I decide?",
+      "leads": "The two texts as one paper on the leading piece: how much differs as its first line, each passage with what went out struck and what came in marked. Beside it on lime how the change is read and the act of this reader: say what changed, accept or refuse.",
+      "why": "The head of four facts over a table of passages became the paper itself. What it means was the third box down with its button at the far edge and is the signal now, with the standing as its largest word. Where it was found and with whom it lies is a block of sky. What to do about it comes first in the sheet, before whom it concerns and the work about it."
     },
     "seen": {
       "by": "dl2",
       "on": "2026-12-29"
     },
     "with": {
-      "dialog:legal.law.bringIn": {
-        "words": "Opens from the head of the sheet",
-        "looked": "dl2, in the browser and in the test of the page"
+      "dialog:legal.change.correct": {
+        "words": "From the signal; while nobody has read it, it is the one act there",
+        "looked": "dl2 opened it in the browser"
       },
-      "part:legal/law/BringPack": {
-        "words": "Its steps are as they were",
-        "looked": "dl2, in the browser and in the test of the page"
+      "dialog:legal.change.ask": {
+        "words": "From the signal",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.accept": {
+        "words": "From the signal, first of two",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.refuse": {
+        "words": "From the signal, second of two",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.recordNew": {
+        "words": "From its row in what to do",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.propose": {
+        "words": "From the head of what to do",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.followOf": {
+        "words": "From the row of the rule",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.leaveOf": {
+        "words": "From the row of the rule",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "panel:ChangePage": {
+        "words": "What an assistant makes of the change stands under the paper behind a broken line, named as that",
+        "looked": "dl2, in the test of the page; the invented change has none"
+      },
+      "part:legal/source/ChangeReading": {
+        "words": "It is the piece beside the paper now, on lime while it waits for this reader and on graphite once it is settled",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/source/WhatToDo": {
+        "words": "The first part of the sheet, rows without a ground of their own",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/source/WhomItConcerns": {
+        "words": "A part of the sheet; what it would cost opens under the company asked about",
+        "looked": "dl2, in the pictures"
       }
     }
   },
-  "web:legal.jurisdictions": {
+  "web:legal.controls": {
     "rethought": {
       "by": "dl2",
       "on": "2026-12-29",
-      "question": "For which places is any law held, and how much of it?",
-      "leads": "An atlas: each country with law is a piece with a ring of the subjects held for it and the places inside it; the fullest is the block of sky.",
-      "why": "The table of places became the pieces of their countries. Places nobody wrote about are names, in their country or after all of them; how far most are supported is said once."
+      "question": "What among what this company owes is past its day or comes soon, and in which area does something want a hand?",
+      "leads": "The days as one line with today on it: what is past behind today in coral, what comes before it, each on a stem with its name. Beside it the count of what is past with each of them by name, and under that the next three to come.",
+      "why": "A figure over a table of five dates, a table of areas with chips and a list of tools became one first window and one sheet. The dates left their table for the line and the two blocks. The areas left theirs: they stand under what is known of them, ranked by what wants a hand, and where nobody knows whether an area applies that is said once over them and hatched. What is asked is one line with a bar for each who asks. The tools are the margin of the sheet."
     },
     "seen": {
       "by": "dl2",
       "on": "2026-12-29"
     },
     "with": {
-      "dialog:legal.place.add": {
-        "words": "Opens from the piece that counts the places",
-        "looked": "dl2, in the browser and in the test of the page"
+      "filter:RequirementsOfEvery": "Over every company the page is still the list of what is asked of each, with its filter over it; that view was not laid out anew",
+      "part:legal/LeftOut": {
+        "words": "What the reader may not see is said under the first window, as it was",
+        "looked": "dl2: nothing is left out for the owner of the invented world; the test of the page reads it"
+      },
+      "part:legal/compliance/AppliesHere": {
+        "words": "No table any more: the areas stand under what is known of them (applies, not known, does not apply), the one with the most to put right first, each with what wants a hand as words beside a mark; those where nothing waits are one line",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/DueRows": {
+        "words": "New: what is past its day on the coral block and what comes next on the amber one, each a line that opens where it is dealt with",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/compliance/RequirementGroups": {
+        "words": "Each who asks is one line with a bar: what is met solid, what failed in coral, what nobody judged hatched; its rows open under it",
+        "looked": "dl2, in the pictures and in the test of the page"
       }
+    },
+    "exceptions": [
+      {
+        "what": "the view over every company",
+        "why": "It keeps the list of what is asked of each and the names of the registers as they were; only one company has dates and areas."
+      }
+    ]
+  },
+  "web:legal.controls.module": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "What in this area of control fails, what is past its day, and what has to be decided?",
+      "leads": "Whether the area applies as one word over the line of its days, with what is past on coral and what comes on amber. Where a part of the area is its work, that part leads instead: the pair of names to decide, the fault a test found, the short invoices, the run under way.",
+      "why": "All fifteen parts under the first window were thought anew. What fails or is missing is told in full and first, what was shown to hold is one line of names that opens, and registers with nothing in them are named together. The registers share one sheet, sorted by what presses."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:RegisterSection": "One quiet button in the side column of the register it narrows, only where there is something to narrow",
+      "filter:RequirementsOfEvery": "The state is chosen over the groups of what is asked, once there are more than six",
+      "steps:WorkflowRun": {
+        "words": "The steps are stations on the way; the one whose turn it is stands under them with its two buttons, what was done after it",
+        "looked": "dl2, in the invented world: opened the steps of the quarter end"
+      },
+      "panel:CasesPanel": {
+        "words": "How many are open leads over the line of the days to answer by; past ones on coral, coming ones on amber, each whole with who answers it",
+        "looked": "dl2, in the invented world: three open cases, and a company with none"
+      },
+      "panel:ChangesPanel": {
+        "words": "As a tool of its own the unread count leads with a dot for each text and the changes stand beside it; inside an area it is one piece",
+        "looked": "dl2, in the invented world: one unread change, both ways"
+      },
+      "panel:ControlsPanel": {
+        "words": "What worked in the last test leads with a lane of tests for each control; the open fault stands on lime with its plan and its closing",
+        "looked": "dl2, in the invented world: one failed control, its plan opened, and a company without controls"
+      },
+      "filter:CostBudget": "The year stands at the head of the budget's own sheet",
+      "panel:CostPanel": {
+        "words": "What was spent leads with what it was for; owed on amber beside it, the forecast under that, none added to another",
+        "looked": "dl2, in the invented world: costs with no forecast, and a company without a cost"
+      },
+      "panel:EvidencePanel": {
+        "words": "The report of the papers with the package of all of them beside the count",
+        "looked": "dl2, in the invented world: eight papers"
+      },
+      "panel:HeldPanel": {
+        "words": "What is required and not held is told first under a bar; what is held is one line of names",
+        "looked": "dl2, in the invented world: licences and bank papers"
+      },
+      "panel:InvoicePanel": {
+        "words": "How many invoices carry everything leads as a part of those read; the missing details are bars, the required first; what none lacks is one line",
+        "looked": "dl2, in the invented world: 26 of 72 short, and a company with nothing to read"
+      },
+      "form:KnowledgePanel": {
+        "words": "The search is one line on the leading piece with its button on lime",
+        "looked": "dl2, in the invented world: searched for a word and read what came"
+      },
+      "filter:KnowledgePanel": "The question is the leading piece and its field takes the width",
+      "panel:KnowledgePanel": {
+        "words": "The words of the law are set as quotations, rules and papers beside them as names, what was not searched at the foot",
+        "looked": "dl2, in the invented world: a word found in all three"
+      },
+      "panel:MarketsPanel": {
+        "words": "Markets with no rule stand first, hatched and named together; the others have a bar for each who asks",
+        "looked": "dl2, in the invented world: selling online in five markets"
+      },
+      "panel:PartiesPanel": {
+        "words": "Who stands behind the entity by the part they play, with how many of them were checked as dots",
+        "looked": "dl2, in the invented world: the bank area"
+      },
+      "panel:RegimePanel": {
+        "words": "A question under the answer on the leading piece, hatched until somebody records it",
+        "looked": "dl2, in the invented world: privacy, nobody has answered"
+      },
+      "panel:RegistrationsPanel": {
+        "words": "The registrations of the area are a piece beside the days, in the first window where there is room",
+        "looked": "dl2, in the invented world: customs and licences"
+      },
+      "filter:ReportsPanel": "The three choices that decide stand beside the count of lines; the rest is folded with how many of them are set",
+      "panel:ReportsPanel": {
+        "words": "The count of lines leads with taking them away; the question beside it, the lines over the whole width",
+        "looked": "dl2, in the invented world: two reports, the folded choices opened"
+      },
+      "panel:ScreeningPanel": {
+        "words": "The pair of names that waits for a person leads with how alike they are and the two answers; a confirmed one stands on coral",
+        "looked": "dl2, in the invented world: a pair to decide, and a company never compared"
+      },
+      "panel:WorkflowsPanel": {
+        "words": "What is under way leads as the way of its steps with whose turn it is; every way written down is a line of the sheet",
+        "looked": "dl2, in the invented world: one run, and a company with no way written down"
+      },
+      "filter:ComplianceModulePage": "The state of what is asked is chosen over the groups, where there are more than six",
+      "part:legal/LeftOut": {
+        "words": "One quiet line at the foot of what it is about",
+        "looked": "dl2: nothing is left out for the owner of the invented world"
+      },
+      "part:legal/compliance/DueRows": {
+        "words": "What is past its day on the coral block beside the lead, what comes next on the amber one",
+        "looked": "dl2, in the invented world: areas with both, with one and with none"
+      },
+      "part:legal/compliance/EntryDates": {
+        "words": "The days of an entry stand at the end of its row, the near one marked",
+        "looked": "dl2, in the invented world: rows of every register"
+      },
+      "part:legal/compliance/EvidenceList": {
+        "words": "The papers of a step stand under what was done in it",
+        "looked": "dl2, in the invented world: a step of a run with its paper"
+      },
+      "part:legal/compliance/FoldedRow": {
+        "words": "A line with its name and its standing; what it holds opens under it",
+        "looked": "dl2, in the invented world: a control and a workflow opened"
+      },
+      "part:legal/compliance/ListedMark": {
+        "words": "A name confirmed on a list is said under the row it is about",
+        "looked": "dl2: no entry of the invented world is on a list, so read and tested only"
+      },
+      "part:legal/compliance/ModuleApplies": {
+        "words": "The answer leads an area; where a part of the area opens the page it is one line on the ground under the first window",
+        "looked": "dl2, in the invented world: applies, not known, and by country"
+      },
+      "part:legal/compliance/RegistersOfEvery": {
+        "words": "Each company with its own counts leads, a bar for each against the longest of its column; the registers follow in one sheet, unused ones by name",
+        "looked": "dl2, in the invented world: contracts and privacy over every company"
+      },
+      "part:legal/compliance/ReportTable": {
+        "words": "The lines of a report keep their table, on a sheet of the whole width",
+        "looked": "dl2, in the invented world: 24 and 8 lines"
+      },
+      "part:legal/compliance/RequirementGroups": {
+        "words": "A part of the sheet at the foot; each who asks is one line with a bar and its rows under it",
+        "looked": "dl2, in the invented world: law, contract, platform, policy and guidance"
+      },
+      "part:legal/compliance/RunRows": {
+        "words": "Runs beside the one that leads stand in the row of their workflow and open their steps there",
+        "looked": "dl2: the invented world has one run; its row was seen in the tests only"
+      },
+      "part:legal/compliance/panels/DecidedLikenesses": {
+        "words": "What people decided about earlier pairs is folded under the pair it helps to decide",
+        "looked": "dl2, in the invented world: one decided pair"
+      },
+      "part:legal/compliance/panels/MethodsTried": {
+        "words": "Folded in the forecast's own piece",
+        "looked": "dl2: no forecast in the invented world is made, so its table was seen in the tests only"
+      },
+      "part:legal/source/ChangeRows": {
+        "words": "The changes stand beside the count of the unread ones",
+        "looked": "dl2, in the invented world: one change of a source"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "the fifteen kinds of panel and the registers of an area",
+        "why": "They were not laid out anew: none is ranked by what fails and none is folded. Only the first window and what is asked were rethought."
+      }
+    ]
+  },
+  "web:legal.controls.record": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "How does this entry stand, what is wrong with it, and what does it wait for?",
+      "leads": "Its standing as one word with what is wrong under it, over a bar of the time between its first and its last day. Its days stand beside it, on coral once one is gone, and the one step it waits for from a person on lime.",
+      "why": "A chip in a box and nine small acts in a row became one word, one length of time and one step. The day a rule counts for a country now stands with the other days. What nobody recorded is one line of names, and what it says, its decision, clauses and papers are parts of one sheet."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    }
+  },
+  "web:legal.controls.requirement": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Is this met, who looked last, and by when must somebody look again?",
+      "leads": "How it stands as one word with the reason, over the way of the days somebody looked and the ones to come. The look itself is the act on lime beside it, and the day it is due under that.",
+      "why": "The state was a chip among ten acts. Only a look by a person changes it, so that is now the one act in sight and the others are quiet at the foot of the lead. Where it is written, what was found, the controls and the papers became parts of one sheet, and nothing found is said once in the lead."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
     }
   },
   "web:legal.jurisdiction": {
@@ -164,6 +400,25 @@
       }
     }
   },
+  "web:legal.jurisdictions": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "For which places is any law held, and how much of it?",
+      "leads": "An atlas: each country with law is a piece with a ring of the subjects held for it and the places inside it; the fullest is the block of sky.",
+      "why": "The table of places became the pieces of their countries. Places nobody wrote about are names, in their country or after all of them; how far most are supported is said once."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.place.add": {
+        "words": "Opens from the piece that counts the places",
+        "looked": "dl2, in the browser and in the test of the page"
+      }
+    }
+  },
   "web:legal.rule": {
     "rethought": {
       "by": "dl2",
@@ -202,6 +457,127 @@
         "looked": "dl2, in the pictures"
       }
     }
+  },
+  "web:legal.rules": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Which law is in force where, and what is being written?",
+      "leads": "One sheet of subjects and places: every version in force stands where it belongs, what is not in force is hatched, and an empty place is a subject nobody recorded there. What is being prepared grips into it on lime with how many of its rules are ready.",
+      "why": "The table of packs and the list of what is in hand are one sheet and one block; the days nearly all of them hold for are said once."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.law.bringIn": {
+        "words": "Opens from the head of the sheet",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/law/BringPack": {
+        "words": "Its steps are as they were",
+        "looked": "dl2, in the browser and in the test of the page"
+      }
+    }
+  },
+  "web:legal.scenarioCompare": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Where do these scenarios differ, and what is the same whichever is chosen?",
+      "leads": "The lines on which they differ as one table on the leading piece, each scenario a column and each figure large; under it, on a block of sky, every line that reads the same in all of them, said once, with the day whose rules they were asked under.",
+      "why": "The table listed every line, so two scenarios that differ in three things showed sixteen rows of which most said the same twice. Only what differs lies side by side now; a line that is known for one and not for another counts as differing. Nothing is ranked, and the server's warning about that stands under the table."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    }
+  },
+  "web:legal.source": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Is this source read in time, has it changed, and what of it is on record?",
+      "leads": "How its reading stands in words, over one lane of days from the last reading to today with a post where the next is due, and every reading under it. Beside it on lime the change that waits, or else what the source is.",
+      "why": "Five boxes under a head became a first window and one sheet. The changes left their table: what waits is on the signal with its way in, what was settled is a part of the sheet. Last read and how often are the captions of the lane. What the source is became a block of sky with the act that corrects it; texts, copies and how it is looked after are parts of one sheet."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.source.correctOf@SourcePage": {
+        "words": "Opens from the block that says what the source is",
+        "looked": "dl2: not opened"
+      },
+      "dialog:legal.source.recordText": {
+        "words": "From the head of the texts",
+        "looked": "dl2 opened it in the browser"
+      },
+      "dialog:legal.source.compareOf": {
+        "words": "From the row of the text",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.source.*Of": {
+        "words": "From the row of the text",
+        "looked": "dl2: not opened; the test of the page opens them"
+      },
+      "dialog:legal.source.nameReader": {
+        "words": "From the row of who gets its changes",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.source.*": {
+        "words": "From the row of the network",
+        "looked": "dl2: not opened"
+      },
+      "dialog:legal.source.review.*": {
+        "words": "From the row that says whether it may be quoted",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.lawSearch.one.takeUp": {
+        "words": "As it was, on a source that was found and not entered",
+        "looked": "dl2: not opened; no such source was looked at"
+      },
+      "dialog:legal.lawSearch.one.setAside": {
+        "words": "As it was",
+        "looked": "dl2: not opened"
+      },
+      "part:legal/source/ReadingLane": {
+        "words": "New: the drawing of the lead",
+        "looked": "dl2, in the pictures of a source read in time and of one never read"
+      },
+      "part:legal/source/Looks": {
+        "words": "Came up from the foot of the page into the lead, under the lane",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/SourceFacts": {
+        "words": "New: the facts on the block of sky, with the address",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/TextsOnRecord": {
+        "words": "The first part of the sheet, its table to the edges",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/source/Copies": {
+        "words": "A part of the sheet",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/SourceCare": {
+        "words": "A part of the sheet, its three rows without a ground of their own",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/search/FoundSource": {
+        "words": "As it was: for a source found by itself it is still the whole first window",
+        "looked": "dl2: not looked at"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "a source that was found by itself and not taken up",
+        "why": "Its page is still what the search made it; it was not laid out anew here."
+      }
+    ]
   },
   "web:legal.sources": {
     "rethought": {
@@ -305,343 +681,6 @@
       }
     ]
   },
-  "web:legal.source": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-29",
-      "question": "Is this source read in time, has it changed, and what of it is on record?",
-      "leads": "How its reading stands in words, over one lane of days from the last reading to today with a post where the next is due, and every reading under it. Beside it on lime the change that waits, or else what the source is.",
-      "why": "Five boxes under a head became a first window and one sheet. The changes left their table: what waits is on the signal with its way in, what was settled is a part of the sheet. Last read and how often are the captions of the lane. What the source is became a block of sky with the act that corrects it; texts, copies and how it is looked after are parts of one sheet."
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "dialog:legal.source.correctOf@SourcePage": {
-        "words": "Opens from the block that says what the source is",
-        "looked": "dl2: not opened"
-      },
-      "dialog:legal.source.recordText": {
-        "words": "From the head of the texts",
-        "looked": "dl2 opened it in the browser"
-      },
-      "dialog:legal.source.compareOf": {
-        "words": "From the row of the text",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "dialog:legal.source.*Of": {
-        "words": "From the row of the text",
-        "looked": "dl2: not opened; the test of the page opens them"
-      },
-      "dialog:legal.source.nameReader": {
-        "words": "From the row of who gets its changes",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "dialog:legal.source.*": {
-        "words": "From the row of the network",
-        "looked": "dl2: not opened"
-      },
-      "dialog:legal.source.review.*": {
-        "words": "From the row that says whether it may be quoted",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "dialog:legal.lawSearch.one.takeUp": {
-        "words": "As it was, on a source that was found and not entered",
-        "looked": "dl2: not opened; no such source was looked at"
-      },
-      "dialog:legal.lawSearch.one.setAside": {
-        "words": "As it was",
-        "looked": "dl2: not opened"
-      },
-      "part:legal/source/ReadingLane": {
-        "words": "New: the drawing of the lead",
-        "looked": "dl2, in the pictures of a source read in time and of one never read"
-      },
-      "part:legal/source/Looks": {
-        "words": "Came up from the foot of the page into the lead, under the lane",
-        "looked": "dl2, in the pictures"
-      },
-      "part:legal/source/SourceFacts": {
-        "words": "New: the facts on the block of sky, with the address",
-        "looked": "dl2, in the pictures"
-      },
-      "part:legal/source/TextsOnRecord": {
-        "words": "The first part of the sheet, its table to the edges",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/source/Copies": {
-        "words": "A part of the sheet",
-        "looked": "dl2, in the pictures"
-      },
-      "part:legal/source/SourceCare": {
-        "words": "A part of the sheet, its three rows without a ground of their own",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/search/FoundSource": {
-        "words": "As it was: for a source found by itself it is still the whole first window",
-        "looked": "dl2: not looked at"
-      }
-    },
-    "exceptions": [
-      {
-        "what": "a source that was found by itself and not taken up",
-        "why": "Its page is still what the search made it; it was not laid out anew here."
-      }
-    ]
-  },
-  "web:legal.change": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-29",
-      "question": "What does the text say now that it did not, what does that mean, and what do I decide?",
-      "leads": "The two texts as one paper on the leading piece: how much differs as its first line, each passage with what went out struck and what came in marked. Beside it on lime how the change is read and the act of this reader: say what changed, accept or refuse.",
-      "why": "The head of four facts over a table of passages became the paper itself. What it means was the third box down with its button at the far edge and is the signal now, with the standing as its largest word. Where it was found and with whom it lies is a block of sky. What to do about it comes first in the sheet, before whom it concerns and the work about it."
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "dialog:legal.change.correct": {
-        "words": "From the signal; while nobody has read it, it is the one act there",
-        "looked": "dl2 opened it in the browser"
-      },
-      "dialog:legal.change.ask": {
-        "words": "From the signal",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "dialog:legal.change.accept": {
-        "words": "From the signal, first of two",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "dialog:legal.change.refuse": {
-        "words": "From the signal, second of two",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "dialog:legal.change.recordNew": {
-        "words": "From its row in what to do",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "dialog:legal.change.propose": {
-        "words": "From the head of what to do",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "dialog:legal.change.followOf": {
-        "words": "From the row of the rule",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "dialog:legal.change.leaveOf": {
-        "words": "From the row of the rule",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
-      "panel:ChangePage": {
-        "words": "What an assistant makes of the change stands under the paper behind a broken line, named as that",
-        "looked": "dl2, in the test of the page; the invented change has none"
-      },
-      "part:legal/source/ChangeReading": {
-        "words": "It is the piece beside the paper now, on lime while it waits for this reader and on graphite once it is settled",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/source/WhatToDo": {
-        "words": "The first part of the sheet, rows without a ground of their own",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/source/WhomItConcerns": {
-        "words": "A part of the sheet; what it would cost opens under the company asked about",
-        "looked": "dl2, in the pictures"
-      }
-    }
-  },
-  "web:legal.controls": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-29",
-      "question": "What among what this company owes is past its day or comes soon, and in which area does something want a hand?",
-      "leads": "The days as one line with today on it: what is past behind today in coral, what comes before it, each on a stem with its name. Beside it the count of what is past with each of them by name, and under that the next three to come.",
-      "why": "A figure over a table of five dates, a table of areas with chips and a list of tools became one first window and one sheet. The dates left their table for the line and the two blocks. The areas left theirs: they stand under what is known of them, ranked by what wants a hand, and where nobody knows whether an area applies that is said once over them and hatched. What is asked is one line with a bar for each who asks. The tools are the margin of the sheet."
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "filter:RequirementsOfEvery": "Over every company the page is still the list of what is asked of each, with its filter over it; that view was not laid out anew",
-      "part:legal/LeftOut": {
-        "words": "What the reader may not see is said under the first window, as it was",
-        "looked": "dl2: nothing is left out for the owner of the invented world; the test of the page reads it"
-      },
-      "part:legal/compliance/AppliesHere": {
-        "words": "No table any more: the areas stand under what is known of them (applies, not known, does not apply), the one with the most to put right first, each with what wants a hand as words beside a mark; those where nothing waits are one line",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/compliance/DueRows": {
-        "words": "New: what is past its day on the coral block and what comes next on the amber one, each a line that opens where it is dealt with",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/compliance/RequirementGroups": {
-        "words": "Each who asks is one line with a bar: what is met solid, what failed in coral, what nobody judged hatched; its rows open under it",
-        "looked": "dl2, in the pictures and in the test of the page"
-      }
-    },
-    "exceptions": [
-      {
-        "what": "the view over every company",
-        "why": "It keeps the list of what is asked of each and the names of the registers as they were; only one company has dates and areas."
-      }
-    ]
-  },
-  "web:legal.controls.module": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-29",
-      "question": "Does this area reach the company, and what in it is past its day or comes soon?",
-      "leads": "Whether it applies as one word with the sentence that decided it, over the days of the area as one line. Beside it what is past its day by name, or else what comes next.",
-      "why": "A box with a chip and a table of dates became the first window. What is asked went into a sheet at the foot, one line with a bar for each who asks. The parts between them, what has to be shown for the area and its registers, keep the order and the look they had."
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "filter:RegisterSection": "As it was; not laid out anew",
-      "filter:RequirementsOfEvery": "As it was; not laid out anew",
-      "steps:WorkflowRun": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:CasesPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:ChangesPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:ControlsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "filter:CostBudget": "As it was; not laid out anew",
-      "panel:CostPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:EvidencePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:HeldPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:InvoicePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "form:KnowledgePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "filter:KnowledgePanel": "As it was; not laid out anew",
-      "panel:KnowledgePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:MarketsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:PartiesPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:RegimePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:RegistrationsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "filter:ReportsPanel": "As it was; not laid out anew",
-      "panel:ReportsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:ScreeningPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "panel:WorkflowsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "filter:ComplianceModulePage": "The state of what is asked is chosen over the groups, where there are more than six",
-      "part:legal/LeftOut": {
-        "words": "Under the first window, as it was",
-        "looked": "dl2: nothing is left out for the owner of the invented world"
-      },
-      "part:legal/compliance/DueRows": {
-        "words": "What is past its day on the coral block beside the lead, what comes next on the amber one",
-        "looked": "dl2, in the pictures"
-      },
-      "part:legal/compliance/EntryDates": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "part:legal/compliance/EvidenceList": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "part:legal/compliance/FoldedRow": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "part:legal/compliance/ListedMark": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "part:legal/compliance/ModuleApplies": {
-        "words": "It is the leading piece now: the answer as the largest word, the sentence that decided it under it, country by country behind a fold",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/compliance/RegistersOfEvery": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "part:legal/compliance/ReportTable": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "part:legal/compliance/RequirementGroups": {
-        "words": "A part of the sheet at the foot; each who asks is one line with a bar and its rows under it",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/compliance/RunRows": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "part:legal/compliance/panels/DecidedLikenesses": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "part:legal/compliance/panels/MethodsTried": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      },
-      "part:legal/source/ChangeRows": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
-      }
-    },
-    "exceptions": [
-      {
-        "what": "the fifteen kinds of panel and the registers of an area",
-        "why": "They were not laid out anew: none is ranked by what fails and none is folded. Only the first window and what is asked were rethought."
-      }
-    ]
-  },
   "web:legal.technology": {
     "rethought": {
       "by": "dl2",
@@ -684,144 +723,144 @@
     "rethought": {
       "by": "dl2",
       "on": "2026-12-29",
-      "question": "Does this area reach the company, and what in it is past its day or comes soon?",
-      "leads": "Whether it applies as one word with the sentence that decided it, over the days of the area as one line. Beside it what is past its day by name, or else what comes next.",
-      "why": "A box with a chip and a table of dates became the first window. What is asked went into a sheet at the foot, one line with a bar for each who asks. The parts between them, what has to be shown for the area and its registers, keep the order and the look they had."
+      "question": "Does this area of technology reach the company, what does each market or platform ask, and what is late?",
+      "leads": "Whether the area applies as one word over the line of its days, with what is past on coral and what comes on amber. Where a part of the area is its work, that part leads instead: the pair of names to decide, the fault a test found, the short invoices, the run under way.",
+      "why": "All fifteen parts under the first window were thought anew. What fails or is missing is told in full and first, what was shown to hold is one line of names that opens, and registers with nothing in them are named together. The registers share one sheet, sorted by what presses."
     },
     "seen": {
       "by": "dl2",
       "on": "2026-12-29"
     },
     "with": {
-      "filter:RegisterSection": "As it was; not laid out anew",
-      "filter:RequirementsOfEvery": "As it was; not laid out anew",
+      "filter:RegisterSection": "One quiet button in the side column of the register it narrows, only where there is something to narrow",
+      "filter:RequirementsOfEvery": "The state is chosen over the groups of what is asked, once there are more than six",
       "steps:WorkflowRun": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The steps are stations on the way; the one whose turn it is stands under them with its two buttons, what was done after it",
+        "looked": "dl2, in the invented world: opened the steps of the quarter end"
       },
       "panel:CasesPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "How many are open leads over the line of the days to answer by; past ones on coral, coming ones on amber, each whole with who answers it",
+        "looked": "dl2, in the invented world: three open cases, and a company with none"
       },
       "panel:ChangesPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "As a tool of its own the unread count leads with a dot for each text and the changes stand beside it; inside an area it is one piece",
+        "looked": "dl2, in the invented world: one unread change, both ways"
       },
       "panel:ControlsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "What worked in the last test leads with a lane of tests for each control; the open fault stands on lime with its plan and its closing",
+        "looked": "dl2, in the invented world: one failed control, its plan opened, and a company without controls"
       },
-      "filter:CostBudget": "As it was; not laid out anew",
+      "filter:CostBudget": "The year stands at the head of the budget's own sheet",
       "panel:CostPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "What was spent leads with what it was for; owed on amber beside it, the forecast under that, none added to another",
+        "looked": "dl2, in the invented world: costs with no forecast, and a company without a cost"
       },
       "panel:EvidencePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The report of the papers with the package of all of them beside the count",
+        "looked": "dl2, in the invented world: eight papers"
       },
       "panel:HeldPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "What is required and not held is told first under a bar; what is held is one line of names",
+        "looked": "dl2, in the invented world: licences and bank papers"
       },
       "panel:InvoicePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "How many invoices carry everything leads as a part of those read; the missing details are bars, the required first; what none lacks is one line",
+        "looked": "dl2, in the invented world: 26 of 72 short, and a company with nothing to read"
       },
       "form:KnowledgePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The search is one line on the leading piece with its button on lime",
+        "looked": "dl2, in the invented world: searched for a word and read what came"
       },
-      "filter:KnowledgePanel": "As it was; not laid out anew",
+      "filter:KnowledgePanel": "The question is the leading piece and its field takes the width",
       "panel:KnowledgePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The words of the law are set as quotations, rules and papers beside them as names, what was not searched at the foot",
+        "looked": "dl2, in the invented world: a word found in all three"
       },
       "panel:MarketsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "Markets with no rule stand first, hatched and named together; the others have a bar for each who asks",
+        "looked": "dl2, in the invented world: selling online in five markets"
       },
       "panel:PartiesPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "Who stands behind the entity by the part they play, with how many of them were checked as dots",
+        "looked": "dl2, in the invented world: the bank area"
       },
       "panel:RegimePanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "A question under the answer on the leading piece, hatched until somebody records it",
+        "looked": "dl2, in the invented world: privacy, nobody has answered"
       },
       "panel:RegistrationsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The registrations of the area are a piece beside the days, in the first window where there is room",
+        "looked": "dl2, in the invented world: customs and licences"
       },
-      "filter:ReportsPanel": "As it was; not laid out anew",
+      "filter:ReportsPanel": "The three choices that decide stand beside the count of lines; the rest is folded with how many of them are set",
       "panel:ReportsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The count of lines leads with taking them away; the question beside it, the lines over the whole width",
+        "looked": "dl2, in the invented world: two reports, the folded choices opened"
       },
       "panel:ScreeningPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The pair of names that waits for a person leads with how alike they are and the two answers; a confirmed one stands on coral",
+        "looked": "dl2, in the invented world: a pair to decide, and a company never compared"
       },
       "panel:WorkflowsPanel": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "What is under way leads as the way of its steps with whose turn it is; every way written down is a line of the sheet",
+        "looked": "dl2, in the invented world: one run, and a company with no way written down"
       },
       "filter:ComplianceModulePage": "The state of what is asked is chosen over the groups, where there are more than six",
       "part:legal/LeftOut": {
-        "words": "Under the first window, as it was",
+        "words": "One quiet line at the foot of what it is about",
         "looked": "dl2: nothing is left out for the owner of the invented world"
       },
       "part:legal/compliance/DueRows": {
         "words": "What is past its day on the coral block beside the lead, what comes next on the amber one",
-        "looked": "dl2, in the pictures"
+        "looked": "dl2, in the invented world: areas with both, with one and with none"
       },
       "part:legal/compliance/EntryDates": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The days of an entry stand at the end of its row, the near one marked",
+        "looked": "dl2, in the invented world: rows of every register"
       },
       "part:legal/compliance/EvidenceList": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The papers of a step stand under what was done in it",
+        "looked": "dl2, in the invented world: a step of a run with its paper"
       },
       "part:legal/compliance/FoldedRow": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "A line with its name and its standing; what it holds opens under it",
+        "looked": "dl2, in the invented world: a control and a workflow opened"
       },
       "part:legal/compliance/ListedMark": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "A name confirmed on a list is said under the row it is about",
+        "looked": "dl2: no entry of the invented world is on a list, so read and tested only"
       },
       "part:legal/compliance/ModuleApplies": {
-        "words": "It is the leading piece now: the answer as the largest word, the sentence that decided it under it, country by country behind a fold",
-        "looked": "dl2, in the pictures and in the test of the page"
+        "words": "The answer leads an area; where a part of the area opens the page it is one line on the ground under the first window",
+        "looked": "dl2, in the invented world: applies, not known, and by country"
       },
       "part:legal/compliance/RegistersOfEvery": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "Each company with its own counts leads, a bar for each against the longest of its column; the registers follow in one sheet, unused ones by name",
+        "looked": "dl2, in the invented world: contracts and privacy over every company"
       },
       "part:legal/compliance/ReportTable": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The lines of a report keep their table, on a sheet of the whole width",
+        "looked": "dl2, in the invented world: 24 and 8 lines"
       },
       "part:legal/compliance/RequirementGroups": {
         "words": "A part of the sheet at the foot; each who asks is one line with a bar and its rows under it",
-        "looked": "dl2, in the pictures and in the test of the page"
+        "looked": "dl2, in the invented world: law, contract, platform, policy and guidance"
       },
       "part:legal/compliance/RunRows": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "Runs beside the one that leads stand in the row of their workflow and open their steps there",
+        "looked": "dl2: the invented world has one run; its row was seen in the tests only"
       },
       "part:legal/compliance/panels/DecidedLikenesses": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "What people decided about earlier pairs is folded under the pair it helps to decide",
+        "looked": "dl2, in the invented world: one decided pair"
       },
       "part:legal/compliance/panels/MethodsTried": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "Folded in the forecast's own piece",
+        "looked": "dl2: no forecast in the invented world is made, so its table was seen in the tests only"
       },
       "part:legal/source/ChangeRows": {
-        "words": "As it was; this part was not laid out anew",
-        "looked": "dl2: not looked at closely"
+        "words": "The changes stand beside the count of the unread ones",
+        "looked": "dl2, in the invented world: one change of a source"
       }
     },
     "exceptions": [
@@ -831,13 +870,26 @@
       }
     ]
   },
-  "web:legal.scenarioCompare": {
+  "web:legal.technology.record": {
     "rethought": {
       "by": "dl2",
       "on": "2026-12-29",
-      "question": "Where do these scenarios differ, and what is the same whichever is chosen?",
-      "leads": "The lines on which they differ as one table on the leading piece, each scenario a column and each figure large; under it, on a block of sky, every line that reads the same in all of them, said once, with the day whose rules they were asked under.",
-      "why": "The table listed every line, so two scenarios that differ in three things showed sixteen rows of which most said the same twice. Only what differs lies side by side now; a line that is known for one and not for another counts as differing. Nothing is ranked, and the server's warning about that stands under the table."
+      "question": "How does this entry of a technology register stand, which day of it is next, and what does it wait for?",
+      "leads": "Its standing as one word with what is wrong under it, over a bar of the time between its first and its last day. Its days stand beside it, on coral once one is gone, and the one step it waits for from a person on lime.",
+      "why": "A chip in a box and nine small acts in a row became one word, one length of time and one step. The day a rule counts for a country now stands with the other days. What nobody recorded is one line of names, and what it says, its decision, clauses and papers are parts of one sheet."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    }
+  },
+  "web:legal.technology.requirement": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Is what a law, a platform or a contract asks of our technology met, and who looked last?",
+      "leads": "How it stands as one word with the reason, over the way of the days somebody looked and the ones to come. The look itself is the act on lime beside it, and the day it is due under that.",
+      "why": "The state was a chip among ten acts. Only a look by a person changes it, so that is now the one act in sight and the others are quiet at the foot of the lead. Where it is written, what was found, the controls and the papers became parts of one sheet, and nothing found is said once in the lead."
     },
     "seen": {
       "by": "dl2",

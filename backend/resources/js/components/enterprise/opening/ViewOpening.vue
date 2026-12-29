@@ -31,6 +31,7 @@ const heading = useId();
 const lead = computed(() => read(props.opening.lead));
 const beside = computed(() => props.opening.beside.map(read));
 const signal = computed(() => (props.opening.signal ? read(props.opening.signal) : null));
+const figure = computed(() => (props.opening.figure ? read(props.opening.figure) : null));
 const strip = computed(() => props.opening.strip.map(read));
 /** One or two that are over stand beside the figure that leads; three and more have a strip of their own. */
 const facts = computed(() => (strip.value.length < 3 ? strip.value : []));
@@ -48,15 +49,22 @@ const notes = computed(() => [lead.value.note, says.value].filter(Boolean).map((
 const isAlone = computed(() => !asks.value && beside.value.length === 0);
 /** Under a block that stands beside the lead by itself the strip has its place. */
 const fills = computed(() => inStrip.value.length > 0 && inStrip.value.length <= 6 && others.value.length === 0 && !isAlone.value);
-const form = computed(() => (isAlone.value ? 'plain' : 'step'));
+/** One sentence alone does not fill a piece as tall as a drawing: it lies across the page under the lead, which takes the width. */
+const isBand = computed(() => {
+    const needs = props.opening.needs;
+
+    return needs !== null && figure.value === null && (needs.sentences ?? needs.rows).length === 1 && needs.kind !== 'rows' && others.value.length === 0 && !fills.value;
+});
+const stands = computed(() => !isAlone.value && !isBand.value);
+const form = computed(() => (stands.value ? 'step' : 'plain'));
 </script>
 
 <template>
   <section class="opening" :class="{ 'says-once': areEstimates }" :aria-labelledby="heading">
     <h2 :id="heading" class="sr-only">{{ sentenceOf(opening.figures.title, locale) }}</h2>
-    <Gripping :form="form" :wide="7" :rows="[216, 196]">
+    <Gripping :form="form" :wide="7" :rows="opening.drawing || opening.needs ? [216, 196] : [140, 124]">
       <template #lead="{ grips }">
-        <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" class="opening__lead">
+        <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" :class="['opening__lead', { 'opening__lead--bare': !opening.drawing && !opening.needs }]">
           <div class="opening__top">
             <div class="opening__answer">
               <p class="opening__figure big" :class="{ 'opening__figure--long': lead.signs > 11, 'opening__figure--between': lead.value?.state === 'range' }"><BigFigure :metric="lead.value" /></p>
@@ -70,17 +78,18 @@ const form = computed(() => (isAlone.value ? 'plain' : 'step'));
           <OpeningDrawing v-if="opening.drawing" class="opening__drawing area__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
         </Tile>
       </template>
-      <template v-if="!isAlone" #beside="{ grips }">
-        <OpeningNeeds v-if="opening.needs" :block="opening.needs" :grips="grips" />
+      <template v-if="stands" #beside="{ grips }">
+        <OpeningNeeds v-if="opening.needs" :block="opening.needs" :figure="figure" :grips="grips" />
         <FigureTile v-else-if="signal" :tile="signal" rank="signal" :grips="grips" />
         <FigureTile v-else :tile="first" :grips="grips" />
       </template>
       <template v-if="others.length > 0 || fills" #default>
         <FigureTile v-for="one in others" :key="one.key" :tile="one" />
-        <FactStrip v-if="fills" :facts="inStrip" />
+        <FactStrip v-if="fills" :facts="inStrip" narrow />
       </template>
     </Gripping>
 
+    <OpeningNeeds v-if="isBand" :block="opening.needs" class="opening__band" />
     <FactStrip v-if="!fills && inStrip.length > 0" :facts="inStrip" />
     <div class="opening__why"><p v-if="areEstimates">{{ t('enterprise.ground.allEstimated') }}</p><WhyMissing :figures="all.map(({ label, value }) => ({ label, metric: value }))" /></div>
   </section>
@@ -88,7 +97,11 @@ const form = computed(() => (isAlone.value ? 'plain' : 'step'));
 
 <style scoped>
 .opening { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+/* How wide a piece asks to be is for a grid of twelve. */
+.opening > .opening__band { grid-column: auto; }
 .opening__lead { container-type: inline-size; }
+/* Nothing is drawn for this reader or these days: the figure stands at the foot of a lower piece. */
+.opening__lead--bare .opening__top { margin-block-start: auto; }
 .opening__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4) var(--space-6); }
 .opening__answer { flex: 1 0 auto; max-inline-size: 100%; }
 .opening__figure { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
@@ -106,6 +119,7 @@ const form = computed(() => (isAlone.value ? 'plain' : 'step'));
 .opening__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-4); }
 .opening__facts .opening__small, .opening__small { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .opening__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
+.opening__drawing:has(.long) { flex: 1 1 auto; }
 .opening__facts :deep(a) { color: inherit; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .opening__why { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); color: var(--text-3); font-size: var(--type-1); }
 .opening__why:not(:has(*)) { display: none; }

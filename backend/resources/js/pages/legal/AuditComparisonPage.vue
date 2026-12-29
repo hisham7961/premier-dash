@@ -33,7 +33,7 @@ import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
 import { useFollowing, useNamedBooks } from '../../composables/useBooks.js';
-import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
 import { byReason, inLanguage, notComparedLine, periodNames, restOfTax, saidByAll, timeLines } from '../../lib/legalAudit.js';
@@ -47,7 +47,7 @@ const route = useRoute();
 const { entityId } = useNamedBooks();
 const id = useRecordId('run');
 
-const resource = useEntityResource((entity, signal) => api.comparison(entity, id.value, {}, signal), () => id.value);
+const resource = useRecordResource((entity, signal) => api.comparison(entity, id.value, {}, signal), () => id.value);
 const run = computed(() => resource.data.value?.data ?? null);
 const meta = computed(() => resource.data.value?.meta ?? {});
 const isOfDuties = computed(() => run.value?.subject === 'duties');

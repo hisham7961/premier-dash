@@ -15,10 +15,13 @@ const props = defineProps({
     row: { type: Object, required: true },
     /** The address of this one offer in full. */
     to: { type: Object, default: null },
+    /** What is not known of any offer is said once under all of them, and where we stand among theirs under the pairs. */
+    brief: { type: Boolean, default: false },
 });
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.rivals.compare.${key}`, values);
 const price = computed(() => props.row.offer.price);
+const paid = computed(() => (props.brief ? props.row.realized.filter(({ figure }) => figure?.state !== 'unavailable') : props.row.realized));
 const stands = computed(() => {
     const { among } = props.row;
     if (among.percent === null) return sentenceOf(among.why_none, locale.value);
@@ -35,7 +38,7 @@ const stands = computed(() => {
       <span class="ours__line">{{ word('stated', { day: formatDate(price.on, locale) }) }}</span>
     </template>
     <SaidLines v-else :said="row.why_no_price" />
-    <div v-for="(one, at) in row.realized" :key="one.company_id ?? at" class="ours__paid">
+    <div v-for="(one, at) in paid" :key="one.company_id ?? at" class="ours__paid">
       <span class="ours__line">{{ one.name ? word('paidAt', { name: asWritten(one.name) }) : word('paid') }}</span>
       <FigureValue :metric="one.figure" />
       <span v-if="row.realized_days && one.figure?.state !== 'unavailable'" class="ours__line">{{ daysOf(row.realized_days, locale) }}</span>

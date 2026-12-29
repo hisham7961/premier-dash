@@ -79,7 +79,7 @@ export default {
         kind: 'Kind', brand: 'Brand', category: 'Category', size: 'Size', noSize: 'Not stated', period: 'Paid', gtin: 'Barcode', features: 'Features they name', noFeatures: 'None named', limits: 'Limits they name', seen: 'Seen', address: 'Page',
         fromTo: 'from {from} to {to}', gone: 'No longer shown since {day}.',
         prices: 'Prices over time', pricesNote: 'Every reading with its day. An offer is no list price and is not in the line.', listPrices: 'List price', noPrices: 'No price of it has been seen yet.',
-        columns: { day: 'Day', kind: 'Kind', price: 'Price', terms: 'Tax and delivery', where: 'Country and seller' }, noPlace: 'Not stated',
+        readings: 'Every reading', columns: { day: 'Day', kind: 'Kind', price: 'Price', terms: 'Tax and delivery', where: 'Country and seller' }, noPlace: 'Not stated',
         enterPrice: 'Enter a price', enterPriceNote: 'For what you saw yourself. It is kept as entered by a person.',
         matches: 'Beside our offers', matchesNote: 'Only what belongs together is compared.', noMatches: 'It stands beside none of our offers.',
         match: 'Lay beside an offer of ours', matchNote: 'What you say here goes before what is worked out.', ourOffer: 'Our offer', verdict: 'They are', because: 'Why',
@@ -105,6 +105,7 @@ export default {
         add: 'Enter what you saw', addNote: 'Only what is public. A figure they give of themselves is kept as their claim, with its page.',
     },
     changes: {
+        light: 'Minor changes: {n}',
         line: 'What moved, and when', up: 'Price rose', down: 'Price fell', offer: 'Price of an offer', other: 'Something else changed', movers: 'Who changes most often', before: 'Before that seen on {day}.',
         subtitle: 'What was seen to change, what may follow, and what was done about it.', view: 'View', views: { changes: 'Changes', ahead: 'What may follow', answers: 'Our answers' },
         all: { changes: 'Back to the changes', ahead: 'Back to what may follow', answers: 'Back to our answers' },

@@ -58,6 +58,11 @@ const way = computed(() => [
     { key: 'share', label: word('share'), value: of.value.share ? formatPercent(of.value.share, { locale: locale.value, decimals: decimalsOf(of.value.share, 0) }) : null },
 ].filter(({ value, note }) => value || note));
 
+/** One currency, the whole of it, and not a cent moved: what the report took is what the books say. */
+const isAsBooked = computed(() => isAvailable(of.value.amount) && isAvailable(meta.value.net) && of.value.amount.currency === meta.value.net.currency
+    && of.value.amount.value === meta.value.net.value && Number(of.value.share) === 100 && way.value.every(({ key }) => key === 'share'));
+const wholeShare = computed(() => way.value.find(({ key }) => key === 'share')?.value);
+
 const columns = computed(() => [
     { key: 'on', label: word('on'), nowrap: true },
     { key: 'entry', label: word('entry'), primary: true },
@@ -81,10 +86,12 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
         <p v-if="!meta.agrees && isAvailable(of.local)" class="moved">{{ isolateFigures(word('moved', { amount: amount(of.local) })) }}</p>
         <template #beside>
           <Tile hue="violet" class="into" :wide="4" :title="word('amount')">
-            <dl v-if="way.length > 0" class="way">
+            <dl v-if="way.length > 0 && !isAsBooked" class="way">
               <div v-for="one in way" :key="one.key"><dt>{{ one.label }}</dt><dd><b v-if="one.value" class="num">{{ one.value }}</b><small v-if="one.note">{{ one.note }}</small></dd></div>
             </dl>
-            <template #foot><FigureText class="way__sum big" :metric="of.amount" /></template>
+            <!-- An amount that goes in as the books have it stands beside this block already; the block then says how much of it went in. -->
+            <p v-if="isAsBooked" class="way__whole"><b class="big num">{{ wholeShare }}</b><span>{{ word('asBooked') }}</span></p>
+            <template v-if="!isAsBooked" #foot><FigureText class="way__sum big" :metric="of.amount" /></template>
           </Tile>
         </template>
       </LeadArea>
@@ -135,5 +142,8 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
 .way dt { font-size: var(--type-1); }
 .way dd { display: grid; margin: 0; text-align: end; font-size: var(--type-2); }
 .way small { font-size: var(--type-1); }
+.way__whole { display: grid; gap: var(--space-1); margin: auto 0 0; }
+.way__whole b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.way__whole span { font-size: var(--type-2); }
 .way__sum { font-size: var(--type-5); font-weight: var(--weight-lead); }
 </style>

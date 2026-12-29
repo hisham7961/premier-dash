@@ -34,7 +34,8 @@ const AMOUNTS = ['run', 'day', 'month'];
 const RISKS = ['routine', 'moderate', 'sensitive'];
 const PEOPLE = ['manager', 'reviewer'];
 
-const optionsOf = (list, locale) => (list ?? []).map((one) => ({ value: one.key ?? one.value, label: inLocale(one, 'name', locale) }));
+/** A department of the office is chosen by its number and has a key as well: what a row names as its `value` counts. */
+const optionsOf = (list, locale) => (list ?? []).map((one) => ({ value: one.value ?? one.key, label: inLocale(one, 'name', locale) }));
 
 /** `u7` for somebody of the platform, `d12` for an employee: how `ChooseWho` calls them too. */
 const calledIn = (place, what) => (place[`${what}_user_id`] ? `u${place[`${what}_user_id`]}` : place[`${what}_deployment_id`] ? `d${place[`${what}_deployment_id`]}` : '');

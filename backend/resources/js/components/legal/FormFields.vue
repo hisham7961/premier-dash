@@ -92,7 +92,7 @@ function tick(field, value, on) {
           :of="field.of"
           :add="field.add"
         />
-        <ChoiceCards v-else-if="field.cards" v-model="values[field.key]" class="fields__wide" :legend="field.label" :options="optionsOf(field)" />
+        <ChoiceCards v-else-if="field.cards" v-model="values[field.key]" class="fields__wide" :legend="field.label" :required="Boolean(field.required)" :options="optionsOf(field)" />
         <fieldset v-else-if="isTicked(field)" class="fields__wide several">
           <legend class="t-label several__label">{{ field.label }} <span v-if="field.required" aria-hidden="true" class="several__required">*</span></legend>
           <div class="several__all">

@@ -73,6 +73,18 @@ It makes the invented world from nothing (`tools/screens/proof/world.sh`, a quar
 PROOF_HOME=/that/folder node tools/screens/prove.mjs sales --compare
 ```
 
+The app itself is gone through on two telephones as well, Android's emulator and Apple's simulator: built for them, signed in by typing, with larger letters, on white, away and back, and while no answer comes. The hand is `mobile/test/device.dart`, the walk `tools/screens/device/walk.mjs`; the pictures lie with the run for five days.
+
+```bash
+gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=device          # or device/android, device/ios
+```
+
+And both releases are looked at for what they do not say (`tools/screens/looks`): what axe-core meets on every page (`access.md`), how quickly twelve pages come and how evenly they move beside the release before (`speed.md`), and one way through both on film, at a desk and in a telephone's width. `film.mjs --beside` lays two films beside each other.
+
+```bash
+gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=look            # or look/access, look/speed, look/films
+```
+
 What a person writes:
 
 - `coverage/known/<center>.json`, for what `whole.md` names and was meant: `{"renamed": [{"before": "Old name", "after": "New name", "why": "…"}], "reasons": [{"page": "orders", "what": "a pattern of the line in whole.md", "why": "…"}]}`. Whatever has no reason goes back on the page.

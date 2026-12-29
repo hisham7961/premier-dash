@@ -1,18 +1,21 @@
 <script setup>
 /*
  * What changed at competitors. Over the list of all of them stands the line of what moved, with what weighed most on the signal and who moved
- * most often; then the changes day by day, each with what it was and what it is, how much it weighs and why.
+ * most often; then the changes hung on their days, each with its price before and after and a bar between them as long as it moved. The one
+ * pointed at lights in the line above. Where a day holds several that weigh little, they are one line that opens.
  */
 import { computed, ref } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import EvidenceDialog from '../EvidenceDialog.vue';
 import FilterBar from '../../legal/FilterBar.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import Gripping from '../../layout/Gripping.vue';
 import MoveLine from './MoveLine.vue';
 import NeedsYou from '../../layout/NeedsYou.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import PriceMove from './PriceMove.vue';
+import PriceStep from './PriceStep.vue';
 import TablePager from '../../TablePager.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
@@ -40,6 +43,7 @@ const word = (key, values) => t(`strategy.rivals.changes.${key}`, values);
 const list = useStrategyList((ask, params) => ask('/rival-changes', { ...params, ...(props.rival ? { rival: props.rival } : {}) }), ['weight', 'dimension', 'from', 'to'], { also: () => props.rival });
 const { resource, meta, filters, set, clear, isNarrowed } = list;
 const evidence = ref(null);
+const near = ref(null);
 const day = (value) => formatDate(value, locale.value);
 
 /** All that is on record lately, whatever the list under it is narrowed to. */
@@ -64,18 +68,26 @@ const days = computed(() => {
         const why = sentencesOf(one.because, locale.value).join(' ');
         const known = [labelOf(one.weight, locale.value), one.nature.value === 'observed_change' ? null : labelOf(one.nature, locale.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
         const quiet = [why ? `${known}: ${why}` : `${known}.`, one.was_seen_on ? word('before', { day: day(one.was_seen_on) }) : null].filter(Boolean).join(' ');
-        groups.set(one.seen_on, [...(groups.get(one.seen_on) ?? []), { key: one.id, one, name: saysOf(one), to: addressOf(one), quiet, isHeavy: one.weight.value === 'material' }]);
+        groups.set(one.seen_on, [...(groups.get(one.seen_on) ?? []), { key: one.id, one, name: saysOf(one), to: addressOf(one), quiet, isHeavy: one.weight.value === 'material', isLight: one.weight.value === 'minor' }]);
     }
 
-    return [...groups].map(([on, some]) => ({ on, name: day(on), some }));
+    return [...groups].map(([on, all]) => {
+        const some = [...all].sort((row, other) => Number(other.isHeavy) - Number(row.isHeavy));
+        const light = some.filter(({ isLight }) => isLight);
+        const isFolded = light.length > 1 && filters.value.weight !== 'minor';
+
+        return { on, name: day(on), isHeavy: some.some(({ isHeavy }) => isHeavy), some: isFolded ? some.filter(({ isLight }) => !isLight) : some, light: isFolded ? light : [] };
+    });
 });
+/** Every bar of the list is drawn against the furthest any price moved. */
+const furthest = computed(() => Math.max(1, ...list.rows.value.map(({ percent }) => Math.abs(Number(percent ?? 0)))));
 </script>
 
 <template>
   <Gripping v-if="rival === null && drawn.length > 0" form="step" :rows="[232, 176]">
     <template #lead="{ grips }">
       <Tile rank="lead" :title="word('line')" :wide="12" :grips="grips">
-        <MoveLine class="moves" :items="drawn" :label="word('line')" />
+        <MoveLine v-model:near="near" class="moves" :items="drawn" :label="word('line')" />
         <template #foot><p class="key"><span class="key__up"><UiIcon name="up" :size="13" /> {{ word('up') }}</span><span class="key__down"><UiIcon name="down" :size="13" /> {{ word('down') }}</span><span class="key__offer"><i aria-hidden="true" />{{ word('offer') }}</span><span class="key__other"><i aria-hidden="true" />{{ word('other') }}</span></p></template>
       </Tile>
     </template>
@@ -96,16 +108,20 @@ const days = computed(() => {
         <UiField :label="word('to')" for-id="changes-to"><UiInput id="changes-to" type="date" :model-value="filters.to" @update:model-value="set({ to: $event })" /></UiField>
       </template>
     </FilterBar>
-    <div v-if="days.length > 0" class="days">
-      <section v-for="group in days" :key="group.on" class="days__one">
+    <div v-if="days.length > 0" class="days" @pointerleave="near = null">
+      <section v-for="group in days" :key="group.on" class="days__one" :class="{ 'is-heavy': group.isHeavy }">
         <h3>{{ group.name }}</h3>
-        <ol>
-          <li v-for="row in group.some" :key="row.key">
-            <div class="days__says"><i v-if="row.isHeavy" class="days__heavy" aria-hidden="true" /><OpenableLink class="days__name" :to="row.to">{{ row.name }}</OpenableLink><p>{{ isolateFigures(row.quiet) }}</p></div>
-            <PriceMove v-if="row.one.is?.amount" :was="row.one.was" :is="row.one.is" :percent="row.one.percent" />
-            <UiButton class="days__rests" size="sm" variant="ghost" :title="t('strategy.parts.evidence.open')" :aria-label="t('strategy.parts.evidence.openOf', { what: row.name })" @click="evidence = row"><UiIcon name="search" :size="18" /></UiButton>
-          </li>
-        </ol>
+        <div class="days__some">
+          <component :is="part.light ? FoldedPart : 'div'" v-for="part in [{ rows: group.some }, { rows: group.light, light: true }].filter(({ rows }) => rows.length > 0)" :key="`${part.light}`" class="days__part" :label="part.light ? word('light', { n: formatNumber(part.rows.length, { locale }) }) : undefined">
+            <ol>
+              <li v-for="row in part.rows" :key="row.key" :class="{ 'is-heavy': row.isHeavy }" @pointerenter="near = row.key" @focusin="near = row.key" @focusout="near = null">
+                <div class="days__says"><OpenableLink class="days__name" :to="row.to">{{ row.name }}</OpenableLink><p>{{ isolateFigures(row.quiet) }}</p></div>
+                <PriceStep v-if="row.one.is?.amount" class="days__step" :was="row.one.was" :is="row.one.is" :percent="row.one.percent" :most="furthest" />
+                <UiButton class="days__rests" size="sm" variant="ghost" :title="t('strategy.parts.evidence.open')" :aria-label="t('strategy.parts.evidence.openOf', { what: row.name })" @click="evidence = row"><UiIcon name="search" :size="18" /></UiButton>
+              </li>
+            </ol>
+          </component>
+        </div>
       </section>
     </div>
     <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.rivals.showAll') }}</UiButton></NothingYet>
@@ -131,19 +147,30 @@ const days = computed(() => {
 .movers li > i { display: block; }
 .movers i i { display: block; block-size: 14px; border-radius: var(--corner-inner); background: var(--sky-hue); }
 .movers b { font-weight: var(--weight-figure); text-align: end; }
-.days { display: grid; gap: var(--space-5); }
-.days__one { display: grid; gap: var(--space-2); }
-.days h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.days ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.days li { display: grid; gap: var(--space-1) var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--up); }
-.days__heavy { display: inline-block; inline-size: 10px; block-size: 10px; margin-inline-end: var(--space-2); border-radius: var(--corner-pill); background: var(--signal-ink); }
+.days { display: grid; }
+.days__one { position: relative; display: grid; gap: var(--space-1) var(--space-5); padding-block: var(--space-4) var(--space-2); padding-inline-start: var(--space-6); }
+/* The days hang on one thread: a knot for each, a full one where something weighed much. */
+.days__one::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 7px; inline-size: 2px; background: var(--line); }
+.days__one:first-child::before { inset-block-start: 26px; }
+.days__one:last-child::before { inset-block-end: calc(100% - 26px); }
+.days__one::after { content: ''; position: absolute; inset-block-start: 19px; inset-inline-start: 1px; inline-size: 14px; block-size: 14px; border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 0 0 3px var(--text-3); }
+.days__one.is-heavy::after { background: var(--signal-ink); box-shadow: none; }
+.days h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.days__some { min-inline-size: 0; }
+.days ol { display: grid; margin: 0; padding: 0; list-style: none; }
+.days li { display: grid; gap: var(--space-2) var(--space-4); align-items: center; padding-block: var(--space-2); }
+.days li + li { border-block-start: 1px solid var(--line); }
 .days__says { min-inline-size: 0; }
-.days__name { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; }
+.days__name { color: var(--text-2); font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; }
+.days li.is-heavy .days__name { color: var(--text); font-weight: var(--weight-name); }
 .days__says > p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .days__rests { justify-self: start; }
+@media (max-width: 899px) { .days li { grid-template-columns: minmax(0, 1fr) auto; } .days__says { grid-column: 1 / -1; } .days__rests { grid-column: 2; grid-row: 2; } .days li:not(:has(.days__step)) .days__rests { grid-row: 1; } .days li:not(:has(.days__step)) .days__says { grid-column: 1; } }
 @media (min-width: 900px) {
-    .days__one { grid-template-columns: 8.5rem minmax(0, 1fr); }
-    .days h3 { padding-block-start: var(--space-3); }
-    .days li { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .days__one { grid-template-columns: 9rem minmax(0, 1fr); }
+    .days h3 { padding-block-start: var(--space-1); }
+    .days__one .days__some { margin-block-start: calc(-1 * var(--space-2)); }
+    .days li { grid-template-columns: minmax(0, 1fr) 20rem auto; }
+    .days li:not(:has(.days__step)) .days__says { grid-column: 1 / 3; }
 }
 </style>

@@ -115,7 +115,7 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
           <p><bdi>{{ reading.one.name }}</bdi></p>
           <dl><div><dt>{{ isolateFigures(across.name) }}</dt><dd>{{ saysAcross.full(reading.one.across) }}</dd></div><div><dt>{{ isolateFigures(up.name) }}</dt><dd>{{ saysUp.full(reading.one.up) }}</dd></div><div v-if="size"><dt>{{ isolateFigures(size.name) }}</dt><dd>{{ saysSize.full(reading.one.size) }}</dd></div></dl>
         </div>
-        <div class="cloud__hold" tabindex="0" role="slider" :aria-label="label || title || ''" aria-valuemin="1" :aria-valuemax="marks.length" :aria-valuenow="found === null ? undefined : found + 1" :aria-valuetext="spoken" @pointermove="on.pointermove" @pointerleave="on.pointerleave" @pointerdown="on.pointerdown" @click="on.click" @keydown="on.keydown" />
+        <div class="cloud__hold" tabindex="0" role="slider" :aria-label="label || title || ''" aria-valuemin="0" :aria-valuemax="marks.length" :aria-valuenow="found === null ? 0 : found + 1" :aria-valuetext="spoken" @pointermove="on.pointermove" @pointerleave="on.pointerleave" @pointerdown="on.pointerdown" @click="on.click" @keydown="on.keydown" />
       </div>
       <p class="cloud__ticks" aria-hidden="true"><template v-for="(tick, index) in wide.ticks" :key="tick"><span v-if="written.has(index)" :style="{ '--x': 1 - down(tick, wide) }">{{ tickOf('across', tick) }}</span></template></p>
       <p class="cloud__across" aria-hidden="true">{{ isolateFigures(across.name) }}</p>

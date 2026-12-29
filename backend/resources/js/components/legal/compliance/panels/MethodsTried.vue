@@ -39,8 +39,8 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.tried { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-.tried summary { padding: var(--space-3) var(--space-4); font-size: var(--type-1); color: var(--text-muted); cursor: pointer; }
-.tried p { margin: 0; padding: 0 var(--space-4) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.quiet { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.tried { margin-block-start: auto; }
+.tried summary { min-block-size: 44px; align-content: center; font-size: var(--type-1); color: var(--text-2); cursor: pointer; }
+.tried p { margin: 0; padding: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.quiet { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
 </style>

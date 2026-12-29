@@ -7,7 +7,7 @@ import UiIcon from './UiIcon.vue';
 const props = defineProps({
     open: { type: Boolean, default: false },
     title: { type: String, required: true },
-    size: { type: String, default: 'md' }, // sm | md | lg
+    size: { type: String, default: 'md' }, // sm | md | lg | xl, which holds what is read beside what is written
     /** `side` stands at the end of the window and leaves the page in sight: a record beside its list. In a small window both rise from the foot. */
     place: { type: String, default: 'middle' },
     /** Asked for by another dialog, which stays open beneath it. */
@@ -143,6 +143,7 @@ onBeforeUnmount(() => {
     .panel { max-width: 580px; border-radius: var(--corner-tile); }
     .panel--sm { max-width: 440px; }
     .panel--lg { max-width: 880px; }
+    .panel--xl { max-width: 1180px; }
     .overlay--side { align-items: stretch; justify-content: flex-end; padding: var(--space-3); }
     .overlay--side .panel { display: flex; flex-direction: column; max-height: none; animation-name: slide; }
     .overlay--side .panel__body { flex: 1 0 auto; }

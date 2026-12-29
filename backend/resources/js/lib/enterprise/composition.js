@@ -54,11 +54,12 @@ function namesOf(block, rows) {
 }
 
 /** The first column of figures the server calls a main one, or the one that is named, over rows that stand on one scale; null where they do not, and where all are as long as each other. */
-export function barsOfTable(block, { by = null, most = 8 } = {}) {
+export function barsOfTable(block, { by = null, most = 8, isRanked = false } = {}) {
     if (block.kind !== 'table') return null;
     const column = block.columns.find(({ key }) => key === by) ?? block.columns.find(({ type, is_main: isMain }) => type === 'figure' && isMain) ?? block.columns.find(({ type }) => type === 'figure');
     if (!column) return null;
-    const rows = block.rows.slice(0, most);
+    // Largest first, where all of the rows are here to be put in that order.
+    const rows = (isRanked && block.pages <= 1 ? [...block.rows].filter(({ cells }) => placeOf(cells[column.key]) !== null).sort((one, other) => placeOf(other.cells[column.key]) - placeOf(one.cells[column.key])) : block.rows).slice(0, most);
     const values = rows.map(({ cells }) => cells[column.key] ?? null).filter((one) => placeOf(one) !== null);
     if (values.length < 2 || values.some((one) => !isAlike(one, values[0])) || new Set(values.map(placeOf)).size === 1) return null;
     const names = namesOf(block, rows);
@@ -96,9 +97,99 @@ function firstQuestionOf({ things, questions }) {
 }
 
 const known = (values) => values.filter((value) => placeOf(value) !== null);
+const isHere = (block) => (block.pages ?? 1) <= 1 && block.rows.length >= (block.all ?? 0);
+const saidAs = (cell, ending) => `${cell?.said?.key ?? ''}`.endsWith(`.${ending}`);
+
+/**
+ * The rows of a table that wait for somebody, for the block of lime: all of them, those of one state or those of one tone. Where
+ * the block tells the whole table, the table has nothing left to say and does not stand under it again.
+ */
+export function askedOf(blocks, { of, said = null, tone = null, says = null } = {}) {
+    const block = blocks.find(({ key, kind }) => key === of && kind === 'table');
+    if (!block || block.rows.length === 0) return null;
+    const fits = ({ cells }) => (said === null && tone === null) || block.columns.some(({ key, type }) => type === 'state' && ((said !== null && saidAs(cells[key], said)) || (tone !== null && cells[key]?.tone === tone)));
+    const rows = block.rows.filter(fits);
+
+    return rows.length === 0 ? null : { key: block.key, kind: 'rows', title: block.title, columns: block.columns, says: block.says, beside: says, rows, isWhole: rows.length === block.rows.length && isHere(block) && rows.length <= 8 && Object.keys(block.sums ?? {}).length === 0 };
+}
+
+/** Things by the group they are of, each on its way to how it stands: only where all of them are here and few enough to be told apart. */
+export function wovenOf(block, { by, state }) {
+    if (!block || !isHere(block) || block.rows.length < 3 || block.rows.length > 30 || block.rows.some(({ cells }) => !cells[state])) return null;
+    const own = block.columns[0].key;
+    const [groups, states] = [new Map(), new Map()];
+    for (const row of block.rows) {
+        const [group, cell] = [JSON.stringify(row.cells[by] ?? null), row.cells[state]];
+        const key = JSON.stringify(cell.said);
+        states.set(key, { key, said: cell.said, tone: cell.tone ?? null });
+        groups.set(group, { key: group, title: row.cells[by] ?? null, rows: [...(groups.get(group)?.rows ?? []), { key: row.key, title: row.cells[own], state: key, link: row.link }] });
+    }
+
+    return states.size < 2 ? null : { groups: [...groups.values()], states: [...states.values()] };
+}
+
+/**
+ * Rows of a table as bands of parts, `parts` being the columns: out of a hundred, or as many as there are. Only where the parts of
+ * no row come to more than its whole (or, of a hundred, to anything else), so that a band never says more than the server did; a part nobody knows is named and has no length.
+ */
+export function bandsOf(block, { parts, whole, share = null, note = null }) {
+    if (!block || !isHere(block) || block.rows.length === 0) return null;
+    const columns = [...parts, ...(share ? [share] : [])].map((key) => block.columns.find((one) => one.key === key)).filter(Boolean);
+    if (columns.length < 2) return null;
+    const rows = block.rows.map(({ key, link, cells }) => ({ key, link, title: cells[block.columns[0].key], whole: cells[whole] ?? null, note: cells[note] ?? null, sum: columns.reduce((all, one) => all + (placeOf(cells[one.key]) ?? 0), 0), parts: columns.map((one) => ({ key: one.key, title: one.title, value: cells[one.key] ?? null })) }));
+    const comes = ({ sum, whole: all, parts: of }) => of.every(({ value }) => (placeOf(value) ?? 0) >= 0) && (share ? Math.abs(sum - 100) <= 0.5 : placeOf(all) !== null && sum <= placeOf(all));
+
+    return rows.every(comes) ? { rows, isOfHundred: share !== null } : null;
+}
+
+/** Rows that take from the one amount among them and leave what another figure says, as steps from the one to the other. */
+export function stepsOfTable(block, { by, to }) {
+    if (!block || !to || !isHere(block)) return null;
+    const column = block.columns.find(({ key }) => key === by);
+    const [name, rows] = [block.columns[0].key, block.rows];
+    const above = rows.filter(({ cells }) => placeOf(cells[by]) > 0);
+    if (!column || above.length !== 1 || rows.length < 3 || rows.some(({ cells }) => placeOf(cells[by]) === null || !isAlike(cells[by], to.value))) return null;
+    const own = { key: block.key, kind: 'steps', title: block.title, says: block.says, from: { title: above[0].cells[name], value: above[0].cells[by], link: above[0].link ?? null }, steps: rows.filter((row) => row !== above[0]).map(({ key, link, cells }) => ({ key, title: cells[name], value: cells[by], share: null, link: link ?? null })), to: { title: to.title, value: to.value, share: null, link: to.link ?? null } };
+
+    return comesOut(own) ? own : null;
+}
+
+/** Things of a table by two of its measures: what each took against what it brought. Null where fewer than three have both. */
+export function pointsOf(block, { across, up }) {
+    const [one, other] = [across, up].map((name) => block.columns.find(({ key }) => key === name));
+    if (!one || !other) return null;
+    const both = block.rows.filter(({ cells }) => placeOf(cells[across]) !== null && placeOf(cells[up]) !== null);
+    if (both.length < 3 || both.some(({ cells }) => !isAlike(cells[across], both[0].cells[across]) || !isAlike(cells[up], both[0].cells[up]))) return null;
+
+    return { across: { ...one, value: both[0].cells[across] }, up: { ...other, value: both[0].cells[up] }, points: block.rows.slice(0, 25).map(({ key, link, cells }) => ({ key, link, title: cells[block.columns[0].key], across: cells[across] ?? null, up: cells[up] ?? null })) };
+}
+
+/** Whether every column but the first two is empty in every row: what a picture of the two leaves out is then nothing. */
+const saysNoMore = (block, keys) => block.columns.every(({ key }) => keys.includes(key) || block.rows.every(({ cells }) => cells[key] == null || ('state' in Object(cells[key]) && !isKnown(cells[key]))));
+
+/** The drawings a view asks for by name. Each gives nothing where what the server sent does not bear it, and the view is then drawn as any other. */
+const NAMED = {
+    weave: (want, { blocks }) => { const woven = wovenOf(blocks.find(({ key }) => key === want.of), want); return woven && { kind: 'weave', ...woven, told: want.tiles ?? [] }; },
+    rose: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); return block && block.rows.filter(({ cells }) => placeOf(cells.value) !== null).length > 1 ? { kind: 'rose', block, told: [] } : null; },
+    among: (want, { blocks, lead, tiles }) => {
+        const tile = want.tile ? tiles.find(({ key }) => key === want.tile) : null;
+        const [count, of] = want.tile ? [placeOf(tile?.value), placeOf(lead?.value)] : [placeOf(lead?.value), blocks.find(({ key }) => key === want.of)?.all ?? null];
+
+        return count !== null && of !== null && count > 0 && count <= of ? { kind: 'among', tile: tile ?? lead, whole: want.tile ? lead.title : blocks.find(({ key }) => key === want.of).title, count, of, told: tile ? [tile.key] : [] } : null;
+    },
+    of: (want, { lead, tiles }) => { const drawn = tiles.filter(({ key, value }) => want.tiles.includes(key) && placeOf(value) !== null); return placeOf(lead?.value) > 0 && drawn.length > 1 ? { kind: 'figures', tiles: drawn, of: lead.value, told: drawn.map(({ key }) => key) } : null; },
+    parts: (want, { tiles }) => { const drawn = tiles.filter(({ key }) => want.tiles.includes(key)); return drawn.length === want.tiles.length && drawn.every(({ value }) => placeOf(value) !== null) && drawn.filter(({ value }) => placeOf(value) > 0).length > 1 ? { kind: 'parts', tiles: want.tiles.map((name) => drawn.find(({ key }) => key === name)), told: want.tiles } : null; },
+    targets: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); const reached = block?.rows.filter(({ cells }) => placeOf(cells[want.now]) !== null && placeOf(cells[want.goal]) > (placeOf(cells[want.from]) ?? 0) && placeOf(cells[want.now]) >= 0 && isAlike(cells[want.now], cells[want.goal])) ?? []; return reached.length > 1 ? { kind: 'targets', block, rows: reached.map(({ key, link, cells }) => ({ key, link, title: cells[block.columns[0].key], now: cells[want.now], goal: cells[want.goal], from: cells[want.from] ?? null, soon: cells[want.soon] ?? null })), told: [] } : null; },
+    steps: (want, { blocks, tiles, lead }) => { const block = blocks.find(({ key }) => key === want.of); const made = stepsOfTable(block, { by: want.by, to: [lead, ...tiles].find((one) => one?.key === want.to) }); return made && { kind: 'steps', block: made, told: [], takes: saysNoMore(block, [block.columns[0].key, want.by]) ? [want.of] : [] }; },
+    way: (want, { blocks }) => { const ways = want.of.map((name) => blocks.find(({ key, kind }) => key === name && kind === 'funnel')).filter(Boolean); return ways.length > 0 ? { kind: 'way', ways, told: [], takes: ways.map(({ key }) => key) } : null; },
+};
 
 /** What the figure that leads is drawn from, or null where nothing here makes it up. A part that is no more than named is not taken for it by chance. */
-function drawingOf(lead, tiles, blocks, wanted) {
+function drawingOf(lead, tiles, blocks, hint) {
+    const named = hint && typeof hint === 'object' && hint.kind ? NAMED[hint.kind](hint, { lead, tiles, blocks }) : null;
+    if (named) return named;
+    const wanted = hint && typeof hint === 'object' ? hint.table ?? hint.other : hint;
+    const more = hint && typeof hint === 'object' && hint.table ? { by: hint.by, most: hint.most ?? 8, isRanked: true } : {};
     if (wanted === 'none') return null;
     if (wanted === 'percent') return { kind: 'percent' };
     const own = wanted && wanted !== 'figures' ? blocks.find(({ key }) => key === wanted) ?? null : null;
@@ -112,11 +203,11 @@ function drawingOf(lead, tiles, blocks, wanted) {
     if (funnel) return { kind: 'funnel', block: funnel, isWhole: true };
     if (own?.kind === 'bars' && !own.second) return { kind: 'bars', block: own, isWhole: true };
     if (own?.kind === 'paths') return { kind: 'paths', block: own };
-    if (own?.kind === 'table') return barsOfTable(own) === null ? null : { kind: 'table', block: own };
+    if (own?.kind === 'table') return barsOfTable(own, more) === null ? null : { kind: 'table', block: own, ...more };
     if (!lead) return null;
     if (lead.course?.filter((value) => value !== null).length > 2) return { kind: 'days' };
-    const beside = tiles.filter(({ value }) => placeOf(value) !== null && placeOf(value) >= 0 && isAlike(value, lead.value));
-    if (beside.length > (wanted === 'figures' ? 1 : 2) && beside.filter(({ value }) => placeOf(value) > 0).length > 1) return { kind: 'figures', tiles: beside.slice(0, 6) };
+    const beside = tiles.filter(({ value }) => (isRange(value) ? wanted === 'figures' : placeOf(value) !== null && placeOf(value) >= 0) && isAlike(value, lead.value));
+    if (beside.length > (wanted === 'figures' ? 1 : 2) && beside.filter(({ value }) => isRange(value) || placeOf(value) > 0).length > 1) return { kind: 'figures', tiles: beside.slice(0, 6), told: beside.slice(0, 6).map(({ key }) => key) };
     if (unitOf(lead.value) === 'percent' && placeOf(lead.value) >= 0 && placeOf(lead.value) <= 100) return { kind: 'percent' };
     if (unitOf(lead.value) === 'count' && placeOf(lead.value) > 0) return { kind: 'dots' };
 
@@ -144,7 +235,18 @@ export function byCurrency(tiles) {
 export function composed(blocks, view) {
     const hint = OPENINGS[view] ?? {};
     const full = blocks.filter((block) => !holdsNothing(block));
-    const needs = full.find((block) => block.kind === 'said' && !READINGS.includes(block.key) && block.sentences.some(({ tone }) => WANTS.includes(tone))) ?? null;
+    const asked = hint.waits ? askedOf(full, hint.waits) : null;
+    const speaks = full.find((block) => block.kind === 'said' && block.key === hint.needs) ?? null;
+    /** Of sentences on how a figure is to be read, those that want somebody stand on the lime and the others stay where they were. */
+    const wanting = speaks?.sentences.filter(({ tone }) => WANTS.includes(tone)) ?? [];
+    if (wanting.length > 0 && wanting.length < speaks.sentences.length) {
+        const rest = { ...speaks, sentences: speaks.sentences.filter((one) => !wanting.includes(one)) };
+
+        return composed(blocks.flatMap((block) => (block === speaks ? [{ ...speaks, says: null, sentences: wanting }, { ...rest, key: `${speaks.key} rest` }] : [block])), view);
+    }
+    const needs = asked ?? full.find((block) => block.kind === 'said' && (!READINGS.includes(block.key) || block.key === hint.needs) && block.sentences.some(({ tone }) => WANTS.includes(tone))) ?? null;
+    /** What the block of lime tells whole does not stand under it again. */
+    const isTold = (block) => block === needs || (asked?.isWhole === true && block.key === asked.key);
     const single = full.find(({ key, rows }) => key === hint.row && rows?.length === 1) ?? null;
     const figures = single ? figuresOfRow(single, single.rows[0]) : full.find(({ kind }) => kind === 'figures') ?? null;
     const each = full.find(({ key, rows }) => key === hint.currencies && rows?.length > 1) ?? null;
@@ -156,28 +258,37 @@ export function composed(blocks, view) {
     const head = full.filter(({ kind }) => kind !== 'said')[0] ?? null;
 
     // Rows, or a way, that come first are what the page is about: they open it, and what asks for somebody stands beside them.
-    const register = full.find(({ key }) => key === hint.register) ?? (hint.register === undefined && single === null && head !== figures ? head : null);
+    const register = full.find(({ key }) => key === hint.register) ?? (hint.register === undefined && !hint.isFigures && single === null && head !== figures ? head : null);
     if (register !== null) {
-        if (register.kind === 'funnel') return { opening: { register, needs, stands: null, drawing: { kind: 'funnel', block: register, isWhole: true } }, rest: blocks.filter((block) => block !== register && block !== needs) };
-        const asked = register.kind === 'beside' ? firstQuestionOf(register) : null;
-        if (asked !== null) return { opening: { register, needs, stands: null, drawing: { kind: 'figures', title: asked.title, tiles: asked.tiles } }, rest: blocks.filter((block) => block !== needs) };
+        if (register.kind === 'funnel') return { opening: { register, needs, stands: null, drawing: { kind: 'funnel', block: register, isWhole: true } }, rest: blocks.filter((block) => block !== register && !isTold(block)) };
+        const bands = hint.bands ? bandsOf(full.find(({ key }) => key === hint.bands.of), hint.bands) : null;
+        if (bands !== null) {
+            const block = full.find(({ key }) => key === hint.bands.of);
+            const isAll = saysNoMore(block, [block.columns[0].key, ...hint.bands.parts, hint.bands.whole, hint.bands.share, hint.bands.note]);
+
+            return { opening: { register: block, needs, asks: full.find(({ key }) => key === hint.asks) ?? null, stands: null, isCounted: false, drawing: { kind: 'bands', block, ...bands } }, rest: blocks.filter((one) => !isTold(one) && !(isAll && one === block)) };
+        }
+        const question = register.kind === 'beside' ? firstQuestionOf(register) : null;
+        if (question !== null) return { opening: { register, needs, stands: null, drawing: { kind: 'figures', title: question.title, tiles: question.tiles } }, rest: blocks.filter((block) => !isTold(block)) };
         // Things that come on a day are laid along the days, and the first of them is what the view is about.
         const days = register.kind === 'table' && hint.days ? register.rows.filter(({ cells }) => cells[hint.days]) : [];
-        if (days.length > 1) return { opening: { register, needs, stands: null, drawing: null, days: days.map(({ key, cells }) => ({ key, title: cells[register.columns[0].key], day: cells[hint.days] })).sort((one, other) => one.day.localeCompare(other.day)) }, rest: blocks.filter((block) => block !== needs) };
+        if (days.length > 1) return { opening: { register, needs, stands: null, drawing: null, days: days.map(({ key, cells }) => ({ key, title: cells[register.columns[0].key], day: cells[hint.days] })).sort((one, other) => one.day.localeCompare(other.day)) }, rest: blocks.filter((block) => !isTold(block)) };
+        const points = hint.points && register.kind === 'table' ? pointsOf(register, hint.points) : null;
+        if (points !== null) return { opening: { register, needs, stands: null, isCounted: false, drawing: { kind: 'points', block: register, ...points } }, rest: blocks.filter((block) => !isTold(block)).map((block) => (block === register ? { ...block, isDrawn: true } : block)) };
         const stands = register.kind === 'table' ? standsOf(register) : null;
         const drawn = register.kind === 'table' && barsOfTable(register, { by: hint.by, most: 6 }) ? { kind: 'table', block: register, by: hint.by ?? null, most: 6 } : null;
-        if (register.kind !== 'table' || register.rows.length < 3 || READ_ONE_BY_ONE.includes(`${view}/${register.key}`) || (stands === null && drawn === null && !hint.isCounted)) return { opening: null, rest: blocks };
+        if (register.kind !== 'table' || register.rows.length < 3 || READ_ONE_BY_ONE.includes(`${view}/${register.key}`) || hint.isChosenFrom || (stands === null && drawn === null && !hint.isCounted)) return { opening: null, rest: blocks };
 
-        return { opening: { register, needs, asks: full.find(({ key }) => key === hint.asks) ?? null, stands, drawing: stands ? null : drawn, isCounted: hint.isCounted ?? (stands !== null || drawn === null || (register.all ?? register.rows.length) > 9) }, rest: blocks.filter((block) => block !== needs) };
+        return { opening: { register, needs, asks: full.find(({ key }) => key === hint.asks) ?? null, stands, drawing: stands ? null : drawn, first: hint.isFirst && drawn !== null ? register.rows[0] : null, isCounted: hint.isFirst ? false : hint.isCounted ?? (stands !== null || drawn === null || (register.all ?? register.rows.length) > 9) }, rest: blocks.filter((block) => !isTold(block)).map((block) => (stands === null && drawn !== null && block === register ? { ...block, isDrawn: true } : block)) };
     }
     if (figures === null) return { opening: null, rest: blocks };
 
-    const others = full.filter((block) => block !== figures && block !== needs);
+    const others = full.filter((block) => block !== figures && (block !== needs || block.kind === 'rows'));
     const { tiles } = figures;
     if (!tiles.some(({ value }) => isKnown(value))) {
         const ways = full.find(({ kind }) => kind === 'leads') ?? null;
 
-        return { opening: { isUnknown: true, figures, needs, ways: needs ? null : ways }, rest: blocks.filter((block) => block !== figures && block !== needs && (needs !== null || block !== ways)) };
+        return { opening: { isUnknown: true, figures, needs, ways: needs ? null : ways }, rest: blocks.filter((block) => block !== figures && !isTold(block) && (needs !== null || block !== ways)) };
     }
 
     const currencies = byCurrency(tiles);
@@ -185,6 +296,7 @@ export function composed(blocks, view) {
 
     let lead = tiles.find(({ key }) => key === hint.lead) ?? tiles.find(({ value }) => isAvailable(value) && placeOf(value) !== 0) ?? tiles.find(({ value }) => isAvailable(value)) ?? tiles.find(({ value }) => isKnown(value));
     const drawing = drawingOf(lead, tiles, others, hint.drawn);
+    const drawnTiles = drawing?.told ?? [];
     // Steps end in the figure they were taken for: that one leads, and it is not told twice.
     let left = tiles.filter((tile) => tile !== lead);
     if (drawing?.kind === 'steps' && !tiles.some((tile) => tile === lead && placeOf(tile.value) === placeOf(drawing.block.to.value))) {
@@ -192,12 +304,17 @@ export function composed(blocks, view) {
         lead = { key: 'left', title: to.title, value: to.value, course: [], link: to.link ?? null };
         left = tiles.filter(({ value }) => placeOf(value) !== placeOf(to.value));
     }
-    const signal = needs ? null : left.find(({ key }) => key === hint.signal) ?? (left.find(isSignal)) ?? null;
-    left = left.filter((tile) => tile !== signal);
+    const named = left.find(({ key }) => key === hint.signal) ?? null;
+    const signal = needs ? null : named ?? left.find(isSignal) ?? null;
+    /** The figure of what waits stands with its first rows, or with the sentence that is said of it. */
+    const figure = needs !== null && (asked !== null || needs.key === hint.needs) && named !== null && isKnown(named.value) && placeOf(named.value) !== 0 ? named : null;
+    // A figure stands once in a window: one that is drawn, with its name and its note, has no block of its own beside the picture.
+    left = left.filter((tile) => tile !== signal && tile !== figure && !(drawnTiles.includes(tile.key) && !(drawing.kind === 'weave' && placeOf(tile.value) === 0)));
 
     const taken = [];
     const beside = [];
-    const wanted = needs || signal ? 2 : 3;
+    /** Money that falls is a tall picture: one block stands beside it, and what is left to say stands under that one in a strip. */
+    const wanted = needs || signal ? 2 : drawing?.kind === 'steps' && wayOf(drawing.block) === 'falls' && left.length > 3 ? 1 : 3;
     for (const tile of [...left.filter(({ key }) => hint.beside?.includes(key)), ...left.filter(({ key }) => !hint.beside?.includes(key))]) {
         if (beside.length === wanted) break;
         if (!isKnown(tile.value) || placeOf(tile.value) === 0) continue;
@@ -208,9 +325,9 @@ export function composed(blocks, view) {
     const placed = beside.map(({ key }) => key);
 
     return {
-        opening: { isUnknown: false, figures, lead, drawing, needs, signal, beside, strip: left.filter(({ key }) => !placed.includes(key)) },
+        opening: { isUnknown: false, figures, lead, drawing, needs, figure, signal, beside, strip: left.filter(({ key }) => !placed.includes(key)) },
         // The bars of a table are its picture, and its rows are read under it; of a way through steps only the ways are left to tell.
-        rest: blocks.filter((block) => block !== figures && block !== needs && !(drawing?.isWhole && block === drawing.block)).map((block) => (drawing?.kind === 'paths' && block === drawing.block ? { ...block, isDrawn: true } : block)),
+        rest: blocks.filter((block) => block !== figures && !isTold(block) && !drawing?.takes?.includes(block.key) && !(drawing?.isWhole && block === drawing.block)).map((block) => (['paths', 'table'].includes(drawing?.kind) && block === drawing.block ? { ...block, isDrawn: true } : block)),
     };
 }
 
@@ -221,12 +338,15 @@ export const isShort = (block) => block.kind === 'said'
     || (['bars', 'shares'].includes(block.kind) && (block.bars ?? block.parts).length <= 8)
     || (block.kind === 'table' && (block.pages ?? 1) <= 1 && block.rows.length <= SHORT_AT_MOST && block.columns.length <= 5);
 
+/** A sentence or two have a line of their own: beside a table they would leave the most of their piece empty. */
+const isTall = (block) => block.kind !== 'said' || block.sentences.length > 2;
+
 /** @returns {object[][]} each row of the answer: one part, or two that are short. */
 export function inRows(blocks) {
     const rows = [];
     for (let at = 0; at < blocks.length; at += 1) {
         const [here, next] = [blocks[at], blocks[at + 1]];
-        if (next !== undefined && isShort(here) && isShort(next)) {
+        if (next !== undefined && isShort(here) && isShort(next) && isTall(here) === isTall(next)) {
             rows.push([here, next]);
             at += 1;
         } else rows.push([here]);

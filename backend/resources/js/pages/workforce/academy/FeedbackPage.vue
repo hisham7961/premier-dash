@@ -38,17 +38,19 @@ const review = (one, body) => office.post(`/academy/feedback/${one.id}/review`, 
 const yes = ({ accepts }) => accepts === 'yes';
 const becomes = (what) => (values) => yes(values) && values.becomes === what;
 
+/** What teaches comes first, and that nothing further is needed last. */
+const BECOMES = ['correction', 'exercise', 'terms', 'nothing'];
 /** One remark is answered in one form; only an exercise needs the books beside it, and gets a form of its own. */
 const answer = (one) => dialog.ask({
-    title: word('act.title'), body: word('act.body'), action: word('act.send'), said: word('act.done'), size: 'lg', held: { text: one.right_answer ?? '' },
+    title: word('act.title'), body: word('act.body'), action: word('act.send'), said: (done) => (done === 'exercise' ? null : word('act.done')), size: 'lg', held: { text: one.right_answer ?? '' },
     fields: [
-        { key: 'accepts', type: 'yes_no', label: word('act.accepts'), required: true },
-        { key: 'becomes', type: 'choice', label: word('act.becomes'), required: true, options: choicesOf('became').filter(({ value }) => value !== 'terms' || one.employee), when: yes },
+        { key: 'accepts', type: 'choice', cards: true, label: word('act.accepts'), required: true, options: ['yes', 'no'].map((value) => ({ value, label: t(`app.${value}`), body: word(`act.${value}Means`) })) },
+        { key: 'becomes', type: 'choice', cards: true, label: word('act.becomes'), required: true, options: BECOMES.flatMap((key) => choicesOf('became').filter(({ value }) => value === key && (key !== 'terms' || one.employee))), when: yes },
         { key: 'text', type: 'long', label: word('act.text'), hint: word('act.textHint'), required: true, when: becomes('correction') },
         { key: 'also', type: 'long', label: word('act.also'), hint: word('act.alsoHint'), required: true, when: becomes('terms') },
         { key: 'note', type: 'long', label: word('act.note'), when: (values) => !becomes('exercise')(values) },
     ],
-    send: ({ accepts, also, ...body }) => (body.becomes === 'exercise' ? 'exercise' : review(one, { accepts, ...body, ...(also ? { terms: { also } } : {}) })),
+    send: ({ accepts, also, ...body }) => (body.becomes === 'exercise' ? 'exercise' : review(one, { accepts: yes({ accepts }), ...body, ...(also ? { terms: { also } } : {}) })),
     after: (done) => (done === 'exercise' ? setExercise(one) : again()),
 });
 

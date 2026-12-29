@@ -50,7 +50,8 @@ const nameOf = (row) => isolateFigures(written(row, name.value) ?? t('enterprise
 </script>
 
 <template>
-  <ListAndReading v-model:chosen="chosen" class="worked" :items="rows" :label="label" :key-of="({ key }) => key" :name-of="nameOf">
+  <div class="worked">
+  <ListAndReading v-model:chosen="chosen" :items="rows" :label="label" :key-of="({ key }) => key" :name-of="nameOf">
     <template v-if="orders.length > 1" #bar><UiSelect :model-value="sorted" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="emit('order', $event)" /></template>
     <template #item="{ item }">
       <span class="worked__row">
@@ -72,6 +73,7 @@ const nameOf = (row) => isolateFigures(written(row, name.value) ?? t('enterprise
     </template>
     <template v-if="$slots.foot" #foot><slot name="foot" /></template>
   </ListAndReading>
+  </div>
 </template>
 
 <style scoped>
@@ -91,5 +93,7 @@ const nameOf = (row) => isolateFigures(written(row, name.value) ?? t('enterprise
 .worked__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-1); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .worked__facts .worked__figure { font-size: var(--figure-middle); }
 .worked__none { margin: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
+/* Twenty-five names run in a window of their own, so that what is read beside them and what follows stay in sight. */
+@media (min-width: 900px) { .worked :deep(.both__rows) { max-block-size: 72vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } }
 @media (max-width: 640px) { .worked__one { min-block-size: 0; padding: var(--space-4); } .worked__title { font-size: var(--type-4); } }
 </style>

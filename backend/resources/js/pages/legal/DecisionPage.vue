@@ -6,17 +6,15 @@
 import { computed } from 'vue';
 import OpenableName from '../../components/OpenableName.vue';
 import ApprovalsLink from '../../components/legal/ApprovalsLink.vue';
-import AnswerLead from '../../components/legal/AnswerLead.vue';
 import DividendSection from '../../components/legal/governance/DividendSection.vue';
 import FactGrid from '../../components/legal/FactGrid.vue';
-import Gripping from '../../components/layout/Gripping.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MeetingSection from '../../components/legal/governance/MeetingSection.vue';
 import Paper from '../../components/legal/Paper.vue';
 import ProofSection from '../../components/legal/governance/ProofSection.vue';
+import RecordLead from '../../components/legal/RecordLead.vue';
 import RecordState from '../../components/legal/RecordState.vue';
-import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { chipOf, detailRows, titleOfAct, whenDecided } from '../../lib/decisionWords.js';
 import { formatDate } from '../../lib/format.js';
@@ -27,10 +25,10 @@ import { nameOf, textOf } from '../../lib/entityWords.js';
 import { provideEntityRecord, useAbout } from '../../composables/useEntityRecord.js';
 import { REVOCATION, useDecisionActs } from '../../composables/useDecisionActs.js';
 import { useI18n } from '../../i18n/index.js';
-import { useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordId, useRecordOwner } from '../../composables/useLegalScope.js';
 
 const { t, locale } = useI18n();
-const { entityId } = useLegalEntity();
+const entityId = useRecordOwner();
 const id = useRecordId('act');
 const record = provideEntityRecord(entityId);
 const { may, dialog, facts, words, catalogue } = record;
@@ -84,44 +82,48 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="act ? t(`legal.governance.kind.${act.kind}`) : null" whose>
+  <LegalPage :title="title" :record="act ? t(`legal.governance.kind.${act.kind}`) : t('legal.change.decision')" whose>
     <RecordState :resource="decision" :title="t('legal.decision.notHere')" :body="t('legal.decision.notHereBody')">
-      <Gripping form="step" :rows="[130, 110]">
-        <template #lead="{ grips }">
-          <AnswerLead :label="t(isDraft ? 'legal.decision.whatDraft' : 'legal.decision.what')" :statement="whenDecided(act, words) ?? t(`legal.governance.kind.${act.kind}`)" :large="Boolean(act.decided_on)" :grips="grips">
-            <template #answer><p class="stands__quiet">{{ t(act.decided_on ? 'legal.governance.decidedOn' : `legal.governance.kind.${act.kind}`) }}</p></template>
-            <FactGrid :facts="[...about.filter(({ key }) => key !== 'on' || !act.decided_on), ...details.filter(({ value }) => !Array.isArray(value))]" />
-            <template v-for="list in lines" :key="list.key">
-              <h3 class="card__title">{{ list.label }}</h3>
-              <ol class="card__list"><li v-for="line in list.value" :key="line"><bdi>{{ isolateFigures(line) }}</bdi></li></ol>
+      <RecordLead
+        :label="t(isDraft ? 'legal.decision.whatDraft' : act.decided_on ? 'legal.governance.decidedOn' : 'legal.decision.what')"
+        :statement="whenDecided(act, words) ?? t(`legal.governance.kind.${act.kind}`)"
+        :large="Boolean(act.decided_on)"
+        :standing-title="chip.label"
+        :stands-in="needsYou ? 'lime' : HUES[chip.tone]"
+      >
+        <template #facts><FactGrid :facts="[...about.filter(({ key }) => key !== 'on' || !act.decided_on), ...details.filter(({ value }) => !Array.isArray(value))]" /></template>
+        <template v-if="lines.length > 0 || act.masked" #default>
+          <template v-for="list in lines" :key="list.key">
+            <h3 class="card__title">{{ list.label }}</h3>
+            <ol class="card__list"><li v-for="line in list.value" :key="line"><bdi>{{ isolateFigures(line) }}</bdi></li></ol>
+          </template>
+          <p v-if="act.masked" class="card__line">{{ t('legal.decision.masked') }}</p>
+        </template>
+        <template #standing>
+          <p class="stands__says">{{ textOf(act.effect, locale) }}</p>
+          <p v-if="asked" class="stands__says">
+            {{ isolateFigures(t(asked.status === 'pending' ? 'legal.shared.waits' : 'legal.shared.approved', { n: asked.approval_id })) }}
+            <ApprovalsLink v-if="asked.status === 'pending'" class="stands__go" />
+          </p>
+          <div v-if="may.write" class="stands__acts">
+            <template v-if="isDraft">
+              <UiButton v-if="asked?.status === 'approved'" variant="primary" @click="acts.putOnRecord(act)">{{ t('legal.decision.record') }}</UiButton>
+              <UiButton v-else-if="!asked" variant="primary" @click="acts.askToRecord(act)">{{ t('legal.shared.askApproval') }}</UiButton>
+              <UiButton v-if="!act.masked" :loading="dialog.opening.value === 'revise'" @click="acts.revise(act)">{{ t('legal.record.change') }}</UiButton>
+              <UiButton variant="ghost" @click="acts.discard(act)">{{ t('legal.decision.discard') }}</UiButton>
             </template>
-            <p v-if="act.masked" class="card__line">{{ t('legal.decision.masked') }}</p>
-          </AnswerLead>
+            <template v-else-if="stands">
+              <UiButton v-if="canReplace" variant="primary" @click="acts.markReplaced(act)">{{ t('legal.decision.replaced.action') }}</UiButton>
+              <UiButton v-if="canLead" :loading="dialog.opening.value === 'led'" @click="acts.ledTo(act)">{{ t('legal.decision.led.title') }}</UiButton>
+              <UiButton v-if="act.kind === 'shareholder_meeting'" @click="acts.draft(null, { authorising_act_id: act.id, decision_mode: 'meeting', decided_on: act.decided_on, decided_by_body: act.decided_by_body })">{{ t('legal.decision.resolution') }}</UiButton>
+              <UiButton v-if="!act.masked" @click="acts.replace(act)">{{ t('legal.decision.replace') }}</UiButton>
+              <UiButton v-if="!goingBack" variant="ghost" @click="acts.askToWithdraw(act)">{{ t('legal.decision.back.title') }}</UiButton>
+            </template>
+          </div>
         </template>
-        <template #beside="{ grips }">
-          <Tile :title="chip.label" :wide="12" :grips="grips" :rank="needsYou ? 'signal' : null" :hue="needsYou ? null : HUES[chip.tone]">
-            <p class="stands__says">{{ textOf(act.effect, locale) }}</p>
-            <p v-if="asked" class="stands__says">
-              {{ isolateFigures(t(asked.status === 'pending' ? 'legal.shared.waits' : 'legal.shared.approved', { n: asked.approval_id })) }}
-              <ApprovalsLink v-if="asked.status === 'pending'" class="stands__go" />
-            </p>
-            <div v-if="may.write" class="stands__acts">
-              <template v-if="isDraft">
-                <UiButton v-if="asked?.status === 'approved'" variant="primary" @click="acts.putOnRecord(act)">{{ t('legal.decision.record') }}</UiButton>
-                <UiButton v-else-if="!asked" variant="primary" @click="acts.askToRecord(act)">{{ t('legal.shared.askApproval') }}</UiButton>
-                <UiButton v-if="!act.masked" :loading="dialog.opening.value === 'revise'" @click="acts.revise(act)">{{ t('legal.record.change') }}</UiButton>
-                <UiButton variant="ghost" @click="acts.discard(act)">{{ t('legal.decision.discard') }}</UiButton>
-              </template>
-              <template v-else-if="stands">
-                <UiButton v-if="canReplace" variant="primary" @click="acts.markReplaced(act)">{{ t('legal.decision.replaced.action') }}</UiButton>
-                <UiButton v-if="canLead" :loading="dialog.opening.value === 'led'" @click="acts.ledTo(act)">{{ t('legal.decision.led.title') }}</UiButton>
-                <UiButton v-if="act.kind === 'shareholder_meeting'" @click="acts.draft(null, { authorising_act_id: act.id, decision_mode: 'meeting', decided_on: act.decided_on, decided_by_body: act.decided_by_body })">{{ t('legal.decision.resolution') }}</UiButton>
-                <UiButton v-if="!act.masked" @click="acts.replace(act)">{{ t('legal.decision.replace') }}</UiButton>
-                <UiButton v-if="!goingBack" variant="ghost" @click="acts.askToWithdraw(act)">{{ t('legal.decision.back.title') }}</UiButton>
-              </template>
-            </div>
-          </Tile>
-        </template>
+      </RecordLead>
+
+      <div v-if="act.outcome || near.length > 0 || act.documents?.length > 0" class="beside">
         <Paper v-if="act.outcome || near.length > 0" :title="t('legal.decision.near.title')">
           <ul class="near">
             <li v-if="act.outcome">
@@ -139,7 +141,7 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
             <li v-for="paper in act.documents" :key="paper.id"><bdi>{{ paper.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale, paper.title, paper.title_ar) }}</bdi></li>
           </ul>
         </Paper>
-      </Gripping>
+      </div>
 
       <Paper v-for="request in act.requests.filter(({ does }) => does === 'withdraw')" :key="request.approval_id" :title="t('legal.decision.request.withdraw')">
         <p v-if="request.reason" class="card__line"><bdi>{{ request.reason }}</bdi></p>
@@ -157,13 +159,13 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
 </template>
 
 <style scoped>
-.stands__quiet { margin: 0; color: var(--text-3); }
 .stands__says { margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); }
-.stands__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-3); }
+.stands__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 .stands__go { font-weight: var(--weight-name); color: inherit; }
-.card__title { margin: var(--space-5) 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.card__title { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .card__list { margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-2); line-height: var(--leading-read); }
 .card__line { margin: var(--space-2) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.beside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--frame-gap); }
 .near, .papers { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
 .near__label { display: block; font-size: var(--type-1); color: var(--text-3); }
 </style>

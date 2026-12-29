@@ -1,17 +1,17 @@
 <script setup>
 /*
  * Public pages of others that name us. A fact, a possible issue and a question are told apart, each with the strength of its signs, and nobody
- * is accused. The page that waits stands on the signal and a complaint that recurs under it; where there is neither, the months have the whole
+ * is accused. Each page is a ball on the month it was found, in amber where there is something to ask. The page that waits stands on the signal and a complaint that recurs under it; where there is neither, the months have the whole
  * width and one line each says so beside them.
  */
 import { computed } from 'vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MentionList from '../../../components/strategy/presence/MentionList.vue';
+import MentionMonths from '../../../components/strategy/presence/MentionMonths.vue';
 import MentionRecord from '../../../components/strategy/presence/MentionRecord.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import Posts from '../../../components/marks/Posts.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
@@ -42,7 +42,7 @@ const concerns = computed(() => (list.meta.value?.recurring ?? []).map((one) => 
 const months = computed(() => {
     const all = list.meta.value?.months ?? [];
 
-    return all.some(({ pages }) => pages > 0) ? all.map((one) => ({ key: one.month, name: formatBucket(`${one.month}-01`, 'month', locale.value), value: one.pages, more: `${word('toAsk')}: ${count(one.to_ask)}` })) : [];
+    return all.some(({ pages }) => pages > 0) ? all.map((one) => ({ key: one.month, name: formatBucket(`${one.month}-01`, 'month', locale.value), value: one.pages, asks: one.to_ask, more: `${word('toAsk')}: ${count(one.to_ask)}` })) : [];
 });
 const asks = computed(() => (list.meta.value?.months ?? []).reduce((all, one) => all + one.to_ask, 0));
 /** What nobody has looked into yet and has something to ask, in the order of the list. */
@@ -66,12 +66,13 @@ const name = () => dialog.ask({
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('months')" :wide="12" :grips="grips">
             <div class="months" :class="{ 'months--alone': waiting.length === 0 && concerns.length === 0 }">
-              <Posts :items="months" hue="violet" kind="count" :label="word('months')" :axis="false" :height="230" :now="-1" />
+              <MentionMonths :months="months" :label="word('months')" />
               <div class="months__says">
-                <p class="note">{{ isolateFigures(`${word('toAsk')}: ${count(asks)}`) }}. {{ word('monthsNote') }}</p>
+                <p class="asks" :class="{ 'asks--some': asks > 0 }"><b class="num">{{ count(asks) }}</b> <span>{{ word('toAsk') }}</span></p>
                 <!-- That nothing waits, and that nothing recurs, is a line each and no panel. -->
                 <p v-if="waiting.length === 0" class="calm"><UiIcon name="done" :size="16" />{{ word('noneWaits') }}</p>
                 <p v-if="concerns.length === 0" class="calm">{{ word('noneRecurs') }}</p>
+                <p class="note">{{ word('monthsNote') }}</p>
               </div>
             </div>
           </Tile>
@@ -89,7 +90,10 @@ const name = () => dialog.ask({
 
 <style scoped>
 .concerns { margin: 0; list-style: disc; padding-inline-start: var(--space-5); font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
-.note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.asks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; font-size: var(--type-3); font-weight: var(--weight-word); line-height: var(--leading-head); }
+.asks b { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.asks--some b { color: var(--amber-ink); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .months { display: grid; gap: var(--space-3); min-width: 0; }
 .months__says { display: grid; align-content: end; gap: var(--space-2); min-width: 0; }
 .calm { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
