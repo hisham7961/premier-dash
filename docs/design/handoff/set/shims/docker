@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# There is no container of PostgreSQL on this machine: what is asked of it goes to the server at 127.0.0.1, which has the same version.
+export PGHOST=127.0.0.1
+[ "${1:-}" = exec ] || { echo "docker (shim): only exec is known" >&2; exit 2; }
+shift; [ "${1:-}" = -i ] && shift; shift
+exec "$@"

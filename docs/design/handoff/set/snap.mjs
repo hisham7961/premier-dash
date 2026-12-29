@@ -10,6 +10,8 @@ const opt = (name, other) => (args.find((a) => a.startsWith(`--${name}=`)) ?? `-
 const out = opt('out', 'snaps'), base = `http://127.0.0.1:${opt('port', '8501')}`, scale = Number(opt('scale', '1')), moving = args.includes('--moving');
 mkdirSync(out, { recursive: true });
 const tokens = JSON.parse(readFileSync(opt('tokens', '/tmp/premier-v4/tmp/design/tokens.json'), 'utf8'));
+// A tree that is served by its development server (dev.sh) hands out its parts from another port, which the policy of the page does not name.
+const dev = await fetch(`${base}/`).then((r) => r.text()).then((t) => t.includes('/@vite/client')).catch(() => false);
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 const browser = await chromium.launch();
 const jobs = args.filter((a) => !a.startsWith('--')).map((a) => a.split('|'));
@@ -17,7 +19,7 @@ let bad = 0;
 async function one([name, path, corner, ...rest]) {
     const [locale, theme, w, h] = corner.split('-');
     const width = Number(w), phone = width < 600, height = Number(h ?? (phone ? 844 : 900));
-    const context = await browser.newContext({ viewport: { width, height }, locale, deviceScaleFactor: scale, reducedMotion: moving ? 'no-preference' : 'reduce', hasTouch: phone });
+    const context = await browser.newContext({ bypassCSP: dev, viewport: { width, height }, locale, deviceScaleFactor: scale, reducedMotion: moving ? 'no-preference' : 'reduce', hasTouch: phone });
     const page = await context.newPage(); const said = new Set();
     page.on('pageerror', (e) => said.add(e.message.slice(0, 140)));
     page.on('console', (m) => { if (m.type() === 'error') said.add(m.text().slice(0, 140)); });
