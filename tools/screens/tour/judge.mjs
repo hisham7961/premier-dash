@@ -109,8 +109,27 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
     const written = (rgb) => `#${rgb.slice(0, 3).map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`;
 
     const grounded = new Map();
-    /** What an svg is filled with: one colour, each of a gradient's, or each of a pattern's and what is seen between them. */
-    const fillsOf = (el) => {
+    /** The colour a straight gradient of a drawing has at a spot of the shape it fills. All of its colours where it is of another kind, for then the worst of them counts. */
+    const stopAt = (el, what, stops, spot) => {
+        const away = spot && what?.localName === 'linearGradient' && stops.length > 1 && ['gradientTransform', 'spreadMethod', 'href'].every((one) => !what.hasAttribute(one)) ? el.getScreenCTM() : null;
+        if (!away) return stops;
+        const isOfTheShape = what.gradientUnits.baseVal === 2;
+        const ends = [what.x1, what.y1, what.x2, what.y2].map(({ baseVal: { unitType, valueInSpecifiedUnits: value } }) => (unitType === 1 ? value : unitType === 2 && isOfTheShape ? value / 100 : null));
+        const box = el.getBBox();
+        if (ends.includes(null) || (isOfTheShape && (box.width === 0 || box.height === 0))) return stops;
+        const at = new DOMPoint(...spot).matrixTransform(away.inverse());
+        const [x, y] = isOfTheShape ? [(at.x - box.x) / box.width, (at.y - box.y) / box.height] : [at.x, at.y];
+        const [x1, y1, x2, y2] = ends;
+        const far = ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / Math.max(1e-9, (x2 - x1) ** 2 + (y2 - y1) ** 2);
+        const places = [...what.querySelectorAll('stop')].map((one) => one.offset.baseVal);
+        const next = places.findIndex((one) => one >= far);
+        if (next <= 0) return [stops[next === 0 ? 0 : stops.length - 1]];
+        const part = (far - places[next - 1]) / Math.max(1e-6, places[next] - places[next - 1]);
+
+        return [stops[next].map((one, i) => stops[next - 1][i] + (one - stops[next - 1][i]) * part)];
+    };
+    /** What an svg is filled with: one colour, that of a gradient at the spot, or each of a pattern's and what is seen between them. */
+    const fillsOf = (el, spot = null) => {
         const { fill, fillOpacity } = styleOf(el);
         if (fill === 'none') return [];
         const covers = (rgba, part) => [rgba[0], rgba[1], rgba[2], rgba[3] * part * Number(fillOpacity)];
@@ -118,11 +137,12 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         if (!named) return [covers(colour(fill), 1)];
         const what = document.getElementById(named[1]);
         const stops = [...what?.querySelectorAll('stop') ?? []].map((stop) => covers(colour(styleOf(stop).stopColor), Number(styleOf(stop).stopOpacity)));
-        if (what?.localName !== 'pattern') return stops;
+        if (what?.localName !== 'pattern') return stopAt(el, what, stops, spot);
 
         return [...[...what.querySelectorAll('rect, path, circle')].flatMap((one) => (styleOf(one).fill.startsWith('url') || styleOf(one).fill === 'none' ? [] : [covers(colour(styleOf(one).fill), Number(styleOf(one).opacity))])), [0, 0, 0, 0]];
     };
     const laid = new Map();
+    const marked = new Map();
     const colours = (image) => (image.match(/(?:rgba?|color|oklch|oklab|lab|lch|hsla?|hwb)\((?:[^()]|\([^()]*\))*\)/g) ?? []).map(colour);
     /** The colour a plain gradient of a box has at a spot. All of its colours where it is of another kind, for then the worst of them counts. */
     const colourAt = (image, { left, top, width, height }, x, y) => {
@@ -171,7 +191,7 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         const shapes = [...svg.querySelectorAll('rect, path, circle, ellipse, polygon')].filter((one) => one.compareDocumentPosition(word) & Node.DOCUMENT_POSITION_FOLLOWING && !one.closest('defs, pattern, clipPath, mask, symbol') && shown(one));
         const seen = spotsOf(word).flatMap(([x, y]) => shapes.reduce((under, one) => {
             const away = one.getScreenCTM();
-            const fills = away === null || !one.isPointInFill(new DOMPoint(x, y).matrixTransform(away.inverse())) ? [] : fillsOf(one);
+            const fills = away === null || !one.isPointInFill(new DOMPoint(x, y).matrixTransform(away.inverse())) ? [] : fillsOf(one, [x, y]);
             const part = fills.length === 0 ? 0 : fadedIn(one, svg);
 
             return fills.length === 0 ? under : fills.flatMap((fill) => under.map((below) => over([fill[0], fill[1], fill[2], fill[3] * part], below))).slice(0, 24);
@@ -201,18 +221,26 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         return path.isPointInFill(new DOMPoint(box.left + box.width / 2, box.top + box.height / 2).matrixTransform(away.inverse()));
     };
 
-    /** What can be painted behind an element: one colour, or each of a gradient's. Null over a picture. */
-    function behind(el) {
+    /** Whether something is laid under any of those an element stands in: what is behind its words then depends on where they stand. */
+    const isLaidUnder = (el) => {
+        if (!el.parentElement) return false;
+        if (!marked.has(el)) marked.set(el, laidIn(el.parentElement).some(([, , one]) => one !== el) || isLaidUnder(el.parentElement));
+
+        return marked.get(el);
+    };
+
+    /** What can be painted behind the words of an element, looked for in it and in whatever it stands in: one colour, or each of a gradient's. Null over a picture. */
+    function behind(el, words = el) {
         if (!el) return [theme === 'dark' ? [18, 18, 18] : [255, 255, 255]];
         if (grounded.has(el)) return grounded.get(el);
         const style = styleOf(el);
         const [flat, images] = [colour(style.backgroundColor), listOf(style.backgroundImage).filter((one) => one !== 'none')];
         // The ground of what stands on nothing of its own is that of whatever it stands in.
         const under = flat[3] < 1 && el.parentElement ? drawnIn(el.parentElement) : null;
-        let grounds = flat[3] === 1 ? [flat] : behind(under && !isOn(under.path, el) ? el.parentElement.parentElement : el.parentElement);
+        let grounds = flat[3] === 1 ? [flat] : behind(under && !isOn(under.path, el) ? el.parentElement.parentElement : el.parentElement, words);
         if (flat[3] < 1 && grounds !== null && el.parentElement) {
             const marks = laidIn(el.parentElement).filter(([, , one]) => one !== el);
-            const spots = marks.length > 0 ? spotsOf(el) : [];
+            const spots = marks.length > 0 ? spotsOf(words) : [];
             if (spots.length > 0) {
                 const seen = spots.flatMap(([x, y]) => marks.reduce((under, [fills, { left, right, top, bottom }]) => (x > left && x < right && y > top && y < bottom ? fills(x, y).flatMap((fill) => under.map((ground) => over(fill, ground))) : under), grounds));
                 grounds = [...new Map(seen.map((one) => [written(one), one])).values()].slice(0, 24);
@@ -230,7 +258,7 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         }
         const shape = drawnIn(el);
         if (shape && grounds !== null) grounds = shape.stops.flatMap((one) => grounds.map((ground) => over(one, ground))).slice(0, 12);
-        grounded.set(el, grounds);
+        if (!isLaidUnder(el)) grounded.set(el, grounds);
 
         return grounds;
     }

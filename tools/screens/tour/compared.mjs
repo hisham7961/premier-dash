@@ -300,14 +300,15 @@ export function askedOf(before, after, forms = new Map(), around = []) {
 /**
  * Which of what was found has a reason that somebody wrote down.
  *
- * @param {object[]} reasons `{ page, what, why }`: `page` the name of the page or a pattern of it, `what` a pattern of what is missing
+ * @param {object[]} reasons `{ page, what, after, why }`: `page` the name of the page or a pattern of it, `what` a pattern of what is missing,
+ *   `after` a pattern of the press it came after, where only what that press brought is meant
  */
 export function explained(found, page, reasons = []) {
     const open = {};
     const told = [];
     for (const [kind, all] of Object.entries(found)) {
         open[kind] = all.filter((one) => {
-            const reason = reasons.find((each) => (!each.page || new RegExp(`^(?:${each.page})$`).test(page)) && new RegExp(each.what).test(one.what));
+            const reason = reasons.find((each) => (!each.page || new RegExp(`^(?:${each.page})$`).test(page)) && new RegExp(each.what).test(one.what) && (!each.after || (one.by ?? []).some((way) => new RegExp(each.after).test(way))));
             if (reason) told.push({ ...one, found: kind, why: reason.why });
             return !reason;
         });

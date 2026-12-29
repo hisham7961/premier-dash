@@ -263,7 +263,7 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
         <DataTable v-if="items.length" :columns="columns" :rows="items" :empty-text="t('table.noResults')">
           <template #cell-description="{ row }">
             <bdi>{{ row.description || row.product_name || '\u2014' }}</bdi>
-            <span v-if="row.sku" class="line__sku">{{ row.sku }}</span>
+            <span v-if="row.sku" class="line__sku" data-code>{{ row.sku }}</span>
             <span v-if="row.product_name && row.product_name !== row.description" class="line__was"><bdi>{{ row.product_name }}</bdi></span>
             <span v-if="SAID_OF_A_LINE.includes(row.counts_as)" class="line__counts">{{ t(`orders.countsAs.${row.counts_as}`) }}</span>
           </template>

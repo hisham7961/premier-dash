@@ -89,6 +89,12 @@ test('a name that was changed on purpose is no loss, and one that was not is', (
     assert.equal(lost(explained(compared(page(), after), 'budgets', [{ page: 'cash-flow', what: 'Plan an amount', why: 'it is part of the bar of acts now' }]).open), 1);
 });
 
+test('a reason that names the press holds for what that press brought, and for nothing else', () => {
+    const found = { gone: [{ kind: 'word', what: 'Decisions', by: ['Search the center'] }, { kind: 'word', what: 'Decisions' }, { kind: 'word', what: 'Decisions', by: ['Filters'] }] };
+    const { open, told } = explained(found, 'legal', [{ page: 'legal', what: '^Decisions$', after: '^Search the center$', why: 'the records are found by the same search under the names of their registers' }]);
+    assert.deepEqual([open.gone.length, told.length], [2, 1]);
+});
+
 test('what a page asks for, and what it would send, is compared as well', () => {
     const asks = (more) => compared(page(), { ...page(), ...more }).asks.map(({ kind }) => kind);
     assert.deepEqual(asks({ asks: [] }), ['gone']);

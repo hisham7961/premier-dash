@@ -14,6 +14,8 @@ const tokens = JSON.parse(readFileSync(opt('tokens', '/tmp/premier-v4/tmp/design
 // A tree that is served by its development server (dev.sh) hands out its parts from another port, which the policy of the page does not name.
 const dev = await fetch(`${base}/`).then((r) => r.text()).then((t) => t.includes('/@vite/client')).catch(() => false);
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+// The release before asks a font server for its letters; they are handed over from a folder.
+const S = '/tmp/premier-v4', hand = existsSync(`${S}/tmp/design/letters/fonts.css`) ? (await import(`${S}/wt/design/tools/screens/tour/letters.mjs`)).letters(`${S}/tmp/design/letters`) : null;
 const browser = await chromium.launch();
 const jobs = args.filter((a) => !a.startsWith('--')).map((a) => a.split('|')).flatMap(([name, path, corners, ...rest]) => corners.split(',').map((corner) => [name, path, corner, ...rest]));
 const files = jobs.map(([name, , corner]) => join(out, `${name}.${corner}.${opt('type', 'png')}`));
@@ -22,6 +24,7 @@ async function one([name, path, corner, ...rest]) {
     const [locale, theme, w, h] = corner.split('-');
     const width = Number(w), phone = width < 600, height = Number(h ?? (phone ? 844 : 900));
     const context = await browser.newContext({ bypassCSP: dev, viewport: { width, height }, locale, deviceScaleFactor: scale, reducedMotion: moving ? 'no-preference' : 'reduce', hasTouch: phone });
+    if (hand) await hand(context);
     const page = await context.newPage(); const said = new Set();
     page.on('pageerror', (e) => said.add(e.message.slice(0, 140)));
     page.on('console', (m) => { if (m.type() === 'error') said.add(m.text().slice(0, 140)); });

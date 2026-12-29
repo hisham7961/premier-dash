@@ -119,7 +119,7 @@
     --info-tint: var(--up);
     /* A control at rest and under the pointer, one step from whatever ground it stands on. */
     --control: color-mix(in srgb, var(--text) 7%, transparent);
-    --control-lit: color-mix(in srgb, var(--text) 13%, transparent);
+    --control-lit: color-mix(in srgb, var(--text) 12%, transparent);
     /* The light on a piece by its former names. */
     --tile-a: var(--fill-a);
     --tile-b: var(--fill-b);
@@ -535,7 +535,7 @@ html[dir='rtl'] .mirror {
 /* A large figure: its whole part leads, and the places after the point and the currency stand back from it. */
 .big { font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .big .fig { gap: 0 6px; }
-.big .fig__after:not(.fig__after--told) { font-size: 0.52em; font-weight: var(--weight-word); }
+.big .fig__after:not(.fig__after--told) { font-size: max(0.52em, var(--type-0)); font-weight: var(--weight-word); }
 .big .fig__code { font-size: max(var(--type-0), 0.34em); font-weight: var(--weight-word); }
 .block { --tiny: color-mix(in srgb, var(--on) 46%, transparent); }
 .block .change,

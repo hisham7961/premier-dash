@@ -132,7 +132,7 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-block-start: auto; }
 .rec__label { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .rec__value { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
-.rec__value :deep(.fig__after), .rec__value :deep(.fig__code) { font-size: 0.5em; }
+.rec__value :deep(.fig__after), .rec__value :deep(.fig__code) { font-size: max(0.5em, var(--type-0)); }
 .rec__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); max-inline-size: 60ch; margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .rec__moved { font-size: var(--type-0); }
 .rec__told { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }

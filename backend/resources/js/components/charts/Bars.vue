@@ -152,7 +152,7 @@ watch(lines, () => {
 @container (max-width: 560px) {
     .bars__list { grid-template-columns: [name] minmax(0, 1fr) [figure] auto; column-gap: var(--space-3); }
     .bars__list.is-ranked { grid-template-columns: [mark] auto [name] minmax(0, 1fr) [figure] auto; }
-    .bars__row { row-gap: var(--space-2); padding-block: 9px; }
+    .bars__row { row-gap: var(--space-2); padding-block: var(--space-2); }
     .bars__mark { align-self: start; padding-block-start: 2px; }
     .bars__track { grid-column: name / -1; grid-row: 2; block-size: 12px; }
     .bars__nought { position: absolute; inset-block: -13px; inline-size: 1.5px; background: var(--rest-lit); }

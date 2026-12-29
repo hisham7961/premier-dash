@@ -1,5 +1,8 @@
 [
-    { "kind": "colour", "file": "WhoFace|OfficerMark|OfficeStage|/office/", "why": "The people of the workforce keep their portraits, and the Virtual Office its light and its rooms (docs/design/SYSTEM.md)." },
+    { "kind": "colour", "file": "WhoFace|OfficerMark|OfficeStage|/office/|/arrange/", "why": "The people of the workforce keep their portraits, and the Virtual Office its light and its rooms (docs/design/SYSTEM.md)." },
+    { "kind": "gradient", "file": "WhoFace|OfficerMark|OfficeStage|/office/|/arrange/", "why": "The same: the light of a room falls as it falls, and is no ground of the house." },
+    { "kind": "shadow", "file": "WhoFace|OfficeStage|/office/|/arrange/", "why": "The same: who stands in a room, and a sign in front of its wall, throw the shadow of that room." },
     { "kind": "colour", "file": "CompanyChip|CompanyMark|CompanyTag", "why": "Each company has a colour of its own, mixed for the ground it stands on (resources/js/composables/companyChips)." },
-    { "kind": "space", "file": "^App\\.vue$", "what": "96px", "why": "Every page keeps clear of the dock beside it, which is as wide as this." }
+    { "kind": "space", "file": "^App\\.vue$", "what": "^a space of (?:104|284)px$", "why": "Every page keeps clear of the rail beside it, which is as wide as this at rest and with its names." },
+    { "kind": "size", "file": "ui/FigureText\\.vue$", "why": "The currency and the places after the point are quiet: they are written at a part of the figure they stand in, whatever its size." }
 ]

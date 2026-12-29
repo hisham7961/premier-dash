@@ -84,7 +84,7 @@ const request = computed(() => t('states.askInWords', { names: names.value, addr
   >
     <div v-if="!auth.isFromOutside && told.isLoading.value" class="coming" aria-busy="true"><span class="skeleton" /><span class="skeleton" /></div>
     <p v-if="whom" class="whom">{{ whom }}</p>
-    <p v-if="attempted" class="attempted"><bdi dir="ltr">{{ attempted }}</bdi></p>
+    <p v-if="attempted" class="attempted"><bdi dir="ltr" data-code>{{ attempted }}</bdi></p>
     <!-- Somebody refused at the start has no page of their own to be sent to. -->
     <div class="ways">
       <UiButton v-if="attempted !== '/'" to="/" variant="primary">{{ t(auth.isFromOutside ? 'legal.portal.title' : auth.pageOf('dashboard') ? 'nav.dashboard' : 'states.start') }}</UiButton>

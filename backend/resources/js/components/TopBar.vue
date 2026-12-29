@@ -33,6 +33,8 @@ const { here } = useAreas();
 const called = computed(() => [...here.value?.pages ?? [], ...(here.value?.groups ?? []).flatMap(({ pages }) => pages)].find(({ current }) => current)?.label
     ?? (route?.meta?.label ? t(route.meta.label) : ''));
 const role = computed(() => (locale.value === 'ar' ? auth.user?.role?.name_ar : auth.user?.role?.name));
+/** The round button of the person is called by the person as well: it shows a sign and no name. */
+const whose = computed(() => [t('nav.person'), auth.user?.name].filter(Boolean).join(': '));
 
 /** The search is a place of its own: the map with its field in hand. */
 const look = () => ui.openMap({ looks: true });
@@ -71,7 +73,7 @@ async function signOut() {
     <router-link v-if="!narrow && opens('/assistant')" to="/assistant" class="bar__round" :aria-label="t('nav.assistant')" :title="t('nav.assistant')"><UiIcon name="assistant" /></router-link>
     <router-link v-if="!narrow && opens('/notifications')" to="/notifications" class="bar__round" :aria-label="t('nav.notifications')" :title="t('nav.notifications')"><UiIcon name="notifications" /></router-link>
 
-    <DropMenu look="round" class="bar__person" :label="t('nav.person')">
+    <DropMenu look="round" class="bar__person" :label="whose">
       <template #opener><UiIcon name="person" /></template>
       <template #default="{ close }">
         <span class="who">

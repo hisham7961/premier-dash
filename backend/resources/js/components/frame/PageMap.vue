@@ -26,7 +26,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close']);
 
-const { t } = useI18n();
+const { t, tn } = useI18n();
 const auth = useAuthStore();
 const route = useRoute();
 const { everywhere } = useNamedPages();
@@ -74,6 +74,8 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
           <button type="button" class="map__area block" :class="[`block--${hueOnTheMap(one.key)}`, { 'map__area--on': one.key === chosen, 'map__area--last': at === areas.length - 1 && at % 2 === 0 }]" :style="{ '--i': at }" :aria-expanded="one.key === chosen" aria-controls="map-pages" @click="chosen = one.key">
             <CenterLight :center="centerOfMenu(one.key)" class="map__light" />
             <UiIcon :name="one.icon" :size="20" /><span class="map__called">{{ one.name }}</span>
+            <!-- How much waits in it, where anything does: in a small window the rail that says so is not there. -->
+            <span v-if="one.waiting > 0" class="map__waits">{{ tn('nav.waiting', one.waiting) }}</span>
           </button>
         </template>
           <div v-if="area" id="map-pages" ref="pagesBox" class="map__pages ink" :class="{ 'map__pages--one': parts.length === 1 }">
@@ -104,11 +106,13 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
 /* What was found takes the place of the map. */
 .map:has(.search__panel) .map__all { display: none; }
 .map__all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--frame-gap); }
-.map__area { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); min-block-size: 104px; padding: var(--space-4); overflow: clip; border: 0; border-radius: var(--corner-inner); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; cursor: pointer; animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 28ms); transition: scale var(--time-quick) var(--spring), opacity var(--time-quick) var(--spring); }
+.map__area { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: var(--space-3); min-block-size: 104px; padding: var(--space-4); overflow: clip; border: 0; border-radius: var(--corner-inner); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; cursor: pointer; animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 28ms); transition: scale var(--time-quick) var(--spring), opacity var(--time-quick) var(--spring); }
 .map__area:not(.map__area--on) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent); }
 .map__area:hover { scale: 1.02; }
 .map__area:active { scale: 0.98; }
 .map__area:focus-visible { outline: 3px solid var(--signal-ink); outline-offset: 2px; }
+.map__called { grid-row: 2; grid-column: 1 / -1; }
+.map__waits { grid-row: 1; grid-column: 2; align-self: start; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-head); }
 .map__light { z-index: -1; opacity: 0.5; }
 .map__glow { z-index: -1; inset-block-start: auto; block-size: 55%; opacity: 0.55; }
 /* The chosen one says so by its ring and its weight, and the others do not lose their colour. */
@@ -133,8 +137,7 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
     .map { gap: var(--space-3); }
     .map__find :deep(.search__field) { min-block-size: 56px; font-size: var(--type-2); padding-inline: var(--space-7) var(--space-3); }
     .map__find :deep(.search__mark) { inset-block-start: 28px; inset-inline-start: var(--space-4); inline-size: 20px; block-size: 20px; }
-    .map__area { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-2); min-block-size: 62px; padding: var(--space-2) var(--space-3); font-size: var(--type-1); }
-    .map__area > :deep(svg:not(.map__light)) { flex: none; }
+    .map__area { min-block-size: 62px; padding: var(--space-2) var(--space-3); font-size: var(--type-1); }
     .map__area--last { grid-column: 1 / -1; }
 }
 @media (min-width: 640px) and (max-width: 899px) {
@@ -152,10 +155,15 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
     .map__page { min-block-size: 40px; }
     .map__more { inset-block-end: calc(-1 * var(--space-5)); }
 }
-/* In a low window the mark stands beside the name, and the name is whole. */
+@media (max-width: 899px), (max-height: 820px) {
+    .map__area { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 0 var(--space-2); }
+    .map__area > :deep(svg:not(.map__light)) { grid-row: 1 / span 2; }
+    .map__called { grid-row: 1; grid-column: 2; }
+    .map__waits { grid-row: 2; justify-self: start; padding: 0; background: none; color: inherit; }
+}
+/* In a low window the mark stands beside the name, and the name is whole. What waits stands under it. */
 @media (min-width: 900px) and (max-height: 820px) {
     .map__all { block-size: clamp(360px, calc(92dvh - 176px), 660px); }
-    .map__area { flex-direction: row; align-items: center; justify-content: flex-start; padding-block: var(--space-1); font-size: var(--type-1); }
-    .map__area > :deep(svg:not(.map__light)) { flex: none; }
+    .map__area { padding-block: var(--space-1); font-size: var(--type-1); }
 }
 </style>
