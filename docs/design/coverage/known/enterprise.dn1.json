@@ -151,6 +151,11 @@
       "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
       "what": "^GET /enterprise/views/\\S+, by a press$|^GET /enterprise/(companies|views)/\\S+ by a press$",
       "why": "A request behind a press is made when that press is made. These pages have more to press than before (the areas, the word More, each chosen filter and its removal), so the walk reaches other presses. A row opens what it opened, and the order of a list is chosen over it or by the head of its column."
+    },
+    {
+      "page": "enterprise.integrations",
+      "what": "^0 \"(محدّث|لم يستجب قط|متأخر أو متوقف)\"|^1 \"(من أصل|متأخر أو متوقف)\"|^6 \"من أصل\"|^\"إلغاء التصفية\" \\(button\\)|^\"خيارات أخرى 1\"",
+      "why": "These are the sources of one provider after it was chosen. The way through the page now chooses another first, so the window with that provider was opened by hand on 2026-12-29: one behind, nought up to date, nought never answered, and the button that takes the choice away beside the search."
     }
   ]
 }
