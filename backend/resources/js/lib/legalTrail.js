@@ -45,6 +45,19 @@ function listOf(router, { params, query, meta }, known = null) {
     });
 }
 
+/**
+ * The register a record is kept in, for whichever company is in view: past the record a page belongs
+ * to, where it is one step inside of it, and without the company the address was about.
+ */
+export function registerOf(router, route) {
+    const place = listOf(router, route);
+    if (place === null) return null;
+    if (Object.values(place.params).some((value) => /^\d+$/.test(value))) return registerOf(router, place);
+    const { entity, company, ...query } = place.query;
+
+    return router.resolve({ name: place.name, params: place.params, query });
+}
+
 /** The page the reader came from, or null where the address holds nothing this application would open for them. */
 function placeBefore(router, route, opens) {
     const path = route.query.back;

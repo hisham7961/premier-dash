@@ -64,7 +64,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
 </script>
 
 <template>
-  <figure ref="host" class="falls" :style="isListed ? { paddingBlockStart: `${height}px` } : { blockSize: `${height}px` }" :aria-label="label" role="group" tabindex="0" v-on="on">
+  <div ref="host" class="falls" :style="isListed ? { paddingBlockStart: `${height}px` } : { blockSize: `${height}px` }" :aria-label="label" role="group" tabindex="0" v-on="on">
     <svg v-if="falls" :viewBox="`0 0 ${width} ${height}`" :width="width" :height="height" aria-hidden="true">
       <defs>
         <linearGradient :id="`${id}t`" gradientUnits="userSpaceOnUse" :x1="falls.x0" y1="0" :x2="falls.xEnd" y2="0"><stop offset="0" style="stop-color: var(--trunk)" /><stop offset="0.8" style="stop-color: var(--trunk)" /><stop offset="1" style="stop-color: var(--violet-hue)" /></linearGradient>
@@ -99,8 +99,8 @@ const quiet = (key) => near.value !== null && near.value !== key;
       <li><svg width="12" height="12"><rect width="12" height="12" rx="4.5" :style="{ fill: `var(--${goalHue}-hue)` }" /></svg><span dir="auto">{{ goal.name }} <b class="num">{{ goal.share }}</b> {{ goal.of }}</span><b class="num">{{ goal.say }}</b></li>
     </ul>
     <span class="sr-only" aria-live="polite">{{ told ? `${told.name}: ${told.say}` : '' }}</span>
-    <figcaption class="sr-only"><ul><li v-for="one in [...sources, ...drops, goal]" :key="one.key">{{ one.name }}: {{ one.say }}<template v-if="one.note">, {{ one.note }}</template><template v-if="one.share">, {{ one.share }} {{ one.of }}</template></li></ul></figcaption>
-  </figure>
+    <div class="sr-only"><ul><li v-for="one in [...sources, ...drops, goal]" :key="one.key">{{ one.name }}: {{ one.say }}<template v-if="one.note">, {{ one.note }}</template><template v-if="one.share">, {{ one.share }} {{ one.of }}</template></li></ul></div>
+  </div>
 </template>
 
 <style scoped>

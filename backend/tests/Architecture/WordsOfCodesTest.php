@@ -28,6 +28,7 @@ use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
 use App\Domain\Legal\Documents\Correspondence\StatementSupport;
+use App\Domain\Legal\Documents\Contracts\ContractVocabulary;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentExpiry;
 use App\Domain\Legal\Documents\Reading\NoticeBeforeTheEnd;
@@ -349,6 +350,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.compliance.markets' => [ModuleCoverage::NO_APPROVED_RULE, ModuleCoverage::NOT_SETTLED, ModuleCoverage::NOT_VERIFIED],
 
             // Trade across borders
+            'legal.contractText.column' => ContractVocabulary::KINDS,
             'legal.crossBorder.agreement.basis' => CrossBorderVocabulary::ALLOCATION_BASES,
             'legal.crossBorder.agreement.dayCount' => CrossBorderVocabulary::DAY_COUNTS,
             'legal.crossBorder.agreement.kind' => CrossBorderVocabulary::ARRANGEMENT_KINDS,

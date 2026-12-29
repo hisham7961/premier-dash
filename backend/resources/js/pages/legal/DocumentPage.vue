@@ -21,23 +21,22 @@ import DocumentUses from '../../components/legal/documents/DocumentUses.vue';
 import DocumentValues from '../../components/legal/documents/DocumentValues.vue';
 import DocumentVersions from '../../components/legal/documents/DocumentVersions.vue';
 import DotCount from '../../components/layout/DotCount.vue';
-import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
+import RecordLead from '../../components/legal/RecordLead.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
-import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import UploadDialog from '../../components/legal/documents/UploadDialog.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { saveResponse } from '../../lib/download.js';
-import { FILE_NOTE, named, titleOf } from '../../lib/legalWords.js';
+import { FILE_NOTE, nameOf, named, titleOf } from '../../lib/legalWords.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCopies } from '../../composables/useCopies.js';
-import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useFollowing, WHILE_A_FILE_WAITS } from '../../composables/useBooks.js';
 import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
 import { useI18n } from '../../i18n/index.js';
@@ -49,7 +48,7 @@ const words = useLegalVocabulary();
 words.ensure('documents');
 
 const id = useRecordId('document');
-const record = useEntityResource((entity, signal) => api.document(entity, id.value, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.document(entity, id.value, signal), () => id.value);
 const paper = computed(() => record.data.value?.data ?? null);
 useFollowing(record, () => paper.value?.file?.state === 'waiting', WHILE_A_FILE_WAITS);
 
@@ -64,9 +63,11 @@ const title = computed(() => {
 
     return titleOf(paper.value, locale.value) ?? t('legal.document.nameWithheld');
 });
-const kind = computed(() => (paper.value
-    ? (paper.value.masked && t('legal.document.namesWithheldWhy')) || words.label('documents', 'category_labels', paper.value.classification)
-    : null));
+const kind = computed(() => paper.value && words.label('documents', 'category_labels', paper.value.classification));
+/** Its number and who gave it, or that its names are kept from this reader. */
+const under = computed(() => (!paper.value ? null
+    : paper.value.masked ? t('legal.document.namesWithheldWhy')
+    : isolateFigures([paper.value.reference, nameOf(paper.value.authority, locale.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ')) || null));
 /** A kind of paper that never ends has nothing to count, and is not told that it lacks a date. Nor is a draft. */
 const ends = computed(() => !paper.value.drafted_as && (paper.value.expires_on !== null
     || (words.read('documents')?.expirable_categories ?? []).includes(paper.value.classification)));
@@ -83,6 +84,17 @@ const toSettle = computed(() => [...new Set([
     ...paper.value.values.filter(({ state }) => state === 'proposed').map(({ kind: key }) => t(`legal.document.valueKind.${key}`)),
     ...paper.value.clauses.filter(({ found, review_state: state }) => found && state === 'proposed').map(({ clause }) => words.label('documents', 'clause_labels', clause)),
 ])]);
+
+/** What the head says of it: how long it holds, or of a paper that never ends the day it was given. In its corner stands what was read off it and waits for somebody. */
+const leads = computed(() => ({
+    ...(ends.value ? { document: paper.value } : {
+        label: paper.value.issued_on ? t('legal.document.field.issued') : null,
+        statement: paper.value.issued_on ? formatDate(paper.value.issued_on, locale.value) : null,
+        large: true,
+    }),
+    standingTitle: t(toSettle.value.length > 0 ? 'legal.folder.toSettle' : 'legal.folder.settled'),
+    standsIn: toSettle.value.length > 0 ? 'lime' : null,
+}));
 
 /** Where what follows can be wrong or is not all there: words out of a picture, pages nobody read. */
 const doubt = computed(() => {
@@ -126,7 +138,7 @@ function replaced(document) {
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="kind" whose>
+  <LegalPage :title="title" :record="kind ?? t('legal.document.title')" :under="under" whose>
     <template #actions>
       <template v-if="paper">
         <AskButton v-if="isAskedAbout" kind="agreement" :id="paper.id" :label="title" />
@@ -163,19 +175,12 @@ function replaced(document) {
       <AlertBanner v-if="doubt" v-bind="doubt" />
       <AlertBanner v-for="warning in paper.file?.warnings ?? []" :key="warning" :title="t('legal.document.file.instructions')" :body="warning" />
 
-      <Gripping form="step" :rows="[150, 130]">
-        <template #lead="{ grips }">
-          <DocumentStanding v-if="ends" :document="paper" :grips="grips" @changed="changed" />
-          <DocumentDetails v-else :document="paper" leads :grips="grips" @changed="changed" />
+      <component :is="ends ? DocumentStanding : RecordLead" v-bind="leads" @changed="changed">
+        <template v-if="read.length > 0" #standing>
+          <DotCount :count="toSettle.length || read.length" :of="read.length" :lines="2" />
+          <p class="settle">{{ formatList(toSettle.length > 0 ? toSettle : read, locale) }}</p>
         </template>
-        <template v-if="read.length > 0" #beside="{ grips }">
-          <Tile :rank="toSettle.length > 0 ? 'signal' : null" :hue="toSettle.length > 0 ? null : 'teal'" :title="t(toSettle.length > 0 ? 'legal.folder.toSettle' : 'legal.folder.settled')" :wide="12" :grips="grips">
-            <DotCount :count="toSettle.length || read.length" :of="read.length" :lines="2" />
-            <p class="settle">{{ formatList(toSettle.length > 0 ? toSettle : read, locale) }}</p>
-          </Tile>
-        </template>
-        <DocumentLinks :document="paper" @changed="changed" />
-      </Gripping>
+      </component>
 
       <Desk>
         <DocumentValues :document="paper" @changed="changed" />
@@ -184,7 +189,8 @@ function replaced(document) {
         <DocumentVersions :document="paper" />
         <DocumentFile v-if="!says" :document="paper" @changed="changed" />
         <template #side>
-          <DocumentDetails v-if="ends" :document="paper" @changed="changed" />
+          <DocumentDetails :document="paper" @changed="changed" />
+          <DocumentLinks :document="paper" @changed="changed" />
           <DocumentCopies :document="paper" />
           <DocumentKeeping :document="paper" @changed="changed" />
           <DocumentFile v-if="says" :document="paper" @changed="changed" />
@@ -199,5 +205,5 @@ function replaced(document) {
 
 <style scoped>
 .newest { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--brand-ink); }
-.settle { margin: var(--space-3) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.settle { margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 </style>

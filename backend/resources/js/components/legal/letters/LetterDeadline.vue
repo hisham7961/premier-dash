@@ -7,7 +7,7 @@
  */
 import { computed, ref } from 'vue';
 import DayDialog from '../documents/DayDialog.vue';
-import AnswerLead from '../AnswerLead.vue';
+import RecordLead from '../RecordLead.vue';
 import LifeSpan from '../LifeSpan.vue';
 import QuoteText from '../QuoteText.vue';
 import RefusalNote from '../RefusalNote.vue';
@@ -22,7 +22,8 @@ import { useLetterActs } from './useLetterActs.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ letter: { type: Object, required: true }, grips: { type: Object, default: undefined } });
+defineOptions({ inheritAttrs: false });
+const props = defineProps({ letter: { type: Object, required: true } });
 const emit = defineEmits(['changed']);
 
 const { t, tn, locale } = useI18n();
@@ -105,7 +106,7 @@ async function chosen(value) {
 </script>
 
 <template>
-  <AnswerLead :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" kind="count" :grips="grips">
+  <RecordLead :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" kind="count" v-bind="$attrs">
     <template #answer>
       <p v-if="days !== null" class="line figures">{{ isolateFigures(t('legal.letter.deadline.by', { date: date(deadline.on) })) }}</p>
       <p v-else-if="lead.note" class="line">{{ isolateFigures(lead.note) }}</p>
@@ -125,7 +126,8 @@ async function chosen(value) {
       </p>
     </template>
     <template v-if="days !== null" #default><LifeSpan :from="letter.received_on ?? letter.sent_on" :to="deadline.on" :near="14" :first-name="t('legal.folder.arrived')" :last-name="t('legal.folder.answerDue')" /></template>
-  </AnswerLead>
+    <template v-if="$slots.standing" #standing><slot name="standing" /></template>
+  </RecordLead>
 
   <DayDialog
     :open="choosing"

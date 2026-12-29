@@ -6,15 +6,12 @@
  * the two there is.
  */
 import { computed } from 'vue';
-import AnswerLead from '../AnswerLead.vue';
-import FactGrid from '../FactGrid.vue';
-import Gripping from '../../layout/Gripping.vue';
+import RecordLead from '../RecordLead.vue';
 import Stations from '../../marks/Stations.vue';
-import Tile from '../../layout/Tile.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
-import { named, titleOf } from '../../../lib/legalWords.js';
+import { named } from '../../../lib/legalWords.js';
 import { openPlaces, toneOf } from '../../../lib/contractTexts.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -66,38 +63,14 @@ const notes = computed(() => {
         inUse !== null && inUse !== version && says('stillUsed', { n: number(inUse) }),
     ].filter(Boolean);
 });
-
-const versionOf = (title, n) => t('legal.contractText.versionOf', { title: named(title ?? t('legal.document.nameWithheld')), n: number(n) });
-const belongs = computed(() => {
-    const { contract, template, signed_paper: signed, paper, legal_entity_id: entity } = props.text;
-    const at = (name, params) => ({ name, params, query: { entity } });
-
-    return [
-        { key: 'kind', label: t('legal.contractText.begin.type'), value: inLocale(props.text.contract_type_label, 'name', locale.value) },
-        { key: 'language', label: t('legal.contractText.begin.language'), value: inLocale(props.text.language_label, 'name', locale.value) },
-        contract && { key: 'contract', label: t('legal.contractText.begin.record'), value: titleOf(contract, locale.value), to: contract.to },
-        template && { key: 'template', label: t('legal.contractText.begin.from'), value: versionOf(inLocale(template, 'title', locale.value), template.version), to: at('legal.contractText', { text: template.id }) },
-        signed && { key: 'signed', label: t('legal.contractText.end.paper'), value: t('legal.contractText.openPaper'), to: signed.to },
-        !signed && paper && { key: 'paper', label: t('legal.contractText.itsPaper'), value: t('legal.contractText.version', { n: number(paper.of_version) }), to: paper.to },
-    ].filter(Boolean);
-});
 </script>
 
 <template>
-  <Gripping form="step" :rows="[130, 110]">
-    <template #lead="{ grips }">
-      <AnswerLead :label="t('legal.contractText.stands')" :statement="inLocale(text.state_label, 'name', locale)" :why="why" :notes="notes" :grips="grips">
-        <template v-if="wrote" #answer><blockquote class="wrote"><bdi>{{ wrote }}</bdi></blockquote></template>
-        <Stations v-if="way" :items="way" :label="t('legal.contractText.stands')" />
-      </AnswerLead>
-    </template>
-    <!-- Where nothing is left to do, how it stands says so, and what it belongs to takes the place beside it. -->
-    <template #beside="{ grips }">
-      <Tile v-if="$slots.step" rank="signal" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips"><slot name="step" /></Tile>
-      <Tile v-else :title="t('legal.folder.belongs')" :wide="12" :grips="grips"><FactGrid :facts="belongs" /></Tile>
-    </template>
-    <Tile v-if="$slots.step" :title="t('legal.folder.belongs')" :wide="12"><FactGrid :facts="belongs" /></Tile>
-  </Gripping>
+  <RecordLead :label="t('legal.contractText.stands')" :statement="inLocale(text.state_label, 'name', locale)" :why="why" :notes="notes" :standing-title="t('legal.folder.nextStep')" stands-in="lime">
+    <template v-if="wrote" #answer><blockquote class="wrote"><bdi>{{ wrote }}</bdi></blockquote></template>
+    <template v-if="way" #default><Stations :items="way" :label="t('legal.contractText.stands')" /></template>
+    <template v-if="$slots.step" #standing><slot name="step" /></template>
+  </RecordLead>
 </template>
 
 <style scoped>

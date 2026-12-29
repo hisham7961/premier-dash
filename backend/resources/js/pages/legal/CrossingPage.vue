@@ -25,7 +25,7 @@ import StandingLead from '../../components/legal/StandingLead.vue';
 import UiButton from '../../components/UiButton.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useRecordResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useSupplyActs } from '../../components/legal/crossBorder/useSupplyActs.js';
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -43,7 +43,7 @@ const about = computed(() => route.meta.about);
 const id = computed(() => Number(route.params.id));
 
 const { entityId } = useLegalEntity();
-const resource = useEntityResource((entity, signal) => api.crossing(entity, about.value, id.value, signal), () => `${about.value}-${id.value}`);
+const resource = useRecordResource((entity, signal) => api.crossing(entity, about.value, id.value, signal), () => `${about.value}-${id.value}`);
 const supply = computed(() => resource.data.value?.data ?? null);
 
 const dialog = useDialog(() => resource.load());

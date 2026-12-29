@@ -3,9 +3,10 @@
  * and an answer that follows both. `components/legal/README.md` shows how a page puts them
  * together.
  */
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { EVERY, followedOver } from '../lib/everyCompany.js';
+import { registerOf } from '../lib/legalTrail.js';
 import { filingPeriodFor, filingPeriods } from '../lib/filingPeriods.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -23,6 +24,9 @@ export const fromTheFirstPage = (query) => Object.fromEntries(Object.entries(que
  * part of the page that is drawn in the meantime would choose that one again.
  */
 let onTheirWay = 0;
+
+/** The page of a record that is open, by its address: one company's, and no other has it under its number. */
+let openRecord = null;
 
 /**
  * The entity being read, kept from page to page.
@@ -54,12 +58,18 @@ export function useLegalEntity() {
     return {
         entity: computed(() => directory.entity),
         entityId: computed(() => directory.entity?.id ?? null),
-        /** One of them by its number, or `all`. Another company's list starts again from its first page. */
+        /**
+         * One of them by its number, or `all`. Another company's list starts again from its first page, and
+         * whoever chooses another company beside a record comes to that company's list of such records.
+         */
         choose(chosen) {
+            const register = openRecord === route.path ? registerOf(router, route) : null;
             take(String(chosen));
             onTheirWay += 1;
 
-            return router.replace({ query: { ...fromTheFirstPage(route.query), entity: chosen } }).finally(() => { onTheirWay -= 1; });
+            return router.replace(register
+                ? { path: register.path, query: { ...register.query, entity: chosen } }
+                : { query: { ...fromTheFirstPage(route.query), entity: chosen } }).finally(() => { onTheirWay -= 1; });
         },
     };
 }
@@ -178,6 +188,39 @@ export function useEntityResource(loader, also = () => null, { several = false, 
         (signal) => loader(whose.value, signal),
         [whose, also],
     );
+}
+
+/**
+ * Whose record is open: the number of the legal entity it was opened for.
+ *
+ * Where other companies are chosen at the top of the page and that one is no longer among them, the page
+ * goes to the register the record is kept in, which shows the company then in view. The record itself is
+ * never asked for under a company that does not have it.
+ */
+export function useRecordOwner() {
+    const directory = useLegalEntityStore();
+    const { entityId } = useLegalEntity();
+    const route = useRoute();
+    const router = useRouter();
+    const here = route.path;
+    const owner = ref(entityId.value);
+
+    openRecord = here;
+    watch([entityId, () => directory.state, () => route.query.entity], ([id, state, named]) => {
+        if (route.path !== here || state !== 'ready' || onTheirWay > 0 || id === owner.value) return;
+        // The first to be known, or the one the address has come to name.
+        if (owner.value === null || String(id) === named) owner.value = id;
+        else router.replace(registerOf(router, route));
+    });
+
+    return owner;
+}
+
+/** One record of the chosen legal entity: `loader(entityId, signal)`, `also` as in `useEntityResource`. */
+export function useRecordResource(loader, also = () => null) {
+    const owner = useRecordOwner();
+
+    return followed(() => owner.value !== null, (signal) => loader(owner.value, signal), [owner, also]);
 }
 
 /**

@@ -15,6 +15,7 @@ import OnboardingList from '../../components/legal/entity/OnboardingList.vue';
 import NoteLine from '../../components/ui/NoteLine.vue';
 import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import PlannedCompanies from '../../components/legal/entity/PlannedCompanies.vue';
 import SearchField from '../../components/legal/SearchField.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import Tile from '../../components/layout/Tile.vue';
@@ -54,7 +55,6 @@ const waits = computed(() => mayWrite && (begun.blocked.value || (begun.data.val
 
 const facts = computed(() => [
     { key: 'odoo', label: t('legal.folder.onOdoo'), metric: counted(onOdoo.value), kind: 'count' },
-    ...(planned.value.length > 0 ? [{ key: 'planned', label: t('legal.entities.source.planned'), metric: counted(planned.value.length), kind: 'count' }] : []),
 ]);
 
 /**
@@ -77,14 +77,16 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
 
     <ResourceState :resource="list" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
-      <LeadArea v-if="standing.length > 0" :label="t('legal.entities.title')" :metric="counted(standing.length)" kind="count" :finding="planned.length > 0 && !isNarrowed ? t('legal.entities.plannedBody') : null" :facts="facts">
+      <LeadArea v-if="standing.length > 0" :form="waits ? 'step' : null" :rows="waits ? [84, 150] : undefined" :label="t('legal.entities.title')" :metric="counted(standing.length)" kind="count" :facts="facts">
         <template v-if="isDrawn" #default><p class="companies__what" aria-hidden="true">{{ t('legal.entities.onRecord') }}</p><Bars bare kind="number" hue="sky" :label="t('legal.entities.onRecord')" :items="recorded" :height="Math.max(120, recorded.length * 36)" /></template>
-        <template v-if="waits" #beside="{ grips }">
-          <Tile rank="signal" :title="t('legal.onboarding.unfinished')" :grips="grips">
+        <template v-if="waits || planned.length > 0" #beside="{ grips }">
+          <PlannedCompanies v-if="!waits" :companies="planned" :about="!isNarrowed" :grips="grips" />
+          <Tile v-else rank="signal" :title="t('legal.onboarding.unfinished')" :grips="grips">
             <StateBlock v-if="begun.blocked.value" :state="begun.state.value" @retry="begun.load" />
             <OnboardingList v-else :answer="begun.data.value" />
           </Tile>
         </template>
+        <template v-if="waits && planned.length > 0" #others><PlannedCompanies :companies="planned" :about="!isNarrowed" /></template>
       </LeadArea>
       <CompanyPlates v-if="all.length > 0" :companies="all" />
       <StateBlock v-else state="empty" :title="isNarrowed ? t('table.noResults') : t('legal.entities.noneBody')" :body="viewed && !search ? t('legal.view.nothing') : null" :retryable="false" />
