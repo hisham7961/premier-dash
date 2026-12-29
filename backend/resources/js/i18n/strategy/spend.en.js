@@ -18,7 +18,12 @@ export default {
         noRateHere: 'No exchange rate to {currency} is on record, so it is not shown in it.',
     },
     figures: { spent: 'Spent', reported: 'Reported by providers', estimated: 'Estimated by us', held: 'Held for calls under way', expected: 'Expected by the end of the month' },
+    room: {
+        pages: { one: '{n} page', other: '{n} pages' }, dot: 'Free pages read', readOnly: 'Pages read by day, this month',
+    },
     still: {
+        stands: 'Research stands still',
+        nothing: 'Research goes on, and no budget waits for an answer.',
         everywhere: 'Research is paused for every company.',
         everywhereReading: 'Reading of public pages is paused for every company.',
         company: 'Research is paused for this company.',
@@ -40,17 +45,24 @@ export default {
         pauseAll: 'Pause for every company',
     },
     limits: {
+        nearest: 'The nearest limit',
+        ofMost: 'Of {most}, {left} left.',
+        today: 'Today {taken} of {most}.',
+        oneRun: 'At most {most} in one run.',
+        due: 'Expected by the end of the month: {amount}.',
         title: 'What may be taken',
         note: 'Reading public pages costs nothing and still has limits. A budget can set others.',
-        unit: 'Of what', month: 'This month', day: 'Today', run: 'In one run at most', left: 'Left this month', expected: 'Expected by the end of the month',
+        unit: 'Of what',
         of: '{taken} of {most}',
     },
     told: { title: 'Copies, tries and failures this month', kept_copies: 'Answered from copies kept', retries: 'Repeated tries', refusals: 'Pages that refused', failures: 'Failures' },
-    work: { title: 'By kind of work this month', none: 'No research was done this month.', module: 'Work', cost: 'Cost', calls: 'Paid calls', tokens: 'Tokens', pages: 'Pages', searches: 'Searches' },
+    work: {
+        each: 'Each stands for {n}.', title: 'By kind of work this month', none: 'No research was done this month.', calls: 'Paid calls', tokens: 'Tokens', searches: 'Searches' },
     days: { title: 'Cost by day, this month', label: 'Cost of research by day in US dollars' },
     sources: {
+        notUsed: 'Not used this month',
         title: 'Sources', note: 'When one paid source is used up or fails, no other paid one is asked in its place.',
-        name: 'Source', state: 'State', cost: 'Cost this month', calls: 'Calls or pages', last: 'Last used', failures: 'Failures',
+        calls: 'Calls or pages', last: 'Last used', failures: 'Failures',
         free: 'Free', allowed: 'Approved', notAllowed: 'Not approved', off: 'Turned off', rests: 'Not answering, tried again in {minutes} min',
     },
     budgets: {
@@ -80,7 +92,7 @@ export default {
         pagesMonth: 'Pages in a month', searchesMonth: 'Searches in a month', tokensMonth: 'Tokens in a month', emptyIsFree: 'Leave it empty for the common limit.',
         whenUsedUp: 'When it is used up', until: 'Last day', fromHour: 'Only from', untilHour: 'Only until', because: 'Why it is needed',
     },
-    beside: { title: 'Side by side', company: 'Company', spent: 'Spent this month', left: 'Left', pages: 'Pages this month', state: 'State', paused: 'Paused', waiting: 'A budget waits', works: 'Works', freeOnly: 'Free only', note: 'Each company has its own budget. They are not added up.' },
+    beside: { title: 'Side by side', spent: 'Spent this month', left: 'Left', pages: 'Pages this month', paused: 'Paused', waiting: 'A budget waits', works: 'Works', freeOnly: 'Free only', note: 'Each company has its own budget. They are not added up.' },
     everybody: {
         limits: 'Limits of free reading, for every company', limitsNote: 'What each company may read for nothing, where no budget of its own says otherwise.', ceilingsNote: 'What several companies may spend or read together in a month.', change: 'Change the limits', changed: 'The limits hold from now on.', most: 'At most',
         ceilings: 'Common ceilings', noCeiling: 'No ceiling is set over several companies.', add: 'Add a ceiling', edit: 'Change', saved: 'The ceiling was saved.', formTitle: 'A ceiling over several companies', save: 'Save the ceiling',
@@ -88,6 +100,7 @@ export default {
         pagesOf: '{count} pages',
     },
     advice: {
+        none: 'The benchmark has not compared anything yet.',
         title: 'Which model is asked first', note: 'The benchmark compares models on the same questions. Nothing changes until somebody accepts a proposal.',
         work: 'Work', now: 'Asked first', proposed: 'Proposed', why: 'What the benchmark says', accept: 'Ask it first', accepted: 'It is asked first from now on.',
         acceptTitle: 'Ask {model} first?', acceptBody: 'The models that were asked before stay behind it in the same order.',

@@ -1,18 +1,20 @@
 <script setup>
 /*
- * What holds for every company: the limits of free reading, the pause of all of it, and ceilings over
- * several. It is drawn for whoever administers the center, and for whoever is under a ceiling they may see.
+ * What holds for every company: the limits of free reading with the pause of all of it, and beside them the ceilings over several, each with
+ * its amount large. It is drawn for whoever administers the center, and for whoever is under a ceiling they may see.
  */
 import { computed, ref } from 'vue';
 import ActForm from '../../legal/ActForm.vue';
 import DataTable from '../../DataTable.vue';
-import PageSection from '../../PageSection.vue';
-import StatusChip from '../../StatusChip.vue';
+import RefusalNote from '../../legal/RefusalNote.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import { UNITS, amountIn, ceilingFields, ceilingSays, limitFields, limitsFromBoxes, limitsInBoxes, pauseFields } from '../../../lib/strategy/spend.js';
 import { formatDecimal } from '../../../lib/money.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../figureText.js';
+
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { UNITS, amountIn, ceilingFields, ceilingSays, limitFields, limitsFromBoxes, limitsInBoxes, pauseFields } from '../../../lib/strategy/spend.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
@@ -32,17 +34,18 @@ const say = (key, words) => t(`strategy.spend.everybody.${key}`, words);
 const limitColumns = computed(() => [{ key: 'unit', label: t('strategy.spend.limits.unit') }, ...['run', 'day', 'month'].map((key) => ({ key, label: `${say('most')} ${t(`strategy.spend.windows.${key}`)}`, align: 'end', numeric: true }))]);
 const limits = computed(() => UNITS.map((unit) => ({ id: unit, unit: t(`strategy.spend.units.${unit}`), ...Object.fromEntries(['run', 'day', 'month'].map((window) => [window, amountIn(unit, now.value.free_limits[unit][window], t, locale.value)])) })));
 
-const ceilingColumns = computed(() => [...['name', 'companies', 'bound'].map((key) => ({ key, label: say(key) })), { key: 'state', label: t('strategy.spend.beside.state') }, { key: 'act', label: '' }]);
-const ceilings = computed(() => now.value.ceilings.map((one) => ({
-    ...one,
-    companies: one.reaches_all ? say('all') : formatList(one.companies.map((company) => inLocale(company, 'name', locale.value)), locale.value),
-    bound: formatList([
-        one.month_usd === null ? null : `\u2066${formatDecimal(one.month_usd, { decimals: 2, locale: locale.value })} USD\u2069`,
-        one.month_pages === null ? null : say('pagesOf', { count: formatNumber(one.month_pages, { locale: locale.value }) }),
-        one.module ? inLocale(one.module, 'name', locale.value) : null,
-    ].filter(Boolean), locale.value),
-    raw: one,
-})));
+const ceilings = computed(() => now.value.ceilings.map((one) => {
+    const pages = one.month_pages === null ? null : say('pagesOf', { count: formatNumber(one.month_pages, { locale: locale.value }) });
+    const money = one.month_usd === null ? null : t('strategy.spend.budgets.month', { amount: `\u2066${formatDecimal(one.month_usd, { decimals: 2, locale: locale.value })} USD\u2069` });
+
+    return {
+        id: one.id, name: one.name, raw: one, isOn: one.is_on, bound: money ?? pages,
+        about: [
+            money ? pages : null, one.reaches_all ? say('all') : formatList(one.companies.map((company) => asWritten(inLocale(company, 'name', locale.value))), locale.value),
+            one.module ? inLocale(one.module, 'name', locale.value) : null, say(one.is_on ? 'on' : 'off'),
+        ].filter(Boolean).join(' · '),
+    };
+}));
 
 /** Which form is open: `limits`, `pause`, or a ceiling, `{}` for a new one. */
 const open = ref(null);
@@ -73,31 +76,50 @@ async function goOn() {
 </script>
 
 <template>
-  <template v-if="isShown">
-    <PageSection framed :title="say('limits')" :subtitle="say('limitsNote')">
-      <template v-if="now.may.administer" #actions>
-        <UiButton v-if="now.pause" size="sm" :loading="busy" @click="goOn">{{ t('strategy.spend.still.goOnAll') }}</UiButton>
-        <UiButton v-else size="sm" @click="open = 'pause'">{{ t('strategy.spend.still.pauseAll') }}</UiButton>
-        <UiButton size="sm" @click="open = 'limits'">{{ say('change') }}</UiButton>
-      </template>
+  <div v-if="isShown" class="every">
+    <Tile :title="say('limits')" :wide="12">
+      <p class="note">{{ say('limitsNote') }}</p>
       <DataTable :columns="limitColumns" :rows="limits" state="ready" />
-    </PageSection>
-    <p v-if="refusals.length > 0" role="alert">{{ refusals.join(' ') }}</p>
+      <template v-if="now.may.administer" #foot>
+        <div class="acts">
+          <UiButton size="sm" @click="open = 'limits'">{{ say('change') }}</UiButton>
+          <UiButton v-if="now.pause" size="sm" variant="primary" :loading="busy" @click="goOn">{{ t('strategy.spend.still.goOnAll') }}</UiButton>
+          <UiButton v-else size="sm" variant="ghost" @click="open = 'pause'">{{ t('strategy.spend.still.pauseAll') }}</UiButton>
+        </div>
+        <RefusalNote :reasons="refusals" />
+      </template>
+    </Tile>
 
-    <PageSection v-if="now.may.set_ceilings || ceilings.length > 0" framed :title="say('ceilings')" :subtitle="say('ceilingsNote')">
-      <template v-if="now.may.set_ceilings" #actions><UiButton size="sm" @click="open = {}">{{ say('add') }}</UiButton></template>
-      <DataTable :columns="ceilingColumns" :rows="ceilings" :state="ceilings.length === 0 ? 'empty' : 'ready'" :empty-text="say('noCeiling')">
-        <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi></template>
-        <!-- An amount stands first and is written from the left, so the direction of the sentence is said here. -->
-        <template #cell-bound="{ row }"><span :dir="locale === 'ar' ? 'rtl' : 'ltr'">{{ row.bound }}</span></template>
-        <template #cell-state="{ row }"><StatusChip :tone="row.is_on ? 'positive' : 'neutral'" :label="say(row.is_on ? 'on' : 'off')" /></template>
-        <template #cell-act="{ row }"><UiButton v-if="now.may.set_ceilings" size="sm" @click="open = row.raw">{{ say('edit') }}</UiButton></template>
-      </DataTable>
-    </PageSection>
+    <Tile v-if="now.may.set_ceilings || ceilings.length > 0" :title="say('ceilings')" :wide="12">
+      <p class="note">{{ say('ceilingsNote') }}</p>
+      <ul v-if="ceilings.length > 0" class="ceilings">
+        <li v-for="one in ceilings" :key="one.id" :class="{ 'is-off': !one.isOn }">
+          <strong>{{ isolateFigures(one.bound ?? '') }}</strong>
+          <p><b><bdi>{{ one.name }}</bdi></b><span>{{ isolateFigures(one.about) }}</span></p>
+          <UiButton v-if="now.may.set_ceilings" size="sm" @click="open = one.raw">{{ say('edit') }}</UiButton>
+        </li>
+      </ul>
+      <p v-else class="note">{{ say('noCeiling') }}</p>
+      <template v-if="now.may.set_ceilings" #foot><UiButton size="sm" @click="open = {}">{{ say('add') }}</UiButton></template>
+    </Tile>
 
     <ActForm
       v-if="form" open size="lg" :title="form.title" :body="form.body" :action="form.action" :fields="form.fields" :held="form.held" :send="form.send" :said="form.said"
       @close="open = null" @done="changed"
     />
-  </template>
+  </div>
 </template>
+
+<style scoped>
+.every { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.every > * { grid-column: auto; }
+.note { margin: 0 0 var(--space-3); max-inline-size: 40rem; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ceilings { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.ceilings li { display: grid; justify-items: start; gap: var(--space-2); }
+.ceilings strong { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.ceilings .is-off strong { color: var(--text-3); }
+.ceilings p { display: grid; gap: 2px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.ceilings b { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+@media (min-width: 1000px) { .every { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+</style>

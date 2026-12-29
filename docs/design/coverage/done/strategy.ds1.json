@@ -427,5 +427,60 @@
     "with": {
       "dialog:strategy.look.exclusions.add": "What it is, its name and the reason."
     }
+  },
+  "web:strategy.gaps": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What do people ask for and not get, and what do we say to it?",
+      "leads": "a shelf for each kind with an empty place for each gap, the taller the longer it has been missing, full where we said yes",
+      "why": "Twenty one rows repeated the same two sentences. The shelf shows at once that one kind of gap is most of it and has stood for months."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:GapsPage": "Search, market and state over the shelves, kind and offer folded."
+    }
+  },
+  "web:strategy.budget": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What may we still spend to know more, and what did it cost so far?",
+      "leads": "the money of the month as one room, full where it is left, over the days with what each cost and read",
+      "why": "One figure, a strip of five and a chart at the very end said the same thing three times, and four folded parts hid what it was spent on."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.spend.still.pauseTitle": "What stands still and why; opened from the head of the page.",
+      "dialog:strategy.spend.still.pauseAll": "The same two fields, for every company.",
+      "dialog:strategy.spend.budgets.*": "For which work and what may be paid first; the money only where something is paid.",
+      "dialog:strategy.spend.budgets.*Title": "One question over the budget as it was read, with its amount large.",
+      "dialog:strategy.spend.everybody.limits": "A box for each limit, in megabytes and minutes.",
+      "dialog:strategy.spend.everybody.formTitle": "Name, companies and the amount.",
+      "dialog:EveryCompany": "What holds for all, opened from the piece it changes.",
+      "dialog:strategy.spend.advice.acceptTitle": "The model by its name, and that the others stay behind it."
+    }
+  },
+  "web:strategy.accountability": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Did what we decided come as we said, and were we right?",
+      "leads": "each outcome on a lane: a ring where it was expected, a ball where it came, and the way between them",
+      "why": "Lists of counts, most of them nought, came before the one outcome there is. How far it was from what was expected is seen before it is read."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.board.calibration.take": "What it does, and a note why."
+    }
   }
 }

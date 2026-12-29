@@ -3,9 +3,9 @@
 import { computed, ref } from 'vue';
 import ActForm from '../../legal/ActForm.vue';
 import BudgetRow from './BudgetRow.vue';
+import CenterRegion from '../CenterRegion.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import NothingYet from '../../legal/NothingYet.vue';
-import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
 import { budgetFields, budgetSays } from '../../../lib/strategy/spend.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -17,6 +17,8 @@ const props = defineProps({
     budgets: { type: Object, required: true },
     choices: { type: Object, required: true },
     may: { type: Object, required: true },
+    /** The budget that stands elsewhere on the page with its acts. */
+    besides: { type: Number, default: null },
 });
 const emit = defineEmits(['changed']);
 
@@ -31,7 +33,11 @@ const form = computed(() => ({
     now: { title: 'nowTitle', body: 'nowBody', action: 'now', said: 'nowDone', to: '/budgets/now' },
 }[asking.value ?? 'ask']));
 
+const shown = computed(() => [...props.budgets.waiting, ...props.budgets.in_force].filter(({ id }) => id !== props.besides));
+
 const act = ref(null);
+/** The page asks about the budget it shows itself. */
+defineExpose({ decide: (what, budget) => { act.value = { what, budget }; } });
 const ACTS = {
     approve: { said: 'done', fields: ['note'] }, refuse: { said: 'done', fields: ['note'], danger: true },
     withdraw: { words: 'takeBack', said: 'done', fields: [] }, end: { said: 'done', fields: [], danger: true },
@@ -42,15 +48,15 @@ const send = (body) => api.post(`/budgets/${chosen.value.budget.id}/${chosen.val
 </script>
 
 <template>
-  <PageSection :title="t('strategy.spend.budgets.title')">
+  <CenterRegion :title="t('strategy.spend.budgets.title')">
     <template #actions>
       <UiButton v-if="may.manage && may.at_once" variant="primary" size="sm" @click="asking = 'now'">{{ t('strategy.spend.budgets.nowTitle') }}</UiButton>
       <UiButton v-else-if="may.manage" variant="primary" size="sm" @click="asking = 'ask'">{{ t('strategy.spend.budgets.ask') }}</UiButton>
     </template>
 
     <NothingYet v-if="budgets.in_force.length + budgets.waiting.length === 0" :text="t('strategy.spend.budgets.none')" />
-    <ul v-else class="rows">
-      <BudgetRow v-for="one in [...budgets.waiting, ...budgets.in_force]" :key="one.id" :budget="one" :sources="choices.sources" :may-manage="may.manage" @act="act = { what: $event, budget: one }" />
+    <ul v-else-if="shown.length > 0" class="rows">
+      <BudgetRow v-for="one in shown" :key="one.id" :budget="one" :sources="choices.sources" :may-manage="may.manage" @act="act = { what: $event, budget: one }" />
     </ul>
     <FoldedPart v-if="budgets.earlier.length > 0" :label="t('strategy.spend.budgets.earlier')">
       <ul class="rows"><BudgetRow v-for="one in budgets.earlier" :key="one.id" :budget="one" :sources="choices.sources" /></ul>
@@ -66,7 +72,7 @@ const send = (body) => api.post(`/budgets/${chosen.value.budget.id}/${chosen.val
     >
       <template #aside><BudgetRow :budget="chosen.budget" :sources="choices.sources" plain /></template>
     </ActForm>
-  </PageSection>
+  </CenterRegion>
 </template>
 
 <style scoped>

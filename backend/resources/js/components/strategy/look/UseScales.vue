@@ -4,7 +4,7 @@
  * limit stands. Where there is no limit the
  * scale ends with what is expected, and with neither the figure stands alone.
  *
- *     <UseScales :scales="[{ key, name, used, expected, most, says }]" />   `expected` and `most` may be null; `says` is the line under it.
+ *     <UseScales :scales="[{ key, name, used, count, expected, most, says }]" />   `expected` and `most` may be null; `count` is what is used in its own words, `says` the line under it.
  */
 import { computed } from 'vue';
 import { formatNumber } from '../../../lib/format.js';
@@ -17,7 +17,7 @@ const drawn = computed(() => props.scales.map((one) => {
     const end = Math.max(one.used, one.expected ?? 0, one.most ?? 0) || 1;
     const at = (value) => `${(value / end) * 100}%`;
 
-    return { ...one, count: formatNumber(one.used, { locale: locale.value }), full: at(one.used), due: one.expected > one.used ? at(one.expected) : null, limit: one.most ? at(one.most) : null, isOver: one.most !== null && one.most !== undefined && one.used >= one.most };
+    return { ...one, count: one.count ?? formatNumber(one.used, { locale: locale.value }), full: at(one.used), due: one.expected > one.used ? at(one.expected) : null, limit: one.most ? at(one.most) : null, isOver: one.most !== null && one.most !== undefined && one.used >= one.most };
 }));
 </script>
 
@@ -25,7 +25,7 @@ const drawn = computed(() => props.scales.map((one) => {
   <ul class="scales">
     <li v-for="one in drawn" :key="one.key" :class="{ 'is-over': one.isOver }">
       <p><b class="num">{{ one.count }}</b><span>{{ one.name }}</span></p>
-      <span v-if="one.due || one.limit" class="scales__room" aria-hidden="true"><i v-if="one.due" class="is-due" :style="{ inlineSize: one.due }" /><i :style="{ inlineSize: one.full }" /><em v-if="one.limit" :style="{ insetInlineStart: one.limit }" /></span>
+      <span v-if="one.due || one.limit" class="scales__room" aria-hidden="true"><i v-if="one.due" class="is-due" :style="{ inlineSize: one.due }" /><i v-if="one.used > 0" :style="{ inlineSize: one.full }" /><em v-if="one.limit" :style="{ insetInlineStart: one.limit }" /></span>
       <small v-if="one.says">{{ isolateFigures(one.says) }}</small>
     </li>
   </ul>

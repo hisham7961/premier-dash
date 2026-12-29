@@ -1,23 +1,28 @@
 <script setup>
 /*
- * Research budget and use: what is left this month, what it went to, who asked for more, and what stands
- * still. With several companies in view they stand side by side, and what holds for every company is below
- * for whoever sets it.
+ * Research budget and use: what is left this month as one room with its days under it, what stands still or waits for an answer beside it on
+ * the signal, and the limit that is nearest. Then the budgets, and what they and the free reading were taken for. With several companies in
+ * view they stand side by side, and what holds for every company is below for whoever sets it.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import CompaniesBeside from '../../../components/strategy/spend/CompaniesBeside.vue';
 import EveryCompany from '../../../components/strategy/spend/EveryCompany.vue';
-import FigureStrip from '../../../components/FigureStrip.vue';
-import LeadFigure from '../../../components/LeadFigure.vue';
+import FigureText from '../../../components/ui/FigureText.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import ModelAdvice from '../../../components/strategy/spend/ModelAdvice.vue';
-import PageSection from '../../../components/PageSection.vue';
+import MonthRoom from '../../../components/strategy/spend/MonthRoom.vue';
 import ResearchBudgets from '../../../components/strategy/spend/ResearchBudgets.vue';
 import ResearchUse from '../../../components/strategy/spend/ResearchUse.vue';
 import ResourceState from '../../../components/ResourceState.vue';
-import StandsStill from '../../../components/strategy/spend/StandsStill.vue';
+import SpendSignal from '../../../components/strategy/spend/SpendSignal.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
-import TrendChart from '../../../components/TrendChart.vue';
+import Tile from '../../../components/layout/Tile.vue';
+import UiButton from '../../../components/UiButton.vue';
+import UseScales from '../../../components/strategy/look/UseScales.vue';
+import { amountIn } from '../../../lib/strategy/spend.js';
+import { basisText } from '../../../lib/metric.js';
 import { formatDecimal } from '../../../lib/money.js';
+import { isolateFigures } from '../../../components/figureText.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource, useStrategyView } from '../../../composables/useStrategyView.js';
@@ -49,31 +54,64 @@ const lead = computed(() => {
     return { label: t('strategy.spend.lead.left'), metric: left, note: [t('strategy.spend.lead.leftNote', { limit: written(limit), days: now.value.days_left }), here.value].filter(Boolean).join(' ') };
 });
 
-const figures = computed(() => ['spent', 'reported', 'estimated', 'held', 'expected'].map((key) => ({ key, label: t(`strategy.spend.figures.${key}`), metric: money.value[key] })));
 const wasSpent = computed(() => Number(money.value.spent?.value) > 0);
-const days = computed(() => (now.value?.by_day ?? []).map((one) => ({ bucket: one.day, value: one.cost })));
+/** What went, of what it is made up, and what is still to come. */
+const figures = computed(() => (money.value.is_allowed || wasSpent.value ? ['spent', 'reported', 'estimated', 'held', 'expected'].map((key) => ({ key, label: t(`strategy.spend.figures.${key}`), metric: money.value[key] })).filter(({ key, metric }) => metric && (key !== 'held' || Number(metric.value) > 0)) : []));
+const basis = computed(() => ['spent', 'expected'].map((key) => figures.value.find((one) => one.key === key)?.metric).map((metric) => (metric ? basisText(metric, t, locale.value) : null)).filter(Boolean).join(' '));
+
+/** The first that waits stands on the signal, unless research stands still: that is said before it. */
+const isStill = computed(() => Boolean(now.value.pauses.everywhere || now.value.pauses.company || now.value.pauses.used_up.length > 0));
+const waiting = computed(() => (isStill.value ? null : now.value.budgets.waiting[0] ?? null));
+const asksUs = computed(() => isStill.value || waiting.value !== null);
+const papers = ref(null);
+const isPausing = ref(false);
+const mayPause = computed(() => now.value?.may.manage && !now.value.pauses.company);
+
+/** The limit of the month that comes nearest: it is the one that would stop the reading. */
+const nearest = computed(() => {
+    const one = now.value.units.filter(({ month }) => month.most > 0).sort((a, b) => b.month.taken / b.month.most - a.month.taken / a.month.most)[0];
+    if (!one) return null;
+    const { unit, month, expected } = one;
+    const amount = (value) => amountIn(unit, value, t, locale.value);
+
+    return [{ key: unit, name: t(`strategy.spend.units.${unit}`), count: amount(month.taken), used: month.taken, most: month.most, expected: expected.state === 'unavailable' ? null : expected.value, says: t('strategy.spend.limits.ofMost', { most: amount(month.most), left: amount(month.left) }) }];
+});
 
 const mayAdvise = computed(() => auth.can('ai.manage'));
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.spend.title')" :subtitle="t('strategy.spend.subtitle')">
+    <template #actions><UiButton v-if="mayPause" size="sm" @click="isPausing = true">{{ t('strategy.spend.still.pause') }}</UiButton></template>
     <ResourceState :resource="budget" :rows="6">
       <CompaniesBeside v-if="isSeveral" :rows="budget.data.value.data" />
       <template v-else-if="now">
-        <StandsStill :pauses="now.pauses" :may-manage="now.may.manage" @changed="budget.load()" />
+        <Gripping form="step" :rows="[230, 170]" :wide="8">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="lead.label" :wide="12" :grips="grips">
+              <p v-if="lead.metric" class="big lead"><FigureText :metric="lead.metric" /></p>
+              <p v-else class="lead lead--says">{{ lead.statement }}</p>
+              <p class="note">{{ isolateFigures(lead.note ?? '') }}</p>
+              <MonthRoom :money="money" :days="now.by_day" :days-left="now.days_left" />
+              <template v-if="figures.length > 0" #foot>
+                <dl class="went"><div v-for="one in figures" :key="one.key" :class="`is-${one.key}`"><dt>{{ one.label }}</dt><dd><FigureText :metric="one.metric" /></dd></div></dl>
+                <p v-if="basis" class="note">{{ isolateFigures(basis) }}</p>
+              </template>
+            </Tile>
+          </template>
+          <template #beside="{ grips }">
+            <Tile v-if="!asksUs && nearest" :title="t('strategy.spend.limits.nearest')" hue="sky" :wide="12" :grips="grips"><UseScales :scales="nearest" /></Tile>
+            <SpendSignal
+              v-else v-model:asking="isPausing" :pauses="now.pauses" :waiting="waiting" :sources="now.choices.sources" :may-manage="now.may.manage" :grips="grips"
+              @changed="budget.load()" @act="(what) => papers.decide(what, waiting)"
+            />
+          </template>
+          <Tile v-if="asksUs && nearest" :title="t('strategy.spend.limits.nearest')" hue="sky" :wide="12"><UseScales :scales="nearest" /></Tile>
+          <SpendSignal v-else-if="nearest" v-model:asking="isPausing" :pauses="now.pauses" :sources="now.choices.sources" :may-manage="now.may.manage" @changed="budget.load()" />
+        </Gripping>
 
-        <LeadFigure :label="lead.label" :metric="lead.metric" :statement="lead.statement">
-          <p class="note">{{ lead.note }}</p>
-        </LeadFigure>
-        <FigureStrip v-if="money.is_allowed || wasSpent" :figures="figures" basis />
-
-        <ResearchBudgets :budgets="now.budgets" :choices="now.choices" :may="now.may" @changed="budget.load()" />
+        <ResearchBudgets ref="papers" :budgets="now.budgets" :choices="now.choices" :may="now.may" :besides="waiting?.id" @changed="budget.load()" />
         <ResearchUse :now="now" />
-
-        <PageSection v-if="wasSpent" framed :title="t('strategy.spend.days.title')">
-          <TrendChart :points="days" currency="USD" :decimals="money.spent.decimals" :label="t('strategy.spend.days.label')" grain="day" :partial-from="days.length - 1" />
-        </PageSection>
       </template>
     </ResourceState>
 
@@ -83,5 +121,10 @@ const mayAdvise = computed(() => auth.can('ai.manage'));
 </template>
 
 <style scoped>
-.note { margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); max-width: 46rem; }
+.lead { margin: 0; font-size: clamp(2.75rem, 5vw, 4.25rem); }
+.lead--says { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.note { margin: var(--space-2) 0 0; max-inline-size: 46rem; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.went { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-2); }
+.went dt { font-size: var(--type-1); color: var(--text-3); }
+.went dd { margin: 2px 0 0; font-weight: var(--weight-figure); }
 </style>
