@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 178 | 817 | 302 |
+| Ruled paper (`paper`) | 177 | 813 | 300 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 53 | 102 | 52 |
-| Any of the three | 269 | 994 of 3330 | 380 |
+| Any of the three | 268 | 990 of 3330 | 378 |
 
 ## Where mending reaches furthest
 
@@ -72,7 +72,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/enterprise/builder/PreviewResult.vue:38`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/builder/ProposedLines.vue:48`: "Filled in by themselves: {n}. Look at them." (1 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
-- finding, `components/legal/closing/ClosingStanding.vue:190`: "{n} things are holding it." (1 lines)
+- finding, `components/legal/closing/ClosingStanding.vue:199`: "{n} things are holding it." (1 lines)
 - finding, `components/legal/compliance/panels/ChangesPanel.vue:46`: "Changed texts nobody has read again" (4 lines)
 - finding, `components/legal/compliance/panels/ControlsPanel.vue:123`: "{n} faults found by tests are still open." (4 lines)
 - finding, `components/legal/compliance/panels/CostPanel.vue:101`: "Forecast, next {months} months" (4 lines)
@@ -345,18 +345,16 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Legal: audit and closing (37 of 83 lines)
+## Legal: audit and closing (33 of 83 lines)
 
 Built of the new parts, and not finished:
 
 - `web:legal.audit.finding`: paper ×1; first components/legal/audit/RequestList.vue:66
-- `web:legal.audit.year`: paper ×1; first components/legal/audit/ReasonList.vue:36
-- `web:legal.audit.comparison`: paper ×2; first components/legal/audit/ReasonList.vue:36
+- `web:legal.audit.comparison`: paper ×1; first components/legal/audit/RequestList.vue:66
 - `web:legal.audit.check`: paper ×1; first components/legal/audit/CheckAgain.vue:116
-- `web:legal.closing.period`: finding ×1; first components/legal/closing/ClosingStanding.vue:190
-- `part:legal/audit/AuditOutcomes`: paper ×1; first components/legal/audit/ReasonList.vue:36
+- `web:legal.closing.period`: finding ×1; first components/legal/closing/ClosingStanding.vue:199
 
-And 31 that wait for their redesign.
+And 29 that wait for their redesign.
 
 ## Legal and compliance (271 of 792 lines)
 
