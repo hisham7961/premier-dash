@@ -5,6 +5,7 @@
  *     <HeadFigure :label="t('records.soldThisYear')" :metric="totals.excluding_tax" :movement="comparison.confirmed_orders" />
  *
  * `kind` is that of `FigureText`. What the server did not send is not drawn, so a reader without the figure sees none.
+ * What the page draws of the figure stands under it.
  */
 import ChangeBadge from '../ChangeBadge.vue';
 import FigureText from '../ui/FigureText.vue';
@@ -22,6 +23,7 @@ defineProps({
     <p class="hf__label">{{ label }}</p>
     <p class="hf__figure"><FigureText :metric="metric" :kind="kind" :compact="kind === 'money'" :decimals="kind === 'money' ? 1 : null" reason /></p>
     <ChangeBadge v-if="movement" :percent="movement.percent" :points="movement.points" :direction="movement.direction" :favourable="movement.favourable" show-label />
+    <slot />
   </div>
 </template>
 
