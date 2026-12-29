@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 220 | 812 | 250 |
+| Ruled paper (`paper`) | 217 | 811 | 250 |
 | A flow in bands (`flow`) | 36 | 339 | 86 |
 | A heading that states the finding (`finding`) | 39 | 81 | 31 |
-| Any of the three | 295 | 970 of 3291 | 305 |
+| Any of the three | 292 | 969 of 3292 | 305 |
 
 ## Where mending reaches furthest
 
@@ -316,7 +316,7 @@ Built of the new parts, and not finished:
 
 And 31 that wait for their redesign.
 
-## Legal and compliance (277 of 787 lines)
+## Legal and compliance (276 of 787 lines)
 
 Built of the new parts, and not finished:
 
@@ -342,13 +342,13 @@ Built of the new parts, and not finished:
 - `web:legal.filing.connections`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.entity-day`: paper ×1; first pages/legal/EntityDayPage.vue:263
 - `web:legal.redacted-copy`: paper ×1; first pages/legal/RedactedCopyPage.vue:214
-- `web:legal.onboarding.steps`: finding ×1, paper ×2; first pages/legal/OnboardingStepsPage.vue:130
+- `web:legal.onboarding.steps`: finding ×1, paper ×1; first pages/legal/OnboardingStepsPage.vue:130
 - `web:legal.duty`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.taxLedger.register`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:legal.risk`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.case`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.decision`: paper ×1; first components/legal/governance/MeetingSection.vue:60
-- `web:legal.document`: paper ×5; first components/legal/documents/DocumentHistory.vue:29
+- `web:legal.document`: paper ×4; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.letter`: paper ×3; first components/legal/letters/LetterExchange.vue:36
 - `web:legal.data-room`: paper ×1; first components/legal/rooms/RoomLog.vue:60
 - `web:legal.status`: paper ×2; first components/layout/LeadArea.vue:132
@@ -382,7 +382,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 216 that wait for their redesign.
+And 215 that wait for their redesign.
 
 ## Strategy (143 of 286 lines)
 
@@ -476,7 +476,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (203 of 1253 lines)
+## Between the centers (203 of 1254 lines)
 
 Built of the new parts, and not finished:
 
