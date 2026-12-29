@@ -1493,7 +1493,10 @@ jobs:
       - name: The programs it takes
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends redis-server postgresql-16 > /dev/null
+            # PostgreSQL 16, which the server stands on, comes from its own packages: the machine has the one of its system, or none.
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends postgresql-common redis-server > /dev/null
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+            sudo apt-get install -y -qq --no-install-recommends postgresql-16 > /dev/null
             sudo systemctl stop postgresql redis-server
             echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
             echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
