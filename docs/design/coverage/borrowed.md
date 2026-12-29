@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 184 | 814 | 284 |
 | A flow in bands (`flow`) | 38 | 351 | 110 |
 | A heading that states the finding (`finding`) | 51 | 97 | 47 |
-| Any of the three | 273 | 990 of 3324 | 362 |
+| Any of the three | 273 | 990 of 3323 | 362 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:495`: a shape with edges that curve (248 lines)
 - flow, `kit/draw/drawing.dart:496`: a shape with edges that curve (248 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
-- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (161 lines)
+- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (162 lines)
 - paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (124 lines)
 - paper, `components/layout/NeedsYou.vue:101`: .needs__others li + li has a line of its own (100 lines)
 - paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (91 lines)
@@ -160,7 +160,7 @@ And 1 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:dashboard`: paper ×2, flow ×3; first components/MetricNotes.vue:58
+- `web:dashboard`: paper ×3, flow ×3; first components/MetricNotes.vue:58
 - `web:statistics`: paper ×2; first components/AnalysisView.vue:381
 - `web:explorer`: paper ×2; first components/AnalysisView.vue:381
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
@@ -529,7 +529,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (218 of 1277 lines)
+## Between the centers (218 of 1276 lines)
 
 Built of the new parts, and not finished:
 

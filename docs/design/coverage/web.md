@@ -9,7 +9,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 711 | 0 | 339 | 0 |
 | Questions before an act | 153 | 9 | 82 | 0 |
 | Forms in a page | 58 | 21 | 36 | 0 |
-| Filters and searches | 140 | 47 | 106 | 0 |
+| Filters and searches | 141 | 47 | 106 | 0 |
 | Side panels | 40 | 0 | 34 | 0 |
 | Steps and wizards | 31 | 0 | 15 | 0 |
 | Outside pages | 19 | 0 | 19 | 0 |
@@ -20,17 +20,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1359 | 850 | 1538 | 0 |
+| Parts | 1359 | 850 | 1537 | 0 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3127 | 1623 | 3324 | 3 |
+| All | 3128 | 1623 | 3323 | 3 |
 
 15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
-| Dashboard and analysis (`dashboard`) | 35 | 34 | 153 | 163 |
+| Dashboard and analysis (`dashboard`) | 36 | 34 | 154 | 163 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
 | Finance (`finance`) | 55 | 21 | 51 | 79 |
 | Treasury (`treasury`) | 10 | 2 | 13 | 6 |
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 101 | 228 |
 | Settings and administration (`settings`) | 78 | 38 | 45 | 52 |
-| Between the centers (`shared`) | 462 | 1 | 814 | 1281 |
+| Between the centers (`shared`) | 462 | 1 | 813 | 1280 |
 
 ## Entrance (30 lines, 4 surfaces within them)
 
@@ -85,14 +85,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ·swk· | `error:server` | error | backend/bootstrap/app.php | 404, 403, 419, 429, 500, 503 |
 | ····· | `file:GuestRoom.take` | file | `/api/v1/outside/room/documents/{document}/copy` |  |
 
-## Dashboard and analysis (16 lines, 42 surfaces within them)
+## Dashboard and analysis (16 lines, 44 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:decisions` | T4 Work queue | `/insights/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:insights/DecisionRows`* | part | in it | |
 | ····· | `web:dashboard` | T1 Command view | `/` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:current/River`*, `part:marks/DotField`*, `part:marks/Hills`* | part | in it | |
+| | `part:current/River`*, `part:marks/DotField`*, `part:marks/Hills`*, `part:marks/Twin`* | part | in it | |
 | ····· | `web:statistics` | T2 Analysis | `/statistics` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StatisticsPage.section` | tabs | in it | |
 | | `filter:StatisticsPage` | filter | in it | |
@@ -111,8 +111,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:marks/Reaches`* | part | in it | |
 | ····· | `web:reports` | T6 Paper | `/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:reports.saveTitle`, `dialog:reports.scheduleTitle@ReportsPage` | dialog | in it | |
+| | `filter:Library`* | filter | in it | |
 | | `part:LedgerTable` | table | in it | |
-| | `part:UiCard`, `part:records/Against`*, `part:records/FadedEnds`*, `part:reports/Deliveries`*, `part:reports/Library`*, `part:reports/ReportHead`* | part | in it | |
+| | `part:UiCard`, `part:records/Against`*, `part:records/FadedEnds`*, `part:reports/Deliveries`*, `part:reports/ReportHead`* | part | in it | |
 | ····· | `web:targets` | T3 Register | `/targets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.delete@TargetsPage`, `dialog:targets.editTarget` | dialog | in it | |
 | ····· | `web:exports` | T3 Register | `/exports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -123,7 +124,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:builder.settings`*, `dialog:builder.reset`*, `dialog:builder.create` | dialog | in it | |
 | | `filter:SizePicker`*, `filter:WidgetSettings`*, `filter:WhichPart`* | filter | in it | |
 | | `panel:Workbench`* | panel | in it | |
-| | `part:DashboardWidget`*, `part:builder/KindSketch`*, `part:builder/PlanCells`*, `part:enterprise/dashboard/PartOfAView`*, `part:legal/LegalBrief`*, `part:strategy/office/TowerInShort`* | part | in it | |
+| | `part:DashboardWidget`*, `part:builder/KindSketch`*, `part:builder/PlanCells`*, `part:enterprise/dashboard/PartOfAView`*, `part:insights/WaitingInShort`*, `part:legal/LegalBrief`*, `part:strategy/office/TowerInShort`* | part | in it | |
 | ····· | `file:Analytics.export` | file | `/api/v1/analytics/query/export` |  |
 | ····· | `file:Export.index` | file | `/api/v1/exports` |  |
 | ····· | `file:Export.store` | file | `/api/v1/exports` |  |
