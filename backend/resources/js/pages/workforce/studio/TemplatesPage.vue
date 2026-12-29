@@ -18,6 +18,7 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useInAddress } from '../../../composables/useInAddress.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useStudioWords } from '../../../composables/useStudioWords.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
@@ -38,7 +39,14 @@ const may = computed(() => studio.data.value?.data.may.includes('begin') ?? fals
 const own = (row, what) => inLocale(row, what, locale.value);
 const tabs = computed(() => ['open', 'closed'].map((value) => ({ value, label: word(value) })));
 
-const dialog = useDialog((answer) => router.push(`/workforce/studio/templates/${answer.data.id}`));
+const openable = useOpenable();
+/** One that is new is changed on its own page; whoever may not go there reads it here. */
+const dialog = useDialog(async ({ data: { id } }) => {
+    const page = openable(`/workforce/studio/templates/${id}`);
+    if (page) return router.push(page);
+    await resource.load();
+    open.value = id;
+});
 const make = () => dialog.ask(async () => {
     const [roles, employees] = await Promise.all([api.get('/studio/roles'), api.get('/employees', { per_page: 100 })]);
     const [ofRoles, ofPeople] = [roles.data.roles.map((one) => ({ value: one.key, label: own(one, 'title') })), employees.data.filter(({ kind }) => kind !== 'personal').map((one) => ({ value: String(one.id), label: own(one, 'name') }))];

@@ -71,7 +71,7 @@ const { dialog, putOn } = useSkillActs(() => library.load());
 <style scoped>
 .heap { display: grid; gap: var(--space-3); padding: var(--space-5); }
 .heap__lead { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--type-2); }
-.heap__lead strong { font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: 1; }
+.heap__lead strong { font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .heap__cells { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .heap__cells li { inline-size: 28px; block-size: 28px; border-radius: var(--corner-small); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .heap__cells .is-waiting { background: var(--amber); box-shadow: none; } .heap__cells .is-failed { background: var(--coral); box-shadow: none; }
