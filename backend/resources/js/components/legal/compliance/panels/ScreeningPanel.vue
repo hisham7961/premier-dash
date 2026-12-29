@@ -179,8 +179,8 @@ const addList = () => props.actions.ask({
               <StatusChip v-if="row.outcome !== 'completed'" :tone="row.outcome === 'blocked' ? 'warning' : toneOf(row.outcome)" :label="wordFor(meta.words.outcomes, row.outcome, locale)" />
               <template v-if="row.potential_matches !== null">{{ isolateFigures(t('legal.compliance.countOf', { what: t('legal.compliance.screening.similar'), n: count(row.potential_matches) })) }}</template>
               <template v-else>{{ t('legal.compliance.screening.notCompared') }}</template>
-              <template v-if="row.list && sameList === null"> {{ listNamed(row.list) }}</template>
-              <template v-if="said(row, locale, 'because')"> {{ said(row, locale, 'because') }}</template>
+              <template v-if="row.list && sameList === null">{{ ' ' }}{{ listNamed(row.list) }}</template>
+              <template v-if="said(row, locale, 'because')">{{ ' ' }}{{ said(row, locale, 'because') }}</template>
             </span>
             <span class="quiet runs__when">{{ formatDateTime(row.ran_at, locale) }}</span>
           </li>
@@ -189,7 +189,7 @@ const addList = () => props.actions.ask({
           <ul class="runs">
             <li v-for="row in silent" :key="row.id">
               <span class="runs__who"><bdi>{{ row.subject_label }}</bdi> <small>{{ wordFor(meta.words.subject_kinds, row.subject_kind, locale) }}</small></span>
-              <span class="quiet">{{ wordFor(meta.words.outcomes, row.outcome, locale) }}<template v-if="row.list && sameList === null"> {{ listNamed(row.list) }}</template></span>
+              <span class="quiet">{{ wordFor(meta.words.outcomes, row.outcome, locale) }}<template v-if="row.list && sameList === null">{{ ' ' }}{{ listNamed(row.list) }}</template></span>
               <span class="quiet runs__when">{{ formatDateTime(row.ran_at, locale) }}</span>
             </li>
           </ul>
@@ -205,7 +205,7 @@ const addList = () => props.actions.ask({
             <span class="quiet">
               {{ isolateFigures(t('legal.compliance.countOf', { what: t('legal.compliance.screening.names'), n: count(row.names) })) }}
               <StatusChip v-if="!row.usable" tone="warning" :label="`${t('legal.compliance.screening.usable')}: ${t('legal.compliance.screening.notUsable')}`" />
-              <template v-if="said(row, locale, 'because')"> {{ said(row, locale, 'because') }}</template>
+              <template v-if="said(row, locale, 'because')">{{ ' ' }}{{ said(row, locale, 'because') }}</template>
             </span>
             <span class="quiet runs__when">{{ row.published_on ? formatDate(row.published_on, locale) : t('legal.compliance.screening.undatedList') }}</span>
           </li>
