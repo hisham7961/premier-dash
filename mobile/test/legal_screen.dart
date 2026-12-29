@@ -31,7 +31,8 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/kit/bar.dart' show PlaceKey;
-import 'package:premier_dashboard/ui/kit/kit.dart' show RegisterLine, RoundAct, ScopePick, Signs, StateLine;
+import 'package:premier_dashboard/ui/kit/kit.dart'
+    show RegisterLine, RoundAct, ScopePick, Signs, StateLine;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
