@@ -40,12 +40,12 @@ const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act ===
       <WorkforceRegion plain :title="t('workforce.academy.pages.exercises')" :subtitle="word('ownNote')" :resource="exercises.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
         <template v-if="exercises.meta.value?.may?.teach" #actions><UiButton :variant="leads ? 'secondary' : 'primary'" :loading="dialog.opening.value === 'exercise'" @click="add">{{ word('add') }}</UiButton></template>
         <ul class="rows"><OwnExercise v-for="one in exercises.rows.value" :key="one.id" :one="one" :leads="one.id === leads" @act="(act) => onExercise(act, one)" /></ul>
-        <TablePager :meta="exercises.meta.value" :per-page-options="[25, 50]" @page="(page) => exercises.set({ page })" @per-page="(size) => exercises.set({ per_page: size })" />
+        <TablePager v-if="exercises.meta.value?.last_page > 1" :meta="exercises.meta.value" :per-page-options="[25, 50]" @page="(page) => exercises.set({ page })" @per-page="(size) => exercises.set({ per_page: size })" />
       </WorkforceRegion>
       <WorkforceRegion plain :title="word('curricula')" :subtitle="word('curriculaNote')" :resource="curricula.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('curriculaNone')">
         <template v-if="curricula.meta.value?.may?.teach" #actions><UiButton :loading="dialog.opening.value === 'curriculum'" @click="curriculum()">{{ word('addCurriculum') }}</UiButton></template>
         <ul class="rows"><OwnCurriculum v-for="one in curricula.rows.value" :key="one.id" :one="one" @act="(act) => onCurriculum(act, one)" /></ul>
-        <TablePager :meta="curricula.meta.value" :per-page-options="[25, 50]" @page="(page) => curricula.set({ page })" @per-page="(size) => curricula.set({ per_page: size })" />
+        <TablePager v-if="curricula.meta.value?.last_page > 1" :meta="curricula.meta.value" :per-page-options="[25, 50]" @page="(page) => curricula.set({ page })" @per-page="(size) => curricula.set({ per_page: size })" />
       </WorkforceRegion>
     </div>
     <LegalDialog :dialog="dialog" />

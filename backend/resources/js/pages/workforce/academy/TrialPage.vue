@@ -79,8 +79,10 @@ const open = (key) => {
             </Tile>
           </template>
           <template v-if="!runs" #beside="{ grips }">
-            <Tile :hue="isShort ? 'lime' : trial.is_whole && trial.passed ? 'teal' : null" :wide="12" :title="trial.verdict[locale]" :grips="trial.is_whole ? grips : {}">
+            <Tile :hue="isShort ? 'lime' : trial.is_whole && trial.passed ? 'teal' : null" :wide="12" :title="t('workforce.academy.pages.trial')" :grips="trial.is_whole ? grips : {}">
               <div class="trial__verdict">
+                <!-- How it went is the largest word beside the arc. -->
+                <strong class="trial__said">{{ trial.verdict[locale] }}</strong>
                 <template v-if="isShort"><h3>{{ word('stillOpen') }}</h3><SkillNames :skills="trial.skills_not_covered" open /></template>
                 <p v-for="line in says" :key="line">{{ isolateFigures(line) }}</p>
                 <p class="trial__ways">
@@ -119,6 +121,7 @@ const open = (key) => {
 .trial__runs strong { font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .trial__note { font-size: var(--type-1); color: var(--text-3); }
 .trial__verdict { display: grid; align-content: start; gap: var(--space-3); font-size: var(--type-1); }
+.trial__said { font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .trial__verdict h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); }
 .trial__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
 .trial__ways a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; font-weight: var(--weight-name); color: inherit; text-decoration-line: underline; }
