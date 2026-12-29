@@ -3146,7 +3146,7 @@
 {"id":"phone:CashFlowScreen","kind":"screen","name":"CashFlowScreen","file":"screens/cash_flow_screen.dart","center":"treasury","states":["loading","error","forbidden","offline","old","empty","refused"],"on":["CashFlowScreen"]},
 {"id":"phone:ComparisonScreen","kind":"screen","name":"ComparisonScreen","file":"screens/comparison_screen.dart","center":"settings","states":["empty","sending","refused"],"on":["ComparisonScreen"]},
 {"id":"phone:ConcentrationScreen","kind":"screen","name":"ConcentrationScreen","file":"screens/concentration_screen.dart","center":"dashboard","states":["loading","error","forbidden","offline","old","empty","refused"],"on":["ConcentrationScreen"]},
-{"id":"phone:GroupEntriesScreen","kind":"screen","name":"GroupEntriesScreen","file":"screens/consolidation/entries_screen.dart","center":"finance","states":["empty"],"on":["GroupEntriesScreen"]},
+{"id":"phone:GroupEntriesScreen","kind":"screen","name":"GroupEntriesScreen","file":"screens/consolidation/entries_screen.dart","center":"finance","states":["empty","waiting"],"on":["GroupEntriesScreen"]},
 {"id":"phone:GroupPage","kind":"screen","name":"GroupPage","file":"screens/consolidation/group_pieces.dart","center":"finance","states":["empty","refused"],"on":["GroupPage"]},
 {"id":"phone:GroupScreen","kind":"screen","name":"GroupScreen","file":"screens/consolidation/group_screen.dart","center":"finance","states":["empty","waiting"],"on":["GroupScreen"]},
 {"id":"phone:GroupsScreen","kind":"screen","name":"GroupsScreen","file":"screens/consolidation/groups_screen.dart","center":"finance","states":["empty","waiting"],"on":["GroupsScreen"]},
