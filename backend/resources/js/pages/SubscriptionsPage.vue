@@ -498,7 +498,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 <Tile rank="lead" :wide="8" :title="t('subscriptions.retentionTitle')">
                     <template v-if="retention?.cohorts?.length">
                         <HeatGrid class="cohorts" v-bind="cohortGrid" kind="percent" hue="violet" is-time :label="t('subscriptions.retentionTitle')" :row-height="46" />
-                        <ul class="sr-only"><li v-for="cohort in retention.cohorts" :key="cohort.cohort">{{ cohort.cohort }}: <template v-for="period in cohort.periods ?? []" :key="period.offset">{{ t('subscriptions.monthN', { n: period.offset }) }} {{ tn('subscriptions.stillBilling', period.still_billing ?? 0) }} </template></li></ul>
+                        <ul class="sr-only"><li v-for="cohort in retention.cohorts" :key="cohort.cohort">{{ cohort.cohort }}:{{ ' ' }}<template v-for="period in cohort.periods ?? []" :key="period.offset">{{ t('subscriptions.monthN', { n: period.offset }) }}{{ ' ' }}{{ tn('subscriptions.stillBilling', period.still_billing ?? 0) }}{{ ' ' }}</template></li></ul>
                     </template>
                     <div v-else class="unseen"><span class="unseen__grid" aria-hidden="true"><i v-for="n in 10" :key="n" class="hatched" :style="{ inlineSize: `${(11 - n) * 10}%` }" /></span><p class="none">{{ t('subscriptions.noCohorts') }}</p></div>
                     <NoteLine v-if="basis(retention)" :notes="[basis(retention)]" marked />
