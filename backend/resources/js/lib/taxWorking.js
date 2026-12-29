@@ -112,3 +112,21 @@ export function wayOf(working, locale) {
 
 /** Whether there is a way to draw. */
 export const isDrawn = (working) => { const { steps, only } = wayOf(working, 'en'); return steps.length > 0 || only !== null; };
+
+/**
+ * The lines of a working whose total is not known, for `WorkingHeld`: each with its size among them, by what it was charged on, and
+ * whether it is one that holds the total up. Nothing where the total is known, or where no line of it says why it is not.
+ */
+export function heldBy(working) {
+    const result = resultOf(working);
+    if (result === null || isKnown(result)) return [];
+
+    const lines = working.lines.filter(({ level }) => level === 'line');
+    if (lines.every(({ amount }) => isKnown(amount))) return [];
+    const isOpen = ({ amount }) => !isKnown(amount);
+    const isSized = lines.filter(isOpen).every(({ base }) => isKnown(base) && decimalSign(base.value) !== 0);
+
+    return lines.filter((line) => !isSized || isKnown(line.base) && decimalSign(line.base.value) !== 0)
+        .map((line) => ({ ...line, isOpen: isOpen(line), size: isSized ? Math.abs(Number(line.base.value)) : 1 }))
+        .toSorted((a, b) => Number(b.isOpen) - Number(a.isOpen) || b.size - a.size);
+}

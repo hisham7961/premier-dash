@@ -58,8 +58,13 @@ const isKnown = computed(() => props.step.amount?.value != null);
 .step__more { grid-column: 1 / -1; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .step__more summary { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; font-weight: var(--weight-word); color: var(--text); }
 @container (max-width: 720px) {
+    /* The name and what it comes to share the line, and what is said of it has the whole width under them. */
     .step { grid-template-columns: minmax(0, 1fr) auto; }
-    .step__of { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0 var(--space-5); text-align: start; }
+    .step__says { display: contents; }
+    .step__name { grid-area: 1 / 1; }
+    .step__amount { grid-area: 1 / 2; }
+    .step__how, .step__of { grid-column: 1 / -1; }
+    .step__of { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); text-align: start; }
     .step__of > div { display: flex; gap: var(--space-2); }
 }
 </style>
