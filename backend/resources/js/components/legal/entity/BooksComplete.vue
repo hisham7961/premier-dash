@@ -8,12 +8,12 @@
  */
 import { computed, reactive, ref } from 'vue';
 import MonthEvidence from './MonthEvidence.vue';
-import OpeningRows from '../OpeningRows.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import UiSelect from '../../UiSelect.vue';
+import YearOfMonths from './YearOfMonths.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { monthName, TONES } from '../../../lib/ownBooks.js';
@@ -72,15 +72,15 @@ const noLonger = ({ id }) => dialog.ask({
 </script>
 
 <template>
-  <PageSection v-if="months.state.value !== 'forbidden'" :title="t('legal.books.complete.title')" :subtitle="t('legal.books.complete.body')">
+  <Paper v-if="months.state.value !== 'forbidden'" :title="t('legal.books.complete.title')" :subtitle="t('legal.books.complete.body')">
     <ResourceState :resource="months" :rows="4">
       <label v-if="meta.years.length > 1" class="complete__year">
         <span>{{ t('legal.books.months.year') }}</span>
         <UiSelect :model-value="meta.year" :options="meta.years.map((one) => ({ value: one, label: String(one) }))" @update:model-value="year = Number($event)" />
       </label>
-      <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows" @opened="opened.add($event.key)">
+      <YearOfMonths v-if="rows.length > 0" v-slot="{ row }" :rows="rows" @opened="opened.add($event.key)">
         <MonthEvidence v-if="opened.has(row.key)" :month="row.key" :rights="meta.rights" :expected="meta.expected" :accounts="meta.accounts" :currency="meta.currency" />
-      </OpeningRows>
+      </YearOfMonths>
       <p v-else class="complete__none">{{ t('legal.books.months.none') }}</p>
 
       <div class="complete__expected">
@@ -100,14 +100,14 @@ const noLonger = ({ id }) => dialog.ask({
         </template>
       </div>
     </ResourceState>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
 .complete__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); font-size: var(--type-1); color: var(--text-muted); justify-content: start; }
-.complete__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.complete__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .complete__expected { margin-block-start: var(--space-4); }
 .complete__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block-end: var(--space-2); }
-.complete__name { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.complete__name { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .complete__name--after { margin-block: var(--space-4) var(--space-2); }
 </style>

@@ -5,7 +5,7 @@
  */
 import { computed } from 'vue';
 import FormFields from '../FormFields.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten } from '../../../lib/bilingual.js';
@@ -46,13 +46,13 @@ const fields = computed(() => props.columns.map(({ letter, heading }) => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.fromFile.columns.title')">
+  <Paper :title="t('legal.fromFile.columns.title')">
     <form class="columns" @submit.prevent="run(read)">
       <FormFields v-model="said" :fields="fields" />
       <RefusalNote :reasons="refusals" />
       <UiButton type="submit" :variant="isSaidAnew ? 'primary' : 'secondary'" :loading="busy">{{ t('legal.fromFile.columns.again') }}</UiButton>
     </form>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>

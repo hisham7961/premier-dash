@@ -5,10 +5,13 @@
  */
 import { computed } from 'vue';
 import ActRegister from '../governance/ActRegister.vue';
+import Desk from '../Desk.vue';
 import FactSection from './FactSection.vue';
-import HoldingBar from './HoldingBar.vue';
-import PageSection from '../../PageSection.vue';
+import Gripping from '../../layout/Gripping.vue';
+import OwnersBand from './OwnersBand.vue';
+import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { countryOptions } from '../../../lib/countries.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
@@ -32,7 +35,6 @@ const ownership = useAbout((entity, signal) => api.ownership(entity, {}, signal)
 const capital = useAbout((entity, signal) => api.capital(entity, signal));
 
 const register = computed(() => ownership.data.value?.data ?? null);
-const nobody = computed(() => register.value?.state === 'unknown');
 
 /** Who stands behind an owner that is itself a company. */
 const through = computed(() => throughRows(register.value?.chain, (id) => nameOf(directory.rows.find((row) => row.id === id), locale.value), { t, locale: locale.value }));
@@ -86,60 +88,64 @@ const transfer = () => dialog.ask(async () => {
 </script>
 
 <template>
-  <ResourceState :resource="ownership" :rows="3">
-    <PageSection :title="t('legal.owners.title')">
-      <div class="owners">
-        <p v-if="nobody" class="owners__says">{{ t('legal.owners.unknown') }}</p>
-        <p v-else-if="register.withheld" class="owners__says">{{ t('legal.owners.withheld') }}</p>
-        <template v-else><HoldingBar v-for="one in register.classes" :key="one.class ?? ''" :holding="one" :named="register.classes.length > 1" /></template>
-      </div>
-    </PageSection>
-  </ResourceState>
-
-  <FactSection kind="shareholder">
-    <template v-if="may.write && holdings.length > 0" #actions>
-      <UiButton size="sm" :loading="dialog.opening.value === 'transfer'" @click="transfer">{{ t('legal.owners.transfer.title') }}</UiButton>
+  <Gripping form="step" :rows="[170, 150]">
+    <template #lead="{ grips }">
+      <Tile rank="lead" :title="t('legal.owners.title')" :wide="12" :grips="grips">
+        <ResourceState :resource="ownership" :rows="3"><div class="hue-orchid owners"><OwnersBand :register="register" /></div></ResourceState>
+      </Tile>
     </template>
-  </FactSection>
-
-  <PageSection v-if="through.length > 0" :title="t('legal.owners.through.title')" :subtitle="t('legal.owners.through.body')">
-    <ul class="lines">
-      <li v-for="one in through" :key="one.key">
-        <span><bdi>{{ one.name }}</bdi><span v-if="one.by" class="lines__about">{{ t('legal.owners.through.by', { who: nameIn(one.by) }) }}</span>
-          <span v-if="one.ends !== 'here'" class="lines__about">{{ t(`legal.owners.through.${one.ends}`) }}</span></span>
-        <span v-if="one.share" class="num">{{ one.share }}</span>
-        <span v-else>{{ t('legal.owners.through.noShare') }}</span>
-      </li>
-    </ul>
-  </PageSection>
-
-  <FactSection kind="ultimate_beneficial_owner" :subtitle="t('legal.owners.beneficialBody')" />
-
-  <FactSection kind="share_capital">
-    <ul v-if="moves.length > 1" class="lines owners__moves">
-      <li v-for="one in moves" :key="one.key">
-        <span>{{ one.what }}<span class="lines__about">{{ isolateFigures(one.on) }}</span></span>
-        <span>{{ isolateFigures(one.to) }}</span>
-      </li>
-    </ul>
-  </FactSection>
-
-  <PageSection :title="t('legal.owners.dividends')" :subtitle="t('legal.owners.dividendsBody')">
-    <template v-if="may.write" #actions>
-      <UiButton size="sm" :loading="dialog.opening.value === 'draft'" @click="draft(['dividend_declaration'])">{{ t('legal.decision.write') }}</UiButton>
+    <template #beside="{ grips }">
+      <Tile hue="violet" :title="t('legal.folder.capital')" :wide="12" :grips="grips">
+        <p v-if="moves.length > 0" class="money big">{{ isolateFigures(moves[0].to) }}</p>
+        <p v-else class="says">{{ t('legal.record.none') }}</p>
+        <ul v-if="moves.length > 1" class="lines">
+          <li v-for="one in moves" :key="one.key"><span>{{ one.what }} {{ isolateFigures(one.on) }}</span><b>{{ isolateFigures(one.to) }}</b></li>
+        </ul>
+        <p v-else-if="moves.length === 1" class="says">{{ moves[0].what }} {{ isolateFigures(moves[0].on) }}</p>
+      </Tile>
     </template>
-    <ActRegister :kinds="['dividend_declaration']" :empty="t('legal.owners.noDividends')" />
-  </PageSection>
+    <Paper :title="t('legal.owners.dividends')" :subtitle="t('legal.owners.dividendsBody')">
+      <template v-if="may.write" #actions>
+        <UiButton size="sm" :loading="dialog.opening.value === 'draft'" @click="draft(['dividend_declaration'])">{{ t('legal.decision.write') }}</UiButton>
+      </template>
+      <ActRegister :kinds="['dividend_declaration']" :empty="t('legal.owners.noDividends')" />
+    </Paper>
+  </Gripping>
 
-  <FactSection kind="related_party" />
+  <Desk even>
+    <FactSection kind="shareholder">
+      <template v-if="may.write && holdings.length > 0" #actions>
+        <UiButton size="sm" :loading="dialog.opening.value === 'transfer'" @click="transfer">{{ t('legal.owners.transfer.title') }}</UiButton>
+      </template>
+    </FactSection>
+    <FactSection kind="share_capital" />
+    <template #side>
+      <Paper v-if="through.length > 0" :title="t('legal.owners.through.title')" :subtitle="t('legal.owners.through.body')">
+        <ul class="lines">
+          <li v-for="one in through" :key="one.key">
+            <span><bdi>{{ one.name }}</bdi><span v-if="one.by" class="lines__about">{{ t('legal.owners.through.by', { who: nameIn(one.by) }) }}</span>
+              <span v-if="one.ends !== 'here'" class="lines__about">{{ t(`legal.owners.through.${one.ends}`) }}</span></span>
+            <span v-if="one.share" class="num">{{ one.share }}</span>
+            <span v-else>{{ t('legal.owners.through.noShare') }}</span>
+          </li>
+        </ul>
+      </Paper>
+      <FactSection kind="ultimate_beneficial_owner" :subtitle="t('legal.owners.beneficialBody')" />
+      <FactSection kind="related_party" />
+    </template>
+  </Desk>
 </template>
 
 <style scoped>
-.owners { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.owners__says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.owners__moves { margin-block-start: var(--space-2); }
-.lines { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
-.lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); }
-.lines li + li { border-block-start: 1px solid var(--border); }
-.lines__about { display: block; font-size: var(--type-1); color: var(--text-muted); }
+.owners { color: var(--hue-ink); }
+.owners :deep(.owners__names), .owners :deep(.owners__says), .owners :deep(.owners__class) { color: var(--text); }
+.owners :deep(.owners__band) { block-size: 92px; }
+.owners :deep(.owners__names) { margin-block-start: var(--space-5); gap: var(--space-2); font-size: var(--type-2); }
+.owners :deep(.owners__names b) { font-size: var(--figure-small); }
+.money { margin: 0; font-size: var(--figure-big, var(--type-5)); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.says { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.lines { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); }
+.lines b { font-weight: var(--weight-name); }
+.lines__about { display: block; color: var(--text-2); }
 </style>

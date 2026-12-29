@@ -5,7 +5,7 @@
  * A registration for a tax is on the list for everybody, and which one it is only for whoever may see
  * them. Keeping those is a permission of its own, and what would change one waits for somebody else.
  */
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import RecordRows from './RecordRows.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
@@ -16,12 +16,16 @@ import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.
 import { useI18n } from '../../../i18n/index.js';
 import { useRecordActs } from '../../../composables/useRecordActs.js';
 
+/** `waiting`: the changes that were asked for and hold nothing yet, for the page to say so above. */
+const emit = defineEmits(['waiting']);
+
 const { t } = useI18n();
 const { words, changed } = useEntityRecord();
 const { dialog, addRegistration, changeRegistration, checkRegistration } = useRecordActs();
 
 const registrations = useAbout((entity, signal) => api.registrations(entity, { history: 1 }, signal));
 const meta = computed(() => registrations.data.value?.meta ?? {});
+watch(meta, ({ waiting }) => emit('waiting', waiting ?? []), { immediate: true });
 const isOver = ({ status, effective_to: to }) => ['deregistered', 'expired'].includes(status) || (Boolean(to) && to < words.value.today);
 const all = computed(() => registrations.data.value?.data ?? []);
 const rows = (over) => all.value.filter((row) => isOver(row) === over).map((row) => registrationRow(row, words.value));
@@ -46,6 +50,6 @@ const mayChange = ({ record }) => !record.masked && keeps.value[record.is_tax ? 
         </template>
       </template>
     </RecordRows>
-    <WaitingChanges :changes="meta.waiting" @changed="changed" />
+    <WaitingChanges id="waiting" :changes="meta.waiting" @changed="changed" />
   </ResourceState>
 </template>

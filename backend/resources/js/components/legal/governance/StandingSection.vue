@@ -4,9 +4,8 @@
  * already names. A reason that holds for every one of them is said once.
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
-import StatusChip from '../../StatusChip.vue';
+import Tile from '../../layout/Tile.vue';
 import { formatList } from '../../../lib/format.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { useAbout } from '../../../composables/useEntityRecord.js';
@@ -34,10 +33,10 @@ const moves = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.governance.standing')">
+  <Tile :title="t('legal.governance.standing')" :wide="12" :hue="standing.data.value ? (existence.supported ? 'teal' : 'amber') : null">
     <ResourceState :resource="standing" :rows="2">
       <div class="standing">
-        <StatusChip :tone="existence.supported ? 'positive' : 'warning'" :label="t(existence.supported ? 'legal.governance.existenceSupported' : 'legal.governance.existenceUnsupported')" />
+        <p class="standing__lead">{{ t(existence.supported ? 'legal.governance.existenceSupported' : 'legal.governance.existenceUnsupported') }}</p>
         <ul v-if="existence.problems.length > 0" class="standing__why"><li v-for="one in existence.problems" :key="one">{{ problem(one) }}</li></ul>
         <h3 class="standing__title">{{ t('legal.governance.moves') }}</h3>
         <p v-if="moves.open.length > 0" class="standing__line"><strong>{{ formatList(moves.open, locale) }}</strong> {{ t('legal.governance.moveReady') }}</p>
@@ -47,12 +46,13 @@ const moves = computed(() => {
         </p>
       </div>
     </ResourceState>
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>
-.standing { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
-.standing__why { margin: var(--space-2) 0 0; padding: 0; list-style: none; color: var(--text-muted); }
-.standing__title { margin: var(--space-3) 0 var(--space-1); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.standing__line { margin: 0; color: var(--text); }
+.standing__lead { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.standing { font-size: var(--type-1); line-height: var(--leading-body); }
+.standing__why { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.standing__title { margin: var(--space-3) 0 var(--space-1); padding-block-start: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); }
+.standing__line { margin: 0; }
 </style>
