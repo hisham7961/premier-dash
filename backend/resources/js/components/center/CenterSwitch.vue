@@ -10,13 +10,15 @@
 import { computed, ref, useId } from 'vue';
 import ActDialog from '../legal/ActDialog.vue';
 import DataTable from '../DataTable.vue';
+import Gripping from '../layout/Gripping.vue';
 import PageSection from '../PageSection.vue';
 import StatusChip from '../StatusChip.vue';
+import Tile from '../layout/Tile.vue';
 import UiButton from '../UiButton.vue';
 import UiField from '../UiField.vue';
 import UiTextArea from '../UiTextArea.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { formatDate } from '../../lib/format.js';
+import { formatDate, formatNumber } from '../../lib/format.js';
 import { isUsual, sameForAll } from '../../lib/sameForAll.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -57,6 +59,8 @@ const rows = computed(() => props.now.companies.map((one) => ({
     because: one.reason,
     state: one.is_on ? (one.is_paused ? 'paused' : 'on') : 'off',
 })));
+
+const running = computed(() => rows.value.filter(({ state }) => state === 'on').length);
 
 /* The same reckoning the registers make over a column, made here over how each company stands. */
 const ALL = computed(() => ['company', 'state', 'since', 'by', 'because'].map((key) => ({ key, label: say(key) })).concat([{ key: 'act', label: '' }]));
@@ -103,16 +107,24 @@ async function go() {
 </script>
 
 <template>
-  <PageSection :title="say('center')" :subtitle="say('centerNote')">
-    <div class="whole">
-      <div class="whole__stands">
-      <StatusChip :tone="now.is_on ? 'positive' : 'neutral'" :label="say(now.is_on ? 'on' : 'off')" />
-      <p class="whole__since">{{ standing }}</p>
-      <p v-if="now.reason" class="whole__why"><bdi>{{ now.reason }}</bdi></p>
-      </div>
-      <UiButton v-if="mayTurn(now)" :variant="now.is_on ? 'secondary' : 'primary'" @click="ask(!now.is_on)">{{ say(now.is_on ? 'turnOff' : 'turnOn') }}</UiButton>
-    </div>
-  </PageSection>
+  <!-- Whether it is on is the one answer here, and the switch stands on it. Beside it, for how many companies. -->
+  <Gripping :form="rows.length > 0 ? 'step' : 'plain'" :wide="7" :rows="[150, 110]">
+    <template #lead="{ grips }">
+      <Tile rank="lead" :title="say('center')" :wide="12" :grips="grips">
+        <p class="whole__is">{{ say(now.is_on ? 'on' : 'off') }}</p>
+        <p class="whole__since">{{ standing }}</p>
+        <p v-if="now.reason" class="whole__why"><bdi>{{ now.reason }}</bdi></p>
+        <p class="whole__why">{{ say('centerNote') }}</p>
+        <UiButton v-if="mayTurn(now)" class="whole__turn" :variant="now.is_on ? 'secondary' : 'primary'" @click="ask(!now.is_on)">{{ say(now.is_on ? 'turnOff' : 'turnOn') }}</UiButton>
+      </Tile>
+    </template>
+    <template v-if="rows.length > 0" #beside="{ grips }">
+      <Tile :hue="running > 0 && now.is_on ? 'teal' : 'graphite'" :title="say('companies')" :wide="12" :grips="grips">
+        <p class="whole__many big">{{ t('enterprise.ground.ofThem', { n: formatNumber(now.is_on ? running : 0, { locale }), all: formatNumber(rows.length, { locale }) }) }}</p>
+        <ul class="whole__dots" aria-hidden="true"><li v-for="row in rows" :key="row.id" :class="{ 'is-on': now.is_on && row.state === 'on' }" /></ul>
+      </Tile>
+    </template>
+  </Gripping>
 
   <PageSection framed :title="say('companies')" :subtitle="say(now.is_on ? 'companiesNote' : 'waitsForCenter')">
     <!-- How nearly every company stands, said once over them. -->
@@ -143,10 +155,13 @@ async function go() {
 .said { margin: 0; padding: var(--space-4) var(--table-inset, 0) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3, var(--text-muted)); }
 /* Said once over the table, so here it is for the ear alone. */
 .asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
-.whole { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
-.whole__stands { flex: 1 1 18rem; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-1); min-width: 0; }
-.whole__stands > :first-child { font-size: var(--type-4); }
-.whole__since { margin: 0; color: var(--text-2); font-size: var(--type-1); overflow-wrap: anywhere; }
+.whole__is { margin: 0; font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.whole__since { margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--type-1); overflow-wrap: anywhere; }
+.whole__turn { align-self: flex-start; margin-block-start: auto; }
+.whole__many { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.whole__dots { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: auto 0 0; padding: var(--space-4) 0 0; list-style: none; }
+.whole__dots li { inline-size: 26px; block-size: 26px; border: 2px solid currentColor; border-radius: 50%; }
+.whole__dots .is-on { background: currentColor; }
 /* What somebody wrote stands on a line of its own, in the direction it was written in. */
-.whole__why { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.whole__why { margin: var(--space-2) 0 var(--space-3); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
 </style>

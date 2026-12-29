@@ -4,11 +4,6 @@ Said before each surface is built: what question it answers, what leads it, what
 Where the order was already right it stays, and the line says why. Everything a surface said or
 did is still there or moved on purpose; the moves are written down under "What moved where".
 
-This centre is the newest part of the product and its pages were built last, so **its order is
-mostly right**: the server itself puts what wants a hand before what merely is. What was wrong
-was the form — a band of equal boxes where a statement belonged, a paragraph of prose standing
-between the reader and the first figure, and registers that printed the same word on every row.
-
 Its character (`SYSTEM.md`): flows between systems, what is reconciled; bands and matrices. Its
 one rule above the others: **a centre that is off or empty must say what it would show and what
 the next act is.** A reader comes here to find out whether connecting anything is worth it.
@@ -16,73 +11,54 @@ the next act is.** A reader comes here to find out whether connecting anything i
 ## The shape every area shares
 
 Nine areas are one page, `pages/enterprise/AreaPage.vue`, whose content is a set of views the
-server names, each of blocks the server names. Order and content are the server's. So the work
-is in the shell and in the blocks, and it lands on every area at once.
+server names, each of blocks the server names. The blocks, their figures and their words are the
+server's. Where each of them stands is decided in one place, `lib/enterprise/composition.js`, and
+drawn by `components/enterprise/opening/`; what a single view needs besides is one line in
+`lib/enterprise/matters.js`.
 
-### `ViewPage` — the shell of a view
+### The first window of a view
 
-**The question.** What is this view asked, how far can its answer be believed, and what are its
-parts?
+**The question.** What is the answer, what is it made of, and does it want anything of me?
 
-**What leads.** The first part the server gives, and beside it the second where both are short.
+**What leads.** The one figure that answers the view, large on the piece that leads, and under it,
+on the same piece, the drawing of what makes it up: the way money falls from what was sold to what
+is left, its days, the steps somebody goes through, its parts, or the same measure of several
+things beside each other. A drawing takes the place of the block it draws, with its figures one
+press away to the last digit; the rows of a table stay under it.
 
-**What moves.**
+**What stands beside it.** One block of lime, and only where somebody is needed: the sentence the
+server says of it, or a number of things of which fewer is better. One to three figures are blocks
+in the colour of their matter: violet what is sold and kept, azure money in hand, coral what is
+owed, late or lost, orchid people, teal what works and is whole, amber goods, sky what is outside.
+The others stand in a strip. No figure is told twice in the window and none is left out.
 
-- The **paragraph about the view** was a block of prose above the first figure, pushing every
-  answer out of the first screen. It becomes one `ui/NoteLine` — one line, the rest a press
-  away — and stands with the choices rather than over them.
-- The **state of the data** was a wide bar between the title and the figures. It goes to its own
-  place in the command bar through `frame/InBar`, as on every other page of the product: a word,
-  and beside it how many things there are to know, which is what decides whether anybody opens
-  it. What it rests on, how old it is, which sources answered, the gaps, what was left out and
-  the method are the menu behind that word — every sentence kept.
-- The **file and the regular file** stood over the first figure. Taking the answer away is a way
-  out of the page, so they stand at its foot.
-- The parts stood one to a row, so a view of five short parts filled three screens. **Two short
-  neighbours now share a row**, read across and then down, in the server's order. A register, a
-  drawing or a paged table keeps the full width and stands alone.
+| Where | What leads |
+|---|---|
+| a figure is known | that figure and its drawing (`ViewOpening`) |
+| no figure is known yet | the names of the figures over empty places, why, once, and on lime what would make them known (`UnknownOpening`) |
+| the same figures in several currencies | each currency by itself, on a scale of its own, never one sum (`CurrenciesOpening`) |
+| a table comes first | how many rows and how they stand, or how much each is; the gravest of them on lime; the rows whole under it (`RegisterOpening`) |
+| there is no answer | what is so and why, large, and beside it the ways on (`NoAnswer`) |
+| the answer is on its way | the same pieces, empty, and after six seconds a word that it takes longer (`WaitingOpening`) |
 
-**What stays.** The order of the parts, which is the server's and is right. The question asked,
-the days, the currency, the tax rule, what is withheld: said exactly as before.
+**What moved.** The order of figures, warnings and drawings one under the other was the order of
+an answer in a file. A warning stood in a box as large as the figure, a drawing far from the figure
+it explains. What the view is asked and what its area answers are one line beside the choices. The
+state of the data keeps its place in the command bar, and the file stays at the foot.
 
-### `FiguresBlock` — the figures of a view
+### A register (`TableBlock`)
 
-**The question.** What are this view's figures, and which is the one?
+**What leads.** The names of the rows, and one bar under the first main figure, on one scale.
 
-**What leads.** The figure the server puts first, at page-figure size.
-
-**What moves.** A band of equal bordered boxes becomes **one leading figure and a line for each
-of the rest** — name, course, movement, figure, the figures aligned in one column at the end.
-Nothing is dropped: the note, the drawing of its course, what it was before, how it changed and
-where it opens are on every line. What is gained is a first figure instead of five, and a list
-that can hold nine figures in the room four boxes took.
-
-The order in the markup is name, figure, movement, course, so that whoever hears the page hears
-"Contribution, 4.95%, up 0.51 points"; the grid puts them where the eye wants them.
-
-### `TableBlock` — a register
-
-**The question.** Which rows are these, and how do they differ?
-
-**What leads.** The names of the rows, in the server's order.
-
-**What moves.** Three rules, all of them about saying a thing once (`lib/sameForAll.js`):
-
-- **A column every row agrees on leaves the grid** and is said once under the table: "Read at:
-  21 Dec 2026, 03:00, on every row here." A column most rows agree on stays, and only the rows
-  that differ print theirs: "State: Paid, where a row does not say otherwise." The naming column
-  never leaves, nor does the column the rows are sorted by. A cell that does not print still
-  carries its value for whoever hears the page, so no row is heard with a hole in it.
-- **A sentence is not a column.** Where the cells of a column of words average more than a line,
-  the column leaves the grid and its text becomes a note under the name of its row, one line
-  with the rest behind "more". A column the server marks as a main one has to be a whole reading
-  before it moves, since main columns are what the rows are told apart by.
-- A reading under a name **never widens the table**: it keeps to the width a sentence wants, so
-  a glossary of 25 readings cannot push its own sheet sideways.
-
-**What stays.** Every figure keeps its column: an amount is read against the amounts beside it,
-and a sum below it must have one. Paging, sorting, the total row, what a figure rests on and
-what is not known are untouched.
+- What every row agrees on, what nobody knows of any row, and that a whole column is an estimate
+  are each said once under the table and leave the grid. What is not known in one cell is a dash,
+  read aloud in words. A nought is quieter than a figure.
+- **Rows that are worked through one by one** (alerts, findings, the kinds of data, the meanings of
+  the figures) are a list and, beside it, everything of the one that is open, with its name in
+  display size (`RowsAndReading`). The order is chosen over the list, for every column the server
+  can sort. On a phone the row opens under itself.
+- A table of nothing but names is a wall of names, not a column down an empty page.
+- A sentence is still not a column: it is the reading under the name of its row.
 
 ## The pages
 
@@ -90,34 +66,32 @@ what is not known are untouched.
 
 **The question.** What wants a hand now, and how well is it known?
 
-**What leads.** What wants a hand: the server's own first block, and it is right.
+**What moved.** The areas and the companies stood under every one of its eleven views. The areas
+stand with the view about them, the companies with theirs, and both under the tower where it has
+no view to show. Companies that were never turned on are one line of names.
 
-**What moves.** The form, not the order. "Why it is here" was a column restating the three
-columns beside it; it becomes the note under each matter's name. "Who has it" said "Nobody yet"
-on six of seven rows and is now said once under the table. Seven rows of seven were coloured;
-now only what is not the usual state carries a word, so the eye lands on the one row that
-differs. "What the centre covers" repeated the row of areas with a chip saying "Open" on each:
-`ready` is the usual state of an area and is said by the area answering, so the chips go and the
-areas that are **empty or closed rank first**. "Companies in the centre" led with six rows of
-"off"; the companies the centre is on for now come first.
-
-**What stays.** The block order. Every alert, every decision that waits, every area, every
-company, every figure and every link.
+| View | What leads it | What asks for a hand |
+|---|---|---|
+| `ahead` | that no figure is known yet, why, and what would make it known |  |
+| `alerts` | Open, drawn from the same measure beside each other | Critical |
+| `areas` | Selling: Ordered in stores, drawn from the same measure beside each other |  |
+| `chances` | Opportunities, drawn from the rows it is made of |  |
+| `companies` | what is so and why, large, and the way on |  |
+| `decisions` | Waits for a decision, by how they stand |  |
+| `health` | The score of the company, drawn from the rows it is made of |  |
+| `report` | First of all, by how they stand |  |
+| `risks` | Where the risks are, drawn from the rows it is made of |  |
+| `targets` | On track or reached, drawn from the same measure beside each other | Behind or missed |
+| `today` | what wants a hand, as a list and the one that is read, over the days it has been open | Connected systems |
 
 ### `/enterprise/integrations` — the integration centre
 
 **The question.** What is connected, is it read well, and what is waiting for me?
 
-**What leads.** How many sources are read well, out of how many; beside it, the three that want
-a hand, each with what is wrong and the next step.
-
-**What moves.** The band of five equal tiles becomes the leading figure and its lines. Of the
-register's six columns, four said the same thing on nearly every row (area, what is missing,
-when it starts, how far it is complete) and are now four lines under the table. "Stop reading"
-was unanchored at the foot; it stands in the sheet it belongs to.
-
-**What stays.** Every source, its state, its account, its company, its reading window and all
-its acts.
+| View | What leads it | What asks for a hand |
+|---|---|---|
+| `connected` | Read well, drawn from the same measure beside each other | Need you |
+| `sources_today` | Behind or stopped, drawn from the same measure beside each other | Never answered |
 
 ### `/enterprise/cases` — the register of cases
 
@@ -137,50 +111,170 @@ itself, nothing is converted or added", and both ways on.
 
 ### `/enterprise/data` — data intelligence and trust
 
-**The question.** Which source is believed, where do two disagree, and where does a figure come
-from?
+**The question.** Can I believe this figure, and what would make it whole?
 
-**What leads.** The glossary of every figure of the centre.
+| View | What leads it | What asks for a hand |
+|---|---|---|
+| `figure_origin` | Choose a figure |  |
+| `figures` | What the figures mean, a list and the one that is read |  |
+| `report_made` | nothing to tell in the invented business: why, and the way on |  |
+| `trust` | Need attention, drawn from the same measure beside each other | Waits for somebody |
 
-**What moves.** Twenty-five definitions, each with a meaning of about 180 letters and a formula
-of about 150, were five columns of wrapped prose, ten screens long. The meaning and the formula
-become the reading under each name, one line with the rest a press away; what the figure is
-counted by and what it is of stay as columns. The page is **2,355px where it was 10,469px**,
-with nothing lost.
+### `/enterprise/marketing`
 
-### `/enterprise/marketing`, `/treasury`, `/commerce`, `/supply`, `/technology`, `/excellence`
+**The question.** What is the advertising worth?
 
-**The question.** Each is the server's own and is said at the head of its page.
+| View | What leads it | What asks for a hand |
+|---|---|---|
+| `ahead` | that no figure is known yet, why, and what would make it known |  |
+| `budget` | Spent so far, drawn from its days |  |
+| `campaigns` | All campaigns, by how they stand |  |
+| `claims` | Ordered in stores, drawn from the same measure beside each other |  |
+| `creatives` | By format, drawn from the rows it is made of |  |
+| `customers` | New customers, drawn from the rows it is made of |  |
+| `experiments` | what is so and why, large, and the way on |  |
+| `funnel` | On the site, drawn from its steps |  |
+| `overview` | Left after advertising, drawn from the way the money falls | What to look at first |
+| `scaling` | Where another amount would bring most |  |
+| `seasons` | What is coming |  |
 
-**What leads.** The figures of the first view, and beside them what the view warns of.
+### `/enterprise/commerce`
 
-**What moves.** Nothing of their own: they take the shell and the blocks, and that is the point
-of doing the work there. Marketing gains the most — its warnings now stand beside its figures
-instead of above them, so the first screen both answers and warns.
+**The question.** What do we earn on what we sell, and where does it leak?
 
-**What stays.** Their order, their drawings, their currencies and their estimates. The treasury
-accounts page keeps the order `finance.md` already found right for it.
+| View | What leads it | What asks for a hand |
+|---|---|---|
+| `agreements` | what is so and why, large, and the way on |  |
+| `ahead` | that no figure is known yet, why, and what would make it known |  |
+| `audit` | Open findings, drawn from the same measure beside each other | Cannot be meant |
+| `catalogue` | Complete, drawn from its parts |  |
+| `channels` | Beside each other, drawn from the same measure beside each other |  |
+| `customer_360` | Choose a customer, drawn from the rows it is made of |  |
+| `customers` | Customers, drawn from the rows it is made of |  |
+| `leaks` | Not billed |  |
+| `marketplaces` | Ordered, with tax, drawn from the same measure beside each other |  |
+| `order_360` | Choose an order, drawn from the rows it is made of |  |
+| `orders` | What is left, drawn from the way the money falls |  |
+| `prices` | Articles with a price, drawn from the same measure beside each other | Prices without a known cost |
+| `product_360` | Choose a product, drawn from the rows it is made of |  |
+| `products` | Sold, without tax, drawn from the rows it is made of |  |
+| `returns` | Returns, drawn from its days |  |
+| `selling` | Ordered, with tax, drawn from its days |  |
 
-### An area with nothing in it
+### `/enterprise/treasury`
 
-**The question.** Is it worth connecting anything here?
+**The question.** Is the money that was promised here?
 
-**What leads.** What the area would answer.
+| View | What leads it | What asks for a hand |
+|---|---|---|
+| `ahead` | Cash in the books, drawn from its days |  |
+| `cod` | To be taken at the door, drawn from the same measure beside each other |  |
+| `committed` | What is bound, counted |  |
+| `currencies` | By currency, each currency by itself |  |
+| `due` | At a glance, each currency by itself |  |
+| `fees` | What money cost, drawn from the rows it is made of | Worth a look |
+| `gateways` | Taken, drawn from the same measure beside each other | Worth a look |
+| `leaks` | Not handed over, drawn from the rows it is made of |  |
+| `movements` | Came in, drawn from the same measure beside each other | Worth a look |
+| `outlook` | nothing to tell in the invented business: why, and the way on |  |
+| `payment_360` | Choose a payment, drawn from the rows it is made of |  |
+| `payouts` | Expected for payments in no payout yet, drawn from the same measure beside each other | Look at this first |
+| `plan` | What happened, drawn from the same measure beside each other |  |
+| `position` | Free to use, each currency by itself |  |
+| `refunds` | Given back, drawn from the same measure beside each other | Look at this first |
+| `working_capital` | Tied up, drawn from the rows it is made of |  |
 
-**What moves.** "Nothing here yet" alone tells a reader nothing about whether to act. The state
-now says **what the area would answer** — the server's own sentence for it — then why it cannot
-answer for each company it is true of, each on its own line, and then the one step that changes
-it, which where this is the place systems are connected is connecting one, and not a way back to
-the page the reader is already on. The area's sentence is said once, by the state that explains
-why, and not twice 150px apart.
+### `/enterprise/supply`
 
-### A page that is not the reader's
+**The question.** What will run out, and what is on its way?
 
-**The question.** Why can I not see this, and who can give it to me?
+| View | What leads it | What asks for a hand |
+|---|---|---|
+| `agreements` | nothing to tell in the invented business: why, and the way on |  |
+| `ahead` | that no figure is known yet, why, and what would make it known |  |
+| `buying` | Dearer than before, drawn from the same measure beside each other | What can be asked for |
+| `consignments` | Cost of the way, drawn from its parts |  |
+| `delivery` | Parcels sent, drawn from the rows it is made of |  |
+| `landed` | Cost once here, drawn from the way the money falls |  |
+| `lots` | Not sold in time, drawn from its parts | What needs somebody |
+| `overview` | Late orders, drawn from the same measure beside each other | What needs somebody |
+| `returns` | Returns, drawn from its parts | What needs somebody |
+| `stores` | Pieces, drawn from the rows it is made of |  |
+| `suppliers` | Whole by the promised day, drawn from a reach of a hundred | What to look at |
 
-**What stays.** All of it. It names the permission, names who can give it, keeps the address and
-offers a way out. Its form is the product's shared state block, not this centre's; what is wrong
-with it is written in the findings, not changed here.
+### `/enterprise/technology`
+
+**The question.** What costs more than it should, and does it work?
+
+| View | What leads it | What asks for a hand |
+|---|---|---|
+| `ahead` | that no figure is known yet, why, and what would make it known |  |
+| `clouds` | Cost of services, drawn from its days |  |
+| `interfaces` | Calls, drawn from the rows it is made of | Failed or refused |
+| `licences` | Seats paid, drawn from the same measure beside each other | Look at these |
+| `models` | Own ledger |  |
+| `plans` | Costs that come anyway |  |
+| `product` | that no figure is known yet, why, and what would make it known |  |
+| `projects` | Up while watched, drawn from a reach of a hundred | Look at these |
+| `recurring` | nothing to tell in the invented business: why, and the way on |  |
+| `risks` | that no figure is known yet, why, and what would make it known | Look at these |
+| `services` | Up while watched, drawn from a reach of a hundred | Down, minutes |
+| `staying` | that no figure is known yet, why, and what would make it known |  |
+| `work` | Changes merged, drawn from the same measure beside each other |  |
+
+### `/enterprise/excellence`
+
+**The question.** Where does work wait, and what is paid for and not used?
+
+| View | What leads it | What asks for a hand |
+|---|---|---|
+| `ahead` | Order to payment in Odoo, drawn from its days |  |
+| `beside` | what is so and why, large, and the way on |  |
+| `capacity` | Room elsewhere |  |
+| `continuity` | Down now |  |
+| `hangs_on` | nothing to tell in the invented business: why, and the way on |  |
+| `holdups` | Where most time passes, drawn from the rows it is made of | Look at this first |
+| `improvements` | Where they stand |  |
+| `learned` | what is so and why, large, and the way on |  |
+| `plans` | What happened, drawn from the same measure beside each other |  |
+| `procedures` | nothing to tell in the invented business: why, and the way on |  |
+| `process` | Cases, drawn from the steps in their order |  |
+| `recurring` | Renewing soon, drawn from the rows it is made of |  |
+| `score` | what is so and why, large, and the way on |  |
+| `targets` | what is so and why, large, and the way on |  |
+| `today` | Processes, drawn from the rows it is made of | Look at this first |
+| `twice` | Tools |  |
+| `unused` | Not used, in USD |  |
+| `value` | that no figure is known yet, why, and what would make it known |  |
+
+### An area with nothing in it, and a page that is not the reader's
+
+What the area would answer leads: the server's own sentence for it. Then why it cannot, for each
+company it is true of, and the one step that changes it. A page that is closed names the right it
+needs, who can give it, and a way out.
+
+### `/enterprise/tower/alerts/…` — one matter
+
+**The question.** What is it, how long has it been open, and what may I do with it?
+
+**What leads.** What it is worth, or where nobody can say so the days it has been open, over today
+and the day it is due. Who follows it is the block of lime, and the acts stand there, because
+taking it changes that name. Who saw it and why it stands where it does are read under it.
+
+### `/enterprise/tower/weights` — the weights behind the scores
+
+**The question.** What counts how much?
+
+**What leads.** Each score as one band divided by its weights, with the part and its weight in
+words under it. Weights that wait for approval are the lime of the page.
+
+### `/enterprise/settings` — the settings of the centre
+
+**The question.** Is the centre on, and for whom?
+
+**What leads.** On or off, large, since when and by whom, with the switch on it; beside it for how
+many companies. Each company by itself follows, where a word beside one means that it is not like the
+rest, and then what is set on pages of its own.
 
 ## What moved where
 
@@ -190,7 +284,14 @@ with it is written in the findings, not changed here.
 | the coverage bar, between title and figures | the state of the data in the command bar, with what it rests on behind it |
 | the file buttons, over the first figure | the foot of the view |
 | each part of a view on its own row | two short parts to a row, in the server's order |
-| a band of equal figure boxes | one leading figure and a line for each of the rest |
+| a band of equal figure boxes | one figure on the piece that leads, drawn from what makes it up; one to three in the colour of their matter; the rest in a strip |
+| a warning in a box of its own over or under the figures | the one block of lime, gripping into the figure that leads |
+| the drawing of a figure, in a block further down | on the piece of the figure itself |
+| the areas and the companies of the centre, under every view of the tower | with the views `areas` and `companies`, and under the tower where it shows no view |
+| the companies that are off, a row each | one line of names |
+| the acts of a matter, in the head of its page | on the block that says who follows it |
+| "Not available" in every cell of a column | the name of the column, once under the table |
+| alerts, findings and definitions as a table of up to eleven columns | a list, and beside it the one that is read |
 | a column that says one thing on every row | one line under the table; the cell still read aloud |
 | a column of sentences | the reading under the name of its row |
 | "Why it is here", a column of restated columns | the note under the matter's name |
@@ -340,14 +441,6 @@ it, and the cards are parts of one sheet instead of a box of their own.
 same word in the same colour; said once. The bar of days is drawn in ink rather than in green:
 solid is what came through, and the gap keeps its colour, which is the news. A source's three boxes,
 and an account's one box per source, became one sheet with a part each.
-
-## The settings of the centre
-
-**The question.** Is the centre on, and for which companies?
-
-**What moved.** Where nearly every company stands is said once over the table, so a chip beside a
-company means that company is not like the rest. What is set on its own pages and what is set
-elsewhere were two boxes under the switch; they are the later parts of one sheet.
 
 ## The Control Room alone, mended
 
