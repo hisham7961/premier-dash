@@ -250,6 +250,11 @@
       "page": "legal.entities",
       "what": "^PUT /companies/selection sends ",
       "why": "The choice of companies is the bar of the frame over every page and is sent by it as before; nothing of this page asks or sends it. The tour left one company out of its choice there."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^(لم تتأسس بعد، فلا يُستحق عليها شيء|They do not exist yet\\.|Nothing is due from them and no other count includes them\\.)",
+      "why": "The sentence stands under the count of the registered companies, so it names the ones it speaks of: companies not formed yet owe nothing and are in no other count."
     }
   ]
 }
