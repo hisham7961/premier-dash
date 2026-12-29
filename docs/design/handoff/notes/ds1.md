@@ -33,3 +33,9 @@ Not mended, to be said in the report: rival record head and half-empty signal; s
 The wholeness sheet: the known file held reasons for 16 of the 28 pages; reasons for accountability are written (7). Most lines of the other pages (tables that became drawings, noughts that left) still stand without a reason: see the report.
 
 Proof handed over: RUN 52524053262 (12 pages).
+
+Proof RUN 52524053262 (12 pages, 62 minutes; found/strategy-c53f578f and strategy-798d9104): no fault that breaks; one new fault, the figure at the foot of a month on the reputation page (white on orchid, 2.28 to 1). Mended in `9db9dd30`: the months stand on violet as on the other pages that draw months. Same commit: reasons for accountability (8) and reputation (3) in the known file, the paper of the centre for find and reputation, a space between name and sentence on the find page.
+
+Proof RUN 52536106576 (reputation, find, accountability) handed over after that.
+
+Still open in whole.md after these: brands (the tour's other way through the two tabs: "it is on …offer=23 now"), budget, find, watchlist, coverage, research, run, rival: lines of tables that became drawings and of noughts that left, without reasons. Pages outside these runs were not proven again and their reasons are as the earlier engineer left them (16 of 28 pages had any).
