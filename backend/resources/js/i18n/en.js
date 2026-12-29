@@ -3472,7 +3472,7 @@ export default {
                 planned: { one: '{n} planned company', other: '{n} planned companies' },
             },
             plannedIn: 'To be formed in',
-            plannedBody: 'They do not exist yet. Nothing is due from them and no other count includes them.',
+            plannedBody: 'Companies not formed yet owe nothing, and no other count includes them.',
             noneBody: 'No company is on record yet.',
             manyConnections: 'These companies are read from {n} Odoo systems. No figure adds one to another.',
             notHere: 'This company is not among yours',

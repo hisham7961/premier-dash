@@ -37,10 +37,10 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 <template>
   <div ref="host" class="split">
     <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" @pointerleave="near = null" @keydown.arrow-left.prevent="step(1)" @keydown.arrow-right.prevent="step(-1)" @keydown.esc="near = null" @blur="near = null">
-      <g v-for="one in drawn" :key="one.key" class="split__part" :class="[`hue-${one.hue}`, { quiet: near && near !== one.key }]" :style="{ '--i': one.i, '--share-ink': `var(--${one.hue}-on)` }" @pointerenter="near = one.key">
+      <g v-for="one in drawn" :key="one.key" class="split__part" :class="[`hue-${one.hue}`, { quiet: near && near !== one.key }]" :style="{ '--i': one.i }" @pointerenter="near = one.key">
         <path :d="one.d" class="split__ground" />
         <path :d="one.d" :fill="one.open ? `url(#hatch-${one.hue})` : `url(#run-${one.hue})`" />
-        <g v-if="one.fits" :class="{ over: one.open }"><rect v-if="one.open" class="split__plate" :x="one.mid - (one.big ? 58 : 27)" :y="height / 2 - (one.big ? 22 : 13)" :width="one.big ? 116 : 54" :height="one.big ? 44 : 26" :rx="one.big ? 22 : 13" /><text :x="one.mid" :y="height / 2 + (one.big ? 10 : 6)" class="split__share" :class="{ big: one.big }">{{ percent(one.share) }}</text></g>
+        <g v-if="one.fits"><rect class="split__plate" :x="one.mid - (one.big ? 58 : 27)" :y="height / 2 - (one.big ? 22 : 13)" :width="one.big ? 116 : 54" :height="one.big ? 44 : 26" :rx="one.big ? 22 : 13" /><text :x="one.mid" :y="height / 2 + (one.big ? 10 : 6)" class="split__share" :class="{ big: one.big }">{{ percent(one.share) }}</text></g>
       </g>
     </svg>
     <ul class="split__names">
@@ -59,11 +59,10 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 /* The pieces are laid down, and are never without their colour: a share is written on its piece from the first moment. */
 @keyframes lay { from { transform: translateY(14px); } }
 .split__ground { fill: color-mix(in srgb, var(--hue) 20%, transparent); }
-.split__share { text-anchor: middle; font-size: var(--type-1); font-weight: var(--weight-name); fill: var(--share-ink); }
+.split__share { text-anchor: middle; font-size: var(--type-1); font-weight: var(--weight-name); fill: var(--text); }
 .split__share.big { font-size: var(--type-5); }
-/* On hatching a figure stands on a plate of the ground. */
+/* A share stands on a plate of the ground, on a run of colour as on hatching: the run goes from its deep step to its light one, and no single ink reads at both ends. */
 .split__plate { fill: var(--fill-b); }
-.over .split__share { fill: var(--text); }
 .split__names { display: flex; flex-wrap: wrap; gap: var(--space-1) 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
 .split__names li { display: flex; align-items: center; gap: var(--space-2); }
 .split__names b { color: var(--text); font-weight: var(--weight-name); }
