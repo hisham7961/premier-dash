@@ -64,7 +64,7 @@ const asHeld = (typed) => (props.numeric || ['numeric', 'decimal'].includes(prop
 .input:focus { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); border-radius: var(--corner-inner); box-shadow: var(--halo); }
 /* Under 16 pixels a phone draws the page larger as soon as somebody writes. */
 @media (pointer: coarse) { .input { font-size: var(--type-3); } }
-.input::placeholder { color: var(--text-3); }
+.input::placeholder { color: color-mix(in srgb, var(--text-3) 80%, var(--text)); }
 .input:disabled { color: var(--text-3); border-color: transparent; background: var(--control); box-shadow: none; cursor: not-allowed; }
 .input--invalid { border-color: var(--critical); background: color-mix(in srgb, var(--critical) 7%, transparent); }
 .input--invalid:focus { outline-color: var(--critical); border-color: var(--critical); box-shadow: 0 0 0 4px color-mix(in srgb, var(--critical) 22%, transparent); }
