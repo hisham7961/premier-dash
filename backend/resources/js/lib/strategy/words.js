@@ -1,8 +1,8 @@
 /*
  * What the server says about a record of the center, in the words and figures of its reader.
  *
- * A sentence arrives as `{ key, text, text_ar }`. A gap carries one under `said`. Words a person or a
- * model wrote are plain text and stay in the language they were written in.
+ * A sentence arrives as `{ key, text, text_ar }`, the name of a method as `{ en, ar }`. A gap carries one under
+ * `said`. Words a person or a model wrote are plain text and stay in the language they were written in.
  */
 import { formatDate, formatDateRange, formatNumber, quantityDecimals } from '../format.js';
 import { formatPercent } from '../money.js';
@@ -11,7 +11,7 @@ export const sentenceOf = (one, locale) => {
     if (typeof one === 'string') return one || null;
     if (!one) return null;
 
-    return one.said ? sentenceOf(one.said, locale) : (locale === 'ar' ? one.text_ar || one.text : one.text || one.text_ar) || null;
+    return one.said ? sentenceOf(one.said, locale) : (locale === 'ar' ? one.text_ar || one.text : one.text || one.text_ar) || (locale === 'ar' ? one.ar || one.en : one.en || one.ar) || null;
 };
 
 /** One of them or several, without those that say nothing and each only once. */
