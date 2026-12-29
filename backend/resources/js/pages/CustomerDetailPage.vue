@@ -244,7 +244,7 @@ watch(() => route.params.id, () => load());
 
 <template>
     <PageBody>
-        <RecordAway v-if="blocked" kind="customer" :state="state" :error="error" page back="/customers" :list="terminology.term('customers', t('customers.title'))" @retry="load" />
+        <RecordAway v-if="blocked" kind="customer" :state="state" :error="error" page back="/customers" :list="t('customers.title')" @retry="load" />
         <StateBlock v-else-if="!customer" state="loading" page :rows="6" />
 
         <template v-else>

@@ -99,7 +99,8 @@ const SUBSTITUTED = {
   * word over its count, and the name of the list inside it. One screen says the word four times because four
   * different readers need it — the eye, the screen reader's landmark, the figure's unit, and the list's own name.
   */
-    'orders.title': ['orders', { 'pages/OrdersPage.vue': 4 }],
+    // Its last reader is the way back from a record that cannot be shown, on the register and at the record's own address.
+    'orders.title': ['orders', { 'pages/OrderDetailPage.vue': 1, 'pages/OrdersPage.vue': 5 }],
     'orders.number': ['order', {
         'components/records/OrderRecord.vue': 1,
         'pages/CustomerDetailPage.vue': 1,
@@ -117,7 +118,7 @@ const SUBSTITUTED = {
         'components/records/InvoiceRecord.vue': 1,
         'components/records/OrderRecord.vue': 1,
     }],
-    'invoices.customer': ['customer', { 'pages/InvoicesPage.vue': 2 }],
+    'invoices.customer': ['customer', { 'pages/InvoicesPage.vue': 3 }],
     /*
      * The catalogue's own plural and singular, which the customer's products tab takes as well:
      * note ٣ added a fourth tab to the customer page listing what that customer buys, and the tab
@@ -126,6 +127,7 @@ const SUBSTITUTED = {
      */
     'products.title': ['products', {
         'pages/CustomerDetailPage.vue': 1,
+        'pages/ProductDetailPage.vue': 1,
         'pages/ProductsPage.vue': 3,
         // The register of what is held names its first view with the catalogue's own plural.
         'pages/StockPage.vue': 1,
@@ -173,7 +175,7 @@ const LEFT_BARE = {
     // Plural. The registry declares "Shopper" / "المتسوّق", not its plural, and pluralising an
     // Arabic noun from a singular is guesswork rather than translation.
     'nav.customers': { 'lib/menu.js': 1 },
-    'customers.title': { 'pages/CustomersPage.vue': 5 },
+    'customers.title': { 'pages/CustomerDetailPage.vue': 1, 'pages/CustomersPage.vue': 5 },
     // How many orders a customer placed, under the pointer: the name of a count.
     'current.ordersWord': { 'pages/CustomersPage.vue': 1 },
     'subscriptions.renewalsCustomers': { 'pages/SubscriptionsPage.vue': 1 },
