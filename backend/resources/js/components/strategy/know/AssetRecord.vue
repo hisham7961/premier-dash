@@ -4,23 +4,22 @@
  * read and how that went, and what became of it.
  */
 import { computed } from 'vue';
-import ChangeHistory from './ChangeHistory.vue';
 import DecisionBar from '../DecisionBar.vue';
-import EvidenceList from '../EvidenceList.vue';
 import FactList from '../../legal/FactList.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import OpenedRecord from './OpenedRecord.vue';
 import PageSection from '../../PageSection.vue';
 import RecordHead from './RecordHead.vue';
+import RecordSides from './RecordSides.vue';
 import SaidLines from '../SaidLines.vue';
-import StatusChip from '../../StatusChip.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { countryName, languageName } from '../../../lib/countries.js';
 import { formatDate, formatDateTime, formatFacts } from '../../../lib/format.js';
-import { shortAddress } from '../../../lib/strategy/know.js';
-import { sentenceOf } from '../../../lib/strategy/words.js';
 import { registerActs, useRegisterForms } from '../../../composables/useRegisterForms.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { shortAddress } from '../../../lib/strategy/know.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow } from '../../../composables/useKnow.js';
@@ -64,29 +63,27 @@ const shownBy = computed(() => one.value.supported_by.map((by) => (by.on ? word(
 const looks = computed(() => [
     { key: 'every', label: word('every'), value: know.nameOf('how_often', one.value.looked_every) },
     { key: 'last', label: word('last'), value: one.value.looked_at ? formatDateTime(one.value.looked_at, locale.value) : word('neverLooked'), sentence: true },
-    { key: 'how', label: word('went'), value: know.nameOf('look_states', one.value.look_state) },
 ]);
+const lookNow = computed(() => (['read', 'unchanged'].includes(one.value.look_state) ? 'read' : one.value.look_state ? 'gone' : 'never'));
 </script>
 
 <template>
   <OpenedRecord :resource="asset" :back="word('back')" @back="$emit('back')">
     <template v-if="one">
-      <RecordHead :name="one.address ? shortAddress(one.address) : inLocale(one, 'name', locale)" :about="know.nameOf('asset_kinds', one.kind)" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
-        <template #chips><StatusChip v-if="!isWord" :label="know.nameOf('asset_roles', one.role)" /></template>
-        <a v-if="one.address" class="way" :href="one.address" target="_blank" rel="noopener noreferrer">{{ word('open') }}</a>
-        <div class="acts">
-          <UiButton v-if="know.may.value.assets" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeAsset(one))">{{ t('strategy.know.record.change') }}</UiButton>
-          <DecisionBar :acts="acts" :act="act" @done="asset.load()" />
-        </div>
-      </RecordHead>
-      <PageSection v-if="!isWord" :title="word('whose')">
-        <p class="says">{{ word(one.role === 'reseller' ? 'whoseReseller' : one.is_supported ? 'whoseSupported' : 'whoseWord') }}</p>
-        <SaidLines :said="shownBy" />
-      </PageSection>
-      <PageSection :title="word('belongs')"><FactList :facts="belongs" /></PageSection>
-      <PageSection v-if="!isWord" :title="word('look')" :subtitle="word('noPassword')"><FactList :facts="looks" /></PageSection>
-      <PageSection :title="t('strategy.parts.evidence.open')"><EvidenceList :evidence="one.evidence" /></PageSection>
-      <PageSection :title="t('strategy.know.history.title')"><ChangeHistory :changes="one.history" /></PageSection>
+      <RecordSides :evidence="one.evidence" :history="one.history">
+        <RecordHead :name="one.address ? shortAddress(one.address) : inLocale(one, 'name', locale)" :about="know.nameOf('asset_kinds', one.kind)" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
+          <template #chips><span v-if="!isWord">{{ know.nameOf('asset_roles', one.role) }}</span><a v-if="one.address" class="way" :href="one.address" target="_blank" rel="noopener noreferrer">{{ word('open') }}</a></template>
+          <template v-if="!isWord" #draw><p class="says">{{ word(one.role === 'reseller' ? 'whoseReseller' : one.is_supported ? 'whoseSupported' : 'whoseWord') }}</p><SaidLines :said="shownBy" /></template>
+          <div class="acts">
+            <UiButton v-if="know.may.value.assets" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeAsset(one))">{{ t('strategy.know.record.change') }}</UiButton>
+            <DecisionBar :acts="acts" :act="act" @done="asset.load()" />
+          </div>
+        </RecordHead>
+        <PageSection :title="word('belongs')"><FactList :facts="belongs" /></PageSection>
+        <template v-if="!isWord" #beside>
+          <Tile :title="word('look')" :wide="12"><p class="look" :class="`is-${lookNow}`"><i aria-hidden="true" /><b>{{ know.nameOf('look_states', one.look_state) ?? word('neverLooked') }}</b></p><FactList :facts="looks" /><template #foot><p class="says">{{ word('noPassword') }}</p></template></Tile>
+        </template>
+      </RecordSides>
     </template>
     <LegalDialog :dialog="dialog" />
   </OpenedRecord>
@@ -97,4 +94,9 @@ const looks = computed(() => [
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .way { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
 .says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.look { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); font-size: var(--type-3); line-height: var(--leading-head); }
+.look b { font-weight: var(--weight-name); }
+.look i { flex: none; inline-size: 40px; block-size: 40px; border-radius: 50%; background: repeating-linear-gradient(135deg, var(--text-3) 0 2px, transparent 2px 7px); }
+.look.is-read i { background: radial-gradient(circle at 35% 30%, var(--teal-lit), var(--teal-deep)); }
+.look.is-gone i { background: repeating-linear-gradient(135deg, var(--coral-hue) 0 2px, transparent 2px 7px); }
 </style>

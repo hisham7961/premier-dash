@@ -1,8 +1,9 @@
 <script setup>
 /* The public lists that are searched without a charge. They are of the installation, and the page says so. */
 import { computed, ref } from 'vue';
-import ActForm from '../../legal/ActForm.vue';
 import ActDialog from '../../legal/ActDialog.vue';
+import ActForm from '../../legal/ActForm.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import PageSection from '../../PageSection.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
@@ -12,8 +13,8 @@ import { formatDateTime } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { shortAddress } from '../../../lib/strategy/know.js';
 import { useAct } from '../../../composables/useAct.js';
-import { useStrategyApi } from '../../../composables/useStrategyView.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useStrategyApi } from '../../../composables/useStrategyView.js';
 
 const props = defineProps({
     lists: { type: Array, required: true },
@@ -37,7 +38,7 @@ const about = (list) => {
 
     return lines;
 };
-const rows = computed(() => props.lists.map((list) => ({ key: list.id, name: list.name, about: about(list), state: t(list.is_on ? 'strategy.fetch.lists.on' : 'strategy.fetch.lists.off'), tone: list.is_on ? 'positive' : 'neutral', list })));
+const rows = computed(() => props.lists.map((list) => ({ key: list.id, name: list.name, about: about(list), state: t(list.is_on ? 'strategy.fetch.lists.on' : 'strategy.fetch.lists.off'), tone: 'neutral', list })));
 const offered = computed(() => props.known.map((list) => ({ key: list.address, name: list.name, about: about(list), list })));
 
 const choice = (group, keys) => keys.map((value) => ({ value, label: t(`strategy.fetch.lists.${group}.${value}`) }));
@@ -62,7 +63,7 @@ const remove = async () => { if (await act(() => center.delete(`/sources/lists/$
   <PageSection :title="t('strategy.fetch.lists.title')" :subtitle="t('strategy.fetch.lists.subtitle')">
     <template v-if="mayManage" #actions><UiButton size="sm" @click="isAdding = true">{{ t('strategy.fetch.lists.add') }}</UiButton></template>
     <RefusalNote v-if="removing === null" :reasons="refusals" />
-    <RowList v-if="rows.length > 0" :rows="rows">
+    <RowList v-if="rows.length > 0" class="lists" :rows="rows">
       <template v-if="mayManage" #acts="{ row }">
         <UiButton size="sm" variant="ghost" @click="turn(row.list)">{{ t(row.list.is_on ? 'strategy.fetch.ways.turnOff' : 'strategy.fetch.ways.turnOn') }}</UiButton>
         <UiButton size="sm" variant="danger-quiet" @click="forget(); removing = row.list">{{ t('strategy.fetch.lists.remove') }}</UiButton>
@@ -70,12 +71,11 @@ const remove = async () => { if (await act(() => center.delete(`/sources/lists/$
     </RowList>
     <NothingYet v-else :text="t('strategy.fetch.lists.none')" />
 
-    <div v-if="mayManage && offered.length > 0" class="offered">
-      <h3>{{ t('strategy.fetch.lists.known') }}</h3>
+    <FoldedPart v-if="mayManage && offered.length > 0" :label="t('strategy.fetch.lists.known')">
       <RowList :rows="offered">
         <template #acts="{ row }"><UiButton size="sm" :loading="busy" @click="act(() => add(row.list))">{{ t('strategy.fetch.lists.take') }}</UiButton></template>
       </RowList>
-    </div>
+    </FoldedPart>
 
     <ActForm v-if="isAdding" open :title="t('strategy.fetch.lists.add')" :body="t('strategy.fetch.lists.addNote')" :action="t('strategy.fetch.lists.add')" :fields="fields" :send="add" @close="isAdding = false" @done="isAdding = false; emit('changed')" />
     <ActDialog v-if="removing" open danger :title="t('strategy.fetch.lists.removeOne', { name: removing.name })" :body="t('strategy.fetch.lists.removeNote')" :action="t('strategy.fetch.lists.remove')" :busy="busy" :refusals="refusals" @close="removing = null" @done="remove" />

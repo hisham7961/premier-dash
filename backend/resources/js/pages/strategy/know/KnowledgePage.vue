@@ -5,7 +5,6 @@
  * a paper open in the address, so that each can be handed on.
  */
 import { computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
 import BroughtPapers from '../../../components/strategy/know/BroughtPapers.vue';
 import BroughtTables from '../../../components/strategy/know/BroughtTables.vue';
 import FactRecord from '../../../components/strategy/know/FactRecord.vue';
@@ -26,6 +25,7 @@ import { formatNumber } from '../../../lib/format.js';
 import { provideKnow, useOpened } from '../../../composables/useKnow.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useRoute, useRouter } from 'vue-router';
 import { useStatementForm } from '../../../composables/useStatementForm.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useUiStore } from '../../../stores/ui.js';
@@ -102,9 +102,9 @@ async function find({ section, key, market }) {
 </template>
 
 <style scoped>
-.tabs { display: grid; gap: var(--space-4); min-width: 0; }
-.tabs > :deep(.seg) { justify-self: start; }
-.tabs__parts { display: grid; gap: var(--space-5); min-width: 0; }
+.tabs { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.tabs > :deep(.seg) { align-self: flex-start; }
+.tabs__parts { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
 .ways a { color: var(--text); text-decoration-line: underline; }

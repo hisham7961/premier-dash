@@ -1,25 +1,28 @@
 <script setup>
 /* One public page as it was read: what it said and when, each fact with the words it was read from. */
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
-import AlertBanner from '../../../components/AlertBanner.vue';
-import DataTable from '../../../components/DataTable.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import FirstFew from '../../../components/FirstFew.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import ListNotes from '../../../components/legal/ListNotes.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import PageSection from '../../../components/PageSection.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
+import VersionLine from '../../../components/strategy/know/VersionLine.vue';
 import { formatDate, formatDateTime, formatFacts, formatNumber } from '../../../lib/format.js';
 import { readValue } from '../../../lib/strategy/look.js';
 import { said } from '../../../lib/legalDuty.js';
+import { theUsual } from '../../../lib/sameForAll.js';
 import { useAct } from '../../../composables/useAct.js';
-import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useRoute } from 'vue-router';
+import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
@@ -34,13 +37,16 @@ const at = (value) => (value ? formatDateTime(value, locale.value) : null);
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 const newest = computed(() => one.value.versions[0] ?? null);
 const facts = computed(() => [
-    { key: 'state', label: t('strategy.fetch.page.state'), value: said(one.value.state, locale.value), note: said(one.value.reason, locale.value), sentence: true },
     { key: 'canonical', label: t('strategy.fetch.page.canonical'), value: one.value.canonical_address === one.value.address ? null : one.value.canonical_address },
     { key: 'visited', label: t('strategy.fetch.page.visited'), value: at(one.value.visited_at), sentence: true },
     { key: 'read', label: t('strategy.fetch.page.read'), value: at(one.value.read_at) ?? t('strategy.fetch.neverYet'), sentence: true },
     { key: 'published', label: t('strategy.fetch.page.published'), value: day(newest.value?.published_on), sentence: true },
     { key: 'changed', label: t('strategy.fetch.page.changed'), value: at(one.value.changed_at), sentence: true },
 ]);
+const signs = computed(() => newest.value?.signs ?? []);
+const doubted = computed(() => one.value.facts.flatMap((fact) => fact.doubts.map((doubt) => ({ key: `${fact.id}-${doubt.code}`, says: said(doubt, locale.value) }))));
+/** A page that could not be read, or of which something is doubted, asks for a look. */
+const asks = computed(() => one.value.reason !== null || signs.value.length > 0 || doubted.value.length > 0);
 
 /** The facts about one thing stand together, in the order they were found. */
 const things = computed(() => {
@@ -61,9 +67,11 @@ const valueOf = (fact) => (isStock(fact) ? t(`strategy.presence.stock.${fact.val
 /** The words it was read from, where they are more than the value once more. */
 const quoted = (fact) => (isStock(fact) || fact.excerpt === String(fact.value) ? null : fact.excerpt);
 
-const columns = computed(() => ['number', 'observed', 'published', 'why'].map((key) => ({ key, label: t(`strategy.fetch.versions.${key}`), nothing: (row) => !row[key] })));
-const versions = computed(() => one.value.versions.map((version) => ({
-    id: version.number, number: formatNumber(version.number, { locale: locale.value }), observed: at(version.observed_at), published: day(version.published_on), why: t(`strategy.fetch.versions.because.${version.because}`),
+const howOf = (fact) => formatFacts([said(fact.nature, locale.value), said(fact.method, locale.value)], locale.value);
+/** How most of them were found is said once under them. */
+const usualHow = computed(() => theUsual(one.value.facts.map(howOf)));
+const versions = computed(() => [...one.value.versions].reverse().map((version) => ({
+    key: version.number, name: day(version.observed_at), when: t(`strategy.fetch.versions.because.${version.because}`), note: version.published_on ? t('strategy.fetch.versions.publishedOn', { day: day(version.published_on) }) : null, isNow: version.number === newest.value.number,
 })));
 
 const mayTranslate = computed(() => auth.can('strategy.use_ai') && one.value.facts.length > 0);
@@ -75,10 +83,25 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
   <RecordState page :resource="read" :title="t('strategy.fetch.page.missing')" :body="t('strategy.fetch.page.missingBody')">
     <StrategyPage v-if="one" :title="one.title || one.host" :subtitle="t('strategy.fetch.page.subtitle')" :within="{ label: one.host }">
       <template #actions><UiButton v-if="mayTranslate" :loading="busy" @click="translate">{{ t('strategy.fetch.page.translate') }}</UiButton></template>
-      <a class="address" :href="one.address" target="_blank" rel="noopener noreferrer"><bdi>{{ one.address }}</bdi></a>
+      <Gripping form="step" :rows="[124, 150]" :wide="8">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="versions.length > 0 ? tn('strategy.fetch.versions.note', versions.length) : t('strategy.fetch.versions.title')" :wide="12" :grips="grips">
+            <VersionLine v-if="versions.length > 0" class="line" :versions="versions" :label="t('strategy.fetch.versions.title')" />
+            <p v-else class="line none">{{ t('strategy.fetch.versions.none') }}</p>
+            <template #foot><a class="address" :href="one.address" target="_blank" rel="noopener noreferrer"><bdi>{{ one.address }}</bdi></a></template>
+          </Tile>
+        </template>
+        <template #beside="{ grips }">
+          <Tile :rank="asks ? 'signal' : null" :title="t('strategy.fetch.page.state')" :wide="12" :grips="grips">
+            <p class="state">{{ said(one.state, locale) }}</p>
+            <p v-if="one.reason" class="why">{{ said(one.reason, locale) }}</p>
+            <p v-for="sign in signs" :key="sign.code" class="why">{{ said(sign, locale) }}</p>
+            <p v-for="doubt in doubted.slice(0, 2)" :key="doubt.key" class="why">{{ doubt.says }}</p>
+          </Tile>
+        </template>
+        <Tile :title="t('strategy.fetch.page.days')" :wide="12"><FactList :facts="facts" /></Tile>
+      </Gripping>
       <RefusalNote :reasons="refusals" />
-      <FactList :facts="facts" />
-      <AlertBanner v-for="sign in newest?.signs ?? []" :key="sign.code" :body="said(sign, locale)" />
 
       <PageSection :title="t('strategy.fetch.page.facts')" :subtitle="one.facts_in_all > one.facts.length ? t('strategy.fetch.page.firstFacts', { shown: formatNumber(one.facts.length, { locale }), all: formatNumber(one.facts_in_all, { locale }) }) : t('strategy.fetch.page.factsNote')">
         <NothingYet v-if="things.length === 0" :text="t('strategy.fetch.page.noFacts')" />
@@ -91,9 +114,9 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
                   <dt>{{ said(fact.attribute, locale) }}</dt>
                   <dd>
                     <bdi class="fact__value">{{ valueOf(fact) }}</bdi>
-                    <span class="fact__how">{{ formatFacts([said(fact.nature, locale), said(fact.method, locale)], locale) }}</span>
+                    <span v-if="howOf(fact) !== usualHow" class="fact__how">{{ howOf(fact) }}</span>
                     <StatusChip v-for="doubt in fact.doubts" :key="doubt.code" tone="warning" :label="said(doubt, locale)" />
-                    <q v-if="quoted(fact)" :lang="fact.language"><bdi>{{ quoted(fact) }}</bdi></q>
+                    <q v-if="quoted(fact) && quoted(fact) !== thing.name" :lang="fact.language"><bdi>{{ quoted(fact) }}</bdi></q>
                     <p v-for="other in fact.translations" :key="other.language" class="fact__translated"><bdi :lang="other.language">{{ other.words }}</bdi><span>{{ t('strategy.fetch.page.translatedBy', { name: other.by, date: day(other.on) }) }}</span></p>
                   </dd>
                 </div>
@@ -101,25 +124,25 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
             </li>
           </ul>
         </FirstFew>
-      </PageSection>
-
-      <PageSection framed :title="t('strategy.fetch.versions.title')" :subtitle="tn('strategy.fetch.versions.note', versions.length)">
-        <DataTable :columns="columns" :rows="versions" :state="versions.length === 0 ? 'empty' : 'ready'" :empty-text="t('strategy.fetch.versions.none')" />
+        <ListNotes v-if="usualHow" :notes="[usualHow]" />
       </PageSection>
     </StrategyPage>
   </RecordState>
 </template>
 
 <style scoped>
-.address { font-size: var(--type-1); overflow-wrap: anywhere; }
-.things { margin: 0; padding: 0; list-style: none; background: var(--tile); border-radius: var(--corner-tile); }
-.thing { padding: var(--space-3) var(--space-4); }
-.thing h3 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
+.address { font-size: var(--type-1); color: var(--text-2); overflow-wrap: anywhere; }
+.line { margin-block: auto; }
+.state { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.why, .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.things { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.thing { padding: var(--space-5); border-radius: var(--corner-tile); background: var(--tile); }
+.thing h3 { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .thing dl { margin: 0; }
-.fact { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: var(--space-1) var(--space-4); padding-block: var(--space-1); }
+.fact { display: grid; grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr); gap: var(--space-1) var(--space-4); padding-block: var(--space-1); }
 .fact dt { font-size: var(--type-1); color: var(--text-3); }
 .fact dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; min-width: 0; font-size: var(--type-1); }
-.fact__value { font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fact__value { font-size: var(--type-2); font-weight: var(--weight-name); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fact__how { font-size: var(--type-1); color: var(--text-3); }
 .fact q, .fact__translated { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
 .fact__translated span { margin-inline-start: var(--space-2); }
