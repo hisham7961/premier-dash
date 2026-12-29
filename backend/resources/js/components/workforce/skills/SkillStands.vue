@@ -26,8 +26,8 @@ const lacks = computed(() => formatList(props.skill.lacks.map((one) => asWritten
 
 <template>
   <div class="stands">
-    <p class="stands__state"><StateMark of="skill" :state="state" /></p>
     <template v-if="state !== 'ready'">
+      <p class="stands__state"><StateMark of="skill" :state="state" /></p>
       <p v-if="skill.said && skill.missing.length === 0">{{ saidIn(skill.said, locale) }}</p>
       <template v-if="skill.missing.length > 0">
         <h3>{{ word('missing') }}</h3>
@@ -40,14 +40,17 @@ const lacks = computed(() => formatList(props.skill.lacks.map((one) => asWritten
       </ul>
       <p v-else>{{ word('nothingInstead') }}</p>
     </template>
-    <p v-else>{{ word('ready') }}</p>
+    <p v-else class="stands__ready">{{ word('ready') }}</p>
   </div>
 </template>
 
 <style scoped>
-.stands { max-width: 70ch; line-height: var(--leading-body); }
+.stands { line-height: var(--leading-body); }
 .stands p { margin: 0 0 var(--space-2); }
-.stands h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.stands ul { margin: 0; padding-inline-start: var(--space-4); }
-.stands__instead a { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.stands__state { font-size: var(--type-4); font-weight: var(--weight-lead); }
+.stands .stands__ready { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.stands h3 { margin: var(--space-4) 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); }
+.stands ul { margin: 0; padding: 0; list-style: none; }
+.stands a { color: inherit; text-decoration-line: underline; }
+.stands__instead a { display: inline-flex; align-items: center; min-height: 32px; font-weight: var(--weight-name); }
 </style>

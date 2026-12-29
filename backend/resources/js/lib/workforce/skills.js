@@ -2,7 +2,7 @@
  * The library of skills as its pages read it: which state the server's reason is told as, and how the
  * list is narrowed. The whole library is one answer, so it is narrowed here and nothing is asked again.
  */
-export const SHELVES = ['finance', 'trade', 'law', 'strategy', 'work'];
+export const SHELVES = ['finance', 'trade', 'law', 'strategy', 'connected', 'work'];
 export const EFFECTS = ['none', 'draft', 'task', 'notice'];
 
 const TOLD = {
