@@ -1,8 +1,9 @@
 <script setup>
-/* What this office wants to be known: the points, with the papers and exercises that belong to them, what comes first and for whom. */
+/* What this office wants to be known under one name: the points, the papers and exercises that belong to them, what comes first and for whom. */
 import { computed } from 'vue';
 import ForWhom from './ForWhom.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import Piece from '../../layout/Piece.vue';
 import StateMark from '../shared/StateMark.vue';
 import UiButton from '../../UiButton.vue';
 import { formatList } from '../../../lib/format.js';
@@ -20,23 +21,26 @@ const says = computed(() => [['holds', props.one.holds_days], ['papersClosed', p
 </script>
 
 <template>
-  <li class="own">
-    <div class="own__head"><strong dir="auto">{{ one.title[locale] }}</strong><StateMark :told="markOf('state', one.state)" /></div>
+  <Piece as="li" class="known">
+    <div class="known__head"><h3 dir="auto">{{ one.title[locale] }}</h3><StateMark :told="markOf('state', one.state)" /></div>
+    <ul v-if="one.knows.length > 0" class="known__points"><li v-for="(point, at) in one.knows" :key="at" dir="auto">{{ isolateFigures(point[locale] || point.en || point.ar) }}</li></ul>
+    <p v-if="one.materials.length > 0" class="known__line"><span>{{ word('papers') }}</span><OpenableLink v-for="paper in one.materials" :key="paper.id" :to="`/workforce/academy/materials/${paper.id}`"><bdi>{{ paper.title }}</bdi></OpenableLink></p>
+    <p v-if="one.exercises.length > 0" class="known__line"><span>{{ word('itsExercises') }}</span><bdi v-for="its in one.exercises" :key="its.id">{{ its.title }}</bdi></p>
+    <p v-if="one.comes_first.length > 0" class="known__line"><span>{{ word('first') }}</span>{{ formatList(one.comes_first.map(({ title }) => title[locale]), locale) }}</p>
     <ForWhom :one="one" :says="says" />
-    <ul v-if="one.knows.length > 0"><li v-for="(point, at) in one.knows" :key="at" dir="auto">{{ isolateFigures(point[locale] || point.en || point.ar) }}</li></ul>
-    <p v-if="one.materials.length > 0" class="own__line"><span>{{ word('papers') }}</span><OpenableLink v-for="paper in one.materials" :key="paper.id" :to="`/workforce/academy/materials/${paper.id}`"><bdi>{{ paper.title }}</bdi></OpenableLink></p>
-    <p v-if="one.exercises.length > 0" class="own__line"><span>{{ word('itsExercises') }}</span><bdi v-for="its in one.exercises" :key="its.id">{{ its.title }}</bdi></p>
-    <p v-if="one.comes_first.length > 0" class="own__line"><span>{{ word('first') }}</span>{{ formatList(one.comes_first.map(({ title }) => title[locale]), locale) }}</p>
-    <div v-if="acts.length > 0" class="own__acts"><UiButton v-for="act in acts" :key="act" size="sm" :variant="act === 'approve' ? 'primary' : act === 'end' ? 'danger-quiet' : 'secondary'" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div>
-  </li>
+    <div v-if="acts.length > 0" class="known__acts"><UiButton v-for="act in acts" :key="act" size="sm" :variant="act === 'approve' ? 'primary' : act === 'end' ? 'danger-quiet' : 'secondary'" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div>
+  </Piece>
 </template>
 
 <style scoped>
-.own { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) var(--table-inset, var(--space-4)); }
-.own__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); }
-.own ul { margin: var(--space-1) 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
-.own__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin: 0; min-height: 32px; font-size: var(--type-1); line-height: var(--leading-body); }
-.own__line span { color: var(--text-muted); }
-.own__line a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.own__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-2); }
+.known { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-5); }
+.known__head { display: grid; justify-items: start; gap: var(--space-1); }
+.known h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.known__points { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
+.known__points li { position: relative; padding-inline-start: var(--space-5); }
+.known__points li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 7px; inline-size: 12px; block-size: 8px; border-radius: 4px; background: var(--sky); }
+.known__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin: 0; min-height: 28px; font-size: var(--type-1); line-height: var(--leading-body); }
+.known__line span { color: var(--text-3); }
+.known__line a { display: inline-flex; align-items: center; min-height: 40px; font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
+.known__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

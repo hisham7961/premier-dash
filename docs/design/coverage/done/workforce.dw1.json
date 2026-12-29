@@ -1,0 +1,128 @@
+{
+ "web:workforce.academy": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "Who may do what here because it showed it, and who has still to be tested?",
+   "leads": "The office as towers of skills on the faces of its employees, solid where a skill was passed for; on the signal, how many were never tested",
+   "why": "One long list said the same three sentences of twenty-five employees. The office is one drawing now, the tested are rows with their skills by name and until when that holds, and the untested are a wall of faces with what holds of all of them said once. Papers, remarks and lessons that wait are pieces beside the first with their numbers"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.academyEmployee": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What may this employee do, what has it still to show, and what follows if it is tested now?",
+   "leads": "Its face in a ring of its exercises, each a part by its last answer, beside the skills it may use and those it may not; on the signal, the test with what it is made of",
+   "why": "Folded boxes hid every exercise and the button stood far from what it does. Exercises lie open by skill, those that are missing first, with the right answer one press away; the last test is a piece with its reason"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.trial": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What does this test let the employee do, and what went wrong in it?",
+   "leads": "An arc with a part for each exercise, right, wrong or not judged, and how many were right in the middle; on the signal, the skill that is still missing",
+   "why": "The result was a line of three numbers over tables of right and wrong mixed. A part of the arc leads to its answer; what was wrong stands open with the expected beside what came, and what was right is a line that opens"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.materials": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "Which paper waits for a person, and what does it say?",
+   "leads": "The paper itself beside its list: on the signal what has to be done to it and the button that does it, under it its way from added to approved",
+   "why": "The list only named the papers, so each had to be opened and left again. A line shows by three marks how far a paper is, and one after another is confirmed or approved without leaving the list"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.material": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What does this paper tell the employees, and what is still to be done before it is used?",
+   "leads": "The next step on the signal with its button, over the way of the paper with who took each step and when",
+   "why": "The words stood under a line of state with the buttons at the top of the page. The step and its consequence stand together now, the words are set to be read, what tried to give orders is marked over them, and what is known of the paper stands beside it"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.exercises": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What does this office ask of its employees, and what is the right answer?",
+   "leads": "The exercise that waits for approval on the signal: the question, the one right answer as its figure, and how it was worked out",
+   "why": "The right answer was folded behind a line. Question, answer and reckoning are one piece now in the order somebody checks them, and what has to be known stands beside them by its points"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.feedback": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What did people say of the results, and what is to come of it?",
+   "leads": "The remark in the words of whoever said it, large, and on the signal what it can become with the button that answers it",
+   "why": "Remark, answer and links stood in one row of two columns. A remark is read by itself beside the list, with the result it is about, and what became of it stands in its place once it is answered"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.lessons": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What did the office learn from what came of its advice, and which lesson waits?",
+   "leads": "What was expected against what came as bars, in every line of the list and large in the lesson beside it",
+   "why": "Figures stood as three words in a row. They are drawn on one scale now, a lesson is read and moved on beside its list, and a draft says that nothing is known yet"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.lesson": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What was expected, what came, and did the advice cause it?",
+   "leads": "Before, expected and came on one scale with the difference under them; on the signal the step that moves the lesson on",
+   "why": "Five boxes of words of one weight became a drawing and a thread: advised, decided, whether it was the cause, the better way. A part nobody answered yet hangs on a broken thread"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ }
+}
