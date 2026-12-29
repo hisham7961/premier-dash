@@ -13,6 +13,7 @@ import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
 import StatusChip from '../StatusChip.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { formatList } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -47,15 +48,24 @@ const rows = computed(() => props.companies.map((one) => {
         systems: systemsOf(one),
     };
 }).sort((one, other) => one.rank - other.rank));
+/** What was never turned on carries nothing to read in columns: those are named in one line. */
+const running = computed(() => { const all = rows.value.filter(({ rank }) => rank < 2); return all.length > 0 ? all : rows.value; });
+const off = computed(() => rows.value.filter((row) => !running.value.includes(row)));
 </script>
 
 <template>
   <Sheet v-if="rows.length > 0" :title="t('enterprise.base.tower.companies')">
     <SheetPart flush>
-      <DataTable :columns="columns" :rows="rows" state="ready">
+      <DataTable :columns="columns" :rows="running" state="ready">
         <template #cell-company="{ row }"><bdi>{{ row.company }}</bdi></template>
         <template #cell-state="{ row }"><StatusChip :tone="row.tone" :label="row.state" /></template>
       </DataTable>
+      <p v-if="off.length > 0" class="resting"><b>{{ t('enterprise.base.tower.off') }}</b> <bdi>{{ formatList(off.map(({ company }) => company), locale) }}</bdi></p>
     </SheetPart>
   </Sheet>
 </template>
+
+<style scoped>
+.resting { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.resting b { margin-inline-end: var(--space-2); color: var(--text-2); font-weight: var(--weight-name); }
+</style>

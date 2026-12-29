@@ -6,21 +6,32 @@
  * there, old, closed to this reader as a whole or in part, not there for them, off, and failed. What there is to choose
  * stays above every one of them. A figure that is missing is never a nought.
  */
-import { computed, ref } from 'vue';
+import { computed, provide, ref } from 'vue';
 import CoverageLine from './CoverageLine.vue';
+import CurrenciesOpening from './opening/CurrenciesOpening.vue';
 import InBar from '../frame/InBar.vue';
+import NoAnswer from './opening/NoAnswer.vue';
 import NoteLine from '../ui/NoteLine.vue';
+import RegisterOpening from './opening/RegisterOpening.vue';
 import ResourceState from '../ResourceState.vue';
+import SaidBlock from './blocks/SaidBlock.vue';
 import SplitView from './SplitView.vue';
 import StateBlock from '../StateBlock.vue';
+import TileGrid from '../layout/TileGrid.vue';
 import UiButton from '../UiButton.vue';
+import UnknownOpening from './opening/UnknownOpening.vue';
 import ViewBlock from './ViewBlock.vue';
 import ViewFile from './ViewFile.vue';
 import ViewFilters from './ViewFilters.vue';
+import ViewOpening from './opening/ViewOpening.vue';
+import WaitingOpening from './opening/WaitingOpening.vue';
+import { composed, inRows } from '../../lib/enterprise/composition.js';
 import { isolateFigures } from '../figureText.js';
 import { holdsNothing } from '../../lib/enterprise/blocks.js';
 import { sentenceOf, sentencesOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
+import { useRouter } from 'vue-router';
 import { useRoomFor } from '../../composables/useRoomFor.js';
 import { useViewQuestion } from '../../composables/useViewQuestion.js';
 
@@ -29,8 +40,13 @@ const props = defineProps({
     view: { type: String, required: true },
     /** Whose it is, as the server takes it: `3`, `3,5` or `all`. */
     companies: { type: String, default: null },
+    /** What the area as a whole answers, in the server's words: read with what the view is asked. */
+    about: { type: String, default: null },
 });
 const { t, locale } = useI18n();
+const router = useRouter();
+const opens = useOpenable();
+const CONNECT = '/enterprise/integrations/catalogue';
 const question = useViewQuestion(() => props.view, () => props.companies);
 const { resource, known } = question;
 const told = computed(() => resource.data.value?.data ?? null);
@@ -44,6 +60,9 @@ const isRefused = computed(() => resource.error.value?.status === 422);
 /** A record of others and one that is no more are told alike. */
 const isNotHere = computed(() => resource.error.value?.status === 404);
 
+/** Nothing was answered yet. What was, stays in sight while it is asked again. */
+const isWaiting = computed(() => told.value === null && ['idle', 'loading'].includes(resource.state.value));
+
 /** Below this a page is read like a list: the figures first, what can be chosen behind one line, and the file of it at its end. */
 const host = ref(null);
 const isNarrow = useRoomFor(host, 34);
@@ -54,6 +73,8 @@ const blocks = computed(() => (['empty', 'unavailable'].includes(told.value.stat
  * The rows are the server's, and nothing of them is left out. What waits keeps its own table under it, whole.
  */
 const isTight = useRoomFor(host, 68);
+provide('enterprise.view', props.view);
+provide('enterprise.tight', isTight);
 const SPLIT = 'tower.today';
 const split = computed(() => {
     const part = (key, kind) => blocks.value.find((block) => block.key === key && block.kind === kind && (block.rows ?? block.sentences).length > 0) ?? null;
@@ -61,34 +82,21 @@ const split = computed(() => {
 
     return { now: part('now', 'table'), waits: part('waits', 'table'), said: part('sources', 'said') };
 });
-const under = computed(() => (split.value === null ? blocks.value : blocks.value.filter((block) => block !== split.value.now && block !== split.value.said)));
+const under = computed(() => (split.value === null ? blocks.value.filter((block) => block !== ways.value && block !== only.value) : blocks.value.filter((block) => block !== split.value.now && block !== split.value.said)));
+/** What leads the view, and what follows it. */
+const set = computed(() => (split.value === null ? composed(under.value, props.view) : { opening: null, rest: under.value }));
+const rows = computed(() => inRows(set.value.rest));
+/** Where no opening stands over the parts, the first of them leads. */
+const isFirst = (block) => split.value === null && !isSilent.value && set.value.opening === null && block === rows.value[0]?.[0];
+/** Where there is no answer, the ways on stand beside why, and not under it. */
+const full = computed(() => blocks.value.filter((block) => !holdsNothing(block)));
+const isBare = computed(() => split.value === null && full.value.every(({ kind }) => kind === 'leads'));
+/** A sentence or two in the place of an answer: what is so is then said large, and not in a line at the head of an empty page. */
+const only = computed(() => (split.value === null && full.value.some(({ kind }) => kind === 'said') && full.value.every(({ kind }) => ['said', 'leads'].includes(kind)) && full.value.filter(({ kind }) => kind === 'said').length === 1 ? full.value.find(({ kind }) => kind === 'said') : null));
+const isSilent = computed(() => isBare.value || only.value !== null || ['empty', 'unavailable', 'withheld'].includes(told.value.state));
+const ways = computed(() => (isSilent.value ? blocks.value.find(({ kind, leads }) => kind === 'leads' && leads.length > 0) ?? null : null));
 const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavailable', 'withheld'].includes(told.value.state));
 
-/**
- * The parts of the answer, in the server's order, two to a row where both are short.
- *
- * Stacked, a view of five short parts filled three screens: a row of figures, three rows of what waits, one sentence
- * about the sources, four rows of work, each with a full width of the page it had no use for. Two short neighbours now
- * share a row and are read in the order they were given, across and then down; anything that wants the width -- a
- * register, a drawing, a table that is paged -- keeps it and stands alone.
- */
-const SHORT_AT_MOST = 5;
-const isShort = (block) => block.kind === 'said'
-    || (block.kind === 'figures' && block.tiles.length <= SHORT_AT_MOST)
-    || (block.kind === 'table' && (block.pages ?? 1) <= 1 && block.rows.length <= SHORT_AT_MOST);
-/** @returns {object[][]} each row of the answer: one part, or two that are short. */
-const inRows = computed(() => {
-    const rows = [];
-    for (let at = 0; at < under.value.length; at += 1) {
-        const [here, next] = [under.value[at], under.value[at + 1]];
-        if (next !== undefined && isShort(here) && isShort(next)) {
-            rows.push([here, next]);
-            at += 1;
-        } else rows.push([here]);
-    }
-
-    return rows;
-});
 </script>
 
 <template>
@@ -97,24 +105,35 @@ const inRows = computed(() => {
         What the view is asked is one line, the rest a press away, and it stands with the choices rather than over them:
         a paragraph of prose above the first figure pushed every answer of this centre out of the first screen.
     -->
-    <NoteLine v-if="known" class="view__about" :notes="[said(known.view.about)]" />
-    <ViewFilters v-if="known" :question="question" :view="known.view" :choices="known.choices" :folded="isNarrow" />
-    <ResourceState v-if="!isRefused && !isNotHere" :resource="resource" :rows="6">
+    <div v-if="known" class="view__ask">
+      <NoteLine class="view__about" :notes="[said(known.view.about), about]" />
+      <div class="view__choices"><ViewFilters :question="question" :view="known.view" :choices="known.choices" :folded="isNarrow" /></div>
+    </div>
+    <WaitingOpening v-if="isWaiting" />
+    <ResourceState v-else-if="!isRefused && !isNotHere" :resource="resource" :rows="6">
       <div v-if="told" class="view__answer">
         <!-- How far the answer can be believed is the state of the data, which has its own place in the command bar. -->
         <InBar place="state"><CoverageLine :told="told" /></InBar>
-        <StateBlock v-if="told.state === 'empty'" state="empty" :title="t(question.isNarrowed.value ? 'enterprise.ground.nothingFits' : 'enterprise.ground.nothingThere')" :body="t(question.isNarrowed.value ? 'enterprise.ground.nothingFitsBody' : 'enterprise.ground.nothingThereBody')" :retryable="false">
-          <UiButton v-if="question.isNarrowed.value" size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
-        </StateBlock>
-        <StateBlock v-else-if="told.state === 'withheld'" state="forbidden" :title="t('enterprise.ground.allWithheld')" :body="t('enterprise.ground.allWithheldBody')" :retryable="false" />
-        <StateBlock v-else-if="told.state === 'unavailable' && question.isNarrowed.value" state="unknown" :title="t('enterprise.ground.nothingCame')" :body="isolateFigures(missing.join(' '))" :retryable="false">
-          <UiButton size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
-        </StateBlock>
-        <StateBlock v-else-if="told.state === 'unavailable'" state="unknown" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')" :retryable="false" />
+        <NoAnswer v-if="told.state === 'empty'" state="empty" :ways="ways" :title="t(question.isNarrowed.value ? 'enterprise.ground.nothingFits' : 'enterprise.ground.nothingThere')" :body="t(question.isNarrowed.value ? 'enterprise.ground.nothingFitsBody' : 'enterprise.ground.nothingThereBody')">
+          <UiButton v-if="question.isNarrowed.value" size="sm" variant="primary" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
+        </NoAnswer>
+        <NoAnswer v-else-if="told.state === 'withheld'" state="forbidden" :ways="ways" :title="t('enterprise.ground.allWithheld')" :body="t('enterprise.ground.allWithheldBody')" />
+        <NoAnswer v-else-if="told.state === 'unavailable' && question.isNarrowed.value" state="unknown" :ways="ways" :title="t('enterprise.ground.nothingCame')" :body="isolateFigures(missing.join(' '))">
+          <UiButton size="sm" variant="primary" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
+        </NoAnswer>
+        <NoAnswer v-else-if="told.state === 'unavailable'" state="unknown" :ways="ways" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')">
+          <UiButton v-if="opens(CONNECT)" size="sm" variant="primary" @click="router.push(CONNECT)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
+        </NoAnswer>
+        <NoAnswer v-else-if="isBare" :state="ways ? 'unknown' : 'empty'" :ways="ways" :title="t(ways ? 'enterprise.ground.noneYet' : 'enterprise.ground.nothingThere')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.nothingThereBody')" />
+        <NoAnswer v-else-if="only" state="unknown" :ways="ways" :title="sentenceOf(only.title, locale)" :body="said(only.says) ?? ''"><SaidBlock :block="only" /></NoAnswer>
         <SplitView v-if="split" v-bind="split" />
-        <div v-for="row in inRows" :key="row[0].key" class="view__row" :class="{ 'view__row--pair': row.length > 1 }">
-          <ViewBlock v-for="block in row" :key="block.key" :block="block" :companies="told.asked.companies" />
-        </div>
+        <UnknownOpening v-if="set.opening?.isUnknown" :opening="set.opening" />
+        <CurrenciesOpening v-else-if="set.opening?.currencies" :opening="set.opening" />
+        <RegisterOpening v-else-if="set.opening?.register" :opening="set.opening" />
+        <ViewOpening v-else-if="set.opening" :opening="set.opening" />
+        <TileGrid v-if="rows.length > 0">
+          <template v-for="row in rows" :key="row[0].key"><ViewBlock v-for="(block, at) in row" :key="block.key" :block="block" :wide="row.length === 1 ? 12 : at === 0 ? 7 : 5" :companies="told.asked.companies" :leads="isFirst(block)" :is-named="block === set.opening?.register" /></template>
+        </TileGrid>
         <p v-if="told.withheld.length > 0" class="view__withheld">{{ t('enterprise.ground.withheld') }} <span v-for="one in told.withheld" :key="one.text">{{ said(one) }}</span></p>
         <!-- Taking the answer away is a way out of the page, so it stands at its foot and not over its first figure. -->
         <ViewFile v-if="hasFile" :told="told" :asked="question.asked.value" />
@@ -131,13 +150,15 @@ const inRows = computed(() => {
 </template>
 
 <style scoped>
-.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.view__answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.view__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-/* Two short parts read as one screen, the first of the two the wider. */
-@media (min-width: 60rem) { .view__row--pair { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); align-items: start; } }
-.view__about { color: var(--text-muted); }
-.view__withheld { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.view__answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+/* One piece beside what leads takes both of its rows. */
+.view :deep(.is-gripping.gripping--step:not(:has(> .gripping__others)) > .gripping__beside) { grid-row: 1 / 3; }
+.view__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.view__about { flex: 1 1 280px; color: var(--text-3); }
+.view__choices { flex: 0 1 auto; min-width: 0; }
+.view :deep(.says-once .estimate) { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
+.view__withheld { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .view__withheld span + span::before { content: ', '; }
 :dir(rtl) .view__withheld span + span::before { content: '، '; }
 </style>

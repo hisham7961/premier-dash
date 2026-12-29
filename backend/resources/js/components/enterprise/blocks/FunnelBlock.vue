@@ -36,13 +36,13 @@ const stages = computed(() => props.block.stages.map((stage) => ({
 </template>
 
 <style scoped>
-.funnel { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.funnel { display: grid; gap: var(--space-3); }
 .funnel__all { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
 .stage { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
-.stage__name { min-width: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.stage__value { font-weight: 500; color: var(--text); text-align: var(--side-of-figures); }
+.stage__name { min-width: 0; font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }
+.stage__value { font-weight: var(--weight-name); color: var(--text); text-align: var(--side-of-figures); }
 .stage__track { grid-column: 1 / -1; height: 18px; }
-.stage__track--none { border: 1px dashed var(--border-strong); border-radius: var(--corner-mark); }
-.stage__fill { display: block; height: 100%; background: var(--brand-500); border-start-end-radius: var(--corner-mark); border-end-end-radius: var(--corner-mark); }
-.stage__before { grid-column: 1 / -1; font-size: var(--type-1); color: var(--text-muted); }
+.stage__track--none { border: 1px dashed var(--edge); border-radius: var(--corner-mark); }
+.stage__fill { display: block; height: 100%; background: var(--teal-hue); border-start-end-radius: var(--corner-mark); border-end-end-radius: var(--corner-mark); }
+.stage__before { grid-column: 1 / -1; font-size: var(--type-1); color: var(--text-3); }
 </style>
