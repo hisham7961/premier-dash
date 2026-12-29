@@ -242,6 +242,8 @@ Shades shadesOn(HueStep of) {
     signalInk: of.on,
     inflow: of.on,
     outflow: of.on,
+    trunk: of.on,
+    onTrunk: of.to,
     third: of.on,
     fourth: of.on,
     good: of.on,

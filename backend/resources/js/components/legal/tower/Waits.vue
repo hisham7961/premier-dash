@@ -40,7 +40,7 @@ const lines = computed(() => props.rows.map((row) => ({
         <component :is="line.to ? 'router-link' : 'span'" :to="line.to ?? undefined" class="waits__says">{{ line.says }}</component>
         <span class="waits__dots" aria-hidden="true"><i v-for="n in Math.min(MOST, line.count)" :key="n" /></span>
         <span v-if="line.about" class="waits__about">{{ line.about }}</span>
-        <span v-for="company in line.companies" :key="company.id" class="waits__about"><component :is="company.to ? 'router-link' : 'span'" :to="company.to ?? undefined"><bdi>{{ company.name }}</bdi></component><template v-if="company.count"> {{ company.count }}</template></span>
+        <span v-for="company in line.companies" :key="company.id" class="waits__about"><component :is="company.to ? 'router-link' : 'span'" :to="company.to ?? undefined"><bdi>{{ company.name }}</bdi></component><template v-if="company.count">{{ ' ' }}{{ company.count }}</template></span>
       </li>
     </ul>
   </Tile>
