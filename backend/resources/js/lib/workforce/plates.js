@@ -112,7 +112,6 @@ export function withoutCovering(spots, sizeOf, box, taken = [], give = 44, { fre
     return shown;
 }
 
-const wayTo = (step, height) => Math.hypot(step[0], step[1]) + (step[1] > 0 ? height : 0);
 /** Where a name may go, from the sign it belongs to: over it, beside it, and further up and aside. In pixels. */
 const AROUND = [0, 16, 32, 50, 70, 92, 116, 142].flatMap((up) => [0, 0.55, -0.55, 1.1, -1.1, 1.7, -1.7].map((aside) => [aside, up]));
 
@@ -132,9 +131,9 @@ export function namesOver(people, sizeOf, box, taken = [], free = [], last = new
     return people.filter(({ seen }) => seen).sort((a, b) => a.y - b.y || a.x - b.x).map((one) => {
         const { width, height } = sizeOf(one.id);
         const placed = (step) => {
-            const place = { step, x: clamp(one.x - width / 2 + step[0] * width, GAP, Math.max(GAP, box.width - width - GAP)), y: clamp(one.y - 14 - height - step[1], GAP, Math.max(GAP, box.height - height - GAP)), width, height };
+            const place = { step, x: clamp(one.x - width / 2 + step[0] * width, GAP, Math.max(GAP, box.width - width - GAP)), y: clamp(one.y - 18 - height - step[1], GAP, Math.max(GAP, box.height - height - GAP)), width, height };
 
-            return { ...place, cost: laid.reduce((sum, other) => sum + over(place, other) * 40, 0) + free.reduce((sum, other) => sum + over(place, other) * 6, 0) + wayTo([step[0] * width, step[1]], 0) * 0.5 };
+            return { ...place, cost: laid.reduce((sum, other) => sum + over(place, other) * 40, 0) + free.reduce((sum, other) => sum + over(place, other) * 6, 0) + Math.hypot(step[0] * width, step[1]) * 0.5 };
         };
         const before = last.has(one.id) ? placed(last.get(one.id)) : null;
         const best = AROUND.map(placed).reduce((least, place) => (place.cost < least.cost ? place : least));
@@ -142,7 +141,7 @@ export function namesOver(people, sizeOf, box, taken = [], free = [], last = new
         last.set(one.id, place.step);
         laid.push(place);
         const foot = [clamp(one.x, place.x + 8, place.x + width - 8), place.y + height];
-        const isAway = Math.hypot(foot[0] - one.x, foot[1] - (one.y - 11)) > 12;
+        const isAway = Math.hypot(foot[0] - one.x, foot[1] - (one.y - 15)) > 12;
 
         return { id: one.id, x: Math.round(place.x), y: Math.round(place.y), width, height, line: isAway ? [foot, [one.x, one.y - 9]].map((at) => at.map(Math.round)) : null };
     });

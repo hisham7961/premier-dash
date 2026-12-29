@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { STANDINGS, among, asDrawn, asHouse, floorOf, followed, handsOf, hourIn, needsSomebody, pickedIn, roundThrough, signOf, standingsOf } from './office.js';
-import { besideTheHouse, signs, withoutCovering } from './plates.js';
+import { ACCENTS, CLOTHS } from '../../office/cast/dress.js';
+import { besideTheHouse, inTheirRoom, namesOver, onTheirBoards, signs, withoutCovering } from './plates.js';
+import { standApart } from '../../office/standing.js';
 import { FIGURES, after, figure, houses, now } from '../../testing/workforceOffice.mjs';
 import { MARKS } from '../../office/contract.js';
 
@@ -109,6 +111,53 @@ test('the plate of a room leaves those who sit behind it free, and stays where i
     assert.equal(withoutCovering(room, size, box, [], 44, { free: signs(crowd) }).length, 1, 'a room keeps its name where nothing is free');
 });
 
+const meets = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+test('everybody who is to be named is named, no name covers another or a sign, and a line leads back from one that went aside', () => {
+    // Six at one group of desks, as close as they sit from afar.
+    const people = [[380, 300], [402, 306], [424, 299], [386, 322], [408, 328], [430, 320]].map(([x, y], n) => ({ id: `d${n}`, x, y, seen: true }));
+    const small = () => ({ width: 64, height: 24 });
+    const names = namesOver([...people, { id: 'd9', x: 0, y: 0, seen: false }], small, box, [], signs(people));
+    assert.deepEqual(names.map(({ id }) => id).sort(), people.map(({ id }) => id));
+    names.forEach((one, n) => { for (const other of names.slice(n + 1)) assert.ok(!meets(one, other), `${one.id} on ${other.id}`); });
+    for (const one of names) for (const { x, y } of people) assert.ok(!meets(one, { x: x - 11, y: y - 11, width: 22, height: 22 }), `${one.id} on a sign`);
+    assert.ok(names.some(({ line }) => line !== null) && names.every(({ line, id }) => line === null || Math.abs(line[1][0] - people.find((one) => one.id === id).x) < 1));
+    const [alone] = namesOver([people[0]], small, box, [], signs([people[0]]));
+    assert.equal(alone.line, null, 'whoever sits alone has the name at the head');
+    assert.ok(alone.y + 24 < 300 && Math.abs(alone.x + 32 - 380) < 2);
+});
+
+test('the plates of a plan stand in their own rooms and on nobody', () => {
+    const rooms = [{ id: 'a', x: 20, y: 20, w: 180, h: 130 }, { id: 'b', x: 20, y: 150, w: 180, h: 130 }, { id: 'c', x: 200, y: 20, w: 200, h: 130 }];
+    const faces = [[60, 40], [110, 40], [60, 160], [110, 160], [150, 160], [240, 40], [330, 40]].map(([x, y]) => ({ x, y, width: 40, height: 44 }));
+    const plates = inTheirRoom(rooms, () => ({ width: 90, height: 36 }), faces, { width: 420, height: 300 });
+    for (const room of rooms) {
+        const at = { ...plates.get(room.id), width: 90, height: 36 };
+        assert.ok(!faces.some((face) => meets(at, face)), room.id);
+        assert.ok(at.x >= room.x - 1 && at.x + 90 <= room.x + room.w + 1 && at.y + 22 >= room.y && at.y + 18 <= room.y + room.h, `${room.id} is in its room`);
+    }
+});
+
+test('the plate of a house stands on its own board and covers no other', () => {
+    const boards = [{ id: 'o1', x: 200, y: 200, seen: true }, { id: 'o2', x: 420, y: 230, seen: true }, { id: 'o3', x: 240, y: 380, seen: true }, { id: 'o4', x: 0, y: 0, seen: false }];
+    const plates = onTheirBoards(boards, () => ({ width: 190, height: 60 }), box);
+    assert.deepEqual(plates.map(({ id }) => id).sort(), ['o1', 'o2', 'o3']);
+    plates.forEach((one, n) => { for (const other of plates.slice(n + 1)) assert.ok(!meets(one, other)); });
+    for (const plate of plates) { const { x, y } = boards.find(({ id }) => id === plate.id); assert.ok(plate.y < y && plate.y + 60 >= y - 10 && Math.abs(plate.x + 95 - x) < 140, plate.id); }
+});
+
+test('faces at neighbouring desks stand apart, the nearest to where they sit, and nobody leaves the floor', () => {
+    const people = [{ id: 1, x: 3, z: 2 }, { id: 2, x: 3.6, z: 2.4 }, { id: 3, x: 4.1, z: 2 }, { id: 4, x: 12, z: 6 }];
+    for (const laid of [true, false]) {
+        const [lean, deep] = laid ? [-0.27, 0.53] : [0, 1];
+        const out = standApart(people, () => ({ w: 1.3, h: 1.3 }), { laid, width: 20, depth: 12 });
+        const drawn = out.map(({ x, z }) => [x + lean * z, deep * z]);
+        drawn.forEach(([x, y], n) => { for (const [a, b] of drawn.slice(n + 1)) assert.ok(Math.abs(a - x) >= 1.295 || Math.abs(b - y) >= 1.295, String(laid)); });
+        assert.deepEqual([out[3].id, Math.round(out[3].x * 100) / 100, Math.round(out[3].z * 100) / 100], [4, 12, 6], 'whoever sits alone stays');
+        assert.ok(out.every(({ x, z }, n) => Math.hypot(x - people[n].x, z - people[n].z) < 3.2 && x >= 0 && z >= 0));
+    }
+});
+
 test('the signs have the colours the model gives them, and the words of the page are read on every ground of it', () => {
     const css = readFileSync(new URL('../../../css/office.css', import.meta.url), 'utf8');
     const read = (from) => Object.fromEntries([...css.slice(css.indexOf(from), css.indexOf('\n}', css.indexOf(from))).matchAll(/--hq-([a-z-]+):\s*(#[0-9a-f]{6})/g)].map(([, name, value]) => [name, value]));
@@ -121,5 +170,7 @@ test('the signs have the colours the model gives them, and the words of the page
         for (const [ground, ink] of [['need-a', 'on-need'], ['need-b', 'on-need'], ['day-a', 'on-day'], ['day-b', 'on-day']]) assert.ok(ratio(tones[ink], tones[ground]) >= 7, `${ink} on ${ground}`);
         for (const ground of ['paper', 'card']) for (const line of ['edge', 'brass']) assert.ok(ratio(tones[line], tones[ground]) >= 3, `${line} on ${ground}`);
     }
+    const worn = Object.fromEntries([...css.matchAll(/--hq-((?:cloth|accent)-[a-z]+): (#[0-9a-f]{6})/g)].map(([, name, value]) => [name, value]));
+    assert.deepEqual(worn, { ...Object.fromEntries(Object.entries(CLOTHS).map(([key, value]) => [`cloth-${key}`, value])), ...Object.fromEntries(Object.entries(ACCENTS).map(([key, value]) => [`accent-${key}`, value])) }, 'what is chosen has the colour it is worn in');
     for (const name of ['busy', 'waits', 'review', 'stopped', 'failed', 'done', 'old', 'off']) assert.ok(ratio(day[`sign-${name}`], day['sign-paper']) >= 3, name);
 });

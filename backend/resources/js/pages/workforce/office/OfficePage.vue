@@ -161,12 +161,12 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
           </div>
           <aside ref="side" class="hq__side">
             <NeedsRow v-if="needs.length > 0 && isDrawn && (isAll || laid.isSmall)" class="hq__lime" :title="isAll ? word('needs.titleIn', { name }) : word('needs.title')" :count="needs.length" @open="showNeeds" />
-            <HousesCard v-if="isAll && !isStreet" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
+            <HousesCard v-if="isAll && !isStreet" class="hq__panel" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
             <SideCard v-else-if="isDrawn && !isAll" class="hq__floors" :class="{ 'hq__floors--brief': isBrief }" :title="word('floors.label')" look="glass"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="isBrief" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
             <FigurePanel v-if="!isAll && chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
             <RoomPanel v-else-if="!isAll && chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
             <PeopleCard v-else-if="!isAll && list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
-            <PeopleCard v-else-if="!isAll" class="hq__panel hq__needs" :lime="!laid.isSmall" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="isDrawn ? laid.most : 6" :needs="needs.length > 0" @pick="choose">
+            <PeopleCard v-else-if="!isAll" class="hq__panel hq__needs" :lime="!laid.isSmall || !isDrawn" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="isDrawn || laid.isSmall ? laid.most : 6" :needs="needs.length > 0" @pick="choose">
               <section v-if="picture.gatherings.length > 0" class="hq__meetings">
                 <h3>{{ word('needs.meetings') }}</h3>
                 <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(tn('workforce.office.needs.sit', sitIn(one))) }}</small></button>
@@ -227,8 +227,7 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
     /* From near there is wood and glass beneath the name of the house, and not the sky. */
     .hq--near .hq__head h1 { flex: 0 1 auto; margin-inline-end: 40%; padding: var(--space-1) var(--space-4) var(--space-2); font-size: var(--type-4); background: var(--hq-glass); border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
     .hq--drawn .hq__panel { flex: 0 1 auto; margin-block-start: auto; min-height: 0; border-radius: var(--hq-round); }
-    .hq--drawn .hq__lime { flex: none; margin-block-start: auto; }
-    .hq--street .hq__lime { width: auto; margin-block: var(--space-3) 0; margin-inline-end: var(--space-3); }
+    .hq--drawn .hq__lime { flex: none; width: auto; margin-block: var(--space-3) 0; margin-inline-end: var(--space-3); }
     .hq--drawn .hq__dock { position: absolute; inset-block-end: 14px; inset-inline: 14px calc(var(--side) + 14px); z-index: 3; }
     .hq--drawn .hq__note { position: absolute; inset-block-end: 4px; inset-inline-start: 24px; z-index: 3; }
     .hq--drawn:has(.hq__note) .hq__dock { inset-block-end: 30px; }
@@ -244,7 +243,7 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
     .hq__grid { display: grid; gap: var(--space-2); }
     /* The house comes first: who needs somebody in one row, the floors, the house, and after it all that is told of it. */
     .hq--drawn .hq__head, .hq--drawn .hq__grid { display: contents; }
-    .hq--drawn:not(.hq--all) .hq__head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .hq:not(.hq--all) .hq__head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .hq--drawn .hq__old { order: -2; }
     .hq--drawn .hq__lime { order: -1; }
     .hq--drawn .hq__now { order: 2; justify-self: start; }

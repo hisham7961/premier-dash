@@ -71,6 +71,22 @@
     --hq-sign-done: #2f7d46;
     --hq-sign-old: #8a8275;
     --hq-sign-off: #6f7683;
+
+    /* What somebody can wear, as `office/cast/dress.js` dyes it: the same in both lights. */
+    --hq-cloth-navy: #1d283b;
+    --hq-cloth-charcoal: #2f3238;
+    --hq-cloth-sand: #a99272;
+    --hq-cloth-slate: #434d59;
+    --hq-cloth-olive: #363a2e;
+    --hq-cloth-burgundy: #431d28;
+    --hq-cloth-ivory: #ded7ca;
+    --hq-cloth-black: #18191d;
+    --hq-accent-teal: #1b716c;
+    --hq-accent-white: #f1f0ec;
+    --hq-accent-sky: #a9c6e2;
+    --hq-accent-sand: #d2bd9c;
+    --hq-accent-rose: #cf8f92;
+    --hq-accent-silver: #b9c0c8;
 }
 
 :root[data-theme='dark'] {

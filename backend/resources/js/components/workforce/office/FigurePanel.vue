@@ -176,7 +176,7 @@ function changed() {
 </template>
 
 <style scoped>
-.who { display: flex; align-items: center; gap: var(--space-3); }
+.who { display: flex; align-items: center; gap: var(--space-4); }
 .who__words { display: grid; gap: var(--space-1); min-width: 0; }
 .who__words p, .why, .part p { margin: 0; }
 .who__name { font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-figure); overflow-wrap: anywhere; }

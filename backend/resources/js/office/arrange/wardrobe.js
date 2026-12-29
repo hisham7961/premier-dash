@@ -7,8 +7,8 @@ import { createCast } from '../cast/index.js';
 
 /** `ground` around, `floor` under the feet, `line` the joints of the stone. */
 const ROOMS = {
-    light: { ground: '#ece6de', floor: '#f6f1ea', line: '#d9cfc2', shade: 0.2, sun: ['#fff1e0', 2.35], sky: ['#f7f3ee', '#b9a48e', 1.35], low: 0.3, rim: ['#ffe3c4', 0.9], exposure: 0.98 },
-    dark: { ground: '#1a2836', floor: '#33465a', line: '#4a6077', shade: 0.42, sun: ['#ffd9ab', 2.0], sky: ['#7f97b8', '#4a3a2c', 1.2], low: 0.34, rim: ['#a9c4ff', 2.6], exposure: 1.02 },
+    light: { ground: '#cbdbe3', floor: '#f4f9fb', line: '#b9cdd7', shade: 0.2, sun: ['#fff1e0', 2.35], sky: ['#f7f3ee', '#b9a48e', 1.35], low: 0.3, rim: ['#ffe3c4', 0.9], exposure: 0.98 },
+    dark: { ground: '#030b0f', floor: '#1b4a5a', line: '#2f6675', shade: 0.42, sun: ['#ffd9ab', 2.0], sky: ['#7f97b8', '#4a3a2c', 1.2], low: 0.34, rim: ['#a9c4ff', 2.6], exposure: 1.02 },
 };
 const FOV = 24;
 const FRONT = -14; // degrees: hardly anybody stands quite straight before a mirror
@@ -108,7 +108,7 @@ export function openWardrobe(canvas, options = {}) {
         if (puppet?.body?.place[HEAD * 3 + 1] > 0.5) crown += (puppet.body.place[HEAD * 3 + 1] * puppet.scale + 0.02 - crown) * 0.1; // and does not nod with him
         const half = Math.tan((FOV * Math.PI) / 360);
         // a whole person with air around, in a tall picture and in a wide one
-        const whole = Math.max((tall + 0.42) / 2 / half, 1.25 / 2 / half / camera.aspect);
+        const whole = Math.max((tall + 0.3) / 2 / half, 1.25 / 2 / half / camera.aspect);
         const face = Math.max(0.62 / 2 / half, 0.56 / 2 / half / camera.aspect);
         const part = ease(close);
         const far = whole + (face - whole) * part;
