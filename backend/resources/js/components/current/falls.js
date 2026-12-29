@@ -47,7 +47,7 @@ export function fallsOf({ sources, drops, total }, { width, height, start = 150,
         streams.push(lane ? run(head + d, lane.x, lane.y2, lane.key, d) : run(head + d, xNet, head + left, 'left', d));
     }
 
-    return { k, x0, xEnd, xNet, yFoot, head, whole: whole * k, left, line, lanes, inlets, streams, goal: { mid: xNet + bend + left / 2, thick: left } };
+    return { k, x0, xEnd, xNet, yFoot, head, whole: whole * k, left, line, lanes, inlets, streams, goal: { mid: xNet + bend + left / 2, thick: left }, edgeAt: (down) => xNet + Math.sqrt(Math.max(0, outer ** 2 - Math.max(0, outer - down) ** 2)) };
 }
 
 const amountLeft = (drops, whole, k, amount) => Math.max(1, whole * k - drops.reduce((sum, one) => sum + amount(one) * k, 0));

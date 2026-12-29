@@ -56,6 +56,9 @@ const named = computed(() => {
     const [px, py] = [known(props.across.line), known(props.up.line)].map((v, n) => (v === null ? null : n === 0 ? (1 - down(v, wide.value)) * width.value : down(v, tall.value) * field2.value));
     const crossed = (box) => (px !== null && box.x < px + 3 && box.x + box.w > px - 3) || (py !== null && box.y < py + 2 && box.y + box.h > py - 2);
     const taken = marks.value.map((mark) => ({ index: mark.index, x: mark.x * width.value - mark.wide / 2, y: mark.y * field2.value - mark.wide / 2, w: mark.wide, h: mark.wide }));
+    // What the two lines are called has its place first.
+    const calls = [[px, props.across.lineName], [py, props.up.lineName]].map(([v, words], n) => (v === null || !words ? null : ((w) => (n === 0 ? { x: v > width.value * 0.7 ? v - 6 - w : v + 6, y: -6, w, h: 20 } : { x: width.value - w, y: v - 22, w, h: 20 }))(wideAs(words, 6.9) + 6)));
+    calls.forEach((box, n) => { if (box) taken.push({ ...box, index: `l${n}` }); });
     const clear = (box, own) => !crossed(box) && box.x >= -4 && box.x + box.w <= width.value + 10 && !taken.some((other) => other.index !== own && box.x < other.x + other.w && box.x + box.w > other.x && box.y < other.y + other.h && box.y + box.h > other.y);
     const out = new Map();
     [...marks.value].filter(({ one }) => !one.number).sort((a, b) => b.wide - a.wide).slice(0, 24).forEach((mark) => {

@@ -620,10 +620,11 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .waits__kind { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: 500; }
 .waits__name { margin: var(--space-1) 0 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .waits__figure { margin: var(--space-2) 0 var(--space-3); font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
-.waits__act { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: auto; padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
+.waits__act { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: auto; padding: var(--space-2) var(--space-5); text-wrap: balance; border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
 .waits__note { margin: auto 0 0; font-size: var(--type-1); }
 .waits__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
 
+@media (max-width: 640px) { :is(.end, .hand, .owed, .waits) { padding-inline: var(--space-4); } }
 @media (max-width: 719px) { .owed { flex-direction: column; } .owed__says { flex: none; } .owed__ages { align-self: stretch; margin: 0; } }
 /* Across the whole width the last column would stand beneath the round button: it begins under the cut. */
 @media (min-width: 720px) { .owed { grid-column: 1 / -1; } .owed__ages { margin-block-start: var(--space-8); } }

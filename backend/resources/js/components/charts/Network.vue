@@ -71,7 +71,7 @@ function draw() {
     }
     const at = box.getBoundingClientRect();
     const placed = new Map([...box.querySelectorAll('[data-node]')].map((one) => [one.dataset.node, one.getBoundingClientRect()]));
-    size.value = [box.clientWidth, box.scrollHeight];
+    size.value = [box.clientWidth, box.clientHeight];
     const there = props.links.filter(({ from, to }) => placed.has(String(from)) && placed.has(String(to)));
     // The ends of several lines at one thing stand beside each other and not on one spot.
     const spread = (link, side) => {

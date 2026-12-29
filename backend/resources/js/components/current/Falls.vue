@@ -33,7 +33,9 @@ const spread = computed(() => (width.value - (slim.value ? 14 : props.start) - (
 const rowsOf = computed(() => (spread.value < 116 && props.drops.length > 2 ? 2 : 1));
 /** Where not even two rows hold the names they stand in a list under the water, in the order of the wells. */
 const isListed = computed(() => spread.value * 2 < 104 && props.drops.length > 2);
-const nameWide = computed(() => Math.max(56, Math.min(150, spread.value * rowsOf.value * (rowsOf.value > 1 ? 0.84 : 1) - 8)));
+/** Where the falls come down does not hang on how tall the names under them are: a name is as wide as the way to the next one in its row. */
+const mids = computed(() => fallsOf(props, { width: width.value, height: props.height, start: slim.value ? 14 : props.start, end: slim.value ? 6 : props.end, head: HEAD, most: slim.value ? Math.min(130, props.most) : props.most, foot: 100, sunk: 24 }).lanes.map(({ mid }) => mid));
+const nameWide = computed(() => Math.max(56, Math.min(150, ...mids.value.slice(rowsOf.value).map((mid, n) => mid - mids.value[n] - 10))));
 /** Each row of names is as tall as its longest name turned over the lines it needs, with the figure under it. */
 const rowTall = computed(() => Array.from({ length: rowsOf.value }, (_, row) => Math.max(1, ...props.drops.filter((_one, n) => n % rowsOf.value === row).map(({ name }) => turned(name, nameWide.value, { each: 6.9, most: 5 })?.length ?? 3)) * 18 + 26));
 const foot = computed(() => (isListed.value ? 14 : 16 + rowTall.value.reduce((all, one) => all + one, 0)));
@@ -48,8 +50,8 @@ const wellOf = (lane) => {
 };
 const goalHue = computed(() => props.goal.hue ?? 'lime');
 const markAt = (mark) => { const lane = falls.value.lanes.find(({ key }) => key === mark.after); return lane ? lane.mid + lane.thick / 2 + 18 : falls.value.x0 + 18; };
-/** A mark is as wide as the water up to the next one, so that no name runs into another. */
-const markWide = (n) => (n + 1 < props.marks.length ? markAt(props.marks[n + 1]) - markAt(props.marks[n]) - 10 : falls.value.goal.mid - markAt(props.marks[n]));
+/** A mark is as wide as the water up to the next one, and the last as far as the bend of the water, so that no name runs into another or off it. */
+const markWide = (n) => (n + 1 < props.marks.length ? markAt(props.marks[n + 1]) - markAt(props.marks[n]) - 10 : falls.value.edgeAt(20) - markAt(props.marks[n]) - 10);
 /** What is left gathers at the foot, in a block with its share in it. */
 const pool = computed(() => Math.min(isListed.value ? 84 : 118, (falls.value.yFoot - falls.value.head) * 0.52));
 /** The names of the sources beside their inlets, and never one on another. */
@@ -120,7 +122,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .falls__mark b { font-weight: var(--weight-word); }
 .falls__mark .num { font-size: var(--type-4); font-weight: var(--weight-figure); }
 .falls__mark--first .num { font-size: var(--type-5); }
-.falls__goal { translate: -50% -50%; inline-size: 190px; text-align: center; justify-items: center; pointer-events: none; }
+.falls__goal { translate: -50% -50%; inline-size: max(104px, var(--wide)); text-align: center; justify-items: center; pointer-events: none; }
 .falls__goal:dir(rtl) { translate: 50% -50%; }
 .falls__goal .num { font-size: clamp(24px, calc(var(--wide) * 0.27), 36px); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .falls__goal b { margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }

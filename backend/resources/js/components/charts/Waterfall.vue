@@ -145,9 +145,9 @@ button.fall__step { cursor: pointer; }
 .fall__none { position: absolute; inset-block: 0; border-radius: var(--corner-small); }
 .fall__wire { position: absolute; inset-inline: calc(100% - max(5px, 50% - 44px)) calc(-1 * max(5px, 50% - 44px)); border-block-start: 1.5px dashed var(--rest-lit); }
 .fall__shaft em { position: absolute; inset-inline: -8px; font-style: normal; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-tight); color: var(--text); white-space: nowrap; transform: translateY(calc(-100% - 8px)); }
-.is-unknown .fall__shaft em { color: var(--text-2); white-space: normal; line-height: var(--leading-head); transform: translateY(-50%); }
+.is-unknown .fall__shaft em { inset-inline: 0; inline-size: fit-content; max-inline-size: 100%; margin-inline: auto; padding: 0 var(--space-2); border-radius: var(--corner-mark); background: var(--behind); color: var(--text-2); font-size: var(--type-0); white-space: normal; line-height: var(--leading-head); transform: translateY(-50%); }
 li.is-at .fall__shaft em { font-size: var(--type-2); }
-.fall__step b { padding: var(--space-2) 3px 0; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-3); display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.fall__step b { padding: var(--space-2) 3px 0; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-3); display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; }
 .is-at .fall__step b { color: var(--text); font-weight: var(--weight-name); }
 .fall__step:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; border-radius: var(--corner-inner); }
 @media (hover: hover) { button.fall__step:hover b { color: var(--text); } }

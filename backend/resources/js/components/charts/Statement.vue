@@ -153,7 +153,7 @@ async function toggle(row) {
 .panel button i::after { transform: rotate(90deg); }
 .panel button[aria-expanded='true'] i::after { transform: none; }
 @media (hover: hover) { .panel button:hover { text-decoration: underline; text-underline-offset: 4px; } }
-.panel tbody tr:not(.is-part) th > :is(span, a, small) { padding-inline-start: 19px; }
+.panel tbody tr:not(.is-part) th > :is(span, a, small) { display: block; padding-inline-start: 19px; }
 .is-part :is(th, td) { color: var(--text-2); }
 .is-part th { padding-inline-start: 36px; }
 .panel__track { position: relative; display: block; block-size: 44px; }

@@ -87,11 +87,12 @@ test('time runs from left to right in Arabic too, and things that are no time fo
     kinds.close();
 });
 
-test('a period without a figure has no column, and a nought has one', async () => {
+test('a period without a figure is hatched, and a nought has its place and no length', async () => {
     const page = await show(await part('Columns'), { items: [{ ...items[0], value: '0.000' }, { ...items[1], value: null }, items[3]], title: 'Sales' });
     assert.equal(page.marks('col').length, 3);
     assert.deepEqual(page.marks('col__bar').map((bar) => bar.props['data-at']), [0, 2]);
-    assert.notEqual(parseFloat(page.marks('col__bar')[0].style.blockSize), 0, 'a nought is drawn as a line that can be seen');
+    assert.equal(parseFloat(page.marks('col__bar')[0].style.blockSize), 0, 'what was nothing has no length');
+    assert.equal(page.marks('col__none').length, 1, 'what nobody knows is hatched, and so not taken for a nought');
     page.close();
 });
 
@@ -184,4 +185,12 @@ test('the rest of a month that still runs never reaches past the foot of its col
     const page = await show(await part('Columns'), { items: [{ key: 'a', name: 'Nov', value: '900' }, { key: 'b', name: 'Dec', value: '-4', kind: 'part' }], title: 'Sales' });
     assert.deepEqual(page.marks('col__rest').map(({ style }) => style['--over']), ['0px']);
     page.close();
+});
+
+test('what is mirrored for a page read from the right leaves a field over time as it is', async () => {
+    // The build writes `:dir(rtl)` as the language of the page, which is also that of a field that runs from the left.
+    const { readFile } = await import('node:fs/promises');
+    const rules = (await readFile(new URL('./Plot.vue', import.meta.url), 'utf8')).match(/^[^\n{]*:dir\(rtl\)[^{]*\{/gm) ?? [];
+    assert.ok(rules.length > 0);
+    rules.forEach((rule) => assert.match(rule, /:not\(\[dir='ltr'\]\)/));
 });

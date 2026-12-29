@@ -143,7 +143,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
           <Legend class="grave" :items="cases" kind="count" />
         </Tile>
         <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3" loading />
-        <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" tint="lime" to="/strategy/objectives">
+        <Tile v-if="lines.length" :class="{ single: petals.length > 0 === allCases > 0 }" :title="t('current.reached')" :wide="4" tint="lime" to="/strategy/objectives">
           <ul class="aims">
             <li v-for="one in lines" :key="one.key">
               <span dir="auto">{{ one.name }}</span><b class="num">{{ one.reached === null ? one.state : `${formatNumber(one.reached, { locale, decimals: 1 })}%` }}</b>
@@ -163,7 +163,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" tint="aqua" to="/strategy/pipeline">
           <ul class="steps"><li v-for="one in stages" :key="one.key"><span>{{ one.name }}</span><i aria-hidden="true"><i :style="{ inlineSize: `${(one.share * 100).toFixed(2)}%` }" /></i><b class="num">{{ formatNumber(one.total, { locale }) }}</b></li></ul>
         </Tile>
-        <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" tint="amber" to="/strategy/decisions">
+        <Tile v-if="decisions.length" :class="{ single: Math.max(1, courses.length) % 2 === (stages.length ? 1 : 0) }" :title="t('current.decisions')" :wide="4" tint="amber" to="/strategy/decisions">
           <ol class="decide">
             <li v-for="one in decisions" :key="one.key" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined" dir="auto">{{ one.title }}</component><small>{{ one.state }}<bdi :class="{ 'is-dated': one.isDated }">{{ one.when }}</bdi></small></li>
           </ol>
@@ -195,9 +195,9 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 
 <style scoped>
 .tower-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.great__tells { margin: calc(-1 * var(--space-2)) 0 var(--space-3); font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
+.great__tells { margin: 0 0 var(--space-3); font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .great__way { overflow-x: auto; overflow-y: clip; }
-@media (min-width: 900px) { .great__way { overflow: visible; } }
+@media (min-width: 900px) { .great__tells { margin-block-start: calc(-1 * var(--space-2)); } .great__way { overflow: visible; } }
 .rosy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .rosy__score { font-size: var(--type-4); font-weight: var(--weight-lead); }
 .rosy small { font-size: var(--type-0); color: var(--text-3); }
@@ -245,4 +245,6 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .made { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); padding-inline: var(--space-2); }
 .made p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .made > :last-child { margin-inline-start: auto; }
+/* In two columns a tile with nothing beside it takes the row. */
+@media (min-width: 720px) and (max-width: 1099px) { :is(.single, .wait) { grid-column: 1 / -1; } }
 </style>

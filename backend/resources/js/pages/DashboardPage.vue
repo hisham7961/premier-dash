@@ -382,7 +382,7 @@ watch(() => filters.query, () => {
                 <Hills :items="byLand" :label="t('look.byCountry')" :height="168" :currency="money.currency" :decimals="money.decimals" />
                 <Legend class="gap" :items="byLand" />
               </Tile>
-              <Tile v-if="waiting.length > 1" :title="t('insights.title')" :wide="3" to="/insights" icon="insights" tint="coral">
+              <Tile v-if="waiting.length > 1" :class="{ single: Boolean(byLine.length) === Boolean(byLand.length) }" :title="t('insights.title')" :wide="3" to="/insights" icon="insights" tint="coral">
                 <ul class="found">
                   <li v-for="one in waiting.slice(1)" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
                     <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span>{{ one.title }}<small>{{ one.kind }}</small></span>
@@ -401,7 +401,7 @@ watch(() => filters.query, () => {
                   </div>
                 </dl>
               </Tile>
-              <Tile v-if="byPerson.length" :title="t('look.byPerson')" :wide="4" icon="person" tint="violet">
+              <Tile v-if="byPerson.length" class="single" :title="t('look.byPerson')" :wide="4" icon="person" tint="violet">
                 <ol class="ranks">
                   <li v-for="(one, i) in byPerson.filter(({ isRest }) => !isRest)" :key="one.key">
                     <span class="ranks__no">{{ i + 1 }}</span><span class="ranks__name" dir="auto">{{ one.name }}</span><b class="num">{{ formatDecimal(one.value, { decimals: 0, compact: true, locale }) }}</b>
@@ -501,4 +501,7 @@ watch(() => filters.query, () => {
 
 .is-gripping .lead__name { max-inline-size: calc(100% - var(--reach)); }
 .is-gripping .needs__more { margin-inline-start: var(--reach); }
+@media (max-width: 640px) { :is(.lead, .needs__top, .needs__more) { padding-inline: var(--space-4); } }
+/* In two columns a tile with nothing beside it takes the row. */
+@media (min-width: 720px) and (max-width: 1099px) { .single { grid-column: 1 / -1; } }
 </style>

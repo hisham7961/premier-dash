@@ -18,7 +18,7 @@ One question, one drawing. Where two stand in a row the first is for a page and 
 | How much in each period; against the plan, the period before, or a second measure | `Columns` / `Posts` |
 | How did the sum come together | `Climb`: every step stands on the ones before it |
 | Where is it going; two or three things over time; a forecast with its range | `Course` / `marks/Course` |
-| What made up each period | `Stacks` |
+| What made up each period | `Stacks`; `Streams` where the shape over time is the matter and every part is known and not under nought |
 | How long does the money last | `Balance`: the water line of the cash, with what came in above and what went out below |
 | Of what was sold, where did it go and what was left | `River` where the shares matter, `Falls` where the order of the costs does, `Statement` where every amount is read, `Waterfall` for the steps alone |
 | Who hands what to whom, both ends known | `Flow` where the amounts matter, `Network` where the ways do |
@@ -171,13 +171,33 @@ Pointer, finger and arrow keys move over it, Enter opens. `v-model:near` ties a 
 <Shoal label="The customers" :bodies="[{ key, name, along, up, worth, hue, to }]" :say="short" :say-along="days" />
 <Rose label="The score" :parts="[{ key, name, weight, value }]">63.7</Rose>          <!-- the width of a petal is its weight, its length its value -->
 <Laps label="Of the goal" :share="4.23">423%</Laps>
+<Streams label="Made of" :steps="[{ key, name, short }]" :parts="[{ key, name, hue, values, isRest }]" :open="1" currency="KWD" :totals="asSent" />   <!-- open: periods at the end that still run -->
 ```
 
 - `say` and `share` are what the server said, written by the page. The water computes no figure but its own thickness.
 - **The server says the sums, not which money went where.** So the lines run along the edges and are gone in the trunk, and no source has a line to a cost.
-- What has no figure is a dashed way without a thickness, with its name and the word for it.
+- What has no figure is a dashed way without a thickness, with its name and the word for it. What is an estimate has its thickness and is hatched, with
+  `isUnsure` and the word in `note`; `goal.of` says what the share is a share of, wherever the share is written.
+- In a pile of `Streams` a period with a part nobody knows leaves its place hatched: a height with a hole in it would say a sum that is not so.
+- A `Weave` narrower than 560 is a list for each state, the first one open. The threads and the ends have the hue of the state, the questions none.
 - A river needs 520 pixels for its block with the share in it; narrower it stands slim and the share stands at the name. Falls set their names in two
   rows, and in a list on a phone. Up to six sources and eight costs.
+- `Shoal` names the largest: in the body, beside it, or further off and tied to it by a line; never on another body or on the surface.
+- River, Falls and Rose are one stop of the tab key each. The arrows go from part to part (`current/parts.js`), Escape lets go.
+
+### What holds in all of them
+
+- **Nought has no length.** Its place, its name and its 0 stand. What nobody knows is hatched and says so, so the two are never taken for each other.
+- Every named thing says its name. Where the names of columns have no room beneath them, the one that is read has its name beside its figure; a
+  name at the edge grows inwards and never leaves the drawing.
+- **Solid happened, hatched did not or is not sure**: a plan, a forecast, a period that still runs, an estimate, an unknown.
+- **A word lies on a ground it can be read on**, 4.5 to 1. White words on a mark take `groundOf(hue)` of `charts/looks.js` for that mark, words at the foot
+  of a column `footOf(hue)`; on hatching and across several bands a word has a plate of the tile behind it.
+- The build writes `:dir(rtl)` as the language of the page, and a field over time runs from the left in both languages: a rule that mirrors names such a
+  field out, `:where(.plot:not([dir='ltr']))`.
+- **The bubble belongs to one mark.** Where it stands higher than its neighbours a stem goes down to the mark it speaks of.
+- Nothing is dimmed before somebody points.
+- `Posts` takes `ends` where a long row of days names its first, its last and some between them.
 
 ### At the edges
 

@@ -115,12 +115,12 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 .flow svg:dir(rtl) { transform: scaleX(-1); }
 .flow path { cursor: pointer; transition: opacity var(--time-base) var(--spring); }
 .is-chosen path:not(.is-on) { opacity: 0.16; }
-.flow__node { position: absolute; inset-inline-start: calc(var(--column) * var(--step)); display: flex; align-items: center; max-inline-size: calc(var(--step) * 0.72); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--type-1); line-height: var(--leading-head); text-align: start; cursor: pointer; transition: opacity var(--time-quick); }
+.flow__node { position: absolute; inset-inline-start: calc(var(--column) * var(--step)); display: flex; align-items: center; max-inline-size: calc(var(--step) * 0.8); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--type-1); line-height: var(--leading-head); text-align: start; cursor: pointer; transition: opacity var(--time-quick); }
 .flow__node i { flex: none; align-self: flex-start; inline-size: 14px; block-size: max(4px, var(--size)); border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b) 42%, var(--c)); }
-.flow__node span { min-inline-size: 0; margin-inline-start: 5px; padding: 2px var(--space-2); border-radius: var(--corner-mark); }
+.flow__node span { min-inline-size: min-content; margin-inline-start: 5px; padding: 2px var(--space-2); border-radius: var(--corner-mark); }
 /* Between two columns a name lies over the bands and their seams: it has a plate of its own there. */
 .flow:not(.is-narrow) .flow__node:not(.is-last) span { background: color-mix(in srgb, var(--behind) 84%, transparent); }
-.flow__node b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.flow__node b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-weight: var(--weight-name); overflow-wrap: break-word; }
 .flow__node small { font-size: var(--type-0); color: var(--text); opacity: 0.85; }
 /* Behind the last column there is room of its own for the names. */
 .flow__node.is-last { max-inline-size: calc(var(--room) + 14px); }
@@ -131,10 +131,11 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 .is-narrow .flow__node i { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
 .is-narrow .flow__node span { position: absolute; inset-block-end: calc(100% + 1px); inset-inline-start: var(--from); inline-size: var(--wide); margin: 0; padding: 0; text-align: center; }
 .is-narrow .flow__node.is-first span { text-align: start; }
-.is-narrow .flow__node.is-last span { text-align: end; }
+/* The last name grows inwards, over its own band, and never beyond the drawing. */
+.is-narrow .flow__node.is-last span { inset-inline: auto 0; inline-size: max-content; min-inline-size: 0; max-inline-size: calc(var(--wide) + var(--space-2)); text-align: end; }
 /* What a finger finds is wider than what is drawn. */
 .is-narrow .flow__node::after { content: ''; position: absolute; inset: -4px -12px; }
-.is-narrow .flow__node b { display: block; white-space: nowrap; text-overflow: ellipsis; font-size: var(--type-0); font-weight: 400; }
+.is-narrow .flow__node b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--type-0); font-weight: 400; }
 .is-narrow .flow__node small { display: none; }
 .is-narrow { margin-block-start: 28px; }
 .flow__say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-block-size: 24px; margin: 0; color: var(--text-2); }

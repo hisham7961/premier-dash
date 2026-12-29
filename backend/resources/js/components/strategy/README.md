@@ -39,7 +39,7 @@ What is null is shown as not known. Texts of a page are handed over translated.
 | Part | Takes | When |
 |---|---|---|
 | `CenterFigure` | `label, figure, lead, source, as-of, stale` | One figure with its days. `lead` for the one a page is about |
-| `TowerCard` | `card, first` | One matter that leads elsewhere: title, state, a figure or a count, a sentence |
+| `TowerCard` | `card, asks, line` | One matter that leads elsewhere: its count, title, state, a sentence and `asks`, the question it answers. `line` for what is watched or stands as it is: a dot in the hue of its state and its count at the end |
 | `ScoreCard` | `title, score, name-of(key), confidence, as-of, stale` | A score with its parts, and the reason when there is none |
 | `StatementList` | `rows` of `{ key, title, says, note }`, `evidence-at(row, fact)` (the address that answers); slot `acts` | What is known about something, line by line; two sayings that disagree stand side by side |
 | `FactValue` | `fact` | One value of a statement in a cell of one's own |

@@ -89,7 +89,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .board { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: var(--space-2) var(--space-3); font-size: var(--type-0); color: var(--text-2); }
 .board p { margin: 0; }
 .board__rows { display: grid; grid-auto-rows: var(--tall); gap: var(--space-1); max-inline-size: clamp(5rem, 24vw, 17rem); }
-.board__rows span { align-content: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: var(--leading-tight); overflow-wrap: anywhere; align-self: center; }
+.board__rows span { align-content: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: clip; overflow-clip-margin: 1px; line-height: var(--leading-tight); overflow-wrap: anywhere; align-self: center; }
 .board__field { position: relative; display: grid; gap: var(--space-1); }
 .board__line { display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: var(--space-1); block-size: var(--tall); }
 .board__line i { display: grid; place-items: center; border-radius: var(--corner-small); font-style: normal; font-weight: var(--weight-word); color: var(--text); transition: scale var(--time-quick) var(--spring); white-space: nowrap; overflow: hidden; }
@@ -111,6 +111,6 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .board__names span { display: grid; justify-content: center; min-inline-size: 0; white-space: nowrap; }
 .board__names b { font-weight: 400; }
 .board__names.is-roomy span { white-space: normal; text-align: center; }
-.board__names.is-roomy b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: var(--leading-head); overflow-wrap: anywhere; }
+.board__names.is-roomy b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-height: var(--leading-head); overflow-wrap: anywhere; }
 .board__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-4); min-block-size: 20px; margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--type-0); }
 </style>

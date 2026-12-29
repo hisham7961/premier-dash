@@ -70,8 +70,8 @@ const shown = computed(() => (props.stays || near.value !== null || isAsked.valu
 const reading = computed(() => (shown.value === null ? null : props.read(shown.value)));
 /** The reader points at one, or chose it: the others step back. Before that nothing does, also where the page opens with one of them read. */
 const asked = computed(() => near.value !== null || isAsked.value || (at.value !== null && hasChosen.value && !props.rests));
-/** While nobody asks, the name under the mark is enough and the figure is as short as it may be. */
-const isBrief = computed(() => !asked.value && Boolean(reading.value?.brief) && !props.noNames);
+/** While nobody asks, the name under the mark is enough and the figure is as short as it may be. Where the name has no room there, it stands beside the figure. */
+const isBrief = computed(() => !asked.value && Boolean(reading.value?.brief) && !props.noNames && (props.isTime || written.value.has(shown.value)));
 const wordsOf = ({ name, note, lines }) => [name, lines[0]?.text, lines[1]?.text, note].filter(Boolean).join(' ').length * 7.2 + 30;
 /** On a narrow screen a figure with much beside it takes two lines, and has the room for both from the start. */
 const over = computed(() => (props.head > 0 && width.value < 480 && Array.from({ length: props.count }, (_, index) => wordsOf(props.read(index))).some((wide) => wide > width.value + 40) ? props.head + 16 : props.head));
@@ -166,8 +166,10 @@ defineExpose({ found, width });
 .plot__panel p { margin-block-end: 3px; }
 .plot__names { grid-area: 3 / 2; position: relative; block-size: 28px; container-type: inline-size; line-height: var(--leading-head); }
 .plot__names span { position: absolute; inset-block-start: 9px; inset-inline-start: 0; white-space: nowrap; transform: translateX(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%))); }
+/* Time runs one way in both languages: there the names are moved as they are in a page read from the left. */
+:where(.plot:not([dir='ltr'])) .plot__names span:dir(rtl) { transform: translateX(calc(-1 * clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%)))); }
 .plot__names b { font-weight: inherit; }
 .plot__names .is-at { color: var(--text); font-weight: var(--weight-name); }
 .plot--roomy .plot__names { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); block-size: auto; min-block-size: 28px; padding-block-start: var(--space-2); }
-.plot--roomy .plot__names span { position: static; transform: none; padding-inline: 3px; text-align: center; white-space: normal; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; }
+.plot--roomy .plot__names span { position: static; transform: none; padding-inline: 3px; text-align: center; white-space: normal; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow-wrap: anywhere; }
 </style>

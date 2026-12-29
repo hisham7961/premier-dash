@@ -42,7 +42,7 @@ const bodies = computed(() => {
             const spot = (n % 2 === 0 ? n / 2 : rank.length - 1 - (n - 1) / 2) + 0.5;
             const count = known(one.count);
 
-            return { ...one, id: `${group.key}.${one.key}`, group: group.name, hue: hueOf.value.get(one.state) ?? null, count, far: r.value * (farOf.value.get(one.state) ?? 0.58), from: (g + 0.03) * share.value, to: (g + 0.97) * share.value, turn: (g + 0.07 + (spot / rank.length) * 0.86) * share.value, size: count === null ? 16 : 22 + Math.sqrt(count / most.value) * (Math.min(props.largest, r.value * 0.3) - 22) };
+            return { ...one, id: `${group.key}.${one.key}`, group: group.name, hue: hueOf.value.get(one.state) ?? null, count, far: r.value * (farOf.value.get(one.state) ?? 0.58), least: (g + 0.03) * share.value, most: (g + 0.97) * share.value, turn: (g + 0.07 + (spot / rank.length) * 0.86) * share.value, size: count === null ? 16 : 22 + Math.sqrt(count / most.value) * (Math.min(props.largest, r.value * 0.3) - 22) };
         });
     });
 

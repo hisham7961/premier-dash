@@ -435,4 +435,6 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
     color: var(--text-muted);
     cursor: help;
 }
+/* In two columns a tile with nothing beside it takes the row. */
+@media (min-width: 720px) and (max-width: 1099px) { .owe { grid-column: 1 / -1; } }
 </style>
