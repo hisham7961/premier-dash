@@ -95,9 +95,12 @@ let watching = null;
 /** A plate that becomes smaller or larger, as with its letters, is laid again. */
 const keep = (id) => (plate) => { if (plate) { if (plates.get(id) !== plate) watching?.observe(plate); plates.set(id, plate); } else plates.delete(id); };
 const laid = ref(new Map());
+/** No room beside the floors for their names. A window below 1000 pixels never has it. */
+const isTight = ref(false);
 function lay() {
     const paper = root.value?.querySelector?.('.sheet__paper');
     if (!paper?.offsetWidth) return;
+    isTight.value = root.value.firstElementChild.clientWidth < 720 || globalThis.innerWidth < 1000;
     const sheet = sheets.value[0];
     if (!sheet) return;
     const now = paper.offsetWidth / (sheet.floor.width + 2 * RIM);
@@ -125,7 +128,7 @@ const plateAt = (room) => { const at = laid.value.get(room.id); return at ? { le
 </script>
 
 <template>
-  <div ref="root" class="flat" :class="{ 'flat--house': place.building && !isLaid, 'flat--laid': isLaid, 'flat--names': names }" :style="free">
+  <div ref="root" class="flat" :class="{ 'flat--house': place.building && !isLaid, 'flat--laid': isLaid, 'flat--tight': isTight, 'flat--names': names }" :style="free">
     <div class="flat__free" :style="{ '--floors': sheets.length }">
       <section v-for="sheet in sheets" :key="sheet.floor.id" class="sheet" :aria-label="sheet.name" :style="isLaid ? { aspectRatio: sheet.laid.shape, width: `calc(${near} * min(100%, (100cqh - 20px - var(--between, 26px) * var(--floors)) / var(--floors) * ${sheet.laid.shape}))` } : null">
         <h2 v-if="place.building" class="sheet__head"><RoomPlate size="floor" :data-at="`floor:${sheet.floor.id}`" :name="sheet.name" :count="sheet.count" @click="emit('place', { floor: sheet.floor.id })" /></h2>
@@ -183,21 +186,14 @@ const plateAt = (room) => { const at = laid.value.get(room.id); return at ? { le
 .one__face::after { content: ''; position: absolute; inset: min(0px, (var(--face) - 34px) / 2); }
 .one__face :deep(.face__mark) { display: none; }
 .flat__none { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--hq-muted); }
-/* Where little room is left beside the floors, the count stands under the name. */
-@container (max-width: 700px) {
-    .flat--laid .sheet__head { inset-block-start: -22px; }
-    .flat--laid .sheet__head :deep(.plate) { flex-direction: column; align-items: center; gap: 0; min-width: 0; padding: var(--space-1) var(--space-4) var(--space-2); border-radius: var(--corner-small); font-size: var(--type-1); }
-}
+/* Where no room is left beside a floor, its name stands above it, clear of whoever sits at the back wall. */
+.flat--tight.flat--laid .flat__free { --between: 54px; gap: 50px; }
+.flat--tight.flat--laid .sheet__head { inset: -48px auto auto 0; }
+.flat--tight.flat--laid .sheet__head :deep(.plate) { min-width: 0; gap: var(--space-2); }
 @media (max-width: 999px) {
-    .flat--laid .sheet__head :deep(.plate) { flex-direction: row; gap: var(--space-2); border-radius: var(--corner-pill); }
     .flat { padding: 40px 10px 70px !important; }
     .flat__free { gap: 14px; }
-    /* No room beside a floor: its name stands above it. */
-    .flat--laid .flat__free { --between: 60px; gap: 56px; }
-    .flat--laid .sheet__head { inset: -52px auto auto 0; }
-}
-@media (max-width: 699px) {
-    .flat--laid .flat__free { --between: 58px; gap: 54px; }
-    .flat--laid .sheet__head { inset-block-start: -42px; }
+    .flat--tight.flat--laid .flat__free { --between: 62px; gap: 58px; }
+    .flat--tight.flat--laid .sheet__head { inset-block-start: -52px; }
 }
 </style>

@@ -355,6 +355,10 @@ test('two versions are compared in words, and going back says which was the newe
     });
     const said = clean(page.text());
     for (const line of [/Finance: furnished differently, another number of seats, desks 2 to 3/, /Stone, wood or metal/, /In force/, /Law sits beside finance/, /made by the office itself/]) assert.match(said, line);
+    const line = () => page.all('button').find((piece) => clean(piece.text()).startsWith('Finance: furnished'));
+    assert.equal(String(line().props['aria-pressed']), 'false');
+    await page.fire(line(), 'click');
+    assert.equal(String(line().props['aria-pressed']), 'true', 'a line leads to its room');
     await press(page, /^Go back to this: 2/);
     assert.match(page.text(), /Nothing is lost/);
     assert.equal(page.all('span').filter((one) => /house__name--marked/.test(String(one.props.class)) || one.props.class?.['house__name--marked']).length, 2, 'the room that differs is told in both plans');
