@@ -3,7 +3,7 @@
 // --filters='{"range":"this_year"}' sets the period (or companies) of the filter every page of figures shares.
 // A JOB is NAME|PATH|locale-theme-width[-height][|full][|click:SELECTOR…], e.g. "home|/|ar-light-1440|full"
 // Several corners at once: "home|/|ar-light-1440,ar-dark-1440,en-light-390,ar-light-390". --sheet=FILE.jpg lays all of them on one picture (sheet.py).
-import { mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 const args = process.argv.slice(2);
@@ -16,6 +16,10 @@ const dev = await fetch(`${base}/`).then((r) => r.text()).then((t) => t.includes
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 // The release before asks a font server for its letters; they are handed over from a folder.
 const S = '/tmp/premier-v4', hand = existsSync(`${S}/tmp/design/letters/fonts.css`) ? (await import(`${S}/wt/design/tools/screens/tour/letters.mjs`)).letters(`${S}/tmp/design/letters`) : null;
+// What the lead has to say to whoever builds is said here once to each (loud.sh does the same).
+for (const [about, file] of [['all', 'design'], [`port ${opt('port', '')}`, `port-${opt('port', '')}`]]) {
+    try { const note = readFileSync(`${S}/tmp/machine/notes/${file}.txt`, 'utf8'); writeFileSync(`${S}/tmp/machine/told/port-${opt('port', '')}.${file}.${note.length}`, '', { flag: 'wx' }); console.log(`FROM THE LEAD to ${about} (said once): ${note}`); } catch { /* nothing to say, or said */ }
+}
 // Three look at a time, and the others wait their turn: each is done sooner so, and no page is pictured half drawn.
 await (await import('./turn.mjs')).turn('look', 3);
 const browser = await chromium.launch();
