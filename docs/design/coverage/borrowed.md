@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 179 | 811 | 290 |
+| Ruled paper (`paper`) | 178 | 811 | 290 |
 | A flow in bands (`flow`) | 38 | 351 | 110 |
 | A heading that states the finding (`finding`) | 50 | 96 | 46 |
-| Any of the three | 267 | 987 of 3323 | 368 |
+| Any of the three | 266 | 987 of 3323 | 368 |
 
 ## Where mending reaches furthest
 
@@ -176,7 +176,7 @@ Built of the new parts, and not finished:
 - `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:160
 - `phone:InsightsScreen`: finding ×1, flow ×2; first screens/insights_screen.dart:195
 - `phone:RecordDetailScreen`: finding ×1, paper ×2, flow ×2; first screens/record_detail_screens.dart:446
-- `phone:ReportsScreen`: finding ×1, paper ×2, flow ×2; first screens/reports_screen.dart:750
+- `phone:ReportsScreen`: finding ×1, paper ×1, flow ×2; first screens/reports_screen.dart:750
 - `phone:SearchScreen`: paper ×1; first kit/rows.dart:160
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:495
