@@ -1,0 +1,35 @@
+# ds1 — strategy: brands, rivals, presence and what we know (28 pages)
+
+29 December, second hand (the first was cut off; no note of theirs came along).
+
+## Where it stood when taken up
+- All 28 lines in `docs/design/coverage/done/strategy.ds1.json` (rethought, seen), none judged. Last work commit of the first hand: 2f692fd6.
+- Proofs made before today: `away/found/strategy-{1d96d4dc,1fc8e4d0,ec81dad0}` are the latest (branch at 0559b39b6); faults.md there is short, whole.md still names much without a reason (see "Whole" below).
+
+## Looked at again (after-design pictures, ar/en, dark/light, wide/narrow) and what is to be mended
+1. Latin commas in Arabic lines: limits form of the budget (`lib/strategy/spend.js`), channel record, aria of a rival's price.
+2. Words of others quoted in Latin inside an Arabic line: the marks stood on the wrong sides once the line turned over (RowList quote, `rivals.seen.quoted`, `look … from`, EvidenceList).
+3. Accountability: the panel "nothing waits" and the panel "nobody rated" took the room of panels; noughts of carried-out not said; the counting rule stood in the foot of the lead.
+4. Reputation: two panels that say nothing beside the lead.
+5. `look/SeenLanes`: name and what is said of it ran into one another (watchlist, coverage).
+6. Brands: a brand nothing is sold under was the widest tile.
+7. Research: former searches, name at one edge and count at the other.
+8. Find: a panel that says the public pages said nothing.
+
+## Done
+(see git log; kept current below)
+
+Committed in the tree (wt/ds1), after the joining with the design branch:
+
+- `13d1ef51` RowList (shared, lists): the marks round a quotation stand inside the isolate of the quoted words, each script with its own pair.
+- `c96df47d` EvidenceList, SaidRecord (shared, strategy), MatchRows, ReadPage, words `look.*.from`, `rivals.*.quoted`: quoted words keep their direction and the edge of their column.
+- `b2282159` Commas: the limits of the budget form and the name of a rival's change are joined with `formatFacts` (Arabic comma in Arabic).
+- `befc8d8f` Accountability: "N of M / approved decisions carried out" (agrees at every number), the states no decision is in as one sentence, the counting rule inside the block; "nothing waits" is a line; marks nobody gave are a line that names the marks.
+- `27e45e65` Reputation: without a page that waits and without a recurring complaint the months have the whole width and each is a line beside them.
+- `a0b31d38` BrandField: a brand nothing is sold under is a line under the field. FindPage: for and against under the answer, the rest one row, "public pages said nothing" a line. SeenLanes: name on its own line. ResearchPage: what a search brought leads its row. RunFlow: larger beads, centred.
+
+Not mended, to be said in the report: rival record head and half-empty signal; sources ("what each way does" as seven near-equal cards, lists with acts at the far edge); coverage lead small in a tall piece; assets table with dashes; comparisons list; half-empty signal blocks on brands, assets, presenceSite, budget; lists joined by the server with Latin commas (`lang/ar/strategy_rivals.php`, PHP, not mine to touch).
+
+The wholeness sheet: the known file held reasons for 16 of the 28 pages; reasons for accountability are written (7). Most lines of the other pages (tables that became drawings, noughts that left) still stand without a reason: see the report.
+
+Proof handed over: RUN 52524053262 (12 pages).

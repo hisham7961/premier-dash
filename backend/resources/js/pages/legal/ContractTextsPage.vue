@@ -57,6 +57,7 @@ function nothing(kind) {
       :title="t(`legal.contractText.list.${kind}`)"
       :subtitle="t(`legal.contractText.list.${kind}About`)"
       :framed="kind === 'template' && list.rows.value.length > 0"
+      :slim="list.resource.isReady.value && list.rows.value.length === 0 && list.hidden.value === 0"
       :class="{ way: kind === 'draft' && list.rows.value.length > 0 }"
     >
       <template #actions>

@@ -186,11 +186,7 @@ onMounted(() => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('targets.title')">
-            <template #actions>
-                <UiButton v-if="canManage" variant="primary" size="sm" @click="startCreate">{{ t('targets.setTarget') }}</UiButton>
-            </template>
-        </PageHeader>
+        <PageHeader :title="t('targets.title')" />
 
         <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :rows="[196, 120]" @retry="load" />
         <StateBlock v-else-if="!rows.length" state="empty" :title="t('targets.empty')" :retryable="false"><UiButton v-if="canManage" variant="primary" @click="startCreate">{{ t('targets.setTarget') }}</UiButton></StateBlock>
@@ -201,7 +197,8 @@ onMounted(() => {
                     <p class="reached big"><FigureText :value="lead.percent" kind="percent" /></p>
                     <Units class="reached__units" :percent="lead.percent" hue="violet" :label="`${lead.name}: ${lead.percent}%`" style="--units: 132px" />
                 </Tile>
-                <Tile :wide="4" :title="t('targets.pace')" :hue="lead.pace?.isBehind ? 'coral' : 'lime'">
+                <!-- Behind the even run it is at risk; ahead of it it is in order, and in order is no matter for the signal. -->
+                <Tile :wide="4" :title="t('targets.pace')" :hue="lead.pace?.isBehind ? 'coral' : 'teal'">
                     <template v-if="lead.pace"><p class="side__pace big">{{ lead.pace.by }}</p><p class="side__says">{{ t(lead.pace.isBehind ? 'targets.paceBehind' : 'targets.paceAhead') }}</p></template>
                     <dl class="side__facts">
                         <div><dt>{{ t('targets.achieved') }}</dt><dd><FigureText :metric="lead.achieved" /></dd></div>
@@ -216,6 +213,8 @@ onMounted(() => {
             </TileGrid>
 
             <Tile :title="t('targets.title')" :period="number(rows.length)" :wide="12">
+                <!-- The one act of the page stands at the head of what it adds to. -->
+                <template v-if="canManage" #acts><UiButton variant="primary" size="sm" @click="startCreate">{{ t('targets.setTarget') }}</UiButton></template>
                 <ul class="rows">
                     <li v-for="row in rows" :key="row.id" class="row">
                         <div class="row__is"><h3>{{ t(`dashboard.${row.metric}`, {}, row.metric) }}</h3><p><bdi>{{ row.company }}</bdi><bdi v-if="whose(row)">{{ whose(row) }}</bdi></p><p v-if="row.note" dir="auto">{{ row.note }}</p></div>
@@ -237,7 +236,7 @@ onMounted(() => {
         <UiModal :open="leaving !== null" size="sm" :title="t('app.delete')" @close="leaving = null">
             <p v-if="leaving" class="leaving">
                 <b>{{ t(`dashboard.${leaving.metric}`, {}, leaving.metric) }}</b>
-                <span>{{ [leaving.company, whose(leaving), t(`targets.${leaving.period_type}`)].filter(Boolean).join(' · ') }}</span>
+                <span>{{ [leaving.company, whose(leaving), t(`targets.${leaving.period_type}`)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') }}</span>
                 <MoneyText :value="leaving.target_amount" :currency="leaving.currency_code" :decimals="moneyDecimals(leaving.currency_decimals)" />
             </p>
             <template #footer>

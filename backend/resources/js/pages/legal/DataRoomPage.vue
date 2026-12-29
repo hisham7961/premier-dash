@@ -16,6 +16,7 @@ import Gripping from '../../components/layout/Gripping.vue';
 import Tile from '../../components/layout/Tile.vue';
 import AnswerLead from '../../components/legal/AnswerLead.vue';
 import DotCount from '../../components/layout/DotCount.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import Desk from '../../components/legal/Desk.vue';
 import LifeSpan from '../../components/legal/LifeSpan.vue';
 import FactGrid from '../../components/legal/FactGrid.vue';
@@ -30,9 +31,10 @@ import RoomLog from '../../components/legal/rooms/RoomLog.vue';
 import RoomPapers from '../../components/legal/rooms/RoomPapers.vue';
 import RoomProof from '../../components/legal/rooms/RoomProof.vue';
 import RowList from '../../components/legal/RowList.vue';
+import WhoSaw from '../../components/legal/rooms/WhoSaw.vue';
 import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
 import { hasDaysLeft, isLive, LINK_TONES } from '../../lib/dataRoom.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalRooms as api } from '../../api/endpoints.js';
@@ -54,6 +56,14 @@ const meta = computed(() => record.data.value?.meta ?? null);
 const name = (row) => inLocale(row, 'name', locale.value);
 const day = (value) => formatDate(value, locale.value);
 const when = (value) => formatDateTime(value, locale.value);
+
+/**
+ * Who looked at what is read off the room's own log, once somebody outside could have come in. Until then there is nothing to read.
+ */
+const wasOpened = computed(() => room.value !== null && room.value.released_at !== null && room.value.links.length > 0);
+/** Whoever a link was made out to, and of them who came in. */
+const guests = computed(() => room.value.links.map(({ holder, first_opened_at: came }) => ({ name: holder, came })));
+const cameIn = computed(() => guests.value.filter(({ came }) => came));
 
 /** The room as an act left it. */
 const changed = (answer) => { record.data.value = answer; };
@@ -219,7 +229,7 @@ const looking = ref(false);
             <LifeSpan :from="room.from" :to="room.until" :near="3" :first-name="t('legal.room.from')" :last-name="t('legal.room.until')" />
           </AnswerLead>
         </template>
-        <template #beside="{ grips }">
+        <template v-if="(live && room.waiting) || mayRelease || wasOpened" #beside="{ grips }">
           <Tile v-if="live && room.waiting" rank="signal" :title="t('legal.folder.roomsWait')" :wide="12" :grips="grips">
             <p class="says"><bdi>{{ room.waiting.asked_by }}</bdi></p>
             <div class="acts"><UiButton variant="primary" @click="deciding = room.waiting.approval_id">{{ t(room.waiting.may_decide ? 'legal.approval.decide' : 'legal.approval.look') }}</UiButton></div>
@@ -228,9 +238,11 @@ const looking = ref(false);
             <p class="does">{{ isolateFigures(release().body) }}</p>
             <div class="acts"><UiButton variant="primary" @click="dialog.ask(release)">{{ releaseTitle }}</UiButton></div>
           </Tile>
-          <Tile v-else :hue="room.state === 'open' ? 'sky' : 'graphite'" :title="t('legal.room.linksOpen')" :wide="12" :grips="grips">
-            <p class="count">{{ formatNumber(standingLinks.length, { locale }) }}</p>
-            <DotCount :count="standingLinks.length" :of="room.links.length" :lines="1" />
+          <!-- Who it was opened for, and who of them came: a room that went out to nobody has no such piece. -->
+          <Tile v-else :hue="room.state === 'open' ? 'sky' : null" :title="t('legal.room.seen.entered')" :wide="12" :grips="grips">
+            <p class="count"><FigureText :value="cameIn.length" kind="count" /> <span class="count__of">{{ isolateFigures(t('legal.room.seen.ofLinks', { n: formatNumber(guests.length, { locale }) })) }}</span></p>
+            <DotCount :count="cameIn.length" :of="guests.length" :lines="1" :hue="room.state === 'open' ? 'chalk' : 'sky'" />
+            <p class="came">{{ cameIn.length > 0 ? formatList(cameIn.map(({ name: who }) => asWritten(who)), locale) : t('legal.room.seen.nobody') }}</p>
           </Tile>
         </template>
         <Tile v-if="hasDaysLeft(room)" :title="t(room.state === 'not_begun' ? 'legal.room.from' : 'legal.room.until')" :wide="12"><p class="says"><DaysAway :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" /></p></Tile>
@@ -248,6 +260,9 @@ const looking = ref(false);
             </template>
           </RoomPapers>
           <RefusalNote :reasons="act.refusals.value" />
+        </Paper>
+        <Paper v-if="wasOpened" :title="t('legal.room.seen.title')">
+          <WhoSaw :entity="entityId" :room="room" />
         </Paper>
         <template #side>
           <Paper :title="t('legal.room.links')">
@@ -295,6 +310,8 @@ const looking = ref(false);
 .says :deep(.away) { font: inherit; }
 .does { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .count { margin: 0 0 var(--space-3); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.count__of { font-size: var(--type-3); font-weight: var(--weight-name); color: inherit; opacity: 0.8; }
+.came { margin: var(--space-3) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .acts { margin-block-start: auto; padding-block-start: var(--space-4); }
 .links { display: grid; gap: var(--space-3); }
 .links > .btn { justify-self: start; }

@@ -9,7 +9,7 @@ const [list, one, render, catalogue, metrics] = ['dashboards', 'dashboard-show',
 
 const open = (answers = {}) => openPage('/dashboards', {
     companies: [{ id: 1, name: 'First Trading' }],
-    answers: { '/dashboards': list, '/dashboards/1': one, '/dashboards/2': one, '/dashboards/1/render': render, '/dashboards/2/render': render, '/dashboards/catalogue': catalogue, '/analytics/metrics': metrics, '/targets': { data: [] }, '/dashboard': { data: null }, 'POST /analytics/query': { data: { rows: [], totals: {} }, meta: { definitions: [] } }, ...answers },
+    answers: { '/dashboards': list, '/dashboards/1': one, '/dashboards/2': one, '/dashboards/1/render': render, '/dashboards/2/render': render, '/dashboards/catalogue': catalogue, '/insights': { data: [] }, '/analytics/metrics': metrics, '/targets': { data: [] }, '/dashboard': { data: null }, 'POST /analytics/query': { data: { rows: [], totals: {} }, meta: { definitions: [] } }, ...answers },
 });
 const grips = (page) => page.all('button').filter((piece) => /arrow keys/.test(piece.text()));
 const board = (page, name) => page.all('button').find((piece) => piece.props.class?.includes('board') && piece.text().includes(name));

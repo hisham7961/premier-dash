@@ -209,7 +209,6 @@ class _LeadingGroup extends StatelessWidget {
         final head? => strings('consolidation.groups.head', {'company': named(head['name'])}),
         null => null,
       },
-      reading: strings('consolidation.groups.subtitle'),
       onOpen: onOpen,
       under: [
         // What is known of it comes after its name, and holds nothing up.
