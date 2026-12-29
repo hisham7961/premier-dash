@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 217 | 811 | 250 |
+| Ruled paper (`paper`) | 218 | 811 | 252 |
 | A flow in bands (`flow`) | 36 | 339 | 86 |
 | A heading that states the finding (`finding`) | 39 | 81 | 31 |
-| Any of the three | 292 | 969 of 3292 | 305 |
+| Any of the three | 293 | 969 of 3292 | 307 |
 
 ## Where mending reaches furthest
 
@@ -101,7 +101,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/river.dart:510`: a shape with edges that curve (1 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (38 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (38 lines)
-- finding, `pages/AccountKindsPage.vue:181`: "What was said before ({n})" (1 lines)
+- finding, `pages/AccountKindsPage.vue:183`: "What was said before ({n})" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:284`: "No corpus is installed" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:285`: "No model is enabled" (1 lines)
 - finding, `pages/admin/ErrorsPage.vue:283`: "The last {count} times" (1 lines)
@@ -199,7 +199,7 @@ And 2 that wait for their redesign.
 Built of the new parts, and not finished:
 
 - `web:consolidation.line`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:consolidation.part`: paper ×2; first components/layout/LeadArea.vue:132
+- `web:consolidation.part`: paper ×3; first pages/consolidation/GroupPartPage.vue:130
 - `web:consolidation.report`: paper ×6, flow ×1; first components/layout/SheetPart.vue:37
 - `web:consolidation.entry`: paper ×4; first components/consolidation/ChartPaper.vue:116
 - `web:consolidation.structure`: paper ×4; first components/consolidation/ChartPaper.vue:116
@@ -207,11 +207,12 @@ Built of the new parts, and not finished:
 - `web:consolidation.chart`: paper ×4; first components/consolidation/ChartPaper.vue:116
 - `web:consolidation.matches`: paper ×4; first components/consolidation/GroupContacts.vue:127
 - `web:consolidation.entries`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.structures`: paper ×5; first pages/consolidation/VersionsPage.vue:130
-- `web:consolidation.policies`: paper ×5; first pages/consolidation/VersionsPage.vue:130
-- `web:consolidation.charts`: paper ×5; first pages/consolidation/VersionsPage.vue:130
-- `web:consolidation.group`: paper ×4; first pages/consolidation/GroupOverviewPage.vue:264
-- `web:account-kinds`: finding ×1; first pages/AccountKindsPage.vue:181
+- `web:consolidation.structures`: paper ×5; first pages/consolidation/VersionsPage.vue:132
+- `web:consolidation.policies`: paper ×5; first pages/consolidation/VersionsPage.vue:132
+- `web:consolidation.charts`: paper ×5; first pages/consolidation/VersionsPage.vue:132
+- `web:consolidation.group`: paper ×4; first pages/consolidation/GroupOverviewPage.vue:267
+- `web:account-kinds`: finding ×1; first pages/AccountKindsPage.vue:183
+- `web:invoice`: paper ×3; first components/records/Sums.vue:56
 - `web:finance`: paper ×4, flow ×2; first components/layout/SheetPart.vue:37
 - `web:invoices`: paper ×3; first components/records/Sums.vue:56
 - `dialog:consolidation.chart.changeTitle`: paper ×3; first components/consolidation/ChartPaper.vue:116
@@ -230,18 +231,19 @@ Built of the new parts, and not finished:
 - `part:consolidation/StructurePaper`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:records/InvoiceRecord`: paper ×3; first components/records/Sums.vue:56
 
-And 17 that wait for their redesign.
+And 16 that wait for their redesign.
 
 ## Treasury (6 of 6 lines)
 
 Built of the new parts, and not finished:
 
-- `web:cash-flow`: paper ×6; first pages/CashFlowPage.vue:419
+- `web:payment`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:cash-flow`: paper ×6; first pages/CashFlowPage.vue:421
 - `web:payments`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:records/PaymentRecord`: paper ×1; first components/layout/SheetPart.vue:37
 - `phone:PaymentsScreen`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 2 that wait for their redesign.
+And 1 that wait for their redesign.
 
 ## Sales (6 of 6 lines)
 

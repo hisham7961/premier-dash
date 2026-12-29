@@ -964,22 +964,22 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:frame/PageMap` | part | components/frame/PageMap.vue |  |
 | ····· | `part:frame/PagesRow` | part | components/frame/PagesRow.vue, on 107 pages |  |
 | ···k· | `part:layout/DotCount` | part | components/layout/DotCount.vue, on 25 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 153 pages, not reached: its page has more to press than one visit presses |  |
+| ···k· | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 163 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:layout/LeadArea` | part | components/layout/LeadArea.vue, on 62 pages |  |
 | ···k· | `part:layout/ListAndReading` | part | components/layout/ListAndReading.vue, on 41 pages |  |
 | ···k· | `part:layout/NeedsYou` | part | components/layout/NeedsYou.vue, on 33 pages |  |
-| ···k· | `part:layout/PageComing` | part | components/layout/PageComing.vue, on 25 pages, not reached: its page has more to press than one visit presses |  |
+| ···k· | `part:layout/PageComing` | part | components/layout/PageComing.vue, on 36 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:layout/Piece` | part | components/layout/Piece.vue, on 297 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:layout/RecordHead` | part | components/layout/RecordHead.vue, on 159 pages |  |
 | ····· | `part:layout/Register` | part | components/layout/Register.vue, on 36 pages |  |
 | ···k· | `part:layout/Related` | part | components/layout/Related.vue, on 6 pages |  |
 | ····· | `part:layout/RoundWay` | part | components/layout/RoundWay.vue, on 270 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `part:layout/RowLine` | part | components/layout/RowLine.vue, on 32 pages |  |
+| ···k· | `part:layout/RowLine` | part | components/layout/RowLine.vue, on 33 pages |  |
 | ···k· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 94 pages |  |
 | ···k· | `part:layout/Story` | part | components/layout/Story.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:layout/StoryPart` | part | components/layout/StoryPart.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:layout/Tile` | part | components/layout/Tile.vue, on 178 pages |  |
-| ···k· | `part:layout/TileGrid` | table | components/layout/TileGrid.vue, on 61 pages |  |
+| ···k· | `part:layout/TileGrid` | table | components/layout/TileGrid.vue, on 64 pages |  |
 | ···k· | `part:legal/ActForm` | part | components/legal/ActForm.vue, on 253 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:legal/ApprovalDialog` | part | components/legal/ApprovalDialog.vue, on 45 pages |  |
 | ····· | `part:legal/DaysAway` | part | components/legal/DaysAway.vue, on 33 pages |  |
