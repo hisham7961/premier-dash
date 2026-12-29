@@ -40,12 +40,11 @@ const beside = (books, over = {}) => ({ '/legal/entities/1/tax-reconciliation': 
 } } });
 const COMPARE = '/legal/tax-position/reconciliation';
 
-test('what was recorded and what was worked out stand in columns of their own, with the difference between them', async () => {
+test('what was recorded and what was worked out each have a place of their own, with the difference beside them', async () => {
     const text = await read(COMPARE, beside([book()]));
 
-    assert.match(text, /Worked out, less what the books recorded\s+8\.500\s*KWD/);
-    assert.match(text, /In the books\s+By the approved rules\s+Difference/);
-    assert.match(text, /Tax on sales\s+What tax on sales is\.\s+45\.000\s*KWD\s+50\.000\s*KWD[\s\S]{0,40}\+5\.000/);
+    assert.match(text, /Worked out, less what the books recorded Q4 2026\s+8\.500\s*KWD/);
+    assert.match(text, /Tax on sales\s+What tax on sales is\.\s+In the books\s+45\.000\s*KWD\s+By the approved rules\s+50\.000\s*KWD[\s\S]{0,40}\+5\.000/);
     assert.match(text, /Two different questions, shown side by side\./);
     assert.doesNotMatch(text, /95\.000/, 'the two are never added');
 });
@@ -57,7 +56,7 @@ test('a figure no rule works out says so, and one that could not be is told apar
         measure('net', 'Liability for the period', { difference: noDifference }),
     ] })]));
 
-    assert.match(text, /Worked out, less what the books recorded\s+Not available\s+One side of this comparison is not available\./);
+    assert.match(text, /Liability for the period Q4 2026\s+45\.000 KWD\s+One side of this comparison is not available\./);
     assert.match(text, /Of it, paid by customers[\s\S]*Not worked out/);
     assert.match(text, /No approved rule names a rate\./);
     assert.equal(text.match(/One side of this comparison is not available\./g).length, 1, 'why there is no difference is said once');
@@ -67,8 +66,7 @@ test('where the law works a tax out in another currency the recorded figure is s
     const dirhams = (value) => ({ ...estimate(value), currency: 'AED', decimals: 2 });
     const text = await read(COMPARE, beside([book({ tax: { key: 'vat', label: 'Value added tax', label_ar: 'ضريبة القيمة المضافة', currency: 'AED' }, measures: [measure('net', 'Liability for the period', { restated: dirhams('540.25'), modelled: dirhams('600.00'), difference: dirhams('59.75') })] })]));
 
-    assert.match(text, /In the books\s+In AED\s+By the approved rules/);
-    assert.match(text, /45\.000\s*KWD\s+540\.25\s*AED/);
+    assert.match(text, /In the books\s+45\.000\s*KWD\s+In AED\s+540\.25\s*AED/);
     assert.doesNotMatch(await read(COMPARE, beside([book()])), /In KWD/);
 });
 
@@ -128,10 +126,9 @@ const WORKINGS = '/legal/tax-position/workings';
 test('a tax is read line by line, with the records and the rule behind each line', async () => {
     await read(WORKINGS, workings(), {}, (page) => {
         const text = page.text();
-        assert.match(text, /What it comes to\s+38\.500\s*KWD/);
-        assert.match(text, /Line\s+Charged on\s+Tax/);
-        assert.match(text, /Category: Devices\s*900\.000 KWD at 5% by rule vat\.standard, version 7\. 3 records read\.\s+900\.000\s+45\.000\s+Rate\s+5%/);
-        assert.match(text, /Category: Nutrition\s*Two approved rates cover these sales\.\s+60\.000\s+Not available/);
+        assert.match(text, /Value added tax Q4 2026\s+38\.500\s*KWD/);
+        assert.match(text, /Category: Devices\s*900\.000 KWD at 5% by rule vat\.standard, version 7\.\s+3 records read\.\s+Charged on\s+900\.000 KWD\s+Rate\s+5%\s+Tax\s+45\.000 KWD/);
+        assert.match(text, /Category: Nutrition\s*Two approved rates cover these sales\.\s+Charged on\s+60\.000 KWD\s+Tax\s+Not available/);
         assert.match(text, /Each line is rounded once, at the end, to 3 places\./);
         assert.match(text, /Fixture pack, version 2026\.01\s+Tax on sales \(example\)/);
 
@@ -140,10 +137,18 @@ test('a tax is read line by line, with the records and the rule behind each line
     });
 });
 
+test('the steps of a working run from the largest to the smallest, what is not known before them, and nothing is folded', async () => {
+    const taken = (n, value) => line(`sales:${n}`, 'line', `Kind ${n}`, { base: money('10.000'), rate: '5', amount: estimate(value) });
+    const lines = [LINES[0], taken(1, '20.000'), taken(2, '0.000'), taken(3, '70.000'), LINES[2], line('output_tax', 'total', 'Output tax', { amount: estimate('90.000'), made_of: { 'sales:1': 1, 'sales:3': 1 } })];
+    const text = await read(WORKINGS, workings(working({ lines })));
+
+    assert.match(text, /Category: Nutrition[\s\S]*Kind 3[\s\S]*Kind 1[\s\S]*Lines with no amount\s*1\s*Kind 2/);
+});
+
 test('an amount of another currency names the published rate it was taken at', async () => {
     const text = await read(WORKINGS, workings());
 
-    assert.match(text, /Amounts converted from another currency\s+Category: Devices\s+9,708\.345 SAR at 12\.13543125 SAR for 1 KWD, published Oct 1, 2026 is 800\.000 KWD\./);
+    assert.match(text, /Category: Devices[\s\S]*Amounts converted from another currency\s+9,708\.345 SAR at 12\.13543125 SAR for 1 KWD, published Oct 1, 2026 is 800\.000 KWD\./);
     assert.doesNotMatch(await read(WORKINGS, workings(working({ lines: LINES.filter(({ key }) => key !== 'sales:0') }))), /Amounts converted/);
 });
 
@@ -166,7 +171,7 @@ test('another tax can be chosen, and one that does not apply or cannot be worked
 
 test('a working is kept as it stands, and what was kept before is listed', async () => {
     await read(WORKINGS, { ...workings(working(), [keptRow()]), 'POST /legal/entities/1/tax-workings': { data: keptRow({ id: 82 }) } }, {}, async (page) => {
-        assert.match(page.text(), /Value added tax, Oct 1 . Dec 31, 2026\s+Kept on Dec 20, 2026 by accountant@example\.test\./);
+        assert.match(page.text(), /Value added tax, Oct 1 . Dec 31, 2026\s*Kept on Dec 20, 2026 by accountant@example\.test\./);
         assert.ok(links(page).includes('/legal/tax-position/workings/81'));
 
         await page.click('Keep this working');
@@ -251,7 +256,7 @@ const ALTERNATIVES = '/legal/tax-position/alternatives';
 test('a relief nobody has shown says what it would take off, and never that it does', async () => {
     const text = await read(ALTERNATIVES, offered([relief()]));
 
-    assert.match(text, /Reliefs the approved rules name\s+1 to review\s+Whether this business qualifies is not decided here\./);
+    assert.match(text, /Reliefs the approved rules name Q4 2026\s+1 to review\s+Whether this business qualifies is not decided here\./);
     assert.match(text, /Not established/);
     assert.match(text, /It covers 38 sales of the period\./);
     assert.match(text, /Rule tax\.basic_nutrition, version 2026\.01\.4\./);
@@ -307,9 +312,9 @@ const WITHHOLDING = '/legal/other-taxes/withholding';
 test('each supplier document says who was paid, the rate that governs it and what to hold back', async () => {
     const text = await read(WITHHOLDING, schedule([document({ paid_for: { key: 'royalty', label: 'Royalty', label_ar: 'إتاوة' }, withheld_on_document: money('25.000') })]));
 
-    assert.match(text, /Tax to hold back\s+600\.000\s*KWD/);
+    assert.match(text, /Tax to hold back Q4 2026\s+600\.000\s*KWD/);
     assert.match(text, /Documents of suppliers at home\s+4/);
-    assert.match(text, /BILL\/2026-11\/0077\s+Example Works \(United Arab Emirates\), Nov 6, 2026\.\s+For: Royalty\.\s+25\.000 KWD was already taken off on the document\.\s+3,000\.000\s*KWD\s+10%\s+300\.000/);
+    assert.match(text, /BILL\/2026-11\/0077\s+Example Works \(United Arab Emirates\) · Nov 6, 2026\s+To hold back\s+300\.000[\s\S]*Amount\s*3,000\.000\s*KWD[\s\S]*Rate\s*10%[\s\S]*For: Royalty\.\s+25\.000 KWD was already taken off on the document\./);
 });
 
 test('a document no rule covers, or nobody can settle, is not one with nothing to hold back', async () => {
@@ -317,7 +322,7 @@ test('a document no rule covers, or nobody can settle, is not one with nothing t
         document({ state: 'not_covered', label: 'Not covered by any approved rule', rate: null, rule: null, tax: unavailable('no_legal_coverage', 'No approved rule covers this payment.', 'لا قاعدة تشمل هذه الدفعة.'), why: { en: 'No approved rule covers this payment.', ar: 'لا قاعدة تشمل هذه الدفعة.' } }),
     ], { figures: { left_out: estimate('3000.000') } }));
 
-    assert.match(text, /Not covered by any approved rule[\s\S]*No approved rule covers this payment\.\s+3,000\.000\s*KWD[\s\S]*Not available/);
+    assert.match(text, /Not available[\s\S]*Amount\s*3,000\.000\s*KWD[\s\S]*Not covered by any approved rule\s+No approved rule covers this payment\./);
     assert.match(text, /Left out of the figure\s+3,000\.000/);
     assert.equal(text.match(/No approved rule covers this payment\./g).length, 1);
 });

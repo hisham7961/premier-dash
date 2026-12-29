@@ -8,40 +8,41 @@
  * until an adviser has concluded that the supplier may claim it.
  */
 import { computed, ref, watch } from 'vue';
+import BooksAndRules from '../../components/legal/tax/BooksAndRules.vue';
 import BookPicker from '../../components/legal/filings/BookPicker.vue';
-import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FactList from '../../components/legal/FactList.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
-import FigureValue from '../../components/FigureValue.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import FigureText from '../../components/ui/FigureText.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import OtherTaxTabs from '../../components/legal/tax/OtherTaxTabs.vue';
-import PageSection from '../../components/PageSection.vue';
+import Piece from '../../components/layout/Piece.vue';
+import RecordHead from '../../components/layout/RecordHead.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import RowLine from '../../components/layout/RowLine.vue';
 import TablePager from '../../components/TablePager.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { taxFigures as api } from '../../api/endpoints.js';
+import { useInAddress } from '../../composables/useInAddress.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useStandingActs } from '../../components/legal/tax/useStandingActs.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { countryName } from '../../lib/countries.js';
+import { figureNotes } from '../../lib/figureNotes.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { decimalSign, decimalsOf, formatDecimal, formatPercent } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
-
-const TONES = { nothing_is_withheld: 'neutral', not_covered: 'warning', not_settled: 'warning', country_not_recorded: 'warning' };
 
 const { t, locale } = useI18n();
 const { entityId, books, book, closed, choose } = useEntityBooks();
@@ -68,20 +69,16 @@ const percent = (rate) => formatPercent(rate, { locale: locale.value, decimals: 
 
 /** Entries of a company's own books name no supplier and no document, so there are none to go through. */
 const byDocument = computed(() => found.value.at_home !== null);
-const facts = computed(() => [
-    { key: 'period', label: t('legal.filing.period'), value: filingPeriodLabel(period.value, t) },
-    { key: 'books', label: t('legal.filing.books'), value: book.value.name },
-    ...(byDocument.value ? [{ key: 'home', label: word('atHome'), value: count(found.value.at_home) }] : []),
-]);
-const figures = computed(() => {
-    const { base, withheld_on_documents: taken, left_out: leftOut } = found.value.figures;
+/** What was billed, what the rules hold back of it, and what the documents took off already: on one scale. */
+const sizes = computed(() => {
+    const { base, to_withhold: due, withheld_on_documents: held } = found.value.figures;
 
-    return [
-        { key: 'base', label: word('base'), metric: base },
-        { key: 'taken', label: word('taken'), metric: taken },
-        ...(leftOut ? [{ key: 'left', label: word('leftOut'), metric: leftOut, tone: 'warning' }] : []),
-    ];
+    return [{ key: 'base', name: word('base'), metric: base }, { key: 'due', name: word('lead'), metric: due, open: true }, { key: 'taken', name: word('taken'), metric: held }];
 });
+const figuresSay = computed(() => figureNotes(
+    [...sizes.value.map(({ name, metric }) => ({ label: name, metric })), ...(found.value.figures.left_out ? [{ label: word('leftOut'), metric: found.value.figures.left_out }] : [])],
+    { t, locale: locale.value, basis: true },
+).map(({ text }) => text));
 const options = computed(() => [
     { value: '', label: word('all') },
     ...found.value.states.filter(({ documents }) => documents > 0).map((one) => ({ value: one.key, label: word('option', { label: said(one), n: count(one.documents) }) })),
@@ -89,12 +86,7 @@ const options = computed(() => [
 
 /* ── Document by document ──────────────────────────────────────────────────────────────── */
 
-const columns = computed(() => [
-    { key: 'document', label: word('document'), primary: true, prose: true },
-    { key: 'base', label: word('amount'), numeric: true },
-    { key: 'rate', label: word('rate'), numeric: true },
-    { key: 'tax', label: word('tax'), numeric: true },
-]);
+const open = useInAddress('open');
 const supplierOf = ({ supplier }) => {
     const name = supplier.name_withheld ? word('supplier') : asWritten(supplier.name ?? '');
 
@@ -107,8 +99,9 @@ const rows = computed(() => (found.value.lines ?? []).map((line) => ({
     ...line,
     id: line.document.id,
     number: line.document.number,
+    from: supplierOf(line),
+    standing: line.state === 'withheld' ? [] : [said(line)],
     remarks: [
-        word('line', { supplier: supplierOf(line), on: formatDate(line.document.date, locale.value) }),
         line.document.is_credit && word('credit'),
         line.paid_for && word('paidFor', { what: said(line.paid_for) }),
         taken(line),
@@ -118,6 +111,9 @@ const rows = computed(() => (found.value.lines ?? []).map((line) => ({
         !isAvailable(line.tax) && !line.why && unavailableText(line.tax, t, locale.value),
     ].filter(Boolean),
 })));
+
+/** A treaty with the supplier's country that nobody has asked about: until somebody does, the whole rate stands. */
+const unasked = computed(() => (meta.value.may_ask ? rows.value.find(({ treaty }) => treaty && !treaty.determination_id) ?? null : null));
 
 const dialog = useDialog(() => schedule.load());
 const acts = useStandingActs(dialog, entityId);
@@ -131,36 +127,59 @@ const acts = useStandingActs(dialog, entityId);
     <ResourceState :resource="schedule" :rows="8">
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
-        <LeadFigure :label="word('lead')" :metric="byDocument ? found.figures.to_withhold : found.figures.base">
-          <FactList :facts="facts" />
-          <OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink>
-        </LeadFigure>
-        <FigureStrip v-if="byDocument" :figures="figures" basis />
-
-        <PageSection v-if="byDocument" :title="word('documents')" :subtitle="meta.names_withheld ? t('legal.shared.namesWithheld') : null" :framed="rows.length > 0">
-          <template #actions>
-            <UiField :label="word('which')" for-id="which-documents"><UiSelect id="which-documents" v-model="state" :options="options" /></UiField>
+        <LeadArea :form="byDocument ? 'step' : null" :label="byDocument ? word('lead') : word('base')" :period="filingPeriodLabel(period, t)" :metric="byDocument ? found.figures.to_withhold : found.figures.base" :finding="asWritten(book.name)">
+          <BooksAndRules v-if="byDocument" :rows="sizes" />
+          <template v-if="byDocument" #beside="{ grips }">
+            <Tile v-if="unasked" rank="signal" :title="word('ask')" :grips="grips">
+              <p class="asks">{{ isolateFigures(unasked.from) }}</p>
+              <p class="says">{{ said(unasked.treaty) }}.</p>
+              <UiButton class="act" @click="acts.askTreaty(unasked)">{{ word('ask') }}</UiButton>
+            </Tile>
+            <Tile v-else-if="found.figures.left_out" rank="signal" :title="word('leftOut')" :grips="grips"><p class="figure"><FigureText :metric="found.figures.left_out" /></p></Tile>
+            <Tile v-else :title="t('legal.taxLedger.title')" hue="graphite" :grips="grips"><p class="act"><OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></p></Tile>
           </template>
+          <template v-if="byDocument" #others>
+            <Tile :title="word('documents')" hue="sky">
+              <dl class="counts">
+                <div v-for="one in found.states.filter(({ documents }) => documents > 0)" :key="one.key"><dt>{{ said(one) }}</dt><dd class="num">{{ count(one.documents) }}</dd></div>
+                <div><dt>{{ word('atHome') }}</dt><dd class="num">{{ count(found.at_home) }}</dd></div>
+                <div v-if="unasked && found.figures.left_out"><dt>{{ word('leftOut') }}</dt><dd><FigureText :metric="found.figures.left_out" /></dd></div>
+              </dl>
+            </Tile>
+          </template>
+        </LeadArea>
+        <NoteLine v-if="byDocument" marked :notes="figuresSay" />
+        <NoteLine v-if="byDocument && meta.names_withheld" :notes="[t('legal.shared.namesWithheld')]" />
+
+        <template v-if="byDocument">
           <NothingYet v-if="meta.documents_withheld" :text="word('hidden')" />
-          <NothingYet v-else-if="rows.length === 0" :text="word('none')" />
-          <template v-else>
-            <DataTable class="documents" :columns="columns" :rows="rows">
-              <template #cell-document="{ row }">
-                <span class="number"><bdi>{{ row.number }}</bdi></span>
-                <StatusChip v-if="row.state !== 'withheld'" :tone="TONES[row.state]" :label="said(row)" />
-                <p v-for="remark in row.remarks" :key="remark" class="remark">{{ isolateFigures(remark) }}</p>
-                <p v-if="row.treaty && meta.may_ask" class="acts">
+          <ListAndReading v-else v-model:chosen="open" :items="rows" :label="word('documents')" :name-of="(row) => row.number">
+            <template #bar><label class="sr-only" for="which-documents">{{ word('which') }}</label><UiSelect id="which-documents" v-model="state" :options="options" /></template>
+            <template #nothing><NothingYet :text="word('none')" /></template>
+            <template #item="{ item: row }">
+              <RowLine :name="row.from" :mark="row.number" :day="row.document.date" :when="formatDate(row.document.date, locale)" :standing="row.standing" :figure-label="word('tax')"><FigureText :metric="row.tax" /></RowLine>
+            </template>
+            <template #reading="{ item: row }">
+              <RecordHead
+                :level="3" :name="row.number" :under="`${row.from} · ${formatDate(row.document.date, locale)}`" :figure-label="word('tax')"
+                :told="[{ key: 'base', label: word('amount'), metric: row.base }, { key: 'rate', label: word('rate'), value: row.rate === null ? null : percent(row.rate) }]"
+              >
+                <template #figure><FigureText :metric="row.tax" /></template>
+              </RecordHead>
+              <Piece class="reading">
+                <p v-if="row.standing.length > 0" class="asks">{{ row.standing[0] }}</p>
+                <p v-if="row.tax.basis" class="says">{{ isolateFigures(inLocale(row.tax, 'basis', locale)) }}</p>
+                <p v-for="remark in row.remarks" :key="remark" class="says">{{ isolateFigures(remark) }}</p>
+                <p v-if="row.treaty && meta.may_ask" class="act">
                   <OpenableLink v-if="row.treaty.determination_id" class="go" :to="{ name: 'legal.taxStanding' }">{{ word('question') }}</OpenableLink>
                   <UiButton v-else size="sm" @click="acts.askTreaty(row)">{{ word('ask') }}</UiButton>
                 </p>
-              </template>
-              <template #cell-base="{ value }"><FigureValue :metric="value" /></template>
-              <template #cell-rate="{ value }"><span v-if="value !== null">{{ percent(value) }}</span></template>
-              <template #cell-tax="{ value }"><FigureValue :metric="value" /></template>
-            </DataTable>
-            <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="page = $event" />
-          </template>
-        </PageSection>
+              </Piece>
+            </template>
+            <template v-if="meta.last_page > 1" #foot><TablePager :meta="meta" :per-page-options="[meta.per_page]" @page="page = $event" /></template>
+          </ListAndReading>
+        </template>
+        <p v-if="unasked || !byDocument || found.figures.left_out" class="act"><OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></p>
 
         <ExplainNotes :notes="[inLocale(meta, 'note', locale)]" />
       </template>
@@ -171,9 +190,16 @@ const acts = useStandingActs(dialog, entityId);
 </template>
 
 <style scoped>
-.documents :deep(td) { vertical-align: top; }
-.number { margin-inline-end: var(--space-2); font-weight: 500; }
-.remark { max-width: 40rem; margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.acts { margin: var(--space-2) 0 0; }
-.go { color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; }
+.asks { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.says { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.figure { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.act { align-self: flex-start; margin: auto 0 0; padding-block-start: var(--space-3); }
+button.act { padding-block-start: 0; }
+.go { font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }
+.counts { display: grid; gap: var(--space-2); margin: 0; font-size: var(--type-1); }
+.counts > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); }
+.counts dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); }
+.reading { display: grid; justify-items: start; margin-block-start: var(--frame-gap); padding: var(--space-5); color: var(--text-2); }
+.reading .asks { color: var(--text); }
+.reading > :first-child { margin-block-start: 0; }
 </style>

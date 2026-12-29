@@ -84,6 +84,7 @@ const ASKED_ANOTHER_WAY = {
     'components/enterprise/connect/WordsNobodyKnows.vue': 'to what its reader has just added a word to, beside the server\'s word on whether they may',
     'pages/enterprise/builder/ConnectorsPage.vue': 'what is being written is listed only where the server says that its reader sees it, and a version asks for no more than the list',
     'pages/enterprise/builder/VersionPage.vue': 'to what its reader has just begun to write, beside the server\'s word on what they may do',
+    'pages/enterprise/keep/ProcedurePage.vue': 'to writing the procedure being read, beside the server\'s word on whether its reader keeps it',
     'components/assistant/SourcesRead.vue': 'given its ways by the answer, which has asked',
     'components/AnswerOffer.vue': 'to what the reader has just made',
     'components/AskPanel.vue': 'the panel is opened by whoever may ask',

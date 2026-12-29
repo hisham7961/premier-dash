@@ -9,9 +9,11 @@
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
-import FigureStrip from '../../FigureStrip.vue';
+import FigureLines from './FigureLines.vue';
 import OpenableLink from '../OpenableLink.vue';
-import OptionalSection from '../OptionalSection.vue';
+import NoteLine from '../../ui/NoteLine.vue';
+import ResourceState from '../../ResourceState.vue';
+import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
 import { taxFigures as api } from '../../../api/endpoints.js';
 import { useEntityResource, useFilingPeriod } from '../../../composables/useLegalScope.js';
@@ -28,6 +30,8 @@ const abroad = useEntityResource(
     () => period.value.key,
 );
 const rows = computed(() => abroad.data.value?.data ?? []);
+/** Nothing found draws nothing; a question that could not be answered says so. */
+const isDrawn = computed(() => (abroad.data.value !== null ? rows.value.length > 0 : !['idle', 'loading'].includes(abroad.state.value)));
 const severalBooks = computed(() => new Set(rows.value.map(({ company }) => company.id)).size > 1);
 
 /** A count as a sentence, or nothing where the question does not arise for this tax. */
@@ -63,23 +67,24 @@ const places = computed(() => rows.value.map((row) => ({
 </script>
 
 <template>
-  <OptionalSection :title="word('title')" :subtitle="word('body')" :resource="abroad" :count="rows.length">
-    <section v-for="place in places" :key="place.key" class="place">
-      <h3>{{ isolateFigures(place.title) }}</h3>
-      <p v-if="place.refused" class="place__why">{{ isolateFigures(place.refused) }}</p>
-      <FigureStrip v-else :figures="place.figures" basis />
-      <FactList :facts="place.facts" />
-      <OpenableLink v-if="place.to" class="place__open" :to="place.to">{{ word('working') }}</OpenableLink>
-    </section>
-    <p class="note">{{ abroad.data.value.meta.note }}</p>
-  </OptionalSection>
+  <Tile v-if="isDrawn" :title="word('title')" :wide="6">
+    <ResourceState :resource="abroad">
+      <NoteLine :notes="[word('body'), abroad.data.value.meta.note]" />
+      <section v-for="place in places" :key="place.key" class="place">
+        <h3>{{ isolateFigures(place.title) }}</h3>
+        <p v-if="place.refused" class="place__why">{{ isolateFigures(place.refused) }}</p>
+        <FigureLines v-else :figures="place.figures" total basis />
+        <FactList :facts="place.facts" />
+        <OpenableLink v-if="place.to" class="place__open" :to="place.to">{{ word('working') }}</OpenableLink>
+      </section>
+    </ResourceState>
+  </Tile>
 </template>
 
 <style scoped>
-.place { display: grid; gap: var(--space-2); }
-.place + .place { margin-block-start: var(--space-4); }
-.place h3 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.place__why { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
-.place__open { justify-self: start; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
-.note { max-width: 78ch; margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.place { display: grid; gap: var(--space-3); margin-block-start: var(--space-4); }
+.place + .place { margin-block-start: var(--space-6); }
+.place h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
+.place__why { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--watch); }
+.place__open { justify-self: start; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 </style>

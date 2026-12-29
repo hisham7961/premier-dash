@@ -8,10 +8,11 @@
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
-import FigureStrip from '../../FigureStrip.vue';
+import FigureLines from './FigureLines.vue';
 import OpenableLink from '../OpenableLink.vue';
-import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
+import Tile from '../../layout/Tile.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
@@ -55,26 +56,30 @@ const isOpen = computed(() => groups.value.some((group) => group.isOpen));
 </script>
 
 <template>
-  <PageSection :title="word('title')" :subtitle="word('body')">
+  <Tile :title="word('title')" :wide="6">
+    <NoteLine :notes="[word('body')]" />
     <section v-for="group in groups" :key="group.key" class="group">
-      <h3><bdi>{{ group.place }}</bdi> <StatusChip :label="group.label" /></h3>
+      <header class="group__head"><h3><bdi>{{ group.place }}</bdi></h3><StatusChip :tone="group.isOpen ? 'warning' : 'neutral'" :label="group.label" /></header>
+      <FigureLines :figures="group.figures" />
       <p class="group__why">{{ isolateFigures(group.why) }}</p>
-      <FigureStrip :figures="group.figures" />
       <p v-if="group.both" class="group__why">{{ group.both }}</p>
       <FactList :facts="group.facts" />
     </section>
-    <p v-if="isOpen" class="ways">
-      <OpenableLink :to="{ name: 'legal.cross-border' }">{{ word('assessments') }}</OpenableLink>
-      <OpenableLink :to="{ name: 'legal.rules' }">{{ word('rules') }}</OpenableLink>
-    </p>
-  </PageSection>
+    <template v-if="isOpen" #foot>
+      <p class="ways">
+        <OpenableLink :to="{ name: 'legal.cross-border' }">{{ word('assessments') }}</OpenableLink>
+        <OpenableLink :to="{ name: 'legal.rules' }">{{ word('rules') }}</OpenableLink>
+      </p>
+    </template>
+  </Tile>
 </template>
 
 <style scoped>
-.group { display: grid; gap: var(--space-2); }
-.group + .group { margin-block-start: var(--space-5); }
-.group h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.group__why { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.ways { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--type-1); font-weight: 500; }
-.ways a { color: var(--brand-ink); text-decoration-line: underline; }
+.group { display: grid; gap: var(--space-3); margin-block-start: var(--space-4); }
+.group + .group { margin-block-start: var(--space-6); }
+.group__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.group h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
+.group__why { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); }
+.ways a { color: var(--text); }
 </style>
