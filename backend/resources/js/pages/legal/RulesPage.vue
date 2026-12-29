@@ -1,21 +1,23 @@
 <script setup>
 /*
- * The rules of every place: what somebody is preparing and what it waits for, and what is on
- * record, in force or not.
+ * The rules of every place: which law is held for which place, and what somebody is preparing that is not law yet.
+ *
+ * The whole record is one sheet, a subject a row and a place a column, and each version is opened where the two meet. What is being
+ * prepared rises into its foot: the first of them on the signal with what it waits for, the others beside it.
  */
 import { computed, ref } from 'vue';
 import BringPack from '../../components/legal/law/BringPack.vue';
-import DataTable from '../../components/DataTable.vue';
+import DotCount from '../../components/layout/DotCount.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LawGrid from '../../components/legal/law/LawGrid.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { isolateFigures } from '../../components/figureText.js';
@@ -23,7 +25,9 @@ import { legalPacks as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatNumber } from '../../lib/format.js';
 import { counted, inOneLine, said } from '../../lib/legalDuty.js';
-import { SUBJECT_TONES, versionLine } from '../../lib/legalLaw.js';
+import { versionLine } from '../../lib/legalLaw.js';
+import { daysCovered } from '../../lib/legalSources.js';
+import { theUsual } from '../../lib/sameForAll.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
@@ -40,18 +44,13 @@ const asked = () => JSON.stringify(view.value);
 const inHand = auth.isFromOutside ? null : useCompanyResource((signal) => api.inHand(view.value, signal), asked);
 const packs = useCompanyResource((signal) => api.list({ ...view.value, begun: 1 }, signal), asked);
 
-const placeOf = (row) => inLocale(row.place ?? row.jurisdiction, 'name', locale.value);
+const placeOf = (row) => row.place ?? row.jurisdiction;
+const nameOf = (row) => inLocale(placeOf(row), 'name', locale.value);
 
 /* ── Being prepared ────────────────────────────────────────────────────────────────────── */
 
-const hand = computed(() => (inHand?.data.value?.data ?? []).map((row) => ({ ...row, id: row.version.id })));
+const hand = computed(() => inHand?.data.value?.data ?? []);
 const left = computed(() => (inHand?.data.value?.meta.total ?? 0) - hand.value.length);
-const handColumns = computed(() => [
-    { key: 'pack', label: t('legal.law.pack'), primary: true, prose: true },
-    { key: 'place', label: t('legal.source.place'), prose: true },
-    { key: 'done', label: t('legal.law.ready') },
-    { key: 'waits', label: t('legal.law.waitsFor'), prose: true },
-]);
 const handAddress = (row) => ({ name: 'legal.pack', params: { pack: row.pack.id }, query: { version: row.version.id } });
 /** What the version itself waits for once every rule is ready, and until then what its rules do. */
 const waitsFor = (row) => (row.waiting.length > 0
@@ -61,59 +60,68 @@ const waitsFor = (row) => (row.waiting.length > 0
 /* ── On record ─────────────────────────────────────────────────────────────────────────── */
 
 const held = computed(() => packs.data.value?.data ?? []);
-const heldColumns = computed(() => [
-    { key: 'title', label: t('legal.law.pack'), primary: true, prose: true },
-    { key: 'place', label: t('legal.source.place'), prose: true },
-    { key: 'standing', label: t('legal.place.standing') },
-    { key: 'version', label: t('legal.law.version'), prose: true },
+const inForce = computed(() => held.value.filter(({ standing }) => standing.code === 'in_force'));
+const places = computed(() => new Set(held.value.map((row) => placeOf(row).id)).size);
+const subjects = computed(() => new Set(held.value.map(({ topic }) => topic)).size);
+
+/** The days nearly every version holds for are said once under the sheet, and a cell writes them where they are others. */
+const daysOf = ({ effective_from: from, effective_to: until }) => (from ? daysCovered(from, until, words.value) : t('legal.law.noDay'));
+const usualDays = computed(() => theUsual(inForce.value.filter(({ version }) => version).map(({ version }) => daysOf(version))));
+const cellOf = (key, row, version, state, isOpen, to) => ({
+    key, state, isOpen, to,
+    subject: row.topic ?? row.pack.topic, subjectName: said(row.topic_name ?? row.pack.topic_name, locale.value),
+    place: placeOf(row).id, placeName: nameOf(row),
+    name: inOneLine([inLocale(row.pack ?? row, 'title', locale.value), (row.pack ?? row).test_only && t('legal.law.invented')], locale.value),
+    version: version ? asWritten(version.version_label) : state,
+    day: version && !isOpen && daysOf(version) !== usualDays.value ? daysOf(version) : null,
+});
+const cells = computed(() => [
+    ...held.value.map((row) => cellOf(`pack ${row.id}`, row, row.version, said(row.standing, locale.value), row.standing.code !== 'in_force', { name: 'legal.pack', params: { pack: row.id } })),
+    ...hand.value.filter(({ pack, version }) => held.value.find(({ id }) => id === pack.id)?.version?.id !== version.id).map((row) => cellOf(`hand ${row.version.id}`, row, row.version, said(row.version.worded, locale.value), true, handAddress(row))),
 ]);
-const heldAddress = (row) => ({ name: 'legal.pack', params: { pack: row.id } });
+const readAs = computed(() => [
+    usualDays.value && t('legal.frame.sameForMost', { name: t('legal.law.version'), value: usualDays.value }),
+    cells.value.some(({ isOpen }) => isOpen) && t('legal.law.gridOpen'),
+    t('legal.law.gridEmpty'),
+]);
 
 const bringing = ref(false);
 </script>
 
 <template>
   <LegalPage :title="t('legal.law.title')" :subtitle="t('legal.law.subtitle')" :follows="['place']">
-    <template v-if="mayKeep" #actions><UiButton variant="secondary" @click="bringing = true">{{ t('legal.law.bringIn') }}</UiButton></template>
-
-    <ResourceState v-if="inHand" :resource="inHand" :rows="5">
-      <LeadFigure :label="t('legal.law.inHand')" :metric="counted(inHand.data.value.meta.total)" kind="count">
-        <p class="scope">{{ t('legal.law.inHandMeans') }}</p>
-      </LeadFigure>
-      <PageSection v-if="hand.length > 0" :title="t('legal.law.whatWaits')" framed>
-        <DataTable :columns="handColumns" :rows="hand" :row-to="handAddress">
-          <template #cell-pack="{ row }">
-            <OpenableName :to="handAddress(row)" class="name" @click.stop><bdi>{{ inLocale(row.pack, 'title', locale) }}</bdi></OpenableName>
-            <span class="under">{{ inOneLine([asWritten(row.version.version_label), said(row.version.worded, locale)], locale) }}</span>
-            <span v-if="row.pack.test_only" class="under">{{ t('legal.law.invented') }}</span>
-          </template>
-          <template #cell-place="{ row }"><bdi>{{ placeOf(row) }}</bdi></template>
-          <!-- One part each: on a phone the lines of a cell stand under one another beside its label. -->
-          <template #cell-done="{ row }"><div>
-            {{ isolateFigures(row.rules > 0 ? t('legal.source.comparedOf', { n: n(row.rules_done), total: n(row.rules) }) : t('legal.place.noRules')) }}
-            <span v-if="row.proposed_by_a_model > 0" class="under">{{ isolateFigures(tn('legal.place.byModel', row.proposed_by_a_model)) }}</span>
-          </div></template>
-          <template #cell-waits="{ row }"><div><span v-for="line in waitsFor(row)" :key="line" class="line">{{ isolateFigures(line) }}</span></div></template>
-        </DataTable>
-      </PageSection>
-      <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : 'legal.law.nothingInHand')" />
-      <ListNotes :notes="left > 0 ? [tn('legal.law.moreInHand', left)] : []" />
-    </ResourceState>
-
-    <PageSection :title="t('legal.law.onRecord')" :framed="held.length > 0">
-      <ResourceState :resource="packs" :rows="4">
-        <DataTable v-if="held.length > 0" :columns="heldColumns" :rows="held" :row-to="heldAddress">
-          <template #cell-title="{ row }">
-            <OpenableName :to="heldAddress(row)" class="name" @click.stop><bdi>{{ inLocale(row, 'title', locale) }}</bdi></OpenableName>
-            <span v-if="row.test_only" class="under">{{ t('legal.law.invented') }}</span>
-          </template>
-          <template #cell-place="{ row }"><bdi>{{ placeOf(row) }}</bdi></template>
-          <template #cell-standing="{ row }"><StatusChip :tone="SUBJECT_TONES[row.standing.code] ?? 'neutral'" :label="said(row.standing, locale)" /></template>
-          <template #cell-version="{ row }">{{ row.version ? isolateFigures(versionLine(row.version, words)) : '' }}</template>
-        </DataTable>
+    <ResourceState :resource="packs" :rows="8">
+      <LeadArea
+        form="bay" :reach="520" :rows="[200, 0]" :label="t('legal.law.onRecord')" :metric="counted(inForce.length)" kind="count" :finding="t('legal.law.inForceNow')"
+        :facts="held.length > 0 ? [{ key: 'places', label: t('legal.place.title'), metric: counted(places), kind: 'count', to: { name: 'legal.jurisdictions' } }, { key: 'subjects', label: t('legal.law.subjects'), metric: counted(subjects), kind: 'count' }] : []"
+      >
+        <template v-if="mayKeep" #acts><UiButton size="sm" variant="secondary" @click="bringing = true">{{ t('legal.law.bringIn') }}</UiButton></template>
+        <LawGrid v-if="held.length > 0" :label="t('legal.law.onRecord')" :cells="cells" />
         <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : 'legal.law.nothingOnRecord')" />
-      </ResourceState>
-    </PageSection>
+        <template v-if="held.length > 0" #foot><ListNotes :notes="readAs" /></template>
+
+        <template v-if="inHand" #beside="{ grips }">
+          <div class="hand">
+            <ResourceState :resource="inHand" :rows="3">
+              <Tile v-if="hand.length > 0" rank="signal" :grips="grips" :title="t('legal.law.inHand')" :period="n(inHand.data.value.meta.total)">
+                <div v-for="(row, at) in hand" :key="row.version.id" class="one" :class="{ 'one--first': at === 0 }">
+                  <p class="one__name"><OpenableName :to="handAddress(row)"><bdi>{{ inLocale(row.pack, 'title', locale) }}</bdi></OpenableName></p>
+                  <p class="one__of"><bdi>{{ nameOf(row) }}</bdi>, {{ inOneLine([versionLine(row.version, words), said(row.version.worded, locale)], locale) }}<template v-if="row.pack.test_only">, {{ t('legal.law.invented') }}</template></p>
+                  <div class="one__done">
+                    <DotCount v-if="row.rules > 0" :count="row.rules_done" :of="row.rules" :lines="1" />
+                    <span>{{ isolateFigures(row.rules > 0 ? t('legal.law.readyOf', { n: n(row.rules_done), total: n(row.rules) }) : t('legal.place.noRules')) }}</span>
+                    <span v-if="row.proposed_by_a_model > 0">{{ isolateFigures(tn('legal.place.byModel', row.proposed_by_a_model)) }}</span>
+                  </div>
+                  <ul :aria-label="t('legal.law.waitsFor')"><li v-for="line in waitsFor(row)" :key="line">{{ isolateFigures(line) }}</li></ul>
+                </div>
+                <p class="means">{{ inOneLine([t('legal.law.inHandMeans'), left > 0 && tn('legal.law.moreInHand', left)], ' ') }}</p>
+              </Tile>
+              <Tile v-else :grips="grips" :title="t('legal.law.inHand')"><p class="none">{{ t(viewed ? 'legal.view.nothing' : 'legal.law.nothingInHand') }}</p></Tile>
+            </ResourceState>
+          </div>
+        </template>
+      </LeadArea>
+    </ResourceState>
 
     <p v-if="!auth.isFromOutside" class="onward"><OpenableLink :to="{ name: 'legal.jurisdictions' }">{{ t('legal.law.toPlaces') }}</OpenableLink></p>
     <ReportLink report="legal_rules" />
@@ -123,12 +131,17 @@ const bringing = ref(false);
 </template>
 
 <style scoped>
-.scope { margin: 0; }
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
-.name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.line { display: block; }
-.line + .line { margin-block-start: var(--space-1); }
+.hand { display: grid; }
+.hand > :deep(.tile .tile__body) { gap: var(--space-5); }
+.one { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
+.one p { margin: 0; }
+.one__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.one--first .one__name { font-size: var(--type-4); font-weight: var(--weight-lead); }
+.one a { color: inherit; text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent); text-underline-offset: 4px; }
+.one__done { display: grid; margin-block: var(--space-1); font-weight: var(--weight-name); }
+.one ul { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-4); }
+.means { margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.none { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
 .onward { margin: 0; font-size: var(--type-1); }
-.onward a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.onward a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 </style>

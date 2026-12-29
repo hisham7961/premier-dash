@@ -1,0 +1,167 @@
+{
+  "web:legal.rules": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Which law is in force where, and what is being written?",
+      "leads": "One sheet of subjects and places: every version in force stands where it belongs, what is not in force is hatched, and an empty place is a subject nobody recorded there. What is being prepared grips into it on lime with how many of its rules are ready.",
+      "why": "The table of packs and the list of what is in hand are one sheet and one block; the days nearly all of them hold for are said once."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.law.bringIn": {
+        "words": "Opens from the head of the sheet",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/law/BringPack": {
+        "words": "Its steps are as they were",
+        "looked": "dl2, in the browser and in the test of the page"
+      }
+    }
+  },
+  "web:legal.jurisdictions": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "For which places is any law held, and how much of it?",
+      "leads": "An atlas: each country with law is a piece with a ring of the subjects held for it and the places inside it; the fullest is the block of sky.",
+      "why": "The table of places became the pieces of their countries. Places nobody wrote about are names, in their country or after all of them; how far most are supported is said once."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.place.add": {
+        "words": "Opens from the piece that counts the places",
+        "looked": "dl2, in the browser and in the test of the page"
+      }
+    }
+  },
+  "web:legal.jurisdiction": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "What does the law of this place consist of, and what is missing?",
+      "leads": "The seal of the place, a field for each subject, with what it is worth in words; beside it what nobody recorded.",
+      "why": "The table of subjects and the table of all rules are one list whose rules open beside it, each rule a clause with what it says. What was looked for and what is drafted stand on one side, the authorities and what they publish on the other; pages that were not kept are folded with their number."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.place.addAuthority": {
+        "words": "From the authorities",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.source.correctOf@Authorities": {
+        "words": "From the row of the authority",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.drafting.ask": {
+        "words": "From the drafts",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.law.writeRule": {
+        "words": "From the drafts",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.place.rates.record": {
+        "words": "From the rates",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.source.correctOf@PublishedRates": {
+        "words": "From the row of the list",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.place.rates.approveOf": {
+        "words": "From the row of the list",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.place.rates.refuseOf": {
+        "words": "From the row of the list",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.place.rates.withdrawOf": {
+        "words": "From the row of the list",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.lookedFor.ask": {
+        "words": "From where its law is published",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.lookedFor.makeSource": {
+        "words": "From the page that was found",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.lookedFor.makeAuthority": {
+        "words": "From the body that was found",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.lookedFor.asideOf": {
+        "words": "From the page that was found",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.lawSearch.walks.ask": {
+        "words": "From what its public bodies publish",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.source.correctOf@JurisdictionPage": {
+        "words": "In the head of the place",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.place.off.of": {
+        "words": "In the head of the place",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.place.removeOf@Authorities": {
+        "words": "From the row of the authority",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.place.on.of": {
+        "words": "In the head of the place",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "dialog:legal.place.removeOf@JurisdictionPage": {
+        "words": "In the head of the place",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/law/Authorities": {
+        "words": "Beside what is looked for",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/law/DraftsFromTexts": {
+        "words": "Under what the public bodies publish",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/law/FormsOfPlace": {
+        "words": "Under the law of the place",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/law/PublishedRates": {
+        "words": "Under the authorities",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/law/SourcesLookedFor": {
+        "words": "Under the authorities",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/law/UntouchedSubjects": {
+        "words": "Beside the seal",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/search/BesideTheLaw": {
+        "words": "In the draft it is about",
+        "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/search/PlaceWalks": {
+        "words": "Under the law of the place",
+        "looked": "dl2, in the browser and in the test of the page"
+      }
+    }
+  }
+}
