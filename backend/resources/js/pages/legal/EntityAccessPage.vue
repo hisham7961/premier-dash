@@ -292,7 +292,7 @@ async function end() {
 .under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .cell { display: inline-block; }
 /* Under a table that runs from edge to edge the names keep the margin of the paper. */
-.plain { margin-block-start: var(--space-5); padding-inline: var(--table-inset, 0px); }
+.plain { margin-block-start: var(--space-5); padding-inline: var(--table-inset, 0); }
 .plain__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text-2); }
 .plain__kind { font-weight: 400; color: var(--text-muted); }
 /* Names beside each other as long as each keeps its act on its own line. */

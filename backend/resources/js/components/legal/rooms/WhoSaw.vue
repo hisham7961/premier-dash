@@ -46,6 +46,8 @@ const papers = computed(() => props.room.documents.filter(({ released }) => rele
     name: titleOf(paper, locale.value) ?? t('legal.document.nameWithheld'),
     by: guests.value.map((guest) => ({ guest, what: did('dataroom.document_downloaded', guest, paper) ? 'took' : did('dataroom.document_viewed', guest, paper) ? 'looked' : 'not' })),
 })));
+/** What somebody did with a paper, in words. */
+const SAID = computed(() => ({ looked: t('legal.room.seen.looked'), took: t('legal.room.seen.took'), not: t('legal.room.seen.not') }));
 const anyLooked = computed(() => papers.value.some(({ by }) => by.some(({ what }) => what !== 'not')));
 const namesOf = (paper, what) => paper.by.filter((one) => one.what === what).map(({ guest }) => asWritten(guest.name));
 
@@ -73,19 +75,19 @@ const notes = computed(() => [
         <tbody>
           <tr v-for="paper in papers" :key="paper.key">
             <th scope="row"><bdi>{{ paper.name }}</bdi></th>
-            <td v-for="one in paper.by" :key="one.guest.key"><i class="mark" :class="`mark--${one.what}`" aria-hidden="true" /><span class="sr-only">{{ t(`legal.room.seen.${one.what}`) }}</span></td>
+            <td v-for="one in paper.by" :key="one.guest.key"><i class="mark" :class="`mark--${one.what}`" aria-hidden="true" /><span class="sr-only">{{ SAID[one.what] }}</span></td>
           </tr>
         </tbody>
       </table>
       <ul class="key" aria-hidden="true">
-        <li v-for="what in ['looked', 'took', 'not']" :key="what"><i class="mark" :class="`mark--${what}`" />{{ t(`legal.room.seen.${what}`) }}</li>
+        <li v-for="what in ['looked', 'took', 'not']" :key="what"><i class="mark" :class="`mark--${what}`" />{{ SAID[what] }}</li>
       </ul>
       <!-- On a phone the columns have no room: each paper says in words who did what. -->
       <ul class="told">
         <li v-for="paper in papers" :key="paper.key">
           <p class="told__name"><bdi>{{ paper.name }}</bdi></p>
           <template v-for="what in ['took', 'looked', 'not']" :key="what">
-            <p v-if="namesOf(paper, what).length > 0" class="told__who"><i class="mark" :class="`mark--${what}`" aria-hidden="true" />{{ t(`legal.room.seen.${what}`) }}: <bdi v-for="(name, at) in namesOf(paper, what)" :key="name">{{ name }}{{ at < namesOf(paper, what).length - 1 ? (locale === 'ar' ? '، ' : ', ') : '' }}</bdi></p>
+            <p v-if="namesOf(paper, what).length > 0" class="told__who"><i class="mark" :class="`mark--${what}`" aria-hidden="true" />{{ SAID[what] }}: <bdi v-for="(name, at) in namesOf(paper, what)" :key="name">{{ name }}{{ at < namesOf(paper, what).length - 1 ? (locale === 'ar' ? '، ' : ', ') : '' }}</bdi></p>
           </template>
         </li>
       </ul>
