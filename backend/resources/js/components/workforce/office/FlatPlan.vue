@@ -183,20 +183,17 @@ const plateAt = (room) => { const at = laid.value.get(room.id); return at ? { le
 .one__face :deep(.face__mark) { display: none; }
 .flat__none { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--hq-muted); }
 /* Where little room is left beside the floors, the count stands under the name. */
-@container (max-width: 960px) {
-    .flat--laid .sheet__head { inset-block-start: -24px; }
-}
 @container (max-width: 700px) {
     .flat--laid .sheet__head { inset-block-start: -22px; }
     .flat--laid .sheet__head :deep(.plate) { flex-direction: column; align-items: center; gap: 0; min-width: 0; padding: var(--space-1) var(--space-4) var(--space-2); border-radius: var(--corner-small); font-size: var(--type-1); }
 }
 @media (max-width: 999px) {
     .flat--laid .sheet__head :deep(.plate) { flex-direction: row; gap: var(--space-2); border-radius: var(--corner-pill); }
-    .flat { padding: 22px 10px 70px !important; }
+    .flat { padding: 40px 10px 70px !important; }
     .flat__free { gap: 14px; }
     /* No room beside a floor: its name stands above it. */
-    .flat--laid .flat__free { --between: 42px; gap: 38px; }
-    .flat--laid .sheet__head { inset: -34px auto auto 0; }
+    .flat--laid .flat__free { --between: 60px; gap: 56px; }
+    .flat--laid .sheet__head { inset: -52px auto auto 0; }
 }
 @media (max-width: 699px) {
     .flat--laid .flat__free { --between: 58px; gap: 54px; }
