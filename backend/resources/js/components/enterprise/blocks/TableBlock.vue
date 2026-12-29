@@ -111,12 +111,15 @@ const isQuiet = (key, value) => isUsual(value, grid.value.usual[key]);
 const AS_A_SENTENCE = 48;
 /** A column the server does call a main one has to be a reading, not a sentence, before it leaves the grid. */
 const AS_A_READING = 120;
+const lettersOf = (column) => props.block.rows.map((row) => (textOf(column, row.cells[column.key] ?? null) ?? '').length);
+/** What has more letters than one line of a phone holds: there it stands in the opened row, and not cut off under the name. */
+const A_LINE = 28;
 const asNotes = computed(() => {
     if (grid.value.columns.length < 4) return [];
     const moved = grid.value.columns.slice(1).filter((column) => {
         if (column.type !== 'words' || column.key === sorted.value.key) return false;
-        const written = props.block.rows.map((row) => textOf(column, row.cells[column.key] ?? null) ?? '');
-        const letters = written.length === 0 ? 0 : written.reduce((sum, one) => sum + one.length, 0) / written.length;
+        const written = lettersOf(column);
+        const letters = written.length === 0 ? 0 : written.reduce((sum, one) => sum + one, 0) / written.length;
 
         return letters > (column.is_main ? AS_A_READING : AS_A_SENTENCE);
     });
@@ -145,7 +148,7 @@ const isEstimated = (key) => estimates.value.some((one) => one.key === key);
 const columns = computed(() => grid.value.columns.filter((column) => !asNotes.value.includes(column) && !unknown.value.includes(column)).map((column, at) => ({
     ...(measured.value?.key === column.key ? { share: measured.value.share, hue: measured.value.hue } : {}),
     key: column.key, label: sentenceOf(column.title, locale.value), type: column.type, numeric: column.type === 'figure', sentence: column.type === 'figure', align: column.type === 'figure' ? 'end' : 'start',
-    nowrap: ['day', 'moment'].includes(column.type), sortable: question !== null && column.sort !== null, primary: at === 0,
+    prose: at > 0 && column.type === 'words' && Math.max(0, ...lettersOf(column)) > A_LINE, nowrap: ['day', 'moment'].includes(column.type), sortable: question !== null && column.sort !== null, primary: at === 0,
     defaultDirection: FROM_THE_TOP.includes(column.type) ? 'desc' : 'asc',
 })));
 const rows = computed(() => props.block.rows.map((row) => ({ ...row.cells, ' key': row.key, ' link': row.link, ' tone': row.tone })));
