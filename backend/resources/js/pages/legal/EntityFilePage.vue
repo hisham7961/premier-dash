@@ -12,7 +12,12 @@ import CompanyHere from '../../components/legal/entity/CompanyHere.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FileColumns from '../../components/legal/entity/FileColumns.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import FactGrid from '../../components/legal/FactGrid.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ModuleTabs from '../../components/legal/ModuleTabs.vue';
 import OpeningRows from '../../components/legal/OpeningRows.vue';
@@ -188,10 +193,8 @@ const drawn = computed(() => recorded.value.slice(0, SHOWN).map({ facts: factOf,
 
 /* ── What a file has to say ───────────────────────────────────────────────────────────── */
 
-/** Each column with where it has to be filled in: a line of two words, on a phone as well. */
-const columnFacts = computed(() => asks.value.columns.map((column) => ({
-    key: column.key, label: nameOf(column, locale.value), value: t(column.needed ? 'legal.fromFile.everyRow' : 'legal.fromFile.whereItApplies'),
-})));
+/** The columns that have to be filled in on every row, and those that are where they apply. */
+const needed = (isNeeded) => asks.value.columns.filter((column) => Boolean(column.needed) === isNeeded);
 const namesOf = (rows) => formatList(rows.map((row) => nameOf(row, locale.value)), locale.value);
 const kinds = computed(() => asks.value.kinds.map((kind) => ({
     key: kind.key, name: nameOf(kind, locale.value), about: namesOf(kind.needs),
@@ -226,7 +229,7 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
     <CompanyHere v-else>
       <ModuleTabs v-if="tabs.length > 1" :tabs="tabs" :label="t('legal.fromFile.title')" />
 
-      <LeadFigure v-if="taken" :label="t('legal.fromFile.done')" :statement="tn('legal.fromFile.taken', taken.counts.new)">
+      <AnswerLead v-if="taken" :label="t('legal.fromFile.done')" :statement="tn('legal.fromFile.taken', taken.counts.new)">
         <template #answer>
           <p class="file__body">{{ t(`legal.fromFile.takenBody.${holds}`) }}</p>
           <p class="file__links">
@@ -235,10 +238,10 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
             <router-link v-else :to="{ name: 'legal.status', query: { entity: entityId } }">{{ t('legal.fromFile.openDuties') }}</router-link>
           </p>
         </template>
-      </LeadFigure>
+      </AnswerLead>
 
       <template v-if="looked">
-        <LeadFigure :label="t('legal.fromFile.found')" :statement="lead">
+        <AnswerLead :label="t('legal.fromFile.found')" :statement="lead">
           <template #answer>
             <p v-if="isAsking || wrong.length > 0" class="file__body">{{ t(isAsking ? 'legal.fromFile.columns.body' : 'legal.fromFile.whole') }}</p>
             <template v-else-if="looked.may_be_taken_in && !isSaidAnew">
@@ -247,8 +250,9 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
               <UiButton class="file__take" variant="primary" :loading="busy" @click="take">{{ t('legal.fromFile.take') }}</UiButton>
             </template>
           </template>
-          <FactList :facts="counted" />
-        </LeadFigure>
+          <template #facts><FactGrid :facts="counted" /></template>
+          <template v-if="looked.counts.read > 0" #default><DotCount :count="looked.counts.new" :of="looked.counts.read" :lines="3" hue="teal" /></template>
+        </AnswerLead>
 
         <FileColumns v-if="looked.columns.length > 0" v-model="said" :columns="looked.columns" :asks="asks" :read="readAgain" :is-said-anew="isSaidAnew" />
 
@@ -264,15 +268,20 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
         </Paper>
       </template>
 
-      <Paper :title="t(looked || taken ? 'legal.fromFile.another' : 'legal.fromFile.choose')">
-        <PlainForm :action="t('legal.fromFile.look')" :fields="fields" :send="look" :about="`${entityId}-${holds}`" />
-      </Paper>
-
-      <Paper :title="t('legal.fromFile.needs')" :subtitle="t('legal.fromFile.needsBody')">
-        <ResourceState :resource="needs" :rows="6"><div class="file__columns"><FactList :facts="columnFacts" /></div></ResourceState>
-      </Paper>
+      <Gripping form="step" :rows="[110, 150]">
+        <template #lead="{ grips }">
+          <AnswerLead :label="t(looked || taken ? 'legal.fromFile.another' : 'legal.fromFile.choose')" :grips="grips">
+            <PlainForm :action="t('legal.fromFile.look')" :fields="fields" :send="look" :about="`${entityId}-${holds}`" />
+          </AnswerLead>
+        </template>
+        <template #beside="{ grips }">
+          <Tile hue="sky" :title="t('legal.fromFile.everyRow')" :loading="asks === null" :wide="12" :grips="grips"><ul class="file__names"><li v-for="one in needed(true)" :key="one.key">{{ nameOf(one, locale) }}</li></ul></Tile>
+        </template>
+        <Tile :title="t('legal.fromFile.whereItApplies')" :loading="asks === null" :wide="12"><ul class="file__names"><li v-for="one in needed(false)" :key="one.key">{{ nameOf(one, locale) }}</li></ul></Tile>
+      </Gripping>
+      <ListNotes :notes="[t('legal.fromFile.needsBody')]" />
       <Paper v-if="asks && holds === 'facts'" :title="t('legal.fromFile.kinds')" :subtitle="t('legal.fromFile.kindsBody')">
-        <OpeningRows v-slot="{ row }" :rows="kinds"><FactList :facts="row.facts" /></OpeningRows>
+        <OpeningRows v-slot="{ row }" class="opening--two" :rows="kinds"><FactList :facts="row.facts" /></OpeningRows>
       </Paper>
       <template v-if="asks && holds === 'evidence'">
         <Paper :title="t('legal.fromFile.proofs')">
@@ -307,6 +316,6 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
 .file__take { margin-block-start: var(--space-3); }
 .file__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); }
 .file__links a { color: var(--brand-ink); text-decoration-line: underline; }
-.file__columns { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.file__names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-read); }
 .file__more { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

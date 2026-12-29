@@ -44,8 +44,8 @@ const choose = (subject, cadence) => emit('choose', { ...props.chosen, [subject]
 </template>
 
 <style scoped>
-.list { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-5); padding: var(--space-2) var(--space-4); }
+.list { margin: 0; padding: 0; list-style: none; }
+.list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-5); padding-block: var(--space-2); }
 .list > li + li { border-block-start: 1px solid var(--border); }
 .list__what { flex: 1; font-size: var(--type-1); line-height: var(--leading-body); }
 .list__usual { display: block; font-size: var(--type-1); color: var(--text-muted); }

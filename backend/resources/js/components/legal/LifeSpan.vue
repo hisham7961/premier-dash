@@ -23,18 +23,20 @@ const props = defineProps({
     marks: { type: Array, default: () => [] },
     firstName: { type: String, default: null },
     lastName: { type: String, default: null },
+    /** The day that stands on it, where that is not today: a page that shows an earlier one. */
+    on: { type: String, default: null },
 });
 
 const { t, locale } = useI18n();
-const now = today();
-const left = computed(() => daysBetween(now, props.to));
+const shown = computed(() => props.on ?? today());
+const left = computed(() => daysBetween(shown.value, props.to));
 /** Without a first day it begins a year before whichever comes first, today or its end. */
-const first = computed(() => props.from ?? `${Number((props.to < now ? props.to : now).slice(0, 4)) - 1}${(props.to < now ? props.to : now).slice(4)}`);
-const last = computed(() => [props.to, now, ...props.marks.map(({ on }) => on)].sort().at(-1));
+const first = computed(() => props.from ?? `${Number((props.to < shown.value ? props.to : shown.value).slice(0, 4)) - 1}${(props.to < shown.value ? props.to : shown.value).slice(4)}`);
+const last = computed(() => [props.to, shown.value, ...props.marks.map(({ on }) => on)].sort().at(-1));
 const whole = computed(() => Math.max(1, daysBetween(first.value, last.value)));
 const at = (day) => Math.min(100, Math.max(0, (daysBetween(first.value, day) / whole.value) * 100));
-const spent = computed(() => at(props.to < now ? props.to : now));
-const hue = computed(() => (left.value <= props.near ? 'amber' : 'sky'));
+const spent = computed(() => at(props.to < shown.value ? props.to : shown.value));
+const hue = computed(() => (left.value <= props.near && props.on === null ? 'amber' : 'sky'));
 const flags = computed(() => props.marks.filter(({ on }) => on > first.value && on < last.value).map((one) => ({ ...one, at: at(one.on) })));
 </script>
 
@@ -43,9 +45,9 @@ const flags = computed(() => props.marks.filter(({ on }) => on > first.value && 
     <div class="life__band" aria-hidden="true">
       <Stretch v-if="spent > 0" class="life__part" :look="from ? 'full' : 'unknown'" hue="graphite" :style="{ insetInlineStart: 0, inlineSize: `calc(${spent}% - 3px)` }" />
       <Stretch v-if="left > 0" class="life__part" :hue="hue" :style="{ insetInlineStart: `calc(${spent}% + 3px)`, inlineSize: `calc(${at(to) - spent}% - 3px)` }" />
-      <Stretch v-if="left < 0" class="life__part" hue="coral" :style="{ insetInlineStart: `calc(${spent}% + 3px)`, inlineSize: `calc(${at(now) - spent}% - 3px)` }" />
+      <Stretch v-if="left < 0" class="life__part" hue="coral" :style="{ insetInlineStart: `calc(${spent}% + 3px)`, inlineSize: `calc(${at(shown) - spent}% - 3px)` }" />
       <i v-for="one in flags" :key="one.key" class="life__flag" :style="{ insetInlineStart: `${one.at}%` }" />
-      <i class="life__now" :style="{ insetInlineStart: `${at(now)}%` }" />
+      <i class="life__now" :style="{ insetInlineStart: `${at(shown)}%` }" />
     </div>
     <dl class="life__days">
       <div v-if="from"><dt>{{ firstName ?? t('legal.folder.issuedOn') }}</dt><dd>{{ isolateFigures(formatDate(from, locale)) }}</dd></div>

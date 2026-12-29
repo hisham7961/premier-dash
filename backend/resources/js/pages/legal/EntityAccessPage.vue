@@ -10,6 +10,12 @@ import { computed, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import ChoiceList from '../../components/legal/guardrails/ChoiceList.vue';
 import DataTable from '../../components/DataTable.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
+import CountList from '../../components/legal/CountList.vue';
+import DayLine from '../../components/DayLine.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import Paper from '../../components/legal/Paper.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -22,6 +28,9 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legal as api } from '../../api/endpoints.js';
+import { counted, today } from '../../lib/legalRisk.js';
+import { daysTo } from '../../lib/entityWords.js';
+import { useQuietColumns } from '../../composables/useQuietColumns.js';
 import { useAct } from '../../composables/useAct.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
@@ -50,12 +59,19 @@ const nameOf = (person) => (person.you ? t('legal.access.you', { name: asWritten
 const standing = computed(() => access.value.grants.filter((grant) => grant.stands || !grant.ended));
 const over = computed(() => access.value.grants.filter((grant) => !grant.stands && grant.ended));
 
-const byNameColumns = computed(() => [
+const purposeOf = (row) => row.purpose ?? t('legal.access.notRecorded');
+const untilOf = (row) => (row.expires_at ? formatDate(row.expires_at, locale.value) : t('legal.access.noEnd'));
+/** Whoever has a last day, the nearest first, and how far off it is. */
+const leaving = computed(() => standing.value.filter(({ expires_at: on }) => on).map((row) => ({ key: String(row.id), name: nameOf(row.person), days: daysTo(row.expires_at.slice(0, 10), today()) })).sort((a, b) => a.days - b.days));
+const write = (days) => (days === 0 ? t('legal.record.endsToday') : tn(days > 0 ? 'legal.frame.dueIn' : 'legal.frame.dueAgo', Math.abs(days)));
+const ofKinds = computed(() => [...new Set(standing.value.map(({ kind }) => kind))].map((key) => ({ key, label: kindName(key), metric: counted(standing.value.filter(({ kind }) => kind === key).length) })));
+/** Most have neither a purpose on record nor a last day, and that is said once under them. */
+const byName = useQuietColumns(() => [
     { key: 'person', label: t('legal.access.person'), primary: true, prose: true },
-    { key: 'purpose', label: t('legal.access.purpose'), prose: true },
-    { key: 'until', label: t('legal.access.lastDay'), nowrap: true },
+    { key: 'purpose', label: t('legal.access.purpose'), prose: true, of: purposeOf, usual: true },
+    { key: 'until', label: t('legal.access.lastDay'), nowrap: true, of: untilOf, usual: true },
     { key: 'act', label: '', align: 'end', nowrap: true },
-]);
+], () => standing.value);
 const overColumns = computed(() => [
     { key: 'person', label: t('legal.access.person'), primary: true, prose: true },
     { key: 'purpose', label: t('legal.access.purpose'), prose: true },
@@ -141,18 +157,35 @@ async function end() {
 
     <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('legal.access.notHere')" :body="t('legal.access.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="resource" :rows="6">
+      <Gripping form="step" :rows="[130, 130]">
+        <template #lead="{ grips }">
+          <AnswerLead :label="t('legal.folder.readers')" :metric="counted(standing.length)" :grips="grips">
+            <template #facts><CountList :items="ofKinds" /></template>
+            <template v-if="leaving.length > 0" #default><DayLine :items="leaving" :label="t('legal.access.lastDay')" :today="t('legal.folder.today')" :write="write" :height="200" /></template>
+          </AnswerLead>
+        </template>
+        <template #beside="{ grips }">
+          <Tile :hue="leaving.length > 0 ? 'amber' : 'graphite'" :title="t('legal.folder.leaveNext')" :wide="12" :grips="grips">
+            <template v-if="leaving.length > 0"><p class="who"><bdi>{{ leaving[0].name }}</bdi></p><p>{{ isolateFigures(write(leaving[0].days)) }}</p></template>
+            <p v-else>{{ t('legal.folder.nobodyLeaves') }}</p>
+          </Tile>
+        </template>
+        <Tile hue="orchid" :title="t('legal.folder.byRole')" :wide="12"><CountList :items="others.map(({ id: key, through, people }) => ({ key, label: through, metric: counted(people.length) }))" /></Tile>
+      </Gripping>
+
       <Paper :title="t('legal.access.byName')" framed>
-        <DataTable :columns="byNameColumns" :rows="standing" :empty-text="t('legal.access.nobodyByName')">
+        <DataTable :columns="byName.columns.value" :rows="standing" :empty-text="t('legal.access.nobodyByName')">
           <template #cell-person="{ row }">
             <span class="name"><bdi>{{ nameOf(row.person) }}</bdi></span>
             <span class="under">{{ kindName(row.kind) }}</span>
             <span v-if="!row.stands" class="under">{{ t('legal.access.notBegun') }}</span>
             <span v-else-if="!row.person.opens_the_centre" class="under">{{ t('legal.access.noPages') }}</span>
           </template>
-          <template #cell-purpose="{ row }"><bdi>{{ row.purpose ?? t('legal.access.notRecorded') }}</bdi></template>
-          <template #cell-until="{ row }"><bdi>{{ row.expires_at ? formatDate(row.expires_at, locale) : t('legal.access.noEnd') }}</bdi></template>
+          <template #cell-purpose="{ row }"><bdi :class="{ 'sr-only': byName.isUsual('purpose', row) }">{{ purposeOf(row) }}</bdi></template>
+          <template #cell-until="{ row }"><bdi :class="{ 'sr-only': byName.isUsual('until', row) }">{{ untilOf(row) }}</bdi></template>
           <template #cell-act="{ row }"><UiButton size="sm" variant="secondary" @click="askToEnd(row)">{{ t('legal.access.takeBack') }}</UiButton></template>
         </DataTable>
+        <ListNotes v-if="byName.same.value.length > 0" :notes="byName.same.value" />
       </Paper>
 
       <Paper :title="t('legal.access.others')" :subtitle="t('legal.access.othersBody')">
@@ -230,6 +263,7 @@ async function end() {
 .name { font-weight: var(--weight-word); color: var(--text); }
 .under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .cell { display: inline-block; }
+.who { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .over summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-muted); cursor: pointer; }
 .over summary:hover { color: var(--text); }
@@ -238,6 +272,6 @@ async function end() {
     .cell { text-align: end; }
 }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; }
 }
 </style>

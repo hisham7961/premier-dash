@@ -9,6 +9,8 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AlertBanner from '../../components/AlertBanner.vue';
+import Desk from '../../components/legal/Desk.vue';
+import Tile from '../../components/layout/Tile.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import Paper from '../../components/legal/Paper.vue';
@@ -119,17 +121,17 @@ async function make() {
       </template>
 
       <template v-else>
-        <AlertBanner tone="info" :title="t('legal.redaction.means')" :body="inLocale(meta.means, 'text', locale)" />
         <AlertBanner v-if="meta.recognised" :title="t('legal.document.file.recognised')" :body="inLocale(meta.recognised, 'text', locale)" />
-        <div class="columns">
-          <Paper :title="t('legal.redaction.words')" :subtitle="howMany">
-            <template #actions>
+        <Desk>
+          <Tile rank="lead" :title="t('legal.redaction.words')" :wide="12">
+            <template #acts>
               <label class="as"><input v-model="asCopied" type="checkbox" /> {{ t('legal.redaction.asCopied') }}</label>
             </template>
             <div ref="sheet" class="sheet more-behind" dir="auto" tabindex="0" :aria-label="t('legal.redaction.words')"><template v-for="(piece, index) in shown" :key="index"><del v-if="piece.out && !asCopied">{{ piece.text }}</del><span v-else-if="piece.out" class="mark" :aria-label="t('legal.redaction.removed')">{{ MARK }}</span><template v-else>{{ piece.text }}</template></template></div>
-          </Paper>
+            <p class="many" role="status">{{ howMany }}</p>
+          </Tile>
 
-          <div class="column">
+          <template #side>
             <Paper :title="t('legal.redaction.choose')">
               <div class="choose">
                 <UiField :label="t('legal.redaction.kind')" for-id="passage-kind">
@@ -171,16 +173,15 @@ async function make() {
                 <UiButton type="submit" variant="primary" :loading="busy" :disabled="passages.length === 0 || reason.trim() === '' || stillSaid">{{ t('legal.redaction.make') }}</UiButton>
               </form>
             </Paper>
-          </div>
-        </div>
+            <Paper :title="t('legal.redaction.means')"><p class="quiet">{{ inLocale(meta.means, 'text', locale) }}</p></Paper>
+          </template>
+        </Desk>
       </template>
     </RecordState>
   </LegalPage>
 </template>
 
 <style scoped>
-.columns { display: grid; gap: var(--space-5); }
-.column { display: grid; align-content: start; gap: var(--space-5); min-width: 0; }
 .as { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); color: var(--text); cursor: pointer; }
 .as input { accent-color: var(--brand-600); }
 .sheet {
@@ -193,12 +194,14 @@ async function make() {
     overflow-wrap: anywhere;
     font-size: var(--type-2);
     line-height: var(--leading-read);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    /* The paper itself, light on a dark page and dark on a light one, and what is taken out is a bar over the words. */
+    color: var(--on-bone);
+    background: var(--bone);
+    border-radius: var(--corner-tile);
 }
-.sheet del { padding-inline: var(--space-1); color: var(--danger-text); background: var(--danger-tint); }
-.sheet .mark { color: var(--text); }
+.sheet del { padding: var(--space-1); color: var(--bone); background: var(--on-bone); border-radius: var(--corner-small); text-decoration: none; }
+.sheet .mark { font-weight: var(--weight-name); }
+.many { margin: var(--space-4) 0 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .choose, .finish { display: grid; gap: var(--space-3); }
 .finish .btn { justify-self: start; }
 .picked { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3); background: var(--brand-50); border-radius: var(--radius-md); }
@@ -206,7 +209,7 @@ async function make() {
 .typed { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .typed .field { flex: 1 1 12rem; min-width: 0; }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.passages { margin: var(--space-3) 0 0; padding: 0 var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.passages { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .passages li { padding-block: var(--space-3); }
 .passages li + li { border-block-start: 1px solid var(--border); }
 .passages__text { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); overflow-wrap: anywhere; }
@@ -214,8 +217,5 @@ async function make() {
 .passages__row > :first-child { flex: 1 1 10rem; min-width: 0; }
 @media (max-width: 1099px) {
     .sheet { max-height: 50vh; }
-}
-@media (min-width: 1100px) {
-    .columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-6); }
 }
 </style>

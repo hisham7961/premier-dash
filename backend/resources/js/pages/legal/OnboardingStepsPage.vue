@@ -13,6 +13,7 @@ import CompanyHere from '../../components/legal/entity/CompanyHere.vue';
 import FactSection from '../../components/legal/entity/FactSection.vue';
 import LackList from '../../components/legal/entity/LackList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import Tile from '../../components/layout/Tile.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import Paper from '../../components/legal/Paper.vue';
 import ParticularsSection from '../../components/legal/entity/ParticularsSection.vue';
@@ -126,11 +127,11 @@ const missing = computed(() => onboarding.error.value?.status === 404);
         </nav>
 
         <div class="entering__part">
-          <header class="entering__head">
-            <p class="entering__count">{{ isolateFigures(t('legal.onboarding.partOf', { n: formatNumber(at + 1, { locale }), all: formatNumber(steps.length, { locale }) })) }}</p>
+          <Tile rank="lead" :title="isolateFigures(t('legal.onboarding.partOf', { n: formatNumber(at + 1, { locale }), all: formatNumber(steps.length, { locale }) }))" :wide="12">
             <h2 class="entering__title">{{ nameOf(step, locale) }}</h2>
             <p v-if="step.state === 'later'" class="entering__later">{{ step.note_masked ? t('legal.record.noteWithheld') : isolateFigures(t('legal.onboarding.putOff', { on: formatDate(step.at, locale), why: nameIn(step.note) })) }}</p>
-          </header>
+            <ol class="gone" :aria-label="t('legal.folder.partsDone')"><li v-for="one in steps" :key="one.key" :class="[`is-${one.state}`, { 'is-here': one.key === step.key }]"><span class="sr-only">{{ nameOf(one, locale) }}: {{ t(`legal.onboarding.state.${one.state}`) }}</span></li></ol>
+          </Tile>
 
           <CompanyHere :rows="4"><ResourceState :resource="held" :rows="4">
             <ParticularsSection v-if="step.key === 'identity'" />
@@ -141,15 +142,17 @@ const missing = computed(() => onboarding.error.value?.status === 404);
           </ResourceState></CompanyHere>
 
           <Paper v-if="step.lacks.length > 0" :title="t('legal.onboarding.lacks')">
-            <div class="entering__lacks"><LackList :findings="step.lacks" /></div>
+            <LackList :findings="step.lacks" />
           </Paper>
 
-          <footer class="entering__foot">
-            <UiButton v-if="step.state !== 'done'" variant="primary" @click="done">{{ t('legal.onboarding.done') }}</UiButton>
-            <UiButton v-if="allGone && data.finished_at === null" :variant="step.state === 'done' ? 'primary' : 'secondary'" @click="finish">{{ t('legal.onboarding.finish') }}</UiButton>
-            <UiButton v-if="step.state === 'open'" @click="later">{{ t('legal.onboarding.later') }}</UiButton>
-            <UiButton v-if="after && step.state !== 'open'" variant="secondary" @click="go(after.key)">{{ t('legal.onboarding.nextPart') }}</UiButton>
-          </footer>
+          <Tile rank="signal" :title="t('legal.folder.nextStep')" :wide="12">
+            <div class="entering__foot">
+              <UiButton v-if="step.state !== 'done'" variant="primary" @click="done">{{ t('legal.onboarding.done') }}</UiButton>
+              <UiButton v-if="allGone && data.finished_at === null" :variant="step.state === 'done' ? 'primary' : 'secondary'" @click="finish">{{ t('legal.onboarding.finish') }}</UiButton>
+              <UiButton v-if="step.state === 'open'" @click="later">{{ t('legal.onboarding.later') }}</UiButton>
+              <UiButton v-if="after && step.state !== 'open'" variant="secondary" @click="go(after.key)">{{ t('legal.onboarding.nextPart') }}</UiButton>
+            </div>
+          </Tile>
         </div>
       </div>
     </ResourceState>
@@ -159,17 +162,21 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 
 <style scoped>
 .entering { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-.entering__part { display: grid; gap: var(--space-4); min-width: 0; }
-.entering__count { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.entering__title { margin: var(--space-1) 0 0; font-size: var(--type-4); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); }
+.entering__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); min-width: 0; }
+.entering__part > :deep(*) { grid-column: 1; }
+.entering__title { margin: 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
+.gone { display: flex; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+.gone li { flex: 1; block-size: 14px; border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
+.gone .is-done { background: var(--teal-hue); box-shadow: none; }
+.gone .is-later { background: var(--rest-lit); box-shadow: none; }
+.gone .is-here { background: var(--signal); box-shadow: none; }
 .entering__later { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.entering__lacks { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.entering__foot { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
-.rail { display: none; }
+.entering__foot { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rail { display: none; padding: var(--space-3); border-radius: var(--corner-tile); background: var(--tile); }
 .rail ol { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .rail__one { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-3); color: var(--text-muted); text-decoration: none; border-radius: var(--radius-md); }
-.rail__one:hover { color: var(--text); background: var(--surface-sunken); }
-.rail__one--on { color: var(--text); background: var(--brand-50); }
+.rail__one:hover { color: var(--text); background: var(--up); }
+.rail__one--on { color: var(--text); background: var(--up); }
 .rail__mark {
     display: inline-grid;
     flex: none;
@@ -181,7 +188,7 @@ const missing = computed(() => onboarding.error.value?.status === 404);
     border: 1.5px solid var(--border-control);
     border-radius: var(--corner-pill);
 }
-.rail__mark--done { color: var(--text-on-brand); background: var(--brand-fill); border-color: var(--brand-fill); }
+.rail__mark--done { color: var(--teal-on); background: var(--teal-hue); border-color: var(--teal-hue); }
 .rail__mark--later { border-style: dashed; }
 .rail__one--on .rail__mark { border-color: var(--brand-ink); }
 .rail__name { font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); }

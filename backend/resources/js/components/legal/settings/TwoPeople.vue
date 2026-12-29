@@ -51,8 +51,8 @@ const choose = (code, on) => emit('choose', on ? [...props.chosen, code] : props
 </template>
 
 <style scoped>
-.list { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-2) var(--space-4); }
+.list { margin: 0; padding: 0; list-style: none; }
+.list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding-block: var(--space-2); }
 .list > li + li { border-block-start: 1px solid var(--border); }
 .list__what { flex: 1; min-width: 0; }
 .list__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
