@@ -71,7 +71,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
 </script>
 
 <template>
-  <figure ref="host" class="river" :class="{ 'river--slim': slim }" :style="{ minBlockSize: `${least}px` }" :aria-label="label" role="group" tabindex="0" v-on="on">
+  <div ref="host" class="river" :class="{ 'river--slim': slim }" :style="{ minBlockSize: `${least}px` }" :aria-label="label" role="group" tabindex="0" v-on="on">
     <svg v-if="river" :viewBox="`0 0 ${width} ${tallest}`" :width="width" :height="tallest" aria-hidden="true">
       <defs>
         <linearGradient :id="`${id}t`" gradientUnits="userSpaceOnUse" :x1="river.xT" y1="0" :x2="river.goal.x1" y2="0">
@@ -112,8 +112,8 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
       <slot name="end" :river="river" />
     </template>
     <span class="sr-only" aria-live="polite">{{ told ? `${told.name}: ${told.say}` : '' }}</span>
-    <figcaption class="sr-only"><ul><li v-for="one in rows" :key="one.key">{{ one.name }}: {{ one.say }}<template v-if="one.note">, {{ one.note }}</template><template v-if="one.key === goal.key && goal.share">, {{ goal.share }} {{ goal.of }}</template></li></ul></figcaption>
-  </figure>
+    <div class="sr-only"><ul><li v-for="one in rows" :key="one.key">{{ one.name }}: {{ one.say }}<template v-if="one.note">, {{ one.note }}</template><template v-if="one.key === goal.key && goal.share">, {{ goal.share }} {{ goal.of }}</template></li></ul></div>
+  </div>
 </template>
 
 <style scoped>

@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 178 | 811 | 290 |
+| Ruled paper (`paper`) | 178 | 811 | 287 |
 | A flow in bands (`flow`) | 38 | 351 | 110 |
 | A heading that states the finding (`finding`) | 50 | 96 | 46 |
-| Any of the three | 266 | 987 of 3323 | 368 |
+| Any of the three | 266 | 987 of 3324 | 365 |
 
 ## Where mending reaches furthest
 
@@ -355,7 +355,7 @@ Built of the new parts, and not finished:
 
 And 31 that wait for their redesign.
 
-## Legal and compliance (273 of 788 lines)
+## Legal and compliance (273 of 789 lines)
 
 Built of the new parts, and not finished:
 
@@ -365,7 +365,6 @@ Built of the new parts, and not finished:
 - `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:169
 - `web:legal.review`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.officerRun`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:legal.related-party`: paper ×1; first components/legal/crossBorder/PairRows.vue:75
 - `web:legal.pricing-file`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.report`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.taxReconciliation`: finding ×1, paper ×3; first pages/legal/TaxReconciliationPage.vue:145
@@ -390,9 +389,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxLedger.register`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:legal.risk`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.case`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:legal.decision`: paper ×1; first components/legal/governance/MeetingSection.vue:60
 - `web:legal.document`: paper ×4; first components/legal/documents/DocumentKeeping.vue:140
-- `web:legal.letter`: paper ×3; first components/legal/letters/LetterExchange.vue:36
 - `web:legal.controls.module`: paper ×11; first pages/legal/ComplianceModulePage.vue:244
 - `web:legal.technology.module`: paper ×11; first pages/legal/ComplianceModulePage.vue:244
 - `web:legal.status`: paper ×2; first components/layout/LeadArea.vue:132
@@ -431,7 +428,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 202 that wait for their redesign.
+And 205 that wait for their redesign.
 
 ## Strategy (151 of 286 lines)
 

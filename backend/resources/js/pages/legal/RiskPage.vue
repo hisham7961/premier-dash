@@ -34,7 +34,7 @@ import { risks as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useFineActs } from '../../components/legal/risk/useFineActs.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
@@ -48,9 +48,9 @@ const auth = useAuthStore();
 const id = useRecordId('risk');
 const opens = useOpenable();
 
-const record = useEntityResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
-const trail = useEntityResource((entity, signal) => api.history(entity, id.value, signal), () => id.value);
-const estimates = useEntityResource((entity, signal) => api.estimates(entity, id.value, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
+const trail = useRecordResource((entity, signal) => api.history(entity, id.value, signal), () => id.value);
+const estimates = useRecordResource((entity, signal) => api.estimates(entity, id.value, signal), () => id.value);
 
 const risk = computed(() => record.data.value?.data ?? null);
 const mayWrite = computed(() => auth.can('legal.manage_obligations'));

@@ -342,3 +342,23 @@ test('a risk of another entity is not here, and that is not called a fault', asy
 
     assert.match(text, /This risk is not here\nIt may belong to another legal entity/);
 });
+
+test('whoever chooses another company beside a record comes to that company’s register, and the record is not asked for there', async () => {
+    const link = (company) => [{ id: company, company_id: company, company_name: 'Books', link_state: 'verified' }];
+    const rows = legalEntities({ company_links: link(1) }, { name: 'Second Trading', company_links: link(2) });
+    const given = onePage({}, answers({
+        ...Object.fromEntries(['risks', 'penalty-exposure', 'penalty-forecast', 'risk-heatmap'].map((what) => [`/legal/entities/2/${what}`, answers()[`/legal/entities/1/${what}`]])),
+        '/legal/entities': ({ query }) => query.getAll('companies[]').join() === '2' ? { ...rows, data: [rows.data[1]] } : rows,
+        '/legal/entities/1/risks/2': one(),
+        '/legal/entities/1/risks/2/history': { data: [], meta: {} },
+        '/legal/entities/1/risks/2/penalty-estimates': { data: [], meta: {} },
+    }));
+
+    await read('/legal/risks/2?entity=1', given, { companies: [1, 2].map((id) => ({ id, name: `Company ${id}`, display_name: `Company ${id}`, is_active: true })) }, async (page) => {
+        await page.choose([2]);
+        assert.equal(page.where().path, '/legal/risks');
+        assert.equal(page.where().query.back, undefined);
+        assert.ok(page.asked.some(({ path }) => path === '/legal/entities/2/risks'));
+        assert.ok(!page.asked.some(({ path }) => path.startsWith('/legal/entities/2/risks/2')));
+    });
+});

@@ -20,14 +20,14 @@ import { legalWorkspace as api } from '../../api/endpoints.js';
 import { CONCLUSION_TONES, STATE_TONES } from '../../lib/executiveReviews.js';
 import { formatDateRange, formatDateTime, formatNumber } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
-import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useFollowing } from '../../composables/useBooks.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
 const id = useRecordId('review');
 
-const record = useEntityResource((entity, signal) => api.review(entity, id.value, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.review(entity, id.value, signal), () => id.value);
 const review = computed(() => record.data.value?.data ?? null);
 useFollowing(record, () => review.value?.is_over === false);
 
