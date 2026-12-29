@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 182 | 814 | 284 |
+| Ruled paper (`paper`) | 178 | 811 | 290 |
 | A flow in bands (`flow`) | 38 | 351 | 110 |
 | A heading that states the finding (`finding`) | 50 | 96 | 46 |
-| Any of the three | 270 | 990 of 3323 | 362 |
+| Any of the three | 266 | 987 of 3323 | 368 |
 
 ## Where mending reaches furthest
 
@@ -17,7 +17,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:496`: a shape with edges that curve (248 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (163 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (124 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (129 lines)
 - paper, `components/layout/NeedsYou.vue:101`: .needs__others li + li has a line of its own (100 lines)
 - paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (91 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
@@ -176,7 +176,7 @@ Built of the new parts, and not finished:
 - `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:160
 - `phone:InsightsScreen`: finding ×1, flow ×2; first screens/insights_screen.dart:195
 - `phone:RecordDetailScreen`: finding ×1, paper ×2, flow ×2; first screens/record_detail_screens.dart:446
-- `phone:ReportsScreen`: finding ×1, paper ×2, flow ×2; first screens/reports_screen.dart:750
+- `phone:ReportsScreen`: finding ×1, paper ×1, flow ×2; first screens/reports_screen.dart:750
 - `phone:SearchScreen`: paper ×1; first kit/rows.dart:160
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:495
@@ -355,13 +355,14 @@ Built of the new parts, and not finished:
 
 And 31 that wait for their redesign.
 
-## Legal and compliance (276 of 788 lines)
+## Legal and compliance (273 of 788 lines)
 
 Built of the new parts, and not finished:
 
 - `web:legal.rule`: finding ×2, paper ×1; first pages/legal/RuleVersionPage.vue:160
 - `web:legal.change`: paper ×2; first components/legal/source/ReadWords.vue:72
 - `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:132
+- `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:169
 - `web:legal.review`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.officerRun`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.related-party`: paper ×1; first components/legal/crossBorder/PairRows.vue:75
@@ -392,6 +393,8 @@ Built of the new parts, and not finished:
 - `web:legal.decision`: paper ×1; first components/legal/governance/MeetingSection.vue:60
 - `web:legal.document`: paper ×4; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.letter`: paper ×3; first components/legal/letters/LetterExchange.vue:36
+- `web:legal.controls.module`: paper ×11; first pages/legal/ComplianceModulePage.vue:244
+- `web:legal.technology.module`: paper ×11; first pages/legal/ComplianceModulePage.vue:244
 - `web:legal.status`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.calendar`: paper ×2; first components/legal/calendar/AgendaDays.vue:117
 - `web:legal.settings`: paper ×2; first components/legal/WaitingChanges.vue:62
@@ -407,10 +410,13 @@ Built of the new parts, and not finished:
 - `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:211
 - `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:132
 - `web:legal.correspondence`: paper ×1; first components/legal/letters/MailboxPanel.vue:84
+- `web:legal.controls`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.technology`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.filings`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.overview`: paper ×2; first components/legal/tower/Waits.vue:52
 - `dialog:legal.filing.published.removeFile`: paper ×1; first components/layout/SheetPart.vue:37
 - `dialog:legal.filing.published.addFiles`: paper ×1; first components/layout/SheetPart.vue:37
+- `filter:ComplianceModulePage`: paper ×11; first pages/legal/ComplianceModulePage.vue:244
 - `part:legal/filings/PublishedFiles`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:legal/filings/PublishedLibrary`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:legal/filings/PublishedStanding`: paper ×1; first components/layout/LeadArea.vue:132
@@ -425,7 +431,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 211 that wait for their redesign.
+And 202 that wait for their redesign.
 
 ## Strategy (151 of 286 lines)
 

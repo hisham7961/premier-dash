@@ -185,6 +185,61 @@
       "page": "strategy\\.rivalsCompare",
       "what": "^من (Halvenda Stores|Tirazel Care)$|link: |^\"[^\"]+\" to /strategy/competitors/\\d+",
       "why": "The name of a competitor leads to its page where something of theirs is compared; whom nothing is known of is named in one line and is one press away in the list of competitors."
+    },
+    {
+      "page": "strategy\\.accountability",
+      "what": "^(هل نُفّذ، وهل جاء كما كان متوقعاً|Was it done, and did it come as expected)$",
+      "why": "The outcomes lead the page under their own name, and whether decisions were carried out is a block of its own beside them, named by what it asks."
+    },
+    {
+      "page": "strategy\\.accountability",
+      "what": "^(0 \")?(معتمد ولم يبدأ تنفيذه|قيد التنفيذ|أُغلق دون تنفيذ|Approved and not begun|Being carried out|Closed without being carried out)\"?( stands under another name.*)?$",
+      "why": "A state no decision is in is no figure nought any more: the block names those states in one sentence under its run, and a state that holds a decision keeps its count and its name."
+    },
+    {
+      "page": "strategy\\.accountability",
+      "what": "^(0 \")?(كما كان متوقعاً|أسوأ من المتوقع|أفضل من المتوقع|As expected|Worse than expected|Better than expected)\"?( stands under another name.*)?$",
+      "why": "Every outcome stands on a lane of its own with its result written beside it, so a kind of result no outcome came to is not counted as nought."
+    },
+    {
+      "page": "strategy\\.accountability",
+      "what": "^(0 \")?(خاطئة|خارج الموضوع|مفيدة|ناقصة|Wrong|Beside the point|Useful|Incomplete)\"?( stands under another name.*)?$",
+      "why": "While nobody marked a recommendation, the marks there are stand named in one sentence and not as four noughts; once a mark is given, each mark that was given shows its count."
+    },
+    {
+      "page": "strategy\\.accountability",
+      "what": "^the column \"(Decision|القرار)\" of the table \"(Outcomes|النتائج)\"",
+      "why": "Outcomes are lanes and no table: the decision is the name over its lane, and opens the decision at its work as the row did."
+    },
+    {
+      "page": "strategy\\.accountability",
+      "what": "^\"a row\" to /strategy/decisions/\\d+\\?tab=work",
+      "why": "The name of the decision over its lane is the link to this same address; the row of the table that carried it is the lane now."
+    },
+    {
+      "page": "strategy\\.accountability",
+      "what": "^\\d+ \"(ضمن المتوقع|خارج المتوقع|Within what was foretold|Outside it)\"",
+      "why": "How each part of the centre held is balls with its two counts beside them, within and outside; the same counts stand there, each read with the line it is written on."
+    },
+    {
+      "page": "strategy\\.reputation",
+      "what": "^(شكاوى تتكرر في أكثر من موقع|Concerns on more than one site)$",
+      "why": "Where no concern recurs, that is one line beside the months and no piece with a heading of its own; the heading stands over the concerns again once one recurs."
+    },
+    {
+      "page": "strategy\\.reputation",
+      "what": "^(صفحات لغيرنا تحتاج إلى نظر|Pages of others to look into)$",
+      "why": "Where no page waits to be looked into, that is one line beside the months; the signal with this name stands beside them again once a page waits."
+    },
+    {
+      "page": "strategy\\.accountability",
+      "what": "^GET /workforce/mine/(who-works-on|work-behind)\\?.* by a press$",
+      "why": "Asked by the decision the tour opened from the first row of the table before. The name of a decision over its lane opens the same decision at its work; the tour stops at the same number of presses as before and takes other ways of the page first."
+    },
+    {
+      "page": "strategy\\.reputation",
+      "what": "^PUT /strategy/companies/\\d+/presence/mentions/\\d+/law-link",
+      "why": "The link to a legal matter is kept on the record of a page that asks the law, as before; the tour stops at the same number of presses as before and opens another record first."
     }
   ]
 }

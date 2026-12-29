@@ -1,0 +1,10 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "InsightsScreen",
+      "what": "فترة الموازنة|عنصر النطاق|المؤشر|أيام الفترة|موازنات فُحصت|Scope member|Measure|Budget period|Days in period|Budgets checked",
+      "why": "The finding that leads says three of its figures; the others come with how it was decided, one press under it. A value that is a name of the code (the measure, the scope, its member, the kind of period) is not printed: the title of the finding says the company and the line in words."
+    }
+  ]
+}

@@ -16,10 +16,20 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - `legal.source`: `source/ReadingLane.vue`, `source/SourceFacts.vue`, one sheet.
 - `legal.change`: the paper leads, `ChangeReading` is the piece beside it.
 
+- `legal.controls`, `legal.technology`: `DayLine` leads, `compliance/DueRows.vue` on coral and amber, `AppliesHere` as ranked rows under what is known, `RequirementGroups` with a bar. Over every company the page is as it was.
+- `legal.controls.module`, `legal.technology.module`: ONLY the first window (`ModuleApplies` on the lead over the area's days) and the sheet of what is asked. The fifteen panels in `compliance/panels/` and `RegisterSection` are as they were: not ranked by what fails, not folded. This is the largest thing left of what dl2.md asks for.
+- `legal.scenarioCompare`: only the lines that differ in the table, what is the same on a sky block under it.
+
+## What the first proof (run 52523626131, seven pages) left open
+- Reasons written in `docs/design/coverage/known/legal.dl2.json` for rule, source, sources (what I could stand behind).
+- NOT settled: the long lists for `legal.jurisdiction`, `legal.jurisdictions`, `legal.rules` (laid out by the first builder): tables that became a grid or a sheet, rows that show fewer, dialogs the tour no longer reaches on some addresses. Each wants a look at the page and either a reason or a mend.
+- NOT settled on `legal.change`: the tour no longer sends the accept and reject of recommendation 6 on change 2, and the proposal dialog no longer offers one rule. By hand the "follow" dialog opens and the page's test opens both; why the tour does not press them I did not find.
+- faults: contrast of the centre's name in `SideNav.vue` (frame, not this piece); the count of ready rules and the cut word in the table of places were mended after that run.
+
 ## Settled for the centre's pages of this kind
 - A record with a way of steps: the steps are a bar in the lead (one stretch a step), the next step with its act stands on the signal, the whole way is `marks/Stations` in the sheet.
 - Facts on a block of colour are a `dl` in two columns (`source/SourceFacts.vue`), never `FactList` (it draws its own ground).
 - A part that was a `PageSection` with a white box becomes a `SheetPart` (`beside` for short ones, `flush` for a table); its act goes into `#acts`, not `#actions`.
 
 ## Left, in the order I would take them
-controls + technology (workspace, module, record, requirement: four files, eight lines) · simulator, scenario, scenarioCompare · guardrails, guardrail-policy, guardrail-decision, guardrail-policy-write · industries, industry-coverage · discovery, discovery.duties · monitoring, governance · by-country, by-country-records, presence · rule.write
+the panels of an area · controls and technology record and requirement · simulator, scenario · guardrails, guardrail-policy, guardrail-decision, guardrail-policy-write · industries, industry-coverage · discovery, discovery.duties · monitoring, governance · by-country, by-country-records, presence · rule.write

@@ -78,7 +78,7 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
     <ResourceState :resource="list" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
       <LeadArea v-if="standing.length > 0" :label="t('legal.entities.title')" :metric="counted(standing.length)" kind="count" :finding="planned.length > 0 && !isNarrowed ? t('legal.entities.plannedBody') : null" :facts="facts">
-        <template v-if="isDrawn" #default><p class="companies__what" aria-hidden="true">{{ t('legal.entities.onRecord') }}</p><Bars bare kind="number" :decimals="0" hue="sky" :label="t('legal.entities.onRecord')" :items="recorded" :height="Math.max(120, recorded.length * 36)" /></template>
+        <template v-if="isDrawn" #default><p class="companies__what" aria-hidden="true">{{ t('legal.entities.onRecord') }}</p><Bars bare kind="number" hue="sky" :label="t('legal.entities.onRecord')" :items="recorded" :height="Math.max(120, recorded.length * 36)" /></template>
         <template v-if="waits" #beside="{ grips }">
           <Tile rank="signal" :title="t('legal.onboarding.unfinished')" :grips="grips">
             <StateBlock v-if="begun.blocked.value" :state="begun.state.value" @retry="begun.load" />

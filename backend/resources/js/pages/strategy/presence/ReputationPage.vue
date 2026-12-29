@@ -66,7 +66,7 @@ const name = () => dialog.ask({
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('months')" :wide="12" :grips="grips">
             <div class="months" :class="{ 'months--alone': waiting.length === 0 && concerns.length === 0 }">
-              <Posts :items="months" hue="orchid" kind="count" :label="word('months')" :axis="false" :height="230" :now="-1" />
+              <Posts :items="months" hue="violet" kind="count" :label="word('months')" :axis="false" :height="230" :now="-1" />
               <div class="months__says">
                 <p class="note">{{ isolateFigures(`${word('toAsk')}: ${count(asks)}`) }}. {{ word('monthsNote') }}</p>
                 <!-- That nothing waits, and that nothing recurs, is a line each and no panel. -->
