@@ -5,7 +5,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 88 | 30 | 68 | 0 |
+| Rows of tabs | 87 | 30 | 67 | 0 |
 | Dialogs and forms over a page | 710 | 0 | 339 | 0 |
 | Questions before an act | 156 | 11 | 83 | 0 |
 | Forms in a page | 57 | 21 | 36 | 0 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 195 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1255 | 845 | 1456 | 0 |
+| Parts | 1271 | 845 | 1473 | 0 |
 | Tables | 34 | 0 | 24 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3022 | 1625 | 3250 | 0 |
+| All | 3037 | 1625 | 3266 | 0 |
 
 15 that the release before had and this one has not.
 
@@ -32,7 +32,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
 | Dashboard and analysis (`dashboard`) | 34 | 36 | 145 | 159 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 9 | 11 |
-| Finance (`finance`) | 54 | 26 | 41 | 75 |
+| Finance (`finance`) | 54 | 26 | 40 | 75 |
 | Treasury (`treasury`) | 9 | 2 | 12 | 6 |
 | Sales (`sales`) | 7 | 2 | 7 | 6 |
 | Customers (`customers`) | 8 | 2 | 4 | 4 |
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 146 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 101 | 228 |
 | Settings and administration (`settings`) | 78 | 38 | 46 | 52 |
-| Between the centers (`shared`) | 467 | 1 | 761 | 1233 |
+| Between the centers (`shared`) | 466 | 1 | 778 | 1249 |
 
 ## Entrance (30 lines, 4 surfaces within them)
 
@@ -145,7 +145,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:WhatIf.export` | file | `/api/v1/analytics/what-if/scenarios/export` |  |
 | ····· | `file:Budget.export` | file | `/api/v1/budgets/export` |  |
 
-## Finance (38 lines, 27 surfaces within them)
+## Finance (38 lines, 26 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -179,7 +179,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:consolidation.groups.new` | dialog | in it | |
 | ····· | `web:invoice` | T5 Record | `/invoices/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:charts/Statement`*, `part:marks/Ages`*, `part:marks/Course`*, `part:marks/Dial`* | part | in it | |
+| | `part:charts/Statement`*, `part:marks/Ages`*, `part:marks/Course`* | part | in it | |
 | ····· | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:InvoicesPage` | filter | in it | |
 | ····· | `dialog:consolidation.chart.changeTitle` | dialog | components/consolidation/ChartPaper.vue, on 7 pages |  |
@@ -1201,7 +1201,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (467 lines, 0 surfaces within them)
+## Between the centers (466 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1242,7 +1242,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `tabs:ComparisonsPage.view` | tabs | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
 | ····· | `tabs:ComparisonsPage.asked.price` | tabs | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
 | ····· | `tabs:CompetitorPage.tab` | tabs | pages/strategy/rivals/CompetitorPage.vue, on 2 pages |  |
-| ····· | `tabs:CompetitorsPage.filters.state` | tabs | pages/strategy/rivals/CompetitorsPage.vue, on 2 pages |  |
 | ···k· | `tabs:VersionsPage.floor` | tabs | pages/workforce/arrange/VersionsPage.vue, on 3 pages |  |
 | ···k· | `tabs:ProjectsPage.isOver` | tabs | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
 | ···k· | `tabs:MemoryPage.part` | tabs | pages/workforce/memory/MemoryPage.vue, on 3 pages |  |
@@ -1554,7 +1553,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 221 pages |  |
+| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 219 pages |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue, not reached: it is no part of a page |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
