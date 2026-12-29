@@ -574,6 +574,7 @@ export default {
             each: 'في كلٍّ منها: {said}',
             notMade: 'ما تعذّر فحصه',
             notMadeBody: 'لا يعني هذا أن شيئاً منه سليم.',
+            others: 'الفحوص الأخرى',
             classify: 'حدِّد غرض كل حساب',
             unjudged: {
                 one: 'فحص واحد ترك شيئاً بلا حكم',

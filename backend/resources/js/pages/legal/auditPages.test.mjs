@@ -76,7 +76,8 @@ const audit = (answer, options, look, more = {}) => read('/legal/audit', { [BOOK
 test('what is open leads, the worst of it first, and what nobody could look at stands beside it', async () => {
     const text = await audit(books());
 
-    assert.match(text, /Open findings\n12\n3 of them should not wait\. 2 are new since the run before\./);
+    assert.match(text, /Open findings\n12\n2 are new since the run before\./);
+    assert.match(text, /3 of them should not wait\.\n3Check payment_status\n/, 'and what should not wait is named beside it');
     assert.match(text, /3 of 7 checks could be made\n1 more has been explained\nLooked at on Dec 22, 2026/);
     assert.ok(text.indexOf('Check payment_status') < text.indexOf('Check possible_duplicates'), 'the urgent one comes first');
     assert.match(text, /What could not be looked at\nNone of this is reported as right\.\nCheck bank_statements, Check fixed_assets\nBank statements are not mirrored\./);

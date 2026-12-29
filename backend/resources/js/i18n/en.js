@@ -502,6 +502,7 @@ export default {
             each: 'In each of these: {said}',
             notMade: 'What could not be looked at',
             notMadeBody: 'None of this is reported as right.',
+            others: 'The other checks',
             classify: 'Say what each account is for',
             unjudged: { one: '1 check left something unjudged', other: '{n} checks left something unjudged' },
             nothingFound: { one: '1 check found nothing', other: '{n} checks found nothing' },
