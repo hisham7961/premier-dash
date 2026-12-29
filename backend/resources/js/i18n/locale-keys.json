@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34731,
-    "web_count": 32065,
+    "count": 34732,
+    "web_count": 32066,
     "handset_count": 22541,
     "keys": [
         "abc.bandCount",
@@ -21236,6 +21236,7 @@
         "records.backTo",
         "records.before",
         "records.cashEnd",
+        "records.cashLoose",
         "records.cashStart",
         "records.cashWent",
         "records.closeRows",

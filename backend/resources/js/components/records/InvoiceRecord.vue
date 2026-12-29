@@ -267,10 +267,12 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
             <span v-if="SAID_OF_A_LINE.includes(row.counts_as)" class="line__counts">{{ t(`orders.countsAs.${row.counts_as}`) }}</span>
           </template>
           <template #cell-quantity="{ row }">
-            <bdi>{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</bdi>
-            <span v-if="row.unit" class="line__unit"><bdi>{{ row.unit }}</bdi></span>
-            <!-- Not a dash: a dash beside a quantity is read as a value. The word says what is missing, quietly. -->
-            <span v-else class="line__unit line__unit--missing">{{ t('orders.unitUnknown') }}</span>
+            <span class="line__count">
+              <bdi>{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</bdi>{{ ' ' }}
+              <span v-if="row.unit" class="line__unit"><bdi>{{ row.unit }}</bdi></span>
+              <!-- Not a dash: a dash beside a quantity is read as a value. The word says what is missing, quietly. -->
+              <span v-else class="line__unit line__unit--missing">{{ t('orders.unitUnknown') }}</span>
+            </span>
           </template>
           <template #cell-unit_price="{ row }">
             <FigureText :value="row.unit_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
@@ -376,4 +378,5 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 .line__unit--missing, .line__missing { color: var(--text-3); }
 .line__taxes--unread { font-style: italic; }
 .line__counts { font-weight: 500; }
+@media (max-width: 640px) { .line__count .line__unit { display: inline; } }
 </style>

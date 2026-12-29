@@ -554,6 +554,8 @@ function ariaSort(column) {
     /* One heading by itself says nothing the row does not. */
     .table--folded thead:not(:has(.th--figure)) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
     .table--folded th { padding: 0; border: 0; }
+    .table--folded .th--name { flex: 1 1 0; min-width: 0; }
+    .table--folded .th--figure { flex: 0 1 auto; width: auto; text-align: end; }
     .table--folded th:not(.th--name, .th--figure) { display: none; }
     .table--folded tbody tr { padding-inline-end: calc(var(--inset) + var(--space-6)); }
     .table--folded tbody tr:not(.tr--open) {
@@ -562,6 +564,8 @@ function ariaSort(column) {
         align-items: baseline;
         gap: var(--space-1) var(--space-3);
     }
+    /* Where nothing stands under the name the name has both lines, so that a long one opens no gap beside it. */
+    .table--folded tbody tr:not(.tr--open):not(:has(> .td--second)) { grid-template: 'name figure' auto 'name state' 1fr / minmax(40%, 1fr) fit-content(60%); }
     .table--folded tr:not(.tr--open) > td { display: none; }
     .table--folded tbody tr:not(.tr--open) > td.td--name,
     .table--folded tbody tr:not(.tr--open) > td.td--figure,

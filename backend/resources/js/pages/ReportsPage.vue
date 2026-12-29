@@ -27,6 +27,8 @@ import FileNeeds from '../components/FileNeeds.vue';
 import AnalysisView from '../components/AnalysisView.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import DataTable from '../components/DataTable.vue';
+import ColumnsMenu from '../components/records/ColumnsMenu.vue';
+import FadedEnds from '../components/records/FadedEnds.vue';
 import LedgerTable from '../components/LedgerTable.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
@@ -60,6 +62,7 @@ import {
     savedReports as savedApi,
 } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useShownColumns } from '../composables/useShownColumns.js';
 import { useFilterStore, TAX_PRESENTATIONS } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
@@ -67,7 +70,7 @@ import { useOpenable } from '../composables/useOpenable.js';
 import { isOfAView, planFrom, planned } from '../lib/reportSchedule.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatFacts } from '../lib/format.js';
-import { LEDGER, RECORDS, STATEMENT, passageOf, shapeOf, sidesOf } from '../lib/reportShape.js';
+import { isLack, LEDGER, RECORDS, STATEMENT, passageOf, shapeOf, sidesOf } from '../lib/reportShape.js';
 import { agesOf } from '../lib/owedByAge.js';
 import { definitionFrom, stateFrom } from '../lib/savedReport.js';
 import UiIcon from '../components/UiIcon.vue';
@@ -203,6 +206,10 @@ const tableColumns = computed(() =>
     })),
 );
 
+/** The columns of a register or a table of figures, chosen for each report by itself; a statement and a ledger are read whole. */
+const choice = useShownColumns(() => `report:${report.value?.id ?? ''}`, tableColumns, () => columns.value.find(({ sort: by }) => by && by === meta.value?.sort)?.id);
+const choosesColumns = computed(() => isRecords.value && answerable.value && ![STATEMENT, LEDGER].includes(shape.value) && rows.value.length > 0 && tableColumns.value.length > 3);
+
 /*
  * The answers of a statement, drawn in its head: its own totals of this period with those of the one before. One owner's books in one
  * currency only, and only where there are few enough to be read as one picture.
@@ -229,11 +236,13 @@ const sides = computed(() => {
         { key: 'owed', name: inLocale(found.all, 'line'), total: found.all.amount, items: [partOf(found.owed, 'coral'), partOf(found.own, 'violet')] },
     ];
 });
+/** How many places the server wrote the amounts of the statement with. */
+const moneyPlaces = computed(() => decimalsOf(rows.value.find((row) => row.amount != null)?.amount));
 /** A statement of the cash goes from what there was to what there is, by what each heading came to. */
 const passage = computed(() => {
     const found = isOneBook.value ? passageOf(rows.value) : null;
 
-    return found && [found.start, ...found.moves, found.end].map((row, n, all) => ({ key: row.id, name: inLocale(row, 'line'), short: n === 0 ? t('records.cashStart') : n === all.length - 1 ? t('records.cashEnd') : null, value: n === 0 || n === all.length - 1 ? row.amount : String(row.amount).replace('-', ''), sign: n === 0 || n === all.length - 1 ? 0 : (Number(row.amount) < 0 ? -1 : 1) }));
+    return found && [found.start, ...found.moves, found.end].map((row, n, all) => ({ key: row.id, name: inLocale(row, 'line'), short: n === 0 ? t('records.cashStart') : n === all.length - 1 ? t('records.cashEnd') : isLack(row) ? t('records.cashLoose') : null, value: n === 0 || n === all.length - 1 ? row.amount : String(row.amount).replace('-', ''), sign: n === 0 || n === all.length - 1 ? 0 : (Number(row.amount) < 0 ? -1 : 1) }));
 });
 /*
  * What customers owe by its age, over the list of what is open: the finance page is asked for it over the same days, and says which it is. The
@@ -268,25 +277,18 @@ const most = computed(() => {
     return { currency: currencyOf(top[0], moneyColumn.value), items: top.map((row, n) => ({ key: `${n}`, name: [second, first].filter(Boolean).map(({ id }) => row[id]).filter(Boolean).join(' '), value: row[moneyColumn.value.id], to: documentOf(row) })) };
 });
 watch([moneyColumn, () => answer.data.value], () => { if (moneyColumn.value && isRecords.value && answerable.value) largest.load(); });
-const short = (value) => (value === null || value === undefined ? '–' : formatDecimal(String(value), { compact: true, decimals: 1, locale: locale.value }));
+/** A shortened amount has one place, as in the heads of the registers. */
+const SHORT = 1;
+const short = (value) => (value === null || value === undefined ? '–' : formatDecimal(String(value), { compact: true, decimals: SHORT, locale: locale.value }));
 /** In a small window the list of reports stands behind one press that names the report being read. */
 const isChoosing = ref(false);
 watch(chosen, () => { isChoosing.value = false; });
-/** Whether the list goes on out of sight, at its end and at its beginning: there its edge fades. */
-const hasMore = ref(false);
-const hasEarlier = ref(false);
-function weigh() {
-    const list = rail.value;
-    if (!list) return;
-    hasMore.value = list.scrollTop + list.clientHeight < list.scrollHeight - 4;
-    hasEarlier.value = list.scrollTop > 4;
-}
 /** The chosen one is in view in the list as well, without moving the page. */
 const rail = ref(null);
 watch([chosen, categories], async () => {
     await nextTick();
-    const [list, one] = [rail.value, rail.value?.querySelector('[aria-current]')];
-    weigh();
+    const list = rail.value?.$el;
+    const one = list?.querySelector('[aria-current]');
     if (one && (one.offsetTop < list.scrollTop || one.offsetTop > list.scrollTop + list.clientHeight - 60)) list.scrollTop = one.offsetTop - list.clientHeight / 2;
 });
 /** Whose name a column holds, by the hue of whoever it is. */
@@ -745,7 +747,7 @@ watch(() => filters.analyticsQuery, () => {
             <button v-if="chosen" type="button" class="picker" :aria-expanded="isChoosing" aria-controls="report-list" @click="isChoosing = !isChoosing">
                 <span class="picker__said"><small>{{ t('records.reports') }}</small><strong>{{ label(report) }}</strong></span><UiIcon name="down" :size="20" />
             </button>
-            <nav id="report-list" ref="rail" class="rail" :class="{ 'rail--shut': chosen && !isChoosing, 'rail--more': hasMore, 'rail--before': hasEarlier }" :aria-label="t('reports.catalogue')" @scroll.passive="weigh">
+            <FadedEnds id="report-list" ref="rail" as="nav" class="rail" :class="{ 'rail--shut': chosen && !isChoosing }" :aria-label="t('reports.catalogue')">
                 <!--
                   Saved setups sit at the top of the same list as the reports, because from
                   where the reader stands that is what they are: a report, already set up.
@@ -805,7 +807,7 @@ watch(() => filters.analyticsQuery, () => {
                         <dd>{{ group.needs[locale] }}</dd>
                     </dl>
                 </section>
-            </nav>
+            </FadedEnds>
 
             <!-- The report. -->
             <div class="main">
@@ -833,10 +835,10 @@ watch(() => filters.analyticsQuery, () => {
                 <div v-else :key="chosen" class="report reveal">
                     <ReportHead :name="label(report)" :says="inLocale(report, 'description')" :drawn="drawnAs">
                         <template v-if="sides" #drawing><Sides :label="drawnAs" :sides="sides" :say="short" /></template>
-                        <template v-else-if="passage" #drawing><Waterfall :label="drawnAs" :steps="passage" :currency="inMoney" :decimals="0" :height="250" :glass="false" /></template>
+                        <template v-else-if="passage" #drawing><Waterfall :label="drawnAs" :steps="passage" :currency="inMoney" :decimals="moneyPlaces" :height="250" :glass="false" /></template>
                         <template v-else-if="ageing" #drawing>
                             <div class="owes">
-                                <p class="owes__all"><FigureText :metric="ageing.total" compact :decimals="1" /></p>
+                                <p class="owes__all"><FigureText :metric="ageing.total" compact :decimals="SHORT" /></p>
                                 <PartsBand :label="drawnAs" :items="agesOf(ageing, t)" :say="short" />
                                 <template v-if="most"><p class="owes__next">{{ t('records.largest', { currency: most.currency }) }}</p><Lanes :label="t('records.largest', { currency: most.currency })" :items="most.items" :say="short" hue="coral" thin /></template>
                             </div>
@@ -912,7 +914,7 @@ watch(() => filters.analyticsQuery, () => {
                             marked
                         />
                     </ReportHead>
-                    <FilterBar v-if="groupingOptions.length || grainOptions.length || report?.responds_to_tax || viewOptions.length > 1">
+                    <FilterBar v-if="groupingOptions.length || grainOptions.length || report?.responds_to_tax || viewOptions.length > 1 || choosesColumns">
                         <UiField v-if="groupingOptions.length" :label="t('reports.grouping')">
                             <UiSelect
                                 :model-value="grouping ?? ''"
@@ -933,6 +935,7 @@ watch(() => filters.analyticsQuery, () => {
                         <UiField v-if="viewOptions.length > 1" :label="t('reports.viewLabel')">
                             <UiSelect v-model="view" :options="viewOptions" />
                         </UiField>
+                        <ColumnsMenu v-if="choosesColumns" :choice="choice" />
                     </FilterBar>
 
                     <!--
@@ -946,7 +949,7 @@ watch(() => filters.analyticsQuery, () => {
                         <LedgerTable v-else-if="shape === LEDGER && rows.length" :columns="columns" :rows="rows" :caption="label(report)" :document-of="documentOf" />
                         <DataTable
                             v-else
-                            :columns="tableColumns"
+                            :columns="choice.shown.value"
                             :rows="rows"
                             :adds-up="(row) => row.level === 'total'"
                             :sort="meta?.sort"
@@ -1127,7 +1130,6 @@ watch(() => filters.analyticsQuery, () => {
     position: relative;
     padding: var(--space-3);
     max-height: calc(100vh - 32px);
-    overflow-y: auto;
 }
 /*
  * Narrower than two columns, the catalogue sits above the report rather than beside it, and a
@@ -1138,10 +1140,6 @@ watch(() => filters.analyticsQuery, () => {
     .rail { max-height: 60vh; }
     .rail--shut { display: none; }
 }
-/* An edge the list goes on behind fades, so that no name is cut across its letters. */
-.rail--more { mask-image: linear-gradient(var(--text) calc(100% - var(--space-8)), transparent); }
-.rail--before { mask-image: linear-gradient(transparent, var(--text) var(--space-7)); }
-.rail--more.rail--before { mask-image: linear-gradient(transparent, var(--text) var(--space-7), var(--text) calc(100% - var(--space-8)), transparent); }
 .picker { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 56px; padding: var(--space-2) var(--space-5); border: 0; border-radius: var(--corner-tile); background: var(--tile); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .picker__said { display: grid; line-height: var(--leading-head); }
 .picker small { font-size: var(--type-0); color: var(--text-2); }

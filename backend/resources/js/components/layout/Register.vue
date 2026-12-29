@@ -179,6 +179,7 @@ const BUTTON = [64, 64];
 .reg__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 /* The place a figure will take, while it is on its way: the line keeps its height so nothing under it jumps. */
 .reg__coming { display: inline-block; inline-size: 3ch; block-size: 0.62em; border-radius: var(--corner-mark); background: var(--up); }
+:is(.reg__second, .reg__matter, .reg__block) > .reg__coming { font-size: var(--figure-large); }
 
 /* What wants somebody. Where nothing waits it is a piece like the others. */
 .reg__wait { flex: none; display: grid; inline-size: 310px; padding: 0; border: 0; border-radius: var(--corner-tile); background: none; color: inherit; font: inherit; text-align: start; }

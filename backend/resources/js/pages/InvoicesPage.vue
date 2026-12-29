@@ -200,7 +200,7 @@ watch(() => filters.query, () => owed.load(), { deep: true });
             :on="on"
             opening="across"
             :coming="isComing"
-            :drawn="t('records.owedByAge', { currency: capital?.receivables?.currency ?? '' })"
+            :drawn="capital?.receivables?.currency ? t('records.owedByAge', { currency: capital.receivables.currency }) : null"
             @lens="choose"
         >
             <template v-if="ages.length" #drawing><PartsBand :label="t('records.owedByAge', { currency: capital?.receivables?.currency ?? '' })" :items="ages" :say="short" /></template>

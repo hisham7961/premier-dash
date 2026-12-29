@@ -307,9 +307,10 @@ html[dir='rtl'] .statement .is-lack > :first-child { --lack: -5px; }
     .argued__point { grid-template-columns: minmax(0, 1fr); }
     .statement .is-total { font-weight: var(--weight-name); }
     .statement .is-total:not(.is-part) { margin-inline: var(--space-2); padding: var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
-    .statement .is-total > :is(*, :first-child, :last-child) { padding: 0; border: 0; background: none; box-shadow: none; }
+    /* The row is the band here, so its cells have none of their own. */
+    .statement tbody tr.is-total.is-total > :is(*, :first-child, :last-child) { padding: 0; border: 0; background: none; box-shadow: none; }
     .statement .is-total + .is-total { margin-block-start: var(--space-2); }
-    .statement .is-answer { background: var(--bone); }
-    .statement .is-lack { background: color-mix(in srgb, var(--coral-hue) 16%, var(--tile)); }
+    .statement .is-total.is-answer:not(.is-part) { background: var(--bone); }
+    .statement .is-total.is-lack:not(.is-part) { background: color-mix(in srgb, var(--coral-hue) 16%, var(--tile)); }
 }
 </style>

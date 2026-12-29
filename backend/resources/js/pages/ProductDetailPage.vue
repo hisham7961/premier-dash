@@ -455,6 +455,7 @@ watch(() => route.params.id, () => load());
                 :figure-label="available ? formatFacts([label('revenue'), periodSaid(data?.meta?.range, t, locale)], locale) : null"
                 :told="available ? facts : []"
                 :stands-in="isOut ? 'lime' : null"
+                :stands="isOut ? 156 : 134"
             >
                 <template v-if="available" #figure><FigureText :metric="period.revenue" reason /></template>
                 <template v-if="available" #says>

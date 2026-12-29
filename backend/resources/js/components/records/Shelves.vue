@@ -50,7 +50,7 @@ const away = (one) => (near.value ?? chosen.value) !== null && (near.value ?? ch
 .shelves__way:focus-visible { outline-offset: 4px; border-radius: var(--corner-small); }
 .shelves__name { padding-block-end: var(--space-1); font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-head); color: var(--text-2); overflow-wrap: anywhere; }
 .shelves__held { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); text-align: end; }
-.shelves__board { --box: clamp(6px, calc((100cqi - 340px) / var(--cols) - 3px), 28px); display: grid; grid-template-rows: repeat(2, var(--box)); grid-auto-flow: column; grid-auto-columns: var(--box); gap: 3px; justify-content: start; padding: 0 var(--space-2) 3px; border-block-end: 5px solid var(--rest-lit); border-radius: 0 0 var(--corner-mark) var(--corner-mark); transition: opacity var(--time-quick) var(--spring), border-color var(--time-quick) var(--spring); }
+.shelves__board { --box: clamp(6px, calc((100cqi - 340px) / var(--cols) - var(--space-1)), 28px); display: grid; grid-template-rows: repeat(2, var(--box)); grid-auto-flow: column; grid-auto-columns: var(--box); gap: var(--space-1); justify-content: start; padding: 0 var(--space-2) var(--space-1); border-block-end: 5px solid var(--rest-lit); border-radius: 0 0 var(--corner-mark) var(--corner-mark); transition: opacity var(--time-quick) var(--spring), border-color var(--time-quick) var(--spring); }
 .shelves__board i { border-radius: var(--corner-mark); background: linear-gradient(165deg, var(--hue-lit), var(--hue) 60%); }
 /* The boxes step back, the words stay: they are the way to the others. */
 .is-quiet .shelves__board { opacity: 0.4; }
@@ -58,6 +58,6 @@ const away = (one) => (near.value ?? chosen.value) !== null && (near.value ?? ch
 [aria-pressed='true'] .shelves__name { color: var(--text); font-weight: var(--weight-name); }
 @media (hover: hover) { .shelves__way:hover .shelves__name { color: var(--text); text-decoration: underline; text-underline-offset: 4px; } }
 .shelves__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
-@media (max-width: 640px) { .shelves__all { grid-template-columns: minmax(0, 1fr) auto; } .shelves__board { grid-column: 1 / -1; --box: 1.9cqi; gap: 2px; } }
+@media (max-width: 640px) { .shelves__all { grid-template-columns: minmax(0, 1fr) auto; } .shelves__board { grid-column: 1 / -1; --box: min(calc((100cqi - var(--space-4)) / var(--cols) - var(--space-1)), 28px); } }
 @media (prefers-reduced-motion: no-preference) { .shelves__board { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 60ms) both; } }
 </style>

@@ -163,6 +163,8 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
 </template>
 
 <style scoped>
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .ship { display: grid; gap: var(--frame-gap); min-width: 0; }
 .ship__none { padding: var(--space-4) var(--table-inset); }
 .line__sku { display: block; font-family: var(--font-mono); font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }

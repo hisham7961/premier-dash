@@ -49,6 +49,7 @@ import Shelves from '../components/records/Shelves.vue';
 import HeadFigure from '../components/records/HeadFigure.vue';
 import Party from '../components/records/Party.vue';
 import DataTable from '../components/DataTable.vue';
+import ColumnsMenu from '../components/records/ColumnsMenu.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
@@ -59,6 +60,7 @@ import Register from '../components/layout/Register.vue';
 import StockItemRow from '../components/inventory/StockItemRow.vue';
 import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useShownColumns } from '../composables/useShownColumns.js';
 import { useComing } from '../composables/useComing.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useCounts } from '../composables/useCounts.js';
@@ -248,6 +250,10 @@ const lotColumns = computed(() => [
     { key: 'quantity', label: t('stock.quantity'), sortable: true, align: 'end', numeric: true },
 ]);
 
+/** The columns of the two tables; the list of items is not one. */
+const tableColumns = computed(() => (tab.value === 'lots' ? lotColumns.value : balanceColumns.value));
+const choice = useShownColumns(() => `stock.${tab.value}`, tableColumns, () => meta.value?.sort);
+
 const DEFAULT_SORT = {
     items: { sort: 'quantity', direction: 'desc' },
     balances: { sort: 'quantity', direction: 'desc' },
@@ -410,6 +416,7 @@ onMounted(() => {
                             @update:model-value="setSort({ sort: $event, direction: 'desc' })"
                         />
                     </UiField>
+                    <ColumnsMenu v-if="tab !== 'items'" :choice="choice" />
                 </FilterBar>
             </template>
 
@@ -443,7 +450,7 @@ onMounted(() => {
 
             <DataTable
                 v-else
-                :columns="tab === 'balances' ? balanceColumns : lotColumns"
+                :columns="choice.shown.value"
                 :rows="rows"
                 :sort="meta?.sort"
                 :direction="meta?.direction"

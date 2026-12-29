@@ -272,7 +272,12 @@ function bandFor(cuts, score, descending) {
 .segments { display: grid; gap: var(--space-4); min-width: 0; }
 /* What wants somebody ends on the line of the drawing beside it, and its figure is as large as that room. */
 .segments :deep(.gripping__beside > .needs) { flex: 1 1 auto; }
-.segments :deep(.needs__rest) { flex: 0.7 1 auto; }
+.segments :deep(.needs__rest) { flex: 0.7 1 auto; display: flex; flex-direction: column; padding-block: var(--space-3); }
+/* What waits after it has the same figure over the same kind of sentence, at the ends of its own piece. */
+.segments :deep(.needs__others) { flex: 1; display: flex; flex-direction: column; }
+.segments :deep(.needs__others li) { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.segments :deep(.needs__rowFigure) { font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.segments :deep(.needs__row) { align-items: flex-start; }
 /* One of them is always chosen, so the others keep their words and only their bars step back. */
 .segments :deep(.bars__row.is-away) { opacity: 1; }
 .segments :deep(.bars__row.is-away .bars__bar) { opacity: 0.5; }
