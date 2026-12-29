@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35325,
-    "web_count": 32543,
+    "count": 35327,
+    "web_count": 32545,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -21897,6 +21897,8 @@
         "reports.export",
         "reports.exportFailed",
         "reports.exportQueued",
+        "reports.find",
+        "reports.findNone",
         "reports.format",
         "reports.generated",
         "reports.grouping",

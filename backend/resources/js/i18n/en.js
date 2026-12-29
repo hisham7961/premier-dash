@@ -12145,6 +12145,8 @@ export default {
         title: 'Reports Centre',
         subtitle: 'Pick a report; it is answered by the same engine as the dashboard.',
         catalogue: 'Reports',
+        find: 'Find a report by name',
+        findNone: 'No report carries these words.',
         pickTitle: 'Choose a report',
         pickBody: 'Each says what it measures and what it needs, and is run over the period above.',
         unavailable: 'Not available',
