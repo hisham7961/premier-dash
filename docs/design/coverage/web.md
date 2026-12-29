@@ -20,8 +20,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1360 | 850 | 1537 | 0 |
-| Tables | 34 | 0 | 23 | 0 |
+| Parts | 1361 | 850 | 1538 | 0 |
+| Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
 | All | 3129 | 1623 | 3323 | 3 |
 
@@ -363,7 +363,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `panel:ChangePage` | panel | in it | |
 | | `part:legal/source/ChangeReading`, `part:legal/source/WhatToDo`, `part:legal/source/WhomItConcerns` | part | in it | |
 | r···j | `web:legal.taxWorking` | T5 Record | `/legal/tax-position/workings/:working`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····· | `web:legal.scenarioCompare` | T8 Workbench | `/legal/simulator/compare/:scenarios([\d,]+)` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.scenarioCompare` | T8 Workbench | `/legal/simulator/compare/:scenarios([\d,]+)` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ···k· | `web:legal.review` | T5 Record | `/legal/workspace/reviews/:review` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `steps:ReviewPage` | steps | in it | |
 | | `part:legal/workspace/ReviewStep` | part | in it | |
@@ -566,8 +566,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:legal.controls.requirement` | T5 Record | `/legal/controls/:module/requirements/:requirement` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····· | `web:legal.technology.record` | T5 Record | `/legal/technology/:module/records/:record` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····· | `web:legal.technology.requirement` | T5 Record | `/legal/technology/:module/requirements/:requirement` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····· | `web:legal.controls.module` | T5 Record | `/legal/controls/:module` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····· | `web:legal.technology.module` | T5 Record | `/legal/technology/:module` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.controls.module` | T5 Record | `/legal/controls/:module` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.technology.module` | T5 Record | `/legal/technology/:module` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ···k· | `web:legal.status` | T3 Register | `/legal/status` | loading, error, forbidden, offline, old, empty, unknown, off, sending, done, refused, waiting |
 | | `filter:StatusPage` | filter | in it | |
 | | `part:legal/duty/DutiesOfEach`, `part:legal/duty/EarlierPeriods`, `part:legal/duty/RestsOn` | part | in it | |
@@ -641,8 +641,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `panel:MailboxPanel` | panel | in it | |
 | | `filter:CorrespondencePage` | filter | in it | |
 | | `part:legal/letters/LetterDialog`, `part:legal/letters/LetterRows`* | part | in it | |
-| ····· | `web:legal.controls` | T3 Register | `/legal/controls` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····· | `web:legal.technology` | T3 Register | `/legal/technology` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.controls` | T3 Register | `/legal/controls` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.technology` | T3 Register | `/legal/technology` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····· | `web:legal.products` | T3 Register | `/legal/products` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ····· | `web:legal.industries` | T3 Register | `/legal/industries` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.industries.form.recordTitle`, `dialog:legal.industries.form.placeTitle` | dialog | in it | |
@@ -1567,7 +1567,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 235 pages |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 239 pages |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:PeriodPicker` | filter | components/legal/PeriodPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
