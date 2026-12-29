@@ -12,10 +12,11 @@ import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../kit/bar.dart' show HeadOfPlaces;
+import '../kit/act.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/company_switch.dart' show CompaniesAtHand;
-import '../widgets/primitives.dart' show isolated;
+import '../widgets/primitives.dart' show ProseText, isolated;
 import '../kit/segments.dart';
 import '../kit/sheet.dart';
 
@@ -410,16 +411,16 @@ class _FilterSheetState extends State<_FilterSheet> {
   );
 
   /// Every company there is, named one by one: a request that names none is answered for one.
-  Widget _allCompanies(Strings strings) => FilterChip(
-    label: Text(strings('filters.allCompanies')),
-    selected: _everyCompany,
-    onSelected: (_) => _choose({for (final company in widget.filters.available) company.id}),
+  Widget _allCompanies(Strings strings) => ChoiceRow(
+    strings('filters.allCompanies'),
+    isChosen: _everyCompany,
+    onTap: () => _choose({for (final company in widget.filters.available) company.id}),
   );
 
-  Widget _companyChip(Company company) => FilterChip(
-    label: Text(company.displayName),
-    selected: !_everyCompany && _companies.contains(company.id),
-    onSelected: (_) => _choose(
+  Widget _company(Company company) => ChoiceRow(
+    company.displayName,
+    isChosen: !_everyCompany && _companies.contains(company.id),
+    onTap: () => _choose(
       companyTapped(
         {..._companies},
         company.id,
@@ -470,6 +471,8 @@ class _FilterSheetState extends State<_FilterSheet> {
         if (company.currency != null) company.currency!,
     }.toList()..sort();
 
+    final label = context.type.labelMedium?.copyWith(color: context.shades.text2);
+
     return AboveKeys(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -477,158 +480,55 @@ class _FilterSheetState extends State<_FilterSheet> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Text(strings('filters.title'), style: Theme.of(context).textTheme.titleLarge),
+            child: Text(strings('filters.title'), style: context.type.titleLarge),
           ),
           const SizedBox(height: Space.two),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.four),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
+                spacing: Space.two,
                 children: [
-                  Text(strings('filters.period'), style: Theme.of(context).textTheme.labelSmall),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 0,
-                    children: [
-                      for (final preset in FiltersController.presets)
-                        ChoiceChip(
-                          label: Text(strings('range.$preset')),
-                          selected: _preset == preset,
-                          onSelected: (_) => setState(() => _preset = preset),
-                        ),
-                      ActionChip(
-                        avatar: const Icon(Signs.period, size: 16),
-                        label: Text(
-                          // The dates the reader has just chosen, in their own language and as
-                          // one isolated run. Two bare ISO dates around an arrow had their ends
-                          // swapped in an Arabic paragraph, so the control confirmed back
-                          // something other than what was set.
-                          _custom == null
-                              ? strings('range.custom')
-                              : formats.range(
-                                      _custom!.start.toIso8601String(),
-                                      _custom!.end.toIso8601String(),
-                                    ) ??
-                                    strings('range.custom'),
-                        ),
-                        onPressed: _pickRange,
-                      ),
-                    ],
-                  ),
-
-                  /*
-               * `available` is the reader's PERMITTED companies — the grant the session
-               * payload carries, which the shell fills this with. It used to be filled from a
-               * silent `GET /api/v1/companies`, which answers with the RESOLVED scope: a single
-               * company for any reader without a stored multi-company choice. This gate was
-               * therefore false for a default reader however many companies they held, and
-               * took the whole company section with it — the chips, the account headings and
-               * the select-all. A switcher has to offer what the reader may choose.
-               */
-                  if (filters.available.length > 1) ...[
-                    const SizedBox(height: 18),
-                    // Keyed so that a reader sent here by the scope control lands on this heading
-                    // rather than at the top of the period chips above it. The key is on the
-                    // heading and not on the chips, so what scrolls into view is the word
-                    // "Companies" and then its controls, rather than controls with no heading.
-                    Text(
-                      key: _companiesSection,
-                      strings('filters.companies'),
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                    const SizedBox(height: 8),
-
-                    /*
-                 * One connected Odoo account is the common case, and a heading that is always
-                 * the same word is noise — so with one account this is exactly the flat row of
-                 * chips it has always been, "All companies" sharing it. The grouping appears
-                 * only once there are two, which is also when the reader needs it: two accounts
-                 * can hold companies whose names read as one.
-                 */
-                    if (!filters.spansAccounts)
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 0,
-                        children: [
-                          if (filters.canCombine) _allCompanies(strings),
-                          for (final company in filters.available) _companyChip(company),
-                        ],
-                      )
-                    else ...[
-                      if (filters.canCombine) _allCompanies(strings),
-                      for (final account in filters.accounts) ...[
-                        if (account.name != null) ...[
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  // A name typed in either script keeps its own direction inside a
-                                  // sheet laid out in the other, without dragging the line's
-                                  // alignment with it.
-                                  isolated(account.name!),
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                              ),
-                              // Present only where it can produce a selection the reader may hold.
-                              // Where it cannot, the account's name stays as a heading: the reader
-                              // is still told which account these companies are in, which is the
-                              // part of V3 §7 that was missing.
-                              if (_mayTakeWhole(account))
-                                TextButton(
-                                  onPressed: () => _takeWhole(account),
-                                  style: TextButton.styleFrom(
-                                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
-                                    minimumSize: const Size(0, 32),
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  child: Text(
-                                    strings('filters.selectConnection'),
-                                    style: const TextStyle(
-                                      fontSize: TypeStep.one,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                            ],
+                  // The same fifteen, by what tells them apart: still running, over, or a number of days.
+                  for (final (words, presets) in _periods) ...[
+                    Text(strings(words), style: label),
+                    Wrap(
+                      spacing: Space.two,
+                      children: [
+                        for (final preset in presets)
+                          Choice(
+                            strings('range.$preset'),
+                            isOn: _preset == preset,
+                            onChange: (_) => setState(() => _preset = preset),
                           ),
-                        ] else
-                          const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 0,
-                          children: [
-                            for (final company in account.companies) _companyChip(company),
-                          ],
-                        ),
                       ],
-                    ],
-                    if (_companies.length > 1) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        strings('filters.addedUp'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                    for (final pair in filters.keptTwiceIn(_companies)) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        strings('filters.keptTwice', {
-                          'one': isolated(pair.one),
-                          'other': isolated(pair.other),
-                        }),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: PremierColors.of(context).warning),
-                      ),
-                    ],
+                    ),
                   ],
-
-                  const SizedBox(height: 18),
-                  Text(strings('filters.taxBasis'), style: Theme.of(context).textTheme.labelSmall),
-                  const SizedBox(height: 8),
+                  ChoiceRow(
+                    strings('range.custom'),
+                    lead: Icon(
+                      Signs.period,
+                      size: 20,
+                      color: _preset == 'custom' ? context.shades.onBone : context.shades.text2,
+                    ),
+                    // The dates the reader has just chosen, in their own language and as one isolated run, so
+                    // that an Arabic paragraph does not swap their ends.
+                    about: _custom == null
+                        ? null
+                        : formats.range(
+                            _custom!.start.toIso8601String(),
+                            _custom!.end.toIso8601String(),
+                          ),
+                    isChosen: _preset == 'custom',
+                    onTap: _pickRange,
+                  ),
+                  // `available` is what the reader may choose, and not what the last answer covered: a switcher
+                  // that offered only the resolved scope would never let a default reader leave it.
+                  if (filters.available.length > 1) ..._companiesOf(strings, label),
+                  const SizedBox(height: Space.two),
+                  Text(strings('filters.taxBasis'), style: label),
                   Segments<String>(
                     choices: [
                       ('excluding_tax', strings('filters.excludingTax')),
@@ -642,31 +542,19 @@ class _FilterSheetState extends State<_FilterSheet> {
                       _tax = _taxBasis == 'including_tax' ? 'including' : 'excluding';
                     }),
                   ),
-
                   if (currencies.length > 1) ...[
-                    const SizedBox(height: 18),
-                    Text(
-                      strings('filters.currency'),
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: Space.two),
+                    Text(strings('filters.currency'), style: label),
                     Wrap(
-                      spacing: 8,
+                      spacing: Space.two,
                       children: [
-                        // No override is a choice, and it needs a chip of its own. Without one the
-                        // row showed nothing selected in the normal case, and a reader who had
-                        // picked a currency could only get back by tapping that chip a second
-                        // time, which nothing on the screen suggests.
-                        ChoiceChip(
-                          label: Text(strings('filters.currencyDefault')),
-                          selected: _currency == null,
-                          onSelected: (_) => setState(() => _currency = null),
-                        ),
-                        for (final code in currencies)
-                          ChoiceChip(
-                            label: Text(code),
-                            selected: _currency == code,
-                            onSelected: (_) => setState(() => _currency = code),
+                        // No override is a choice and has a chip of its own: without one nothing would look
+                        // chosen in the usual case, and a reader who picked a currency would see no way back.
+                        for (final code in [null, ...currencies])
+                          Choice(
+                            code ?? strings('filters.currencyDefault'),
+                            isOn: _currency == code,
+                            onChange: (_) => setState(() => _currency = code),
                           ),
                       ],
                     ),
@@ -678,10 +566,77 @@ class _FilterSheetState extends State<_FilterSheet> {
           // Under the thumb however long the choices are.
           Padding(
             padding: const EdgeInsets.fromLTRB(18, Space.three, 18, Space.four),
-            child: FilledButton(onPressed: _apply, child: Text(strings('filters.apply'))),
+            child: Act(
+              strings('filters.apply'),
+              kind: ActKind.main,
+              isWide: true,
+              onPressed: _apply,
+            ),
           ),
         ],
       ),
     );
   }
+
+  /// The companies, a row each, under the account they came from where there are several.
+  List<Widget> _companiesOf(Strings strings, TextStyle? label) {
+    final filters = widget.filters;
+
+    return [
+      const SizedBox(height: Space.two),
+      // Keyed, so that a reader sent here by the scope control lands on the word and not on nameless choices.
+      Text(key: _companiesSection, strings('filters.companies'), style: label),
+      if (filters.canCombine) _allCompanies(strings),
+      if (!filters.spansAccounts)
+        for (final company in filters.available) _company(company)
+      else
+        for (final account in filters.accounts) ...[
+          if (account.name != null)
+            Row(
+              children: [
+                // A name typed in either script keeps its own direction, and the line its edge.
+                Expanded(child: Text(isolated(account.name!), style: label)),
+                // Only where it can produce a selection the reader may hold. Where it cannot, the name stays a
+                // heading, and still says which account these companies are in.
+                if (_mayTakeWhole(account))
+                  Act(
+                    strings('filters.selectConnection'),
+                    kind: ActKind.plain,
+                    onPressed: () => _takeWhole(account),
+                  ),
+              ],
+            ),
+          for (final company in account.companies) _company(company),
+        ],
+      if (_companies.length > 1)
+        ProseText(strings('filters.addedUp'), style: context.type.bodySmall),
+      for (final pair in filters.keptTwiceIn(_companies))
+        ProseText(
+          strings('filters.keptTwice', {'one': isolated(pair.one), 'other': isolated(pair.other)}),
+          style: context.type.bodySmall?.copyWith(color: context.shades.watch),
+        ),
+    ];
+  }
 }
+
+/// [FiltersController.presets] by what they are: the days of each still run, are over, or are counted back from now.
+final _periods = [
+  for (final (words, own) in [
+    (
+      'filters.running',
+      (String one) => one.startsWith('this_') || one.endsWith('_to_date') || one == 'today',
+    ),
+    (
+      'filters.over',
+      (String one) => one.startsWith('last_') && !one.endsWith('_days') || one == 'yesterday',
+    ),
+    ('filters.counted', (String one) => one.endsWith('_days')),
+  ])
+    (
+      words,
+      [
+        for (final one in FiltersController.presets)
+          if (own(one)) one,
+      ],
+    ),
+];

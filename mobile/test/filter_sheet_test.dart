@@ -24,6 +24,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act, Choice, ChoiceRow;
 import 'package:premier_dashboard/ui/screens/filter_sheet.dart';
 import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -79,15 +80,11 @@ void main() {
     final filters = _controller();
     await _openSheet(tester, filters);
 
-    final chip = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Default'));
-    expect(
-      chip.selected,
-      isTrue,
-      reason: 'null currency should read as the default, not as nothing',
-    );
+    final chip = tester.widget<Choice>(find.widgetWithText(Choice, 'Default'));
+    expect(chip.isOn, isTrue, reason: 'null currency should read as the default, not as nothing');
 
     for (final code in ['KWD', 'AED']) {
-      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, code)).selected, isFalse);
+      expect(tester.widget<Choice>(find.widgetWithText(Choice, code)).isOn, isFalse);
     }
   });
 
@@ -95,15 +92,15 @@ void main() {
     final filters = _controller()..currency = 'AED';
     await _openSheet(tester, filters);
 
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'AED')).selected, isTrue);
+    expect(tester.widget<Choice>(find.widgetWithText(Choice, 'AED')).isOn, isTrue);
 
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Default'));
+    await tester.ensureVisible(find.widgetWithText(Choice, 'Default'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Default'));
+    await tester.tap(find.widgetWithText(Choice, 'Default'));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Default')).selected, isTrue);
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'AED')).selected, isFalse);
+    expect(tester.widget<Choice>(find.widgetWithText(Choice, 'Default')).isOn, isTrue);
+    expect(tester.widget<Choice>(find.widgetWithText(Choice, 'AED')).isOn, isFalse);
   });
 
   testWidgets('tapping a lit currency chip no longer silently clears it', (tester) async {
@@ -113,12 +110,12 @@ void main() {
     final filters = _controller()..currency = 'KWD';
     await _openSheet(tester, filters);
 
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'KWD'));
+    await tester.ensureVisible(find.widgetWithText(Choice, 'KWD'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'KWD'));
+    await tester.tap(find.widgetWithText(Choice, 'KWD'));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'KWD')).selected, isTrue);
+    expect(tester.widget<Choice>(find.widgetWithText(Choice, 'KWD')).isOn, isTrue);
   });
 
   testWidgets('what applies the choices is in sight however long they are', (tester) async {
@@ -127,13 +124,13 @@ void main() {
     addTearDown(tester.view.reset);
     await _openSheet(tester, _controller());
 
-    expect(find.widgetWithText(FilledButton, 'Apply').hitTestable(), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'KWD').hitTestable(), findsNothing);
+    expect(find.widgetWithText(Act, 'Apply').hitTestable(), findsOneWidget);
+    expect(find.widgetWithText(Choice, 'KWD').hitTestable(), findsNothing);
   });
 
   testWidgets('the default chip is written in Arabic too', (tester) async {
     await _openSheet(tester, _controller(), locale: const Locale('ar'));
-    expect(find.widgetWithText(ChoiceChip, 'الافتراضية'), findsOneWidget);
+    expect(find.widgetWithText(Choice, 'الافتراضية'), findsOneWidget);
   });
 
   // ── The tax presentation a two-position control must not destroy ──────────────────────
@@ -159,8 +156,8 @@ void main() {
     /// Open the sheet, change only the period, press Apply.
     Future<void> changeOnlyThePeriod(WidgetTester tester, FiltersController filters) async {
       await openTall(tester, filters);
-      await tapInSheet(tester, find.widgetWithText(ChoiceChip, 'This month'));
-      await tapInSheet(tester, find.widgetWithText(FilledButton, 'Apply'));
+      await tapInSheet(tester, find.widgetWithText(Choice, 'This month'));
+      await tapInSheet(tester, find.widgetWithText(Act, 'Apply'));
     }
 
     for (final presentation in FiltersController.taxPresentations) {
@@ -187,7 +184,7 @@ void main() {
 
       await openTall(tester, filters);
       await tapInSheet(tester, find.text('Including tax'));
-      await tapInSheet(tester, find.widgetWithText(FilledButton, 'Apply'));
+      await tapInSheet(tester, find.widgetWithText(Act, 'Apply'));
 
       expect(filters.tax, 'including');
       expect(filters.taxBasis, 'including_tax');
@@ -201,10 +198,10 @@ void main() {
       filters.addListener(() => notifications++);
 
       await openTall(tester, filters);
-      await tapInSheet(tester, find.widgetWithText(FilterChip, 'Second'));
-      await tapInSheet(tester, find.widgetWithText(ChoiceChip, 'AED'));
-      await tapInSheet(tester, find.widgetWithText(ChoiceChip, 'This month'));
-      await tapInSheet(tester, find.widgetWithText(FilledButton, 'Apply'));
+      await tapInSheet(tester, find.widgetWithText(ChoiceRow, 'Second'));
+      await tapInSheet(tester, find.widgetWithText(Choice, 'AED'));
+      await tapInSheet(tester, find.widgetWithText(Choice, 'This month'));
+      await tapInSheet(tester, find.widgetWithText(Act, 'Apply'));
 
       expect(filters.companyIds, {2});
       expect(filters.currency, 'AED');
@@ -222,7 +219,7 @@ void main() {
       filters.addListener(() => notifications++);
 
       await openTall(tester, filters);
-      await tapInSheet(tester, find.widgetWithText(FilledButton, 'Apply'));
+      await tapInSheet(tester, find.widgetWithText(Act, 'Apply'));
 
       expect(notifications, 0);
     });
@@ -240,8 +237,8 @@ void main() {
     // than a line of text: the first group's companies come before the second's heading.
     final premierHeading = tester.getTopLeft(find.text(isolated('Premier Group'))).dy;
     final nahdaHeading = tester.getTopLeft(find.text(isolated('Nahda Holding'))).dy;
-    final logistics = tester.getTopLeft(find.widgetWithText(FilterChip, 'Premier Logistics')).dy;
-    final nahdaCompany = tester.getTopLeft(find.widgetWithText(FilterChip, 'Nahda Trading')).dy;
+    final logistics = tester.getTopLeft(find.widgetWithText(ChoiceRow, 'Premier Logistics')).dy;
+    final nahdaCompany = tester.getTopLeft(find.widgetWithText(ChoiceRow, 'Nahda Trading')).dy;
 
     expect(premierHeading, lessThan(logistics));
     expect(logistics, lessThan(nahdaHeading));
@@ -254,10 +251,10 @@ void main() {
     await _openSheet(tester, _oneAccount());
 
     expect(find.text(isolated('Premier Group')), findsNothing);
-    expect(find.widgetWithText(FilterChip, 'Cedarline'), findsOneWidget);
-    expect(find.widgetWithText(FilterChip, 'Premier Logistics'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceRow, 'Cedarline'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceRow, 'Premier Logistics'), findsOneWidget);
     expect(
-      find.widgetWithText(TextButton, 'Select all'),
+      find.widgetWithText(Act, 'Select all'),
       findsNothing,
       reason: 'with one account, "this account" and "all companies" are the same selection',
     );
@@ -271,9 +268,9 @@ void main() {
     await _openSheet(tester, filters);
 
     await _takeAccount(tester, 'Premier Group');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.ensureVisible(find.widgetWithText(Act, 'Apply'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.tap(find.widgetWithText(Act, 'Apply'));
     await tester.pumpAndSettle();
 
     expect(filters.companyIds, {1, 2});
@@ -286,7 +283,7 @@ void main() {
     await _openSheet(tester, filters);
 
     await _takeAccount(tester, 'Nahda Holding');
-    await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.tap(find.widgetWithText(Act, 'Apply'));
     await tester.pumpAndSettle();
 
     expect(filters.companyIds, {3}, reason: 'the selection is replaced, not added to');
@@ -302,10 +299,10 @@ void main() {
 
     expect(find.text(isolated('Premier Group')), findsOneWidget, reason: 'the name is still said');
     expect(find.text(isolated('Nahda Holding')), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Select all'), findsOneWidget);
+    expect(find.widgetWithText(Act, 'Select all'), findsOneWidget);
 
     // The one that remains belongs to the single-company account.
-    final control = tester.getTopLeft(find.widgetWithText(TextButton, 'Select all')).dy;
+    final control = tester.getTopLeft(find.widgetWithText(Act, 'Select all')).dy;
     expect(control, greaterThan(tester.getTopLeft(find.text(isolated('Premier Group'))).dy));
     expect(control, closeTo(tester.getTopLeft(find.text(isolated('Nahda Holding'))).dy, 24));
   });
@@ -318,7 +315,7 @@ void main() {
     await _openSheet(tester, filters);
 
     await _tapChip(tester, 'All companies');
-    await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.tap(find.widgetWithText(Act, 'Apply'));
     await tester.pumpAndSettle();
 
     expect(filters.companyIds, {1, 2, 3});
@@ -341,8 +338,8 @@ void main() {
     expect(find.text(added), findsOneWidget);
     expect(find.textContaining('look like one business'), findsNothing);
 
-    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Nahda Trading'));
-    await tester.tap(find.widgetWithText(FilterChip, 'Nahda Trading'));
+    await tester.ensureVisible(find.widgetWithText(ChoiceRow, 'Nahda Trading'));
+    await tester.tap(find.widgetWithText(ChoiceRow, 'Nahda Trading'));
     await tester.pumpAndSettle();
     expect(
       find.text(
@@ -359,9 +356,9 @@ void main() {
       ..companyIds = {1};
     await _openSheet(tester, filters);
 
-    expect(find.widgetWithText(FilterChip, 'All companies'), findsNothing);
+    expect(find.widgetWithText(ChoiceRow, 'All companies'), findsNothing);
     await _tapChip(tester, 'Nahda Trading');
-    await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.tap(find.widgetWithText(Act, 'Apply'));
     await tester.pumpAndSettle();
 
     expect(filters.companyIds, {3}, reason: 'the server refuses the pair on every read');
@@ -380,13 +377,13 @@ void main() {
   testWidgets('with the permission every account can be taken whole', (tester) async {
     await _openSheet(tester, _twoAccounts()..canCombine = true);
 
-    expect(find.widgetWithText(TextButton, 'Select all'), findsNWidgets(2));
+    expect(find.widgetWithText(Act, 'Select all'), findsNWidgets(2));
   });
 
   testWidgets('the select-all is written in Arabic too', (tester) async {
     await _openSheet(tester, _twoAccounts()..canCombine = true, locale: const Locale('ar'));
 
-    expect(find.widgetWithText(TextButton, 'تحديد الكل'), findsNWidgets(2));
+    expect(find.widgetWithText(Act, 'تحديد الكل'), findsNWidgets(2));
   });
 
   testWidgets('the filter button names the account whose figures are on screen', (tester) async {
@@ -526,7 +523,7 @@ void main() {
 
     expect(find.text(isolated('Premier Group')), findsOneWidget);
     expect(find.text(isolated('Nahda Holding')), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Select all'), findsNWidgets(2));
+    expect(find.widgetWithText(Act, 'Select all'), findsNWidgets(2));
   });
 
   testWidgets('the filter button names no account where naming one would guess', (tester) async {
@@ -602,7 +599,7 @@ Future<void> _takeAccount(WidgetTester tester, String account) async {
 
   final control = find.descendant(
     of: find.ancestor(of: heading, matching: find.byType(Row)).first,
-    matching: find.byType(TextButton),
+    matching: find.byType(Act),
   );
 
   expect(control, findsOneWidget, reason: 'no select-all beside $account');
@@ -911,12 +908,12 @@ class _ShellClient extends http.BaseClient {
 /// Build the real shell against that server and hand back the controller it filled.
 /// Taps a company chip, scrolled to first: the sheet is taller than the screen under it.
 Future<void> _tapChip(WidgetTester tester, String label) async {
-  final chip = find.widgetWithText(FilterChip, label);
+  final chip = find.widgetWithText(ChoiceRow, label);
   await tester.ensureVisible(chip);
   await tester.pumpAndSettle();
   await tester.tap(chip);
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.widgetWithText(FilledButton, 'Apply'));
+  await tester.ensureVisible(find.widgetWithText(Act, 'Apply'));
   await tester.pumpAndSettle();
 }
 

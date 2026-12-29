@@ -7406,6 +7406,9 @@ const Map<String, String> _en = {
   'auth.newPassword': 'New password',
   'auth.confirmPassword': 'Confirm new password',
 
+  'filters.running': 'Until today',
+  'filters.over': 'Already over',
+  'filters.counted': 'The last days',
   'filters.title': 'Filters',
   'filters.period': 'Period',
   'filters.companies': 'Companies',
@@ -23026,6 +23029,9 @@ const Map<String, String> _ar = {
   'auth.newPassword': 'كلمة المرور الجديدة',
   'auth.confirmPassword': 'تأكيد كلمة المرور',
 
+  'filters.running': 'حتى اليوم',
+  'filters.over': 'فترات انتهت',
+  'filters.counted': 'آخر الأيام',
   'filters.title': 'عوامل التصفية',
   'filters.period': 'الفترة',
   'filters.companies': 'الشركات',

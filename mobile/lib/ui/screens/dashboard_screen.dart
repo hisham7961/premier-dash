@@ -127,6 +127,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 lead(),
                 if (seesFindings) Aside(waiting()),
               ],
+              if (meta.companies.length > 1)
+                Aside(
+                  _Companies(answer: data, meta: meta, auth: widget.auth, filters: widget.filters),
+                ),
               if (headline['net_profit'] != null || headline['collections'] != null)
                 _Kept(
                   answer: data,
@@ -159,10 +163,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                 ]),
-              if (meta.companies.length > 1)
-                Aside(
-                  _Companies(answer: data, meta: meta, auth: widget.auth, filters: widget.filters),
-                ),
               if (target != null) Aside(_Targets(target: target)),
               Aside(_Position(position: mapOf(data['position']))),
               if (customers.isNotEmpty || headline['active_customers'] != null)

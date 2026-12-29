@@ -35,6 +35,7 @@ import 'package:premier_dashboard/models/records.dart' as api show Page;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act, Signs;
 import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
 import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
@@ -508,7 +509,7 @@ void main() {
 
       await settle();
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Run'));
+      await tester.tap(find.widgetWithText(Act, 'Run'));
       await settle();
 
       expect(client.explored, hasLength(1));
@@ -516,16 +517,20 @@ void main() {
 
       // The reader now changes a control without running it again. The table on screen is
       // still the twenty-row answer.
-      await tester.scrollUntilVisible(find.text('50 rows'), 200);
+      await tester.tap(find.byIcon(Signs.tune));
+      await settle();
+      await tester.ensureVisible(find.text('50 rows'));
       await tester.tap(find.text('50 rows'));
       await settle();
+      await tester.tap(find.byTooltip('Close'));
+      await settle();
 
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Save'));
+      await tester.tap(find.byTooltip('Save'));
       await settle();
 
       await tester.enterText(find.byType(TextField).first, 'Monthly revenue');
       await settle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.tap(find.widgetWithText(Act, 'Save').last);
       await settle();
 
       expect(client.stored, hasLength(1));
