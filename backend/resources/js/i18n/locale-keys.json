@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35323,
-    "web_count": 32541,
+    "count": 35324,
+    "web_count": 32542,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -20202,6 +20202,7 @@
         "look.activeByMonth",
         "look.balance",
         "look.beforeWas",
+        "look.betweenCompanies",
         "look.bubbles",
         "look.bubblesBest",
         "look.bubblesOpen",

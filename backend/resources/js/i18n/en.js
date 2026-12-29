@@ -12687,7 +12687,7 @@ export default {
     },
     look: {
         perOrder: 'Average order', lines: 'Lines', byLine: 'Sales by category', byCountry: 'Sales by country', byPerson: 'Sales by salesperson', activeByMonth: 'Active customers over time',
-        noName: 'Unclassified', others: 'Others', beforeWas: 'Before', ours: 'Ours', owed: 'Owed', dot: 'One dot is {n}', times: 'Times the target', remains: 'Left of every 100 invoiced', collected: 'Collected',
+        noName: 'Unclassified', others: 'Others', betweenCompanies: 'Between the companies', beforeWas: 'Before', ours: 'Ours', owed: 'Owed', dot: 'One dot is {n}', times: 'Times the target', remains: 'Left of every 100 invoiced', collected: 'Collected',
         cash30: 'Course of cash, 30 days', lowest: 'Lowest expected balance', invoicedCollected: 'Invoiced and collected', invoiced: 'Invoiced', whereWent: 'Where every 100 went', cost: 'Cost', spent: 'Expenses', left: 'Kept as profit',
         late: 'Late', onTime: 'On time', days: '{n} days', payers: 'Slowest to pay', more: 'and {n} more', ofLargest: 'of the largest', segments: 'Customer segments', known: 'Known', act: 'Needs action', watch: 'Watch', calm: 'Quiet', unknown: 'Not known',
         ofOwedToUs: 'of what is owed to us',

@@ -38,6 +38,7 @@ import Legend from '../components/marks/Legend.vue';
 import Pair from '../components/marks/Pair.vue';
 import Ring from '../components/marks/Ring.vue';
 import Tiny from '../components/marks/Tiny.vue';
+import Twin from '../components/marks/Twin.vue';
 import Units from '../components/marks/Units.vue';
 import UiIcon from '../components/UiIcon.vue';
 import StateBlock from '../components/StateBlock.vue';
@@ -46,6 +47,7 @@ import { analytics, insights as insightsApi } from '../api/endpoints.js';
 import { nameOf, shortOf, usePanel } from '../composables/usePanel.js';
 import { useResource } from '../composables/useResource.js';
 import { useOpenable } from '../composables/useOpenable.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { scopeNaming } from '../lib/scope.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -214,6 +216,7 @@ const lines = usePanel('category_ranking');
 const lands = usePanel('revenue_by_country');
 const people = usePanel('sales_by_salesperson');
 const taken = usePanel('collection_trend', { byDay: true });
+const houses = usePanel('company_comparison');
 
 const HUES = ['violet', 'azure', 'orchid', 'aqua', 'amber', 'coral'];
 /** The first few of a ranking with their share of the whole, and the rest as one quiet part. */
@@ -231,6 +234,21 @@ const byLine = computed(() => partsOf(lines, 'category', 5));
 const byLand = computed(() => partsOf(lands, 'country', 5));
 const byPerson = computed(() => partsOf(people, 'salesperson', 5));
 const nearLine = ref(null);
+/*
+ * What differs between the companies: what each sold and what of it was left, on one scale. It is asked of the panel that
+ * compares them, so each stands in the reporting currency as the server converted it; with one company in view there is
+ * nothing to compare and the piece is not there.
+ */
+const byHouse = computed(() => (houses.rows.value.length > 1 ? houses.rows.value.map((row) => ({
+    key: String(row.keys?.company), name: row.labels?.company ?? t('look.noName'),
+    first: houses.known(row.metrics.revenue), second: houses.known(row.metrics.gross_profit),
+    share: isAvailable(row.metrics.margin_percent) ? formatPercent(row.metrics.margin_percent.value, { locale: locale.value, decimals: 1 }) : null,
+})) : []));
+/** The two figures by the names the panel itself gives them, so that the basis is the server's word. */
+const houseNames = computed(() => ['revenue', 'gross_profit'].map((id) => { const one = (houses.answer.value?.meta?.definitions ?? []).find((each) => each.id === id); return (locale.value === 'ar' ? one?.label_ar : one?.label) ?? t(`dashboard.${id}`); }));
+const housesEstimated = computed(() => houses.rows.value.some((row) => row.metrics.gross_profit?.state === 'estimated'));
+/* In a small window what else waits follows the matter on the signal, and is not four screens further down. */
+const narrow = useNarrow();
 
 const orders = computed(() => trend.course('order_count').map(({ value }) => value));
 const receipts = computed(() => taken.course('collections').map(({ value }) => value));
@@ -312,7 +330,7 @@ watch(() => filters.query, () => {
                 <template v-if="waiting.length">
                   <div class="needs__top">
                     <p class="needs__kind"><UiIcon :name="waiting[0].icon" :size="16" />{{ waiting[0].kind }}</p>
-                    <h2 class="needs__title"><router-link v-if="opens(waiting[0].to)" :to="opens(waiting[0].to)">{{ waiting[0].title }}</router-link><template v-else>{{ waiting[0].title }}</template></h2>
+                    <h2 class="needs__title" :class="{ 'is-long': waiting[0].title.length > 44 }" dir="auto" :title="waiting[0].title"><router-link v-if="opens(waiting[0].to)" :to="opens(waiting[0].to)">{{ waiting[0].title }}</router-link><template v-else>{{ waiting[0].title }}</template></h2>
                   </div>
                   <div class="needs__more">
                     <div v-if="waiting[0].sides" class="needs__sides">
@@ -326,6 +344,15 @@ watch(() => filters.query, () => {
                 <p v-else class="needs__quiet"><UiIcon name="done" :size="20" />{{ t('insights.quietTitle') }}</p>
               </Piece>
               </template>
+
+              <!-- In a small window what else waits follows the matter on the signal at once. -->
+              <Tile v-if="waiting.length > 1 && narrow" :title="t('insights.title')" to="/insights">
+                <ul class="found">
+                  <li v-for="one in waiting.slice(1)" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
+                    <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span><span dir="auto">{{ one.title }}</span><small>{{ one.kind }}</small></span>
+                  </component></li>
+                </ul>
+              </Tile>
 
               <!-- What was earned, and how much of a hundred stays: an estimate is hatched. -->
               <Tile :hue="isAvailable(headline.net_profit?.current) ? 'violet' : null" :title="t('dashboard.net_profit')" to="/finance">
@@ -348,13 +375,18 @@ watch(() => filters.query, () => {
 
             <TileGrid>
               <!-- The current of the money: in by country, out by cost, and what arrives. -->
-              <Tile v-if="flow" rank="lead" :wide="12" :title="t('current.flow')" :period="[period, t('current.byInvoices')].filter(Boolean).join(' · ')" to="/finance">
+              <Tile v-if="flow" rank="lead" :wide="byHouse.length ? 8 : 12" :title="t('current.flow')" :period="[period, t('current.byInvoices')].filter(Boolean).join(' · ')" to="/finance">
                 <River v-model:near="nearFlow" v-bind="flow" :label="t('current.flowLabel')" :height="300" />
+              </Tile>
+
+              <!-- What differs between the companies: what each sold and what of it was left, on one scale. -->
+              <Tile v-if="byHouse.length" :wide="flow ? 4 : 12" :title="t('look.betweenCompanies')" :period="housesEstimated ? t('metric.estimate') : null" to="/statistics">
+                <Twin :class="{ push: flow }" :items="byHouse" :names="houseNames" :label="t('look.betweenCompanies')" :height="232" :lying="!flow" :currency="houses.currency.value ?? money.currency" />
               </Tile>
 
               <!-- Where the money stands: ours stands up, what is owed hangs under the line. -->
               <Tile :tall="2" :title="t('dashboard.position')">
-                <Blocks v-if="standsAs.length" :items="standsAs" :label="t('dashboard.position')" :height="310" :currency="money.currency" :decimals="money.decimals" />
+                <Blocks v-if="standsAs.length" :items="standsAs" :label="t('dashboard.position')" :height="350" :currency="money.currency" :decimals="money.decimals" />
                 <Untold :class="{ gap: standsAs.length }" :groups="stands.untold" />
               </Tile>
 
@@ -376,7 +408,7 @@ watch(() => filters.query, () => {
                     <div><dt>{{ t('targets.target') }}</dt><dd><FigureText :metric="targets[0].target" /></dd></div>
                   </dl>
                   <p v-if="targets[0].pace" class="quiet target__pace">{{ targets[0].pace }}</p>
-                  <Units class="push" :percent="targets[0].percent" :label="`${t('look.times')}: ${targets[0].percent}%`" style="--units: 120px" />
+                  <Units class="target__units" hue="teal" :percent="targets[0].percent" :label="`${t('look.times')}: ${targets[0].percent}%`" />
                   <ul v-if="targets.length > 1" class="target__others"><li v-for="one in targets.slice(1)" :key="one.key"><span>{{ one.name }}</span><FigureText v-if="one.percent" :value="one.percent" kind="percent" /><small v-else>{{ t('targets.achievementUnknown') }}</small></li></ul>
                 </template>
                 <template v-else-if="targets[0]"><p class="mid big"><FigureText :metric="targets[0].target" /></p><p class="quiet">{{ targets[0].why }}</p></template>
@@ -401,10 +433,10 @@ watch(() => filters.query, () => {
                 <Hills :items="byLand" :label="t('look.byCountry')" :height="168" :currency="money.currency" :decimals="money.decimals" />
                 <Legend class="gap" :items="byLand" />
               </Tile>
-              <Tile v-if="waiting.length > 1" :title="t('insights.title')" :wide="byLine.length && byLand.length ? 3 : byLine.length ? 7 : byLand.length ? 8 : 12" to="/insights">
+              <Tile v-if="waiting.length > 1 && !narrow" :title="t('insights.title')" :wide="byLine.length && byLand.length ? 3 : byLine.length ? 7 : byLand.length ? 8 : 12" to="/insights">
                 <ul class="found">
                   <li v-for="one in waiting.slice(1)" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
-                    <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span>{{ one.title }}<small>{{ one.kind }}</small></span>
+                    <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span><span dir="auto">{{ one.title }}</span><small>{{ one.kind }}</small></span>
                   </component></li>
                 </ul>
               </Tile>
@@ -421,7 +453,7 @@ watch(() => filters.query, () => {
                 </dl>
                 <Untold class="gap" :groups="headlines.untold" />
               </Tile>
-              <Tile v-if="byPerson.length" :title="t('look.byPerson')" :period="t('current.byOrders')" :wide="4">
+              <Tile v-if="byPerson.length" class="single" :title="t('look.byPerson')" :period="t('current.byOrders')" :wide="4">
                 <ol class="ranks">
                   <li v-for="(one, i) in byPerson.filter(({ isRest }) => !isRest)" :key="one.key">
                     <span class="ranks__no">{{ i + 1 }}</span><span class="ranks__name" dir="auto">{{ one.name }}</span><b class="num">{{ formatDecimal(one.value, { decimals: 0, compact: true, locale }) }}</b>
@@ -465,9 +497,14 @@ watch(() => filters.query, () => {
 .moved { display: inline-flex; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--control); }
 
 .needs { display: flex; flex-direction: column; }
-.needs__top { display: grid; align-content: center; gap: var(--space-1); block-size: 82px; padding-inline: var(--space-5); }
+.needs__top { display: grid; align-content: center; gap: var(--space-1); min-block-size: 82px; padding-inline: var(--space-5); }
+.is-gripping .needs__top { block-size: 82px; }
+.gripping:not(.is-gripping) .needs__top { padding-block: var(--space-4) var(--space-2); }
 .needs__kind { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: 500; }
-.needs__title { margin: 0; font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-name); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.needs__title { margin: 0; font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-name); text-align: match-parent; overflow-wrap: anywhere; }
+/* Over the shoulder of the lead there is room for two lines, and a long name takes them a size smaller. */
+.is-gripping .needs__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.is-gripping .needs__title.is-long { font-size: var(--type-3); }
 .needs__title a { color: inherit; text-decoration: none; }
 .needs__more { display: flex; flex: 1; align-items: end; gap: var(--space-4); padding: 0 var(--space-5) var(--space-4); }
 .needs__sides { display: grid; grid-template-columns: auto minmax(0, 1fr); flex: 1; gap: var(--space-2); }
@@ -484,7 +521,7 @@ watch(() => filters.query, () => {
 
 .profit__under { display: flex; justify-content: space-between; margin: var(--space-2) 0 0; font-size: var(--type-0); line-height: var(--leading-head); }
 
-.people { display: flex; gap: var(--space-5); margin: 0 0 var(--space-2); }
+.people { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-2); }
 .people div { display: flex; align-items: baseline; gap: var(--space-2); }
 .people dd { margin: 0; font-size: var(--type-6); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .people dt { font-size: var(--type-1); color: var(--text-3); }
@@ -495,6 +532,8 @@ watch(() => filters.query, () => {
 .target__facts dt { color: var(--text-2); }
 .target__facts dd { margin: 0; }
 .target__pace { margin: var(--space-1) 0 0; }
+/* The capsules take the room the piece has: a share of the goal is read from how far one is filled. */
+.target__units { flex: 1; --units: auto; min-block-size: 72px; max-block-size: 240px; margin-block: var(--space-4) var(--space-2); }
 .target__others { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .target__others li { display: flex; justify-content: space-between; gap: var(--space-3); }
 
@@ -503,6 +542,7 @@ watch(() => filters.query, () => {
 .found { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); flex: 1 !important; align-content: space-evenly; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .found :is(a, li > span) { display: flex; gap: var(--space-3); align-items: center; min-height: 56px; color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .found i { display: grid; place-items: center; flex: none; inline-size: 38px; block-size: 38px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--hue) 20%, transparent); color: var(--hue); }
+.found span > span { display: block; text-align: match-parent; }
 .found small { display: block; font-size: var(--type-0); color: var(--text-3); }
 .found a:hover span { text-decoration: underline; }
 
@@ -528,6 +568,14 @@ watch(() => filters.query, () => {
 .is-gripping .lead__name { max-inline-size: calc(100% - var(--reach)); }
 .is-gripping .needs__more { margin-inline-start: var(--reach); }
 @media (max-width: 640px) { :is(.lead, .needs__top, .needs__more) { padding-inline: var(--space-4); } }
+/* On a phone a headline figure is one row: its name and the figure, and under them now against before with how it moved. */
+@media (max-width: 640px) {
+    .figures { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .figures > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); }
+    .figures dd { font-size: var(--type-3); text-align: end; }
+}
+/* Three counts of three digits have no room beside their names on a phone: each name goes under its count. */
+@media (max-width: 640px) { .people { justify-content: space-between; } .people div { flex-direction: column; gap: 0; } .people dd { font-size: var(--type-5); } }
 /* In two columns a tile with nothing beside it takes the row. */
 @media (min-width: 720px) and (max-width: 1099px) { .single { grid-column: 1 / -1; } }
 </style>
