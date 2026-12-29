@@ -185,3 +185,52 @@ left empty. `charts/ChartFrame`'s own words now say that a title names and never
 so on `/finance` the signal still reads «5,307,700.600 KWD مستحق منذ أكثر من 90 يوماً» as a heading
 with a figure in it. Making that right means deciding what a waiting matter is — a named panel with
 a figure, or a sentence — which is the owner's call and not a sweep's. It is written up as a finding.
+
+## The group, the documents of money and the cash ahead, thought anew (29 December 2026)
+
+| Page | What it answers | What leads |
+|---|---|---|
+| `/finance` | Did the business make money, and where did it go? | the net profit over the falls |
+| `/invoices` | Who has not paid, and since when? | what is owed as a band by its age, the overdue on the signal |
+| `/invoices/:id` | What is still open, and what stands behind it? | the amount outstanding on its colour |
+| `/finance/account-kinds` | What was spent that nobody has said the kind of? | the amount as the hatched end of all that was spent |
+| `/finance/consolidation` | Which groups are there, and what did each come to? | the latest group with its result |
+| `…/:group` | What did the group come to, and what keeps its report from being whole? | the result over the falls; what waits, on the signal |
+| `…/reports` | Which report is the one to read? | the reports as bars on a line of time |
+| `…/reports/:report` | What is left once the dealings between the companies are taken out? | the result over the falls, what is owned against what is owed |
+| `…/lines/:line` | What is this line made of? | its amount, over the way from the companies to the group |
+| `…/parts/:part` | Which entries of the books is this amount? | the amount here and in the books, with the rate between them |
+| `…/matches` | Are these two documents one dealing? | the two documents face to face, their difference hatched |
+| `…/entries`, `…/entries/:paper` | What did the group itself correct, and does it count? | the state, with the way to approval; debit against credit |
+| `…/structures`, `…/policies`, `…/charts` | What is in force today? | the version in force as a numbered block |
+| `…/:paper` of each | What does this version say, and is it approved? | the state, with this reader's act on the signal |
+| `/cash-flow` | On which day does the cash run out? | that day, over the balance day by day |
+| `/payments` | What came in, and which money has no home? | what was collected; the unmatched on the signal |
+| `/payments/:id` | What did this money settle? | the amount on its colour |
+
+### What moved where
+
+| It was | It is now |
+|---|---|
+| working capital: a row of four figures, then the ages | the ages line by line with their total, beside what came in; what is owed, owing and in hand is said once, above |
+| the way to the kinds of accounts, twice on `/finance` | the one on the signal |
+| an invoice's settlements, reversals and sources, a box each whether there are any or not | the papers there are, side by side; what there is none of is one line |
+| "matched" on every payment | nothing; the one that is not matched says so |
+| accounts without a kind in two sections, open and settled | one list, what is open first, beside the account that is read |
+| the reports of a group in a table | bars on a line of time, each with its kind, its reach and whether it is whole |
+| the columns of a report in which every figure is nought | gone from the statement, which says the total alone |
+| pairs of documents in a table with their marks, acts in the row | a list, and the pair that is read as two bars on one scale with the decision under them |
+| a document in a cell of that table | its side of the pair |
+| documents without a pair in one table | two columns, what was sold and what was bought |
+| contacts to settle in rows | a tile each, with the likely companies as buttons |
+| an entry's lines in a table of debit and credit | two sides facing each other |
+| the state of a paper as a word in its head, the acts in the bar | the state in large with the way to approval; the act of this reader on the signal, the others in the bar |
+| the companies of a structure in a table | a band each: solid is the group's, hatched is of others |
+| the accounts of a company chosen from a list | the companies pressed, with a band of what is placed |
+| warnings of the cash plan before the drawing | the day the cash goes under, as the figure that leads; the warnings under the drawing |
+| the opening balance of every period | left out: it is the closing balance of the period before |
+| periods in which nothing moves, in the table | behind "every period" |
+| payments of taxes, duties and scenarios in tables | rows on the day they fall due, hatched, with what the statement counts of each |
+
+**What binds others here.** `planning/DueRows` is how payments that are expected are listed. `lib/groupDrawing.js` makes the falls and the two
+sides of a report, and gives nothing where the parts do not come to the server's totals. Amounts of two currencies are never drawn on one scale.

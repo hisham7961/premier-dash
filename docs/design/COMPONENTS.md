@@ -55,6 +55,15 @@ A row that is pointed at and its place in a drawing share one `near`: the page h
 
 ---
 
+| Part | What it is |
+|---|---|
+| `planning/DueRows` | Payments that are expected and on no bill, each on its day with a hatched bar, and what a statement counts of it |
+| `consolidation/ReportLead`, `ReportPeriods` | The result of a group over its falls; its reports as bars on a line of time |
+| `consolidation/MatchReading` | Two documents face to face on one scale, their difference hatched, with the decision under them |
+| `consolidation/PaperLead` | The state of a paper, its way to approval and the act of this reader |
+| `consolidation/HeldCompanies` | The companies of a group as bands: what it owns is solid, what others own is hatched |
+| `accounts/KindLead` | A part nobody can explain, as the hatched end of the whole |
+
 ## The shared parts as they were counted
 
 Counted on 27 December 2026 at `eabc9b7b5`, over 1,621 Vue files and 1,041 Dart files (without the dictionaries). "Reach" is how many of the 428 web pages have the part somewhere beneath them; "files" is how many files bring it in. Every page and what it holds is in `coverage/web.md`.

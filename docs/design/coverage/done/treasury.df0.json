@@ -1,0 +1,57 @@
+{
+  "web:cash-flow": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "On which day does the cash run out, and what carries it there?",
+      "leads": "The day the cash goes under, over the balance day by day; where it does not, the lowest balance",
+      "why": "The day was a line in a list of warnings. Beside the drawing stands the period in which most goes out; what is planned, taxes and duties are rows on their day, hatched because none of it has happened; periods in which nothing moves are one press away"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:CashFlowPage.horizon": "30, 60 or 90 days, in the bar",
+      "tabs:CashFlowPage.basis": "Confirmed or expected, with its definition under it",
+      "tabs:CashFlowPage.scenario": "The three cases, with the definition of the one chosen",
+      "dialog:cashFlow.planned.takeOut": "It names the plan that is taken out",
+      "dialog:cashFlow.planned.add": "Which way, what it is, amount and day; the note comes last",
+      "part:charts/Balance": "One line with its lowest point marked, and money in and out under it",
+      "part:legal/LegalPayments": "Duties on their day, with what is counted of them",
+      "part:legal/scenario/ScenarioPayments": "The scenario's payments with what this statement counts of each",
+      "part:legal/tax/TaxPayments": "What a return says and what the rules work out are two figures and never one",
+      "part:planning/PlannedCash": "What waits for approval is on the signal; with nothing planned it is one line over the width"
+    }
+  },
+  "web:payments": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What came in, and which money has no home?",
+      "leads": "What was collected this year, with the unmatched on the signal",
+      "why": "Nearly every payment is matched, so only the one that is not says so"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:PaymentsPage": "Search, direction, state and order in one bar, with transfers behind a switch"
+    }
+  },
+  "web:payment": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What did this money settle?",
+      "leads": "The amount on its colour, with the way from received to matched",
+      "why": "What it settled stands first, each invoice with its share as a bar; where it is filed stands beside it"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  }
+}
