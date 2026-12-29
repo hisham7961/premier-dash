@@ -32,6 +32,8 @@ export const COLOUR = {
     'on-accent': { dark: '#0d1000', light: '#0d1000' },
     'accent-ink': { dark: '#d2fb28', light: '#4a5f00' },
     now: { dark: '#d2fb28', light: '#0a0a0c' },
+    trunk: { dark: '#7d42f4', light: '#7d42f4' },
+    'on-trunk': { dark: '#ffffff', light: '#ffffff' },
 };
 
 /** Each hue of the drawings: its lit step, the hue, its deep step, and its ink as a word or a line, by theme. */

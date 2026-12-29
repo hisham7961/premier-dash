@@ -14,3 +14,13 @@ export const ON_A_DASHBOARD = ['figures', 'course', 'bars', 'table'];
  * last one is no empty table.
  */
 export const holdsNothing = (block) => !(block.all > 0) && HOLDS[block.kind] !== undefined && (block[HOLDS[block.kind]] ?? []).length === 0;
+
+/**
+ * How many there are in all where a block shows the first of them and says so ("Shown: 4 of 9"): the server's own figure, out of its
+ * own sentence. Any other sentence, or none, leaves the number of the rows.
+ */
+export function allOf(block) {
+    const found = block.says?.key === 'enterprise_tower.today.of_all' ? /of ([\d,]+)$/.exec(block.says.text) : null;
+
+    return found === null ? block.all : Number(found[1].replaceAll(',', ''));
+}

@@ -3,9 +3,10 @@
  * The map: every center and every page this reader may open, one press away, and a search over all of them and over the
  * records behind them. The field stands over everything and is the first thing the
  * keyboard has; each center is a block of its own colour with its light in it, and the pages of the chosen one stand beside them on a
- * black piece, in a small window under it. Once something is typed the centers give way to what was found.
+ * black piece, in a small window under all of them, so that every center is in sight first at any width. Where more pages lie below
+ * the edge a sign at the foot says so and leads there. Once something is typed the centers give way to what was found.
  */
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import CenterLight from './CenterLight.vue';
 import SearchBox from '../SearchBox.vue';
@@ -44,22 +45,40 @@ watch(() => props.open, async (open) => {
     await nextTick();
     finder.value?.focusField();
 }, { immediate: true });
+/** Whether the last page of the chosen center lies below the edge, of the piece or of the window it scrolls in. */
+const pagesBox = ref(null);
+const end = ref(null);
+const hasMore = ref(false);
+let seen = null;
+watch(end, (mark) => {
+    seen?.disconnect();
+    if (!mark || typeof IntersectionObserver === 'undefined') { hasMore.value = false; return; }
+    seen = new IntersectionObserver(([{ isIntersecting }]) => { hasMore.value = !isIntersecting; });
+    seen.observe(mark);
+}, { flush: 'post' });
+watch(chosen, () => { if (pagesBox.value) pagesBox.value.scrollTop = 0; });
+onBeforeUnmount(() => seen?.disconnect());
+function goOn() {
+    const own = pagesBox.value, box = own.scrollHeight > own.clientHeight + 1 ? own : own.closest('.panel');
+    box?.scrollBy({ top: box.clientHeight * 0.7, behavior: 'smooth' });
+}
 watch(() => route.path, () => { if (props.open) emit('close'); });
 </script>
 
 <template>
   <UiModal lightly :open="open" :title="t('nav.map')" size="lg" @close="$emit('close')">
     <div class="map">
-      <SearchBox v-if="!auth.isFromOutside" ref="finder" inline class="map__find" name="map-search" :pages="everywhere" />
+      <SearchBox v-if="!auth.isFromOutside" ref="finder" inline class="map__find" name="map-search" :placeholder="t('nav.mapFind')" :pages="everywhere" />
       <div class="map__all" :style="{ '--rows': Math.ceil(areas.length / 2) }">
         <template v-for="(one, at) in areas" :key="one.key">
-          <button type="button" class="map__area block" :class="[`block--${hueOnTheMap(one.key)}`, { 'map__area--on': one.key === chosen, 'map__area--last': at === areas.length - 1 && at % 2 === 0 }]" :style="{ '--i': at }" :aria-expanded="one.key === chosen" @click="chosen = one.key">
+          <button type="button" class="map__area block" :class="[`block--${hueOnTheMap(one.key)}`, { 'map__area--on': one.key === chosen, 'map__area--last': at === areas.length - 1 && at % 2 === 0 }]" :style="{ '--i': at }" :aria-expanded="one.key === chosen" aria-controls="map-pages" @click="chosen = one.key">
             <CenterLight :center="centerOfMenu(one.key)" class="map__light" />
             <UiIcon :name="one.icon" :size="20" /><span class="map__called">{{ one.name }}</span>
           </button>
-          <div v-if="one.key === chosen" class="map__pages ink" :class="{ 'map__pages--one': parts.length === 1 }">
-            <p class="map__head" aria-hidden="true">{{ one.name }}</p>
-            <CenterLight :key="one.key" :center="centerOfMenu(one.key)" class="map__glow" />
+        </template>
+          <div v-if="area" id="map-pages" ref="pagesBox" class="map__pages ink" :class="{ 'map__pages--one': parts.length === 1 }">
+            <p class="map__head" aria-hidden="true">{{ area.name }}</p>
+            <CenterLight :key="area.key" :center="centerOfMenu(area.key)" class="map__glow" />
             <div class="map__parts">
               <section v-for="part in parts" :key="part.key" class="map__part">
                 <h3 v-if="part.name && parts.length > 1" class="map__name">{{ part.name }}</h3>
@@ -69,8 +88,9 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
                 >{{ page.label }}<span v-if="page.rests" class="map__rests">{{ t('legal.atRest.off') }}</span></router-link>
               </section>
             </div>
+            <span ref="end" class="map__end" aria-hidden="true" />
+            <button v-if="hasMore" type="button" class="map__more" tabindex="-1" aria-hidden="true" @click="goOn"><span>{{ t('nav.mapMore') }}</span><UiIcon name="down" :size="16" /></button>
           </div>
-        </template>
       </div>
     </div>
   </UiModal>
@@ -83,7 +103,7 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
 .map__find :deep(.search__mark) { inset-block-start: 34px; inset-inline-start: var(--space-5); inline-size: 24px; block-size: 24px; color: var(--text); }
 /* What was found takes the place of the map. */
 .map:has(.search__panel) .map__all { display: none; }
-.map__all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--frame-gap); }
+.map__all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--frame-gap); }
 .map__area { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); min-block-size: 104px; padding: var(--space-4); overflow: clip; border: 0; border-radius: var(--corner-inner); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; cursor: pointer; animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 28ms); transition: scale var(--time-quick) var(--spring), opacity var(--time-quick) var(--spring); }
 .map__area:not(.map__area--on) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent); }
 .map__area:hover { scale: 1.02; }
@@ -100,16 +120,42 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
 .map__part { break-inside: avoid; margin-block-end: var(--space-4); }
 .map__name { margin: 0 0 var(--space-1); font-size: var(--type-0); font-weight: 400; color: var(--text-3); }
 .map__page { display: flex; align-items: center; min-block-size: var(--frame-touch); margin-inline: calc(-1 * var(--space-3)); padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); color: var(--text); font-size: var(--type-1); line-height: var(--leading-head); text-decoration: none; break-inside: avoid; }
+/* The foot of the pages while more of them lie below. */
+.map__end { display: block; block-size: 1px; }
+.map__more { position: sticky; inset-block-end: 0; z-index: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-2); inline-size: calc(100% + 2 * var(--space-5)); min-block-size: 56px; margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); border: 0; background: linear-gradient(transparent, var(--tile-b) 55%); color: var(--text); font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); cursor: pointer; }
 .map__page:hover { background: var(--up); }
 .map__page--now, .map__page--now:hover { background: var(--signal); color: var(--on-signal); font-weight: var(--weight-name); }
 .map__rests { margin-inline-start: var(--space-2); font-size: var(--type-0); color: var(--text-3); }
 .map__pages--one .map__parts { columns: 3 170px; }
 .map__pages--one .map__part { break-inside: auto; margin: 0; }
+/* In a small window every center is in sight before any page is: its mark and its name in one low block. */
+@media (max-width: 899px) {
+    .map { gap: var(--space-3); }
+    .map__find :deep(.search__field) { min-block-size: 56px; font-size: var(--type-2); padding-inline: var(--space-7) var(--space-3); }
+    .map__find :deep(.search__mark) { inset-block-start: 28px; inset-inline-start: var(--space-4); inline-size: 20px; block-size: 20px; }
+    .map__area { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-2); min-block-size: 62px; padding: var(--space-2) var(--space-3); font-size: var(--type-1); }
+    .map__area > :deep(svg:not(.map__light)) { flex: none; }
+    .map__area--last { grid-column: 1 / -1; }
+}
+@media (min-width: 640px) and (max-width: 899px) {
+    .map__all { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .map__area { min-block-size: 76px; font-size: var(--type-2); }
+    .map__area--last { grid-column: auto; }
+}
 @media (min-width: 900px) {
-    .map__all { grid-template-columns: 176px 176px minmax(0, 1fr); grid-template-rows: repeat(var(--rows), minmax(112px, auto)); }
-    .map__pages { grid-column: 3; grid-row: 1 / span var(--rows); max-block-size: 680px; overflow-y: auto; }
+    /* As high as the window leaves it, so that no center is cut at its edge. A long name takes the lines it needs from the rows beside it; the pages scroll in theirs. */
+    .map__all { grid-template-columns: 176px 176px minmax(0, 1fr); grid-template-rows: repeat(var(--rows), minmax(min-content, 1fr)); block-size: clamp(380px, calc(92dvh - 196px), 660px); }
+    .map__area { min-block-size: 0; padding: var(--space-3) var(--space-4); }
+    .map__pages { grid-column: 3; grid-row: 1 / span var(--rows); min-block-size: 0; overflow-y: auto; contain: size; }
     /* One that is left over takes its row to itself. */
     .map__area--last { grid-column: 1 / 3; }
     .map__page { min-block-size: 40px; }
+    .map__more { inset-block-end: calc(-1 * var(--space-5)); }
+}
+/* In a low window the mark stands beside the name, and the name is whole. */
+@media (min-width: 900px) and (max-height: 820px) {
+    .map__all { block-size: clamp(360px, calc(92dvh - 176px), 660px); }
+    .map__area { flex-direction: row; align-items: center; justify-content: flex-start; padding-block: var(--space-1); font-size: var(--type-1); }
+    .map__area > :deep(svg:not(.map__light)) { flex: none; }
 }
 </style>

@@ -1,7 +1,7 @@
 <script setup>
 /*
  * What an area has to read, in one row over it. A page that is unusual for this kind of business stands apart under "more"
- * and can be opened like any other.
+ * and can be opened like any other. What the page being read is asked and narrowed by stands at the end of the row (`end`).
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -34,5 +34,5 @@ const pages = computed(() => [
 </script>
 
 <template>
-  <PagesRow look="tabs" :pages="pages" :label="t('enterprise.ground.contents.label')" />
+  <PagesRow look="tabs" :pages="pages" :label="t('enterprise.ground.contents.label')"><template v-if="$slots.end" #end><slot name="end" /></template></PagesRow>
 </template>

@@ -86,6 +86,7 @@ const each = computed(() => (props.companies.length > 1 ? props.companies : []).
     <template #what>
       {{ t(`legal.tower.${share.label}`) }}
       <span v-if="about" class="about">{{ isolateFigures(about) }}</span>
+      <span class="reach marks" aria-hidden="true"><i class="mk is-along" :class="{ 'is-ahead': isEstimate(metric) }" :style="{ inlineSize: `${Math.min(100, Math.max(0, Number(metric.value ?? 0)))}%` }" /></span>
     </template>
     <template #stands><strong class="figure"><FigureValue :metric="metric" kind="percent" /></strong></template>
 
@@ -123,6 +124,9 @@ const each = computed(() => (props.companies.length > 1 ? props.companies : []).
 </template>
 
 <style scoped>
+/* How far it reaches of a hundred, hatched where it is an estimate. */
+.reach { display: block; block-size: 10px; margin-block-start: var(--space-2); border-radius: var(--corner-pill); background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
+.reach i { --a: var(--teal-lit); --b: var(--teal-hue); --c: var(--teal-deep); display: block; block-size: 100%; border-radius: var(--corner-pill); }
 .about { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
 .figure { font-size: var(--type-3); font-weight: 400; color: var(--text); }
 .line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

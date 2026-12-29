@@ -146,7 +146,7 @@ const table = computed(() => {
     <Posts v-else-if="isMany" :items="beside" :hue="hue" :label="label" :currency="besideUnit?.currency ?? null" :kind="besideUnit?.currency ? 'money' : 'count'" :decimals="placesOf(besideUnit)" :now="-1" :height="220" />
     <Blocks v-else-if="['figures', 'table', 'bars', 'paths'].includes(drawing.kind)" :items="inHues" :label="label" :currency="besideUnit?.currency ?? ''" :decimals="placesOf(besideUnit)" :height="250" />
     <span v-else-if="drawing.kind === 'percent'" class="drawn__reach" :class="`hue-${hue}`" aria-hidden="true"><i :style="{ inlineSize: `${Math.max(0.5, placeOf(lead.value))}%` }" /></span>
-    <DotCount v-else-if="drawing.kind === 'dots'" :count="placeOf(lead.value)" :across="24" :most="240" />
+    <DotCount v-else-if="drawing.kind === 'dots'" :count="placeOf(lead.value)" :lines="8" />
     <p v-if="block?.says && drawing.isWhole" class="drawn__says">{{ isolateFigures(words(block.says)) }}</p>
     <AsTable v-if="table" v-bind="table" />
   </div>

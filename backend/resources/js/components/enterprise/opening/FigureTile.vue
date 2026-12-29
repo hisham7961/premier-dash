@@ -29,7 +29,7 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
     <div class="block-of__mark" aria-hidden="true">
       <Tiny v-if="tile.hasCourse" :values="course" hue="chalk" :height="72" />
       <Hundred v-else-if="share !== null && share >= 0 && share <= 100" :value="tile.value.value" :label="tile.label" :across="20" />
-      <DotCount v-else-if="count" :count="count" :across="16" :most="96" />
+      <DotCount v-else-if="count" :count="count" :lines="4" />
     </div>
   </Tile>
 </template>

@@ -95,6 +95,7 @@ export default {
     filtersSet: { zero: 'بلا تصفية', one: 'اختيار واحد', two: 'اختياران', few: '{n} اختيارات', many: '{n} اختياراً', other: '{n} اختيار' },
     apart: '، ',
     widen: 'إلغاء التصفية',
+    answers: 'ما تجيب عنه هذه الصفحة',
     nothingFits: 'لا شيء يطابق ما اخترته',
     nothingFitsBody: 'قد تظهر نتائج أكثر من دون التصفية.',
     nothingThere: 'لم يحدث شيء في هذه الأيام',

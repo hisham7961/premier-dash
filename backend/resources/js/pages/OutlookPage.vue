@@ -8,7 +8,7 @@
  * with whichever was least wrong.
  *
  * What leads is the figure of the first period to come, on the line it continues, and under it
- * between what and what it may lie. Beside it stands how far it can be trusted: the method that
+ * between what and what it may lie. What was asked rises into its foot, and on a phone comes after the answer. Beside it stands how far it can be trusted: the method that
  * was chosen, how wrong that method has been on this history, and a sentence saying what a
  * projection is not. An owner who cannot see those cannot tell a useful line from a confident
  * one. Then the periods that stood out, and what the methods it beat scored.
@@ -19,7 +19,7 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import ForecastChart from '../components/ForecastChart.vue';
-import StateBlock from '../components/StateBlock.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import DataTable from '../components/DataTable.vue';
 import FoldedPart from '../components/legal/FoldedPart.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
@@ -166,7 +166,7 @@ const measured = computed(() => observations.value - (meta.value?.buckets_estima
 const facts = computed(() => [
     { key: 'measured', label: t('outlook.measuredBuckets'), text: isolate(String(measured.value)) },
     ...(meta.value?.buckets_estimated ? [{ key: 'estimated', label: t('outlook.estimatedBuckets'), text: isolate(String(meta.value.buckets_estimated)) }] : []),
-    { key: 'mae', label: t('outlook.mae'), text: printed(projection.value?.accuracy?.mae) },
+    { key: 'mae', label: t('outlook.mae'), text: projection.value?.accuracy?.mae === null || projection.value?.accuracy?.mae === undefined ? t('outlook.notTestedEnough') : printed(projection.value.accuracy.mae), isWord: projection.value?.accuracy?.mae === null || projection.value?.accuracy?.mae === undefined },
     { key: 'folds', label: t('outlook.folds'), text: isolate(String(projection.value?.accuracy?.folds ?? 0)) },
 ]);
 
@@ -182,14 +182,14 @@ const lineNotes = computed(() => [
     meta.value?.buckets_incomplete ? tn('outlook.incomplete', meta.value.buckets_incomplete) : null,
     meta.value?.buckets_dropped ? tn('outlook.dropped', meta.value.buckets_dropped) : null,
     noBaseline.value,
+    projection.value?.available && first.value?.lower == null ? said(projection.value, 'interval_basis') || t('outlook.noBand') : null,
 ]);
 
-/** How far it can be leaned on: a withheld error says why, and a band that was not drawn says so. */
+/** How far it can be leaned on: a withheld error says why. A band that was not drawn is said under the drawing it is missing from. */
 const sure = computed(() => [...new Set([
     accuracyBasis.value,
     reasonOf(projection.value?.accuracy),
-    // Where the server says why no band was drawn, that is what is read, and the general line only without it.
-    said(projection.value, 'interval_basis') || t('outlook.noBand'),
+    first.value?.lower == null ? null : said(projection.value, 'interval_basis'),
     projection.value?.accuracy?.buckets_without_percentage ? tn('outlook.noPercentage', projection.value.accuracy.buckets_without_percentage) : null,
 ].filter(Boolean))]);
 
@@ -355,9 +355,9 @@ watch(
 
         <!-- The tool stands beside what it makes; while there is nothing made yet it stands alone, so that something else can be asked. -->
         <Tile v-if="!data || refused || answer.blocked.value" :title="t('outlook.ask')" :wide="12"><OutlookAsk v-model="question" v-bind="choices" /></Tile>
-        <StateBlock v-if="refused" :state="refused.state.value" page @retry="begin" />
-        <StateBlock v-else-if="answer.blocked.value" :state="answer.state.value" page @retry="run" />
-        <StateBlock v-else-if="(catalogue.isLoading.value || dimensionCatalogue.isLoading.value || answer.isLoading.value) && !data" state="loading" page :rows="5" />
+        <PageComing v-if="refused" :state="refused.state.value" @retry="begin" />
+        <PageComing v-else-if="answer.blocked.value" :state="answer.state.value" @retry="run" />
+        <PageComing v-else-if="(catalogue.isLoading.value || dimensionCatalogue.isLoading.value || answer.isLoading.value) && !data" state="loading" form="bay" :reach="96" :rows="[540, 232]" />
 
         <template v-else-if="data">
             <!-- Where nothing could be projected, that is the answer, and it stands where the figure would: before the line and not after it. -->
@@ -368,7 +368,7 @@ watch(
                 :statement="projection?.available ? null : said(projection, 'reason')"
                 :finding="between"
                 :facts="projection?.available ? facts : []"
-                form="bay" :rows="[470, 216]" beside-first
+                form="bay" across :reach="96" :rows="[540, 232]"
             >
                 <ForecastChart
                     :history="history"
@@ -378,9 +378,9 @@ watch(
                     :currency-decimals="isMoney ? currencyDecimals : 0"
                     :grain="meta?.grain"
                     :anomalies="anomalies"
-                    :height="250"
+                    :height="312"
                 />
-                <NoteLine :notes="lineNotes" />
+                <template #foot><NoteLine :notes="lineNotes" /></template>
 
                 <template #beside="{ grips }">
                     <Tile :title="t('outlook.ask')" :wide="12" :grips="grips"><OutlookAsk v-model="question" v-bind="choices" /></Tile>

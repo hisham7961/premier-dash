@@ -12,7 +12,7 @@ defineProps({
 
 <template>
   <div class="said">
-    <DotCount :count="said" :of="all" :across="17" hue="sky" />
+    <DotCount :count="said" :of="all" hue="sky" />
     <ul>
       <li v-for="(name, at) in names" :key="name"><i :class="{ full: at === 0 }" aria-hidden="true" /> {{ name }} <b class="num">{{ at === 0 ? said : all - said }}</b></li>
     </ul>

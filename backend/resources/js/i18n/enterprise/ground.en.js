@@ -89,6 +89,7 @@ export default {
     filtersSet: { one: '{n} filter set', other: '{n} filters set' },
     apart: ', ',
     widen: 'Clear what is chosen',
+    answers: 'What this page answers',
     nothingFits: 'Nothing fits what is chosen',
     nothingFitsBody: 'There may be more without it.',
     nothingThere: 'Nothing happened in these days',

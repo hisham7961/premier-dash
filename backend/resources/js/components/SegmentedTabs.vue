@@ -1,6 +1,6 @@
 <script setup>
 /* A row of choices, of which one stands: a period, a view, a state. The chosen one is bone, and its mark goes from one to the next. */
-import { ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useSlidingMark } from '../composables/useSlidingMark.js';
 
 const props = defineProps({
@@ -13,6 +13,18 @@ defineEmits(['update:modelValue']);
 const row = ref(null);
 const mark = ref(null);
 const { place, ready } = useSlidingMark(row, mark, () => [props.modelValue, props.options], '[aria-selected="true"]');
+
+/** Where the row goes on past its edge it fades there, so that nobody takes the last one in sight for the last. */
+const goesOn = ref({ before: false, after: false });
+let watching = null;
+function look() {
+    const el = row.value;
+    if (!el) return;
+    const gone = Math.abs(el.scrollLeft), more = el.scrollWidth - el.clientWidth;
+    goesOn.value = { before: gone > 4, after: more - gone > 4 };
+}
+onMounted(() => { look(); if (typeof ResizeObserver !== 'undefined') { watching = new ResizeObserver(look); watching.observe(row.value); } });
+onBeforeUnmount(() => watching?.disconnect());
 
 /** The arrows go along the row in the direction it is read in, as people expect of a row of tabs. */
 function along(event) {
@@ -27,7 +39,7 @@ function along(event) {
 </script>
 
 <template>
-    <div ref="row" class="seg" :class="{ 'seg--marked': ready }" role="tablist" :aria-label="ariaLabel ?? undefined" @keydown="along">
+    <div ref="row" class="seg" :class="{ 'seg--marked': ready, 'seg--before': goesOn.before, 'seg--after': goesOn.after }" role="tablist" :aria-label="ariaLabel ?? undefined" @keydown="along" @scroll.passive="look">
         <span v-show="ready" ref="mark" class="seg__mark" :style="place" aria-hidden="true" />
         <button
             v-for="option in options"
@@ -58,6 +70,10 @@ function along(event) {
     scrollbar-width: none;
 }
 .seg::-webkit-scrollbar { display: none; }
+.seg--before, .seg--after { --way: 90deg; --start: 0px; --end: 0px; mask-image: linear-gradient(var(--way), transparent, black var(--start), black calc(100% - var(--end)), transparent); }
+.seg--before { --start: 56px; }
+.seg--after { --end: 56px; }
+.seg:dir(rtl) { --way: 270deg; }
 .seg__mark {
     position: absolute;
     background: var(--bone);

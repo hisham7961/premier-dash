@@ -13,7 +13,8 @@
  * reading, `acts` in the head, `others` one or two pieces in the row under what stands beside.
  *
  * `form` lets the two grip into each other (`Gripping`): `step` where `NeedsYou` stands beside, `bay` where one block of colour
- * rises into the foot of the lead. Whatever stands beside takes the slot's `grips`.
+ * rises into the foot of the lead. Whatever stands beside takes the slot's `grips`. With `across` the drawing of a `bay` runs over the
+ * whole width and the piece rises only beside `foot`: for a course whose end is what the page is about.
  */
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -32,7 +33,7 @@ const props = defineProps({
     kind: { type: String, default: 'money' },
     /** Words where the answer is no figure. */
     statement: { type: String, default: null },
-    /** What stands beside the figure: { key, label, metric, kind, tone?, to?, change? } or { key, label, text }. Three or four. With `to` a count opens what it counted; `change` says how far it moved, as `ChangeBadge` takes it. */
+    /** What stands beside the figure: { key, label, metric, kind, tone?, to?, change? } or { key, label, text, isWord? }. Three or four. With `to` a count opens what it counted; `change` says how far it moved, as `ChangeBadge` takes it. */
     facts: { type: Array, default: () => [] },
     to: { type: [String, Object], default: null },
     /** What stands beside is read before the figure, and on a phone stands above it: what is confirmed wrong. */
@@ -40,6 +41,10 @@ const props = defineProps({
     form: { type: String, default: null }, // step | bay
     /** The least heights of the two rows, where they grip. */
     rows: { type: Array, default: undefined },
+    /** How far the piece beside rises into the foot, in a `bay`: as high as what it holds needs. */
+    reach: { type: Number, default: undefined },
+    across: Boolean,
+    even: Boolean,
 });
 
 const openable = useOpenable();
@@ -49,7 +54,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 </script>
 
 <template>
-  <Gripping :form="form ?? 'plain'" :wide="form === 'bay' ? 4 : 7" :rows="rows" :beside-first="besideFirst" class="area" :class="{ 'area--alone': !$slots.beside, 'area--plain': !form, 'area--after': besideFirst }">
+  <Gripping :form="form ?? 'plain'" :wide="form === 'bay' ? 4 : 7" :rows="rows" :reach="reach" :even="even" :beside-first="besideFirst" class="area" :class="{ 'area--across': across, 'area--alone': !$slots.beside, 'area--plain': !form, 'area--after': besideFirst }">
     <template #lead="{ grips }">
     <Tile class="area__lead" rank="lead" :title="label" :period="period" :to="to" :wide="12" :grips="grips">
       <template v-if="$slots.acts" #acts><slot name="acts" /></template>
@@ -70,7 +75,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
                 carries that sentence, and where one hole in a chain stops three figures at once, three copies of the
                 same paragraph are the loudest thing on the page and say nothing the first did not.
             -->
-            <dd class="big" :class="fact.tone ? `area__fact--${fact.tone}` : null">
+            <dd class="big" :class="[fact.tone ? `area__fact--${fact.tone}` : null, { 'area__fact--word': fact.isWord }]">
               <template v-if="fact.text !== undefined">{{ fact.text }}</template>
               <component :is="fact.to && openable(fact.to) ? RouterLink : 'span'" v-else v-bind="fact.to && openable(fact.to) ? { to: openable(fact.to), 'aria-label': fact.label } : {}"><FigureText :metric="fact.metric" :kind="fact.kind ?? 'money'" :show-currency="!isSaid(fact.metric)" /></component>
               <ChangeBadge v-if="fact.change" class="area__moved" v-bind="fact.change" />
@@ -79,6 +84,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
         </dl>
       </div>
       <div v-if="$slots.default" class="area__drawing"><slot /></div>
+      <div v-if="$slots.foot" class="area__foot"><slot name="foot" /></div>
     </Tile>
     </template>
     <template v-if="$slots.beside" #beside="{ grips }"><slot name="beside" :grips="grips" /></template>
@@ -103,16 +109,34 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .area__facts dd { margin: var(--space-1) 0 0; font-size: var(--figure-middle); }
 .area__facts a { color: inherit; text-decoration: none; }
 .area__facts a:hover { text-decoration: underline; }
+.area__facts :deep(.fig__none) { font-size: var(--type-3); font-weight: var(--weight-word); }
+.area__facts .area__fact--word { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); color: var(--text-2); }
 .area__fact--danger { color: var(--critical); }
 .area__fact--warning { color: var(--watch); }
 .area__facts .area__moved { display: flex; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-text); }
 .area__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
+.area__foot { margin-block-start: var(--space-3); }
 @container (min-width: 480px) { .area__figure:not(.area__figure--words) { font-size: var(--type-6); } }
 @container (min-width: 700px) { .area__figure:not(.area__figure--words) { font-size: var(--type-7); } }
 
-/* Where a neighbour rises into the foot, the figures beside the great one fill the room over it, two in a row. */
-.is-gripping.gripping--bay .area__facts { display: grid; grid-template-columns: repeat(2, auto); justify-content: space-between; gap: var(--space-5) var(--space-5); inline-size: calc(var(--clear) - var(--space-6)); }
-.is-gripping.gripping--bay .area__facts dd { font-size: var(--type-5); line-height: var(--leading-tight); }
+/*
+ * Where a neighbour rises into the foot, the drawing begins right under the figure, and the figures beside it stand over the neighbour, a
+ * line each: its name at the start, the figure at the end. So neither of the two waits for the other to end.
+ */
+.is-gripping.gripping--bay:not(.area--across) .area__lead :deep(.tile__body) { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--clear) - var(--space-6)); grid-template-rows: auto minmax(0, 1fr); column-gap: var(--space-6); }
+.is-gripping.gripping--bay:not(.area--across) .area__top { display: contents; }
+.is-gripping.gripping--bay:not(.area--across) .area__answer { grid-area: 1 / 1; }
+.is-gripping.gripping--bay:not(.area--across) .area__drawing { grid-area: 2 / 1; align-self: end; padding-inline-end: 0; }
+.is-gripping.gripping--bay:not(.area--across) .area__facts { grid-area: 1 / 2 / 3 / 3; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 0; margin-block-end: calc(var(--rise) + var(--frame-gap)); }
+.is-gripping.gripping--bay:not(.area--across) .area__facts > div { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: space-between; gap: 0 var(--space-4); }
+.is-gripping.gripping--bay:not(.area--across) .area__facts > div + div { border-block-start: 1px solid var(--line); }
+.is-gripping.gripping--bay:not(.area--across) .area__facts dt { font-size: var(--type-2); }
+.is-gripping.gripping--bay:not(.area--across) .area__facts dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); }
+
+/* Across: the figures beside it in one row over the course, and at its foot what is said of it, clear of the piece that rises. */
+.is-gripping.area--across .area__drawing { padding-block-start: var(--space-4); }
+.is-gripping.area--across .area__facts > div:not(.area__fact--word) dd { font-size: var(--type-4); }
+.is-gripping.area--across .area__foot { min-block-size: calc(var(--rise) - var(--space-4)); padding-inline-end: var(--clear); }
 
 /* Not in each other: the lead two parts of three, and what stands beside ends on its line. */
 .area--plain :deep(> .gripping__beside) { display: flex; flex-direction: column; gap: var(--space-2); }

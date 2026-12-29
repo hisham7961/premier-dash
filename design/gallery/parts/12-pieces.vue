@@ -38,7 +38,7 @@ const write = (days) => (days < 0 ? L(`قبل ${-days} يومًا`, `${-days} da
           <Posts class="demo__foot" :items="months" hue="violet" currency="KWD" :height="220" :label="L('حسب الشهر', 'By month')" />
         </Tile>
       </template>
-      <template #beside="{ grips }"><NeedsYou :title="L('ما ينتظرك', 'What needs you')" :nothing="L('لا شيء ينتظرك', 'Nothing waits for you')" :items="waits" :grips="grips"><template #first="{ item }"><DotCount :count="item.count" :across="32" /></template></NeedsYou></template>
+      <template #beside="{ grips }"><NeedsYou :title="L('ما ينتظرك', 'What needs you')" :nothing="L('لا شيء ينتظرك', 'Nothing waits for you')" :items="waits" :grips="grips"><template #first="{ item }"><DotCount :count="item.count" /></template></NeedsYou></template>
       <Tile hue="violet" :title="L('صافي الربح', 'Net profit')" to="/x"><p class="demo__sum"><FigureText :metric="money('7538331.618')" :show-currency="false" /></p><Tiny class="demo__foot" :values="course" :height="60" /></Tile>
       <Tile hue="azure" :title="L('المحصّل', 'Collected')"><p class="demo__sum"><FigureText :metric="money('6711423.074')" compact /></p><Tiny class="demo__foot" :values="course" :height="60" /></Tile>
     </Gripping>
