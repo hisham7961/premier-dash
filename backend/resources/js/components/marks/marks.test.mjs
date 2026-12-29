@@ -31,6 +31,7 @@ const MARKS = {
     Reaches: { items: [{ key: 'a', name: 'Quality', value: 92 }, { key: 'b', name: 'On time', value: 0 }] }, Ring: { parts, label }, Split: { parts, label },
     Stations: { items: ['done', 'late', 'now', 'ahead', 'unknown'].map((state, key) => ({ key, state, name: `Station ${key}`, stateName: state })), label },
     Tiny: { values: ['1', null, '3', '-2'] }, Twin: { items: [{ key: 'a', name: 'January', first: '100', second: '-20', share: '−20%' }, { key: 'b', name: LONG, first: '80', second: null, share: null }], names: ['Sold', 'Profit'], label, ...KD },
+    TaskArc: { items: ['right', 'wrong', 'not_run', 'none'].map((state, key) => ({ key, state, name: `Task ${key}`, stateName: state, group: key > 1 ? 'b' : 'a' })), label },
     Units: { percent: '403.2', label: '403%' },
 };
 /** The fills, which are no drawing. */

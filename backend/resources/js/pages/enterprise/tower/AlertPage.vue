@@ -85,7 +85,7 @@ async function press(act) {
   </EnterprisePage>
   <ResourceState v-else-if="one === null" :resource="read" page />
   <EnterprisePage v-else :title="say(one.title)" :subtitle="say(one.says)" :whose="inLocale(one.company, 'name', locale)">
-    <Gripping form="step" :wide="7" :rows="[200, 200]">
+    <Gripping form="step" :wide="7" :rows="[200, 200]" class="matter">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="word(one.worth ? 'worth' : 'since')" :to="one.link" :wide="12" :grips="grips" class="matter">
           <p class="matter__figure big"><BigFigure :metric="one.worth ?? open" /></p>
@@ -122,6 +122,8 @@ async function press(act) {
 </template>
 
 <style scoped>
+/* Two pieces and no third: the one beside stands as tall as the one it grips into. */
+.matter.is-gripping :deep(> .gripping__beside) { grid-row: 1 / 3; }
 .matter__figure { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .matter__stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--type-1); }
 .matter__days { margin-block: auto var(--space-4); padding-block-start: var(--space-4); }

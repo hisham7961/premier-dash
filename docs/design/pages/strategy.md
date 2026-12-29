@@ -109,6 +109,21 @@ Nearly everything here is an estimate or was read somewhere, and a mark on every
 | `strategy.settings` | Is the centre on, and what may I do in it? | Whether it is on, for whom | The rights that can do harm have a heading of their own instead of a mark each; the other settings are a row of ways |
 | `strategy.onboarding` | What is still to be said about this company? | One question, large, with what was found for it | How far one is, what it is needed for, and the questions to come stand beside it; what is settled is folded |
 
+### Brands, rivals, presence and what we know
+
+| Page | Question | What leads now | What moved |
+| --- | --- | --- | --- |
+| `strategy.rivals` | Who takes customers from us, and what did they change this week? | How near each of them stands to us, on one drawing | The weightiest change stands on the signal with what the price was and is; those only named, of whom nothing was seen, left the table and are names under it |
+| `strategy.rival` | Where do they stand to us, and what did they do last? | What their nearness is made of, a petal for each part | What they offer and what it costs is one list with the prices on one scale; the sides nothing was seen of are lines and no rows |
+| `strategy.rivalsCompare` | Where are they cheaper than us, and by how much? | Our price as the line down the middle, and each of theirs as far from it as it lies | The grid of offers and competitors became rows under each offer; whom nothing like it is known of is one line at the end |
+| `strategy.rivalsChanges` | What moved at them, when, and what does it mean for us? | The line of what moved over time, prices that fell under it and those that rose on it | The changes stand day by day with what the price was and is; what may follow stands under its kind, whose meaning is said once |
+| `strategy.presence` | What does somebody find who looks for us, and what is to be mended first? | Each site as the lights of our visits, lit where it answered, with its findings as marks under it | The most severe finding stands on the signal; score, advice and pages of others are one tile; how severe a finding is stands once at the head of its kind |
+| `strategy.presenceSite` | Does this site answer, and what is wrong on it? | Every visit of ours on its day, lit where the site answered | What to mend first and how long a page takes stand beside it; the state of a page is said only where it is not the usual one, and what most pages lack once under them; competitors stand on one scale with ours heavy |
+| `strategy.presenceAdvice` | What do we take up first? | All advice on one field, by what it weighs and what it takes | The first that waits stands on the signal, what somebody took up beside it; the priority stands once at the head of its own |
+| `strategy.brandScore` | How do we stand on the web, and what holds it back? | The six parts of the score as petals, as wide as each counts and as long as it stands | The table of parts joined the drawing: beside each name stand its weight, what it rests on and where it was read; what stops it is on the signal, the course beside it |
+| `strategy.channels` | Do our channels speak, and can anybody hear them? | Each channel as a run of its last weeks, lit for those in which something was published | A channel nobody can open stands on the signal; inside a channel the seven days of the week lead with the last post beside them, and what there is nothing of is one line |
+| `strategy.reputation` | Who speaks of us, and is there something to look into? | The pages that name us by the month they were found | The page that waits stands on the signal in the words of its own title; the list goes by what kind of statement it is, a possible issue before a question before a fact |
+
 ## For whoever takes the next room
 
 1. A register: `CenterRegister`. Three things are asked first: which state is the exception (`held` counts it, `lens` narrows

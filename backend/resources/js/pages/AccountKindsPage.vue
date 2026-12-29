@@ -1,30 +1,39 @@
 <script setup>
 /*
- * The expense accounts Odoo gives no kind for: how much of what each company spent stands on them, and
- * what two people say they are for.
+ * The expense accounts Odoo gives no kind for: how much of what each company spent stands on them, and what two people say they are for.
+ *
+ * What is of no kind known leads, as the hatched end of everything that was spent. Under it the accounts are gone through one by one: down
+ * one side the accounts, the one that waits for an answer first, and beside them the one that is read with what was said of it and the act
+ * that is due.
  *
  * Nothing here is worked out on the page. The share, the amounts and the days that may not be chosen are
  * the server's, and a kind counts from the approval on.
  */
 import { computed, onMounted, watch } from 'vue';
 import CompanyChip from '../components/CompanyChip.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import KindLead from '../components/accounts/KindLead.vue';
+import ListAndReading from '../components/layout/ListAndReading.vue';
 import LegalDialog from '../components/legal/LegalDialog.vue';
-import MoneyText from '../components/MoneyText.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
-import PageSection from '../components/PageSection.vue';
 import ResourceState from '../components/ResourceState.vue';
 import RowList from '../components/legal/RowList.vue';
+import RowLine from '../components/layout/RowLine.vue';
+import Share from '../components/records/Share.vue';
 import StateBlock from '../components/StateBlock.vue';
+import Tile from '../components/layout/Tile.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
 import UiButton from '../components/UiButton.vue';
-import UiCard from '../components/UiCard.vue';
 import WaitingRequest from '../components/planning/WaitingRequest.vue';
 import { asWritten, inLocale, saidIn } from '../lib/bilingual.js';
 import { accountKinds as api } from '../api/endpoints.js';
 import { formatDate } from '../lib/format.js';
+import { inView } from '../lib/share.js';
 import { useDialog } from '../composables/useDialog.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
+import { useInAddress } from '../composables/useInAddress.js';
 import { useResource } from '../composables/useResource.js';
 
 const { t, tn, locale } = useI18n();
@@ -86,6 +95,20 @@ const isWaiting = (one) => one.said.some(({ waiting }) => waiting);
 const open = computed(() => accounts.value.filter((one) => one.unknown > 0 || isWaiting(one)).sort((a, b) => isWaiting(b) - isWaiting(a)));
 const settled = computed(() => accounts.value.filter((one) => !open.value.includes(one)));
 
+/** Every account on one list, what is open before what is done, and the one that is read. */
+const all = computed(() => [...open.value, ...settled.value]);
+const chosen = useInAddress('open');
+const nameOf = (account) => `${account.code} ${account.name}`.trim();
+const amountOf = (account) => (account.unknown > 0 ? account.unknown_amount : account.amount) ?? null;
+const size = computed(() => inView(all.value, (account) => amountOf(account)?.amount, ({ currency }) => currency));
+/** What is not usual about an account: that it waits for an answer, or has its kind. That nobody has said anything is what the list is of. */
+function standing(account) {
+    const now = account.now[0];
+    if (!now) return [];
+
+    return [{ word: isWaiting(account) ? now.state : now.name, hue: isWaiting(account) ? 'amber' : 'teal', rests: !isWaiting(account) }];
+}
+
 const sendTo = (account, said) => (how, body) => api[{ approved: 'approve', refused: 'refuse', withdrawn: 'withdraw' }[how]](account.company_id, said.id, body);
 
 function propose(account) {
@@ -121,50 +144,47 @@ function propose(account) {
       <StateBlock v-if="accounts.length === 0 && parts.length === 0" state="empty" :title="t('accountKinds.none')" :body="t('accountKinds.noneBody')" />
 
       <template v-else>
-        <UiCard padded>
-          <ul class="cover">
-            <li v-for="part in parts" :key="part.key">
-              <CompanyChip :company-id="part.company.id" size="sm" />
-              <MoneyText class="cover__amount" :value="part.unknown.amount" :currency="part.currency" :decimals="part.unknown.decimals" />
-              <p>{{ part.postings === 0 ? t('accountKinds.allKnown') : part.share_percent === null ? tn('accountKinds.postings', part.postings) : t('accountKinds.share', { share: part.share_percent, postings: tn('accountKinds.postings', part.postings) }) }}</p>
-              <p v-if="part.without_an_account > 0">{{ tn('accountKinds.withoutAccount', part.without_an_account) }}</p>
-            </li>
-          </ul>
-        </UiCard>
+        <TileGrid v-if="parts.length > 0">
+          <KindLead v-for="(part, n) in parts" :key="part.key" :part="part" :rank="n === 0 ? 'lead' : null" :wide="parts.length === 1 || (n === 0 && parts.length % 2 === 1) ? 12 : 6" :named="isOfSeveral" />
+        </TileGrid>
 
-        <PageSection v-for="group in [{ key: 'open', rows: open }, { key: 'settled', rows: settled }].filter(({ rows }) => rows.length > 0)" :key="group.key" :title="t(`accountKinds.${group.key}`)">
-          <UiCard :padded="false">
-            <article v-for="account in group.rows" :key="account.key" class="account">
-              <header>
-                <div>
-                  <h3><bdi>{{ account.code }}</bdi> <bdi>{{ account.name }}</bdi></h3>
-                  <CompanyChip v-if="isOfSeveral" :company-id="account.company_id" size="sm" />
-                  <p v-if="account.postings > 0">{{ t('accountKinds.posted', { postings: tn('accountKinds.postings', account.postings), from: day(account.first_on), to: day(account.last_on) }) }}</p>
-                  <p v-if="account.source_says !== null">{{ t('accountKinds.odooSays') }}</p>
-                </div>
-                <div v-if="account.amount" class="account__amount">
-                  <MoneyText :value="account.amount.amount" :currency="account.currency" :decimals="account.amount.decimals" />
-                  <p v-if="account.unknown > 0 && account.unknown < account.postings">
-                    {{ t('accountKinds.ofWhichUnknown') }} <MoneyText :value="account.unknown_amount.amount" :currency="account.currency" :decimals="account.unknown_amount.decimals" />
-                  </p>
-                </div>
-              </header>
-
-              <RowList v-if="account.now.length > 0" bare :rows="account.now">
-                <template #within="{ row }">
-                  <WaitingRequest v-if="row.said.waiting" :waiting="row.said.waiting" :send="sendTo(account, row.said)" :dialog="dialog" @changed="sheet.load()" />
+        <ListAndReading v-if="all.length > 0" v-model:chosen="chosen" :items="all" :label="t('accountKinds.title')" :key-of="(account) => account.key" :name-of="nameOf">
+          <template #item="{ item }">
+            <RowLine :name="item.name" :mark="item.code" :also="item.postings > 0 ? tn('accountKinds.postings', item.postings) : null" :standing="standing(item)">
+              <Share v-if="amountOf(item)" :of="size(item)" hue="coral" :is-open="item.unknown > 0"><FigureText :value="amountOf(item).amount" :currency="item.currency" :decimals="amountOf(item).decimals" /></Share>
+            </RowLine>
+          </template>
+          <template #reading="{ item }">
+            <TileGrid>
+              <Tile rank="lead" :wide="12" :title="item.name" :period="item.code">
+                <template v-if="isOfSeveral" #acts><CompanyChip :company-id="item.company_id" size="sm" /></template>
+                <p v-if="item.amount" class="read big"><FigureText :value="item.amount.amount" :currency="item.currency" :decimals="item.amount.decimals" /></p>
+                <p v-if="item.amount && item.unknown > 0 && item.unknown < item.postings" class="of">{{ t('accountKinds.ofWhichUnknown') }} <FigureText :value="item.unknown_amount.amount" :currency="item.currency" :decimals="item.unknown_amount.decimals" /></p>
+                <template v-if="item.postings > 0 || item.source_says !== null" #foot>
+                  <p v-if="item.postings > 0" class="of">{{ t('accountKinds.posted', { postings: tn('accountKinds.postings', item.postings), from: day(item.first_on), to: day(item.last_on) }) }}</p>
+                  <p v-if="item.source_says !== null" class="of">{{ t('accountKinds.odooSays') }}</p>
                 </template>
-              </RowList>
+              </Tile>
 
-              <UiButton v-if="account.mayPropose" size="sm" :aria-label="t('accountKinds.proposeFor', { account: `${account.code} ${account.name}` })" @click="propose(account)">{{ t('accountKinds.propose') }}</UiButton>
+              <Tile v-for="row in item.now" :key="row.key" :rank="row.said.waiting ? 'signal' : null" :wide="12" :title="row.state">
+                <p class="kind big">{{ row.name }}</p>
+                <p v-for="line in row.about.filter(Boolean)" :key="line" class="of">{{ line }}</p>
+                <blockquote v-if="row.quote" class="why"><bdi>{{ row.quote }}</bdi></blockquote>
+                <template v-if="row.said.waiting" #foot><WaitingRequest :waiting="row.said.waiting" :send="sendTo(item, row.said)" :dialog="dialog" @changed="sheet.load()" /></template>
+              </Tile>
 
-              <details v-if="account.before.length > 0">
-                <summary>{{ t('accountKinds.before', { n: account.before.length }) }}</summary>
-                <RowList bare :rows="account.before" />
+              <Tile v-if="item.mayPropose" :rank="item.now.length === 0 ? 'signal' : null" :wide="12" :title="t(item.now.length === 0 ? 'accountKinds.open' : 'accountKinds.another')">
+                <p class="of">{{ t('accountKinds.whatFollows') }}</p>
+                <template #foot><UiButton :variant="item.now.length === 0 ? 'primary' : 'secondary'" :aria-label="t('accountKinds.proposeFor', { account: nameOf(item) })" @click="propose(item)">{{ t('accountKinds.propose') }}</UiButton></template>
+              </Tile>
+
+              <details v-if="item.before.length > 0" class="before">
+                <summary>{{ t('accountKinds.before', { n: item.before.length }) }}</summary>
+                <RowList bare :rows="item.before" />
               </details>
-            </article>
-          </UiCard>
-        </PageSection>
+            </TileGrid>
+          </template>
+        </ListAndReading>
       </template>
     </ResourceState>
 
@@ -173,17 +193,12 @@ function propose(account) {
 </template>
 
 <style scoped>
-.cover { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
-.cover li { display: grid; gap: var(--space-1); justify-items: start; }
-.cover p, .account p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.cover__amount { font-size: var(--type-4); font-weight: 500; color: var(--text); }
-.account { padding: var(--space-4) var(--space-4); }
-.account + .account { border-block-start: 1px solid var(--border); }
-.account > :deep(.rows) { margin-block-start: var(--space-2); }
-.account header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.account h3 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.account__amount { font-size: var(--type-2); font-weight: 500; color: var(--text); text-align: end; }
-.account__amount p { font-weight: 400; }
-.account > :deep(button) { margin-block-start: var(--space-2); }
-summary { width: fit-content; padding-block: var(--space-2); font-size: var(--type-1); color: var(--text-muted); cursor: pointer; }
+.of { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.read { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.kind { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.why { margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.on-signal .of { color: inherit; }
+.before { grid-column: 1 / -1; padding: var(--space-2) var(--space-4); }
+.before summary { inline-size: fit-content; min-block-size: 44px; padding-block: var(--space-3); font-size: var(--type-1); color: var(--text-2); cursor: pointer; }
+@media (max-width: 640px) { .read { font-size: var(--type-5); } }
 </style>

@@ -11,6 +11,8 @@ export const NATURE_TONES = { fact: 'neutral', possible_issue: 'warning', questi
 export const STRENGTH_TONES = { strong: 'positive', moderate: 'info', weak: 'neutral' };
 export const RECORD_TONES = { open: 'info', cleared: 'positive', set_aside: 'neutral', looked_at: 'positive', proposed: 'info', taken: 'info', done: 'positive', dropped: 'neutral', past: 'neutral' };
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'];
+/** The mark of how severe something is: coral stops people, amber costs, the others can wait. */
+export const SEVERITY_HUES = { critical: 'coral', high: 'amber', medium: 'sky', low: 'graphite' };
 export const FORMATS = ['video', 'short_video', 'picture', 'article', 'text', 'unknown'];
 export const TOPICS = ['how_to', 'offer', 'launch', 'answer', 'behind', 'customers', 'other'];
 export const PAGE_KINDS = ['home', 'product', 'catalogue', 'offers', 'policy', 'help', 'other'];

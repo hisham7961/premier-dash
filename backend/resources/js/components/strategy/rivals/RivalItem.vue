@@ -81,6 +81,7 @@ const matchByHand = () => dialog.ask(async () => {
 <template>
   <RecordState :resource="item" :title="word('missing')" :body="word('missingBody')">
     <template v-if="one">
+      <div class="pair">
       <CenterRegion :title="inLocale(one, 'name', locale)">
         <template v-if="mayJudge" #actions><UiButton size="sm" variant="primary" @click="enterPrice">{{ word('enterPrice') }}</UiButton></template>
         <FactList :facts="facts" />
@@ -95,6 +96,7 @@ const matchByHand = () => dialog.ask(async () => {
         </template>
         <NothingYet v-else :text="word('noPrices')" />
       </CenterRegion>
+      </div>
 
       <CenterRegion :title="word('matches')" :subtitle="word('matchesNote')">
         <template v-if="mayJudge" #actions><UiButton size="sm" @click="matchByHand">{{ word('match') }}</UiButton></template>
@@ -108,6 +110,8 @@ const matchByHand = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
+.pair { display: grid; align-items: start; gap: var(--space-2); }
+@media (min-width: 1180px) { .pair { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 .rests { padding-inline: 0; white-space: nowrap; }
 .readings { margin-block-start: var(--space-4); }
 </style>

@@ -7,14 +7,14 @@ import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import DecisionBar from '../DecisionBar.vue';
 import EvidenceList from '../EvidenceList.vue';
-import FormerAnswers from '../FormerAnswers.vue';
 import FactList from '../../legal/FactList.vue';
+import FormerAnswers from '../FormerAnswers.vue';
 import LawLink from '../LawLink.vue';
 import OpenedRecord from '../know/OpenedRecord.vue';
 import SaidLines from '../SaidLines.vue';
-import StatusChip from '../../StatusChip.vue';
+import SaidRecord from '../SaidRecord.vue';
 import WebLink from './WebLink.vue';
-import { NATURE_TONES, RECORD_TONES, STRENGTH_TONES, calledOf, dayOf, figureOf, labelOf, ratingOf } from '../../../lib/strategy/presence.js';
+import { calledOf, dayOf, figureOf, labelOf, ratingOf } from '../../../lib/strategy/presence.js';
 import { countryName, languageName } from '../../../lib/countries.js';
 import { formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -66,37 +66,26 @@ const act = (key, { reason, ...body }) => (key === 'party'
 
 <template>
   <OpenedRecord :resource="mention" :back="word('back')" @back="emit('back')">
-    <section class="mention">
-      <h2><bdi>{{ one.title ?? one.host }}</bdi></h2>
-      <div class="chips">
-        <StatusChip :tone="NATURE_TONES[one.nature.value]" :label="labelOf(one.nature, locale)" />
-        <StatusChip v-if="one.issue" :tone="STRENGTH_TONES[one.strength.value]" :label="labelOf(one.strength, locale)" />
-        <StatusChip v-if="one.state.value !== 'open'" :tone="RECORD_TONES[one.state.value]" :label="labelOf(one.state, locale)" />
-        <span>{{ labelOf(one.kind, locale) }}</span>
-        <WebLink :address="one.address" />
-      </div>
+    <SaidRecord :kind="labelOf(one.issue ?? one.nature, locale)" :hue="one.nature.value === 'possible_issue' ? 'amber' : one.nature.value === 'question' ? 'sky' : 'teal'" :open="one.nature.value === 'question' || one.state.value !== 'open'" :said="one.title ?? one.host" quoted :line="[one.issue ? labelOf(one.nature, locale) : null, one.issue ? labelOf(one.strength, locale) : null, labelOf(one.kind, locale), one.state.value !== 'open' ? labelOf(one.state, locale) : null]">
+      <WebLink :address="one.address" />
       <p v-if="one.decided_by && one.state.value !== 'open'" class="said">{{ t('strategy.presence.decidedBy', { state: labelOf(one.state, locale), name: one.decided_by, day: day(one.decided_at) }) }}</p>
       <p v-if="one.because" class="said"><bdi>{{ one.because }}</bdi></p>
       <FormerAnswers :answers="one.answered_before" />
-    </section>
-    <CenterRegion :title="one.issue ? labelOf(one.issue, locale) : word('signs')">
-      <SaidLines v-if="one.signs.length > 0" :said="one.signs" :title="one.issue ? word('signs') : null" />
+      <SaidLines v-if="one.signs.length > 0" :said="one.signs" :title="word('signs')" />
       <p v-else class="said">{{ word('noSigns') }}</p>
-      <SaidLines class="next" :said="one.next_step" :title="word('next')" />
-      <DecisionBar class="next" :acts="acts" :act="act" @done="mention.load()" />
-    </CenterRegion>
-    <LawLink v-if="one.asks_the_law || one.law_link" :link="one.law_link" :may="may" :keep="(link) => center.put(`/presence/mentions/${id}/law-link`, { link })" @done="mention.load()" />
-    <CenterRegion :title="word('about')"><FactList :facts="facts" /></CenterRegion>
-    <CenterRegion framed :title="word('evidence')" :resource="evidence"><template #default="{ answer }"><EvidenceList class="inside" :evidence="answer.data" /></template></CenterRegion>
+      <SaidLines :said="one.next_step" :title="word('next')" />
+      <template v-if="acts.length > 0" #acts><DecisionBar :acts="acts" :act="act" @done="mention.load()" /></template>
+      <template #beside><CenterRegion framed :title="word('evidence')" :resource="evidence"><template #default="{ answer }"><EvidenceList class="inside" :evidence="answer.data" /></template></CenterRegion></template>
+      <template #under>
+        <LawLink v-if="one.asks_the_law || one.law_link" :link="one.law_link" :may="may" :keep="(link) => center.put(`/presence/mentions/${id}/law-link`, { link })" @done="mention.load()" />
+        <CenterRegion :title="word('about')"><FactList :facts="facts" /></CenterRegion>
+      </template>
+    </SaidRecord>
   </OpenedRecord>
 </template>
 
 <style scoped>
-.mention { display: grid; gap: var(--space-2); min-width: 0; }
-.mention h2 { margin: 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-3); }
 .said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.next { margin-block-start: var(--space-3); }
 .inside { padding: var(--space-4) var(--space-5); }
 @media (max-width: 640px) { .inside { padding: 0; } }
 </style>

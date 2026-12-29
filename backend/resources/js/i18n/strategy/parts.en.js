@@ -44,6 +44,7 @@ export default {
     },
     gaps: 'What is not known yet',
     score: {
+        counts: 'Weight {n}%',
         of: '{value} of 100',
         none: 'There is no score yet.',
         blockers: 'What stands in the way',

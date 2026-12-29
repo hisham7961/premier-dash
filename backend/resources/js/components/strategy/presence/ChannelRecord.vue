@@ -6,13 +6,12 @@ import ChannelBeside from './ChannelBeside.vue';
 import ChannelPosts from './ChannelPosts.vue';
 import ChannelStatistics from './ChannelStatistics.vue';
 import ChannelVoices from './ChannelVoices.vue';
-import DataTable from '../../DataTable.vue';
 import FactList from '../../legal/FactList.vue';
-import LeadFigure from '../../LeadFigure.vue';
+import Gripping from '../../layout/Gripping.vue';
 import LookNow from './LookNow.vue';
 import OpenedRecord from '../know/OpenedRecord.vue';
 import SaidLines from '../SaidLines.vue';
-import StatusChip from '../../StatusChip.vue';
+import Tile from '../../layout/Tile.vue';
 import WebLink from './WebLink.vue';
 import { calledOf, countsOf, dayOf, labelOf, lookOf } from '../../../lib/strategy/presence.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
@@ -38,65 +37,96 @@ const facts = computed(() => {
 
     return [
         { key: 'posts', label: word('posts'), value: count(rhythm.posts) },
-        { key: 'last', label: word('lastPost'), value: dayOf(rhythm.last_on, locale.value), sentence: true },
         { key: 'weeks', label: word('weeks'), value: word('weeksOf', { some: count(rhythm.weeks_with_a_post), of: count(rhythm.weeks) }), sentence: true },
-        { key: 'pause', label: word('pause'), value: tn('strategy.presence.channels.pauseDays', rhythm.longest_pause_days), sentence: true },
         { key: 'topics', label: word('topics'), value: list(rhythm.topics, (key) => t(`strategy.presence.topics.${key}`)), sentence: true },
         { key: 'formats', label: word('formats'), value: list(rhythm.formats, (key) => t(`strategy.presence.formats.${key}`)), sentence: true },
-        { key: 'weekdays', label: word('weekdays'), value: list(rhythm.weekdays, (day) => weekdayName(Number(day), locale.value)), sentence: true },
         { key: 'shown', label: word('shown'), value: formatList(calledOf(Object.keys(rhythm.offers ?? {}), channel.data.value.meta?.called, locale.value), locale.value) || null, sentence: true },
     ];
 });
-const columns = computed(() => [
-    { key: 'reaction', label: word('reaction'), primary: true }, { key: 'middle', label: word('middle'), numeric: true }, { key: 'shown', label: word('shownOn'), prose: true }, { key: 'on', label: word('readOn') },
-]);
-const reactions = computed(() => one.value.reactions.map((row) => ({ ...row, id: row.format + row.metric })));
+/** The seven days of a week with the posts of each. */
+const week = computed(() => {
+    const counts = one.value.rhythm.weekdays ?? {};
+    const most = Math.max(1, ...Object.values(counts));
+
+    return [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, name: weekdayName(day, locale.value), n: counts[day] ?? 0, tall: `${((counts[day] ?? 0) / most) * 100}%` }));
+});
+const reactions = computed(() => one.value.reactions.map((row) => ({ ...row, id: row.format + row.metric, says: isolateFigures(sentenceOf(row.said, locale.value)) })));
+/** What there is nothing of is one line, and no piece of its own. */
+const nothing = computed(() => [one.value.beside_peers.length === 0 ? word('noPeer') : null, one.value.feedback.length === 0 ? word('noVoices') : null].filter(Boolean).join(' '));
 </script>
 
 <template>
   <OpenedRecord :resource="channel" :back="word('back')" @back="emit('back')">
     <section class="head">
-      <div class="head__title">
-        <h2><bdi>{{ inLocale(one, 'name', locale) ?? one.host }}</bdi></h2>
-        <LookNow :place="one.id" />
-      </div>
-      <div class="head__about">
-        <span>{{ labelOf(one.kind, locale) }}</span>
-        <StatusChip :tone="look.tone" :label="t(`strategy.presence.looks.${look.key}`)" />
-        <WebLink :address="one.address" />
-      </div>
-      <SaidLines :said="one.why_not_read" />
+      <div><h2><bdi>{{ inLocale(one, 'name', locale) ?? one.host }}</bdi></h2><p>{{ labelOf(one.kind, locale) }}. {{ t(`strategy.presence.looks.${look.key}`) }}. <WebLink :address="one.address" /></p></div>
+      <LookNow :place="one.id" />
     </section>
-
-    <CenterRegion :title="word('rhythm')" :is-empty="() => one.rhythm === null" :empty="word('noPosts')">
-      <div class="part">
-        <LeadFigure :label="word('inTheMiddle')" :statement="one.rhythm.a_week" />
-        <SaidLines :said="one.rhythm.said" />
-        <FactList :facts="facts" />
-      </div>
-    </CenterRegion>
+    <Tile v-if="one.rhythm === null" rank="lead" :title="word('rhythm')" :wide="12">
+      <div class="unread"><span aria-hidden="true" /><p>{{ word('noPosts') }}</p><SaidLines :said="one.why_not_read" /></div>
+    </Tile>
+    <Gripping v-else form="step" :rows="[196, 170]">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="word('rhythm')" :wide="12" :grips="grips">
+          <div class="rhythm">
+            <p class="rhythm__lead"><b class="num">{{ one.rhythm.a_week }}</b><span>{{ word('inTheMiddle') }}</span></p>
+            <ol class="week" :aria-label="word('weekdays')"><li v-for="day in week" :key="day.day" :class="{ 'is-bare': day.n === 0 }"><span class="week__room"><i :style="{ blockSize: day.tall }" /></span><b class="num">{{ count(day.n) }}</b><span>{{ day.name }}</span></li></ol>
+          </div>
+          <template #foot><SaidLines :said="one.rhythm.said" /></template>
+        </Tile>
+      </template>
+      <template #beside="{ grips }">
+        <Tile rank="signal" :title="word('lastPost')" :wide="12" :grips="grips"><p class="last"><b>{{ isolateFigures(dayOf(one.rhythm.last_on, locale) ?? t('strategy.presence.notKnown')) }}</b><span>{{ isolateFigures(`${word('pause')}: ${tn('strategy.presence.channels.pauseDays', one.rhythm.longest_pause_days)}`) }}</span></p></Tile>
+      </template>
+      <Tile :title="word('about')" :wide="12"><FactList :facts="facts" /></Tile>
+    </Gripping>
 
     <CenterRegion v-if="one.rhythm" :title="word('reactions')" :subtitle="word('reactionsSubtitle')" :is-empty="() => reactions.length === 0" :empty="word('noReactions')">
-      <DataTable :columns="columns" :rows="reactions">
-        <template #cell-reaction="{ row }">{{ t(`strategy.presence.metrics.${row.metric}`) }} <span class="more">{{ t(`strategy.presence.formats.${row.format}`) }}</span></template>
-        <template #cell-middle="{ row }">{{ row.middle === null ? t('strategy.presence.notKnown') : count(row.middle) }}</template>
-        <template #cell-shown="{ row }">{{ isolateFigures(sentenceOf(row.said, locale)) }}</template>
-        <template #cell-on="{ row }">{{ dayOf(row.read_on, locale) ?? '—' }}</template>
-      </DataTable>
+      <ul class="reactions">
+        <li v-for="row in reactions" :key="row.id" :class="{ 'is-hidden': row.middle === null }">
+          <span>{{ t(`strategy.presence.metrics.${row.metric}`) }}<small>{{ t(`strategy.presence.formats.${row.format}`) }}</small></span>
+          <b>{{ row.middle === null ? t('strategy.presence.notKnown') : isolateFigures(count(row.middle)) }}</b>
+          <span class="reactions__of" aria-hidden="true"><i v-for="n in Math.min(row.of, 20)" :key="n" :class="{ 'is-shown': n <= (row.shown_on / Math.max(1, row.of)) * Math.min(row.of, 20) }" /></span>
+          <small>{{ row.says }}</small><small v-if="row.read_on">{{ isolateFigures(`${word('readOn')}: ${dayOf(row.read_on, locale)}`) }}</small>
+        </li>
+      </ul>
     </CenterRegion>
 
-    <ChannelBeside v-if="one.rhythm || one.beside_peers.length > 0" :channel="one" />
+    <ChannelBeside v-if="one.beside_peers.length > 0" :channel="one" />
     <ChannelStatistics :channel="one" @brought="channel.load()" />
-    <ChannelVoices :feedback="one.feedback" />
+    <ChannelVoices v-if="one.feedback.length > 0" :feedback="one.feedback" />
+    <p v-if="nothing" class="nothing">{{ nothing }}</p>
     <ChannelPosts :channel="one" />
   </OpenedRecord>
 </template>
 
 <style scoped>
-.head { display: grid; gap: var(--space-2); min-width: 0; }
-.head__title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.head h2 { margin: 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-3); }
-.part { display: grid; gap: var(--space-3); min-width: 0; }
-.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.head h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.head p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.unread { display: grid; gap: var(--space-3); }
+.unread > span { block-size: 72px; border-radius: var(--corner-small); background: repeating-linear-gradient(135deg, var(--coral-hue) 0 2px, transparent 2px 10px); opacity: 0.75; }
+.unread p { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); }
+.rhythm { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--space-5) var(--space-6); margin-block: auto; }
+.rhythm__lead { display: grid; margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.rhythm__lead b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1.1; color: var(--text); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-0); text-align: center; color: var(--text-3); }
+.week li { display: grid; gap: 2px; min-width: 0; }
+.week li > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.week b { font-size: var(--type-1); font-weight: var(--weight-figure); color: var(--text); }
+.week .is-bare b { color: var(--text-3); }
+.week__room { display: flex; align-items: flex-end; block-size: 130px; border-radius: var(--corner-small); background: var(--ring-rest); overflow: hidden; }
+.week__room i { inline-size: 100%; border-radius: var(--corner-small); background: linear-gradient(var(--teal-lit), var(--teal-deep)); }
+.last { display: grid; gap: var(--space-1); margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.last b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.reactions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.reactions li { display: grid; align-content: start; gap: var(--space-1); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.reactions b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.reactions .is-hidden b { font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text-3); }
+.reactions small { font-size: var(--type-0); color: var(--text-3); }
+.reactions span small { margin-inline-start: var(--space-2); }
+.reactions__of { display: flex; flex-wrap: wrap; gap: 3px; }
+.reactions__of i { inline-size: 10px; block-size: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--rest-lit); }
+.reactions__of .is-shown { background: var(--sky-hue); box-shadow: none; }
+@media (max-width: 560px) { .rhythm { grid-template-columns: minmax(0, 1fr); } .week__room { block-size: 84px; } .week li > span:last-child { font-size: 10px; } }
+.nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

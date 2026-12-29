@@ -33,6 +33,10 @@ const props = defineProps({
     withheld: { type: Boolean, default: false },
     perPage: { type: Array, default: () => [25, 50, 100] },
     rows: { type: Number, default: 6 },
+    /** As `Register` takes it: `line` where another piece of the page leads. */
+    opening: { type: String, default: 'corner' },
+    drawn: { type: String, default: null },
+    hue: { type: String, default: 'ink' },
 });
 defineEmits(['lens']);
 
@@ -43,7 +47,9 @@ const says = computed(() => [...props.notes, props.withheld ? t('strategy.parts.
 </script>
 
 <template>
-  <Register :label="label" :noun="label" :held="held" :notes="says" :exception="exception ? { key: 'exception', ...exception } : null" :lenses="lenses" :on="on" @lens="$emit('lens', $event)">
+  <Register :label="label" :noun="label" :held="held" :notes="says" :exception="exception ? { key: 'exception', ...exception } : null" :opening="opening" :drawn="drawn" :hue="hue" :lenses="lenses" :on="on" @lens="$emit('lens', $event)">
+    <template v-if="$slots.drawing" #drawing><slot name="drawing" /></template>
+    <template v-if="$slots.second" #second><slot name="second" /></template>
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>
     <template v-if="$slots.bar" #bar><slot name="bar" /></template>
     <ResourceState :resource="list.resource" :rows="rows">

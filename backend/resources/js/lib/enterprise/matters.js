@@ -70,7 +70,7 @@ export const OPENINGS = {
     'excellence.capacity': { row: 'seats', lead: 'seats', beside: ['unused', 'used'], drawn: 'figures' },
     'excellence.twice': { row: 'steps_twice', lead: 'times', drawn: 'figures' },
     'excellence.today': { register: 'processes' },
-    'excellence.holdups': { register: 'holdups', by: 'share' },
+    'excellence.holdups': { register: 'holdups', by: 'share', isCounted: false },
 };
 
 /** Tables whose rows are worked through one by one: words to read, and not figures to hold against each other. */
