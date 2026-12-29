@@ -11,6 +11,7 @@ case ${2:-} in
   stop) stop; exit 0;;
   draw)
     [ -s "$own/pid" ] && kill -0 "$(cat "$own/pid")" 2>/dev/null || { echo "it is not up: phone.sh $1 PORT"; exit 1; }
+    exec 8> "$own/lock"; flock -w 180 8 || { echo "somebody else has been drawing for three minutes; ask again"; exit 75; }
     key=$1; pages=$3; shift 3; corners=ar-dark-390; [[ ${1:-} == *=* || -z ${1:-} ]] || { corners=$1; shift; }
     python3 - "$ask" "$own/pictures" "$pages" "$corners" "$@" <<'P'
 import json, sys

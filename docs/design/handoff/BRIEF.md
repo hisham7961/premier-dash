@@ -1,0 +1,83 @@
+# The brief: what everybody reads who builds, mends or judges (30 December 2026)
+
+Read this page, then `docs/design/SYSTEM.md` (binding: the look), then your piece `/tmp/premier-v4/tmp/design/pieces/KEY.md` (with `_CENTER.md` or `_phone.md` beside it) and `notes/KEY.md` if somebody worked on it before you. **Nothing else before you begin.** Everything else is looked up when a question comes (last section). KEY, CENTER, PORT and your pages are in your task.
+
+**You may edit, run and commit in your own tree** `/tmp/premier-v4/wt/KEY` (branch `wt/KEY`, database `pd_KEY` with the invented world). "Read-only" in the description of your role does not hold here. Other trees are read and never changed. Never `git push` by hand, never touch `main`, no agents of your own.
+
+**Keep your context small**: it is read again at every step. Print little (`tail`, `cut -c1-200`, `grep -n`), read the part of a file you need, several commands in one call, several files in one call, a sheet of pictures before single ones. No file over 300 lines is read whole.
+
+## What the owner asked for, and sent back before
+
+A deep redesign of **every** surface, web, iOS and Android, down to the last dialog and state: the order of the content, what leads, the way through, how data are shown and handled. Not new clothes on the old layout. The look is settled: **black, chalk and colour, with the living current**, taking the strengths and shapes of every look that was drawn. "It had not become more beautiful" is why an earlier one went back. A page that was not thought anew but only put on new colours goes back.
+
+**Never changed**: calculations, definitions, rights, the walls between companies, Odoo, addresses and what the server is asked and answers, every function, every meaning a page tells. PHP is not touched (but for the templates of papers and letters in `dp0`). No figure the server did not send. No test is weakened, skipped or deleted; one that held the old look is changed to hold the new rule. The repository is public: invented data only.
+
+## How a page is thought anew
+
+1. **Its question**, in the words of the person who opens it. Look at it as it was, read its `.vue` or `.dart` and what the server answers.
+2. **What leads.** One thing in the first window answers the question: a figure, a day, a state that differs, the matter that waits. Then what is needed to decide. Then the rows. What is needed once a year is folded and says what lies in it.
+3. **The rows**: the name, what differs, the figure. What all of them agree on is said once. The usual state has no word and no colour. A sentence stands under the name and is no column. A row opens where that saves a page.
+4. **The way through**: a page behind a page that holds three lines becomes a part or a side panel, and its address still works. The one act of the page is on the lime, the others are quiet.
+5. **Forms, dialogs, filters, builders** are pages too: the fields stand in the order of thinking, the few that decide come first, the rest folded with their usual value said; what will happen is said beside the button, what is wrong at its field.
+6. **Its states**, each seen: coming (in the shape of what comes), nothing (what would fill it, and the next act), wrong (what, and again), forbidden, old, partly known, off, waiting for a second person, done.
+7. **390 wide, Arabic first**, is a layout of its own and not the desk squeezed.
+8. Take one thing more away.
+
+Ask before you close it: did a part move, join, fold or become a drawing? Does the reader know sooner? Is there one thing in the first window one would want to show somebody? Is it different from its neighbours, and as beautiful as the measure (`docs/design/handoff/pictures/`: `web-home`, `web-finance`, `web-legal-calendar`, `web-order`; phone: `phone-home`, `phone-finance`, `phone-order`; open two or three of them once, with the Read tool)?
+
+What the lead sent back most: a list of sentences in grey boxes; twelve equal cells; two or three empty panels side by side (one line says what comes first); a grid that says the same or "not known" in every row; the act of the page far from its consequence; a figure said twice in one window; two pieces of lime; a drawing that fills a third of its block; the lead repeating the counts of the blocks beside it; hatching or a hue for decoration; a table squeezed onto a phone.
+
+Built of the shared parts (`docs/design/COMPONENTS.md`, first table, for the web; `docs/design/PHONE.md` for the app; `docs/design/CHARTS.md` before a drawing). What is wrong for everybody is mended once, in the part, in a commit of its own. A new shared part only where three pages need it. Sizes, spaces, corners and colours are tokens (`var(--space-4)`, `t-*` classes); a test counts numbers of one's own.
+
+## The quick loop: change a file, see it seconds later
+
+**Web.** Once, from anywhere: `bash /tmp/premier-v4/tools/dev.sh KEY PORT` serves your tree from its source, no build. Then:
+
+```bash
+node /tmp/premier-v4/tools/snap.mjs --port=PORT --out=/tmp/premier-v4/tmp/shots/KEY --sheet=/tmp/premier-v4/tmp/shots/KEY/risks.jpg 'risks|/legal/risks|ar-light-1440,ar-dark-1440,en-light-390,ar-light-390|full'
+```
+
+takes them in a few seconds and lays all on one sheet; it says faults of the console, refused answers and "wider than the window". Add `|click:SELECTOR` to open a dialog, `--as=viewer|guest|adviser` for another reader (`node -p "Object.keys(require('/tmp/premier-v4/tmp/design/tokens.json'))"` names them), `--filters='{"range":"this_year"}'`. **The release before stands on port 8400 for everybody**: the same command with `--port=8400` shows a page as it was. Look at the sheet first, then at one picture at full size to read it.
+
+**Phone.** `bash /tmp/premier-v4/tools/dev.sh KEY PORT` for the answers, then once `bash /tmp/premier-v4/tools/phone.sh KEY PORT` (about 50 s), then `bash /tmp/premier-v4/tools/phone.sh KEY draw '/legal/risks,menu:nav.invoices' ar-light-390,en-dark-390 TAP='key:save'` : four seconds. `python3 /tmp/premier-v4/tools/sheet.py OUT.jpg PICTURE…` lays them on one sheet. The app as it was: the same with `before` in place of KEY (somebody keeps it up on 8400; one asks at a time). Tall screens: `HEIGHT=2400`.
+
+**Heavy things** (`npm run build`, a run of many tests, `flutter test`, `flutter analyze`, `prove.mjs`) go through `bash /tmp/premier-v4/tools/loud.sh CMD…`, one at a time, under eight minutes, nothing left running. Web tests: `node --test` over the files you touched, and once at the end over `components`, `lib` and the pages of your centre. Phone: `flutter analyze` and `flutter test` over the files you touched and `test/left_test.dart`.
+
+## When a page stands
+
+- **Seen by you**: Arabic and English, light and dark, 1440 and 390 (phone: 390 in both languages and grounds, 360 with text at 1.5, a tablet), its main act, one dialog, and its states where they can be had.
+- **Its line in the register.** `node /tmp/premier-v4/tools/line.mjs CENTER '^web:legal\.risks$'` (run in your tree's root) says what the line still needs and which dialogs, filters, tabs and parts are seen only in it. Write the words as JSON and pipe them into `node /tmp/premier-v4/tools/line.mjs CENTER KEY` (its head shows the shape): `question`, `leads`, `why` (what was moved, joined, folded or drawn, and why; at least 24 letters), under `with` a few words for each thing seen only in it, and for those marked `*` who opened them and how. A dialog, a drawing or a part with a line of its own wants the `why` alone. Words fit one line and no other: the same words may stand in three lines at most.
+- **Commit** (the message says what holds now, names no fault and no model, and ends with the two lines of `/tmp/premier-v4/attribution.txt`: `{ printf 'Words\n\n'; cat /tmp/premier-v4/attribution.txt; } | git commit -q -F -`).
+- Keep `docs/design/handoff/notes/KEY.md` true in a few lines: what stands, what is left, what was settled, how to look at it. If you are cut off, the next one begins from it.
+
+New words go into both languages in the house's voice (plain, short, no slogans; the tanwin after the alif, `اً`), for the app into the web's dictionary first where `mobile/lib/l10n` is generated; then `php artisan premier:locale-manifest`. Words chosen by a code of a record have their row in `families()` of `backend/tests/Architecture/WordsOfCodesTest.php`. A test that gets another name is written into `tools/release/tests_renamed.json`.
+
+## The proof: that nothing was lost
+
+Five to eight pages that stand and are committed are handed over together; it says what the gates want before it joins, and GitHub's machines open the release before and this one, press everything and lay them beside each other:
+
+```bash
+bash /tmp/premier-v4/tools/proof.sh KEY 'CENTER:^(legal\.risks|legal\.risk)$'      # 'phone/CENTER:^(RisksScreen|RiskScreen)$' for the app; two minutes; prints RUN
+```
+
+Go on with the next pages; the answer takes 20 to 60 minutes. Whoever has the piece after you reads it, or you do when it is there: `bash /tmp/premier-v4/tools/told.sh RUN` fetches the words, then
+
+```bash
+python3 /tmp/premier-v4/tools/left.py PART        # what is gone and has no reason, once for all windows, grouped; PART as told.sh names it
+```
+
+What is truly lost goes back on the page. What was moved, joined or renamed gets its reason in `docs/design/coverage/known/CENTER.KEY.json`: `{"renamed": [{"before", "after", "why"}], "reasons": [{"page": "pattern of the page's name", "what": "pattern of the line", "why": "where it is now and how the reader comes to it"}]}`. A pattern is as narrow as what it explains: it must not be able to hide a real loss. Look again without opening anything: `PROOF_HOME=/tmp/premier-v4/tmp/design/away node tools/screens/prove.mjs CENTER --compare --only='^(…)$'` (add `--phone`). `faults.md` is to be empty: contrast, overflow, a press that fails.
+
+If `proof.sh` says `BY HAND`, others changed the same lines: put them right in your own tree so that both hold, commit, run it again. If it says something is not joined yet, it names what to put right.
+
+## Judging
+
+You did not make it, and you are severe. For each page: the picture before and after (sheets), Arabic and English, dark and light, desk and phone, its main act, one dialog, one empty or failed state; `left.py` for what is gone; every reason in `known/` that covers it, held against the page. Then the questions at the end of "How a page is thought anew". Mend yourself at once what takes minutes; what needs a page built from the start goes back in your report, with what would pass. What passes: `{"web:legal.risks": "what you saw, in words that fit this line alone"}` piped into `node /tmp/premier-v4/tools/line.mjs CENTER judge-KEY`. No taste, no mercy for work that was much. A line you close is closed for good.
+
+## Looked up when needed
+
+`docs/design/pages/CENTER.md` (what was settled for each centre; `grep -n` your page in it), `docs/design/pages/registers.md` (registers, records, forms: §1, §2, §6 to §8), `docs/design/COVERAGE.md` (the rules of the register), `docs/design/PROGRESS.md` ("The name to use": the new part for every old one), `docs/design/handoff/WAVE.md` (the longer telling of this page), `.claude/skills/premier-ui-excellence/SKILL.md`, the gallery `design/gallery`.
+
+## How you end
+
+Stop what you started (`dev.sh KEY PORT stop`, `phone.sh KEY stop`), commit everything, hand over. Your last words are data for the lead, not prose: what stands (page, what leads now), what was handed over (RUN and its pages), what is left and why, shared parts changed, what you settled that binds the other pieces of the centre.

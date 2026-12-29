@@ -2,6 +2,7 @@
 // node snap.mjs --port=8501 --out=DIR [--as=owner] [--scale=1] [--moving] JOB…
 // --filters='{"range":"this_year"}' sets the period (or companies) of the filter every page of figures shares.
 // A JOB is NAME|PATH|locale-theme-width[-height][|full][|click:SELECTOR…], e.g. "home|/|ar-light-1440|full"
+// Several corners at once: "home|/|ar-light-1440,ar-dark-1440,en-light-390,ar-light-390". --sheet=FILE.jpg lays all of them on one picture (sheet.py).
 import { mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -14,7 +15,8 @@ const tokens = JSON.parse(readFileSync(opt('tokens', '/tmp/premier-v4/tmp/design
 const dev = await fetch(`${base}/`).then((r) => r.text()).then((t) => t.includes('/@vite/client')).catch(() => false);
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 const browser = await chromium.launch();
-const jobs = args.filter((a) => !a.startsWith('--')).map((a) => a.split('|'));
+const jobs = args.filter((a) => !a.startsWith('--')).map((a) => a.split('|')).flatMap(([name, path, corners, ...rest]) => corners.split(',').map((corner) => [name, path, corner, ...rest]));
+const files = jobs.map(([name, , corner]) => join(out, `${name}.${corner}.${opt('type', 'png')}`));
 let bad = 0;
 async function one([name, path, corner, ...rest]) {
     const [locale, theme, w, h] = corner.split('-');
@@ -39,4 +41,5 @@ async function one([name, path, corner, ...rest]) {
 const queue = [...jobs];
 await Promise.all([1, 2].map(async () => { while (queue.length) await one(queue.shift()).catch((e) => { bad += 1; console.log(e.message.slice(0, 200)); }); }));
 await browser.close();
+if (opt('sheet', '')) { const { execFileSync } = await import('node:child_process'); console.log(execFileSync('python3', [new URL('./sheet.py', import.meta.url).pathname, opt('sheet', ''), ...files.filter((f) => existsSync(f))], { encoding: 'utf8' }).trim()); }
 process.exit(bad ? 1 : 0);

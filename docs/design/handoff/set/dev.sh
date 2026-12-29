@@ -7,7 +7,7 @@ S=/tmp/premier-v4; own=$S/tmp/vite/$1; cd $S/wt/$1/backend || exit 1; mkdir -p "
 for p in page vite; do [ -f "$own/$p.pid" ] && kill -- -"$(cat "$own/$p.pid")" 2>/dev/null; rm -f "$own/$p.pid"; done; rm -f "$own/hot"
 [ "${3:-}" = stop ] && exit 0
 export PD_DEV=$own at=$(readlink -f node_modules)/.premier; mkdir -p "$at"; cmp -s $S/tools/dev.vite.mjs "$at/vite.dev.mjs" || cp $S/tools/dev.vite.mjs "$at/vite.dev.mjs"
-setsid nohup npx vite --config "$at/vite.dev.mjs" --host 127.0.0.1 --port $(( $2 + 1000 )) --strictPort > "$own/vite.log" 2>&1 < /dev/null &
+NODE_OPTIONS=--max-old-space-size=700 setsid nohup npx vite --config "$at/vite.dev.mjs" --host 127.0.0.1 --port $(( $2 + 1000 )) --strictPort > "$own/vite.log" 2>&1 < /dev/null &
 echo $! > "$own/vite.pid"
 for i in $(seq 40); do [ -s "$own/hot" ] && break; sleep 0.25; done
 [ -s "$own/hot" ] || { echo "vite did not begin: $own/vite.log"; tail -5 "$own/vite.log"; exit 1; }
