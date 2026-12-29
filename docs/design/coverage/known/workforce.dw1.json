@@ -3,13 +3,23 @@
     "reasons": [
         {
             "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
-            "what": "^GET /workforce/.*by a press$",
-            "why": "What the search of the office finds is asked for in the sheet of the centre, which opens from the sign beside the pages and waits for a word; the tour opens the sheet and types none. The rest is read by the page itself at another moment."
+            "what": "\\(option\\)$|^\"(سمر مراقبة|فرح محللة|Samar Data|Farah Product|Looked at once more)|^GET /workforce/.*by a press$",
+            "why": "What the search of the office finds stands in the sheet of the centre, which opens from the sign beside the pages and waits for a word; the tour opens the sheet and types none. The rest is read by the page itself at another moment."
         },
         {
             "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
-            "what": "^GET .* is GET .*companies\\[\\]=1 now$",
+            "what": "^(\\d+ \")?(الصفحات|واحد آخر|الأشخاص|الأعمال|الاجتماعات|الرسائل|موظفو الذكاء الاصطناعي|Pages|1 more|One more|People|Work|Works|Meetings|Messages|AI employees)(\"|$)|ترتيب المكتب|المقر الافتراضي ?المقر|الملاحظات ?الأكاديمية|مظهري ?مركز|Arrange the office|Virtual [Oo]ffice ?Virtual|Remarks ?Academy|My look ?Operations",
+            "why": "What the search of the office finds stands in the sheet of the centre, which opens from the sign beside the pages and waits for a word; the tour opens the sheet and types none."
+        },
+        {
+            "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
+            "what": "^GET .* is GET .*companies\\[\\]=1( |$)",
             "why": "The office stands in the address, so the answer is the same. The tour had several companies chosen the first time and one the second."
+        },
+        {
+            "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
+            "what": "^(POST|PUT) .*companies\\[\\]=1&companies\\[\\]=2",
+            "why": "The same is sent to the same address; the tour had several companies chosen the first time and one the second, and the office is the one in the address."
         },
         {
             "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
@@ -18,13 +28,103 @@
         },
         {
             "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
-            "what": "^\"?(المكتب|العروض المحفوظة|Office|Saved views)\"?$|^(تحتاج هذه الصفحة إلى صلاحي|This page needs)",
-            "why": "The office and the views are chosen once, in the head of the page. The sentence for a reader who may not read the page is two sentences now: what it needs, and whom to ask."
+            "what": "^\"(المكتب|العروض المحفوظة|Office|Saved views)\"",
+            "why": "The office and the views are chosen once, in the head of the page."
         },
         {
-            "page": "workforce\\.academy",
-            "what": "مهار|skill|موظف ذكاء اصطناعي|AI employee|عرض تمارينه|See its exercises|/workforce/employees/",
+            "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
+            "what": "^(تحتاج هذه الصفحة إلى صلاحي|This page needs)",
+            "why": "The sentence for a reader who may not read the page is two sentences now: what the page needs, and whom to ask."
+        },
+        {
+            "page": "workforce\\.(academy)",
+            "what": "مهار|skill|موظف ذكاء اصطناعي|AI employee|عرض تمارينه|See its exercises|/workforce/employees/|^(يستخدم|Uses) ",
             "why": "The towers show every AI employee with a brick for each skill and as many filled as it showed, and lead to its exercises, from where its own page opens. Those who were never tested stand by name with their skills as marks, so no row says how many are missing."
+        },
+        {
+            "page": "workforce\\.(academy|trial|academyEmployee)",
+            "what": "^(مساعدة|المديرة?|مديرة?|مدققة?|محللة?|كبير|باحثة?|مراقبة?|سلسلة التبريد|البيانات والذكاء|المنتجات والمشتريات|Personal Assistant|Chief|Reviewer|Senior|\\w+ Analyst|\\w+ \\w+ Analyst|\\w+ Monitor|\\w+ \\w+ Monitor|Cold chain|Data and AI|Products and procurement|Market Researcher|\\w+ Reviewer)",
+            "why": "An AI employee is called by the name of its role here, in the same words for all of them, and by its department where it was tested."
+        },
+        {
+            "page": "workforce\\.(academy)",
+            "what": "feedback\\?state=open|employees were never tested|لم يُختبر",
+            "why": "What waits stands as three blocks with a name and a figure each; the figure is not said a second time in the name."
+        },
+        {
+            "page": "workforce\\.(academyEmployee)",
+            "what": "^(\\d+ )?\".*(ولم يُجرَّب|none tried)|^(حساب|عمل|الرفض|الصلاحيات|Reckoning|Working|Refusing|Rights|الدور|Role)$|^1 \"(الإصدار|Version)|(كيف حُسب|How (that|it) was worked out)|(ما يجب أن يأتي|What has to come)|/workforce/employees/",
+            "why": "Every exercise stands open to the eye under its skill, with its kind beside its name, so there is no fold to press that says how many it holds and that none was tried: the ring of parts shows that at one look. The words of an answer open in its own row. The role stands under the name of the page, and the way to the employee in its head."
+        },
+        {
+            "page": "workforce\\.(trial)",
+            "what": "the (column|table) \"|^[\\d.,]+ \"(ما جاء|المتوقع|Got|Expected|كيف حُسب|How it was)|^(حساب|عمل|الرفض|الصلاحيات|Reckoning|Working|Refusing|Rights|يستخدم|May use|Uses|خطأ|Wrong|لم يُجرَ|Not run|ليس بعد|Not yet|موظف ذكاء اصطناعي|AI employee)$|^0 \"",
+            "why": "Every answer is a row: what was looked at, what was expected and what came stand side by side where they differ, and are said once where they agree. How it was worked out opens with the row. A kind with nothing in it is not named."
+        },
+        {
+            "page": "workforce\\.(trial)",
+            "what": "^\"?15 |كانت صحيحة|were right|/workforce/employees/|^09:00",
+            "why": "The arc has a part for every exercise and the figure of the right ones in its middle, so the rows under it need no count in their name."
+        },
+        {
+            "page": "workforce\\.(exercises)",
+            "what": "الجواب الصحيح|The right answer",
+            "why": "The right answer stands open in the row of its exercise, so nothing has to be pressed for it."
+        },
+        {
+            "page": "workforce\\.(material)",
+            "what": "^09:0\\d|أضافها|قرأها|وافق عليها|(Added|Read|Approved) by|^(مقروء|Read)$",
+            "why": "Who added, read and approved a paper, and when, is the way of the paper: three stages with a day, a minute and a name, and the stage it stands at."
+        },
+        {
+            "page": "workforce\\.(materials)",
+            "what": "^1 \"(الإصدار|صفحة من|إجمالاً|Version|Page of|in total)",
+            "why": "The first version of a paper has no number in its row, and a list that fits on one page has no pages."
+        },
+        {
+            "page": "workforce\\.(feedback)",
+            "what": "^09:0\\d|الرد عليها|Answer it|ردّ عليها|Answered by",
+            "why": "A remark is answered where it is read, beside the list, and there who answered it and when is said once."
+        },
+        {
+            "page": "workforce\\.(lessons)",
+            "what": "غير معروف بعد|Not known yet|(field|text|date)\\)|(صافي المبيعات|net sales|KWD)|إضافة آخر|Add another|^POST .*/academy/lessons|ما تقرر|What was decided",
+            "why": "What a lesson can hold besides its four questions stands behind \"Can be added\" in the same form, by name, and is sent as before once it is written. What is not known yet is a hatched bar."
+        },
+        {
+            "page": "workforce\\.(studio)",
+            "what": "\\(\\d\\)\"|^(موظف ذكاء اصطناعي|AI employee|الخطورة|التكلفة|Risk|Cost|المنتجات والمشتريات|Products and procurement)$|was called|^\\d{4}-|^4 \"",
+            "why": "The stages are one road with everybody under the stage they stand at, so there are no tabs. A colleague is called by name, and the link of a draft says what is done with it. What all proposals of a kind have in common, with its day, is said once over them."
+        },
+        {
+            "page": "workforce\\.(studio\\.new)",
+            "what": "^(موظف آخر|دور من الدليل|قالب من هذا المكتب|Another employee|Somebody else|A role of the catalogue|A template of this office)|: (متوفر|there)$|(ينقص|ينتظر) هذ|\\(button\\)$|^\".*\" is \"|^(سالم|يارا|منى|تركي|كبيرة المدققين|مراقب |مدقق |مديرة |محلل|مدير |باحثة|المدير|كبير )|لا يبدأ شيئاً|^(أعطه|بلا مسمى|يُسأل عنه|اذكر مهمة|اختر مهارة|نموذج كتبه|يأخذ ما|يعمل لعدة|لا يوجد موظف مشترك|تكتب كل شيء|حدث خطأ|تعذّر على)|عرض الكل|^Written by the tour|^POST .*/employees",
+            "why": "The three questions, the five ways to begin and the choice of a role are all there with the same words. Each choice stands under its way, and whoever is chosen is written on the same paper. The time a page is given does not reach the last of the fifty roles and forty employees that can be pressed, and the words under those speak of the one that was chosen; nobody who was pressed is asked otherwise or sent otherwise."
+        },
+        {
+            "page": "workforce\\.(studio\\.template)",
+            "what": "الخطوات|Steps|^PUT .*/studio/templates",
+            "why": "All steps of a template stand open on one paper, each with its own way to change it, so there is no list of steps to choose from. What a step sends is the same; the tour chose two activities where it chose one before."
+        },
+        {
+            "page": "workforce\\.(studio\\.version)",
+            "what": "^: |الخطوات|Steps|من يراجع عمله|كلما زاد أثر|العمل المعتاد|العمل متوسط|العمل الحساس|من يُبلَّغ|Who looks at|Routine work|Work of some weight|Sensitive work|Difficulties|احفظ|\"Save|^\\d \"(الإصدار|Version)|^PUT .*/versions/",
+            "why": "All steps of a version stand open on one paper, each with its own way to change it; the form of a step opens in its place and sends the same. The tour changes the first of them. A stage that is not reached yet is an empty station of the road, and the number of the version is said once beside the face."
+        },
+        {
+            "page": "workforce\\.(studio\\.preview)",
+            "what": "^(نعم|لا|Yes|No)$|^(الكتابة في أودو|Writing into Odoo|Writing in Odoo)|^\\d",
+            "why": "How far each act reaches is a bar: when asked, at a set time, by itself, with a hatch where an approval comes first. What never happens stands one by one under its own name."
+        },
+        {
+            "page": "workforce\\.(studio\\.compare)",
+            "what": "^(نشط|Active)$",
+            "why": "The state after a change stands in the sentence of the change where it has no mark of its own."
+        },
+        {
+            "page": "workforce\\.(studio)",
+            "what": "لا شيء هنا يستدعي|Nothing here calls",
+            "why": "It is said where nothing is proposed. Eight proposals stand there in this world."
         }
     ]
 }

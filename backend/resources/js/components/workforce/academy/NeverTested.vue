@@ -30,12 +30,12 @@ const MOST = 12;
 <style scoped>
 .never { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4); margin: 0; padding: var(--space-3) var(--table-inset, var(--space-4)); list-style: none; }
 .never li { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; }
-.never__is { display: grid; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.never__is { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .never__name { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-word); text-decoration: none; }
 .never__name::after { content: ''; position: absolute; inset: -6px; border-radius: var(--corner-small); }
 .never__name:hover { text-decoration: underline; }
-.never__role { color: var(--text-3); overflow-wrap: anywhere; }
-.never__skills { display: flex; gap: var(--space-1); padding-block-start: var(--space-1); }
+.never__role { color: var(--text-3); overflow-wrap: break-word; }
+.never__skills { display: flex; flex-wrap: wrap; gap: var(--space-1); padding-block-start: var(--space-1); }
 .never__skills i { inline-size: 12px; block-size: 7px; border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 @media (max-width: 640px) { .never { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); } .never li { gap: var(--space-2); } }
 </style>
