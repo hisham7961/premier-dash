@@ -4,13 +4,14 @@
  * corner. What is taken is filled.
  */
 import { ref } from 'vue';
+import { formatFacts } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 defineProps({ width: { type: Number, required: true }, height: { type: Number, required: true }, columns: { type: Number, default: 4 }, rows: { type: Number, default: 3 }, label: { type: String, required: true } });
 const emit = defineEmits(['choose']);
-const { tn } = useI18n();
+const { tn, locale } = useI18n();
 const near = ref(null);
-const words = (w, h) => `${tn('builder.columns', w, { n: w })} · ${tn('builder.rows', h, { n: h })}`;
+const words = (w, h) => formatFacts([tn('builder.columns', w, { n: w }), tn('builder.rows', h, { n: h })], locale.value);
 </script>
 
 <template>
