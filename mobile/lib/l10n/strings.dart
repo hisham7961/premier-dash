@@ -8699,6 +8699,7 @@ const Map<String, String> _en = {
   'metric.partialBody': 'Some records could not be included.',
   'metric.previous': 'Previous',
 
+  'dashboard.withoutOrders': 'No orders in these days: {companies}',
   'dashboard.title': 'Dashboard',
   'dashboard.headline': 'Headline',
   'dashboard.position': 'Position',
@@ -24352,6 +24353,7 @@ const Map<String, String> _ar = {
   'metric.partialBody': 'بعض السجلات لم تُحتسب.',
   'metric.previous': 'السابق',
 
+  'dashboard.withoutOrders': 'بلا طلبات في هذه الأيام: {companies}',
   'dashboard.title': 'الرئيسية',
   'dashboard.headline': 'المؤشرات الرئيسية',
   'dashboard.position': 'المركز المالي',
