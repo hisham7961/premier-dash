@@ -50,7 +50,7 @@ class ConfirmedFindings extends StatelessWidget {
     this.grip,
   });
 
-  /// The corner taken out of its head for the foot of what stands above it.
+  /// The corner taken out of its foot, where the share under it grips in. What is said of that share stands beside it.
   final Cuts? grip;
 
   /// The `confirmed_critical` block of an answer.
@@ -86,24 +86,20 @@ class ConfirmedFindings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(18, grip == null ? 16 : 0, 18, 12),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 3,
             children: [
-              BesideGrip(
-                grip,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: Space.two,
-                  children: [
-                    const Icon(Signs.alert, size: 20),
-                    Expanded(child: Headline(strings('legal.duty.confirmed'))),
-                  ],
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.two,
+                children: [
+                  const Icon(Signs.alert, size: 20),
+                  Expanded(child: Headline(strings('legal.duty.confirmed'))),
+                ],
               ),
-              // It speaks of the share below it, and stands in the share where the page leads with that.
-              if (!named)
+              if (grip == null)
                 Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
             ],
           ),
@@ -119,6 +115,13 @@ class ConfirmedFindings extends StatelessWidget {
             ),
           ),
         ],
+        if (grip?.bottomEnd case final notch?)
+          Container(
+            constraints: BoxConstraints(minHeight: notch.height),
+            alignment: AlignmentDirectional.centerStart,
+            padding: EdgeInsetsDirectional.fromSTEB(18, Space.two, notch.width + 6, 14),
+            child: Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
+          ),
       ],
     );
   }

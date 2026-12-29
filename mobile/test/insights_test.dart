@@ -343,6 +343,18 @@ void main() {
       expect(find.text('collection_rate'), findsNothing);
     });
 
+    testWidgets('two amounts are drawn, and no sentence says them a second time', (tester) async {
+      await start('insights-en');
+      await open(tester);
+
+      // The first finding: what it is now and what it was, each once.
+      expect(find.text('463,332.392 KWD'), findsOneWidget);
+      expect(find.textContaining('463,332.392'), findsOneWidget);
+      await tester.tap(find.text('How this was decided').first);
+      await tester.pump();
+      expect(find.textContaining('463,332.392'), findsNWidgets(2));
+    });
+
     testWidgets('the method is there to be asked for, and is not shown unasked', (tester) async {
       await start('insights-en');
       await open(tester);

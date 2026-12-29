@@ -278,6 +278,10 @@ void main() {
 
   group('the figures of one company', () {
     Future<void> finance(WidgetTester tester) async {
+      // The margin is a line of the statement, which stands under what leads.
+      tester.view.physicalSize = const Size(800, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await open(tester, (auth, filters) => FinanceScreen(auth: auth, filters: filters));
       expect(find.text(_margin), findsOneWidget);
     }
@@ -312,7 +316,7 @@ void main() {
     testWidgets('go when this account may no longer read them', (tester) async {
       await finance(tester);
       server.status = (_) => 403;
-      await tester.dragFrom(const Offset(400, 300), const Offset(0, 400));
+      await tester.dragFrom(const Offset(400, 300), const Offset(0, 1000));
       await settle(tester);
       expect(find.text(_margin), findsNothing);
     });
@@ -322,7 +326,7 @@ void main() {
     ) async {
       await finance(tester);
       server.status = (_) => 503;
-      await tester.dragFrom(const Offset(400, 300), const Offset(0, 400));
+      await tester.dragFrom(const Offset(400, 300), const Offset(0, 1000));
       await settle(tester);
       expect(find.text(_margin), findsOneWidget);
       expect(find.textContaining('not refreshed'), findsOneWidget);

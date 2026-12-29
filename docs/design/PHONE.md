@@ -15,7 +15,11 @@ Black ground with charcoal pieces, or cool chalk with white ones and **one** pie
 | `Gripping`, `BesideGrip` | two pieces that hold each other: the foot of the upper one beside the head of the lower. Only where `Gripping.isFor(context)`; otherwise under one another | `Gripping(above: lead, below: waiting)` |
 | `Block` | one figure on a block with a small drawing and a foot | `Block(name: 'Net profit', series: net, block: (hues) => hues.violet, drawing: ShareDots(...))` |
 | `HueMark`, `SignMark`, `Initial` | the hue beside a name; an icon on a ground of its own; the first letter of a name in a long list | `EntryRow(lead: Initial(customer.name), name: customer.name)` |
-| `Later` | a drawing that is asked for after the page is there | `Later(load: ..., beside: answer, builder: ...)` |
+| `Later` | a drawing that is asked for after the page is there; `refused` stands where it cannot be had, and keeps no room | `Later(load: ..., beside: answer, builder: ..., refused: ...)` |
+| `HeadBar`, `HeadRoom`, `ScreenTitle` | the head of a page: 66 high, and as high as its letters need where they are larger. `CenterLight` lays `HeadRoom`, since a scaffold fixes the height of a head before it builds it | `Scaffold(appBar: HeadBar(title: ScreenTitle(name)))` |
+| `hueOfLine` | the one table of hues for the lines of money, so that a line has one colour in the river, the steps and the strip | `hueOfLine('cost_of_sales')?.call(context.hues)` |
+
+The bar of places floats: the page goes out under it, so nothing of it is seen behind the bar or beside it.
 
 A window has one lime block, one to three others, and the rest quiet. A page has at least one pair that grips. Two pieces under one another are not built alike.
 
@@ -24,10 +28,13 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 | Part | What for | Example |
 |---|---|---|
 | `PageFrame` | a whole page: head, cautions, pieces, acts under the thumb | `PageFrame(title: 'Bill 114', pieces: [...], doings: [...])` |
-| `PageBody` | the same under a head of its own, inside `AsyncView` or not | `PageBody(cautions: ..., pieces: [...])` |
+| `PageBody` | the same under a head of its own, inside `AsyncView` or not. What is to be known stands directly under the piece that leads, and before any other | `PageBody(cautions: ..., pieces: [...])` |
 | `Section` | a piece with a name; from three on their names stay in sight and lead there | `Section('Cash', cashTile)` |
 | `Sides`, `Aside` | two columns from 780 wide, one after the other on a phone; where they stand deeper in a page, `PageBody(hasSides: true)` | `Sides([lead, Aside(waiting), rows])` |
 | `Bento`, `Span` | small pieces beside each other, equally high | `Bento([Span(Wide.pair, child: a), Span(Wide.pair, child: b)])` |
+| `PagedList(lead:, find:, note:, order:)` | a list of records that opens on what the server says of all of them; the first rows grip into it, and what orders and narrows them stands in the one line between | `PagedList(lead: ..., find: ..., order: ...)` |
+| `SheetGrip`, `SliverGripping`, `RowsSheet` | that hold on its own, where the rows are built as they are read | `final grip = SheetGrip(width)` |
+| `MoreAside` | a line that is drawn sideways goes out at the edge behind which there is more | `MoreAside(child: SingleChildScrollView(...))` |
 | `LongSheet` | hundreds of rows, built as they are read | `LongSheet(count: n, row: (context, at) => ..., onEnd: more)`; `PagedList` asks for its pages itself and stands in one sheet too |
 | `openPage`, `growPage` | goes on; from 720 wide the page opens beside its list | `growPage(tile, OrdersScreen(...))` |
 | `RegisterLine` | the one line a register opens with: what is shown of how many, the picks that narrow it, and what must be known before the rows | `RegisterLine(shown: 40, total: 1179, counts: '1,179 invoices', picks: [FindPick(...)])` |
@@ -43,6 +50,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 | `LeadWords` | where the answer is words and no figure. The tile is named for what it holds and the sentence stands under that name, never as the heading | `LeadWords('Three papers end this month', name: 'Papers ending', act: ...)` |
 | `Matters`, `Matter`, `Answer` | what waits, one at a time, answered with the finger or the button | `Matters([Matter(key: 1, what: '...', yes: Answer('Approve', Signs.check, give))], title: ..., emptySays: ...)` |
 | `SubjectHead` | a person, a company, a document: name, state, figure, and under the figure what it is | `SubjectHead('Dana Trading', kind: 'Customer', figure: Figure(free), reading: 'Free to use, KWD')` |
+| `LeadFigure(grip:)`, `ConfirmedFindings(grip:)`, `WaitingCard` | the leads of the centres, with what is wrong or waits gripping into them | `Gripping(above: lead, below: wrong)` |
 
 ## Rows and figures
 
@@ -66,7 +74,7 @@ Each has a sentence for whoever hears the page, a readout under the finger and a
 
 `Columns` amounts of days or months · `Balance` the columns of the days with the running balance stepped over them · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `Spark` beside a figure.
 
-`River` what was invoiced by where it came from, what was taken out of it, and the part that is left as water: it stands up on a phone, enters violet, loses amber and coral, and ends in lime; what nobody can explain is a dotted thread and has a name · `Falls` from a sum to what is left · `Pillars` amounts with a sign on one line, those that are owed hanging under it · `Capsules` how much of a goal is there, the part past the goal hatched where it is not yet · `ShareDots` a share of a hundred · `CountDots` one dot for each of what is counted, up to 240 · `WasNow` two amounts, before and now · `Course` the days in small columns inside a block · `DaysAround` what runs out, each from today to its day · `WeekShares` the days of a week by their part · `BrandWater` the water of the house, at the front door only.
+`River` what was invoiced by where it came from, what was taken out of it, and the part that is left as water: it stands up on a phone, enters violet, loses amber and coral, and ends in lime; what nobody can explain is a dotted thread and has a name · `Falls` from a sum to what is left · `Pillars` amounts with a sign on one line, those that are owed hanging under it · `Capsules` how much of a goal is there, the part past the goal hatched where it is not yet · `ShareDots` a share of a hundred · `CountDots` one dot for each of what is counted, up to 240, and a ring where its state is not known (`unsure`) · `WasNow` two amounts, before and now · `Course` the days in small columns inside a block · `DaysAround` what runs out, each on a line of its own from today to its day, how far it is said in words · `WeekShares` the days of a week by their part, lying where seven names have no room beside each other · `Bodies` a few of one kind as round bodies whose areas are as their amounts · `Strata` layers of a whole, each as thick as its amount and named inside itself · `BrandWater` the water of the house, at the front door only.
 
 `Bars([Bar('Receivables', amount, about: '28 invoices')], measure: Measure(currency: 'KWD', decimals: 3))`
 
@@ -74,10 +82,11 @@ Each has a sentence for whoever hears the page, a readout under the finger and a
 
 | Part | What for | Example |
 |---|---|---|
-| `Act`, `WordLink`, `RoundAct` | a button; `ActKind.signal` for the one act of the page | `Act('Send', kind: ActKind.signal, onPressed: send)` |
+| `Act`, `WordLink`, `RoundAct` | a button; `ActKind.signal` for the one act of the page. Words that lead on carry the arrow: `WordLink.on`, `Act(after:)` | `Act('Send', kind: ActKind.signal, onPressed: send)` |
 | `Doing`, `ThumbBar` | what can be done with a page, under the thumb; the third and the next behind "more" | `doings: [Doing('Approve', Signs.check, approve)]` |
-| `Segments`, `Choice`, `Choices`, `ChoiceRow` | one of few; on and off; one of several with a line on each; in a sheet | `Segments(choices: [(1, 'Month')], chosen: 1, onChoose: ...)` |
+| `Segments`, `Choice`, `Choices`, `ChoiceRow` | one of few, and with `isWide` over the whole line, each by the length of its name; on and off; one of several with a line on each; in a sheet | `Segments(choices: [(1, 'Month')], chosen: 1, onChoose: ...)` |
 | `ScopeLine`, `ScopePick` | whom and what a page is shown for | `ScopePick(label: 'Company', value: 'All', onTap: ...)` |
+| `NamedPicks`, `NamedPick` | all choices of one piece in sight, each with its name over what is chosen: two beside each other, four where there is room | `NamedPicks([NamedPick(label: 'Ranked by', value: 'Revenue', onTap: ...)])` |
 | `StepForm`, `FormStep` | a form with one question at a time, and all answers before it is sent | `StepForm(title: ..., steps: [FormStep('How much?', builder: ...)], sends: 'Send', onSend: send)` |
 | `FindField`, `NamedField` | search, on the page and in a sheet; a field under its name | `FindField(says: 'Name or number', onSubmitted: find)` |
 | `openSheet`, `AboveKeys`, `toast` | a sheet over the page, and over the keyboard; what was done, with the way back | `toast(context, 'Dismissed', onUndo: undo)` |
@@ -123,5 +132,7 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 ## What keeps it so
 
 `dart run test/left.dart` counts literal colours, sizes, weights and corners, and what still stands on the parts of before; `left_test.dart` lets each number only fall, so lower it with the page you rebuild. `node design/phone/measures.mjs --check` finds a literal measure. After a merge that brings screens: `signs.mjs`, `frame.mjs`, `covers.mjs`, `measures.mjs`, `edges.mjs`, `sheets.mjs` in `design/phone/`, then `dart format -l 100`.
+
+The opening pages of `insights_screen.dart`, `assistant_screen.dart`, `search_screen.dart`, `legal/control_tower_screen.dart` and `strategy/office/tower_screen.dart` show how a page of a centre begins: one piece leads with a count or an act, what is first or wrong grips into it, and the rest is shorter.
 
 To see a part or a page: `test/kit_pictures.dart` draws the kit, `test/live_pages.dart` the app itself against a local server, in either language, light or dark, at any width and size of text.

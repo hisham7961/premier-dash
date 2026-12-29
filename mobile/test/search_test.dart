@@ -22,6 +22,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/named_pages.dart';
 import 'package:premier_dashboard/ui/screens/search_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -141,7 +142,11 @@ void main() {
     late FiltersController filters;
     late _CountingClient client;
 
-    Future<void> open(WidgetTester tester, {String locale = 'en'}) async {
+    Future<void> open(
+      WidgetTester tester, {
+      String locale = 'en',
+      List<NamedPage> pages = const [],
+    }) async {
       // Tall enough that the whole answer is built. A ListView does not build what is off
       // screen, and the lines this screen is judged on — "4 more", and the names of the
       // kinds that were skipped — are the last ones on the page.
@@ -158,7 +163,7 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
             GlobalWidgetsLocalizations.delegate,
           ],
-          home: SearchScreen(auth: auth, filters: filters),
+          home: SearchScreen(auth: auth, filters: filters, pages: pages),
         ),
       );
       await tester.pump();
@@ -262,6 +267,33 @@ void main() {
       // longer looking at.
       expect(find.text('SO/2026/0418'), findsNothing);
       expect(find.textContaining('two characters'), findsOneWidget);
+    });
+
+    testWidgets('before anything is written, the places that can be gone to stand there', (
+      tester,
+    ) async {
+      final gone = <String>[];
+      await start();
+      await open(
+        tester,
+        pages: [
+          for (final (name, within) in [('Finance', 'Overview'), ('Exports', 'Records')])
+            NamedPage(title: name, within: within, names: const [], open: (_) => gone.add(name)),
+        ],
+      );
+
+      expect(client.searched, isEmpty);
+      expect(find.textContaining('two characters'), findsOneWidget);
+      expect(find.text('Overview'), findsOneWidget);
+      expect(find.text('Records'), findsOneWidget);
+      await tester.tap(find.text('Exports'));
+      expect(gone, ['Exports']);
+
+      // What was found takes their room.
+      await tester.enterText(find.byType(TextField), 'al-man');
+      await settle(tester);
+      expect(find.text('Overview'), findsNothing);
+      expect(find.text('SO/2026/0418'), findsOneWidget);
     });
 
     testWidgets('a page is found by either of its names, by whoever may open it', (tester) async {

@@ -130,7 +130,7 @@ class _RegisterLineState extends State<RegisterLine> {
     );
   }
 
-  /// The one word behind which stands what has to be known of the rows. Whoever hears the page is told all of it.
+  /// The few words behind which stands what has to be known of the rows. Whoever hears the page is told all of it.
   Widget _toKnow(BuildContext context, List<Caution> cautions, TextStyle? small) => Align(
     alignment: AlignmentDirectional.centerEnd,
     child: Semantics(
@@ -155,9 +155,8 @@ class _RegisterLineState extends State<RegisterLine> {
               ),
               Flexible(
                 child: Text(
-                  cautions.first.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  // Each by its short name, and whole: on a second line rather than cut.
+                  cautions.map((one) => one.title).toSet().join(' · '),
                   style: small?.copyWith(color: context.shades.text2),
                 ),
               ),

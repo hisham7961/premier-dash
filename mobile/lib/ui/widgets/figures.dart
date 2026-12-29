@@ -298,7 +298,8 @@ class LeadFigure extends StatelessWidget {
     this.grip,
   });
 
-  /// The corner taken out of its foot for what grips into it. [scope] stands beside that corner.
+  /// The corner taken out of it for the piece it holds on to: of its foot, where [scope] then stands beside the corner,
+  /// or of its head, where the name does.
   final Cuts? grip;
 
   final String label;
@@ -322,12 +323,27 @@ class LeadFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isUnder = grip?.topStart != null;
+
     return Tile(
-      title: label,
+      title: isUnder ? null : label,
       rank: Rank.lead,
       grip: grip,
-      padding: grip == null ? Tile.room : Tile.room.copyWith(bottom: 0),
-      child: Builder(builder: (inner) => _said(inner, context.shades)),
+      padding: Tile.room.copyWith(
+        top: isUnder ? 0 : null,
+        bottom: grip?.bottomEnd == null ? null : 0,
+      ),
+      child: Builder(
+        builder: (inner) => isUnder
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BesideGrip(grip, child: Headline(label)),
+                  _said(inner, context.shades),
+                ],
+              )
+            : _said(inner, context.shades),
+      ),
     );
   }
 

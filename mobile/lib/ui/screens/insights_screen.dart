@@ -312,7 +312,7 @@ class _Looked extends StatelessWidget {
                         spacing: Space.two,
                         children: [
                           HueMark(hue),
-                          Text(words, style: context.type.labelLarge),
+                          Flexible(child: Text(words, style: context.type.labelLarge)),
                         ],
                       ),
                 ],
@@ -381,7 +381,7 @@ class _Finding extends StatefulWidget {
 /// Figure keys the card does not print, kept in step with `PLUMBING` in `InsightsPage.vue`
 /// so the two screens show the owner the same rows.
 const _notForTheCard = {
-  'customer_id', 'metric', 'grain', 'sort', 'view', 'direction', //
+  'customer_id', 'metric', 'grain', 'sort', 'view', 'direction', 'dataset', //
   'basis', 'scenario', 'chain', 'spread_basis',
 };
 
@@ -577,38 +577,44 @@ class _FindingState extends State<_Finding> {
                 ),
             ],
           ),
-        Row(
+        // On one line where both have room, and under one another where not.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Transform.translate(
-                // The words stand under the words above them, and not their button.
-                offset: Offset(rtl ? Space.three : -Space.three, 0),
-                child: Wrap(
-                  children: [
-                    // A finding about one Odoo account leads to that account.
-                    if (follow != null) WordLink.on(strings('insights.look'), onPressed: follow),
-                    Act(
-                      strings('insights.how'),
-                      kind: ActKind.plain,
-                      after: _method ? Signs.up : Signs.down,
-                      onPressed: () => setState(() => _method = !_method),
-                    ),
-                  ],
-                ),
+            Transform.translate(
+              // The words stand under the words above them, and not their button.
+              offset: Offset(rtl ? Space.three : -Space.three, 0),
+              child: Wrap(
+                children: [
+                  // A finding about one Odoo account leads to that account.
+                  if (follow != null) WordLink.on(strings('insights.look'), onPressed: follow),
+                  Act(
+                    strings('insights.how'),
+                    kind: ActKind.plain,
+                    after: _method ? Signs.up : Signs.down,
+                    onPressed: () => setState(() => _method = !_method),
+                  ),
+                ],
               ),
             ),
             if (!isFirst && mayDecide)
-              for (final (choice, sign) in _choices)
-                Semantics(
-                  selected: insight.decision?.state == choice,
-                  child: RoundAct(
-                    sign,
-                    ground: const Color(0x00000000),
-                    isChosen: insight.decision?.state == choice,
-                    says: strings('insights.decision.$choice'),
-                    onPressed: () => widget.onDecide(insight, choice),
-                  ),
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (choice, sign) in _choices)
+                    Semantics(
+                      selected: insight.decision?.state == choice,
+                      child: RoundAct(
+                        sign,
+                        ground: shades.tile.withValues(alpha: 0),
+                        isChosen: insight.decision?.state == choice,
+                        says: strings('insights.decision.$choice'),
+                        onPressed: () => widget.onDecide(insight, choice),
+                      ),
+                    ),
+                ],
+              ),
           ],
         ),
         if (insight.decision case final InsightDecision decided)
@@ -651,7 +657,7 @@ class _Way extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Color.lerp(context.shades.tile, own.hue, 0.2),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(Corner.small),
         ),
         child: Text(
           arrow,
@@ -725,7 +731,7 @@ class _TwoAmounts extends StatelessWidget {
                   height: isNow ? 26 : 14,
                   decoration: BoxDecoration(
                     color: isNow ? context.shades.bone : context.shades.text3,
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(Corner.mark),
                   ),
                 ),
               ),

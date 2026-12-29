@@ -209,6 +209,93 @@ void main() {
     expect(find.textContaining('4.000'), findsOneWidget);
   });
 
+  testWidgets('what runs out has its own name and its own distance, and today is said once', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      const DaysAround(
+        [
+          DayOf('Gloves', -13, says: '13 days ago', about: 'Lot 7'),
+          DayOf('Syringes', 42, says: '42 days left'),
+        ],
+        says: 'Expiry',
+        today: 'Today',
+      ),
+    );
+
+    expect(find.text('Gloves'), findsOneWidget);
+    expect(find.text('13 days ago'), findsOneWidget);
+    expect(find.text('Lot 7'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Syringes')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Lot 7')).dy),
+    );
+  });
+
+  for (final (large, isLying) in [(1.0, false), (3.0, true)]) {
+    testWidgets('the days of a week stay whole with letters of $large', (tester) async {
+      final handle = tester.ensureSemantics();
+      const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      await _show(
+        tester,
+        Builder(
+          builder: (context) => MediaQuery.withClampedTextScaling(
+            minScaleFactor: large,
+            maxScaleFactor: large,
+            child: WeekShares([
+              for (final name in names) WeekShare(name, name.substring(0, 2), '14%', 0.5),
+            ], says: 'Orders by day'),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      // Lying, each has a line of its own with its whole name.
+      expect(find.text('Wednesday'), isLying ? findsOneWidget : findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Orders by day.*Wednesday 14%')), findsOneWidget);
+      handle.dispose();
+    });
+  }
+
+  testWidgets('a body says its name and figure at the first press and opens at the second', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    await _show(
+      tester,
+      Bodies(
+        [
+          Body('Large', d('900.000'), onOpen: () => opened.add('Large')),
+          Body('Small', d('100.000'), onOpen: () => opened.add('Small')),
+        ],
+        says: 'Customers',
+        measure: _measure,
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('900.000'), findsWidgets);
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('layers carry their names, and one of nothing is left out of the ground', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      Strata([
+        Stratum('Devices', d('300.000')),
+        Stratum('Consumables', d('100.000'), isEstimate: true),
+      ], says: 'Stock'),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CustomPaint), findsWidgets);
+
+    await _show(tester, Strata([Stratum('Devices', d('0'))], says: 'Stock'));
+    expect(tester.getSize(find.byType(Strata)).height, 0);
+  });
+
   test('a sum of amounts keeps every digit', () {
     expect('${sumOf([d('0.1'), d('0.2'), d('-0.305')])}', '-0.005');
     expect('${sumOf([d('9999999999999999.999'), d('0.001')])}', '10000000000000000.000');

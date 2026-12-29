@@ -350,44 +350,18 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
         ),
         for (final (at, MapEntry(key: name, value: own)) in groups.entries.indexed) ...[
           if (at > 0) const SizedBox(height: Space.two),
-          // The first are the ones gone to most: each a tile of its own. The rest are rows.
-          if (at == 0 && own.length <= 10)
-            Bento([
+          RowSheet(
+            title: name ?? strings('search.groups.page'),
+            children: [
               for (final page in own)
-                Span(
-                  Wide.pair,
-                  child: Tile(
-                    padding: EdgeInsets.zero,
-                    child: InkWell(
-                      onTap: () => page.open(context),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-                        child: Row(
-                          spacing: Space.two,
-                          children: [
-                            if (page.sign case final sign?) Icon(sign, size: 20),
-                            Expanded(child: Text(page.title, style: context.type.titleSmall)),
-                            Icon(Signs.onward, size: 16, color: context.shades.text3),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                EntryRow(
+                  name: page.title,
+                  lead: page.sign == null ? null : SignMark(page.sign!),
+                  goesOn: true,
+                  onTap: () => page.open(context),
                 ),
-            ])
-          else
-            RowSheet(
-              title: name ?? strings('search.groups.page'),
-              children: [
-                for (final page in own)
-                  EntryRow(
-                    name: page.title,
-                    lead: page.sign == null ? null : SignMark(page.sign!),
-                    goesOn: true,
-                    onTap: () => page.open(context),
-                  ),
-              ],
-            ),
+            ],
+          ),
         ],
       ],
     );

@@ -400,8 +400,6 @@ class CompanyChip extends StatelessWidget {
             // direction inside a screen laid out in the other one, without dragging the line's
             // alignment with it.
             isolated(name),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: (dense ? context.type.labelSmall : context.type.bodySmall)?.copyWith(
               color: context.shades.text2,
               height: 1.25,

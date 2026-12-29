@@ -1433,8 +1433,6 @@ class AnswerTurn extends StatelessWidget {
                             ],
                           ],
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
                         textDirection: directionOf(about.label),
                         style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),

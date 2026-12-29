@@ -28,6 +28,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/kit/bar.dart';
+import 'package:premier_dashboard/ui/kit/rows.dart' show EntryRow;
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/files_set_aside_screen.dart';
@@ -488,8 +489,8 @@ void main() {
           await open(tester, also: [key], locale: locale);
           await lookFor(tester, called);
 
-          expect(find.widgetWithText(ListTile, called), findsOneWidget);
-          await tester.tap(find.widgetWithText(ListTile, called));
+          expect(find.widgetWithText(EntryRow, called), findsOneWidget);
+          await tester.tap(find.widgetWithText(EntryRow, called));
           for (var i = 0; i < 10; i++) {
             await tester.pump(const Duration(milliseconds: 80));
           }
@@ -501,7 +502,7 @@ void main() {
         await open(tester, without: ['admin.view'], also: [key]);
         await lookFor(tester, name);
 
-        expect(find.widgetWithText(ListTile, name), findsNothing);
+        expect(find.widgetWithText(EntryRow, name), findsNothing);
       });
     }
 
@@ -510,7 +511,7 @@ void main() {
 
       for (final name in ['Odoo accounts', 'Errors']) {
         await lookFor(tester, name);
-        expect(find.widgetWithText(ListTile, name), findsOneWidget, reason: name);
+        expect(find.widgetWithText(EntryRow, name), findsOneWidget, reason: name);
         await tester.tap(find.byType(BackButton));
         for (var i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 80));

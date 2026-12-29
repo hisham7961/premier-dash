@@ -138,6 +138,14 @@ class PlaceBar extends StatelessWidget {
       fontWeight: FontWeight.w700,
     );
     final scaler = _scaler(context);
+    // Few places have room for all their names, and then every one of them is written.
+    final asks = [
+      for (final place in places)
+        _width(place.name, style, scaler, Directionality.of(context)) + _signed,
+    ];
+    final spare = width - _between * others - asks.fold(0.0, (sum, one) => sum + one);
+    if (spare >= 0) return _named(context, asks, spare);
+
     // The rest give way as far as a thumb allows before the name of the place that is open is left out.
     final name = _width(places[chosen].name, style, scaler, Directionality.of(context));
     final asked = name + _signed;
@@ -175,6 +183,32 @@ class PlaceBar extends StatelessWidget {
               isChosen: index == chosen,
               isNamed: index == chosen && isNamed,
               hasSign: index != chosen || !isAlone,
+              isLying: true,
+              says: MaterialLocalizations.of(context)
+                  .tabLabel(tabIndex: index + 1, tabCount: places.length),
+              onTap: () => onChoose(index),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Every place under its name, the one that is open with the room that is over.
+  Widget _named(BuildContext context, List<double> asks, double spare) {
+    final wide = [for (final (index, one) in asks.indexed) index == chosen ? one + spare : one];
+    double start(int index) => wide.take(index).fold(0.0, (sum, one) => sum + one + _between);
+
+    return Stack(
+      children: [
+        _slide(context, start: start(chosen), width: wide[chosen], child: const _Mark()),
+        for (final (index, place) in places.indexed)
+          _slide(
+            context,
+            start: start(index),
+            width: wide[index],
+            child: PlaceKey(
+              place,
+              isChosen: index == chosen,
               isLying: true,
               says: MaterialLocalizations.of(context)
                   .tabLabel(tabIndex: index + 1, tabCount: places.length),

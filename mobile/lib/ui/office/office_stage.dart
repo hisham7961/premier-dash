@@ -565,7 +565,9 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
                 fontSize: isLarge ? 13 : 11.5,
                 height: 1.25,
                 fontWeight: FontWeight.w700,
-                color: plate.isChosen ? colors.onTeal : (plate.isQuiet ? colors.muted : colors.ink),
+                color: plate.isChosen
+                    ? colors.onChosen
+                    : (plate.isQuiet ? colors.muted : colors.ink),
               ),
               children: [
                 TextSpan(text: plate.name),
@@ -574,7 +576,7 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
                     text: '  ${plate.count}',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: plate.isChosen ? colors.onTeal : colors.tealInk,
+                      color: plate.isChosen ? colors.onChosen : colors.lead,
                     ),
                   ),
               ],
@@ -626,14 +628,14 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
           body,
           Paint()
             ..color = plate.isChosen
-                ? colors.teal
+                ? colors.chosen
                 : colors.plate.withValues(alpha: plate.isQuiet ? 0.72 : 0.95),
         )
         ..drawRRect(
           body,
           Paint()
             ..style = PaintingStyle.stroke
-            ..color = plate.isChosen ? colors.tealInk : colors.plateEdge,
+            ..color = plate.isChosen ? colors.lead : colors.plateEdge,
         );
       text
         ..paint(canvas, rect.topLeft + const Offset(8, 4))

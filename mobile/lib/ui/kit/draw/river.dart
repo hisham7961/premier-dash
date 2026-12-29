@@ -554,11 +554,14 @@ class _River extends Painted {
         most: bed.side - 10,
         color: shades.text2.withValues(alpha: alpha),
       );
-      final figure = bed._figure(
-        one.water.said,
-        size: _Bed._large,
-        color: shades.text.withValues(alpha: alpha),
-      );
+      final ink = shades.text.withValues(alpha: alpha);
+      var figure = bed._figure(one.water.said, size: _Bed._large, color: ink);
+      // What is said for want of a figure can be longer than one: it is set as small as its room asks.
+      if (figure.width > bed.side - 6) {
+        final size = _Bed._large * (bed.side - 6) / figure.width;
+        figure.dispose();
+        figure = bed._figure(one.water.said, size: size, color: ink);
+      }
       // Beside the end of its water, close to it.
       final x = bed.turn(bed.side - 2);
       final y = one.at + _Bed._fall + math.max(1.6, one.wide) / 2 - one.high / 2;

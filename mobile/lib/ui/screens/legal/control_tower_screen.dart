@@ -138,15 +138,15 @@ class _Tower extends StatelessWidget {
             body: viewed ? strings('legal.view.nothing') : t('emptyBody'),
           ),
         ] else ...[
-          // One of ninety-eight says nothing about the breach it left out: what is known to be wrong stands in the share
-          // itself, and never further down.
+          // A share of ninety-eight says nothing about the breach it left out, so what is known to be wrong stands above
+          // it, and holds on to it.
           if (wrong() == null)
             lead()
           else if (Gripping.isFor(context))
-            Gripping(above: lead, below: (grip) => wrong(grip)!, deep: 66)
+            Gripping(above: (grip) => wrong(grip)!, below: lead, deep: 66)
           else ...[
-            lead(),
             wrong()!,
+            lead(),
           ],
           NeedsYou(
             today: mapOrNull(data['today']),
