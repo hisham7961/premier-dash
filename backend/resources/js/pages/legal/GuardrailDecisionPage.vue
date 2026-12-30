@@ -1,6 +1,7 @@
 <script setup>
 /*
- * One operation that met the guardrails: what became of it, why, and what people did about it since.
+ * One operation that met the guardrails. The gate leads: how far it came, and why in a sentence. Beside it, on the signal, stands
+ * the answer it waits for where this reader may give one; then what people did since, and what was tried.
  *
  * The reason and the comparison are read from the decision as it was recorded. The policy may say
  * something else by now, and the person who was stopped was stopped by what it said then.
@@ -8,22 +9,24 @@
 import { computed, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AnswerDialog from '../../components/legal/guardrails/AnswerDialog.vue';
-import FactList from '../../components/legal/FactList.vue';
+import GateLine from '../../components/marks/GateLine.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import HowReached from '../../components/legal/guardrails/HowReached.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import OutcomeChip from '../../components/legal/guardrails/OutcomeChip.vue';
-import PageSection from '../../components/PageSection.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import SinceThen from '../../components/legal/guardrails/SinceThen.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiTextArea from '../../components/UiTextArea.vue';
-import WorkOn from '../../components/legal/work/WorkOn.vue';
 import { answersTo, isAReason } from '../../lib/guardrails.js';
 import { formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
 import { guardrails as api } from '../../api/endpoints.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { inLocale } from '../../lib/bilingual.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -64,7 +67,7 @@ const facts = computed(() => {
         { key: 'when', label: t('legal.guardrail.when'), value: at(one.decided_at) },
         { key: 'entity', label: t('legal.guardrail.entity'), value: nameOf(one.entity) },
         { key: 'companies', label: t('legal.guardrail.companies'), value: formatList(one.companies.map(nameOf), locale.value) },
-    ];
+    ].filter(({ value }) => value);
 });
 
 /* ── What became of it ─────────────────────────────────────────────────────────────────── */
@@ -90,11 +93,15 @@ function answered(how) {
     resource.load();
 }
 
-const standingOf = (release) => {
-    if (release.revoked_at) return { tone: 'neutral', label: t('legal.guardrail.takenBack') };
+/** Somebody let it through since, and that still holds: what stopped it stops it no longer. */
+const passes = computed(() => decision.value.releases.some(({ standing }) => standing) || decision.value.approvals.some(({ status }) => status === 'approved'));
+const signals = computed(() => mayAnswer.value && Boolean(decision.value.asked));
 
-    return release.standing ? { tone: 'positive', label: t('legal.guardrail.stillLasts') } : { tone: 'neutral', label: t('legal.guardrail.ranOut') };
-};
+/** What is said to whoever cannot answer it; on the signal it stands with the answer. */
+const saysOf = computed(() => (waits.value && !signals.value ? [isOwn.value && t('legal.guardrail.yourOwn'), next(decision.value)].filter(Boolean) : []));
+
+/** People did something about it since, or somebody still has to: nothing at all is one line under the reason. */
+const isMore = computed(() => [decision.value.approvals, decision.value.releases, decision.value.work, saysOf.value].some((one) => one?.length > 0) || (mayAskMore.value && !signals.value));
 
 const mayTakeBack = computed(() => auth.can('legal.approve_actions'));
 const ending = ref(null);
@@ -117,53 +124,48 @@ async function takeBack() {
 
 <template>
   <LegalPage :title="title" :within="{ query: { entity: decision?.entity?.id } }">
-    <template #actions>
-      <UiButton v-if="mayAnswer" :variant="decision.asked ? 'primary' : 'secondary'" @click="answering = decision">{{ t('legal.guardrail.answer') }}</UiButton>
+    <template v-if="mayAnswer && !signals" #actions>
+      <UiButton variant="secondary" @click="answering = decision">{{ t('legal.guardrail.answer') }}</UiButton>
     </template>
 
     <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('legal.guardrail.notHere')" :body="t('legal.guardrail.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="resource" :rows="6">
-      <section class="outcome">
-        <OutcomeChip kind="effect" :code="decision.effect" />
-        <p>{{ isolateFigures(pick({ en: decision.reason_en, ar: decision.reason_ar })) }}</p>
-        <p v-if="word('what_to_do', decision.finding)" class="outcome__do">{{ word('what_to_do', decision.finding) }}</p>
-      </section>
-
-      <div class="two">
-        <PageSection :title="t('legal.guardrail.whatWasDone')">
-          <div class="box"><FactList :facts="facts" /></div>
-        </PageSection>
-        <PageSection :title="t('legal.guardrail.becameOf')">
-          <div class="box">
-            <p v-if="decision.approvals.length === 0 && decision.releases.length === 0" class="none">{{ t('legal.guardrail.nothingSince') }}</p>
-            <ul v-else class="events">
-              <li v-for="asked in decision.approvals" :key="`approval-${asked.id}`">
-                <p class="events__what">{{ t('legal.guardrail.releaseOnce') }}<StatusChip :tone="{ pending: 'info', approved: 'positive', rejected: 'danger' }[asked.status] ?? 'neutral'" :label="t(`legal.approval.state.${asked.status}`)" /></p>
-                <p v-if="asked.decided_by"><bdi>{{ asked.decided_by.name }}</bdi></p>
-                <p>{{ isolateFigures(at(asked.decided_at ?? asked.asked_at)) }}</p>
-              </li>
-              <li v-for="release in decision.releases" :key="`release-${release.id}`">
-                <p class="events__what">{{ word('release_kind', release.kind) }}<StatusChip v-bind="standingOf(release)" /></p>
-                <p v-if="release.basis">{{ word('basis', release.basis) }}</p>
-                <p class="events__said"><bdi>{{ release.reason }}</bdi></p>
-                <p>{{ isolateFigures(t(release.granted_to ? 'legal.guardrail.givenTo' : 'legal.guardrail.givenToAll', { by: asWritten(release.granted_by?.name), to: asWritten(release.granted_to?.name), at: at(release.granted_at), until: at(release.expires_at) })) }}</p>
-                <p v-if="release.revoked_at">{{ isolateFigures(t('legal.guardrail.takenBackBy', { by: asWritten(release.revoked_by?.name), at: at(release.revoked_at) })) }} <bdi>{{ release.revoked_reason }}</bdi></p>
-                <UiButton v-if="release.standing && mayTakeBack" size="sm" variant="secondary" @click="askToTakeBack(release)">{{ t('legal.guardrail.takeBack') }}</UiButton>
-              </li>
-            </ul>
-            <WorkOn v-if="decision.work.length > 0" class="asked" :work="decision.work" @changed="resource.load()" />
-            <div v-if="waits && (isOwn || mayAskMore || next(decision))" class="next">
-              <p v-if="isOwn">{{ t('legal.guardrail.yourOwn') }}</p>
-              <p v-if="next(decision)">{{ isolateFigures(next(decision)) }}</p>
-              <UiButton v-if="mayAskMore" size="sm" variant="secondary" :loading="asking.busy.value" @click="askMore">{{ t('legal.guardrail.askMore') }}</UiButton>
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
+      <Gripping form="step">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="word('effect', decision.effect)" :wide="12" :grips="grips">
+            <p class="reason">{{ isolateFigures(pick({ en: decision.reason_en, ar: decision.reason_ar })) }}</p>
+            <GateLine :effect="decision.effect" big><i v-if="decision.effect === 'held' && !passes" class="stands" aria-hidden="true" /></GateLine>
+            <p v-if="word('what_to_do', decision.finding)" class="do">{{ word('what_to_do', decision.finding) }}</p>
+            <p v-if="!isMore" class="do">{{ t('legal.guardrail.nothingSince') }}</p>
+          </Tile>
+        </template>
+        <template #beside="{ grips }">
+          <Tile v-if="signals" rank="signal" :title="t('legal.guardrail.answerTitle')" :grips="grips">
+            <p class="who"><bdi>{{ decision.actor?.name ?? word('made_by', decision.made_by) }}</bdi></p>
+            <p class="do">{{ isolateFigures(t('legal.guardrail.since', { at: at(decision.decided_at) })) }}</p>
+            <p v-if="next(decision)" class="do">{{ isolateFigures(next(decision)) }}</p>
+            <div class="acts">
+              <UiButton variant="primary" @click="answering = decision">{{ t('legal.guardrail.answer') }}</UiButton>
+              <UiButton v-if="mayAskMore" variant="ghost" :loading="asking.busy.value" @click="askMore">{{ t('legal.guardrail.askMore') }}</UiButton>
             </div>
-          </div>
-        </PageSection>
-      </div>
+          </Tile>
+          <SinceThen v-else-if="isMore" :grips="grips" :decision="decision" :notes="saysOf" :may-ask="mayAskMore && !signals" :asking="asking.busy.value" :may-take-back="mayTakeBack" @ask="askMore" @takeBack="askToTakeBack" @changed="resource.load()" />
+          <Tile v-else hue="sky" :title="t('legal.guardrail.whatWasDone')" :grips="grips">
+            <dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div></dl>
+          </Tile>
+        </template>
+        <template v-if="signals || isMore" #default>
+          <Tile hue="sky" :title="t('legal.guardrail.whatWasDone')">
+            <dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div></dl>
+          </Tile>
+          <SinceThen v-if="signals && isMore" :decision="decision" :notes="saysOf" :may-ask="mayAskMore && !signals" :asking="asking.busy.value" :may-take-back="mayTakeBack" @ask="askMore" @takeBack="askToTakeBack" @changed="resource.load()" />
+        </template>
+      </Gripping>
 
-      <PageSection :title="t('legal.guardrail.how')">
-        <div class="box"><HowReached :answer="decision.trace" :entity="decision.entity" :companies="decision.companies" /></div>
-      </PageSection>
+      <Sheet><SheetPart :title="t('legal.guardrail.how')">
+        <HowReached :answer="decision.trace" :entity="decision.entity" :companies="decision.companies" />
+      </SheetPart></Sheet>
     </ResourceState>
 
     <AnswerDialog :decision="answering" @close="answering = null" @answered="answered" />
@@ -185,30 +187,13 @@ async function takeBack() {
 </template>
 
 <style scoped>
-.outcome {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-2);
-    padding: var(--space-4) var(--space-5);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.outcome p { margin: 0; max-width: 52rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
-.outcome .outcome__do { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.two { display: grid; gap: var(--space-4); }
-.box { padding: var(--space-2) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.box:has(> .how) { padding-block: var(--space-4); }
-.none { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.events { margin: 0; padding: 0; list-style: none; }
-.events li { display: grid; justify-items: start; gap: var(--space-1); padding-block: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.events li + li { border-block-start: 1px solid var(--border); }
-.events p { margin: 0; overflow-wrap: anywhere; }
-.events__what { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.events__said { color: var(--text); }
-.next { display: grid; justify-items: start; gap: var(--space-2); padding-block: var(--space-3); border-block-start: 1px solid var(--border); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.next p { margin: 0; }
-.asked { border-block-start: 1px solid var(--border); }
-@media (min-width: 960px) {
-    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-}
+.reason { margin: 0; max-width: 40ch; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.do { margin: 0; max-width: 56ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+:deep(.tile__body > .gate) { flex: 1 1 auto; }
+.who { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); overflow-wrap: anywhere; }
+/* The one that waits, before the gate. */
+.stands { box-sizing: border-box; inline-size: 44px; block-size: 44px; margin-inline: var(--space-1); border: 5px solid transparent; border-radius: 50%; background: var(--text) padding-box; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.facts dd { margin: 0; font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 </style>

@@ -16,7 +16,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 import { useTiles } from '../../../composables/useTiles.js';
 
-const props = defineProps({ opening: { type: Object, required: true } });
+const props = defineProps({ opening: { type: Object, required: true }, /** The page said already that nothing is connected, and how to: what it would tell then stands under that by its names. */ quiet: Boolean });
 const { t, locale } = useI18n();
 const { read } = useTiles();
 const opens = useOpenable();
@@ -30,15 +30,15 @@ const says = computed(() => sentenceOf(props.opening.figures.says, locale.value)
 <template>
   <Gripping :form="beside ? 'step' : 'plain'" :wide="8" :rows="[200, 120]">
     <template #lead="{ grips }">
-      <Tile rank="lead" :title="sentenceOf(opening.figures.title, locale)" :wide="12" :grips="grips">
-        <p class="none-yet big">{{ t('enterprise.ground.noneYet') }}</p>
-        <WhyMissing class="none-yet__why" :figures="tiles.map(({ label, value }) => ({ label, metric: value }))" />
+      <Tile :rank="quiet ? null : 'lead'" :title="sentenceOf(opening.figures.title, locale)" :wide="12" :grips="grips">
+        <p v-if="!quiet" class="none-yet big">{{ t('enterprise.ground.noneYet') }}</p>
+        <WhyMissing v-if="!quiet" class="none-yet__why" :figures="tiles.map(({ label, value }) => ({ label, metric: value }))" />
         <p v-if="says" class="none-yet__says">{{ isolateFigures(says) }}</p>
         <ul class="none-yet__all">
           <li v-for="one in tiles" :key="one.key"><span>{{ one.label }}</span><span class="sr-only">{{ ' ' }}{{ t('metric.unavailable') }}</span><i aria-hidden="true" /><small v-if="one.note">{{ isolateFigures(one.note) }}</small></li>
         </ul>
         <!-- Nothing here leads to what would make it known: then the way to connect a system does. -->
-        <UiButton v-if="!beside && opens(CONNECT)" class="none-yet__act" size="sm" variant="primary" @click="router.push(CONNECT)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
+        <UiButton v-if="!quiet && !beside && opens(CONNECT)" class="none-yet__act" size="sm" variant="primary" @click="router.push(CONNECT)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
       </Tile>
     </template>
     <template v-if="beside" #beside="{ grips }"><OpeningNeeds :block="beside" :grips="grips" class="none-yet__beside" /></template>

@@ -42,6 +42,7 @@ import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { theUsual } from '../lib/sameForAll.js';
 import { useI18n } from '../i18n/index.js';
+import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 
 const { t, locale } = useI18n();
@@ -106,7 +107,7 @@ const spread = computed(() => occupied.value.map(([key, row]) => ({
 
 /*
  * The finding. Class A is the few that carry the first share of the figure, so the sentence the page leads with is
- * how few they are, out of how many were ranked, and how much they carry. Where no entity carries a positive share
+ * how few they are out of how many were ranked; how much they carry is the figure it stands under. Where no entity carries a positive share
  * there is no concentration to state, and the page says that instead.
  */
 const leading = computed(() => classes.value.a ?? null);
@@ -114,11 +115,7 @@ const finding = computed(() => {
     if (!data.value?.available) return null;
     if (!leading.value || Number(leading.value.count ?? 0) === 0) return t('abc.findingNone');
 
-    return t('abc.finding', {
-        few: leading.value.count,
-        all: data.value.ranked_entities,
-        share: formatPercent(leading.value.share, { locale: locale.value }),
-    });
+    return t('abc.few', { few: leading.value.count, all: data.value.ranked_entities });
 });
 
 const leadMetric = computed(() => (leading.value && leading.value.share !== null
@@ -160,8 +157,12 @@ const addressOf = (entry) => {
  */
 const usualClass = computed(() => theUsual(entries.value.slice(0, 8).map((entry) => entry.class)));
 
+/** Every class keeps the hue it has in the lead; what stands outside the classes has the quiet one. */
+const HUE_OF = { a: 'violet', b: 'teal' };
+
 const bars = computed(() => entries.value.map((entry) => ({
     key: entry.rank,
+    colour: HUE_OF[entry.class] ?? 'graphite',
     name: label(entry),
     note: entry.class === usualClass.value ? null : said(entry, 'class_label'),
     value: entry.contribution?.value ?? null,
@@ -172,16 +173,16 @@ const bars = computed(() => entries.value.map((entry) => ({
 const currency = computed(() => data.value?.net_total?.currency ?? null);
 const decimals = computed(() => data.value?.net_total?.decimals ?? 3);
 
-/** The table the drawing hands to whoever cannot see it: the page's own, because it carries the cumulative share. */
+/** The same ranking as a table, by the button under the bars and always for whoever cannot see them: the page's own, because it carries the class and the cumulative share. */
 const table = computed(() => ({
-    head: [t('abc.column.rank'), t('abc.column.entity'), t('abc.column.class'), t('abc.column.contribution'), t('abc.column.share'), t('abc.column.cumulative')],
+    head: [t('abc.column.rank'), t('abc.column.entity'), t('abc.column.class'), currency.value ? `${t('abc.column.contribution')} (${currency.value})` : t('abc.column.contribution'), t('abc.column.share'), t('abc.column.cumulative')],
     rows: entries.value.map((entry) => ({
         key: entry.rank,
         cells: [
             String(entry.rank),
             label(entry),
             said(entry, 'class_label'),
-            entry.contribution?.value ?? '',
+            formatNumber(entry.contribution?.value ?? null, { locale: locale.value, decimals: decimals.value }),
             formatPercent(entry.share, { locale: locale.value }),
             formatPercent(entry.cumulative_share, { locale: locale.value }),
         ],
@@ -254,8 +255,8 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
             <TileGrid>
                 <Tile :title="t('abc.ranked')" :wide="8">
                     <Bars
-                        :items="bars" :currency="currency" :decimals="decimals" :label="t('abc.ranked')" :first="8" :table="table" hue="violet"
-                        :state="ranking.state.value === 'loading' ? 'loading' : 'ready'" ranked shares bare
+                        :items="bars" :currency="currency" :decimals="decimals" :label="t('abc.ranked')" :first="8" :table="table" :height="420" hue="violet"
+                        :state="ranking.state.value === 'loading' ? 'loading' : 'ready'" ranked shares
                     />
                 </Tile>
                 <Tile rank="quiet" :title="t('abc.boundaryTitle')" :wide="4">

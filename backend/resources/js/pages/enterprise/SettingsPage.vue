@@ -15,6 +15,7 @@ import RowList from '../../components/legal/RowList.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import Tile from '../../components/layout/Tile.vue';
 import TileGrid from '../../components/layout/TileGrid.vue';
+import WaitingOpening from '../../components/enterprise/opening/WaitingOpening.vue';
 import { enterprise } from '../../api/enterprise.js';
 import { pagesWithin } from '../../lib/enterprise/center.js';
 import { LEADS_TO } from '../../lib/enterprise/sitemap.js';
@@ -43,7 +44,8 @@ const links = computed(() => LEADS_TO.filter(({ to }) => opens(to) !== null));
 
 <template>
   <EnterprisePage :title="t('enterprise.base.pages.settings')" :subtitle="t('enterprise.base.settings.subtitle')">
-    <ResourceState :resource="center">
+    <WaitingOpening v-if="now === null && ['idle', 'loading'].includes(center.state.value)" pair />
+    <ResourceState v-else :resource="center">
       <CenterSwitch :now="switches" :turn="turn" :reread="reread" :own="OWN" />
     </ResourceState>
     <TileGrid v-if="own.length > 0 || links.length > 0">

@@ -19,7 +19,7 @@
     {
       "page": "^legal\\.audit\\.year$",
       "what": "(الميزة|أمكن إجراء|could be made)",
-      "why": "The year says how many checks could be made under its lead; the days it covers stand with the run."
+      "why": "How many checks could be made stands in the piece of the run, or under the name of the page where nothing waits; the days it covers are the name of the page."
     },
     {
       "page": "^legal\\.closing\\.people$",
@@ -50,6 +50,11 @@
       "page": "^legal\\.closing$",
       "what": "gone: GET /legal/closing/periods/\\d+\\?",
       "why": "The tour opened another period of the same list: each row leads to its own."
+    },
+    {
+      "page": "^legal\\.audit\\.check$",
+      "what": "gone: GET /legal/entities/\\d+/books-audit/(findings(/\\d+)?\\?|checks/)",
+      "why": "The states are pressed in one bar over the findings, a finding is opened by its row and the same check over other days is asked for at the foot: the same questions to the server, for the finding and the days the tour came to."
     }
   ]
 }

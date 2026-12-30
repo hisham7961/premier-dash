@@ -25,8 +25,8 @@ const props = defineProps({
     empty: { type: String, required: true },
 });
 
-/** What the list holds, each time it is read, for the page to say what of it waits. */
-const emit = defineEmits(['read']);
+/** What the list holds each time it is read, and `whole` only when nothing narrows it. */
+const emit = defineEmits(['read', 'whole']);
 
 const { t, locale } = useI18n();
 const { entityId, words, catalogue } = useEntityRecord();
@@ -46,11 +46,12 @@ const stateOptions = computed(() => ['drafted', 'recorded', 'withdrawn', 'supers
 const rows = computed(() => (acts.data.value?.data ?? [])
     .filter((act) => props.kinds === null || props.kinds.includes(act.kind))
     .map((act) => ({
-        id: act.id, waits: act.record_state === 'drafted' || act.effect.state === 'awaiting_registration', title: titleOfAct(act, words.value), chip: chipOf(act, words.value),
+        id: act.id, act, waits: act.record_state === 'drafted' || act.effect.state === 'awaiting_registration', title: titleOfAct(act, words.value), chip: chipOf(act, words.value),
         about: [t(`legal.governance.kind.${act.kind}`), whenDecided(act, words.value), dividendLine(act, words.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
     })));
 watch(rows, (all) => emit('read', all), { immediate: true });
 const narrowed = computed(() => kind.value !== '' || state.value !== '');
+watch(() => acts.data.value, (read) => { if (read && !narrowed.value) emit('whole', rows.value); }, { immediate: true });
 </script>
 
 <template>
@@ -89,12 +90,12 @@ const narrowed = computed(() => kind.value !== '' || state.value !== '');
     color: inherit;
     text-decoration: none;
 }
-.register__one:hover .register__title { color: var(--brand-ink); text-decoration: underline; }
-.register__one:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--corner-small); }
+.register__one:hover .register__title { text-decoration: underline; text-underline-offset: 4px; }
+.register__one:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; border-radius: var(--corner-small); }
 .register__what { min-width: 0; }
-.register__title { display: block; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
-.register__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.register__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.register__title { display: block; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.register__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.register__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .register__filters { margin-block-end: var(--space-3); }
 @media (max-width: 480px) { .register__one { flex-direction: column; align-items: flex-start; } }
 </style>

@@ -13,6 +13,7 @@ export default {
     endsElsewhere: 'It ends where it is kept, once what caused it is put right.', gone: 'It no longer wants a hand.', toAll: 'All that wants a hand',
     answered: 'It no longer waits.', toWaiting: 'All that waits',
     weightsSay: 'How much each part counts in a score. Other weights hold once another person has approved them, and what was scored before stays as it was.',
+    kinds: 'Health of a company, by its kind', kind: 'Kind of company', coverage: 'Least known',
     version: 'Version {version}', least: 'A score is told when at least {percent} of its weights are known.', leastField: 'Least that has to be known, in percent',
     partWeight: '{part}: {weight}', changed: 'Version {version}, {by}, {when}: {why}', somebody: 'somebody', propose: 'Propose other weights', proposed: 'It waits for approval.', waits: '{by} proposed other weights. They wait for approval.', openRequest: 'Open the request',
     proposeMeans: 'Only their proportion to each other counts. A part with the weight 0 counts for nothing.', noScores: 'There is no score with weights here.',

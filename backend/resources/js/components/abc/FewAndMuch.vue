@@ -51,7 +51,7 @@ const said = computed(() => `${props.label}: ${props.classes.map(({ name, count,
 <template>
   <figure ref="host" class="few">
     <figcaption class="few__of">{{ of[0] }}</figcaption>
-    <svg :width="width" :height="height" role="img" :aria-label="said" @pointerleave="near = null">
+    <svg class="fits" :width="width" :height="height" role="img" :aria-label="said" @pointerleave="near = null">
       <g v-for="one in laid" :key="one.key" :class="[`hue-${one.hue}`, { 'is-quiet': near !== null && near !== one.key }]" class="class" @pointerenter="near = one.key">
         <template v-if="marksOf(one).length"><rect v-for="mark in marksOf(one)" :key="mark.i" :x="mark.x" y="0" :width="mark.w" :height="TOP" :rx="Math.min(10, mark.w / 2)" class="class__one" /></template>
         <rect v-else :x="one.up" y="0" :width="one.above" :height="TOP" rx="10" class="class__one" />

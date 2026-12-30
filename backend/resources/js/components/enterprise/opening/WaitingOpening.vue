@@ -1,13 +1,14 @@
 <script setup>
 /*
  * What stands here until the answer of a view does, in the shape of the answer: the piece that leads, what grips into it, one or two
- * blocks, and the rows under them. The first reading of a large business takes seconds; where it takes longer than usual it says so.
+ * blocks, and the rows under them; `pair` where two pieces and the rows are all that comes. The first reading of a large business takes seconds; where it takes longer than usual it says so.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import Gripping from '../../layout/Gripping.vue';
 import Tile from '../../layout/Tile.vue';
 import { useI18n } from '../../../i18n/index.js';
 
+defineProps({ pair: Boolean });
 const PATIENCE = 6000;
 const { t } = useI18n();
 const isSlow = ref(false);
@@ -19,10 +20,10 @@ onBeforeUnmount(() => clearTimeout(timer));
 <template>
   <div class="waiting">
     <p class="sr-only">{{ t('states.loading') }}</p>
-    <Gripping form="step" :wide="7" :rows="[216, 196]" aria-hidden="true">
+    <Gripping form="step" :class="{ 'waiting--pair': pair }" :wide="7" :rows="[216, 196]" aria-hidden="true">
       <template #lead="{ grips }"><Tile rank="lead" title="" :wide="12" :grips="grips" loading class="waiting__lead" /></template>
       <template #beside="{ grips }"><Tile title="" :wide="12" :grips="grips" loading /></template>
-      <Tile title="" loading /><Tile title="" loading />
+      <template v-if="!pair"><Tile title="" loading /><Tile title="" loading /></template>
     </Gripping>
     <p class="waiting__word" role="status">{{ isSlow ? t('enterprise.ground.slow') : '' }}</p>
     <Tile title="" :wide="12" loading aria-hidden="true" />
@@ -30,6 +31,8 @@ onBeforeUnmount(() => clearTimeout(timer));
 </template>
 
 <style scoped>
+/* Two pieces and no third: the one beside stands as tall as the one it grips into. */
+.waiting--pair.is-gripping :deep(> .gripping__beside) { grid-row: 1 / 3; }
 /* A column and not a grid: a tile by itself would ask for its twelve columns here. */
 .waiting { display: flex; flex-direction: column; gap: var(--space-2); }
 .waiting__word { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }

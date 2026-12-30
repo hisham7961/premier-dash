@@ -67,7 +67,7 @@ const weeks = computed(() => { const all = []; for (let day = Math.ceil(first.va
 <template>
   <div>
   <div ref="host" class="line" :style="{ blockSize: `${height}px` }">
-    <svg :width="width" :height="height" role="img" :aria-label="label">
+    <svg class="fits" :width="width" :height="height" role="img" :aria-label="label">
       <path :d="`M${at(first)} ${floor}H${at(0)}`" class="line__gone" /><path :d="`M${at(0)} ${floor}H${at(last)}`" class="line__ahead" />
       <g v-for="day in weeks" :key="day"><path v-if="day !== 0" :d="`M${at(day)} ${floor + 7}v5`" class="line__week" /><text v-if="day !== 0" :x="at(day)" :y="floor + 28" class="line__day num">{{ Math.abs(day) }}</text></g>
       <g v-for="one in stations" :key="one.key" :class="[`hue-${one.look}`, 'line__one', { 'is-quiet': near !== null && near !== one.key }]" :style="{ '--i': one.i }" @pointerenter="near = one.key" @pointerleave="near = null" @click="emit('choose', one.key)">

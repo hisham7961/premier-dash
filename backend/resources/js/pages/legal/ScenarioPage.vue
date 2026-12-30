@@ -1,6 +1,8 @@
 <script setup>
 /*
- * One scenario: what it would bring, what was supposed to say so, and what is still not known.
+ * One scenario: what it would bring leads, laid out as what it is made of or as the duties it brings. Beside it stands the
+ * one thing it waits for, on the signal: what the rules still ask, or the step to the plan. What was supposed and what
+ * nobody has stated follow with the way to change them, and one sheet holds the rest.
  *
  * Nothing here has happened. The page says so once, at its head, and nothing on it can be filed,
  * paid or written into a company's record.
@@ -13,22 +15,23 @@ import ContestedRules from '../../components/legal/ContestedRules.vue';
 import CostsAndDates from '../../components/legal/scenario/CostsAndDates.vue';
 import DutiesAsked from '../../components/legal/scenario/DutiesAsked.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FactList from '../../components/legal/FactList.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import FigureTable from '../../components/legal/scenario/FigureTable.vue';
 import IfDifferent from '../../components/legal/scenario/IfDifferent.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import ListNotes from '../../components/legal/ListNotes.vue';
-import PageSection from '../../components/PageSection.vue';
-import PlanStanding from '../../components/legal/scenario/PlanStanding.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ReliefsAndFindings from '../../components/legal/scenario/ReliefsAndFindings.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import ScenarioAnswer from '../../components/legal/scenario/ScenarioAnswer.vue';
 import ScenarioForm from '../../components/legal/scenario/ScenarioForm.vue';
+import ScenarioPieces from '../../components/legal/scenario/ScenarioPieces.vue';
 import ScenarioRuns from '../../components/legal/scenario/ScenarioRuns.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
 import WhatCouldGoWrong from '../../components/legal/scenario/WhatCouldGoWrong.vue';
 import WhatDiffers from '../../components/legal/scenario/WhatDiffers.vue';
@@ -42,10 +45,11 @@ import { useResource } from '../../composables/useResource.js';
 import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
 import { inLanguage, nameIn, today } from '../../lib/legalRisk.js';
 import { placeName } from '../../lib/legalPlaces.js';
-import { aboutWhom, answerInWords, leverInWords, placeCalled, questionInWords, questionsAsked, restated, standingOf, STANDING_TONES, supposedInWords } from '../../lib/legalScenario.js';
+import { aboutWhom, answerInWords, leverInWords, placeCalled, questionInWords, questionsAsked, restated, supposedInWords } from '../../lib/legalScenario.js';
 import { unavailableText } from '../../lib/metric.js';
 import { formatDecimal } from '../../lib/money.js';
-import { differences, scenarioTables, whyNoFigures } from '../../lib/scenarioTables.js';
+import { barsOf } from '../../lib/scenarioDrawing.js';
+import { differences, scenarioTables, whatItDoes, whyNoFigures } from '../../lib/scenarioTables.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -107,10 +111,10 @@ const also = computed(() => [
     // An approved relief is listed further down and in no figure: whether it applies is for a person to decide.
     ...(answer.value.optimization.options.length > 0 ? [t('legal.scenario.reliefs.notTakenOff')] : []),
 ]);
-const tables = computed(() => scenarioTables(answer.value, reader.value));
-
-// What stands beside the lead, unless a table below holds the same figures.
-const beside = computed(() => (tables.value.some(({ key }) => key === 'border') ? [] : lead.value.beside.map((one, at) => ({ key: at, label: words(one, 'label'), metric: one.figure }))));
+const isLaidOut = computed(() => barsOf(answer.value, reader.value).length > 0);
+/* What is charged at the border is the drawing of the lead, with its rates: it is no table as well. */
+const tables = computed(() => scenarioTables(answer.value, reader.value).filter(({ key }) => key !== 'border' || !isLaidOut.value));
+const does = computed(() => whatItDoes(answer.value, reader.value));
 
 const facts = computed(() => {
     const { assumptions, answered, as_of: asOf } = answer.value;
@@ -168,8 +172,27 @@ const explained = computed(() => {
 const doing = ref(null);
 const mayWrite = computed(() => auth.can('legal.manage_entities'));
 const isMine = computed(() => scenario.value?.is_mine === true);
-const standing = computed(() => standingOf(scenario.value));
 const mayEdit = computed(() => mayWrite.value && scenario.value?.may_edit === true);
+
+/* ── What stands round the answer ──────────────────────────────────────────────────────── */
+
+const mayAct = computed(() => mayEdit.value && !runId.value);
+const stepsOn = computed(() => mayAct.value && scenario.value.runnable && ['not_asked', 'rejected', 'approved'].includes(scenario.value.adoption.state));
+/** In the order they are taken: the first two stand beside the answer, the others under it. */
+const pieces = computed(() => [open.value.length > 0 && 'questions', isMine.value && !runId.value && 'plan', 'supposed', does.value.unknown.length > 0 && 'unknown'].filter(Boolean));
+/** The one of them that waits for this reader. */
+const signal = computed(() => (open.value.length > 0 && mayAct.value ? 'questions' : pieces.value.includes('plan') && stepsOn.value ? 'plan' : null));
+const following = computed(() => pieces.value.slice(2));
+const wide = computed(() => (following.value.length === 2 ? { supposed: 7, unknown: 5 } : Object.fromEntries(following.value.map((name) => [name, 12]))));
+const round = computed(() => ({
+    scenario: scenario.value, signal: signal.value, questions: open.value, facts: facts.value, taken: taken.value, unknown: does.value.unknown, mayEdit: mayEdit.value,
+    acts: catalogue.value && mayWrite.value && !runId.value ? {
+        change: mayEdit.value,
+        copy: t(isMine.value ? 'legal.scenario.form.copy' : 'legal.scenario.form.copyTheirs'),
+        instead: answer.value.assumed_answers.length > 0 && mayEdit.value,
+    } : {},
+}));
+const gone = () => router.push({ name: 'legal.simulator' });
 
 /* A run kept before an answer said what happens to profit has nothing to be compared with word for word. */
 const cameToTheSame = computed(() => ({ true: 'same', false: 'different' }[past.data.value?.meta.reproduced_exactly] ?? 'earlierForm'));
@@ -188,7 +211,7 @@ function written(saved) {
 
 <template>
   <LegalPage :title="isolateFigures(scenario?.name ?? t('legal.scenario.one'))" :subtitle="scenario ? words(scenario, 'scenario_type_label') : null">
-    <template v-if="scenario && catalogue && mayWrite && !runId" #actions>
+    <template v-if="scenario && catalogue && mayWrite && !runId && !answer" #actions>
       <UiButton v-if="mayEdit" variant="secondary" @click="doing = 'change'">{{ t('legal.scenario.form.change') }}</UiButton>
       <UiButton :variant="mayEdit ? 'ghost' : 'secondary'" @click="doing = 'copy'">{{ t(isMine ? 'legal.scenario.form.copy' : 'legal.scenario.form.copyTheirs') }}</UiButton>
     </template>
@@ -196,16 +219,22 @@ function written(saved) {
     <RecordState :resource="record" :title="t('legal.scenario.notHere')" :body="t('legal.scenario.notHereBody')">
       <p v-if="scenario.description" class="words" dir="auto">{{ scenario.description }}</p>
 
-      <AlertBanner v-if="problems.length > 0 && !runId" :title="t('legal.scenario.blocked')">
-        <ul class="problems">
-          <li v-for="problem in problems" :key="problem.en">{{ isolateFigures(inLanguage(locale, problem.en, problem.ar)) }}</li>
-        </ul>
-        <div v-if="mayEdit" class="again">
-          <UiButton size="sm" :loading="again.busy.value" @click="askToday">{{ t('legal.scenario.askToday') }}</UiButton>
-          <span>{{ t('legal.scenario.askTodayNote') }}</span>
-        </div>
-        <RefusalNote :reasons="again.refusals.value" />
-      </AlertBanner>
+      <!-- A question that cannot be answered as it stands: why, and the way to ask it again. -->
+      <Gripping v-if="problems.length > 0 && !runId" form="step">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="t('legal.scenario.blocked')" :wide="12" :grips="grips">
+            <ul class="problems"><li v-for="problem in problems" :key="problem.en">{{ isolateFigures(inLanguage(locale, problem.en, problem.ar)) }}</li></ul>
+          </Tile>
+        </template>
+        <template v-if="mayEdit" #beside="{ grips }">
+          <Tile rank="signal" :title="t('legal.scenario.plan.askAgain')" :grips="grips">
+            <p class="again">{{ t('legal.scenario.askTodayNote') }}</p>
+            <div class="acts"><UiButton variant="primary" :loading="again.busy.value" @click="askToday">{{ t('legal.scenario.askToday') }}</UiButton></div>
+            <RefusalNote :reasons="again.refusals.value" />
+          </Tile>
+        </template>
+        <ScenarioPieces v-if="isMine" :names="['plan']" :scenario="scenario" :may-edit="mayEdit" @do="doing = $event" @changed="record.load()" @removed="gone" />
+      </Gripping>
 
       <AlertBanner
         v-if="runId && past.data.value"
@@ -218,54 +247,29 @@ function written(saved) {
       <ResourceState v-if="runId && !past.isReady.value" :resource="past" :rows="6" />
 
       <ResourceState v-if="answer" :resource="kinds" :rows="6">
-        <LeadFigure :label="words(lead, 'label')" :metric="lead.figure" :statement="words(lead, 'statement')">
-          <FactList :facts="facts" />
-          <div v-if="taken.length > 0" class="taken">
-            <ListNotes :notes="taken" />
-            <UiButton v-if="answer.assumed_answers.length > 0 && mayEdit && !runId" size="sm" variant="ghost" @click="doing = 'answer'">{{ t('legal.scenario.answer.instead') }}</UiButton>
-          </div>
-          <template #answer>
-            <p v-for="line in also" :key="line" class="also">{{ isolateFigures(line) }}</p>
-            <p class="supposed">
-              <StatusChip tone="info" :label="t('legal.scenario.simulated')" />
-              <StatusChip v-if="standing !== 'not_asked' && !runId" :tone="STANDING_TONES[standing]" :label="t(`legal.scenario.standing.${standing}`)" />
-              <span>{{ t('legal.scenario.supposedNote') }}</span>
-            </p>
-          </template>
-        </LeadFigure>
-        <FigureStrip v-if="beside.length > 0" :figures="beside" />
+        <template #coming="{ state, closed, again: retry }"><PageComing :state="state" :told="closed" form="step" @retry="retry" /></template>
+        <Gripping form="step" :wide="7">
+          <template #lead="{ grips }"><ScenarioAnswer :answer="answer" :catalogue="catalogue" :reader="reader" :also="also" :grips="grips" /></template>
+          <template #beside="{ grips }"><ScenarioPieces :names="pieces.slice(0, 1)" v-bind="round" :grips="grips" @do="doing = $event" @changed="record.load()" @removed="gone" /></template>
+          <template v-if="pieces.length > 1" #default><ScenarioPieces :names="pieces.slice(1, 2)" v-bind="round" @do="doing = $event" @changed="record.load()" @removed="gone" /></template>
+        </Gripping>
+        <TileGrid v-if="following.length > 0"><ScenarioPieces :names="following" v-bind="round" :wide="wide" @do="doing = $event" @changed="record.load()" @removed="gone" /></TileGrid>
 
         <p v-if="noFigures" class="quiet">{{ noFigures }}</p>
-        <WhatItDoes :answer="answer" :reader="reader" :may-change="mayEdit && !runId" @change="doing = 'change'" />
-        <WhatDiffers v-for="one in differing" :key="one.key" :difference="one" />
-        <PageSection v-for="table in tables" :key="table.key" :title="table.title"><FigureTable :table="table" /></PageSection>
-
         <ContestedRules :rules="answer.contested_rules" />
-        <PageSection v-if="open.length > 0" :title="t('legal.scenario.openQuestions')" :subtitle="t('legal.scenario.openQuestionsNote')">
-          <template v-if="mayEdit && !runId" #actions>
-            <UiButton size="sm" variant="primary" @click="doing = 'answer'">{{ t('legal.scenario.answer.title') }}</UiButton>
-          </template>
-          <ul class="questions">
-            <li v-for="one in open" :key="one.input">
-              <strong>{{ questionInWords(one, { t, locale }) }}</strong>
-              <span>{{ isolateFigures(t('legal.scenario.askedBy', { rules: formatList(one.asked_by.map((rule) => nameIn(words(rule, 'title') ?? rule.rule_key)), locale) })) }}</span>
-            </li>
-          </ul>
-        </PageSection>
-
-        <DutiesAsked :answer="answer" :catalogue="catalogue" :reader="reader" />
-        <CostsAndDates :answer="answer" :scenario="scenario" :reader="reader" :is-past="Boolean(runId)" />
-        <WhatCouldGoWrong :answer="answer" :reader="reader" />
-        <IfDifferent :answer="answer" :reader="reader" />
-        <ReliefsAndFindings :answer="answer" :reader="reader" />
+        <Sheet>
+          <WhatItDoes :does="does" />
+          <WhatDiffers v-for="one in differing" :key="one.key" :difference="one" />
+          <SheetPart v-for="table in tables" :key="table.key" :title="table.title" :flush="table.columns.length > 2" :beside="table.columns.length < 3"><FigureTable :table="table" /></SheetPart>
+          <DutiesAsked :answer="answer" :catalogue="catalogue" :reader="reader" />
+          <CostsAndDates :answer="answer" :scenario="scenario" :reader="reader" :is-past="Boolean(runId)" />
+          <WhatCouldGoWrong :answer="answer" :reader="reader" />
+          <IfDifferent :answer="answer" :reader="reader" />
+          <ReliefsAndFindings :answer="answer" :reader="reader" />
+          <SheetPart v-if="scenario.last_run_at" beside :title="t('legal.scenario.runs.title')"><ScenarioRuns :scenario="scenario" :open="runId" /></SheetPart>
+        </Sheet>
       </ResourceState>
-
-      <PageSection v-if="isMine && !runId" :title="t('legal.scenario.plan.title')">
-        <PlanStanding :scenario="scenario" :may-write="mayEdit" @changed="record.load()" @removed="router.push({ name: 'legal.simulator' })" />
-      </PageSection>
-      <PageSection v-if="scenario.last_run_at" :title="t('legal.scenario.runs.title')">
-        <ScenarioRuns :scenario="scenario" :open="runId" />
-      </PageSection>
+      <Sheet v-else-if="scenario.last_run_at"><SheetPart beside :title="t('legal.scenario.runs.title')"><ScenarioRuns :scenario="scenario" :open="runId" /></SheetPart></Sheet>
 
       <ExplainNotes v-if="answer" :notes="explained" />
 
@@ -278,18 +282,10 @@ function written(saved) {
 </template>
 
 <style scoped>
-.link { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.link { font-size: var(--type-1); }
-.words { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
-.problems { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.again { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block: var(--space-2) var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.taken { display: grid; justify-items: start; gap: var(--space-1); }
-.also { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.supposed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: var(--space-3) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.questions { display: grid; margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.questions li { padding-block: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.questions li + li { border-block-start: 1px solid var(--border); }
-.questions strong { display: block; font-weight: 500; }
-.questions span { font-size: var(--type-1); color: var(--text-muted); }
+.link { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); text-underline-offset: 4px; }
+.words { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); overflow-wrap: anywhere; }
+.problems { display: grid; gap: var(--space-3); max-width: 44ch; margin: 0; padding: 0; list-style: none; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.again { max-width: 44ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.acts { margin-block-start: auto; padding-block-start: var(--space-4); }
+.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 </style>

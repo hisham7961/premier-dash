@@ -95,3 +95,10 @@ test('two figures with an Arabic word between them are two things, however they 
     assert.equal(isolateFigures(`مضى ${LRI}30 من 31${PDI} يوماً`), `مضى ${LRI}30${PDI} من ${LRI}31${PDI} يوماً`);
     assert.equal(isolateFigures(`${LRI}30 of 31${PDI} days`), `${LRI}30 of 31${PDI} days`);
 });
+
+test('a number that belongs to a Latin name stays in it', () => {
+    const units = 'Box of 24, Dozens, Hours, Kilograms, Units';
+
+    assert.equal(isolateFigures(`هذه الكميات لا تُجمع معاً. ${units}`), `هذه الكميات لا تُجمع معاً. ${wrap(units)}`);
+    assert.equal(isolateFigures('دفعت Zenith Hospital 24 مرة'), `دفعت ${wrap('Zenith Hospital')} ${wrap('24')} مرة`);
+});

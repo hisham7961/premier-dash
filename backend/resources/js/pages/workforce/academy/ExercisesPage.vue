@@ -3,7 +3,7 @@
  * The exercises an office sets itself, each a question with its one right answer, and beside them what it wants to be known. Both come
  * beside what each role brings, once somebody approved them: the first that waits for that lies on the signal.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import AcademyTabs from '../../../components/workforce/academy/AcademyTabs.vue';
 import ExerciseForm from '../../../components/workforce/academy/ExerciseForm.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -25,10 +25,13 @@ const exercises = useWorkforceList((ask, params) => ask('/academy/exercises', pa
 const curricula = useWorkforceList((ask, params) => ask('/academy/curricula', params), [], { under: 'curricula' });
 const again = () => { exercises.resource.load(); curricula.resource.load(); };
 const { dialog, setting, close, add, change, replace, settle, curriculum } = useExerciseActs(again);
-const { refusals, run } = useAct();
+const { busy, refusals, run } = useAct();
+/** The form of an exercise asks for its books first: the button that opens it says so, on the exercise it belongs to. */
+const opens = ref(null);
+const begin = (act, one, open) => { if (!busy.value) opens.value = { act, id: one.id }; return run(open); };
 const leads = computed(() => exercises.rows.value.find(({ may }) => may.approve)?.id ?? null);
 
-const onExercise = (act, one) => (act === 'change' ? run(() => change(one)) : act === 'replace' ? run(() => replace(one)) : settle('exercises', act, one));
+const onExercise = (act, one) => (act === 'change' ? begin(act, one, () => change(one)) : act === 'replace' ? begin(act, one, () => replace(one)) : settle('exercises', act, one));
 const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act === 'replace' ? curriculum(one, true) : settle('curricula', act, one));
 </script>
 
@@ -39,7 +42,7 @@ const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act ===
     <div class="sets">
       <WorkforceRegion plain :title="t('workforce.academy.pages.exercises')" :subtitle="word('ownNote')" :resource="exercises.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
         <template v-if="exercises.meta.value?.may?.teach" #actions><UiButton :variant="leads ? 'secondary' : 'primary'" :loading="dialog.opening.value === 'exercise'" @click="add">{{ word('add') }}</UiButton></template>
-        <ul class="rows"><OwnExercise v-for="one in exercises.rows.value" :key="one.id" :one="one" :leads="one.id === leads" @act="(act) => onExercise(act, one)" /></ul>
+        <ul class="rows"><OwnExercise v-for="one in exercises.rows.value" :key="one.id" :one="one" :leads="one.id === leads" :opens="busy && opens?.id === one.id ? opens.act : null" @act="(act) => onExercise(act, one)" /></ul>
         <TablePager v-if="exercises.meta.value?.last_page > 1" :meta="exercises.meta.value" :per-page-options="[25, 50]" @page="(page) => exercises.set({ page })" @per-page="(size) => exercises.set({ per_page: size })" />
       </WorkforceRegion>
       <WorkforceRegion plain :title="word('curricula')" :subtitle="word('curriculaNote')" :resource="curricula.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('curriculaNone')">

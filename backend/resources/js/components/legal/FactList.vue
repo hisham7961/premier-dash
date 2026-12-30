@@ -37,7 +37,7 @@ const parts = (fact) => written(fact).split(/(?<=\S@)(?=\S)/);
 <style scoped>
 .facts { container-type: inline-size; display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 /* In a narrow column the label stands over what it says, and from there on beside it. */
-.facts__row { display: grid; gap: 0 var(--space-4); }
+.facts__row { display: grid; align-content: start; gap: 0 var(--space-4); }
 .facts dt { color: var(--text-3); }
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .facts .mono { font-size: var(--type-0); }

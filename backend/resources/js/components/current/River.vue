@@ -72,7 +72,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
 
 <template>
   <div ref="host" class="river" :class="{ 'river--slim': slim }" :style="{ minBlockSize: `${least}px` }" :aria-label="label" role="group" tabindex="0" v-on="on">
-    <svg v-if="river" :viewBox="`0 0 ${width} ${tallest}`" :width="width" :height="tallest" aria-hidden="true">
+    <svg v-if="river" :viewBox="`0 0 ${width} ${tallest}`" class="fits" :width="width" :height="tallest" aria-hidden="true">
       <defs>
         <linearGradient :id="`${id}t`" gradientUnits="userSpaceOnUse" :x1="river.xT" y1="0" :x2="river.goal.x1" y2="0">
           <stop offset="0" style="stop-color: var(--trunk)" /><stop offset="0.62" style="stop-color: var(--trunk)" /><stop offset="1" style="stop-color: var(--violet-hue)" />

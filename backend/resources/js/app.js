@@ -13,12 +13,12 @@ import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from './App.vue';
 import { router } from './router.js';
-import { i18nPlugin, applyDocumentLocale } from './i18n/index.js';
+import { i18nPlugin, applyDocumentLocale, restOfWordsComes, t, whereWordsAreMissing, wordsCome } from './i18n/index.js';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
 import { readerScopedPlugin } from './stores/readerScoped.js';
 import { listen as listenForFaults } from './platform/reporter.js';
-import { openAnewWhereCodeIsGone } from './platform/pageCode.js';
+import { openAnew, openAnewWhereCodeIsGone } from './platform/pageCode.js';
 import { lettersCome } from './lib/letters.js';
 import { movePages } from './lib/pageMotion.js';
 
@@ -49,7 +49,14 @@ applyDocumentLocale();
 openAnewWhereCodeIsGone(router);
 movePages(router);
 
-Promise.allSettled([auth.bootstrap(), lettersCome()]).then(() => {
-    app.use(router);
-    app.mount('#app');
-});
+whereWordsAreMissing(() => ui.toast(t('app.wordsNotLoaded'), 'danger'));
+
+Promise.allSettled([auth.bootstrap(), lettersCome()])
+    // After the reader is known, whose language can be another than the window opened in.
+    .then(() => wordsCome().catch(() => (openAnew(location.pathname + location.search + location.hash) ? new Promise(() => {}) : restOfWordsComes())))
+    .then(() => {
+        app.use(router);
+        app.mount('#app');
+        // The other language, when the first page has long come: a press on its name, or a search for a page by it, waits for nothing.
+        setTimeout(() => (globalThis.requestIdleCallback ?? ((then) => then()))(restOfWordsComes), 4000);
+    });

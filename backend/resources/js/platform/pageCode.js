@@ -18,16 +18,21 @@ export function didNotArrive(cause) {
     return NOT_ARRIVED.test(String(cause?.message ?? cause ?? ''));
 }
 
-export function openAnewWhereCodeIsGone(router, open = (address) => window.location.assign(address)) {
+const assign = (address) => window.location.assign(address);
+
+/** Opens an address anew, once and where there is a network. It says whether it did. */
+export function openAnew(path, open = assign, href = path) {
+    if (navigator.onLine === false || sessionStorage.getItem(TRIED) === path) return false;
+
+    sessionStorage.setItem(TRIED, path);
+    open(href);
+
+    return true;
+}
+
+export function openAnewWhereCodeIsGone(router, open = assign) {
     router.onError((cause, to) => {
-        if (!didNotArrive(cause)) return;
-
-        if (navigator.onLine !== false && sessionStorage.getItem(TRIED) !== to.fullPath) {
-            sessionStorage.setItem(TRIED, to.fullPath);
-            open(router.resolve(to.fullPath).href);
-
-            return;
-        }
+        if (!didNotArrive(cause) || openAnew(to.fullPath, open, router.resolve(to.fullPath).href)) return;
 
         useUiStore().toast(t('app.pageNotLoaded'), 'danger');
     });

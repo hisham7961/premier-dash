@@ -1,8 +1,7 @@
 <script setup>
-/* The brands of the company and what it is to each, where somebody said so. */
+/* The brands of the company and what it is to each, where somebody said so. The field is the register: what is searched for and chosen is what is drawn. */
 import { computed, useId } from 'vue';
 import BrandField from './BrandField.vue';
-import DataTable from '../../DataTable.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import Gripping from '../../layout/Gripping.vue';
@@ -11,13 +10,12 @@ import NeedsYou from '../../layout/NeedsYou.vue';
 import NothingHere from '../NothingHere.vue';
 import ResourceState from '../../ResourceState.vue';
 import SearchField from '../../legal/SearchField.vue';
-import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import Tile from '../../layout/Tile.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { countryName } from '../../../lib/countries.js';
-import { formatList, formatNumber } from '../../../lib/format.js';
+import { formatFacts, formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { useChosen, useDecisions } from '../../../composables/useDecisions.js';
@@ -36,23 +34,19 @@ const word = (key, more) => t(`strategy.know.brands.${key}`, more);
 const states = computed(() => [{ value: '', label: word('alive') }, ...know.optionsOf('states'), { value: 'all', label: word('all') }]);
 const { chosen, isAll, all, tick } = useChosen(() => list.rows.value, (one) => one.state === 'proposed');
 const mayDecide = computed(() => know.may.value.profile && list.rows.value.some((one) => one.state === 'proposed'));
-const columns = computed(() => [
-    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
-    { key: 'name', label: word('name'), primary: true }, { key: 'role', label: word('role'), prose: true }, { key: 'offers', label: t('strategy.know.brands.offers'), numeric: true }, { key: 'assets', label: word('assets'), numeric: true },
-]);
 const TONES = { proposed: 'warning', confirmed: 'positive' };
 /** Most are confirmed: that is said once under the table, and only another state stands beside the name. */
 const { isSaid, usual } = useUsualState(() => list.rows.value.map((one) => ({ state: know.nameOf('states', one.state), tone: TONES[one.state] ?? 'neutral' })));
 const stateOf = (row) => ({ state: know.nameOf('states', row.state), tone: TONES[row.state] ?? 'neutral' });
-const roles = (row) => formatList(row.roles.map((one) => `${know.nameOf('roles', one.role)} (${one.country ? countryName(one.country, locale.value) : word('everywhere')})`), locale.value);
 const isUnproven = (row) => row.roles.some((one) => !one.is_proven);
 
 const nameOf = (one) => inLocale(one, 'name', locale.value);
 const placeOf = (country) => (country ? countryName(country, locale.value) : word('everywhere'));
+/** What the company is to it, each role once with every country it holds for. */
+const roleOf = (one) => formatFacts([...new Set(one.roles.map(({ role }) => role))].map((role) => `${know.nameOf('roles', role)} (${formatList([...new Set(one.roles.filter((held) => held.role === role).map(({ country }) => placeOf(country)))], locale.value)})`), locale.value) || word('noRole');
 const field = computed(() => list.rows.value.map((one) => ({
-    id: one.id, name: nameOf(one), to: `/strategy/brands/${one.id}`, role: one.role, roleName: one.role ? know.nameOf('roles', one.role) : word('noRole'),
-    where: formatList([...new Set(one.roles.map(({ country }) => placeOf(country)))], locale.value), offers: one.offers, isProven: one.roles.length > 0 && !isUnproven(one),
-    says: `${tn('strategy.know.brands.offersOf', one.offers)}. ${tn('strategy.know.brands.assetsOf', one.assets)}`,
+    id: one.id, name: nameOf(one), to: `/strategy/brands/${one.id}`, role: one.role, roleName: roleOf(one), offers: one.offers, isUnproven: isUnproven(one),
+    says: `${tn('strategy.know.brands.offersOf', one.offers)}. ${tn('strategy.know.brands.assetsOf', one.assets)}`, state: isSaid(stateOf(one)) ? stateOf(one) : null, isWaiting: mayDecide.value && one.state === 'proposed',
 })));
 /** What is not settled about them: a role nobody said, and then a role no document proves. */
 const open = computed(() => {
@@ -74,31 +68,22 @@ defineExpose({ reload: () => list.resource.load() });
 
 <template>
   <div class="list">
-    <Gripping v-if="field.length > 0" form="step" :rows="[196, 170]" :wide="8">
-      <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :wide="12" :grips="grips"><BrandField :brands="field" :label="word('field')" /></Tile></template>
-      <template v-if="!mayDecide" #beside="{ grips }"><NeedsYou :title="word('open')" :items="open" :nothing="word('allProven')" :grips="grips" /></template>
-      <template v-else #beside><DecideChosen :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" /></template>
-      <Tile :title="word('where')" :wide="12"><ul class="where"><li v-for="one in countries" :key="one.key"><b>{{ one.name }}</b><span><RouterLink v-for="brand in one.brands" :key="brand.id" :to="`/strategy/brands/${brand.id}`"><bdi>{{ brand.name }}</bdi></RouterLink></span></li></ul></Tile>
-    </Gripping>
     <FilterBar>
       <SearchField :id="`${ids}-q`" :label="word('search')" :model-value="list.filters.value.q" @update:model-value="list.set({ q: $event })" />
       <UiField :label="word('state')" :for-id="`${ids}-state`"><UiSelect :id="`${ids}-state`" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField>
     </FilterBar>
     <ResourceState :resource="list.resource">
       <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
-      <template v-else>
-        <DataTable framed :columns="columns" :rows="list.rows.value" :row-to="(row) => `/strategy/brands/${row.id}`">
-          <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
-          <template #cell-name="{ row }"><router-link class="name" :to="`/strategy/brands/${row.id}`" @click.stop><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link><StatusChip v-if="isSaid(stateOf(row))" class="how" :tone="stateOf(row).tone" :label="stateOf(row).state" /></template>
-          <template #cell-role="{ row }">
-            <template v-if="row.roles.length > 0">{{ isolateFigures(roles(row)) }}<span v-if="isUnproven(row)" class="more">{{ word('unproven') }}</span></template>
-            <span v-else class="more">{{ word('noRole') }}</span>
-          </template>
-          <template #cell-offers="{ row }">{{ formatNumber(row.offers, { locale }) }}</template>
-          <template #cell-assets="{ row }">{{ formatNumber(row.assets, { locale }) }}</template>
-        </DataTable>
-        <ListNotes v-if="usual.length > 0" :notes="usual" />
-      </template>
+      <Gripping v-else form="step" :rows="[196, 170]" :wide="8">
+          <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :wide="12" :grips="grips"><BrandField :brands="field" :label="word('field')" :unproven="word('unproven')">
+            <template #tick="{ brand }"><input type="checkbox" class="tick" :aria-label="`${word('choose')}: ${brand.name}`" :checked="chosen.includes(brand.id)" @change="tick(brand.id, $event.target.checked)" /></template>
+          </BrandField><template v-if="usual.length > 0" #foot><ListNotes :notes="usual" /></template></Tile></template>
+          <template v-if="!mayDecide" #beside="{ grips }"><NeedsYou :title="word('open')" :items="open.slice(0, 1)" :nothing="word('allProven')" :grips="grips">
+            <template v-if="open.length > 1" #first><p class="also"><b>{{ open[1].kind }}</b><span>{{ open[1].title }}</span></p></template>
+          </NeedsYou></template>
+          <template v-else #beside><DecideChosen :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" /></template>
+          <Tile :title="word('where')" :wide="12"><ul class="where"><li v-for="one in countries" :key="one.key"><b>{{ one.name }}</b><span><RouterLink v-for="brand in one.brands" :key="brand.id" :to="`/strategy/brands/${brand.id}`"><bdi>{{ brand.name }}</bdi></RouterLink></span></li></ul></Tile>
+        </Gripping>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
     </ResourceState>
   </div>
@@ -107,9 +92,8 @@ defineExpose({ reload: () => list.resource.load() });
 <style scoped>
 .list { display: grid; gap: var(--space-3); min-width: 0; }
 .tick { width: 18px; height: 18px; accent-color: var(--bone); }
-.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.how { margin-inline-start: var(--space-2); }
+.also { display: grid; gap: var(--space-1); margin: 0; padding-block-start: var(--space-3); border-block-start: 1px solid currentColor; font-size: var(--type-1); line-height: var(--leading-head); }
+.also b { font-size: var(--type-2); font-weight: var(--weight-name); }
 .where { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .where li { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: var(--space-3); }
 .where b { font-size: var(--type-2); font-weight: var(--weight-name); }

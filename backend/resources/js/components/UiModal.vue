@@ -53,20 +53,26 @@ function onKeydown(event) {
     }
 }
 
+/** What lies under an open dialog keeps its place, and a message stands clear of the foot of it (`ToastHost`). */
+function holdThePage(isHeld) {
+    document.body.style.overflow = isHeld ? 'hidden' : '';
+    document.body.classList.toggle('is-under-a-dialog', isHeld);
+}
+
 // The keyboard goes into the dialog when it opens, so that nobody is left behind it, unless a field
 // inside asked for it already. When it closes the keyboard is back where it was.
 async function enter() {
     typed.value = false;
     cameFrom = document.activeElement;
     standsOver(dialog);
-    document.body.style.overflow = 'hidden';
+    holdThePage(true);
 
     await nextTick();
     if (panel.value && !panel.value.contains(document.activeElement)) panel.value.focus();
 }
 
 function leave() {
-    document.body.style.overflow = goesAway(dialog) ? 'hidden' : '';
+    holdThePage(goesAway(dialog));
     if (cameFrom?.isConnected) cameFrom.focus();
     cameFrom = null;
 }

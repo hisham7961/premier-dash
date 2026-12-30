@@ -38,7 +38,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
 
 <template>
   <div ref="host" class="blocks">
-    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
+    <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <line :x1="0" :x2="width" :y1="line + 1" :y2="line + 1" class="blocks__line" />
       <g v-for="one in drawn" :key="one.key" :class="[`hue-${one.hue}`, { 'is-quiet': at !== null && at !== one.i }]" :style="{ '--i': one.i }">
         <template v-if="one.value !== null">

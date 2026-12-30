@@ -1,9 +1,9 @@
 /*
  * Translation.
  *
- * Small on purpose: two dictionaries, a lookup by dotted key, {placeholder} interpolation and
+ * Small on purpose: two dictionaries (`words.js`), a lookup by dotted key, {placeholder} interpolation and
  * plural forms by way of Intl.PluralRules. A full i18n library would add a dependency for
- * features this app does not use — no lazy locale loading, no message compiler, no ICU syntax.
+ * features this app does not use — no message compiler, no ICU syntax.
  *
  * Arabic is the default. A missing key falls back to English and then to the key itself, so a
  * gap shows up as an obviously wrong label rather than an empty box.
@@ -14,13 +14,13 @@
  * else on the screen.
  */
 
-import { reactive, computed } from 'vue';
+import { reactive, computed, shallowReactive } from 'vue';
 import { setRequestLocale } from '../api/client.js';
-import ar from './ar.js';
-import en from './en.js';
 import { chosenLocale, LOCALE_KEY, opening, state } from './locale.js';
+import { spokenIn, turner, wordsOf } from './words.js';
 
-const dictionaries = { ar, en };
+/** The words that have come, by language. Whatever is written in them is written again when more come. */
+const dictionaries = shallowReactive({});
 
 /*
  * The two compiled in. These are the FLOOR: a language the owner adds from the dashboard layers
@@ -44,6 +44,37 @@ export const LOCALES = reactive([
 const served = reactive({});
 
 state.locale = opening();
+
+const bring = async (language) => { dictionaries[language] ??= await wordsOf(language); };
+
+/** Who tells the reader that the words of the language they chose did not arrive. */
+let tell = () => {};
+export const whereWordsAreMissing = (teller) => { tell = teller; };
+
+const turn = turner({
+    isThere: (locale) => Boolean(dictionaries[spokenIn(locale)]),
+    bring: (locale) => bring(spokenIn(locale)),
+    turnTo(locale) {
+        state.locale = locale;
+        applyDocumentLocale();
+    },
+    tell: () => tell(),
+});
+
+/** What the page waits for before it can say anything: the words it opens in, and those of the reader's own language after them. */
+let [first, coming] = [null, null];
+export const wordsCome = () => Promise.all([first, coming]);
+
+/** The words of the other language, once nothing waits for them. */
+export const restOfWordsComes = () => Promise.allSettled(BUILT_IN.map(bring));
+
+if (import.meta.env) {
+    first = bring(spokenIn(state.locale)).then(applyDocumentLocale);
+    first.catch(() => {}); // Whoever waits for it hears of it.
+} else {
+    // Where no window waits to be drawn, as in a test, everything is there from the first line on.
+    await Promise.all(BUILT_IN.map(bring));
+}
 
 function lookup(dict, path) {
     return path.split('.').reduce((node, key) => (node == null ? undefined : node[key]), dict);
@@ -115,8 +146,8 @@ export function tn(key, count, values = {}) {
  */
 export function setLocale(locale, chosen = false) {
     // A language is switchable if it is compiled in OR the server offered it. Checking only
-    // `dictionaries` is what would make an owner's new language un-selectable after it arrived.
-    if (!dictionaries[locale] && !LOCALES.some((l) => l.key === locale)) return;
+    // the first is what would make an owner's new language un-selectable after it arrived.
+    if (!BUILT_IN.includes(locale) && !LOCALES.some((l) => l.key === locale)) return;
 
     // A stored preference must not undo a choice made on this device. `auth.refresh()` and
     // `auth.acceptToken()` both call this on every boot, which is what used to flip the
@@ -131,8 +162,7 @@ export function setLocale(locale, chosen = false) {
         }
     }
 
-    state.locale = locale;
-    applyDocumentLocale();
+    coming = turn(locale);
 }
 
 /** Forget the choice, so the reader's stored preference governs again. */

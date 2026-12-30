@@ -3,7 +3,7 @@
  * When each followed thing was last seen, a lane each up to now on the right: a mark on the day of the last visit, and from there a line that is
  * calm as long as the next visit was not due and turns amber where nobody has looked since it was. What was never seen is hatched all along, and
  * what rests or is only suggested has a grey mark on its last visit and nothing after it.
- * Time runs from the left in both languages. With `now` the first day and today stand over the lanes.
+ * Time runs from the left in both languages. With `now` the first day and today stand over the lanes. `bare` is the one lane of a page that is about that thing: no name beside it.
  *
  *     <SeenLanes :items="[{ id, name, to, stand, seen, due, says }]" :label />   `seen` and `due` are times in milliseconds, or null.
  */
@@ -14,7 +14,7 @@ import StandMark from '../../marks/StandMark.vue';
 import { isolateFigures } from '../../figureText.js';
 import { RouterLink } from 'vue-router';
 
-const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, now: { type: String, default: null } });
+const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, now: { type: String, default: null }, bare: { type: Boolean, default: false } });
 const { locale } = useI18n();
 const firstOf = (now) => Math.min(now - 86400000, ...props.items.map(({ seen }) => seen ?? now));
 const first = computed(() => formatDate(new Date(firstOf(Date.now())).toISOString().slice(0, 10), locale.value));
@@ -36,11 +36,12 @@ const lanes = computed(() => {
 </script>
 
 <template>
-  <ul class="lanes" :aria-label="label">
+  <ul class="lanes" :class="{ 'is-bare': bare }" :aria-label="label">
     <li v-if="now" class="lanes__ends" aria-hidden="true"><bdi>{{ first }}</bdi><b><bdi>{{ now }}</bdi></b></li>
     <li v-for="one in lanes" :key="one.id">
-      <StandMark :code="one.stand" />
-      <span class="lanes__name"><RouterLink :to="one.to"><bdi>{{ one.name }}</bdi></RouterLink><small>{{ isolateFigures(one.says) }}</small></span>
+      <StandMark v-if="!bare" :code="one.stand" />
+      <span v-if="bare" class="sr-only">{{ isolateFigures(one.says) }}</span>
+      <span v-else class="lanes__name"><RouterLink :to="one.to"><bdi>{{ one.name }}</bdi></RouterLink><small>{{ isolateFigures(one.says) }}</small></span>
       <span class="lanes__track" :class="{ 'is-never': one.seen === null }" aria-hidden="true">
         <template v-if="one.seen !== null">
           <i v-if="!one.rests" :style="{ left: `${one.start}%`, width: `${one.calm}%` }" /><i v-if="!one.rests" class="is-late" :style="{ right: 0, width: `${one.late}%` }" /><em :class="{ 'is-resting': one.rests }" :style="{ left: `${one.start}%` }" />
@@ -67,6 +68,8 @@ const lanes = computed(() => {
 .lanes__track .is-late { background: repeating-linear-gradient(90deg, var(--amber-hue) 0 5px, transparent 5px 9px); }
 .lanes__track em { position: absolute; inset-block: 0; inline-size: 22px; translate: -11px 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--teal-lit), var(--teal-deep)); }
 .lanes__track .is-resting { background: var(--rest-lit); }
+.lanes.is-bare { margin: 0; }
+.lanes.is-bare li { grid-template-columns: minmax(0, 1fr); padding-inline: 11px; }
 @container (max-width: 34rem) {
     .lanes li { grid-template-columns: 20px minmax(0, 1fr); }
     .lanes__track { grid-column: 1 / -1; }
