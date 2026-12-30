@@ -8,8 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
@@ -283,7 +282,6 @@ class _Change extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     final colors = PremierColors.of(context);
     String word(String key) => strings('workforce.parts.changes.$key');
     final parts = [
@@ -294,14 +292,21 @@ class _Change extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
+      spacing: Space.two,
       children: [
-        Text(ownWords(strings, one['what']) ?? '', style: theme.titleMedium),
-        if (one['material'] == true && !isFirst)
-          Text(
-            word('material'),
-            style: theme.bodySmall?.copyWith(color: colors.warning, fontWeight: FontWeight.w500),
-          ),
+        Wrap(
+          spacing: Space.three,
+          runSpacing: Space.one,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              ownWords(strings, one['what']) ?? '',
+              style: context.type.labelMedium?.copyWith(color: context.shades.text2),
+            ),
+            if (one['material'] == true && !isFirst)
+              NewsMark(word('material'), news: News.watch, isQuiet: true),
+          ],
+        ),
         if (one['kept_from_you'] == true) QuietLine(word('kept')),
         for (final part in parts)
           Column(
@@ -309,26 +314,24 @@ class _Change extends StatelessWidget {
             spacing: 2,
             children: [
               if (ownWords(strings, part['part']) case final name?)
-                Text(name, style: theme.bodySmall),
-              if (!isFirst)
-                ProseText(
-                  '${word('from')} ${_says(context, part['from'])}',
-                  style: theme.bodySmall,
-                ),
-              ProseText(
-                isFirst
-                    ? _says(context, part['to'])
-                    : '${word('to')} ${_says(context, part['to'])}',
-              ),
+                Text(name, style: context.type.bodySmall),
+              if (isFirst)
+                ProseText(_says(context, part['to']))
+              else ...[
+                _Said(_says(context, part['from']), means: word('from'), isNow: false),
+                _Said(_says(context, part['to']), means: word('to')),
+              ],
             ],
           ),
         for (final said in listOf(one['added']))
-          MarkedLine(
-            Signs.add,
-            _says(context, said),
-            color: colors.positive,
-            means: isFirst ? null : word('added'),
-          ),
+          isFirst
+              ? ProseText(_says(context, said))
+              : MarkedLine(
+                  Signs.add,
+                  _says(context, said),
+                  color: colors.positive,
+                  means: word('added'),
+                ),
         for (final said in listOf(one['taken_away']))
           MarkedLine(
             Signs.remove,
@@ -337,6 +340,41 @@ class _Change extends StatelessWidget {
             means: word('takenAway'),
           ),
       ],
+    );
+  }
+}
+
+/// What stood there, and close under it what stands there now: the later one in the hue, as its version is.
+class _Said extends StatelessWidget {
+  const _Said(this.words, {required this.means, this.isNow = true});
+
+  final String words;
+  final String means;
+  final bool isNow;
+
+  @override
+  Widget build(BuildContext context) {
+    const outer = Radius.circular(Corner.inner);
+    const inner = Radius.circular(Corner.mark);
+    final sky = context.hues.sky;
+
+    return MergeSemantics(
+      child: Semantics(
+        label: means,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.three),
+          decoration: BoxDecoration(
+            color: isNow ? sky.hue : context.hues.track,
+            borderRadius: isNow
+                ? const BorderRadius.vertical(top: inner, bottom: outer)
+                : const BorderRadius.vertical(top: outer, bottom: inner),
+          ),
+          child: ProseText(
+            words,
+            style: context.type.bodyMedium?.copyWith(color: isNow ? sky.on : context.shades.text2),
+          ),
+        ),
+      ),
     );
   }
 }

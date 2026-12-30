@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow;
+import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow, Pairs;
 import 'package:premier_dashboard/data/strategy/board_repository.dart';
 import 'package:premier_dashboard/data/strategy/strategy_desk.dart';
 import 'package:premier_dashboard/models/json.dart';
@@ -135,6 +135,19 @@ Future<void> _unfoldFirst(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.descendant(of: row, matching: find.byType(InkWell)).first);
   await tester.pumpAndSettle();
+}
+
+/// What was written of an option stands under its row.
+Future<void> _unfoldOptions(WidgetTester tester) async {
+  final rows = find.descendant(of: find.byType(OptionsPanel), matching: find.byType(FoldRow));
+  for (final row in rows.evaluate().toList().reversed) {
+    final one = find.byElementPredicate((element) => element == row);
+    if (find.descendant(of: one, matching: find.byType(Pairs)).evaluate().isNotEmpty) continue;
+    await tester.ensureVisible(one);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: one, matching: find.byType(InkWell)).first);
+    await tester.pumpAndSettle();
+  }
 }
 
 Map<String, dynamic> _waiting(int index, [Map<String, dynamic> over = const {}]) {
@@ -721,6 +734,8 @@ void main() {
           },
         },
       );
+      // The board was heard and nothing is chosen, so choosing comes first and this is one of the other acts.
+      await screen.tap('Actions');
       await screen.tap('Call the board again');
       await screen.tap('Call the board again');
 
@@ -898,9 +913,11 @@ void main() {
               }),
       },
     );
+    await _unfoldOptions(tester);
     expect(screen.says('More shops'), isFalse);
 
     await screen.readAgain();
+    await _unfoldOptions(tester);
     expect(screen.says('More shops'), isTrue);
     expect(screen.says('A goal of the company'), isFalse);
   });
@@ -1120,14 +1137,24 @@ void main() {
     testWidgets('a kind is told as less sure only with a reason, and a lesson is approved once', (
       tester,
     ) async {
+      var isDecided = false;
       final screen = await _open(
         tester,
         'accountability',
         answers: {
-          'PUT $_at/calibrations/1': const {'data': <String, Object>{}},
+          // What was decided no longer waits, and the next steps up.
+          '$_at/accountability': (Asked _) async => isDecided
+              ? _but('accountability', {'calibrations': <Object>[]})
+              : centerAnswer('accountability'),
+          'PUT $_at/calibrations/1': (Asked _) async {
+            isDecided = true;
+
+            return const {'data': <String, Object>{}};
+          },
           'PUT $_at/lessons/1': const {'data': <String, Object>{}},
         },
       );
+      expect(screen.says('Waits for a word of yours'), isTrue);
       await screen.tap('Tell them as less sure');
       await screen.tap('Tell them as less sure');
       expect(screen.sent, isEmpty);

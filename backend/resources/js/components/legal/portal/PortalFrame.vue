@@ -20,6 +20,7 @@ import UiSelect from '../../UiSelect.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -37,6 +38,8 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+/** In a hand the house stands at the end of the row of the pages, which has room for it: a row of its own would hold a name alone. */
+const narrow = useNarrow();
 const route = useRoute();
 const id = useId();
 const name = (row) => inLocale(row, 'name', locale.value);
@@ -85,7 +88,7 @@ const terms = computed(() => [
         <UiSelect :id="id" :model-value="mine.entityId.value ?? ''" :options="others" :placeholder="t('legal.frame.choose')" @update:model-value="mine.choose(Number($event))" />
       </BarField>
     </template>
-    <InBar v-if="held && others.length < 2 && !saysWhose && !route.meta.within" place="scope"><span class="house"><bdi>{{ asWritten(name(held.entity)) }}</bdi></span></InBar>
+    <InBar v-if="held && others.length < 2 && !saysWhose && !route.meta.within" :place="narrow ? 'purpose' : 'scope'"><span class="house"><bdi>{{ asWritten(name(held.entity)) }}</bdi></span></InBar>
 
     <PortalTabs v-if="held && mine.stands.value && !route.meta.within" />
 
@@ -112,4 +115,5 @@ const terms = computed(() => [
 .closed .closed__note { font-size: var(--type-1); color: var(--text-2); }
 .closed__along { margin-block: var(--space-5); }
 .house { display: inline-flex; align-items: center; max-inline-size: 24rem; min-block-size: 40px; padding-inline: var(--space-4); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); background: var(--tile); border-radius: var(--corner-pill); }
+@media (max-width: 899px) { .house { order: -1; max-inline-size: calc(100vw - 210px); padding-inline: var(--space-1); background: none; text-align: start; } }
 </style>

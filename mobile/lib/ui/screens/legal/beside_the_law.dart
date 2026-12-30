@@ -100,7 +100,8 @@ class _Passages extends StatelessWidget {
           Panel(
             title: strings('legal.lawSearch.beside.passages'),
             rows: [
-              for (final passage in rowsOf(compared['passages'])) PanelRow(children: [Passage(passage)]),
+              for (final passage in rowsOf(compared['passages']))
+                PanelRow(children: [Passage(passage)]),
               if (rest != null) PanelRow(children: [ProseText(rest)]),
             ],
           ),

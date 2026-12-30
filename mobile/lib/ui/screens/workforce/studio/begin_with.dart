@@ -4,22 +4,21 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../kit/kit.dart' hide Choice, FormStep;
+import '../academy/academy_words.dart' show Quiet;
+import '../parts/few_rows.dart';
+import '../parts/questions.dart' show AskHead;
+
 import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
-import '../../legal/searched_list.dart' show SearchField;
-import '../../strategy/parts/listing.dart' show CenterTabs;
-import '../parts/asking.dart' show QuietLine;
 import '../parts/who.dart';
 import '../skills/skill_words.dart' show saysAll;
 import 'step_asks.dart';
-import 'studio_parts.dart' show WhoRow;
 
 class BeginWith extends StatefulWidget {
   const BeginWith(this.studio, {super.key, required this.onChosen});
@@ -50,35 +49,42 @@ class _BeginWithState extends State<BeginWith> {
       load: load,
       rows: 5,
       panel: true,
-      builder: (context, all) => RowsCard(
-        title: word('ways.$_way'),
-        note: word('why.$_way'),
-        empty: word(none),
-        rows: [for (final one in all) row(one)],
-      ),
+      builder: (context, all) => all.isEmpty
+          ? Tile(
+              child: Blank(title: word(none), sign: Signs.people),
+            )
+          : PanelOfFew(rows: [for (final one in all) row(one)], few: 8),
     );
-    Widget who(Json one, String key) =>
-        WhoRow({...one, 'being': 'ai'}, onTap: () => widget.onChosen({key: idOf(one['id'])}));
+    Widget who(Json one, String key) => EntryRow(
+      name: ownWords(strings, one) ?? '',
+      about: ownWords(strings, one, 'title'),
+      lead: WhoFace(Somebody.from({...one, 'being': 'ai'})!, size: 44, isMarked: false),
+      goesOn: true,
+      onTap: () => widget.onChosen({key: idOf(one['id'])}),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 4,
-          children: [
-            QuietLine('${word('of', {'n': 1})}. ${word('subtitle')}'),
-            Semantics(
-              header: true,
-              child: Text(word('whomToBegin'), style: Theme.of(context).textTheme.headlineSmall),
-            ),
-          ],
-        ),
-        CenterTabs(
-          tabs: [for (final way in _ways) (way, word('ways.$way'))],
-          value: _way,
-          onChanged: (way) => setState(() => _way = way),
+        AskHead(
+          word('whomToBegin'),
+          at: 0,
+          of: 3,
+          where: word('of', {'n': 1}),
+          made: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.one,
+            children: [
+              for (final way in _ways)
+                _Way(
+                  word('ways.$way'),
+                  word('why.$way'),
+                  isChosen: way == _way,
+                  onTap: () => setState(() => _way = way),
+                ),
+            ],
+          ),
         ),
         switch (_way) {
           'role' => AsyncSection<List<Json>>(
@@ -90,9 +96,10 @@ class _BeginWithState extends State<BeginWith> {
           ),
           'template' => listOf(
             widget.studio.templates,
-            (one) => RowTile(
-              title: ownWords(strings, one, 'title') ?? '',
-              lines: [ownWords(strings, one, 'about') ?? ownWords(strings, one['role'])],
+            (one) => EntryRow(
+              name: ownWords(strings, one, 'title') ?? '',
+              about: ownWords(strings, one, 'about') ?? ownWords(strings, one['role']),
+              goesOn: true,
               onTap: () => widget.onChosen({'template_id': idOf(one['id'])}),
             ),
             none: 'noTemplates',
@@ -111,21 +118,14 @@ class _BeginWithState extends State<BeginWith> {
             (one) => who(one, 'shared_employee_id'),
             none: 'nobodyShared',
           ),
-          _ => SectionCard(
-            title: word('ways.own'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                ProseText(word('why.own')),
-                FilledButton(
-                  onPressed: () => widget.onChosen(const {}),
-                  child: Text(word('beginBlank')),
-                ),
-              ],
-            ),
+          _ => Act(
+            word('beginBlank'),
+            kind: ActKind.bone,
+            isWide: true,
+            onPressed: () => widget.onChosen(const {}),
           ),
         },
+        Quiet(word('subtitle')),
       ],
     );
   }
@@ -211,48 +211,63 @@ class _RolesState extends State<_Roles> with Acts {
           if (_weight(one) == weight) one,
     ];
 
-    return RowsCard(
-      // Another search begins at its first rows again.
-      key: ValueKey(_department),
-      title: studioSay(strings, 'new.ways.role'),
-      note: studioSay(strings, 'new.why.role'),
-      most: 12,
-      empty: word('noneFound'),
-      head: [
-        Padding(
-          padding: const EdgeInsets.only(top: 4, bottom: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              SearchField(
-                label: word('find'),
-                hint: '',
-                value: _words,
-                onChanged: (words) => setState(() => _words = words),
-              ),
-              ChoiceField(
-                label: word('department'),
-                value: _department,
-                choices: [
-                  for (final MapEntry(:key, :value) in departments.entries)
-                    (key, ownWords(strings, value) ?? key, null),
-                ],
-                onChanged: (key) => setState(() => _department = key),
-              ),
-              if (refusals.isNotEmpty) RefusalNote(refusals),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        FindField(says: word('find'), onChanged: (words) => setState(() => _words = words)),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ScopePick(
+            label: word('department'),
+            value: _department == null
+                ? word('everyDepartment')
+                : ownWords(strings, departments[_department]) ?? _department!,
+            onTap: () => _choose(departments),
+            onClear: _department == null ? null : () => setState(() => _department = null),
           ),
         ),
+        if (refusals.isNotEmpty) RefusalNote(refusals),
+        if (sorted.isEmpty)
+          Tile(child: Quiet(word('noneFound')))
+        else
+          PanelOfFew(
+            // Another search begins at its first rows again.
+            key: ValueKey((_department, _words)),
+            rows: [for (final one in sorted) _role(context, one)],
+            few: 12,
+          ),
       ],
-      rows: [for (final one in sorted) _role(context, one)],
     );
+  }
+
+  Future<void> _choose(Map<String, Object?> departments) async {
+    final strings = Strings.of(context);
+    // Nothing written is every one of them: a sheet that is put away answers nothing.
+    final chosen = await openSheet<String>(
+      context,
+      title: studioSay(strings, 'roles.department'),
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (key, name) in [
+            ('', studioSay(strings, 'roles.everyDepartment')),
+            for (final MapEntry(:key, :value) in departments.entries)
+              (key, ownWords(strings, value) ?? key),
+          ])
+            ChoiceRow(
+              name,
+              isChosen: key == (_department ?? ''),
+              onTap: () => Navigator.pop(context, key),
+            ),
+        ],
+      ),
+    );
+    if (chosen != null && mounted) setState(() => _department = chosen == '' ? null : chosen);
   }
 
   Widget _role(BuildContext context, Json role) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final warning = theme.bodySmall?.copyWith(color: PremierColors.of(context).warning);
     String word(String key, [Map<String, Object?>? args]) => studioSay(strings, 'roles.$key', args);
     final here = mapOf(role['here']);
     final lacks = [
@@ -261,42 +276,79 @@ class _RolesState extends State<_Roles> with Acts {
     ];
     final skills = mapOf(here['skills']);
     final (ready, all) = (skills['ready'] as num? ?? 0, skills['of'] as num? ?? 0);
+    final inWay = [
+      if (here['fits'] == false) word('madeForOther'),
+      if (lacks.isNotEmpty) word('lacks', {'what': listed(context, lacks)}),
+      if (ready < all)
+        strings.plural('workforce.studio.roles.skills', all.toInt(), {'ready': ready}),
+    ];
+    final has = role['for_one_person'] != true && listOf(role['employees']).isNotEmpty;
 
-    return InkWell(
-      onTap: busy ? null : () => act(() => widget.onChosen(role)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            WhoFace(Somebody.from({...mapOf(role['usual']), 'being': 'ai'})!, size: 44),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 3,
-                children: [
-                  Text(ownWords(strings, role, 'title') ?? '', style: theme.titleMedium),
-                  ProseText(ownWords(strings, role, 'about') ?? ''),
-                  if (role['for_one_person'] != true && listOf(role['employees']).isNotEmpty)
-                    ProseText(
-                      word('has', {'who': listed(context, role['employees'])}),
-                      style: theme.bodySmall,
-                    ),
-                  if (here['fits'] == false) ProseText(word('madeForOther'), style: warning),
-                  if (lacks.isNotEmpty)
-                    ProseText(word('lacks', {'what': listed(context, lacks)}), style: warning),
-                  if (ready < all)
-                    ProseText(
-                      strings.plural('workforce.studio.roles.skills', all.toInt(), {
-                        'ready': ready,
-                      }),
-                      style: warning,
-                    ),
-                ],
-              ),
+    return EntryRow(
+      lead: WhoFace(
+        Somebody.from({...mapOf(role['usual']), 'being': 'ai'})!,
+        size: 44,
+        isMarked: false,
+      ),
+      name: ownWords(strings, role, 'title') ?? '',
+      about: ownWords(strings, role, 'about'),
+      beneath: inWay.isEmpty && !has
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (has) Quiet(word('has', {'who': listed(context, role['employees'])})),
+                for (final line in inWay)
+                  Text(
+                    line,
+                    style: context.type.bodySmall?.copyWith(color: context.hues.amber.ink),
+                  ),
+              ],
             ),
-          ],
+      goesOn: true,
+      onTap: busy ? null : () => act(() => widget.onChosen(role)),
+    );
+  }
+}
+
+/// One way to begin: its name, and under the chosen one what it brings along.
+class _Way extends StatelessWidget {
+  const _Way(this.name, this.why, {required this.isChosen, required this.onTap});
+
+  final String name;
+  final String why;
+  final bool isChosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final lime = context.hues.lime;
+
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: isChosen,
+      child: Material(
+        color: isChosen ? lime.hue : Colors.transparent,
+        borderRadius: BorderRadius.circular(Corner.inner),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Corner.inner),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: AlignmentDirectional.centerStart,
+            padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.three),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  name,
+                  style: context.type.titleMedium?.copyWith(color: isChosen ? lime.on : null),
+                ),
+                if (isChosen)
+                  ProseText(why, style: context.type.bodyMedium?.copyWith(color: lime.on)),
+              ],
+            ),
+          ),
         ),
       ),
     );
