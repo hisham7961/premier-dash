@@ -1194,6 +1194,9 @@ export default {
             },
             control: {
                 working: 'Controls that worked when last tested',
+                failedLast: 'Controls that failed when last tested',
+                testedOnce: 'Controls tested at least once',
+                ofAll: 'of {n}',
                 defined: { one: '1 control is defined.', other: '{n} controls are defined.' },
                 unfinished: {
                     one: '1 is not fully described, and counts neither as working nor as failing.',

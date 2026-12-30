@@ -1,6 +1,7 @@
 <script setup>
 /*
- * The checks the business runs on itself. How many worked when they were last tested leads, over a lane for each check: its tests in the
+ * The checks the business runs on itself. How many worked when they were last tested leads; where nobody can say that, how many
+ * failed, or were ever tested, does, and why there is no share stands under it. Below it a lane for each check: its tests in the
  * order of their days, solid where it worked, coral where it failed, empty where nobody ever tested it. What a test found wrong and
  * nobody has put right stands beside it on lime, the most pressing first, where it is dealt with. Each check in full is a line below.
  *
@@ -15,7 +16,6 @@ import FigureText from '../../../ui/FigureText.vue';
 import Gripping from '../../../layout/Gripping.vue';
 import ResourceState from '../../../ResourceState.vue';
 import Sheet from '../../../layout/Sheet.vue';
-import StateBlock from '../../../StateBlock.vue';
 import StatusChip from '../../../StatusChip.vue';
 import Stretch from '../../../marks/Stretch.vue';
 import Tile from '../../../layout/Tile.vue';
@@ -50,6 +50,19 @@ const unfinished = computed(() => rows.value.filter((row) => !row.complete).leng
 const faults = computed(() => rows.value.flatMap((control) => control.exceptions.map((fault) => ({ ...fault, control }))).filter((one) => one.state !== 'closed')
     .sort((a, b) => Number(b.overdue) - Number(a.overdue) || String(a.target_date ?? '9').localeCompare(String(b.target_date ?? '9'))));
 const first = computed(() => faults.value[0] ?? null);
+/** How many of them there are by their last test: what failed is the news, and otherwise how many were ever tested. */
+const failed = computed(() => rows.value.filter((control) => control.tests[0]?.result === 'ineffective').length);
+const tested = computed(() => rows.value.filter((control) => control.tests.length > 0).length);
+/** Whether the server can say what share worked. Where it cannot, the count of tests leads and the reason stands under it. */
+const shared = computed(() => meta.value.coverage?.state === 'ok');
+const leads = computed(() => {
+    if (rows.value.length === 0) return 'legal.compliance.control.title';
+    if (shared.value) return 'legal.compliance.control.working';
+
+    return failed.value > 0 ? 'legal.compliance.control.failedLast' : 'legal.compliance.control.testedOnce';
+});
+const noShare = computed(() => said(meta.value.coverage, locale.value, 'detail') || said(meta.value.coverage, locale.value, 'reason_label')
+    || isolateFigures(tn('legal.compliance.control.unfinished', unfinished.value, { n: count(unfinished.value) })));
 const LOOKS = { effective: ['full', 'teal'], ineffective: ['full', 'coral'], not_evaluated: ['unknown', 'graphite'] };
 const MOST = 6;
 /** Each check with its last tests, the oldest first. The one whose last test failed stands before the others. */
@@ -103,10 +116,21 @@ const close = (fault) => props.actions.ask({
   <ResourceState :resource="controls" :rows="4">
     <Gripping form="step" :wide="7" :rows="[180, 130]">
       <template #lead="{ grips }">
-        <Tile rank="lead" :title="t('legal.compliance.control.working')" :wide="12" :grips="grips">
-          <p class="figure" :class="{ 'figure--word': meta.coverage?.state !== 'ok' }"><FigureText :metric="meta.coverage" kind="percent" /></p>
-          <p v-if="meta.coverage?.state !== 'ok' && (said(meta.coverage, locale, 'detail') || said(meta.coverage, locale, 'reason_label'))" class="quiet">{{ said(meta.coverage, locale, 'detail') || said(meta.coverage, locale, 'reason_label') }}</p>
-          <p class="quiet">{{ isolateFigures(tn('legal.compliance.control.defined', rows.length, { n: count(rows.length) })) }} <template v-if="unfinished > 0">{{ isolateFigures(tn('legal.compliance.control.unfinished', unfinished, { n: count(unfinished) })) }}</template></p>
+        <Tile rank="lead" :title="t(leads)" :wide="12" :grips="grips">
+          <template v-if="rows.length === 0">
+            <p class="figure figure--word">{{ t('legal.compliance.control.noneTitle') }}</p>
+            <p class="quiet">{{ t('legal.compliance.control.none') }}</p>
+            <p v-if="actions.mayWrite.value" class="do"><UiButton size="sm" @click="add">{{ t('legal.compliance.control.add') }}</UiButton></p>
+          </template>
+          <template v-else-if="shared">
+            <p class="figure"><FigureText :metric="meta.coverage" kind="percent" /></p>
+            <p class="quiet">{{ isolateFigures(tn('legal.compliance.control.defined', rows.length, { n: count(rows.length) })) }} <template v-if="unfinished > 0">{{ isolateFigures(tn('legal.compliance.control.unfinished', unfinished, { n: count(unfinished) })) }}</template></p>
+          </template>
+          <template v-else>
+            <p class="figure">{{ count(failed > 0 ? failed : tested) }} <span class="figure__of">{{ isolateFigures(t('legal.compliance.control.ofAll', { n: count(rows.length) })) }}</span></p>
+            <p class="quiet"><span class="figure__less">{{ t('legal.compliance.control.working') }}</span> <FigureText :metric="meta.coverage" kind="percent" /></p>
+            <p class="quiet">{{ noShare }}</p>
+          </template>
           <ul v-if="lanes.length > 0" class="lanes">
             <li v-for="lane in lanes" :key="lane.key">
               <bdi class="lanes__name">{{ lane.name }}</bdi>
@@ -147,10 +171,9 @@ const close = (fault) => props.actions.ask({
 
     <slot />
 
-    <Sheet :title="t('legal.compliance.control.title')">
+    <Sheet v-if="rows.length > 0" :title="t('legal.compliance.control.title')">
       <template v-if="actions.mayWrite.value" #acts><UiButton size="sm" @click="add">{{ t('legal.compliance.control.add') }}</UiButton></template>
-      <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.compliance.control.noneTitle')" :body="t('legal.compliance.control.none')" />
-      <div v-else class="all">
+      <div class="all">
         <FoldedRow v-for="control in rows" :key="control.id" :open="otherFaults(control).some((one) => one.state !== 'closed')">
           <template #what>
             <bdi class="name">{{ said(control, locale, 'title') }}</bdi> <span class="quiet mono"><bdi>{{ control.control_key }}</bdi></span>
@@ -212,6 +235,8 @@ const close = (fault) => props.actions.ask({
 <style scoped>
 .figure { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .figure--word { margin-block-end: var(--space-2); font-size: var(--type-5); line-height: var(--leading-head); }
+.figure__of { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-text); color: var(--text-2); }
+.figure__less { font-weight: var(--weight-name); color: var(--text); }
 .quiet { margin: 0; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-read); color: var(--text-2); }
 .block { display: block; }
 .bad { font-weight: var(--weight-name); color: var(--critical); }
@@ -220,7 +245,7 @@ const close = (fault) => props.actions.ask({
 .lanes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
 .lanes__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--text); }
 .lanes__last { font-size: var(--type-1); color: var(--text-2); }
-.lanes__tests { grid-column: 1 / -1; grid-row: 2; display: flex; gap: var(--space-1); block-size: var(--space-6); }
+.lanes__tests { grid-column: 1 / -1; grid-row: 2; display: flex; gap: var(--space-1); block-size: var(--space-7); }
 .lanes__tests > * { flex: 1 1 0; block-size: 100%; }
 .name { font-weight: var(--weight-name); }
 .all { padding-block-end: var(--space-3); }
