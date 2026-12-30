@@ -52,7 +52,7 @@ const steps = computed(() => [from.value, (from.value + 100) / 2, 100]);
             <b v-if="hasAny" :class="{ 'is-none': !row.fits }">{{ row.fits || word('noneFits') }}</b>
           </span>
           <span class="levels__rail" :style="{ '--floor': `${row.part * 100}%`, '--floor-part': row.part }">
-            <span class="levels__floor"><small><span class="sr-only">{{ word('floor') }} </span>{{ isolateFigures(row.floor) }}</small></span>
+            <span class="levels__floor"><small><span class="sr-only">{{ word('floor') }}</span>{{ ' ' }}{{ isolateFigures(row.floor) }}</small></span>
             <span v-for="lane in row.lanes" :key="lane.id" class="levels__lane" :class="`is-${lane.state}`" :style="{ '--at': lane.at }"><span><bdi>{{ lane.name }}</bdi>{{ ' ' }}<b>{{ isolateFigures(lane.said) }}</b></span><span aria-hidden="true"><i /></span></span>
           </span>
         </button>
@@ -84,7 +84,7 @@ div.levels.is-empty { --names: 0px; }
 .levels__kind .is-none { color: var(--text-3); }
 .levels__rail { position: relative; display: grid; grid-template-rows: 16px; grid-auto-rows: minmax(26px, 1fr); block-size: 100%; min-block-size: 64px; }
 .levels__floor { position: relative; margin-inline-start: var(--names); }
-.levels__floor small { position: absolute; inset-inline-start: var(--floor); font-size: var(--type-0); line-height: 1; color: var(--text-3); }
+.levels__floor small { position: absolute; inset-inline-start: var(--floor); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-3); }
 .levels__rail::before, .levels__rail::after { content: ''; position: absolute; inset-block: 16px 0; inset-inline: var(--names) 0; border-radius: var(--corner-small); background: var(--rest); }
 .levels__rail::after { border-start-start-radius: 0; border-end-start-radius: 0; inset-inline-start: calc(var(--names) + (100% - var(--names)) * var(--floor-part)); border-inline-start: 2px solid var(--teal-hue); background: color-mix(in srgb, var(--teal-hue) 26%, transparent); }
 .levels__lane { position: relative; z-index: 1; display: grid; grid-template-columns: var(--names) minmax(0, 1fr); align-items: center; font-size: var(--type-1); line-height: var(--leading-tight); }
@@ -92,7 +92,7 @@ div.levels.is-empty { --names: 0px; }
 .levels__lane b { font-weight: var(--weight-figure); color: var(--text); white-space: nowrap; }
 .levels__lane > :last-child { position: relative; block-size: 2px; }
 .levels__lane > :last-child::before { content: ''; position: absolute; inset-block: 0; inset-inline: 0 calc(100% - var(--at)); background: var(--dyed); opacity: 0.55; }
-.levels__lane i { position: absolute; inset-block-start: -7px; inset-inline-start: var(--at); inline-size: 16px; block-size: 16px; margin-inline-start: -8px; border-radius: var(--corner-pill); background: var(--dyed); }
+.levels__lane i { position: absolute; inset-block-start: -7px; inset-inline-start: var(--at); inline-size: 16px; block-size: 16px; margin-inline-start: calc(-1 * var(--space-2)); border-radius: var(--corner-pill); background: var(--dyed); }
 .levels .is-good_enough { --dyed: var(--teal-hue); }
 .levels .is-not_good_enough { --dyed: var(--coral-hue); }
 .levels .is-cannot_say { --dyed: var(--text-3); }

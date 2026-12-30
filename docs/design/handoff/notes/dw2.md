@@ -62,3 +62,20 @@
 **Proofs.** 52839170917 (`schedules`, `schedules.item`, `health`) is read: nothing is left open. 52844300480 (the four pages of costs) is read: faults none; open are what `costs.lines` asks the server after a press on the office (`costs/entries` with a department, `now`), the word of the pager and one kept view, where the tour went on to `costs.budgets` in the middle of its walk. 52850622980 holds the four pages of quality and is not read; nothing is written yet for what moved in them (the list To be reviewed next, the field State, the names of the checks).
 
 **Seen and left.** At 900 wide the month in the bar of `costs.lines` breaks in the middle of its word (`ديسم/بر`): the field of the bar is shared.
+
+## 30 December, fourth of six parts: `performance`, `performance.item`, `performance.advice`, `models`
+
+**Stands now.**
+- `performance` and `performance.item`: as `dw0` made them and its judge passed them; looked at and left.
+- `models`: every kind of work on one scale (`quality/ModelLevels`), teal from where an answer is good enough, a mark for each model; the pressed kind is told beside it (`quality/ModelEvidence`), or under its own rail in a hand. The names that fit stand at the kind. Where no model fits any kind that is said once, large.
+- `performance.advice`: the advice that cannot wait leads (hold, then moving work, then the order of the server), its counts as dots (`quality/AdviceDrawn`), its form on lime. Carried out stands beside on teal (`quality/AdviceFollowed`), in a hand after the other advice. `?done=ID` puts that one in the lead.
+
+**Settled.**
+- A sentence of the server that counts something (`count`, `of`) is drawn by those two numbers and stays written under its dots. Found against somebody is coral, held is teal, open work amber; what never was is a ring.
+- A scale of shares begins a step under the lowest that stands on it and says its ends.
+
+**Where things went.** Models: the table What fits is the rails; the tabs of the kinds are the rails that are pressed; the seven columns are told under each model; not known, four times a row, is one line (known once it was evaluated) and rings for the cases still missing; Never handed to a cheaper model is a lock with its words under the rails. Advice: the three lists are one order; "No role is held twice with little work" is not said where nothing is to share, "Nothing was carried out" stands at the foot of the lead.
+
+**How to look.** The world has no advice, nothing carried out and no model that was evaluated: all of it was seen with invented answers put in by the browser (one, many, only moving work, a reader who may not act, one that was followed, none).
+
+**Proofs.** 52850622980 (the four pages of quality) is done and not read. No reason is written yet for what moved in quality, models and advice.
