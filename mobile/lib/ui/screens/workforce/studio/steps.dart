@@ -10,15 +10,18 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../academy/academy_words.dart' show Point, Quiet;
+import '../academy/led_list.dart' show InFoot, LedPair;
 import '../parts/foot.dart';
+import '../parts/questions.dart' show AskHead, AskStands;
 import '../workforce_page.dart';
 import 'step_asks.dart';
+import 'step_drawings.dart';
 import 'studio_parts.dart';
 
 /// Whatever is written in steps, as it was read last.
@@ -182,6 +185,7 @@ class _StepState extends State<_Step> {
   /// How often it was put back: the fields then take what they hold from the step again.
   var _round = 0;
   final _top = GlobalKey();
+  final _theirs = GlobalKey();
 
   List<Json> get _steps => widget.record.steps;
   int get _at => _steps.indexWhere((one) => one['key'] == _key);
@@ -229,7 +233,12 @@ class _StepState extends State<_Step> {
     } on ApiException catch (cause) {
       if (cause.status == 409) {
         if (context.mounted) await SectionedPage.refresh(context);
-        if (mounted) setState(() => _isTheirs = cause.problems.contains('changed_meanwhile'));
+        if (mounted) {
+          setState(() => _isTheirs = cause.problems.contains('changed_meanwhile'));
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (_theirs.currentContext case final said?) Scrollable.ensureVisible(said);
+          });
+        }
       }
       rethrow;
     }
@@ -266,12 +275,37 @@ class _StepState extends State<_Step> {
     String word(String key, [Map<String, Object?>? args]) => studioSay(strings, 'build.$key', args);
     final record = widget.record;
     if (_at < 0 || !record.writes) {
-      return NoteBox(tone: Urgency.info, lines: [word('closed.other')]);
+      return Tile(
+        child: Blank(title: word('closed.other'), sign: Signs.lock),
+      );
     }
     final step = _steps[_at];
     final (answers, told) = (_answers, toldIn(context, step, record.office));
     final began = mapOf(step['began_with']);
     final isLast = _at == _steps.length - 1;
+    final isAsItBegan = const ['as_it_began', 'as_usual'].contains(step['state']) && _typed == null;
+    final folded = foldedOf(context, _key, record.office, answers);
+    final asks = asksOf(
+      context,
+      _key,
+      record.office,
+      answers: answers,
+      terms: termsOf(record),
+      change: _say,
+      openDepartment: (key) async {
+        final id = await widget.studio.openDepartment(key);
+        if (context.mounted) await SectionedPage.refresh(context);
+
+        return id;
+      },
+    );
+    Widget fields(bool Function(FormAsk ask) are) => StepFields(
+      key: ValueKey('$_key $_round'),
+      asks: asks.where(are).toList(),
+      answers: answers,
+      errors: _errors,
+      onChanged: _say,
+    );
 
     return AsksBeforeLeaving(
       changed: _typed != null,
@@ -283,55 +317,101 @@ class _StepState extends State<_Step> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            if (_isTheirs)
-              NoteBox(
-                tone: Urgency.warning,
-                title: word('theirs'),
-                lines: [if (told.isEmpty) word('nothingSaid') else ...told, word('mineOver')],
+            LedPair(
+              above: (grip) => AskHead(
+                studioSay(strings, 'asks.$_key.ask'),
+                at: _at,
+                of: _steps.length,
+                stands: [for (final (at, one) in _steps.indexed) _standsOf(one, isHere: at == _at)],
+                where: [
+                  word('of', {'n': _at + 1, 'all': _steps.length}),
+                  if (isAsItBegan) word(step['state'] == 'as_usual' ? 'asUsual' : 'asItBegan'),
+                ].join('. '),
+                grip: grip,
+                made: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.five,
+                  children: [
+                    AnswerDrawn(_key, answers, office: record.office),
+                    InFoot(
+                      grip,
+                      child: Quiet(
+                        isLast
+                            ? strings('workforce.phone.studio.last')
+                            : strings('workforce.phone.studio.then', {
+                                'step': ownWords(strings, _steps[_at + 1]),
+                              }),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            SectionCard(
-              title: studioSay(strings, 'asks.$_key.ask'),
-              subtitle: word('of', {'n': _at + 1, 'all': _steps.length}),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 16,
-                children: [
-                  for (final one in rowsOf(step['missing']))
-                    MarkedLine(
-                      Signs.alert,
-                      saysOf(strings, one) ?? '',
-                      color: PremierColors.of(context).warning,
-                    ),
-                  StepFields(
-                    key: ValueKey('$_key $_round'),
-                    asks: asksOf(
-                      context,
-                      _key,
-                      record.office,
-                      answers: answers,
-                      terms: termsOf(record),
-                      change: _say,
-                      openDepartment: (key) async {
-                        final id = await widget.studio.openDepartment(key);
-                        if (context.mounted) await SectionedPage.refresh(context);
-
-                        return id;
-                      },
-                    ),
-                    answers: answers,
-                    errors: _errors,
-                    onChanged: _say,
-                  ),
-                  if (began.isNotEmpty &&
-                      (!const ['as_it_began', 'as_usual'].contains(step['state']) ||
-                          _typed != null))
-                    LinkLine(word('reset'), _reset),
-                ],
+              below: (grip) => Tile(
+                grip: grip,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.four,
+                  children: [
+                    BesideGrip(grip, child: Quiet(studioSay(strings, 'asks.$_key.why'))),
+                    if (rowsOf(step['missing']) case final missing when missing.isNotEmpty)
+                      InHue(
+                        (hues) => hues.amber,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: Space.two,
+                          children: [for (final one in missing) Point(saysOf(strings, one) ?? '')],
+                        ),
+                      ),
+                    fields((ask) => !(folded?.asks.contains(ask.name) ?? false)),
+                    // What stops nobody, and is better known before somebody else reads it.
+                    for (final one in rowsOf(step['thoughts'])) Quiet(saysOf(strings, one) ?? ''),
+                    if (began.isNotEmpty && !isAsItBegan)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: WordLink(word('reset'), onPressed: _reset),
+                      ),
+                  ],
+                ),
               ),
             ),
+            if (folded != null)
+              RowPanel(
+                children: [
+                  FoldRow(
+                    key: ValueKey('folded $_key'),
+                    name: folded.name,
+                    about: folded.about,
+                    within: (context) => fields((ask) => folded.asks.contains(ask.name)),
+                  ),
+                ],
+              ),
+            // Close over the act that would take its place.
+            if (_isTheirs)
+              Tile(
+                key: _theirs,
+                block: (hues) => hues.amber,
+                title: word('theirs'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    if (told.isEmpty) Text(word('nothingSaid')),
+                    for (final line in told) ProseText(line),
+                    ProseText(word('mineOver')),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
     );
   }
+
+  /// The step at hand counts as answered from the first letter that is typed in it.
+  AskStands _standsOf(Json step, {required bool isHere}) => switch (step['state']) {
+    _ when isHere && _typed != null => AskStands.said,
+    'missing' => AskStands.missing,
+    'as_it_began' || 'as_usual' => AskStands.usual,
+    _ => AskStands.said,
+  };
 }

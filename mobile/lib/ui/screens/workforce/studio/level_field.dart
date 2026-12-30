@@ -76,7 +76,7 @@ class _Level extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: Space.four,
               children: [
-                LevelSteps(idOf(one['key']), high: 28, ink: ink),
+                InHue((hues) => hues.sky, child: LevelSteps(idOf(one['key']), high: 28, ink: ink)),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

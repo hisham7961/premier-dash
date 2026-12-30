@@ -138,7 +138,13 @@ class _Face extends StatelessWidget {
                   top: 0,
                   start: 0,
                   child: ExcludeSemantics(
-                    child: UprightIcon(Signs.checkCircle, size: 20, color: colors.brand),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: colors.brand, shape: BoxShape.circle),
+                      child: Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: UprightIcon(Signs.check, size: 16, color: context.shades.tile),
+                      ),
+                    ),
                   ),
                 ),
             ],

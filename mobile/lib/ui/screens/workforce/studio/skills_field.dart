@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/fold.dart' show FoldRow;
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../../legal/form_asks.dart';
 import '../parts/states.dart';
 import '../skills/skill_words.dart' show standingOf;
+import '../../strategy/parts/words.dart' show countOf;
 import 'step_asks.dart';
 
 /// The skills of an employee. One that cannot be used here now says why, and what a skill reads is given with
@@ -90,7 +92,14 @@ class SkillsField extends StatelessWidget {
           ),
         if (beyond.isNotEmpty)
           _offer(context, 'skills.beyond', 'skills.allow', beyond, Urgency.warning),
-        if (more.isNotEmpty) _offer(context, 'skills.more', 'skills.allowMore', more, Urgency.info),
+        // Stops nobody, and can be a long list: how many there are, and the rest under it.
+        if (more.isNotEmpty)
+          FoldRow(
+            name: strings('workforce.phone.studio.sayMore'),
+            figureText: countOf(context, more.length),
+            within: (context) =>
+                _offer(context, 'skills.more', 'skills.allowMore', more, Urgency.info),
+          ),
       ],
     );
   }
