@@ -23,4 +23,5 @@ Stands (part 3 of 6): `creative_themes` (the words as dots, one row for a text w
 - Settled: such a page shows what holds today, the usual among it, and the rules as they were said stand last with their states as lenses. A form opens with what was pressed. `spec.tally` of `useDialog` says what boxes that make a hundred come to. A row's button is called "End it: name", so a test presses that and then the window's "End it".
 - `filters` of `listOver` is a ref: in a script it is `filters.value.x`. `ExperimentsPage` had read it without (its lens never showed as chosen) and is mended; `pages/legal/FilingsPage.vue` lines 71 and 86 still do.
 - To look at it: `look.mjs` with `th.mjs?mixed|many|all`, `sr.mjs?many|look|calm` (`srx.mjs` with a consignment to choose), `cr.mjs?marks|calm|many|none`.
+- RUN 52865607375: creative_themes, supply_rules, cost_rules. RUN 52860782310: experiments, experiment. None read yet, nor 52855949301.
 - Not looked at: 768 and 1280, a reader without acts, an answer that fails, a company with nothing.
