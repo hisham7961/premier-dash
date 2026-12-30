@@ -164,6 +164,8 @@ export default {
         quietField: 'Days it stays quiet after an incident was closed',
         left: 'Questions that are not asked',
         limitsHint: 'Between a tenth of the usual limit and ten times that. Usual: {value}.',
+        limitsWithin: 'A limit lies between a tenth of the usual one and ten times that.',
+        usualLimit: 'Usual: {value}',
         approvalBody: 'What a guardian looks for is changed through an approval. Until then it goes on as it is.',
     },
     incidents: {

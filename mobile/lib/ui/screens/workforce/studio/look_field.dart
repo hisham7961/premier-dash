@@ -124,10 +124,7 @@ class _Face extends StatelessWidget {
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Corner.inner),
-            border: Border.all(
-              color: isChosen ? colors.brand : Theme.of(context).dividerColor,
-              width: isChosen ? 2.5 : 1,
-            ),
+            color: isChosen ? colors.brand : null,
           ),
           child: Stack(
             children: [

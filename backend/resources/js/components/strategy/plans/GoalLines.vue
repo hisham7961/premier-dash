@@ -35,6 +35,8 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.plans.goals.${key}`, values);
+/** What is written on a line, with a pause after each part. */
+const heard = (row) => inOneLine([word('moreOf', { what: row.name }), sentenceOf(row.state.label, locale.value), ...[['actual', row.actual.main], ['target', row.target.main], ['distance', row.left]].map(([key, said]) => `${word(key)} ${said || t('strategy.parts.notKnown')}`)], locale.value);
 const opened = ref(null);
 const open = ref(null);
 const id = useId();
@@ -101,7 +103,7 @@ const groups = computed(() => props.objectives.map((one) => {
       </header>
       <ul v-if="one.rows.length > 0" class="goals__lines">
         <li v-for="row in one.rows" :key="row.id">
-          <button type="button" class="goal" :aria-expanded="open === row.id" :aria-controls="`${id}-${row.id}`" :aria-label="word('moreOf', { what: row.name })" @click="open = open === row.id ? null : row.id">
+          <button type="button" class="goal" :aria-expanded="open === row.id" :aria-controls="`${id}-${row.id}`" :aria-label="heard(row)" @click="open = open === row.id ? null : row.id">
             <span class="goal__name"><bdi>{{ row.name }}</bdi><small>{{ sentenceOf(row.state.label, locale) }}<i :class="`is-${row.state.value}`" aria-hidden="true" /></small></span>
             <span class="goal__figure goal__now"><small>{{ word('actual') }}</small><strong v-if="row.actual.main">{{ isolateFigures(row.actual.main) }}</strong><em v-else>{{ t('strategy.parts.notKnown') }}</em></span>
             <span class="goal__figure"><small>{{ word('target') }}</small><b v-if="row.target.main">{{ isolateFigures(row.target.main) }}</b><em v-else>{{ t('strategy.parts.notKnown') }}</em></span>

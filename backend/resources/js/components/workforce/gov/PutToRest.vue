@@ -1,7 +1,10 @@
 <script setup>
-/* What can be put to rest here, from the whole office to one piece of work. Which one is chosen in the dialog, that says what it would do. */
+/*
+ * What can be put to rest here, by how far it reaches: a band for each, from every office to one piece of work, each shorter than the one it
+ * lies in. Paying for work reaches across them and stands apart. Which one is chosen in the dialog, that says what it would do.
+ */
 import { computed } from 'vue';
-import WorkforceRegion from '../WorkforceRegion.vue';
+import LeadArea from '../../layout/LeadArea.vue';
 import UiButton from '../../UiButton.vue';
 import { formatList } from '../../../lib/format.js';
 import { nameOf } from '../../../lib/workforce/gov.js';
@@ -12,6 +15,8 @@ const props = defineProps({
     /** The scopes this reader may put to rest. */
     may: { type: Array, required: true },
     standing: { type: Array, required: true },
+    /** Whether this reader may stop every office at once. */
+    all: Boolean,
 });
 /** `put(scope, kind, choices)` */
 defineEmits(['put']);
@@ -36,27 +41,33 @@ const without = computed(() => rows.value.filter(({ isEmpty }) => isEmpty));
 </script>
 
 <template>
-  <WorkforceRegion :title="word('put')" :subtitle="word('putNote')">
-    <ul class="scopes">
-      <li v-for="one in here" :key="one.scope">
+  <LeadArea :label="word('put')" :statement="word('putLead')" form="step" stacked>
+    <template #change>{{ word('putNote') }}</template>
+    <ul class="reach">
+      <li v-if="all" class="reach__band">
+        <div><h3>{{ word('everything') }}</h3><p>{{ word('everythingNote') }}</p></div>
+        <div class="reach__acts"><UiButton size="sm" variant="danger" @click="$emit('put', 'everything', 'stop')">{{ word('stopEverything') }}</UiButton></div>
+      </li>
+      <li v-for="(one, n) in here" :key="one.scope" class="reach__band" :class="{ 'reach__band--apart': one.scope === 'budget' }" :style="{ '--in': one.scope === 'budget' ? 0 : n + (all ? 1 : 0) }">
         <div><h3>{{ word(`scopes.${one.scope}.name`) }}</h3><p>{{ word(`scopes.${one.scope}.says`) }}</p></div>
-        <div class="scopes__acts">
-          <p v-if="one.rests && (one.scope !== 'office' || isStopped)" class="scopes__none">{{ word('restsAlready') }}</p>
+        <div class="reach__acts">
+          <p v-if="one.rests && (one.scope !== 'office' || isStopped)">{{ word('restsAlready') }}</p>
           <UiButton v-else-if="!one.rests && (one.isNamed || one.choices)" size="sm" @click="$emit('put', one.scope, 'pause', one.choices)">{{ word(`scopes.${one.scope}.act`) }}</UiButton>
           <UiButton v-if="one.scope === 'office' && !isStopped" size="sm" variant="danger" @click="$emit('put', 'office', 'stop')">{{ word('stopOffice') }}</UiButton>
         </div>
       </li>
     </ul>
-    <p v-if="without.length > 0" class="scopes__without">{{ without.length === 1 ? word(`scopes.${without[0].scope}.none`) : word('noneOf', { names: formatList(without.map(({ scope }) => word(`scopes.${scope}.name`)), locale) }) }}</p>
-  </WorkforceRegion>
+    <p v-if="without.length > 0" class="reach__without">{{ without.length === 1 ? word(`scopes.${without[0].scope}.none`) : word('noneOf', { names: formatList(without.map(({ scope }) => word(`scopes.${scope}.name`)), locale) }) }}</p>
+    <template #beside="{ grips }"><slot name="beside" :grips="grips" /></template>
+  </LeadArea>
 </template>
 
 <style scoped>
-.scopes { margin: 0; padding: 0; list-style: none; }
-.scopes > li { display: grid; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; }
-.scopes h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
-.scopes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.scopes__without { margin: 0; padding-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.scopes__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-@media (min-width: 760px) { .scopes > li { grid-template-columns: minmax(0, 1fr) auto; } .scopes__acts { justify-content: flex-end; } }
+.reach { display: grid; gap: var(--space-2); inline-size: 100%; margin: 0; padding: 0; list-style: none; container-type: inline-size; }
+.reach__band { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: center; min-block-size: 72px; margin-inline-start: calc(var(--in, 0) * 6%); padding: var(--space-3) var(--space-4); background: var(--up); border-radius: var(--corner-inner); }
+.reach__band--apart { margin-block-start: var(--space-3); background: none; border: 1px dashed var(--edge); }
+.reach h3 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.reach p, .reach__without { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.reach__acts { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--space-2); }
+@container (max-width: 560px) { .reach__band { grid-template-columns: minmax(0, 1fr); margin-inline-start: calc(var(--in, 0) * 3%); } .reach__acts { justify-content: start; } }
 </style>
