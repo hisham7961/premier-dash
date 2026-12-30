@@ -158,7 +158,7 @@ export default {
         nothingKnown: 'Nothing that counts is known yet of:',
         noneKnows: 'Not known of any of them: {parts}.',
         scoreOrKnown: 'Score',
-        isKnown: 'of what counts is known',
+        order: 'How the order is made',
         knownIs: '{share} of what counts is known.',
         isOpen: 'Open',
         whyOf: 'Why {market} stands where it does',
