@@ -51,6 +51,8 @@ import InBar from '../components/frame/InBar.vue';
 import PageComing from '../components/layout/PageComing.vue';
 import { cashFlow as api } from '../api/endpoints.js';
 import { useFirstFew } from '../composables/useFirstFew.js';
+import Untold from '../components/ui/Untold.vue';
+import { untoldOf } from '../lib/untold.js';
 import { useNarrow } from '../composables/useNarrow.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -256,14 +258,21 @@ const flowShare = computed(() => {
 const isNothing = (metric) => isAvailable(metric) && decimalSign(metric.value) === 0;
 /** On a phone a period is a line: its day and what it closes at, and under them what came and went. */
 const isNarrow = useNarrow('row');
+/** Where the row for whose figures these are would run on past its edge, what the day was counted on has a row of its own. */
+const isInHand = useNarrow();
 const few = useFirstFew(listed, 8);
-const bucketColumns = computed(() => [
+const allColumns = computed(() => [
     { key: 'bucket', label: t('cashFlow.column.on'), primary: true },
     { key: 'inflow', label: t('cashFlow.column.inflow'), numeric: true },
     { key: 'outflow', label: t('cashFlow.column.outflow'), numeric: true },
     { key: 'closing', label: t('cashFlow.column.closing'), numeric: true, figure: true },
     ...(supposed.value ? [{ key: 'closing_with_assumptions', label: t('cashFlow.closingWithAssumptions'), numeric: true }] : []),
 ]);
+/** What is told of no period at all is no column: its reason stands once over the table. What is told of some stays as it is. */
+const untold = computed(() => allColumns.value.filter(({ key, primary }) => !primary && buckets.value.every((row) => !isAvailable(row[key]))));
+const unseen = computed(() => untoldOf(untold.value.map(({ key, label }) => ({ name: label, metric: buckets.value.find((row) => row[key])?.[key] })), { t, locale: locale.value, least: 1 }).untold);
+const bucketColumns = computed(() => allColumns.value.filter((one) => !untold.value.includes(one)));
+const isTold = (key) => bucketColumns.value.some((one) => one.key === key);
 
 onMounted(() => statement.load());
 // Another question: the figures of the last one do not stand under its name while it is answered.
@@ -275,17 +284,15 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('cashFlow.title')" :subtitle="t('cashFlow.subtitle')" />
+        <PageHeader :title="t('cashFlow.title')" :purpose="t('cashFlow.subtitle')" />
 
         <!--
             The three controls that change what the statement means, in the row where whose figures and which days are
             asked everywhere else. The server's own definition of each setting stands under the drawing it changes.
         -->
-        <InBar place="scope">
+        <!-- In a hand the bar has room for the companies alone; how far and on what the day that leads was counted stands over it, in sight. -->
+        <component :is="isInHand ? 'div' : InBar" v-bind="isInHand ? { class: 'counted' } : { place: 'scope' }">
             <SegmentedTabs v-model="horizon" :options="presets" :aria-label="t('cashFlow.horizonLabel')" />
-        </InBar>
-        <!-- In a hand the bar has room for the days alone; what the day that leads was counted on stands over it, in sight. -->
-        <component :is="isNarrow ? 'div' : InBar" v-bind="isNarrow ? { class: 'counted' } : { place: 'scope' }">
             <SegmentedTabs v-model="basis" :options="bases" :aria-label="t('cashFlow.basisLabel')" />
             <SegmentedTabs v-if="scenarios.length" v-model="scenario" :options="scenarios" :aria-label="t('cashFlow.scenarioLabel')" />
         </component>
@@ -375,14 +382,15 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                 })"
             >
                 <template v-if="still > 0" #acts><SegmentedTabs v-model="every" :options="which" :aria-label="t('cashFlow.whichPeriods')" /></template>
-                <SheetPart flush>
+                <SheetPart v-if="unseen.length > 0"><Untold :groups="unseen" /></SheetPart>
+                <SheetPart v-if="bucketColumns.length > 1" flush>
                     <ul v-if="isNarrow" class="periods" :aria-label="t('cashFlow.closing')">
                         <li v-for="row in few.shown.value" :key="row.bucket">
-                            <RowLine :name="formatDate(row.bucket, locale)" :figure-label="t('cashFlow.closing')">
-                                <FigureText :metric="row.closing" :tone="isAvailable(row.closing) && decimalSign(row.closing.value) < 0 ? 'danger' : null" />
+                            <RowLine :name="formatDate(row.bucket, locale)" :figure-label="isTold('closing') ? t('cashFlow.closing') : null">
+                                <FigureText v-if="isTold('closing')" :metric="row.closing" :tone="isAvailable(row.closing) && decimalSign(row.closing.value) < 0 ? 'danger' : null" />
                                 <template #under>
-                                    <span v-for="key in ['inflow', 'outflow'].filter((one) => !isNothing(row[one]))" :key="key">{{ key === 'inflow' ? bucketColumns[1].label : bucketColumns[2].label }} <FigureText :metric="row[key]" :show-currency="false" /></span>
-                                    <span v-if="supposed">{{ t('cashFlow.closingWithAssumptions') }} <FigureText :metric="row.closing_with_assumptions" :show-currency="false" /></span>
+                                    <span v-for="key in ['inflow', 'outflow'].filter((one) => isTold(one) && !isNothing(row[one]))" :key="key">{{ t(`cashFlow.column.${key}`) }} <FigureText :metric="row[key]" :show-currency="false" /></span>
+                                    <span v-if="isTold('closing_with_assumptions')">{{ t('cashFlow.closingWithAssumptions') }} <FigureText :metric="row.closing_with_assumptions" :show-currency="false" /></span>
                                 </template>
                             </RowLine>
                         </li>
@@ -420,7 +428,7 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
     .course :deep(.area__facts) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
     .course :deep(.area__facts dd) { font-size: var(--type-3); }
 }
-.counted { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.counted { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .counted :deep(.seg__item) { padding-inline: var(--space-2); }
 .definition { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .most__sum { margin: auto 0 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }

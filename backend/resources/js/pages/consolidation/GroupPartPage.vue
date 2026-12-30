@@ -17,6 +17,7 @@ import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TablePager from '../../components/TablePager.vue';
 import Tile from '../../components/layout/Tile.vue';
+import UiIcon from '../../components/UiIcon.vue';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
@@ -84,14 +85,14 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
     <GroupRecord v-else :resource="listed">
       <LeadArea :label="word('lead')" :period="span" :metric="meta.net" :finding="of.company?.name">
         <p v-if="!meta.agrees && isAvailable(of.local)" class="moved">{{ isolateFigures(word('moved', { amount: amount(of.local) })) }}</p>
-        <template #beside>
+        <!-- What goes in as the books have it needs no block of its own beside its amount: a line says so. -->
+        <p v-if="isAsBooked" class="whole"><UiIcon name="done" :size="18" /><span><b class="num">{{ wholeShare }}</b> {{ word('asBooked') }}</span></p>
+        <template v-if="!isAsBooked" #beside>
           <Tile hue="violet" class="into" :wide="4" :title="word('amount')">
-            <dl v-if="way.length > 0 && !isAsBooked" class="way">
+            <dl v-if="way.length > 0" class="way">
               <div v-for="one in way" :key="one.key"><dt>{{ one.label }}</dt><dd><b v-if="one.value" class="num">{{ one.value }}</b><small v-if="one.note">{{ one.note }}</small></dd></div>
             </dl>
-            <!-- An amount that goes in as the books have it stands beside this block already; the block then says how much of it went in. -->
-            <p v-if="isAsBooked" class="way__whole"><b class="big num">{{ wholeShare }}</b><span>{{ word('asBooked') }}</span></p>
-            <template v-if="!isAsBooked" #foot><FigureText class="way__sum big" :metric="of.amount" /></template>
+            <template #foot><FigureText class="way__sum big" :metric="of.amount" /></template>
           </Tile>
         </template>
       </LeadArea>
@@ -129,6 +130,8 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
 
 <style scoped>
 .moved { margin: var(--space-3) 0 0; max-inline-size: 60ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--watch); }
+.whole { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
+.whole b { color: var(--text); font-weight: var(--weight-figure); }
 .open { color: inherit; font-weight: var(--weight-name); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .open:hover { text-decoration-color: currentcolor; }
 .aside { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
@@ -142,8 +145,5 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
 .way dt { font-size: var(--type-1); }
 .way dd { display: grid; margin: 0; text-align: end; font-size: var(--type-2); }
 .way small { font-size: var(--type-1); }
-.way__whole { display: grid; gap: var(--space-1); margin: auto 0 0; }
-.way__whole b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.way__whole span { font-size: var(--type-2); }
 .way__sum { font-size: var(--type-5); font-weight: var(--weight-lead); }
 </style>

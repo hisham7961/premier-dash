@@ -83,7 +83,7 @@ const isOff = (spot) => props.off.includes(spot.kind);
 
 <template>
   <div ref="host" class="shoal" :style="{ blockSize: `${height}px` }" tabindex="0" role="group" :aria-label="label" v-on="on">
-    <svg :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
+    <svg class="fits" :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
       <defs>
         <linearGradient :id="`${id}-deep`" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--azure-hue); stop-opacity: 0.30" /><stop offset="1" style="stop-color: var(--azure-hue); stop-opacity: 0.06" /></linearGradient>
         <radialGradient v-for="hue in shades" :id="`${id}-${hue}`" :key="hue" cx="0.34" cy="0.26" r="0.9"><stop offset="0" :style="{ stopColor: `var(--${hue}-lit)` }" /><stop offset="0.55" :style="{ stopColor: `var(--${hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-deep)` }" /></radialGradient>

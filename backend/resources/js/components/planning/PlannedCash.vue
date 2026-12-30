@@ -151,13 +151,13 @@ function enter() {
     <template v-if="mayPlan" #acts><UiButton size="sm" @click="enter">{{ t('cashFlow.planned.add') }}</UiButton></template>
 
     <ResourceState :resource="plans" :rows="2">
-      <article v-for="row in waits" :key="row.key" class="waits on-signal">
-        <p class="waits__what"><b><bdi>{{ row.name }}</bdi></b><span>{{ row.state }}</span></p>
-        <p class="waits__sum big"><FigureText :value="row.plan.amount" :currency="row.plan.currency" :decimals="row.plan.currency_decimals" /></p>
+      <article v-for="row in waits" :key="row.key" class="waiting on-signal">
+        <p class="waiting__what"><b><bdi>{{ row.name }}</bdi></b><span>{{ row.state }}</span></p>
+        <p class="waiting__sum big"><FigureText :value="row.plan.amount" :currency="row.plan.currency" :decimals="row.plan.currency_decimals" /></p>
         <p v-for="line in row.about.filter(Boolean)" :key="line">{{ line }}</p>
         <blockquote v-if="row.quote"><bdi>{{ row.quote }}</bdi></blockquote>
         <CompanyChip v-if="showCompanyChips" :company-id="row.plan.company_id" size="sm" />
-        <WaitingRequest v-if="row.plan.waiting" :waiting="row.plan.waiting" :send="answerTo(row.plan)" :dialog="dialog" class="waits__asked" @changed="changed" />
+        <WaitingRequest v-if="row.plan.waiting" :waiting="row.plan.waiting" :send="answerTo(row.plan)" :dialog="dialog" class="waiting__asked" @changed="changed" />
       </article>
 
       <ul v-if="counted.length > 0" class="plans">
@@ -197,12 +197,12 @@ function enter() {
 </template>
 
 <style scoped>
-.waits { display: grid; justify-items: start; gap: var(--space-1); margin-block-end: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--corner-inner); background: var(--lime-fill); color: var(--lime-on); font-size: var(--type-1); line-height: var(--leading-body); }
-.waits p, .waits blockquote { margin: 0; }
-.waits__what { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); inline-size: 100%; }
-.waits__what b { font-size: var(--type-2); font-weight: var(--weight-name); }
-.waits__sum { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.waits__asked { margin-block-start: var(--space-2); }
+.waiting { display: grid; justify-items: start; gap: var(--space-1); margin-block-end: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--corner-inner); background: var(--lime-fill); color: var(--lime-on); font-size: var(--type-1); line-height: var(--leading-body); }
+.waiting p, .waiting blockquote { margin: 0; }
+.waiting__what { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); inline-size: 100%; }
+.waiting__what b { font-size: var(--type-2); font-weight: var(--weight-name); }
+.waiting__sum { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.waiting__asked { margin-block-start: var(--space-2); }
 .plans { margin: 0; padding: 0; list-style: none; }
 .plans li { padding-block: var(--space-3); }
 .none { display: flex; align-items: flex-start; gap: var(--space-4); }

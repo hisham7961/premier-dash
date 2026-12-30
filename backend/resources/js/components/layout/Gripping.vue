@@ -36,7 +36,8 @@ const props = defineProps({
 const GAP = 10;
 const TONGUE = 82;
 const host = ref(null);
-const isWide = ref(false);
+/** It spans the page: as wide as that stands, and measured once it is there, so that it comes in the shape it keeps. */
+const isWide = ref((globalThis.document?.querySelector?.('main')?.clientWidth ?? 0) >= 1080);
 provide('gripping', isWide);
 let watching = null;
 const measure = () => { if (host.value) isWide.value = host.value.offsetWidth >= 1080; };
@@ -69,11 +70,22 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 /* What it writes under its name stands clear of the tongue over it; and under the tongue the neighbour keeps clear of the lead. */
 .is-gripping.gripping--step > .gripping__lead :deep(> .tile > .tile__head) { min-block-size: 80px; }
 .is-gripping.gripping--step > .gripping__beside :deep(> .tile > :is(.tile__body, .tile__foot)) { padding-inline-start: var(--reach); }
+/* The room it keeps clear of lies over the lead, and whatever is pressed there is the lead's. */
+.is-gripping.gripping--step > .gripping__beside, .is-gripping.gripping--step > .gripping__beside :deep(> :is(.tile, .needs)), .is-gripping.gripping--step > .gripping__beside :deep(> .tile > :is(.tile__body, .tile__foot)) { pointer-events: none; }
+.is-gripping.gripping--step > .gripping__beside :deep(> .tile > :is(.tile__body, .tile__foot) > *), .is-gripping.gripping--step > .gripping__beside :deep(> .tile > :not(.tile__body, .tile__foot, .piece__form)), .is-gripping.gripping--step > .gripping__beside :deep(> .needs > *) { pointer-events: auto; }
 .is-gripping.gripping--bay > .gripping__lead { --clear: calc((100% + 10px) * var(--lead-wide) / 12); }
 .is-gripping:not(.gripping--plain) { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(var(--row-1), auto) minmax(var(--row-2), auto); }
 
 .is-gripping.gripping--step > .gripping__lead { grid-column: 1 / span var(--lead-wide); grid-row: 1 / 3; }
 .is-gripping.gripping--step > .gripping__beside { grid-column: calc(var(--lead-wide) + 1) / -1; grid-row: 1; margin-inline-start: calc(-1 * var(--reach)); }
+/*
+ * What stands beside is a box with a corner given away, and a box takes every press on it: the lead under that corner is pressed as
+ * well, so the corner is cut from the box and not from the drawing alone, round where the drawing is round. Nothing else of it is cut, neither its shade nor what
+ * opens out of it.
+ */
+.is-gripping > .gripping__beside:has(+ .gripping__lead) { position: relative; z-index: 1; }
+.is-gripping.gripping--step > .gripping__beside:not(:has([aria-expanded='true'])) { --far: 2000px; --in: calc(var(--reach) - 5px); --under: 87px; clip-path: polygon(calc(-1 * var(--far)) calc(-1 * var(--far)), calc(100% + var(--far)) calc(-1 * var(--far)), calc(100% + var(--far)) calc(100% + var(--far)), calc(-1 * var(--far)) calc(100% + var(--far)), calc(-1 * var(--far)) 100%, calc(var(--in)) 100%, calc(var(--in)) calc(var(--under) + 28px), calc(var(--in) - 28px) var(--under), calc(-1 * var(--far)) var(--under)); }
+[dir='rtl'] .is-gripping.gripping--step > .gripping__beside:not(:has([aria-expanded='true'])) { clip-path: polygon(calc(100% - (-1 * var(--far))) calc(-1 * var(--far)), calc(100% - (100% + var(--far))) calc(-1 * var(--far)), calc(100% - (100% + var(--far))) calc(100% + var(--far)), calc(100% - (-1 * var(--far))) calc(100% + var(--far)), calc(100% - (-1 * var(--far))) 100%, calc(100% - (var(--in))) 100%, calc(100% - (var(--in))) calc(var(--under) + 28px), calc(100% - (var(--in) - 28px)) var(--under), calc(100% - (-1 * var(--far))) var(--under)); }
 /* With nothing beside it the lead takes the whole width, and the others stand in a row under it. */
 .is-gripping.gripping--step:not(:has(> .gripping__beside)) { grid-template-rows: none; }
 .is-gripping.gripping--step:not(:has(> .gripping__beside)) > .gripping__lead { grid-column: 1 / -1; grid-row: 1; }

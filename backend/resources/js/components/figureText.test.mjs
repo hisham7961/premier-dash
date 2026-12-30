@@ -95,3 +95,23 @@ test('two figures with an Arabic word between them are two things, however they 
     assert.equal(isolateFigures(`مضى ${LRI}30 من 31${PDI} يوماً`), `مضى ${LRI}30${PDI} من ${LRI}31${PDI} يوماً`);
     assert.equal(isolateFigures(`${LRI}30 of 31${PDI} days`), `${LRI}30 of 31${PDI} days`);
 });
+
+test('the size of a thing stays in its Latin name, and an amount after a name does not', () => {
+    assert.equal(isolateFigures('يقدّم عرضاً على Tirazel Bright Serum 30 ml: أقل'), `يقدّم عرضاً على ${LRI}Tirazel Bright Serum 30 ml${PDI}: أقل`);
+    assert.equal(isolateFigures('سعر Lumenara Sun Fluid SPF 50 50 ml الآن'), `سعر ${LRI}Lumenara Sun Fluid SPF 50 50 ml${PDI} الآن`);
+    assert.equal(isolateFigures('طُلب Crescent Saline Spray 30 Sachets'), `طُلب ${LRI}Crescent Saline Spray 30 Sachets${PDI}`);
+    assert.equal(isolateFigures('دفع Halvenda Stores 8.400 KWD'), `دفع ${LRI}Halvenda Stores${PDI} ${LRI}8.400 KWD${PDI}`);
+});
+
+test('an address keeps its strokes at its beginning and its end, and the full stop after it belongs to the sentence', () => {
+    assert.equal(isolateFigures('يبدأ بـ https://'), `يبدأ بـ ${LRI}https://${PDI}`);
+    assert.equal(isolateFigures('قُرئت على https://old.cedarline.example/. لم يستجب'), `قُرئت على ${LRI}https://old.cedarline.example/${PDI}. لم يستجب`);
+    assert.equal(isolateFigures('منسوخاً، مثل https://example.com/shop.'), `منسوخاً، مثل ${LRI}https://example.com/shop${PDI}.`);
+});
+
+test('a number that belongs to a Latin name stays in it', () => {
+    const units = 'Box of 24, Dozens, Hours, Kilograms, Units';
+
+    assert.equal(isolateFigures(`هذه الكميات لا تُجمع معاً. ${units}`), `هذه الكميات لا تُجمع معاً. ${wrap(units)}`);
+    assert.equal(isolateFigures('دفعت Zenith Hospital 24 مرة'), `دفعت ${wrap('Zenith Hospital')} ${wrap('24')} مرة`);
+});

@@ -379,7 +379,13 @@ void main() {
       // Where there is no room for two columns, the shelves follow each other.
       tester.view.physicalSize = const Size(640, 3000);
       await tester.pumpAndSettle();
-      // The shelves are the page itself, and what is closed on one stands at its foot.
+      // Every shelf is in sight and says how many stand on it. It opens where it is, and what is closed on it
+      // stands at its foot.
+      final finance = find.text('Finance');
+      await tester.ensureVisible(finance);
+      await tester.pumpAndSettle();
+      await tester.tap(finance);
+      await tester.pumpAndSettle();
       final closed = find.text('Needs a permission');
       await tester.ensureVisible(closed);
       await tester.pumpAndSettle();

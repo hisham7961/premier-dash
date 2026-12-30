@@ -29,6 +29,9 @@ export function kindsByGroup(kinds) {
         .filter(({ kinds: members }) => members.length > 0);
 }
 
+/** The thread a kind belongs to: what is sold, the company itself, or its people. A kind added later joins the last. */
+export const groupOf = (kind) => Object.keys(GROUPS).find((key) => GROUPS[key].includes(kind)) ?? 'people';
+
 export const STANDING_TONES = { blocked: 'warning', not_asked: 'neutral', waiting: 'info', approved: 'info', rejected: 'warning', adopted: 'positive' };
 
 /** A plan whose rules have changed cannot be answered, whatever was agreed about it. */
@@ -79,6 +82,28 @@ export function supposedInWords(one, { currency, placeOf, companyOf, t, tn, loca
     }
 
     return inLanguage(locale, one.says, one.says_ar) ?? String(value);
+}
+
+/** What tells one question from another of its kind, by what it is measured in. */
+const TELLS = ['decimal', 'amounts_by_jurisdiction', 'bands', 'percent'];
+
+/**
+ * The first amount or share a scenario supposes, as its row in the list says it: "Customs value: 185,000 AED". Nothing
+ * where it supposes none.
+ *
+ * @param {object} scenario a row of `/legal/simulations`
+ * @param {object} catalogue the whole answer of `/legal/simulation-types`
+ */
+export function supposedAtOnce(scenario, catalogue, reader) {
+    const asks = Object.entries(catalogue?.meta?.fields?.[scenario.scenario_type] ?? {});
+    const inputs = scenario.definition?.inputs ?? {};
+    const [name, [kind] = []] = asks.find(([input, [of]]) => TELLS.includes(of) && inputs[input] !== undefined && inputs[input] !== null) ?? [];
+    const label = name && catalogue.meta.field_labels?.[name];
+    if (!label) return null;
+
+    const value = supposedInWords({ kind, value: inputs[name] }, { ...reader, currency: inputs.currency ?? null, placeOf: placeCalled(scenario, reader.locale) });
+
+    return kind === 'bands' ? value : `${inLanguage(reader.locale, label.en, label.ar)}: ${value}`;
 }
 
 const currencyOf = (unit) => (/^currency:([A-Z]{3})$/.exec(unit ?? '') ?? [])[1] ?? null;
@@ -178,6 +203,12 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
     const field = ([name, { kind: of, required }]) => ({ key: name, required, ...words(name), ...own[of](name, required) });
     const placesAreNamed = ofEachPlace.length > 0 || asks.some(([, { kind: of }]) => of === 'entity');
 
+    /* What a kind cannot be asked without comes first, then where and for whom and on which day, then what makes the answer whole. */
+    const asked = asks.filter((one) => !ofEachPlace.slice(1).includes(one) && one[0] !== 'exchange_rate');
+    const must = asked.filter(([, { kind: of, required }]) => required || of === 'currency');
+    const optional = asked.filter((one) => !must.includes(one));
+    const later = asks.filter(([input]) => input === 'exchange_rate');
+
     return [
         { key: 'name', type: 'text', label: t('legal.scenario.form.name'), required: true, wide: true },
         ...(kind === 'sales_growth' ? [{
@@ -193,18 +224,21 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
                 { key: 'by', type: 'percent', label: t('legal.scenario.form.by'), required: true },
             ],
         }] : []),
-        ...asks.filter((one) => !ofEachPlace.slice(1).includes(one)).map(field),
+        ...must.map(field),
         ...(placesAreNamed ? [] : [{ key: 'jurisdiction_ids', type: 'several', label: t('legal.scenario.where'), hint: t('legal.scenario.form.whereHint'), options: offered.places, required: true }]),
-        ...(kind === 'relocation' ? [] : [{ key: 'legal_entity_id', type: 'choice', label: t('legal.scenario.form.company'), options: offered.companies, placeholder: t(kind === 'sales_growth' ? 'legal.scenario.inView' : 'legal.expansion.notFormed'), start: kind === 'sales_growth' ? offered.company : null, wide: true }]),
+        ...(kind === 'relocation' ? [] : [{ key: 'legal_entity_id', type: 'choice', label: t('legal.scenario.form.company'), options: offered.companies, placeholder: t(kind === 'sales_growth' ? 'legal.scenario.inView' : 'legal.expansion.notFormed'), start: kind === 'sales_growth' ? offered.company : null }]),
         ...(isFromTheBooks(kind) ? [
             { key: 'range', type: 'choice', label: t('legal.scenario.form.range'), hint: t('legal.scenario.form.rangeHint'), options: RANGES.map((value) => ({ value, label: t(`range.${value}`) })), start: 'last_quarter', required: true },
             { key: 'start', type: 'date', label: t('legal.scenario.form.start'), required: true, when: ({ range }) => range === 'custom' },
             { key: 'end', type: 'date', label: t('legal.scenario.form.end'), required: true, when: ({ range }) => range === 'custom' },
         ] : []),
-        { key: 'as_of', type: 'date', label: t('legal.scenario.rulesOn'), hint: t('legal.scenario.form.rulesOnHint'), start: today(), required: true },
         ...Object.entries(catalogue.meta.common_fields).map(([name, [of, required]]) => field([name, { kind: of, required }])),
-        { key: 'opens', type: 'choice', label: t('legal.scenario.form.opens'), hint: t('legal.scenario.form.opensHint'), options: ['me', 'colleagues'].map((value) => ({ value, label: t(`legal.scenario.form.openTo.${value}`) })), start: 'me', required: true },
-        { key: 'description', type: 'long', label: t('legal.scenario.form.note') },
+        ...optional.map(field),
+        /* The rest begins with what it nearly always is. */
+        ...later.map((one) => ({ ...field(one), rest: true })),
+        { key: 'as_of', type: 'date', label: t('legal.scenario.rulesOn'), hint: t('legal.scenario.form.rulesOnHint'), start: today(), required: true, rest: true },
+        { key: 'opens', type: 'choice', label: t('legal.scenario.form.opens'), hint: t('legal.scenario.form.opensHint'), options: ['me', 'colleagues'].map((value) => ({ value, label: t(`legal.scenario.form.openTo.${value}`) })), start: 'me', required: true, rest: true },
+        { key: 'description', type: 'long', label: t('legal.scenario.form.note'), rest: true },
     ];
 }
 

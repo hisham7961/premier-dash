@@ -4,7 +4,7 @@
  * about the place that no approved rule states.
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import { figure, isolateFigures } from '../../figureText.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
@@ -66,29 +66,28 @@ const findings = computed(() => props.answer.researched.map((one, at) => ({
 </script>
 
 <template>
-  <PageSection v-if="reliefs.rows.length > 0" :title="t('legal.scenario.reliefs.title')" :subtitle="reliefs.note">
+  <SheetPart v-if="reliefs.rows.length > 0" beside :title="t('legal.scenario.reliefs.title')" :note="reliefs.note">
     <ul class="said">
       <li v-for="row in reliefs.rows" :key="row.key">
         <strong>{{ nameIn(row.title) }}</strong> <bdi v-if="row.place" class="said__place">{{ row.place }}</bdi>
         <p v-for="line in row.lines" :key="line">{{ isolateFigures(line) }}</p>
       </li>
     </ul>
-  </PageSection>
-  <PageSection v-if="findings.length > 0" :title="t('legal.scenario.findings.title')" :subtitle="t('legal.scenario.findings.note')">
+  </SheetPart>
+  <SheetPart v-if="findings.length > 0" beside :title="t('legal.scenario.findings.title')" :note="t('legal.scenario.findings.note')">
     <ul class="said">
       <li v-for="row in findings" :key="row.key">
         <strong>{{ nameIn(row.title) }}</strong> <bdi v-if="row.place" class="said__place">{{ row.place }}</bdi>
         <p v-for="line in row.lines" :key="line">{{ isolateFigures(line) }}</p>
       </li>
     </ul>
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.said { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.said li { padding-block: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
-.said li + li { border-block-start: 1px solid var(--border); }
-.said strong { font-weight: 500; }
-.said__place { font-size: var(--type-1); color: var(--text-muted); }
-.said p { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); color: var(--text-muted); }
+.said { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.said li { font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.said strong { font-size: var(--type-2); font-weight: var(--weight-name); }
+.said__place, .said p { color: var(--text-2); }
+.said p { margin: var(--space-1) 0 0; }
 </style>

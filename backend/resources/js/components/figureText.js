@@ -45,13 +45,18 @@ const WORD = /[A-Za-z][A-Za-z\d]*(?:[-\/._][A-Za-z\d]+)*/;
 /*
  * A name of several Latin words, or one that ends in an abbreviation: "Cedarline Medical Supplies Trading Company W.L.L.". Its
  * last full stop belongs to nobody in a line that runs the other way, and is painted before the name. A number alone ends the
- * name, for what follows a name in a sentence is as often an amount.
+ * name, for what follows a name in a sentence is as often an amount; a number with its measure ("Bright Serum 30 ml") is the size
+ * of the thing named and stays in it, or the line shows "ml 30 Bright Serum". A currency code is no measure.
+ * After "of" a number alone is a part of it too, as in "Box of 24".
  */
 const PART = /[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-\/._][A-Za-z\d]+)*/;
 const SHORT = /(?:[A-Za-z]\.){2,}/;
-const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:,? (?:& )?(?:${SHORT.source}|${PART.source}))+)`);
-const WORD_OR_FIGURE = new RegExp(`${WORD.source}|${FIGURE.source}`, 'g');
-const NAME_WORD_OR_FIGURE = new RegExp(`${NAME.source}|${WORD_OR_FIGURE.source}`, 'g');
+const SIZE = / \d[\d.,]*(?: \d[\d.,]*)* (?:[A-Za-z][a-z]+|[glmL])(?![A-Za-z])/;
+const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:,? (?:& )?(?:${SHORT.source}|${PART.source}|(?<= of )\\d+)|${SIZE.source})+)`);
+/* A whole address, or the beginning of one: its strokes and its colon stay on the side they were written on. */
+const ADDRESS = /https?:\/\/(?:[^\s\u0590-\u08ff\u2066-\u2069«»"']*[A-Za-z\d\/])?/;
+const WORD_OR_FIGURE = new RegExp(`${ADDRESS.source}|${WORD.source}|${FIGURE.source}`, 'g');
+const NAME_WORD_OR_FIGURE = new RegExp(`${ADDRESS.source}|${NAME.source}|${WORD_OR_FIGURE.source}`, 'g');
 const RUNS_THE_OTHER_WAY = /[\u0590-\u08ff]/;
 
 /*
@@ -61,6 +66,7 @@ const RUNS_THE_OTHER_WAY = /[\u0590-\u08ff]/;
 export const WJ = '\u2060';
 
 const fence = (piece) => {
+    if (piece.includes('://')) return LRI + piece + PDI;
     if (/^[A-Za-z]/.test(piece) && (piece.includes(' ') || piece.endsWith('.'))) return LRI + piece + PDI;
     if (/^[A-Za-z]/.test(piece)) return /\d/.test(piece) ? LRI + piece + PDI : piece;
 

@@ -33,6 +33,8 @@ const auth = useAuthStore();
 const directory = useLegalEntityStore();
 const words = (row, key) => inLanguage(locale.value, row[key], row[`${key}_ar`]);
 
+/* The threads of the page this is opened from: the same three, in the same hues. */
+const HUES = { selling: 'violet', company: 'sky', people: 'orchid' };
 const picked = ref(null);
 const kind = computed(() => props.scenario?.scenario_type ?? picked.value);
 const about = computed(() => props.catalogue.data[kind.value]);
@@ -110,18 +112,20 @@ const send = (typed) => api.save({
 </script>
 
 <template>
-  <UiModal :open="open && !kind" :title="t('legal.scenario.form.which')" size="lg" @close="emit('close')">
-    <section v-for="group in groups" :key="group.key" class="kinds">
-      <h3 class="kinds__title">{{ t(`legal.scenario.group.${group.key}`) }}</h3>
-      <ul>
-        <li v-for="one in group.kinds" :key="one">
-          <button type="button" class="kinds__one" :disabled="closed(one)" @click="picked = one">
-            <span class="kinds__name">{{ inLanguage(locale, catalogue.data[one].en, catalogue.data[one].ar) }}</span>
-            <span class="kinds__about">{{ closed(one) ? t('legal.scenario.form.needsBooks') : words(catalogue.data[one], 'about') }}</span>
-          </button>
-        </li>
-      </ul>
-    </section>
+  <UiModal :open="open && !kind" :title="t('legal.scenario.form.which')" size="xl" @close="emit('close')">
+    <div class="kinds">
+      <section v-for="group in groups" :key="group.key" class="kinds__thread" :class="`hue-${HUES[group.key]}`">
+        <h3 class="kinds__title">{{ t(`legal.scenario.group.${group.key}`) }}</h3>
+        <ul>
+          <li v-for="one in group.kinds" :key="one">
+            <button type="button" class="kinds__one" :disabled="closed(one)" @click="picked = one">
+              <span class="kinds__name">{{ inLanguage(locale, catalogue.data[one].en, catalogue.data[one].ar) }}</span>
+              <span class="kinds__about">{{ closed(one) ? t('legal.scenario.form.needsBooks') : words(catalogue.data[one], 'about') }}</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+    </div>
   </UiModal>
 
   <ActForm
@@ -143,28 +147,20 @@ const send = (typed) => api.save({
 </template>
 
 <style scoped>
-.kinds + .kinds { margin-block-start: var(--space-4); }
-.kinds__title { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
-.kinds ul { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-.kinds li + li { border-block-start: 1px solid var(--border); }
-.kinds__one {
-    display: grid;
-    gap: var(--space-1);
-    width: 100%;
-    min-height: 56px;
-    padding: var(--space-3) var(--space-4);
-    text-align: start;
-    font: inherit;
-    color: var(--text);
-    background: none;
-    border: 0;
-    cursor: pointer;
-}
-.kinds__one:hover { background: var(--surface-sunken); }
-.kinds__one:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -3px; }
-.kinds__one:disabled { cursor: default; background: none; }
-.kinds__one:disabled .kinds__name { color: var(--text-muted); }
-.kinds__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
-.kinds__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.kinds { display: grid; gap: var(--space-5); }
+.kinds__title { margin: 0 0 var(--space-2); font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.kinds ul { position: relative; margin: 0; padding: 0; list-style: none; }
+/* Each kind is a bead on its thread, as its scenario will be. */
+.kinds ul::before { content: ''; position: absolute; inset-block: var(--space-5); inset-inline-start: 7px; inline-size: 2px; background: var(--hue); opacity: 0.45; }
+.kinds__one { position: relative; display: grid; gap: var(--space-1); width: 100%; min-block-size: 56px; padding-block: var(--space-3); padding-inline: var(--space-6) var(--space-3); border: 0; border-radius: var(--corner-inner); background: none; font: inherit; color: var(--text); text-align: start; cursor: pointer; }
+.kinds__one::before { content: ''; position: absolute; inset-block-start: 17px; inset-inline-start: 0; inline-size: 16px; block-size: 16px; border-radius: var(--corner-pill); background: var(--hue); }
+.kinds__one:hover:not(:disabled) { background: var(--up); }
+.kinds__one:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
+.kinds__one:disabled { cursor: default; }
+.kinds__one:disabled::before { background: var(--rest); }
+.kinds__one:disabled .kinds__name { color: var(--text-2); }
+.kinds__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); }
+.kinds__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+@media (min-width: 900px) { .kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--watch); }
 </style>

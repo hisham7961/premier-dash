@@ -6,6 +6,7 @@
  */
 import { computed, useId } from 'vue';
 import BigFigure from './BigFigure.vue';
+import OpeningNeeds from './OpeningNeeds.vue';
 import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
 import WhyMissing from '../WhyMissing.vue';
@@ -31,7 +32,7 @@ const isPaired = computed(() => all.value.some(({ part }) => part !== null));
   <section class="currencies" :aria-labelledby="heading">
     <h2 :id="heading" class="sr-only">{{ sentenceOf(opening.figures.title, locale) }}</h2>
     <Tile :rank="isPaired ? 'lead' : null" :hue="isPaired ? null : 'azure'" :title="t('enterprise.ground.eachCurrency')" :wide="12">
-      <div class="currencies__all">
+      <div class="currencies__all" :class="{ 'currencies__all--many': all.length > 3 }">
         <dl v-for="one in all" :key="one.currency" class="currencies__one">
           <dt v-if="one.title" class="big currencies__name">{{ one.title }}</dt>
           <dt><OpenableName :to="one.first.link">{{ one.first.label }}</OpenableName></dt>
@@ -47,6 +48,7 @@ const isPaired = computed(() => all.value.some(({ part }) => part !== null));
         </dl>
       </div>
     </Tile>
+    <OpeningNeeds v-if="opening.needs" :block="opening.needs" />
     <WhyMissing :figures="opening.figures.tiles.map(read).map(({ label, value }) => ({ label, metric: value }))" />
   </section>
 </template>
@@ -58,6 +60,8 @@ const isPaired = computed(() => all.value.some(({ part }) => part !== null));
 .currencies dt { font-size: var(--type-1); line-height: var(--leading-head); }
 .currencies dd { margin: var(--space-2) 0 0; }
 .currencies__figure { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+/* Four and more keep to one line, so that no two of them seem to belong together. */
+@media (min-width: 1000px) { .currencies__all--many { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-5); } .currencies__all--many .currencies__figure { font-size: var(--type-4); } }
 @container (min-width: 380px) { .currencies__figure { font-size: var(--type-6); } }
 .currencies .currencies__name { margin-block-end: var(--space-3); color: var(--text-2); font-size: var(--type-3); }
 .currencies__note { font-size: var(--type-0); line-height: var(--leading-body); }

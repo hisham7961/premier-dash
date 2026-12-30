@@ -59,7 +59,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
 
 <template>
   <div ref="host" class="climb" :class="`hue-${hue}`" :style="{ '--pace': `${Math.min(34, 420 / Math.max(1, items.length)).toFixed(1)}ms` }">
-    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
+    <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <line x1="0" :x2="width" :y1="y(0)" :y2="y(0)" class="climb__floor" />
       <path v-for="step in steps.slice(0, -1)" :key="`w${step.key}`" class="climb__way" :d="`M${step.x + thick} ${y(step.to)}H${step.x + slot}`" />
       <path v-if="past" :d="past" class="climb__before" />

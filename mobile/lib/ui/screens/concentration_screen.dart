@@ -149,7 +149,7 @@ class _ConcentrationScreenState extends State<ConcentrationScreen> {
               await _loadOptions();
             },
           ),
-          (null, _) => const PageBody(pieces: [LeadShape()]),
+          (null, _) => const PageShape(hasDrawing: true),
           (final AbcOptions ready, _) when _metric == null || _dimension == null => StateBlock(
             state: LoadState.empty,
             title: strings('abc.noChoicesTitle'),
@@ -158,7 +158,7 @@ class _ConcentrationScreenState extends State<ConcentrationScreen> {
           (final AbcOptions ready, _) => AsyncView<Concentration>(
             key: _view,
             also: () => (_metric, _dimension),
-            skeleton: const LeadShape(),
+            skeleton: const PageShape(hasDrawing: true),
             load: () => widget.auth.intelligence.concentration(
               widget.filters.analyticsQuery,
               metric: _metric!,

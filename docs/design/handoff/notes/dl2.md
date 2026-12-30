@@ -21,10 +21,21 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - `legal.controls.record`, `legal.technology.record`: `EntryLead.vue` (standing, what is wrong, the length of its time, its days with the ones a rule counts, the one step on lime), then one sheet. `legal.controls.requirement`, `legal.technology.requirement`: the state over the days somebody looked and the ones to come, the look on lime.
 - `legal.scenarioCompare`: only the lines that differ in the table, what is the same on a sky block under it.
 
+- `legal.simulator`: `scenario/ScenarioRoads.vue` leads (three threads from draft to plan), the one to move on with on lime, a bench at the foot of the window from the first tick. The kinds of scenario are asked for in three columns.
+- `legal.scenario`: `ScenarioAnswer.vue` leads (bars that begin where the one before ends, or a bead a duty, from `lib/scenarioDrawing.js`), `ScenarioPieces.vue` draws what stands round it (questions, plan, supposed, unknown), one sheet with the rest.
+- `legal.guardrails`, `legal.guardrail-policy`, `legal.guardrail-decision`, `legal.guardrail-policy-write`: one sign on all four, `marks/GateLine.vue` (`guardrails/GateLanes.vue` for several). Hatched is what does not hold yet.
+- `legal.governance`: `governance/DecisionsInTime.vue` leads (`lib/decisionsInTime.js` lays the days out).
+- `components/legal/FormFields.vue`: the fold over the rest of a form names what it begins with.
+- `layout/Gripping.vue`: the room a piece keeps clear of over the lead lets a press through to the lead.
+
 ## What the first proof (run 52523626131, seven pages) left open
 - Reasons written in `docs/design/coverage/known/legal.dl2.json` for rule, source, sources (what I could stand behind).
 - Settled since: `legal.jurisdictions` (a place without a signature says so wherever another one has it), `legal.rule`, `legal.controls`, `legal.technology`, `legal.scenarioCompare`, `legal.controls.module` as it stood before. Reasons in `known/legal.dl2.json`.
-- NOT settled: `legal.jurisdiction`, `legal.rules`, `legal.change` (the tour no longer sends the accept and reject of recommendation 6 on change 2; by hand the dialog opens and the page's test opens both). They are in part `legal-b2794a8f` of run 52625026097, which had not run when this was written.
+- Settled: runs 52638304280 (controls and technology: module, record, requirement) and 52625026097 part `legal-b2794a8f` (jurisdiction, rules, change, sources). Every line of theirs has a reason; the dialogs were opened by hand. Put back: a place with no law of its own names the places whose law reaches into it (`law/LawAround.vue`).
+- Run 52652143387 (simulator, scenario, governance): reasons written, but for the windows `/legal/simulator/11?run=14` and `/legal/simulator/3?run=15`: the tour makes the runs itself, so these numbers name none in the second world and the page rightly says it does not exist. They want a second look with the numbers of that world.
+- Whole.md of `frame`: three hits of the centre's magnifier, not this piece.
+- `prove.mjs --compare` did not come to its end here within ten minutes; the lines were held against the patterns with a small script instead.
+- `proof.sh` reads its SECOND word alone: several specifications go into one pair of quotes, with a space between.
 - To read a proof again in this tree: `PROOF_HOME` wants `after-dl2`; a folder of links (`after-dl2` to `after-design`, the rest to their own names) does it.
 - faults: contrast of the centre's name in `SideNav.vue` (frame, not this piece); the count of ready rules and the cut word in the table of places were mended after that run.
 
@@ -36,5 +47,8 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - A part whose list is asked for only when somebody opens it stays that way: the run that leads is drawn from the list, and its steps are asked for on the button.
 - What passed its day and a finding of a test stand on coral or lime with their act; what was shown to hold is a `HoldsLine`; nothing recorded is one line of names.
 
+- A form that decides something shows what it would do while it is filled in: the drawing of the page stands beside it, hatched (`GuardrailPolicyForm.vue`).
+- Nothing happened, nothing recorded: one line in the lead, never a piece of its own.
+
 ## Left, in the order I would take them
-simulator, scenario · guardrails, guardrail-policy, guardrail-decision, guardrail-policy-write · industries, industry-coverage · discovery, discovery.duties · monitoring, governance · by-country, by-country-records, presence · rule.write
+industries, industry-coverage · discovery, discovery.duties · monitoring · by-country, by-country-records, presence · rule.write

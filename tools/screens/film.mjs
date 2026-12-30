@@ -77,7 +77,7 @@ const waiting = new Map();
 const under = new Set(); // what the page asked for and has not had yet
 let [count, stirred] = [0, Date.now()];
 const step = 1000 / 60;
-let ticks = 1000;
+let ticks = 0;
 root.on('Target.receivedMessageFromTarget', ({ message }) => {
     const { id, error, result, method, params } = JSON.parse(message);
     if (id) { const one = waiting.get(id); waiting.delete(id); if (error) one?.fail(new Error(`${one.method}: ${error.message}`)); else one?.done(result); return; }
@@ -94,11 +94,16 @@ const rest = (time) => new Promise((done) => { setTimeout(done, time); });
 /** What the browser only answers once it has drawn is given frames until it does. */
 async function drawn(asked) { let isDone = false; const answer = asked.finally(() => { isDone = true; }); await rest(5); while (!isDone) { ticks += step; await send('HeadlessExperimental.beginFrame', { frameTimeTicks: ticks, interval: step }); await rest(5); } return answer; }
 
-for (const one of ['Page', 'Runtime', 'Network']) await send(`${one}.enable`);
+for (const one of ['Page', 'Runtime', 'Network', 'Performance']) await send(`${one}.enable`);
+/** The clock of the film begins where the machine's own stands: a page counts its time from there, and before it nothing would move. */
+const fromNow = async () => { ticks = Math.max(ticks, (await send('Performance.getMetrics')).metrics.find(({ name }) => name === 'Timestamp').value * 1000); };
+await fromNow();
 await send('Page.setBypassCSP', { enabled: true });
 await drawn(send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: width < 600 }));
 if (width < 600) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `${onThatDay(opt('now'))}
+    /* The page knows one time, that of its pictures. While one of them is always asked for, the browser never sets its motions by the machine's clock. */
+    { const own = performance.now.bind(performance); let lately = null; const each = (time) => { lately = time; requestAnimationFrame(each); }; requestAnimationFrame(each); performance.now = () => lately ?? own(); }
     { const own = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, more) { return own.call(this, kind, /webgl/.test(kind) ? { ...more, preserveDrawingBuffer: true } : more); }; }
     sessionStorage.setItem('premier.token', ${JSON.stringify(token)}); localStorage.setItem('premier.locale', '${locale}'); localStorage.setItem('premier.theme', '${theme}');
     addEventListener('DOMContentLoaded', () => { const hand = document.createElement('i'); hand.id = 'the-hand'; hand.setAttribute('aria-hidden', 'true');
@@ -163,7 +168,7 @@ for (const { say = '', go, last: long, do: list = [] } of scenes) {
     const [began, end] = [turn, turn + Math.round(long * 60)];
     if (go) {
         await show(false);
-        if (frames === 0) { await drawn(send('Page.navigate', { url: base + go })); await until(hasCome); } else {
+        if (frames === 0) { await fromNow(); await drawn(send('Page.navigate', { url: base + go })); await until(hasCome); } else {
             // Whoever walks through the application leaves the page where they press, and its skeleton is seen for a moment.
             await run(`{ scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('#app').__vue_app__.config.globalProperties.$router.push(${JSON.stringify(go)}); }`);
             for (let one = 0; one < 10; one++) await tick();

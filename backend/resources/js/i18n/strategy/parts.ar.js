@@ -53,6 +53,7 @@ export default {
         value: 'من 100',
         weightIs: 'الوزن',
         gives: 'يضيف',
+        adds: 'يضيف {n}',
         notKnown: 'غير معروف',
         note: 'يُحتسب كل جزء بوزنه. والجزء غير المعروف يُستبعد مع وزنه، ولا يُحتسب صفراً أبداً.',
     },
@@ -81,7 +82,7 @@ export default {
         },
     },
     tower: { good: 'على ما يرام', watch: 'للمتابعة', act: 'يتطلب إجراءً', unknown: 'غير معروف' },
-    compare: { line: 'موضوع المقارنة', same: 'واحد لها جميعاً', unknown: 'غير معروف لأي منها: {what}' },
+    compare: { line: 'موضوع المقارنة', same: 'واحد لها جميعاً', unknown: 'غير معروف لأي منها: {what}', agreed: 'واحد لكل من عُرف عنه', silent: 'لا يُعرف أي من هذه المقاييس عن: {who}' },
     usual: 'ما لم يُذكر غير ذلك: {what}.',
     former: { title: 'إجابات سابقة', note: 'طُرح السؤال من جديد بعدها، فلا تشمله الإجابة السابقة الآن.', by: '{state}، بقرار من {name} في {day}', byNobodyNamed: '{state} في {day}' },
     decision: {

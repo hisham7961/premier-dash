@@ -7,6 +7,7 @@
  */
 import { computed } from 'vue';
 import DotCount from '../../layout/DotCount.vue';
+import LawAround from './LawAround.vue';
 import ListAndReading from '../../layout/ListAndReading.vue';
 import NothingYet from '../NothingYet.vue';
 import OpenableName from '../../OpenableName.vue';
@@ -96,10 +97,7 @@ const day = computed(() => (props.on ? t('legal.place.onDay', { date: formatDate
           <p class="texts"><span>{{ t('legal.place.behind') }}</span><OpenableName v-for="text in textsOf(item)" :key="text.name" :to="text.to"><bdi>{{ text.name }}</bdi></OpenableName></p>
         </template>
       </Sheet>
-      <p v-if="above.length > 0" class="above">
-        {{ t('legal.place.alsoAbove') }}
-        <template v-for="(one, index) in above" :key="one.id">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : ' ' }}<OpenableName :to="{ name: 'legal.jurisdiction', params: { place: one.id } }"><bdi>{{ inLocale(one, 'name', locale) }}</bdi></OpenableName></template>
-      </p>
+      <LawAround class="above" :places="above" />
     </template>
   </ListAndReading>
 </template>
@@ -115,7 +113,7 @@ const day = computed(() => (props.on ? t('legal.place.onDay', { date: formatDate
 .one > :deep(.chip) { justify-self: start; grid-column: 1 / -1; }
 .one__says { grid-column: 1 / -1; font-size: var(--type-1); color: inherit; opacity: .78; }
 .opens { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
-.texts, .above { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.texts a, .above a { font-weight: var(--weight-name); color: var(--text); }
+.texts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.texts a { font-weight: var(--weight-name); color: var(--text); }
 .above { margin-block-start: var(--space-3); padding-inline: var(--space-4); }
 </style>

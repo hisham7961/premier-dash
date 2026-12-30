@@ -18,6 +18,7 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FormsOfPlace from '../../components/legal/law/FormsOfPlace.vue';
 import FigureText from '../../components/ui/FigureText.vue';
+import LawAround from '../../components/legal/law/LawAround.vue';
 import LawOfPlace from '../../components/legal/law/LawOfPlace.vue';
 import Seal from '../../components/marks/Seal.vue';
 import NoteLine from '../../components/ui/NoteLine.vue';
@@ -208,7 +209,7 @@ function done(answer) {
         </TileGrid>
 
         <LawOfPlace v-if="begun.length > 0" :place-id="id" :subjects="begun" :on="view.as_of ?? null" :above="above" />
-        <NothingYet v-else :text="t('legal.place.nothingBegun')" />
+        <div v-else class="none"><NothingYet :text="t('legal.place.nothingBegun')" :means="t(view.as_of ? 'legal.place.noRuleThen' : 'legal.place.noRuleNow')" /><LawAround :places="above" /></div>
 
         <PageSection v-if="unread.length > 0" :title="t('legal.place.unreadShares')" :subtitle="t('legal.place.unreadSharesNote')">
           <RowList :rows="unread" />
@@ -251,6 +252,8 @@ function done(answer) {
 </template>
 
 <style scoped>
+.none { display: grid; gap: var(--space-2); }
+.none > .around { padding-inline: var(--space-4); }
 .off { margin-block-end: var(--space-4); }
 .off__line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .top { margin-block-end: var(--space-2); }

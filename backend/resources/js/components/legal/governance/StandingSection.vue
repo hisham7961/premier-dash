@@ -11,6 +11,8 @@ import { legal as api } from '../../../api/endpoints.js';
 import { useAbout } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
+defineProps({ grips: { type: Object, default: () => ({}) } });
+
 const { t, locale } = useI18n();
 const standing = useAbout((entity, signal) => api.governanceStanding(entity, signal));
 
@@ -33,7 +35,7 @@ const moves = computed(() => {
 </script>
 
 <template>
-  <Tile :title="t('legal.governance.standing')" :wide="12" :hue="standing.data.value ? (existence.supported ? 'teal' : 'amber') : null">
+  <Tile :title="t('legal.governance.standing')" :wide="12" :grips="grips" :hue="standing.data.value ? (existence.supported ? 'teal' : 'amber') : null">
     <ResourceState :resource="standing" :rows="2">
       <div class="standing">
         <p class="standing__lead">{{ t(existence.supported ? 'legal.governance.existenceSupported' : 'legal.governance.existenceUnsupported') }}</p>

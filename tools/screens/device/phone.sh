@@ -13,12 +13,14 @@ cd "$(cd "$(dirname "$0")/../../.." && pwd)/mobile"
 if [ "$1" = android ]; then
     sdk=$ANDROID_HOME; image='system-images;android-35;google_apis;x86_64'
     export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$sdk/emulator:$PATH"
+    # Where the telephone is kept is said to both, to what makes it and to what starts it.
+    export ANDROID_AVD_HOME="$home/avd"; mkdir -p "$ANDROID_AVD_HOME"
     # The telephone starts while the app is built.
     (
         yes | sdkmanager --install emulator platform-tools "$image" > "$home/sdk.log" 2>&1 || true
         echo no | avdmanager --silent create avd --force -n premier -k "$image" -d pixel_7 > "$home/avd.log" 2>&1
         nohup emulator -avd premier -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 3 > "$home/emulator.log" 2>&1 < /dev/null &
-        adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+        timeout 900 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
     ) & phone=$!
     flutter build apk --profile --target-platform android-x64 -t test/device.dart \
         --dart-define=PREMIER_API_BASE=http://10.0.2.2:8400 --dart-define=HAND=http://10.0.2.2:8401 > "$home/build.log" 2>&1 || { tail -60 "$home/build.log"; exit 1; }

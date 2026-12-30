@@ -12,6 +12,7 @@ import ClosedCenter from '../../components/center/ClosedCenter.vue';
 import EnterpriseNav from '../../components/enterprise/EnterpriseNav.vue';
 import PageBody from '../../components/PageBody.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import WaitingOpening from '../../components/enterprise/opening/WaitingOpening.vue';
 import ViewBar from '../../components/center/ViewBar.vue';
 import { useEnterpriseAddress } from '../../composables/useEnterpriseView.js';
 import { whyClosed } from '../../lib/refusals.js';
@@ -53,9 +54,11 @@ const mayTurn = computed(() => (closed.value === 'off' ? store.told?.data : stor
     <template v-if="isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0" #bar><ViewBar :page="page" :store="store" /></template>
     <template v-if="closed" #instead>
       <PageBody>
+        <!-- What comes is waited for in its own shape, before and after it is known whose it is. -->
+        <WaitingOpening v-if="closed === 'loading'" />
         <StateBlock
-          v-if="['loading', 'error', 'offline', 'forbidden'].includes(closed)"
-          :state="closed" :rows="6" :page="closed !== 'loading'" :body="closed === 'forbidden' ? whyClosed(store.error, locale) : null"
+          v-else-if="['error', 'offline', 'forbidden'].includes(closed)"
+          :state="closed" page :body="closed === 'forbidden' ? whyClosed(store.error, locale) : null"
           @retry="store.reload()"
         />
         <ClosedCenter v-else :why="closed" :store="store" settings="/enterprise/settings" :turns="mayTurn" :own="OWN" />

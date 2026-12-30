@@ -2,9 +2,9 @@
 /*
  * What this platform holds back, for one legal entity.
  *
- * It opens on what waits for a person, because that is somebody else's work standing still. Below
- * it, what would happen to each operation if it were tried now and which policy says so; then the
- * policies, and what was decided before.
+ * It opens on the gate: what would become of each operation if it were tried now, which policy says so, and who already waits
+ * before it. Beside it, on the signal, stands the one that has waited longest and that this reader may answer, because that is
+ * somebody else's work standing still; the others under it. Then the policies, and what was decided before.
  */
 import { computed, ref } from 'vue';
 import AlertBanner from '../../components/AlertBanner.vue';
@@ -12,21 +12,26 @@ import AnswerDialog from '../../components/legal/guardrails/AnswerDialog.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
+import GateLanes from '../../components/legal/guardrails/GateLanes.vue';
+import FirstWaiting from '../../components/legal/guardrails/FirstWaiting.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import HowReached from '../../components/legal/guardrails/HowReached.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import OutcomeChip from '../../components/legal/guardrails/OutcomeChip.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TablePager from '../../components/TablePager.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiModal from '../../components/UiModal.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import WaitingList from '../../components/legal/guardrails/WaitingList.vue';
-import { counted, outcomesOf } from '../../lib/guardrails.js';
+import { answersTo, byReason, counted } from '../../lib/guardrails.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
 import { guardrails as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -37,6 +42,7 @@ import { useCompanyResource, useEntityResource, useLegalEntity } from '../../com
 import { useGuardrailWords } from '../../composables/useGuardrailWords.js';
 import { useI18n } from '../../i18n/index.js';
 import { useLegalList } from '../../composables/useLegalList.js';
+import { useQuietColumns } from '../../composables/useQuietColumns.js';
 import { useUiStore } from '../../stores/ui.js';
 
 const { t, tn, locale } = useI18n();
@@ -58,6 +64,16 @@ const holds = useCompanyResource((signal) => withWords(api.holds(signal)));
 const waiting = computed(() => holds.data.value?.data ?? []);
 const here = computed(() => waiting.value.filter((hold) => hold.entity?.id === entityId.value));
 const elsewhere = computed(() => waiting.value.filter((hold) => hold.entity?.id !== entityId.value));
+/** The one that has waited longest among those this reader may answer, here before anywhere else. */
+const first = computed(() => [...here.value, ...elsewhere.value].find((hold) => answersTo(hold).length > 0) ?? null);
+const isHere = computed(() => first.value?.entity?.id === entityId.value);
+const othersHere = computed(() => here.value.filter((hold) => hold !== first.value));
+const othersElsewhere = computed(() => elsewhere.value.filter((hold) => hold !== first.value));
+/** What holds the first one is said beside it, and not again over the others it holds. */
+const told = computed(() => (first.value ? byReason([first.value])[0].key : null));
+/** A few stand under the first; more than that are a list of their own on the sheet. */
+const FEW = 3;
+const isFew = computed(() => othersHere.value.length > 0 && othersHere.value.length <= FEW);
 const nobodys = computed(() => (holds.data.value?.meta.companies_without_an_entity ?? []).map(nameOf));
 
 const answering = ref(null);
@@ -88,7 +104,6 @@ async function askMore(hold) {
 /* ── What would happen now ─────────────────────────────────────────────────────────────── */
 
 const facts = computed(() => standing.data.value?.data ?? null);
-const outcomes = computed(() => outcomesOf(facts.value?.operations ?? []));
 /** Whether an answer has a ground worth reading: a policy, or what the platform says of its own accord. */
 const speaks = ({ policy, effect }) => policy !== null || effect !== 'proceeded';
 const spoken = computed(() => (facts.value?.operations ?? []).some(({ answers }) => answers.some(speaks)));
@@ -99,15 +114,16 @@ const lines = computed(() => (facts.value?.operations ?? []).flatMap((one) => on
     id: `${one.operation}-${index}`,
     operation: one.operation,
     answer,
-    of: one.answers.length > 1 ? formatList(answer.companies.map(nameOf), locale.value) : null,
-    decided: index > 0 ? null : formatList(counted(one.decided).map(({ code, count }) => `${word('effect', code)} ${formatNumber(count, { locale: locale.value })}`), locale.value),
+    name: operation(one.operation),
+    says: [
+        one.answers.length > 1 ? formatList(answer.companies.map(nameOf), locale.value) : null,
+        index > 0 || counted(one.decided).length === 0 ? null : t('legal.guardrail.lately', { counts: formatList(counted(one.decided).map(({ code, count }) => `${word('effect', code)} ${formatNumber(count, { locale: locale.value })}`), locale.value) }),
+    ].filter(Boolean).map(isolateFigures),
+    effect: answer.effect,
+    policy: answer.policy ? { id: answer.policy.id, title: titleOf(answer.policy) } : null,
+    explains: speaks(answer),
+    waiting: index > 0 ? [] : here.value.filter((hold) => hold.operation === one.operation).map((hold) => ({ id: hold.id, name: pick(hold.what) || operation(hold.operation) })),
 }))));
-
-const lineColumns = computed(() => [
-    { key: 'operation', label: t('legal.guardrail.operation'), primary: true, prose: true },
-    { key: 'would', label: t('legal.guardrail.ifNow'), nowrap: true },
-    { key: 'policy', label: t('legal.guardrail.policy'), prose: true },
-]);
 
 const explained = ref(null);
 
@@ -125,6 +141,7 @@ const whose = ({ about }) => nameOf(about.entity) ?? nameOf(about.company) ?? wo
 const policyRows = computed(() => (policies.data.value?.data ?? []).map((policy) => ({ ...policy, says: wordsOf(policy) })).sort((a, b) => rank(a) - rank(b)));
 const rank = (policy) => (policy.state === 'ended' ? 2 : 0) + (isAbout(policy) ? 0 : 1);
 
+const stateOf = (row) => [word('policy_state', row.state), row.in_force && row.proposed ? t('legal.guardrail.changeWaits') : row.state === 'in_force' ? t('legal.guardrail.from', { on: formatDate(row.in_force.in_force_from, locale.value) }) : null].filter(Boolean);
 const policyColumns = computed(() => [
     { key: 'title', label: t('legal.guardrail.policy'), primary: true, prose: true },
     { key: 'covers', label: t('legal.guardrail.covers'), prose: true },
@@ -138,19 +155,20 @@ const history = useLegalList((entity, params, signal) => withWords(api.decisions
 const { filters, meta: historyMeta, rows: decisions } = history;
 const narrowed = computed(() => history.narrowed() > 0);
 
-const historyColumns = computed(() => [
+/* Most of a month went the same way under one policy, and that is one line under the rows. */
+const { columns: historyColumns, same: usually, isUsual } = useQuietColumns(() => [
     { key: 'what', label: t('legal.guardrail.operation'), primary: true, prose: true },
     { key: 'who', label: t('legal.guardrail.who'), prose: true },
-    { key: 'effect', label: t('legal.guardrail.outcome') },
-    { key: 'policy', label: t('legal.guardrail.policy'), prose: true },
-]);
+    { key: 'effect', label: t('legal.guardrail.outcome'), of: (row) => word('effect', row.effect), usual: true },
+    { key: 'policy', label: t('legal.guardrail.policy'), prose: true, of: (row) => (row.policy ? titleOf(row.policy) : t('legal.guardrail.noPolicy')), usual: true },
+], () => decisions.value ?? []);
 
 const any = (label) => ({ value: '', label });
 </script>
 
 <template>
   <LegalPage :title="t('legal.guardrail.title')" :subtitle="t('legal.guardrail.subtitle')" entity>
-    <ResourceState :resource="standing">
+    <template v-if="facts">
       <AlertBanner
         v-for="left in facts.policies_not_applied"
         :key="left.policy_id"
@@ -158,104 +176,86 @@ const any = (label) => ({ value: '', label });
         :title="t('legal.guardrail.notApplied', { policy: asWritten(titleOf(left)) })"
         :body="pick(left.reason)"
       />
-      <LeadFigure :label="t('legal.guardrail.waiting')" :metric="{ state: 'ok', value: facts.waiting }" kind="count">
-        <template v-if="oldest" #answer>
-          <p class="oldest">{{ isolateFigures(t('legal.guardrail.oldest', { at: formatDateTime(oldest, locale) })) }}</p>
-        </template>
-        <h3 class="now__title">{{ t('legal.guardrail.ifTried') }}</h3>
-        <dl v-if="spoken" class="now">
-          <div v-for="{ code, count } in outcomes" :key="code">
-            <dt><OutcomeChip kind="would" :code="code" /></dt>
-            <dd class="num">{{ formatNumber(count, { locale }) }}</dd>
-          </div>
-        </dl>
-        <p v-else class="now__none">{{ sentence('without_a_policy') }}</p>
-      </LeadFigure>
-    </ResourceState>
-
-    <PageSection v-if="here.length > 0" :title="t('legal.guardrail.waitingHere')">
-      <WaitingList :holds="here" :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
-    </PageSection>
-    <PageSection v-if="elsewhere.length > 0" :title="t('legal.guardrail.waitingElsewhere')">
-      <WaitingList :holds="elsewhere" named :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
-    </PageSection>
+    </template>
+    <Gripping form="step" :wide="8">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="t('legal.guardrail.waiting')" :wide="12" :grips="grips">
+          <ResourceState :resource="standing" :rows="6">
+            <p class="count num">{{ formatNumber(facts.waiting, { locale }) }}</p>
+            <p v-if="oldest" class="quiet">{{ isolateFigures(t('legal.guardrail.oldest', { at: formatDateTime(oldest, locale) })) }}</p>
+            <h3 class="if">{{ t('legal.guardrail.ifTried') }}</h3>
+            <p v-if="!spoken" class="none">{{ sentence('without_a_policy') }}</p>
+            <GateLanes :lanes="lines" @why="explained = lines.find(({ id }) => id === $event)" />
+          </ResourceState>
+        </Tile>
+      </template>
+      <template v-if="first" #beside="{ grips }">
+        <FirstWaiting :hold="first" :here="isHere" :grips="grips" @answer="answering = first" />
+      </template>
+      <template v-if="isFew" #default><Tile :title="first && isHere ? t('legal.folder.others') : t('legal.guardrail.waitingHere')">
+        <WaitingList :holds="othersHere" narrow :told="isHere ? told : null" :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
+      </Tile></template>
+    </Gripping>
     <StateBlock v-if="holds.blocked.value" :state="holds.state.value" @retry="holds.load()" />
 
-    <PageSection v-if="!standing.blocked.value" :title="t('legal.guardrail.each')" framed>
-      <ResourceState :resource="standing">
-        <DataTable :columns="lineColumns" :rows="lines">
-          <template #cell-operation="{ row }">
-            <span class="name">{{ operation(row.operation) }}</span>
-            <span v-if="row.of" class="under"><bdi>{{ row.of }}</bdi></span>
-            <span v-if="row.decided" class="under">{{ isolateFigures(t('legal.guardrail.lately', { counts: row.decided })) }}</span>
-          </template>
-          <template #cell-would="{ row }">
-            <span class="would">
-              <OutcomeChip kind="would" :code="row.answer.effect" />
-              <UiButton v-if="speaks(row.answer)" size="sm" variant="ghost" @click="explained = row">{{ t('legal.guardrail.whyButton') }}</UiButton>
-            </span>
-          </template>
-          <template #cell-policy="{ row }">
-            <router-link v-if="row.answer.policy" :to="{ name: 'legal.guardrail-policy', params: { policy: row.answer.policy.id } }" class="link"><bdi>{{ titleOf(row.answer.policy) }}</bdi></router-link>
-            <span v-else class="quiet">{{ t('legal.guardrail.noPolicy') }}</span>
-          </template>
-        </DataTable>
-      </ResourceState>
-    </PageSection>
+    <Sheet>
+      <SheetPart v-if="othersHere.length > 0 && !isFew" :title="t('legal.guardrail.waitingHere')">
+        <WaitingList :holds="othersHere" :told="isHere ? told : null" :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
+      </SheetPart>
+      <SheetPart v-if="othersElsewhere.length > 0" :title="t('legal.guardrail.waitingElsewhere')">
+        <WaitingList :holds="othersElsewhere" named :told="isHere ? null : told" :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
+      </SheetPart>
 
-    <PageSection :title="t('legal.guardrail.policies')" framed>
-      <template v-if="mayWrite" #actions>
-        <router-link :to="{ name: 'legal.guardrail-policy-write', params: { policy: 'new' } }" class="link">{{ t('legal.guardrail.write') }}</router-link>
-      </template>
-      <ResourceState :resource="policies">
-        <DataTable
-          :columns="policyColumns"
-          :rows="policyRows"
-          :row-to="(row) => ({ name: 'legal.guardrail-policy', params: { policy: row.id } })"
-          :empty-text="t('legal.guardrail.noPolicies')"
-        >
-          <template #cell-title="{ row }">
-            <router-link :to="{ name: 'legal.guardrail-policy', params: { policy: row.id } }" class="name" @click.stop><bdi>{{ titleOf(row.says) }}</bdi></router-link>
-            <span class="under"><bdi>{{ whose(row) }}</bdi></span>
-          </template>
-          <template #cell-covers="{ row }">{{ row.about.operation ? operation(row.about.operation) : t('legal.guardrail.everyOperation') }}</template>
-          <template #cell-does="{ row }"><OutcomeChip kind="posture" :code="row.says.posture" /></template>
-          <template #cell-state="{ row }">
-            <span class="cell">
-              {{ word('policy_state', row.state) }}
-              <span v-if="row.in_force && row.proposed" class="under">{{ t('legal.guardrail.changeWaits') }}</span>
-              <span v-else-if="row.state === 'in_force'" class="under">{{ isolateFigures(t('legal.guardrail.from', { on: formatDate(row.in_force.in_force_from, locale) })) }}</span>
-            </span>
-          </template>
-        </DataTable>
-      </ResourceState>
-    </PageSection>
-
-    <PageSection :title="t('legal.guardrail.history')">
-      <template v-if="narrowed" #actions>
-        <router-link :to="history.address({}, { alone: true })" class="link">{{ t('legal.frame.clearFilters') }}</router-link>
-      </template>
-      <FilterBar :hidden="history.narrowed(['finding', 'from', 'to'])" class="filters">
-        <UiField :label="t('legal.guardrail.operation')" for-id="guardrail-operation">
-          <UiSelect id="guardrail-operation" :model-value="filters.operation" :options="[any(t('legal.guardrail.everyOperation')), ...allOperations()]" @update:model-value="history.set({ operation: $event })" />
-        </UiField>
-        <UiField :label="t('legal.guardrail.outcome')" for-id="guardrail-effect">
-          <UiSelect id="guardrail-effect" :model-value="filters.effect" :options="[any(t('legal.guardrail.anyOutcome')), ...options('effect')]" @update:model-value="history.set({ effect: $event })" />
-        </UiField>
-        <template #more>
-          <UiField :label="t('legal.guardrail.found')" for-id="guardrail-finding">
-            <UiSelect id="guardrail-finding" :model-value="filters.finding" :options="[any(t('legal.guardrail.anyFinding')), ...found()]" @update:model-value="history.set({ finding: $event })" />
-          </UiField>
-          <UiField :label="t('legal.guardrail.fromDay')" for-id="guardrail-from">
-            <UiInput id="guardrail-from" type="date" :model-value="filters.from" @update:model-value="history.set({ from: $event })" />
-          </UiField>
-          <UiField :label="t('legal.guardrail.toDay')" for-id="guardrail-to">
-            <UiInput id="guardrail-to" type="date" :model-value="filters.to" @update:model-value="history.set({ to: $event })" />
-          </UiField>
+      <SheetPart :title="t('legal.guardrail.policies')" flush>
+        <template v-if="mayWrite" #acts>
+          <UiButton variant="secondary" :to="{ name: 'legal.guardrail-policy-write', params: { policy: 'new' } }">{{ t('legal.guardrail.write') }}</UiButton>
         </template>
-      </FilterBar>
-      <ResourceState :resource="history.resource">
-        <div class="framed">
+        <ResourceState :resource="policies">
+          <DataTable
+            :columns="policyColumns"
+            :rows="policyRows"
+            :row-to="(row) => ({ name: 'legal.guardrail-policy', params: { policy: row.id } })"
+            :empty-text="t('legal.guardrail.noPolicies')"
+          >
+            <template #cell-title="{ row }">
+              <router-link :to="{ name: 'legal.guardrail-policy', params: { policy: row.id } }" class="name" @click.stop><bdi>{{ titleOf(row.says) }}</bdi></router-link>
+              <span class="under"><bdi>{{ whose(row) }}</bdi></span>
+            </template>
+            <template #cell-covers="{ row }">{{ row.about.operation ? operation(row.about.operation) : t('legal.guardrail.everyOperation') }}</template>
+            <template #cell-does="{ row }"><OutcomeChip kind="posture" :code="row.says.posture" /></template>
+            <template #cell-state="{ row }">
+              <span class="cell">{{ stateOf(row)[0] }}<span v-if="stateOf(row)[1]" class="under">{{ isolateFigures(stateOf(row)[1]) }}</span></span>
+            </template>
+          </DataTable>
+        </ResourceState>
+      </SheetPart>
+
+      <SheetPart :title="t('legal.guardrail.history')" flush>
+        <template v-if="narrowed" #acts>
+          <router-link :to="history.address({}, { alone: true })" class="link">{{ t('legal.frame.clearFilters') }}</router-link>
+        </template>
+        <div class="inset">
+          <FilterBar :hidden="history.narrowed(['finding', 'from', 'to'])">
+            <UiField :label="t('legal.guardrail.operation')" for-id="guardrail-operation">
+              <UiSelect id="guardrail-operation" :model-value="filters.operation" :options="[any(t('legal.guardrail.everyOperation')), ...allOperations()]" @update:model-value="history.set({ operation: $event })" />
+            </UiField>
+            <UiField :label="t('legal.guardrail.outcome')" for-id="guardrail-effect">
+              <UiSelect id="guardrail-effect" :model-value="filters.effect" :options="[any(t('legal.guardrail.anyOutcome')), ...options('effect')]" @update:model-value="history.set({ effect: $event })" />
+            </UiField>
+            <template #more>
+              <UiField :label="t('legal.guardrail.found')" for-id="guardrail-finding">
+                <UiSelect id="guardrail-finding" :model-value="filters.finding" :options="[any(t('legal.guardrail.anyFinding')), ...found()]" @update:model-value="history.set({ finding: $event })" />
+              </UiField>
+              <UiField :label="t('legal.guardrail.fromDay')" for-id="guardrail-from">
+                <UiInput id="guardrail-from" type="date" :model-value="filters.from" @update:model-value="history.set({ from: $event })" />
+              </UiField>
+              <UiField :label="t('legal.guardrail.toDay')" for-id="guardrail-to">
+                <UiInput id="guardrail-to" type="date" :model-value="filters.to" @update:model-value="history.set({ to: $event })" />
+              </UiField>
+            </template>
+          </FilterBar>
+        </div>
+        <ResourceState :resource="history.resource">
           <DataTable
             :columns="historyColumns"
             :rows="decisions"
@@ -272,13 +272,14 @@ const any = (label) => ({ value: '', label });
                 <span class="under">{{ isolateFigures(formatDateTime(row.decided_at, locale)) }}</span>
               </span>
             </template>
-            <template #cell-effect="{ row }"><OutcomeChip kind="effect" :code="row.effect" /></template>
-            <template #cell-policy="{ row }"><bdi v-if="row.policy">{{ titleOf(row.policy) }}</bdi><span v-else class="quiet">{{ t('legal.guardrail.noPolicy') }}</span></template>
+            <template #cell-effect="{ row }"><span v-if="isUsual('effect', row)" class="sr-only">{{ word('effect', row.effect) }}</span><OutcomeChip v-else kind="effect" :code="row.effect" /></template>
+            <template #cell-policy="{ row }"><span :class="{ 'sr-only': isUsual('policy', row) }"><bdi v-if="row.policy">{{ titleOf(row.policy) }}</bdi><span v-else class="quiet">{{ t('legal.guardrail.noPolicy') }}</span></span></template>
           </DataTable>
-        </div>
-        <TablePager v-if="(historyMeta?.last_page ?? 1) > 1" :meta="historyMeta" @page="history.set({ page: $event })" @per-page="history.set({ per_page: $event })" />
-      </ResourceState>
-    </PageSection>
+          <div class="inset"><ListNotes :notes="usually" /></div>
+          <TablePager v-if="(historyMeta?.last_page ?? 1) > 1" :meta="historyMeta" @page="history.set({ page: $event })" @per-page="history.set({ per_page: $event })" />
+        </ResourceState>
+      </SheetPart>
+    </Sheet>
 
     <ExplainNotes :title="t('legal.guardrail.howItWorks')" :notes="['reaches_only_this_platform', 'without_a_policy', 'overrides_end'].map(sentence)">
       <p v-if="nobodys.length > 0">{{ sentence('company_without_a_person') }} <bdi>{{ formatList(nobodys, locale) }}</bdi></p>
@@ -293,27 +294,16 @@ const any = (label) => ({ value: '', label });
 </template>
 
 <style scoped>
-.oldest { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.now__title { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.now { display: grid; gap: var(--space-2); margin: 0; }
-.now > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); max-width: 22rem; }
-.now dt, .now dd { margin: 0; }
-.now dd { font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.now__none { margin: 0; }
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
-a.name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.quiet { color: var(--text-muted); }
-.link { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.count { margin: 0; font-size: var(--type-7); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.quiet { margin: 0; color: var(--text-2); }
+p.quiet, .none { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.if { margin: var(--space-6) 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
+.name { font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
+a.name:hover { text-decoration: underline; text-underline-offset: 4px; }
+.under { display: block; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-2); }
+.link { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); text-underline-offset: 4px; }
 .cell { display: inline-block; }
-.to-do { margin: 0 0 var(--space-4); max-width: 52rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-.would { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.filters { margin-block-end: var(--space-3); }
-@media (max-width: 640px) {
-    .cell { text-align: end; }
-    .would { justify-content: flex-end; }
-}
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-}
+.inset { padding-inline: var(--table-inset); }
+.to-do { margin: 0 0 var(--space-5); max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); }
+@media (max-width: 640px) { .cell { text-align: end; } }
 </style>

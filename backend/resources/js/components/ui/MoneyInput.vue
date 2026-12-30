@@ -29,7 +29,7 @@ const currency = defineModel('currency', { type: String, default: '' });
 </template>
 
 <style scoped>
-.money { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding-inline-end: var(--space-1); border: 1px solid var(--well-rim); border-radius: var(--space-4); background: var(--well); box-shadow: var(--well-shade); transition: border-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
+.money { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding-inline-end: var(--space-1); border: 1px solid var(--well-rim); border-radius: var(--corner-inner); background: var(--well); box-shadow: var(--well-shade); transition: border-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
 .money:focus-within { border-color: var(--reached); box-shadow: var(--halo); }
 .money--wrong { border-color: var(--critical); }
 .money > .money__amount, .money > .money__code { border: 0; outline: 0; background-color: transparent; box-shadow: none; }

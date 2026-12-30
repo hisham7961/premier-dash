@@ -28,6 +28,11 @@
     "with": {
       "filter:AbcPage": "What is measured and by whom it is ranked, in the bar with the companies and the days",
       "part:abc/FewAndMuch": "The classes as cells above and as shares below, with the bands that join them"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Seven of sixteen carry this share: the drawing of the few against the many says it before any number is read. The ranking under it wears the hue of its class, and its button opens the same rows with class, share and cumulative share, which could be seen nowhere before."
     }
   },
   "web:dashboard": {
@@ -120,6 +125,11 @@
     },
     "with": {
       "part:insights/DecisionRows": "A kept finding as a row: what it says now, what was decided, and the acts on it"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The days line says which matter falls due first and it stands on lime with its act; how many have no date is said beside the count, and the rest are called the others. Dates say that they are the day a decision was noted. Before, this was a list without an order."
     }
   },
   "web:definitions": {
@@ -157,6 +167,11 @@
     },
     "with": {
       "dialog:explorer.saveTitle": "A question is kept under a name of its own, asked once"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "What was a wall of some 180 pills is a question read as a sentence, with four to begin from and one matter of the catalogue at a time. I ran revenue and profit by customer, read the bars and the conditions under them, and opened the saving of it: name, purpose, the question in its own hues, and whom it is shared with."
     }
   },
   "web:exports": {
@@ -198,6 +213,11 @@
         "looked": "dc0 chose findings in the list on 8503, wide and on a phone, Arabic and English, and read the facts of budget and cash findings"
       },
       "part:marks/Orbit": "Every check as a body on the ring of its group, coloured by what it found; in a narrow place a picture, with the same checks by name behind a fold"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Seventeen checks go round one picture, each by its state, with eleven findings in the middle; beside it the gravest matter stands on lime with what was spent against its budget as two bars. On a phone a row pressed opens that same reading with a way back. The release before was a stack of thirteen equal cards."
     }
   },
   "web:reports": {
@@ -250,6 +270,11 @@
       "filter:StatisticsPage": "All the history on hand as one press, and with or without tax, beside the matters",
       "part:StatisticsPanelCard": "One answer with the forms it can take; the leading one of a course stands as columns",
       "part:layout/Wall": "The wall that gives the first answer the most room and the others their turns"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The columns of revenue lead with their highest days named, companies beside them on violet, and each answer turns from drawing to table on the spot. In Arabic a unit called Box of 24 now stays one name in the sentence that says why quantities are not added. On a phone five rows of controls come before the first figure."
     }
   },
   "web:subscriptions": {
@@ -268,6 +293,11 @@
       "tabs:SubscriptionsPage.view": "Movement, renewals, cohorts and coverage as one bar; what is not observed is said beside it once",
       "part:charts/HeatGrid": "The cohorts kept over the months as a grid of heat, with its table for a reader",
       "part:marks/Reaches": "What falls due within seven, fourteen, thirty, sixty and ninety days as reaches of one line"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Seen with nothing recorded, where it says so and what is missing, and filled with invented answers in all four views: the opening book falling and rising to the closing one, renewals on a line with today, cohorts as a grid with hatched months to come, and reach of the record. Days and months are written as such."
     }
   },
   "web:targets": {

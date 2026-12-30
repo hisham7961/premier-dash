@@ -37,7 +37,7 @@ test('each figure above the register opens the papers it counted, and an empty f
     await register(answer, {}, async (page) => {
         assert.deepEqual(narrowedBy(page), {});
 
-        const views = page.all('button').filter((one) => /^\d+(To check|Ended|Ending within 60 days|In use|Under a legal hold)$/.test(one.text().replace(/\s*\n\s*/g, '')));
+        const views = page.all('button').filter((one) => /^(?:\d+(To check|Ending within 60 days|In use|Under a legal hold)|Ended\d+)$/.test(one.text().replace(/\s*\n\s*/g, '')));
         assert.equal(views.length, 5);
         const lapsed = views.find((one) => one.text().includes('Ended'));
         assert.match(lapsed.text(), /1/, 'the view says how many it holds');

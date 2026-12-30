@@ -73,3 +73,28 @@ these pages next. In brands stands also that the tour did not press "confirm" an
 Faults of that proof that stand: "{words}" in the hint of a list with an open search (it is what the server wants, and reads like a hole);
 "Medium" in Arabic on the gaps and "راقب عن قرب" in English on the answers to rivals (both kept so by the server); the name of the centre's
 page in `frame/PagesRow` cut on a phone (shared). The word "us" of the field of rivals has a ground of its own now.
+
+## Fourth hand (30 December, part 2 of 2: brands, brand, budget, find, finds, watchlist, watchlists, watched, research, run, knowledge, readPage, exclusions, gaps, accountability, channels, presenceSite, presenceAdvice)
+
+- Brands: the field is the register; goods lie in shelves by category and a shelf is ticked whole (`know/TickShelves`, also in the knowledge). A brand: each country once, with proof, since when and its acts (`BrandLands`).
+- Knowledge: pressing a part of the drawing reads its statements under it (`KnownParts` v-model, `SectionStatements :chosen`).
+- Budget: every limit in one block (`UseScales slim`), the day and one run folded (`LimitsClose`), budgets beside sources.
+- Finds: each place once with its fit, and every time it was found beside it (`look/FoundPlaces`).
+- Watchlists: the signal names every kind of waiting. A list: rules beside the lanes, the one change folded. A followed thing: its value large over the lane since the last visit (`SeenLanes bare`).
+- Research and one search: words that left are underlined by where each is from (`look/OriginWords`, `OriginKey` once over them, `SentWords`); searches stand by what was looked for (`RunsByKind`); sites read by what came of the visit (`ReadPlaces`).
+- Accountability: a disc for each decision up to twelve (`CarriedOut`); a lesson large in its own words (`LessonRows`).
+- A site: its pages by kind, three to a row, the time as a bar (`SitePages`). Advice: two beside each other.
+- Looked at and left as they stand: find, gaps, channels, exclusions, readPage.
+- `ScoreRose` says what each part adds, and how much is known also where there is no score.
+
+Proof RUN 52636972454 (ten pages of the third hand) is worked through; its reasons stand in the known file. Proofs not read yet: RUN 52646936644 (the 18 pages above) and RUN 52648727519 (rival, rivalsCompare, rivalsChanges, assets, coverage, brandScore, after `ScoreRose`).
+
+## Judged (30 December, judge-ds1: rivals, rival, rivalsCompare, rivalsChanges, presence, presenceSite, presenceAdvice, brandScore, channels, reputation, brands, brand, assets, gaps)
+
+- The fourteen pass and have their words. Their dialogs, filters and tabs that stand on the phone as well are not closed here: they wait for the phone pieces.
+- Built anew while judging, so somebody else looks once more: the record of a change and of an outlook (`EffectRecord`, `ResponseChoices`) and of an answer (`ResponseRecord`), all on `SaidRecord`.
+- `BesideLanes` names once whom nothing is known of and says in one line what is the same for all. `LawCard` stands in two columns where it has 760 pixels. `ChannelPosts` has no column nobody fills.
+- Shared: `figureText` keeps the size in a name ("Serum 30 ml") and an address whole; `UiField` runs its hint through it; placeholders in `UiInput`, `SearchBox` and `PickSeveral` have room for the dots under the line.
+- The phone's own `isolateFigures` (Dart) does not know the size in a name nor an address yet.
+
+Proofs RUN 52646936644 and RUN 52648727519 have come (parts strategy-a5a41189 and strategy-c67498a1). On brand, brands and rivalsChanges what they call gone was opened by hand and stands; the rest is replaced by the proof of this hand.

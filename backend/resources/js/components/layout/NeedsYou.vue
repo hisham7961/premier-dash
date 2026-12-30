@@ -35,6 +35,8 @@ const props = defineProps({
 const openable = useOpenable();
 const first = computed(() => props.items[0] ?? null);
 const others = computed(() => props.items.slice(1));
+/** An address breaks after a stroke or a point, and never in the middle of a word. */
+const named = computed(() => { const title = first.value?.title ?? ''; return /^\S+[./]\S+$/.test(title) ? title.match(/[^./]+[./]?|[./]/g) : [title]; });
 </script>
 
 <template>
@@ -42,7 +44,7 @@ const others = computed(() => props.items.slice(1));
     <Piece v-if="first" as="article" class="needs__first on-signal" hue="lime" :grips="grips ?? {}">
       <div class="needs__top">
         <div class="needs__kind"><h2 class="needs__name"><UiIcon v-if="first.icon" :name="first.icon" :size="16" />{{ first.kind ?? title }}</h2><strong v-if="first.when"><bdi>{{ first.when }}</bdi></strong></div>
-        <p v-if="first.title && !first.figure" class="needs__title" :class="{ 'needs__title--long': first.title.length > 40 }"><RouterLink v-if="openable(first.to)" :to="openable(first.to)">{{ first.title }}</RouterLink><template v-else>{{ first.title }}</template></p>
+        <p v-if="first.title && !first.figure" class="needs__title" :class="{ 'needs__title--long': first.title.length > 40 }"><RouterLink v-if="openable(first.to)" :to="openable(first.to)"><template v-for="(part, at) in named" :key="at"><wbr v-if="at > 0">{{ part }}</template></RouterLink><template v-for="(part, at) in named" v-else :key="at"><wbr v-if="at > 0">{{ part }}</template></p>
         <p v-else-if="first.figure" class="needs__figure big"><FigureText :metric="first.figure.metric" :kind="first.figure.kind ?? 'money'" /></p>
       </div>
       <div class="needs__under">
@@ -90,7 +92,7 @@ const others = computed(() => props.items.slice(1));
 .needs__says { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; }
 /* The reading of a figure stands under its figure; what else the matter carries keeps the foot of the block. */
 .needs__says:has(> .needs__title--under) { justify-content: flex-start; }
-.needs__says:has(> .needs__title--under) > :not(.needs__title, .needs__note) { margin-block-start: auto; }
+.needs__title--under ~ :not(.needs__title, .needs__note) { margin-block-start: auto; }
 .needs__note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-3); }
 .needs__way { flex: none; inline-size: 52px; block-size: 52px; }
@@ -113,7 +115,7 @@ a.needs__row:hover .needs__rowName { text-decoration: underline; }
 @media (min-width: 720px) and (max-width: 1099px) {
     .needs { grid-column: 1 / -1; }
     .needs:not(.needs--grips):has(> .needs__first + .needs__rest) { flex-direction: row; }
-    .needs:not(.needs--grips):has(> .needs__first + .needs__rest) > * { flex: 1 1 0; min-inline-size: 0; }
+    .needs__first:has(+ .needs__rest), .needs__first + .needs__rest { flex: 1 1 0; min-inline-size: 0; }
 }
 
 /* In the tongue: the head stands over the shoulder of what leads, and the rest keeps to its own side. */

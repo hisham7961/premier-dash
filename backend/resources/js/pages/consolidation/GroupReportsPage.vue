@@ -40,7 +40,7 @@ const asks = computed(() => !group.value.archived_at && may.value.see_figures &&
 </script>
 
 <template>
-  <GroupPage :subtitle="t('consolidation.reports.subtitle')">
+  <GroupPage :purpose="t('consolidation.reports.subtitle')">
     <template #actions>
       <UiButton v-if="asks" variant="primary" size="sm" :loading="asking.opening.value === 'report'" @click="askForReport">{{ t('consolidation.ask.title') }}</UiButton>
     </template>

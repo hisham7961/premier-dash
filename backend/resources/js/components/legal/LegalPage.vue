@@ -130,7 +130,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
   <PageBody>
     <LegalTrail :whose="owner" :within="within" />
     <InBar v-if="record" place="scope"><ScopePill v-if="!entity || isNarrowed" /></InBar>
-    <RecordHead v-if="record && heads === 0" :kind="record" :name="title" :under="under" :figure-label="figureLabel" :told="told" :stands-in="standsIn" :stands="stands">
+    <RecordHead v-if="record && heads === 0" :kind="record === title ? null : record" :name="title" :under="under" :figure-label="figureLabel" :told="told" :stands-in="standsIn" :stands="stands">
       <template v-if="$slots.figure" #figure><slot name="figure" /></template>
       <template v-if="$slots.says" #says><slot name="says" /></template>
       <template v-if="$slots.course" #course><slot name="course" /></template>

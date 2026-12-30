@@ -20,7 +20,7 @@
 @media (min-width: 720px) and (max-width: 1099px) {
     .tiles { grid-auto-flow: row dense; }
     /* And where only halves stand, the odd one at the end takes its row. */
-    .tiles:not(:has(> .tile--row)) > :deep(:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+    .tiles > :deep(:last-child:nth-child(odd):not(.tile--row, .tile--row ~ *)) { grid-column: 1 / -1; }
     /* So does the one that stands alone under a tile of a whole row. */
     .tiles > :deep(.tile--row:first-child + :last-child) { grid-column: 1 / -1; }
 }

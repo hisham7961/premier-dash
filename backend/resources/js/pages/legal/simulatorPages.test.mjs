@@ -184,10 +184,10 @@ test('the list says what each scenario is about, where, and whether it became th
         scenario({ id: 9, name: 'Moving the order desk', scenario_type: 'relocation', scenario_type_label: 'Moving sales between companies', is_about_a_prospect: false, places: Object.values(places), runnable: false, is_mine: false, author: 'Mariam' }),
     ], meta: {} } }));
 
-    assert.match(text, /Six people in Dubai ?Hiring people\n?A company not yet formed ?United Arab Emirates\n?Draft\n?Dec 21, 2026/);
+    assert.match(text, /Six people in Dubai ?Hiring people( ?\d[^\n]*)?\n?A company not yet formed ?United Arab Emirates\n?Draft\n?Dec 21, 2026/);
     assert.match(text, /Dividend of the year ?Paying a dividend\n?First Trading Company W\.L\.L\. ?Kuwait\n?Adopted as the plan\n?Not yet/);
     assert.match(text, /A strong year ?Selling more\n?The companies in view ?Kuwait/);
-    assert.match(text, /Moving the order desk ?Moving sales between companies\n?Kuwait, United Arab Emirates\n?Cannot be worked out\n?Dec 21, 2026 ?Written by Mariam/);
+    assert.match(text, /Moving the order desk ?Moving sales between companies\n?Kuwait, United Arab Emirates ?Written by Mariam\n?Cannot be worked out\n?Dec 21, 2026/);
 });
 
 test('two ticked scenarios are opened side by side, and one alone is not', async () => {
@@ -367,7 +367,7 @@ test('the page leads with one supposed figure, says once that it is supposed, an
 test('duties that would apply come first, then those that wait for an answer, and what no rule answers is not one of them', async () => {
     const text = await read(PAGE, answers());
 
-    assert.match(text, /Renew the licence ?EXAMPLE-RENEWAL, every year\n?Returns and filings\n?Would apply\n?Register as an employer\n?Employer duties\n?Would apply\n?A branch is a taxable presence ?Turns on: Opened as a branch\n?Taxable presence\n?Not settled/);
+    assert.match(text, /Would apply\n?Returns and filings\n?Renew the licence ?EXAMPLE-RENEWAL, every year\n?Employer duties\n?Register as an employer\n?Not settled\n?A branch is a taxable presence ?Turns on: Opened as a branch ?Taxable presence/);
     assert.match(text, /2 rules on file would not apply\n?Rules for a hundred people\n?Register the branch/);
     assert.match(text, /What no approved rule answers\n?No approved rule here covers end-of-service pay\./);
     assert.match(text, /Opened as a branch\n?Asked by: A branch is a taxable presence/);
@@ -419,8 +419,8 @@ test('a payment has the day the scenario gives it, and one without a day says wh
         costs: { total: null, as_of: '2026-08-24', currency: 'AED', items: [{ dimension: 'formation_cost', jurisdiction_id: EMIRATES, components: [{ label: 'Licence', label_ar: 'رخصة', native_figure: money('14000.00', { currency: 'AED', decimals: 2 }) }], as_of: '2026-08-24', source_locator: 'Example schedule, page 4', needs_expert_verification: true }] },
     }) }));
 
-    assert.match(text, /Formation cost ?Licence: 14,000\.00 AED ?Read on Aug 24, 2026 in Example schedule, page 4 ?[^\n]*\n?Mar 12, 2027\n?14,000\.00 ?AED/);
-    assert.match(text, /Renewal\n?No date\n?9,000\.00 ?AED/);
+    assert.match(text, /Formation cost ?14,000\.00 ?AED ?Mar 12, 2027 ?Licence: 14,000\.00 AED ?Read on Aug 24, 2026 in Example schedule, page 4 ?Not checked/);
+    assert.match(text, /Renewal ?9,000\.00 ?AED ?No date/);
     assert.match(text, /Renewal: It is paid every year\.\n?Employer contributions: It is paid through the year\.\n?Nobody has looked up what these cost: Closing down\./);
     assert.match(text, /See these payments on the cash flow/);
 });
@@ -616,7 +616,7 @@ test('what nobody stated is listed beside the way back to the question, and no t
     };
     const asked = answers({ '/legal/simulations/7/outcome': added(effect, { tax: { liability: missing, trace: [] } }) });
     const text = await read(PAGE, asked, {}, async (page) => {
-        assert.match(page.text(), /What is not known yet[\s\S]*Change the question\n?What the licence costs is not stated\./);
+        assert.match(page.text(), /Change the question\n?Copy\n?What is not known yet\n?What the licence costs is not stated\./);
         assert.doesNotMatch(page.text(), /What it does to First Trading/);
     });
     assert.equal(text.split(licence[0]).length - 1, 1);
@@ -700,7 +700,7 @@ test('an earlier run shows what was said then and whether it still comes to the 
     assert.match(text, /it no longer comes to the same answer/);
     assert.match(text, /700,000\.00 ?AED/);
     // The cash flow would work out today's answer, so an earlier one does not offer it as its own.
-    assert.match(text, /Employer contributions\n?Mar 12, 2027/);
+    assert.match(text, /Employer contributions ?70,000\.00 ?AED ?Mar 12, 2027/);
     assert.doesNotMatch(text, /829,560|Ask for approval|Change the question|on the cash flow/);
     assert.match(text, /3 times, last on Dec 2, 2026[^\n]*under the rules of Dec 1, 2026 ?\n?Shown now/);
 

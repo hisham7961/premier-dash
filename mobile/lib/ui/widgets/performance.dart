@@ -492,6 +492,7 @@ class _Earnings extends StatelessWidget {
               if (i > 0) const SizedBox(height: 14),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.four,
                 children: [
                   Expanded(
                     child: _Earning(performance: performance, id: shown[i]),

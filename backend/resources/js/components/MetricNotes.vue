@@ -56,8 +56,7 @@ const known = computed(() =>
 <style scoped>
 .notes { margin-block-start: var(--space-2); }
 .notes__item + .notes__item {
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--line);
+    padding-block-start: var(--space-4);
 }
 .notes__label {
     margin: 0;

@@ -76,6 +76,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       ),
       body: AsyncView<InsightsAnswer>(
         key: _view,
+        skeleton: const PageShape(),
         load: () => widget.auth.intelligence.insights(widget.filters.analyticsQuery),
         builder: (context, answer, state) =>
             _Body(answer: answer, auth: widget.auth, onDecide: _decide),

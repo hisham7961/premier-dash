@@ -19,7 +19,10 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     /** The record's own title. A page of the group itself has the group's name. */
     title: { type: String, default: null },
+    /** What is told of the record: its kind and its days. */
     subtitle: { type: String, default: null },
+    /** What a page of the group is there for. */
+    purpose: { type: String, default: null },
 });
 
 const { t, locale } = useI18n();
@@ -44,7 +47,7 @@ const tabs = computed(() => {
 <template>
   <PageBody>
     <LegalTrail :whose="props.title === null ? null : name" />
-    <PageHeader :title="props.title ?? name" :subtitle="subtitle" :show-scope="false">
+    <PageHeader :title="props.title ?? name" :subtitle="subtitle" :purpose="purpose" :show-scope="false">
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <ModuleTabs v-if="props.title === null" :tabs="tabs" :label="name" />
