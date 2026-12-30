@@ -216,12 +216,18 @@ const truncation = computed(() => (dropped.value > 0 ? tn('cashFlow.bucketsWitho
 const under = computed(() => plan.value?.first_shortfall ?? null);
 const underName = computed(() => t({ week: 'cashFlow.goesUnder.week', month: 'cashFlow.goesUnder.month' }[plan.value?.horizon?.grain] ?? 'cashFlow.goesUnder.day'));
 const dayOf = (first) => (plan.value?.horizon?.grain === 'month' ? formatBucket(first, 'month', locale.value, { long: true }) : formatDate(first, locale.value));
+/** Where the horizon ends at its lowest the two are one figure, said once under both names. */
+const same = (one, other) => isAvailable(one) && isAvailable(other) && one.value === other.value;
+const endsLowest = computed(() => same(plan.value?.closing_cash, plan.value?.minimum_cash));
+const endsLowestPlanned = computed(() => same(plan.value?.closing_cash_with_assumptions, plan.value?.minimum_cash_with_assumptions));
+const lowName = computed(() => t(endsLowest.value ? 'cashFlow.minimumAndClosing' : 'cashFlow.minimumLabel'));
+/** Where the lowest balance is not known every balance after the first is not either: the reason leads, and no row of words repeats it. */
 const facts = computed(() => [
     { key: 'opening', label: t('cashFlow.openingTitle'), metric: plan.value.opening_cash },
-    { key: 'closing', label: t('cashFlow.closing'), metric: plan.value.closing_cash },
-    ...(plan.value.has_assumptions ? [{ key: 'closing_planned', label: t('cashFlow.closingWithAssumptions'), metric: plan.value.closing_cash_with_assumptions }] : []),
-    ...(plan.value.has_assumptions ? [{ key: 'planned', label: t('cashFlow.minimumWithAssumptions'), metric: plan.value.minimum_cash_with_assumptions }] : []),
-]);
+    ...(endsLowest.value ? [] : [{ key: 'closing', label: t('cashFlow.closing'), metric: plan.value.closing_cash }]),
+    ...(plan.value.has_assumptions && !endsLowestPlanned.value ? [{ key: 'closing_planned', label: t('cashFlow.closingWithAssumptions'), metric: plan.value.closing_cash_with_assumptions }] : []),
+    ...(plan.value.has_assumptions ? [{ key: 'planned', label: t(endsLowestPlanned.value ? 'cashFlow.minimumAndClosingPlanned' : 'cashFlow.minimumWithAssumptions'), metric: plan.value.minimum_cash_with_assumptions }] : []),
+].filter(({ metric }) => isAvailable(metric) || isAvailable(plan.value.minimum_cash)));
 
 /** The period in which most goes out: one of the rows below, picked out and not worked out. */
 const heaviest = computed(() => {
@@ -277,9 +283,12 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
         -->
         <InBar place="scope">
             <SegmentedTabs v-model="horizon" :options="presets" :aria-label="t('cashFlow.horizonLabel')" />
+        </InBar>
+        <!-- In a hand the bar has room for the days alone; what the day that leads was counted on stands over it, in sight. -->
+        <component :is="isNarrow ? 'div' : InBar" v-bind="isNarrow ? { class: 'counted' } : { place: 'scope' }">
             <SegmentedTabs v-model="basis" :options="bases" :aria-label="t('cashFlow.basisLabel')" />
             <SegmentedTabs v-if="scenarios.length" v-model="scenario" :options="scenarios" :aria-label="t('cashFlow.scenarioLabel')" />
-        </InBar>
+        </component>
 
         <AlertBanner v-if="notLaidIn.length > 0" :title="t('cashFlow.supposed.cannot')">
             <p v-for="reason in notLaidIn" :key="reason" class="definition">{{ isolateFigures(reason) }}</p>
@@ -310,14 +319,14 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
             -->
             <LeadArea
                 :form="heaviest ? 'bay' : null" across :reach="104" :rows="[500, 60]"
-                class="course" :class="{ 'course--day': under }" :label="under ? underName : t('cashFlow.minimumLabel')"
+                class="course" :class="{ 'course--day': under }" :label="under ? underName : lowName"
                 :period="t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) })"
                 :metric="plan.minimum_cash"
                 :statement="under ? dayOf(under) : null"
                 :facts="facts"
             >
                 <template #change>
-                    <p v-if="under" class="low"><span>{{ t('cashFlow.minimumLabel') }}</span><b class="big"><FigureText :metric="plan.minimum_cash" reason /></b></p>
+                    <p v-if="under" class="low"><span>{{ lowName }}</span><b class="big"><FigureText :metric="plan.minimum_cash" reason /></b></p>
                     <span v-if="plan.minimum_on && plan.minimum_on !== under">{{ lowestOn(plan.minimum_on) }}</span>
                     <StatusChip v-if="plan.shortfall_only_with_assumptions" tone="warning" :label="t('cashFlow.onlyWithAssumptions')" />
                     <StatusChip v-else-if="!under && plan.minimum_cash?.state === 'ok'" tone="positive" :label="t('cashFlow.noShortfall')" />
@@ -411,6 +420,8 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
     .course :deep(.area__facts) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
     .course :deep(.area__facts dd) { font-size: var(--type-3); }
 }
+.counted { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.counted :deep(.seg__item) { padding-inline: var(--space-2); }
 .definition { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .most__sum { margin: auto 0 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .most__in { margin: 0; font-size: var(--type-1); }
