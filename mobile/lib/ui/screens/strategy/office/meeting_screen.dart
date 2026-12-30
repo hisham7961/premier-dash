@@ -7,12 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/api_client.dart';
 import '../../../../core/voice.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
 import '../../assistant_screen.dart';
 import '../../exports_screen.dart';
@@ -21,10 +20,11 @@ import '../../legal/compliance_pieces.dart';
 import '../parts/asked_acts.dart';
 import '../parts/asking.dart' show LinkStart;
 import '../parts/said.dart';
-import '../parts/words.dart' show PartsBelow;
+import '../parts/words.dart' show beside;
 import '../strategy_modules.dart' show numberIn;
 import '../strategy_page.dart';
 import 'brief_work.dart';
+import 'meeting_answers.dart';
 import 'office_parts.dart';
 import 'write_brief.dart';
 
@@ -62,7 +62,6 @@ class _OfficeScreenState extends State<OfficeScreen> {
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) => [
-      ProseText(_t(context, 'subtitle'), style: Theme.of(context).textTheme.bodySmall),
       _Office(
         desk: OfficeDesk(auth: widget.auth, filters: widget.filters, subject: subject),
         named: numberIn(_start.of(subject), 'meeting'),
@@ -96,44 +95,48 @@ class _OfficeState extends State<_Office> {
   @override
   Widget build(BuildContext context) => AsyncSection<List<Json>>(
     load: widget.desk.repository.meetings,
-    rows: 6,
+    shape: const LeadShape(),
     builder: (context, meetings) {
       final running = meetings.where((one) => one['ended_at'] == null).firstOrNull;
       final chosen = _chosen ?? shareOf(running?['id'])?.toInt();
       final earlier = meetings.where((one) => one['id'] != chosen).toList();
+      final begins = running == null
+          ? _Begin(desk: widget.desk, onOpened: _opened, isFirst: chosen == null)
+          : null;
+      final before = earlier.isEmpty ? null : _earlier(context, earlier);
 
-      return PartsBelow([
-        if (chosen != null)
-          _Room(
-            key: ValueKey('meeting $chosen'),
-            id: chosen,
-            desk: widget.desk,
-            microphone: widget.microphone,
-            onLeave: () => setState(() => _chosen = null),
-          ),
-        if (running == null) _Begin(desk: widget.desk, onOpened: _opened),
-        if (earlier.isNotEmpty)
-          RowsCard(
-            title: _t(context, 'earlier'),
-            most: 5,
-            rows: [
-              for (final one in earlier)
-                RowTile(
-                  title: sentence(context, mapOf(one['brief'])['title']) ?? '',
-                  chips: [
-                    if (one['ended_at'] == null) StateChip(_t(context, 'running'), Signal.positive),
-                  ],
-                  lines: [_when(context, one)],
-                  onTap: widget.desk.tap(
-                    context,
-                    '/strategy/office?meeting=${one['id']}'
-                    '&entity=${widget.desk.subject.company['id']}',
-                  ),
-                ),
-            ],
-          ),
-      ]);
+      return chosen == null
+          ? Sides([?begins, if (before != null) Aside(before)])
+          : _Room(
+              key: ValueKey('meeting $chosen'),
+              id: chosen,
+              desk: widget.desk,
+              microphone: widget.microphone,
+              onLeave: () => setState(() => _chosen = null),
+              besides: [?begins, ?before],
+            );
     },
+  );
+
+  Widget _earlier(BuildContext context, List<Json> earlier) => RowPanel(
+    title: _t(context, 'earlier'),
+    children: [
+      ShortList(first: 3, [
+        for (final one in earlier)
+          EntryRow(
+            name: sentence(context, mapOf(one['brief'])['title']) ?? '',
+            about: _when(context, one),
+            state: one['ended_at'] == null
+                ? NewsMark(_t(context, 'running'), news: News.good)
+                : null,
+            goesOn: true,
+            onTap: widget.desk.tap(
+              context,
+              '/strategy/office?meeting=${one['id']}&entity=${widget.desk.subject.company['id']}',
+            ),
+          ),
+      ]),
+    ],
   );
 }
 
@@ -143,10 +146,13 @@ String _when(BuildContext context, Json meeting) => meeting['ended_at'] == null
 
 /// Opening one over the latest daily brief, or having that brief written first.
 class _Begin extends StatefulWidget {
-  const _Begin({required this.desk, required this.onOpened});
+  const _Begin({required this.desk, required this.onOpened, required this.isFirst});
 
   final OfficeDesk desk;
   final Future<void> Function(Json meeting) onOpened;
+
+  /// No meeting is in view, and beginning one is what the page is for.
+  final bool isFirst;
 
   @override
   State<_Begin> createState() => _BeginState();
@@ -159,33 +165,56 @@ class _BeginState extends State<_Begin> with Acts {
       act(() async => widget.onOpened(await widget.desk.repository.meet(_language)));
 
   @override
-  Widget build(BuildContext context) => SectionCard(
-    title: _t(context, 'start'),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        ProseText(_t(context, 'startBody'), style: Theme.of(context).textTheme.bodySmall),
-        ChoiceField(
-          label: _t(context, 'language'),
-          value: _language,
-          required: true,
-          choices: [
-            for (final one in const ['ar', 'en'])
-              (one, say(context, 'settings.languages.$one'), null),
-          ],
-          onChanged: (language) => setState(() => _language = language ?? _language),
-        ),
-        FilledButton(onPressed: busy ? null : _open, child: Text(_t(context, 'open'))),
-        RefusalNote(refusals),
-        if (refused?.problems.contains('no_brief_yet') ?? false)
-          WriteBrief(desk: widget.desk, onWritten: _open),
-      ],
+  Widget build(BuildContext context) => Tile(
+    rank: widget.isFirst ? Rank.lead : Rank.usual,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (widget.isFirst) const QuestionsAhead(),
+          Semantics(
+            header: true,
+            child: Text(
+              _t(context, 'start'),
+              style: widget.isFirst ? context.type.headlineSmall : context.type.titleSmall,
+            ),
+          ),
+          ProseText(
+            _t(context, 'startBody'),
+            style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+          ),
+          Semantics(
+            label: _t(context, 'language'),
+            container: true,
+            explicitChildNodes: true,
+            child: Segments<String>(
+              choices: [
+                for (final one in const ['ar', 'en'])
+                  (one, say(context, 'settings.languages.$one')),
+              ],
+              chosen: _language,
+              isWide: true,
+              onChoose: (language) => setState(() => _language = language),
+            ),
+          ),
+          Act(
+            _t(context, 'open'),
+            kind: widget.isFirst ? ActKind.main : ActKind.usual,
+            isUnderWay: busy,
+            isWide: true,
+            onPressed: _open,
+          ),
+          RefusalNote(refusals),
+          if (refused?.problems.contains('no_brief_yet') ?? false)
+            WriteBrief(desk: widget.desk, onWritten: _open),
+        ],
+      ),
     ),
   );
 }
 
-/// One meeting: whose brief it is over, asking on, the answers out of the brief, and the reports beside it.
+/// One meeting: the answers out of its brief, what waits gripping into them, asking on, and the reports beside it.
 class _Room extends StatelessWidget {
   const _Room({
     super.key,
@@ -193,12 +222,16 @@ class _Room extends StatelessWidget {
     required this.desk,
     required this.microphone,
     required this.onLeave,
+    required this.besides,
   });
 
   final int id;
   final OfficeDesk desk;
   final Microphone? microphone;
   final VoidCallback onLeave;
+
+  /// Beginning another one, and the earlier ones.
+  final List<Widget> besides;
 
   Future<Json?> _load() async {
     try {
@@ -212,91 +245,129 @@ class _Room extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AsyncSection<Json?>(
     load: _load,
-    rows: 6,
-    panel: true,
+    shape: const LeadShape(),
     builder: (context, meeting) => meeting == null
-        ? NoteBox(
-            title: _t(context, 'missing'),
-            lines: [_t(context, 'missingBody')],
-            action: LinkLine(_t(context, 'toList'), onLeave),
-          )
-        : PartsBelow([
-            _head(context, meeting),
-            _Talk(meeting, id: id, desk: desk, microphone: microphone),
-            for (final one in rowsOf(meeting['answers'])) ..._answer(context, one, meeting),
-            _Reports(meeting, id: id, desk: desk),
-          ]),
+        ? Sides([
+            Tile(
+              child: Blank(
+                sign: Signs.lock,
+                title: _t(context, 'missing'),
+                body: _t(context, 'missingBody'),
+                act: Act(_t(context, 'toList'), onPressed: onLeave),
+              ),
+            ),
+            for (final one in besides) Aside(one),
+          ])
+        : _whole(context, meeting),
   );
 
-  Widget _head(BuildContext context, Json meeting) {
+  Widget _whole(BuildContext context, Json meeting) {
+    // It is an answer to one of the six, and what the reader has to do.
+    final asked = rowsOf(meeting['answers'])
+        .where(
+          (one) =>
+              howMany(one['waiting_count']) > 0 || howMany(one['parts_that_could_not_say']) > 0,
+        )
+        .firstOrNull;
+    final waiting = {
+      'first': asked?['waiting'],
+      'count': asked?['waiting_count'],
+      'has_more': asked?['waiting_has_more'],
+      'parts_that_could_not_say': asked?['parts_that_could_not_say'],
+    };
+    final first = rowsOf(waiting['first']);
+    final more = waiting['has_more'] == true;
+    final much = '${countOf(context, howMany(waiting['count']))}${more ? '+' : ''}';
+    Widget lead([Cuts? grip]) =>
+        MeetingAnswers(meeting, desk: desk, over: _over(context, meeting), grip: grip);
+    Widget foremost([Cuts? grip]) => Foremost(first.first, desk: desk, grip: grip, much: much);
+
+    return Sides([
+      if (first.isEmpty)
+        lead()
+      else if (Gripping.isFor(context))
+        Gripping(above: lead, below: foremost, share: 0.43)
+      else ...[
+        lead(),
+        foremost(),
+      ],
+      if (asked != null && first.isEmpty) WaitingCard(waiting, desk: desk),
+      Aside(_Talk(meeting, id: id, desk: desk, microphone: microphone)),
+      if (first.length > 1)
+        RowsCard(
+          title: Strings.of(context)('strategy.phone.tower.after'),
+          most: 3,
+          foot: [
+            SaidLines([
+              sayMany(context, more ? 'waiting.allAndMore' : 'waiting.all', waiting['count'], {
+                'shown': countOf(context, first.length),
+              }),
+              if (howMany(waiting['parts_that_could_not_say']) case final couldNot
+                  when couldNot > 0)
+                sayMany(context, 'waiting.couldNot', couldNot),
+            ], isQuiet: true),
+          ],
+          rows: [for (final one in first.skip(1)) WaitingRow(one, desk: desk)],
+        ),
+      Aside(_Reports(meeting, id: id, desk: desk)),
+      for (final one in besides) Aside(one),
+      if (meeting['ended_at'] == null) Aside(_end(context)),
+    ]);
+  }
+
+  /// Whose brief it is over, with the way into it, and since when the meeting is open.
+  Widget _over(BuildContext context, Json meeting) {
     final brief = mapOf(meeting['brief']);
     final isOpen = meeting['ended_at'] == null;
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+    return Builder(
+      builder: (context) => Row(
+        spacing: Space.two,
         children: [
-          Semantics(
-            header: true,
-            child: ProseText(
-              sentence(context, brief['title']) ?? '',
-              style: Theme.of(context).textTheme.titleLarge,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.one,
+              children: [
+                ProseText(sentence(context, brief['title']) ?? '', style: context.type.labelLarge),
+                ProseText(
+                  _when(context, meeting),
+                  style: context.type.bodySmall?.copyWith(
+                    color: isOpen ? context.hues.teal.ink : context.shades.text2,
+                  ),
+                ),
+              ],
             ),
           ),
-          if (isOpen)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: StateChip(_t(context, 'running'), Signal.positive),
-            ),
-          ProseText(_when(context, meeting), style: Theme.of(context).textTheme.bodySmall),
           if (desk.tap(context, brief['link'] as String?) case final open?)
-            LinkLine(_t(context, 'inBrief'), open),
-          if (isOpen)
-            ActBar(
-              firm: false,
-              first: askAct(
-                _t(context, 'end'),
-                body: _t(context, 'endBody'),
-                asks: () async =>
-                    (_) => const <FormAsk>[],
-                send: (_) => desk.repository.end(id),
-                done: _t(context, 'endedSaid'),
-              ),
-            ),
+            RoundAct(Signs.paper, says: _t(context, 'inBrief'), onPressed: open),
         ],
       ),
     );
   }
 
-  /// One of the six, answered out of the brief under the name of whoever looks after it. No model is
-  /// needed for it.
-  List<Widget> _answer(BuildContext context, Json one, Json meeting) {
-    final brief = mapOf(meeting['brief']);
-    final more = howMany(one['more']);
-    final said = sentence(context, one['said']);
-    final waiting = {
-      'first': one['waiting'],
-      'count': one['waiting_count'],
-      'has_more': one['waiting_has_more'],
-      'parts_that_could_not_say': one['parts_that_could_not_say'],
-    };
-
-    return [
-      RowsCard(
-        title: sentence(context, one['question']) ?? '',
-        note: sentence(context, one['voice_name']),
-        head: [
-          if (said != null) ProseText(said),
-          if (mapOrNull(one['not_known']) case final open?) NotKnownNote(open),
+  Widget _end(BuildContext context) => Tile(
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          ProseText(_t(context, 'endBody'), style: context.type.bodySmall),
+          ActBar(
+            firm: false,
+            first: askAct(
+              _t(context, 'end'),
+              body: _t(context, 'endBody'),
+              asks: () async =>
+                  (_) => const <FormAsk>[],
+              send: (_) => desk.repository.end(id),
+              done: _t(context, 'endedSaid'),
+            ),
+          ),
         ],
-        rows: pointsOf(context, brief, rowsOf(one['facts']), desk),
-        foot: [if (more > 0) ProseText(sayMany(context, 'office.more', more))],
       ),
-      if (howMany(one['waiting_count']) > 0 || howMany(one['parts_that_could_not_say']) > 0)
-        WaitingCard(waiting, desk: desk),
-    ];
-  }
+    ),
+  );
 }
 
 /// Asking on, typed or spoken, in a conversation of the reader's own with the one assistant, about this
@@ -390,36 +461,38 @@ class _TalkState extends State<_Talk> {
   @override
   Widget build(BuildContext context) {
     String t(String key) => say(context, 'talk.$key');
-    final small = Theme.of(context).textTheme.bodySmall;
     final voice = mapOf(widget.meeting['voice']);
+    final asks = _mayAsk && _isReady;
 
-    return SectionCard(
+    // It is a block of colour only while something can be asked there.
+    return Tile(
+      block: asks ? (hues) => hues.aqua : null,
       title: t('title'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          if (!_mayAsk)
-            ProseText(t('closed'), style: small)
-          else ...[
-            ProseText(t('note'), style: small),
-            if (_isReady)
-              FilledButton(onPressed: () => _open(context), child: Text(t('placeholder')))
-            else ...[
-              NoteBox(tone: Urgency.warning, lines: [t('notReady')]),
-              // What was asked and answered before can be read all the same.
-              if (_conversation != null)
-                OutlinedButton(
-                  onPressed: () => _open(context),
-                  child: Text(Strings.of(context)('ask.openFull')),
-                ),
-            ],
-            if (voice['hears'] != true)
-              ProseText(t('noVoice'), style: small)
-            else if (voice['may_speak'] != true)
-              ProseText(t('mayNotSpeak'), style: small),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (asks) ...[
+              Act(
+                t('placeholder'),
+                kind: ActKind.bone,
+                sign: Signs.sparkle,
+                isWide: true,
+                onPressed: () => _open(context),
+              ),
+              ProseText(t('note'), style: context.type.bodySmall),
+            ] else
+              ProseText(t(_mayAsk ? 'notReady' : 'closed'), style: context.type.bodyMedium),
+            // What was asked and answered before can be read all the same.
+            if (_mayAsk && !_isReady && _conversation != null)
+              Act(Strings.of(context)('ask.openFull'), onPressed: () => _open(context)),
+            if (asks && voice['hears'] != true)
+              ProseText(t('noVoice'), style: context.type.bodySmall)
+            else if (_mayAsk && voice['hears'] == true && voice['may_speak'] != true)
+              ProseText(t('mayNotSpeak'), style: context.type.bodySmall),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -459,32 +532,31 @@ class _Reports extends StatelessWidget {
         }),
     ];
 
-    return RowsCard(
+    return RowPanel(
       title: _t(context, 'reports'),
-      empty: _t(context, 'noReports'),
-      rows: [
-        for (final one in reports)
-          RowTile(
-            title: isolated(nameOf(strings, one) ?? ''),
-            lines: [
-              [
+      children: [
+        if (reports.isEmpty)
+          ProseText(_t(context, 'noReports'), style: context.type.bodySmall)
+        else
+          for (final one in reports)
+            EntryRow(
+              name: isolated(nameOf(strings, one) ?? ''),
+              about: beside(strings, [
                 at(context, one['made_at']),
                 '${one['format'] ?? ''}'.toUpperCase(),
-              ].join(strings.isArabic ? '، ' : ', '),
-            ],
-          ),
-      ],
-      foot: [
+              ]),
+              lead: const SignMark(Signs.paper),
+            ),
         if (gone > 0)
-          ProseText(
-            sayMany(context, 'office.reportsGone', gone),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          ProseText(sayMany(context, 'office.reportsGone', gone), style: context.type.bodySmall),
+        const SizedBox(height: Space.three),
         if (acts.isNotEmpty) ActBar(firm: false, first: acts.first, others: acts.sublist(1)),
         if (opensFiles && reports.isNotEmpty)
-          LinkLine(
-            _t(context, 'toReports'),
-            () => openPage<void>(context, ExportsScreen(auth: desk.auth, filters: desk.filters)),
+          EntryRow(
+            name: _t(context, 'toReports'),
+            goesOn: true,
+            onTap: () =>
+                openPage<void>(context, ExportsScreen(auth: desk.auth, filters: desk.filters)),
           ),
       ],
     );
