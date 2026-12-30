@@ -62,7 +62,7 @@ watch(() => Object.keys(props.errors), async (now, then) => {
 const beginsWith = (field) => {
     if (!isUsual(field)) return null;
     if (field.type === 'date') return formatDate(field.start, locale.value);
-    if (field.type === 'number') return String(field.start);
+    if (['number', 'text'].includes(field.type)) return String(field.start);
     const options = field.type === 'yes_no' ? yesNo.value : optionsOf(field);
 
     return options?.find(({ value }) => String(value) === String(field.start))?.label ?? null;

@@ -11,6 +11,8 @@ defineProps({ /** `[key, name, value]` */ facts: { type: Array, required: true }
 
 <style scoped>
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
-dt { font-size: var(--type-1); color: var(--text-muted); }
+dt { font-size: var(--type-1); color: var(--text-2); }
 dd { margin: var(--space-1) 0 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+/* In a hand two short facts stand beside each other. */
+@media (max-width: 640px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
