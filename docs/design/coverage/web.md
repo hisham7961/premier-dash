@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 245 | 130 | 0 |
 | Phone pickers | 0 | 7 | 5 | 0 |
-| Parts | 1645 | 935 | 1776 | 5 |
+| Parts | 1650 | 935 | 1781 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 15 | 10 | 23 | 0 |
-| All | 3422 | 1759 | 3590 | 41 |
+| All | 3427 | 1759 | 3595 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 73 | 114 | 168 | 267 |
 | Enterprise center (V7) (`enterprise`) | 218 | 72 | 148 | 238 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 463 | 3 | 963 | 1430 |
+| Between the centers (`shared`) | 463 | 3 | 968 | 1435 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -881,7 +881,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `web:strategy.plans` | T3 Register | `/strategy/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:strategy.objectives` | T3 Register | `/strategy/objectives` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.initiatives` | T3 Register | `/strategy/initiatives` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.analyses` | T3 Register | `/strategy/analyses` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.analyses` | T3 Register | `/strategy/analyses` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.capitalOptions` | T3 Register | `/strategy/capital-options` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.portfolio` | T2 Analysis | `/strategy/portfolio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1398,7 +1398,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:workforce.studio.proposals.renewTitle` | question | components/workforce/studio/ProposalsPart.vue, on 3 pages |  |
 | rs··j | `dialog:workforce.studio.proposals.backTitle` | question | components/workforce/studio/ProposalsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `dialog:workforce.talk.call.inviteTitle` | dialog | components/workforce/talk/InviteMore.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····j | `dialog:strategy.plans.points.form.openTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
+| ·s··j | `dialog:strategy.plans.points.form.openTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
 | ····j | `dialog:strategy.plans.points.form.changeTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
 | rs··j | `dialog:strategy.board.form.begin` | dialog | composables/useBoardForms.js, on 5 pages |  |
 | rs··j | `dialog:strategy.board.form.change` | dialog | composables/useBoardForms.js, on 5 pages |  |
@@ -1602,7 +1602,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | rs··j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
 | ····j | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
-| ·s··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 246 pages |  |
+| ·s··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 245 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages |  |
 | ····j | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
@@ -1686,7 +1686,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:PapersPage` | filter | pages/strategy/chances/PapersPage.vue, on 2 pages |  |
 | ·s··· | `filter:ComparePage@ComparePage` | filter | pages/strategy/group/ComparePage.vue, on 2 pages |  |
 | ····· | `filter:IncidentsPage` | filter | pages/strategy/guard/IncidentsPage.vue, on 2 pages |  |
-| ····· | `filter:RemediesPage` | filter | pages/strategy/guard/RemediesPage.vue, on 2 pages |  |
+| ·s··· | `filter:RemediesPage` | filter | pages/strategy/guard/RemediesPage.vue, on 2 pages |  |
 | rs·kj | `filter:OnboardingPage` | filter | pages/strategy/know/OnboardingPage.vue, on 2 pages |  |
 | rs··j | `filter:FindsPage` | filter | pages/strategy/look/FindsPage.vue, on 2 pages |  |
 | rs··j | `filter:ResearchPage` | filter | pages/strategy/look/ResearchPage.vue, on 2 pages |  |

@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 200 | 888 | 444 |
-| A flow in bands (`flow`) | 44 | 1374 | 750 |
+| Ruled paper (`paper`) | 201 | 890 | 445 |
+| A flow in bands (`flow`) | 44 | 1374 | 751 |
 | A heading that states the finding (`finding`) | 72 | 129 | 84 |
-| Any of the three | 316 | 1661 of 3590 | 836 |
+| Any of the three | 317 | 1662 of 3595 | 837 |
 
 ## Where mending reaches furthest
 
@@ -643,6 +643,7 @@ Built of the new parts, and not finished:
 - `web:strategy.plans`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.objectives`: paper ×1, flow ×1; first components/strategy/plans/GoalLines.vue:151
 - `web:strategy.initiatives`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:strategy.analyses`: paper ×1, flow ×1; first components/strategy/plans/AnalysisRows.vue:54
 - `web:strategy.capitalOptions`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.portfolio`: paper ×1, flow ×2; first components/strategy/group/WhoTheyAre.vue:114
 - `web:strategy.accountability`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:109
@@ -693,7 +694,7 @@ Built of the new parts, and not finished:
 - `phonepart:WriteBrief`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 112 that wait for their redesign.
+And 111 that wait for their redesign.
 
 ## AI workforce and virtual office (148 of 266 lines)
 
@@ -859,7 +860,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (612 of 1429 lines)
+## Between the centers (613 of 1434 lines)
 
 Built of the new parts, and not finished:
 
@@ -1065,7 +1066,7 @@ Built of the new parts, and not finished:
 - `part:strategy/plans/PlanFrame`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanLinks`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanTop`: finding ×2, flow ×1; first components/strategy/plans/PlanTop.vue:40
-- `part:strategy/plans/PointsWait`: paper ×1, flow ×1; first components/strategy/plans/PointsWait.vue:62
+- `part:strategy/plans/PointsWait`: paper ×1, flow ×1; first components/strategy/plans/PointsWait.vue:73
 - `part:strategy/plans/ScenarioCases`: finding ×1; first components/strategy/plans/ScenarioCases.vue:60
 - `part:strategy/plans/WorkInFull`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/presence/AdviceList`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:109
@@ -1120,4 +1121,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 356 that wait for their redesign.
+And 357 that wait for their redesign.
