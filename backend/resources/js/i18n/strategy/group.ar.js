@@ -40,10 +40,17 @@ export default {
         aheadBody: 'يُسجل هنا ما تقرر. لا يُدفع شيء ولا يُحجز ولا تُنقل أموال.',
     },
     portfolio: {
+        health: 'الصحة الاستراتيجية',
         subtitle: 'أين تقف شركاتك بعضها إلى جانب بعض، وأين تلتقي.',
         beside: 'أين تقف', ground: 'أين تلتقي', groundNote: 'مما ورد في ملف كل شركة وقوائمها. كل منها سؤال لك وليس نتيجة.',
         file: 'تنزيل', keep: 'حفظ هذا الاختيار', fileTitle: 'تنزيل هذه الشركات', fileBody: 'يحوي الملف ما تراه هنا، شركة شركة.', fileAct: 'إعداد الملف', format: 'نوع الملف',
         formats: { xlsx: 'Excel', csv: 'CSV', pdf: 'PDF' },
+    },
+    stand: {
+        healthOf: '{company}: {value} من 100', noHealth: '{company}: لم تُحسب صحتها', toDecisions: 'عرض القرارات', decisionsOf: 'قرارات {company}',
+        matters: { plans: 'الخطط', markets: 'الأسواق والفرص', outside: 'الحضور الرقمي والمنافسون', profile: 'ملف الشركة', other: 'غير ذلك' },
+        noughtOfAll: 'لا شيء لدى أي منها من: {what}.',
+        sells: 'تبيع فيه', plans: 'تنوي دخوله', notThere: 'ليست فيه', noPlaceWritten: 'لم يُدوّن لها أي بلد.', noPlaceKnown: 'لا يُعرف أين تعمل.', lacks: 'لم يُكتب بعد: {what}.',
     },
     lines: {
         unknown: 'ما لا يُعرف عن أي منها', caption: 'الشركات جنباً إلى جنب', who: 'من هي', isPlanned: 'مخطط لها ولم تُؤسس بعد', asOf: 'حتى {day}',

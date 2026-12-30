@@ -39,10 +39,17 @@ export default {
         aheadBody: 'This notes what was decided. It pays nothing, reserves nothing and moves no money.',
     },
     portfolio: {
+        health: 'Strategic health',
         subtitle: 'How your companies stand beside one another, and where they meet.',
         beside: 'How they stand', ground: 'Where they meet', groundNote: 'Found in what each company\'s profile and lists say. Each is a question for you and no result.',
         file: 'Download', keep: 'Keep this choice', fileTitle: 'Download these companies', fileBody: 'The file holds what you see here, company by company.', fileAct: 'Make the file', format: 'Kind of file',
         formats: { xlsx: 'Excel', csv: 'CSV', pdf: 'PDF' },
+    },
+    stand: {
+        healthOf: '{company}: {value} of 100', noHealth: '{company}: its health was not worked out', toDecisions: 'See the decisions', decisionsOf: 'decisions of {company}',
+        matters: { plans: 'Plans', markets: 'Markets and opportunities', outside: 'Sites and competitors', profile: 'Company profile', other: 'Other' },
+        noughtOfAll: 'None of them has any of these: {what}.',
+        sells: 'sells here', plans: 'means to go', notThere: 'not there', noPlaceWritten: 'No country is written down for it.', noPlaceKnown: 'Where it works is not known.', lacks: 'Not written yet: {what}.',
     },
     lines: {
         unknown: 'Not known about any of them', caption: 'Companies side by side', who: 'Who they are', isPlanned: 'planned, not founded yet', asOf: 'as of {day}',
