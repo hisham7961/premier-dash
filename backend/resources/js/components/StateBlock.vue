@@ -90,7 +90,7 @@ if (props.page) useWindowName(() => [titled()]);
 .state__body { align-self: start; margin: var(--space-1) 0 0; max-width: 58ch; color: var(--text-2); }
 
 /* In the shape of what comes: a name and its figure, row after row, each a little later than the one before. */
-.state--loading { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: var(--space-4); }
+.stateblock.state--loading { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: var(--space-4); }
 .stateblock.state--loading > * { grid-column: 1; }
 .state__row { display: flex; justify-content: space-between; gap: var(--space-5); }
 .state__part { block-size: 14px; border-radius: var(--corner-pill); animation-delay: calc(var(--n) * 90ms); }

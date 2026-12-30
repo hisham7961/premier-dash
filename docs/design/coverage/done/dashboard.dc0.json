@@ -1,4 +1,18 @@
 {
+  "part:AnalysisView": {
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The same answer as table, bars, line, ground or ring. In a table a gap has its reason in a few words and the full sentence stands once below with the names of its rows, where stock by warehouse said it nine times. Drawn, it keeps the inset of its card, the last figure in a pill at the end of the line and the table one press away."
+    }
+  },
+  "part:marks/Units": {
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "A share as a field of small rings, filled to where it reaches: the margin of 73% on the home page and the nearest target. Open rings mean an estimate, full ones a counted figure, and the number stands beside them, so nobody has to count."
+    }
+  },
   "web:abc": {
     "rethought": {
       "by": "dc0",
@@ -33,6 +47,11 @@
       "part:marks/DotField": "Who buys, as a field of dots under the count of customers",
       "part:marks/Hills": "The orders of the days as hills in the piece of the orders",
       "part:marks/Twin": "The companies against each other, each as two bars lying on one scale: what it sold, and within it what was left of it as profit"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The orders of thirty days lead in black, 487,329.958 with the days as posts, and the lime piece gripped into it says one matter: advertising at 522% of its budget, spent beside set. Under it the money runs as a river from the countries to the profit, the unknown part hatched; with several companies the last bend no longer falls as a cliff. Read in both languages, wide and at 390, while it loads, when the server fails and offline."
     }
   },
   "web:dashboards": {
@@ -80,6 +99,11 @@
       "part:legal/LegalBrief": "What presses in the legal center in short, with the way into it",
       "part:strategy/office/TowerInShort": "What presses in the control tower of each company in short",
       "part:insights/WaitingInShort": "The first matter that waits and how many others do, in the room of one piece of a board; on the signal only while something waits"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Nine patterns to start from, the whole business large with the only lime press, each drawn by the number of its parts. A board opens on its first figure in violet and its charts say by what they are grouped. Arranging puts the kinds, the board and the settings of the chosen part side by side; at 390 the parts stand under each other whole and their settings rise from below. A role without the right is told whom to ask."
     }
   },
   "web:decisions": {
@@ -112,6 +136,11 @@
     },
     "with": {
       "filter:DefinitionsPage": "One search over the names of the figures, at the head of the list"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "A list of names with the hue of their matter and a finder, forty-four pixels a row, and beside it one definition whole: its formula in large words on violet, then its source, its day, its currency, when it cannot be said and what to read with care. At 390 the list is rows of their own and a press leads to the reading. It answers without the server, so it stands even when everything else fails."
     }
   },
   "web:explorer": {
@@ -144,6 +173,11 @@
     },
     "with": {
       "filter:ExportsPage": "Report, kind of file and days of a new export in one form on the leading piece"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "One act leads, asking for a file: the report, then the format as three words. A file in the making stands beside it large with a wide band of how far it is, and the finished ones are rows under it with their own press. How long a file lives is a note at the foot. Seen in dark English wide and light Arabic at 390, and with the server failing."
     }
   },
   "web:insights": {
@@ -192,6 +226,11 @@
         "words": "A report is found by any word of its name, on the shelf itself: what does not answer goes quiet there and leaves the lists",
         "looked": "opened by hand on 8503 with a word typed into it, Arabic, dark, 1440"
       }
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Every report stands on its shelf with a finder over it, as folds at 390. Opened, a report is a black paper with its picture: the balance sheet as two bands of one length, the ageing as one band with the five largest beside it. I read nine registers cell by cell: shares have two places, days are written out, codes have names, long remarks end behind a press. A report that cannot be answered says why in its head."
     }
   },
   "web:statistics": {
@@ -246,6 +285,11 @@
     "with": {
       "dialog:app.delete@TargetsPage": "What goes is named with its company, its kind and its amount, and asked about once",
       "dialog:targets.editTarget": "A target is set or changed in one dialog: whose, what, for which days, how much"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The nearest target is a share in great figures over its units, with the pace of the days beside it in a neutral grey, so that time gone is not taken for money reached. The others are rows with the same measure, and the press that adds one stands at the head of the list it adds to. In the form the amount and its currency stand together, the period with its first day."
     }
   }
 }

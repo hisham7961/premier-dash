@@ -22,8 +22,8 @@ A part that only one page uses stands in the line of that page.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `part:AnalysisView` | part | components/AnalysisView.vue, on 4 pages |  |
-| ····· | `part:marks/Units` | part | components/marks/Units.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:AnalysisView` | part | components/AnalysisView.vue, on 4 pages |  |
+| ····j | `part:marks/Units` | part | components/marks/Units.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:Act` | part | kit/act.dart, on 489 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:RoundAct` | part | kit/act.dart, on 489 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:WordLink` | part | kit/act.dart, on 30 pages, not reached: no press led to it |  |
@@ -143,17 +143,17 @@ A part that only one page uses stands in the line of that page.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ··w·· | `part:consolidation/AmountCell` | part | components/consolidation/AmountCell.vue, on 8 pages |  |
-| ··w·· | `part:consolidation/ChartPaper` | part | components/consolidation/ChartPaper.vue, on 7 pages |  |
-| ··w·· | `part:consolidation/EntryPaper` | part | components/consolidation/EntryPaper.vue, on 5 pages |  |
-| ··w·· | `part:consolidation/GroupPage` | part | components/consolidation/GroupPage.vue, on 14 pages, not reached: its page has more to press than one visit presses |  |
-| ··w·· | `part:consolidation/GroupReasons` | part | components/consolidation/GroupReasons.vue, on 6 pages |  |
-| ··w·· | `part:consolidation/GroupRecord` | part | components/consolidation/GroupRecord.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
-| ··w·· | `part:consolidation/HeldCompanies` | part | components/consolidation/HeldCompanies.vue, on 9 pages |  |
-| ··w·· | `part:consolidation/PaperLead` | part | components/consolidation/PaperLead.vue, on 4 pages |  |
-| ··w·· | `part:consolidation/PolicyFacts` | part | components/consolidation/PolicyFacts.vue, on 8 pages |  |
-| ··wk· | `part:consolidation/ReportPeriods` | part | components/consolidation/ReportPeriods.vue, on 2 pages |  |
-| ··w·· | `part:consolidation/StructurePaper` | part | components/consolidation/StructurePaper.vue, on 7 pages |  |
+| rsw·j | `part:consolidation/AmountCell` | part | components/consolidation/AmountCell.vue, on 8 pages |  |
+| rsw·j | `part:consolidation/ChartPaper` | part | components/consolidation/ChartPaper.vue, on 7 pages |  |
+| rsw·j | `part:consolidation/EntryPaper` | part | components/consolidation/EntryPaper.vue, on 5 pages |  |
+| rsw·j | `part:consolidation/GroupPage` | part | components/consolidation/GroupPage.vue, on 14 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `part:consolidation/GroupReasons` | part | components/consolidation/GroupReasons.vue, on 6 pages |  |
+| rsw·j | `part:consolidation/GroupRecord` | part | components/consolidation/GroupRecord.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `part:consolidation/HeldCompanies` | part | components/consolidation/HeldCompanies.vue, on 9 pages |  |
+| rsw·j | `part:consolidation/PaperLead` | part | components/consolidation/PaperLead.vue, on 4 pages |  |
+| rsw·j | `part:consolidation/PolicyFacts` | part | components/consolidation/PolicyFacts.vue, on 8 pages |  |
+| rswkj | `part:consolidation/ReportPeriods` | part | components/consolidation/ReportPeriods.vue, on 2 pages |  |
+| rsw·j | `part:consolidation/StructurePaper` | part | components/consolidation/StructurePaper.vue, on 7 pages |  |
 | ··w·· | `part:legal/crossBorder/CrossingLink` | part | components/legal/crossBorder/CrossingLink.vue, on 2 pages |  |
 | rsw·j | `part:records/InvoiceRecord` | part | components/records/InvoiceRecord.vue, on 2 pages |  |
 | rsw·j | `part:records/JournalSides` | part | components/records/JournalSides.vue, on 2 pages |  |
@@ -248,11 +248,11 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:SaidBy` | part | screens/legal/audit_pieces.dart, on 5 pages |  |
 | ····· | `phonepart:AuditYears` | part | screens/legal/audit_year_screen.dart, on 2 pages, not reached: no press led to it |  |
 
-## Legal and compliance (317 lines, 0 surfaces within them)
+## Legal and compliance (319 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `part:legal/AnswerLead` | part | components/legal/AnswerLead.vue, on 8 pages, not reached: no press led to it |  |
+| ····· | `part:legal/AnswerLead` | part | components/legal/AnswerLead.vue, on 7 pages, not reached: no press led to it |  |
 | ····· | `part:legal/ApprovalStep` | part | components/legal/ApprovalStep.vue, on 10 pages |  |
 | ····· | `part:legal/ApprovalsLink` | part | components/legal/ApprovalsLink.vue, on 11 pages, not reached: no press led to it |  |
 | ····· | `part:legal/BoxedRegion` | part | components/legal/BoxedRegion.vue, on 6 pages |  |
@@ -343,13 +343,14 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/filings/PublishedLibrary` | part | components/legal/filings/PublishedLibrary.vue, on 2 pages |  |
 | ····· | `part:legal/filings/PublishedStanding` | part | components/legal/filings/PublishedStanding.vue, on 3 pages |  |
 | ····· | `part:legal/filings/VersionSpans` | part | components/legal/filings/VersionSpans.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/governance/AuthorityRows` | part | components/legal/governance/AuthorityRows.vue, on 3 pages |  |
-| ····· | `part:legal/governance/StandingSection` | part | components/legal/governance/StandingSection.vue, on 2 pages |  |
-| ····· | `part:legal/guardrails/AnswerDialog` | part | components/legal/guardrails/AnswerDialog.vue, on 2 pages |  |
-| ····· | `part:legal/guardrails/ChoiceList` | part | components/legal/guardrails/ChoiceList.vue, on 6 pages |  |
-| ····· | `part:legal/guardrails/HowReached` | part | components/legal/guardrails/HowReached.vue, on 2 pages |  |
-| ····· | `part:legal/guardrails/OutcomeChip` | part | components/legal/guardrails/OutcomeChip.vue, on 4 pages, not reached: no press led to it |  |
-| ····· | `part:legal/guardrails/TryPolicy` | part | components/legal/guardrails/TryPolicy.vue, on 2 pages |  |
+| rs··· | `part:legal/governance/AuthorityRows` | part | components/legal/governance/AuthorityRows.vue, on 3 pages |  |
+| rs··· | `part:legal/governance/StandingSection` | part | components/legal/governance/StandingSection.vue, on 2 pages |  |
+| rs··· | `part:legal/guardrails/AnswerDialog` | part | components/legal/guardrails/AnswerDialog.vue, on 2 pages |  |
+| rs··· | `part:legal/guardrails/ChoiceList` | part | components/legal/guardrails/ChoiceList.vue, on 6 pages |  |
+| rs··· | `part:legal/guardrails/GateLanes` | part | components/legal/guardrails/GateLanes.vue, on 3 pages, not reached: no press led to it |  |
+| rs··· | `part:legal/guardrails/HowReached` | part | components/legal/guardrails/HowReached.vue, on 2 pages |  |
+| rs··· | `part:legal/guardrails/OutcomeChip` | part | components/legal/guardrails/OutcomeChip.vue, on 4 pages, not reached: no press led to it |  |
+| rs··· | `part:legal/guardrails/TryPolicy` | part | components/legal/guardrails/TryPolicy.vue, on 2 pages |  |
 | ····· | `part:legal/industries/IndustryTabs` | part | components/legal/industries/IndustryTabs.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:legal/law/BarePlaces` | part | components/legal/law/BarePlaces.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:legal/law/CaseRows` | part | components/legal/law/CaseRows.vue, on 2 pages, not reached: no press led to it |  |
@@ -369,9 +370,9 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:legal/risk/PenaltyAmount` | part | components/legal/risk/PenaltyAmount.vue, on 3 pages |  |
 | ···k· | `part:legal/risk/RiskForm` | part | components/legal/risk/RiskForm.vue, on 2 pages, not reached: no press led to it |  |
 | ···k· | `part:legal/risk/RiskMarks` | part | components/legal/risk/RiskMarks.vue, on 2 pages |  |
-| ····· | `part:legal/scenario/FigureTable` | table | components/legal/scenario/FigureTable.vue, on 2 pages |  |
-| ····· | `part:legal/scenario/ScenarioForm` | part | components/legal/scenario/ScenarioForm.vue, on 2 pages |  |
-| ····· | `part:legal/scenario/TableCell` | table | components/legal/scenario/TableCell.vue, on 2 pages |  |
+| rs··· | `part:legal/scenario/FigureTable` | table | components/legal/scenario/FigureTable.vue, on 2 pages |  |
+| rs··· | `part:legal/scenario/ScenarioForm` | part | components/legal/scenario/ScenarioForm.vue, on 2 pages |  |
+| rs··· | `part:legal/scenario/TableCell` | table | components/legal/scenario/TableCell.vue, on 2 pages |  |
 | ····· | `part:legal/source/BringText` | part | components/legal/source/BringText.vue, on 2 pages |  |
 | ····· | `part:legal/source/ChangeRows` | part | components/legal/source/ChangeRows.vue, on 4 pages |  |
 | ····· | `part:legal/source/ReadWords` | part | components/legal/source/ReadWords.vue, on 2 pages |  |
@@ -395,6 +396,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/work/WorkRow` | part | components/legal/work/WorkRow.vue, on 2 pages |  |
 | ····· | `part:legal/work/WorkTabs` | part | components/legal/work/WorkTabs.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:legal/workspace/WorkspaceTabs` | part | components/legal/workspace/WorkspaceTabs.vue, on 3 pages, not reached: no press led to it |  |
+| rs··· | `part:marks/GateLine` | part | components/marks/GateLine.vue, on 4 pages, not reached: no press led to it |  |
 | ····· | `part:marks/Seal` | part | components/marks/Seal.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:AsksBeforeLeaving` | part | screens/legal/act_sheet.dart, on 16 pages |  |
 | ····· | `phonepart:NoteBox` | part | screens/legal/act_sheet.dart, on 289 pages |  |
@@ -844,7 +846,7 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:recovery/AskedOfYou` | part | components/recovery/AskedOfYou.vue, on 2 pages |  |
 | ···k· | `part:recovery/RecoveryLink` | part | components/recovery/RecoveryLink.vue, on 2 pages, not reached: no press led to it |  |
 
-## Between the centers (816 lines, 0 surfaces within them)
+## Between the centers (826 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -859,32 +861,32 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:CompanyChip` | part | components/CompanyChip.vue, on 423 pages |  |
 | ····· | `part:CompanyMark` | part | components/CompanyMark.vue, on 423 pages |  |
 | ····· | `part:CopyButton` | part | components/CopyButton.vue, on 7 pages, not reached: no press led to it |  |
-| ····· | `part:DataTable` | table | components/DataTable.vue, on 217 pages |  |
+| ····· | `part:DataTable` | table | components/DataTable.vue, on 214 pages |  |
 | ····· | `part:DateFilterSheet` | part | components/DateFilterSheet.vue, on 423 pages |  |
 | ····· | `part:DateRangePill` | part | components/DateRangePill.vue, on 418 pages |  |
 | ····· | `part:DayLine` | part | components/DayLine.vue, on 20 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:DictationNote` | part | components/DictationNote.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:EstimateMark` | part | components/EstimateMark.vue, on 324 pages |  |
 | ····· | `part:ExplainNotes` | part | components/ExplainNotes.vue, on 163 pages |  |
-| ···k· | `part:FigureStrip` | part | components/FigureStrip.vue, on 23 pages |  |
-| ····· | `part:FigureValue` | part | components/FigureValue.vue, on 100 pages |  |
+| ···k· | `part:FigureStrip` | part | components/FigureStrip.vue, on 22 pages |  |
+| ····· | `part:FigureValue` | part | components/FigureValue.vue, on 99 pages |  |
 | ···k· | `part:FileNeeds` | part | components/FileNeeds.vue, on 14 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `part:FirstFew` | part | components/FirstFew.vue, on 85 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `part:FirstFew` | part | components/FirstFew.vue, on 86 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:ForecastChart` | drawing | components/ForecastChart.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:FreshnessBanners` | part | components/FreshnessBanners.vue, on 4 pages |  |
 | ····· | `part:FreshnessLine` | part | components/FreshnessLine.vue, on 4 pages |  |
-| ···k· | `part:LeadFigure` | part | components/LeadFigure.vue, on 24 pages |  |
+| ···k· | `part:LeadFigure` | part | components/LeadFigure.vue, on 22 pages |  |
 | ····· | `part:MetricGrid` | table | components/MetricGrid.vue |  |
 | ····· | `part:MetricHint` | part | components/MetricHint.vue, on 6 pages |  |
 | ····· | `part:MetricNotes` | part | components/MetricNotes.vue, on 6 pages |  |
 | ····· | `part:MetricTile` | part | components/MetricTile.vue |  |
 | ····· | `part:MoneyText` | part | components/MoneyText.vue, on 115 pages |  |
 | ····· | `part:MoreRows` | part | components/MoreRows.vue, on 257 pages |  |
-| ····· | `part:OpenableName` | part | components/OpenableName.vue, on 288 pages |  |
+| ····· | `part:OpenableName` | part | components/OpenableName.vue, on 286 pages |  |
 | ····· | `part:PageBody` | part | components/PageBody.vue, on 424 pages |  |
 | ···k· | `part:PageCertainty` | part | components/PageCertainty.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:PageHeader` | part | components/PageHeader.vue, on 415 pages |  |
-| ····· | `part:PageSection` | part | components/PageSection.vue, on 213 pages |  |
+| ····· | `part:PageSection` | part | components/PageSection.vue, on 206 pages |  |
 | ···k· | `part:ProgressBar` | drawing | components/ProgressBar.vue, on 26 pages |  |
 | ····· | `part:ResourceState` | part | components/ResourceState.vue, on 375 pages |  |
 | ···k· | `part:RowNotes` | part | components/RowNotes.vue, on 7 pages |  |
@@ -894,8 +896,8 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:SideNav` | part | components/SideNav.vue |  |
 | ····· | `part:Sparkline` | drawing | components/Sparkline.vue |  |
 | ····· | `part:StateBlock` | part | components/StateBlock.vue, on 425 pages |  |
-| ····· | `part:StatementTable` | table | components/StatementTable.vue, on 2 pages |  |
-| ····· | `part:StatusChip` | part | components/StatusChip.vue, on 358 pages |  |
+| ····j | `part:StatementTable` | table | components/StatementTable.vue, on 2 pages |  |
+| ····· | `part:StatusChip` | part | components/StatusChip.vue, on 357 pages |  |
 | ····· | `part:StepGraph` | drawing | components/StepGraph.vue, on 16 pages |  |
 | ····· | `part:TablePager` | table | components/TablePager.vue, on 144 pages |  |
 | ····· | `part:TargetCard` | drawing | components/TargetCard.vue |  |
@@ -979,26 +981,26 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:frame/PageMap` | part | components/frame/PageMap.vue |  |
 | ····· | `part:frame/PagesRow` | part | components/frame/PagesRow.vue, on 107 pages |  |
 | ····· | `part:layout/DotCount` | part | components/layout/DotCount.vue, on 34 pages |  |
-| ····· | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 182 pages |  |
+| ····· | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 188 pages |  |
 | ····· | `part:layout/LeadArea` | part | components/layout/LeadArea.vue, on 63 pages |  |
 | ····· | `part:layout/ListAndReading` | part | components/layout/ListAndReading.vue, on 43 pages |  |
 | ····· | `part:layout/NeedsYou` | part | components/layout/NeedsYou.vue, on 40 pages |  |
-| ····· | `part:layout/PageComing` | part | components/layout/PageComing.vue, on 41 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `part:layout/PageComing` | part | components/layout/PageComing.vue, on 51 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:layout/Piece` | part | components/layout/Piece.vue, on 309 pages |  |
 | ····· | `part:layout/RecordHead` | part | components/layout/RecordHead.vue, on 159 pages |  |
 | ····· | `part:layout/Register` | part | components/layout/Register.vue, on 36 pages |  |
 | ····· | `part:layout/Related` | part | components/layout/Related.vue, on 6 pages |  |
-| ····· | `part:layout/RoundWay` | part | components/layout/RoundWay.vue, on 282 pages |  |
-| ····· | `part:layout/RowLine` | part | components/layout/RowLine.vue, on 33 pages |  |
-| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 106 pages |  |
+| ····· | `part:layout/RoundWay` | part | components/layout/RoundWay.vue, on 281 pages |  |
+| ····· | `part:layout/RowLine` | part | components/layout/RowLine.vue, on 34 pages |  |
+| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 112 pages |  |
 | ····· | `part:layout/Story` | part | components/layout/Story.vue, on 8 pages |  |
 | ····· | `part:layout/StoryPart` | part | components/layout/StoryPart.vue, on 8 pages |  |
-| ····· | `part:layout/Tile` | part | components/layout/Tile.vue, on 203 pages |  |
-| ····· | `part:layout/TileGrid` | table | components/layout/TileGrid.vue, on 74 pages |  |
+| ····· | `part:layout/Tile` | part | components/layout/Tile.vue, on 208 pages |  |
+| ····· | `part:layout/TileGrid` | table | components/layout/TileGrid.vue, on 83 pages |  |
 | ····· | `part:legal/ApprovalDialog` | part | components/legal/ApprovalDialog.vue, on 45 pages |  |
 | ····· | `part:legal/DaysAway` | part | components/legal/DaysAway.vue, on 33 pages |  |
 | ····· | `part:legal/FactGrid` | table | components/legal/FactGrid.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `part:legal/FactList` | part | components/legal/FactList.vue, on 136 pages |  |
+| ····· | `part:legal/FactList` | part | components/legal/FactList.vue, on 135 pages |  |
 | ····· | `part:legal/FileChoice` | part | components/legal/FileChoice.vue, on 5 pages |  |
 | ····· | `part:legal/FileField` | part | components/legal/FileField.vue, on 265 pages |  |
 | ····· | `part:legal/FilterBar` | part | components/legal/FilterBar.vue, on 113 pages |  |
@@ -1014,14 +1016,14 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/ListNotes` | part | components/legal/ListNotes.vue, on 193 pages |  |
 | ····· | `part:legal/ModuleTabs` | part | components/legal/ModuleTabs.vue, on 98 pages |  |
 | ····· | `part:legal/NothingYet` | part | components/legal/NothingYet.vue, on 274 pages |  |
-| ····· | `part:legal/OpenableLink` | part | components/legal/OpenableLink.vue, on 213 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `part:legal/OpenableLink` | part | components/legal/OpenableLink.vue, on 214 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:legal/OpeningRows` | part | components/legal/OpeningRows.vue, on 10 pages |  |
 | ····· | `part:legal/RatesTable` | table | components/legal/RatesTable.vue |  |
 | ····· | `part:legal/RecordState` | part | components/legal/RecordState.vue, on 80 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:legal/RecordTrail` | part | components/legal/RecordTrail.vue, on 4 pages |  |
 | ····· | `part:legal/RefusalNote` | part | components/legal/RefusalNote.vue, on 308 pages |  |
 | ····· | `part:legal/RequestSummary` | part | components/legal/RequestSummary.vue, on 47 pages |  |
-| ····· | `part:legal/RowList` | part | components/legal/RowList.vue, on 140 pages |  |
+| ····· | `part:legal/RowList` | part | components/legal/RowList.vue, on 137 pages |  |
 | ····· | `part:legal/RowsField` | part | components/legal/RowsField.vue, on 265 pages |  |
 | ····· | `part:legal/TickList` | part | components/legal/TickList.vue, on 8 pages |  |
 | ····· | `part:legal/TwoLanguages` | part | components/legal/TwoLanguages.vue, on 267 pages |  |
@@ -1051,8 +1053,8 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:marks/Ranks` | part | components/marks/Ranks.vue, not reached: it is no part of a page |  |
 | ··wk· | `part:marks/Ring` | part | components/marks/Ring.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:marks/Split` | part | components/marks/Split.vue, on 12 pages |  |
-| ····· | `part:marks/StandMark` | part | components/marks/StandMark.vue, on 4 pages, not reached: no press led to it |  |
-| ····· | `part:marks/Stretch` | part | components/marks/Stretch.vue, on 47 pages |  |
+| ····· | `part:marks/StandMark` | part | components/marks/StandMark.vue, on 5 pages, not reached: no press led to it |  |
+| ····· | `part:marks/Stretch` | part | components/marks/Stretch.vue, on 51 pages |  |
 | ····· | `part:marks/TaskArc` | part | components/marks/TaskArc.vue, on 4 pages |  |
 | ····· | `part:marks/Tiny` | part | components/marks/Tiny.vue, on 15 pages |  |
 | ····· | `part:marks/ValueCourse` | part | components/marks/ValueCourse.vue, on 2 pages, not reached: no press led to it |  |
@@ -1066,6 +1068,7 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:office/MarkSign` | part | components/office/MarkSign.vue, on 3 pages |  |
 | ···k· | `part:office/PlanDrawing` | part | components/office/PlanDrawing.vue, on 6 pages |  |
 | ···k· | `part:office/PlanMarks` | part | components/office/PlanMarks.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ··w·· | `part:planning/DueRows` | part | components/planning/DueRows.vue, on 2 pages |  |
 | ··w·· | `part:planning/WaitingRequest` | part | components/planning/WaitingRequest.vue, on 3 pages |  |
 | ····· | `part:records/Beads` | part | components/records/Beads.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:records/ColumnsMenu` | part | components/records/ColumnsMenu.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
@@ -1077,8 +1080,8 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:records/Passage` | part | components/records/Passage.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:records/RecordAway` | part | components/records/RecordAway.vue, on 13 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:records/RecordFacts` | part | components/records/RecordFacts.vue, on 14 pages |  |
-| ····· | `part:records/Share` | part | components/records/Share.vue, on 218 pages |  |
-| ··wk· | `part:records/Sides` | part | components/records/Sides.vue, on 2 pages |  |
+| ····· | `part:records/Share` | part | components/records/Share.vue, on 215 pages |  |
+| ··wkj | `part:records/Sides` | part | components/records/Sides.vue, on 2 pages |  |
 | ····· | `part:records/Sums` | part | components/records/Sums.vue, on 6 pages |  |
 | ····· | `part:records/Tally` | part | components/records/Tally.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:records/Way` | part | components/records/Way.vue, on 15 pages |  |
@@ -1104,7 +1107,7 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:strategy/ModelWords` | part | components/strategy/ModelWords.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:strategy/NothingHere` | part | components/strategy/NothingHere.vue, on 20 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:strategy/ProjectFigures` | part | components/strategy/ProjectFigures.vue, on 9 pages |  |
-| ····· | `part:strategy/RowsByKind` | part | components/strategy/RowsByKind.vue, on 9 pages |  |
+| ····· | `part:strategy/RowsByKind` | part | components/strategy/RowsByKind.vue, on 7 pages |  |
 | ····· | `part:strategy/SaidLines` | part | components/strategy/SaidLines.vue, on 84 pages |  |
 | ····· | `part:strategy/SaidRecord` | part | components/strategy/SaidRecord.vue, on 4 pages |  |
 | ····· | `part:strategy/ScatterPlot` | drawing | components/strategy/ScatterPlot.vue, on 14 pages, not reached: its page has more to press than one visit presses |  |
@@ -1223,19 +1226,26 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:strategy/know/RecordSides` | part | components/strategy/know/RecordSides.vue, on 5 pages |  |
 | ····· | `part:strategy/know/RowCounts` | part | components/strategy/know/RowCounts.vue, on 2 pages |  |
 | ····· | `part:strategy/know/SectionStatements` | part | components/strategy/know/SectionStatements.vue, on 2 pages |  |
+| ····· | `part:strategy/know/TickShelves` | part | components/strategy/know/TickShelves.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:strategy/know/VersionLine` | part | components/strategy/know/VersionLine.vue, on 3 pages |  |
 | ····· | `part:strategy/look/ChangeRows` | part | components/strategy/look/ChangeRows.vue, on 4 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/FitField` | part | components/strategy/look/FitField.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/FoundClaims` | part | components/strategy/look/FoundClaims.vue, on 2 pages |  |
+| ····· | `part:strategy/look/FoundPlaces` | part | components/strategy/look/FoundPlaces.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/HeldOut` | part | components/strategy/look/HeldOut.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/ListBoard` | part | components/strategy/look/ListBoard.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/MovedField` | part | components/strategy/look/MovedField.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `part:strategy/look/OriginKey` | part | components/strategy/look/OriginKey.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `part:strategy/look/OriginWords` | part | components/strategy/look/OriginWords.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `part:strategy/look/ReadPlaces` | part | components/strategy/look/ReadPlaces.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/ResearchAsk` | part | components/strategy/look/ResearchAsk.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/ResearchPlanned` | part | components/strategy/look/ResearchPlanned.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/RunColumns` | part | components/strategy/look/RunColumns.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/RunFlow` | part | components/strategy/look/RunFlow.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `part:strategy/look/RunsByKind` | part | components/strategy/look/RunsByKind.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/SearchesThatLeft` | part | components/strategy/look/SearchesThatLeft.vue, on 2 pages |  |
-| ····· | `part:strategy/look/SeenLanes` | part | components/strategy/look/SeenLanes.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `part:strategy/look/SeenLanes` | part | components/strategy/look/SeenLanes.vue, on 4 pages, not reached: no press led to it |  |
+| ····· | `part:strategy/look/SentWords` | part | components/strategy/look/SentWords.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/StandColumns` | part | components/strategy/look/StandColumns.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/UseScales` | part | components/strategy/look/UseScales.vue, on 5 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/look/ValueBeside` | part | components/strategy/look/ValueBeside.vue, on 2 pages |  |
@@ -1350,9 +1360,11 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:strategy/spend/BudgetRow` | part | components/strategy/spend/BudgetRow.vue, on 2 pages |  |
 | ····· | `part:strategy/spend/CompaniesBeside` | part | components/strategy/spend/CompaniesBeside.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/spend/EveryCompany` | part | components/strategy/spend/EveryCompany.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `part:strategy/spend/LimitsClose` | part | components/strategy/spend/LimitsClose.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/spend/ModelAdvice` | part | components/strategy/spend/ModelAdvice.vue, on 2 pages |  |
 | ····· | `part:strategy/spend/MonthRoom` | part | components/strategy/spend/MonthRoom.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/spend/ResearchBudgets` | part | components/strategy/spend/ResearchBudgets.vue, on 2 pages |  |
+| ····· | `part:strategy/spend/ResearchSources` | part | components/strategy/spend/ResearchSources.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/spend/ResearchUse` | part | components/strategy/spend/ResearchUse.vue, on 2 pages |  |
 | ····· | `part:strategy/spend/SpendSignal` | part | components/strategy/spend/SpendSignal.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/spend/WorkTook` | part | components/strategy/spend/WorkTook.vue, on 2 pages, not reached: no press led to it |  |
@@ -1375,33 +1387,33 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:workforce/WorkforceNav` | part | components/workforce/WorkforceNav.vue, not reached: it is no part of a page |  |
 | ····· | `part:workforce/WorkforcePage` | part | components/workforce/WorkforcePage.vue, on 72 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:workforce/WorkforceRegion` | part | components/workforce/WorkforceRegion.vue, on 64 pages |  |
-| ····· | `part:workforce/academy/AcademyTabs` | part | components/workforce/academy/AcademyTabs.vue, on 6 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `part:workforce/academy/AddedByOffice` | part | components/workforce/academy/AddedByOffice.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `part:workforce/academy/AnswerPoints` | part | components/workforce/academy/AnswerPoints.vue, on 3 pages |  |
-| ····· | `part:workforce/academy/ExerciseForm` | part | components/workforce/academy/ExerciseForm.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `part:workforce/academy/ExerciseRows` | part | components/workforce/academy/ExerciseRows.vue, on 3 pages |  |
-| ····· | `part:workforce/academy/ForWhom` | part | components/workforce/academy/ForWhom.vue, on 3 pages |  |
-| ···k· | `part:workforce/academy/HoldsNow` | part | components/workforce/academy/HoldsNow.vue, on 3 pages |  |
-| ···k· | `part:workforce/academy/LessonRead` | part | components/workforce/academy/LessonRead.vue, on 4 pages |  |
-| ···k· | `part:workforce/academy/LessonRow` | part | components/workforce/academy/LessonRow.vue, on 3 pages |  |
-| ···k· | `part:workforce/academy/LessonTold` | part | components/workforce/academy/LessonTold.vue, on 5 pages |  |
-| ···k· | `part:workforce/academy/NeverTested` | part | components/workforce/academy/NeverTested.vue, on 3 pages |  |
-| ····· | `part:workforce/academy/OwnCurriculum` | part | components/workforce/academy/OwnCurriculum.vue, on 3 pages |  |
-| ····· | `part:workforce/academy/OwnExercise` | part | components/workforce/academy/OwnExercise.vue, on 3 pages |  |
-| ···k· | `part:workforce/academy/PaperRead` | part | components/workforce/academy/PaperRead.vue, on 4 pages |  |
-| ···k· | `part:workforce/academy/PaperRow` | part | components/workforce/academy/PaperRow.vue, on 3 pages |  |
-| ····· | `part:workforce/academy/PracticeBooks` | part | components/workforce/academy/PracticeBooks.vue, on 4 pages |  |
-| ···k· | `part:workforce/academy/RemarkRead` | part | components/workforce/academy/RemarkRead.vue, on 3 pages |  |
-| ···k· | `part:workforce/academy/RemarkRow` | part | components/workforce/academy/RemarkRow.vue, on 3 pages |  |
-| ····· | `part:workforce/academy/SkillNames` | part | components/workforce/academy/SkillNames.vue, on 6 pages |  |
-| ···k· | `part:workforce/academy/SkillTowers` | part | components/workforce/academy/SkillTowers.vue, on 3 pages |  |
-| ···k· | `part:workforce/academy/StandingRow` | part | components/workforce/academy/StandingRow.vue, on 3 pages |  |
-| ····· | `part:workforce/academy/TestedOn` | part | components/workforce/academy/TestedOn.vue, on 3 pages |  |
-| ···k· | `part:workforce/academy/TestedPart` | part | components/workforce/academy/TestedPart.vue, on 3 pages |  |
-| ····· | `part:workforce/academy/TestsBefore` | part | components/workforce/academy/TestsBefore.vue, on 3 pages |  |
-| ···k· | `part:workforce/academy/TrialAnswer` | part | components/workforce/academy/TrialAnswer.vue, on 3 pages |  |
-| ···k· | `part:workforce/academy/WhatCame` | part | components/workforce/academy/WhatCame.vue, on 5 pages |  |
-| ····· | `part:workforce/academy/WhatStands` | part | components/workforce/academy/WhatStands.vue, on 5 pages |  |
+| ····j | `part:workforce/academy/AcademyTabs` | part | components/workforce/academy/AcademyTabs.vue, on 6 pages, not reached: its page has more to press than one visit presses |  |
+| ····j | `part:workforce/academy/AddedByOffice` | part | components/workforce/academy/AddedByOffice.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ···kj | `part:workforce/academy/AnswerPoints` | part | components/workforce/academy/AnswerPoints.vue, on 3 pages |  |
+| ····j | `part:workforce/academy/ExerciseForm` | part | components/workforce/academy/ExerciseForm.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····j | `part:workforce/academy/ExerciseRows` | part | components/workforce/academy/ExerciseRows.vue, on 3 pages |  |
+| ····j | `part:workforce/academy/ForWhom` | part | components/workforce/academy/ForWhom.vue, on 3 pages |  |
+| ···kj | `part:workforce/academy/HoldsNow` | part | components/workforce/academy/HoldsNow.vue, on 3 pages |  |
+| ···kj | `part:workforce/academy/LessonRead` | part | components/workforce/academy/LessonRead.vue, on 4 pages |  |
+| ···kj | `part:workforce/academy/LessonRow` | part | components/workforce/academy/LessonRow.vue, on 3 pages |  |
+| ···kj | `part:workforce/academy/LessonTold` | part | components/workforce/academy/LessonTold.vue, on 5 pages |  |
+| ···kj | `part:workforce/academy/NeverTested` | part | components/workforce/academy/NeverTested.vue, on 3 pages |  |
+| ····j | `part:workforce/academy/OwnCurriculum` | part | components/workforce/academy/OwnCurriculum.vue, on 3 pages |  |
+| ····j | `part:workforce/academy/OwnExercise` | part | components/workforce/academy/OwnExercise.vue, on 3 pages |  |
+| ···kj | `part:workforce/academy/PaperRead` | part | components/workforce/academy/PaperRead.vue, on 4 pages |  |
+| ···kj | `part:workforce/academy/PaperRow` | part | components/workforce/academy/PaperRow.vue, on 3 pages |  |
+| ····j | `part:workforce/academy/PracticeBooks` | part | components/workforce/academy/PracticeBooks.vue, on 4 pages |  |
+| ···kj | `part:workforce/academy/RemarkRead` | part | components/workforce/academy/RemarkRead.vue, on 3 pages |  |
+| ···kj | `part:workforce/academy/RemarkRow` | part | components/workforce/academy/RemarkRow.vue, on 3 pages |  |
+| ····j | `part:workforce/academy/SkillNames` | part | components/workforce/academy/SkillNames.vue, on 6 pages |  |
+| ···kj | `part:workforce/academy/SkillTowers` | part | components/workforce/academy/SkillTowers.vue, on 3 pages |  |
+| ···kj | `part:workforce/academy/StandingRow` | part | components/workforce/academy/StandingRow.vue, on 3 pages |  |
+| ····j | `part:workforce/academy/TestedOn` | part | components/workforce/academy/TestedOn.vue, on 3 pages |  |
+| ···kj | `part:workforce/academy/TestedPart` | part | components/workforce/academy/TestedPart.vue, on 3 pages |  |
+| ····j | `part:workforce/academy/TestsBefore` | part | components/workforce/academy/TestsBefore.vue, on 3 pages |  |
+| ···kj | `part:workforce/academy/TrialAnswer` | part | components/workforce/academy/TrialAnswer.vue, on 3 pages |  |
+| ···kj | `part:workforce/academy/WhatCame` | part | components/workforce/academy/WhatCame.vue, on 5 pages |  |
+| ····j | `part:workforce/academy/WhatStands` | part | components/workforce/academy/WhatStands.vue, on 5 pages |  |
 | ···k· | `part:workforce/arrange/ArrangeStage` | part | components/workforce/arrange/ArrangeStage.vue, on 3 pages |  |
 | ···k· | `part:workforce/arrange/ByHand` | part | components/workforce/arrange/ByHand.vue, on 4 pages |  |
 | ···k· | `part:workforce/arrange/CataloguePart` | part | components/workforce/arrange/CataloguePart.vue, on 3 pages |  |
@@ -1539,14 +1551,14 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:workforce/shared/WhoWorksOn` | part | components/workforce/shared/WhoWorksOn.vue, on 14 pages |  |
 | ···k· | `part:workforce/shared/WorkBehind` | part | components/workforce/shared/WorkBehind.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:workforce/shared/WorkQuality` | part | components/workforce/shared/WorkQuality.vue, on 4 pages |  |
-| ···k· | `part:workforce/skills/ShelfOfSkills` | part | components/workforce/skills/ShelfOfSkills.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `part:workforce/skills/SkillRead` | part | components/workforce/skills/SkillRead.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `part:workforce/skills/SkillShelves` | part | components/workforce/skills/SkillShelves.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `part:workforce/skills/SkillStands` | part | components/workforce/skills/SkillStands.vue, on 3 pages |  |
-| ···k· | `part:workforce/skills/SkillTerms` | part | components/workforce/skills/SkillTerms.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `part:workforce/skills/SkillUses` | part | components/workforce/skills/SkillUses.vue, on 3 pages |  |
-| ···k· | `part:workforce/skills/SkillVersions` | part | components/workforce/skills/SkillVersions.vue, on 4 pages |  |
-| ···k· | `part:workforce/skills/SkillWay` | part | components/workforce/skills/SkillWay.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ···kj | `part:workforce/skills/ShelfOfSkills` | part | components/workforce/skills/ShelfOfSkills.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ···kj | `part:workforce/skills/SkillRead` | part | components/workforce/skills/SkillRead.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ···kj | `part:workforce/skills/SkillShelves` | part | components/workforce/skills/SkillShelves.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ···kj | `part:workforce/skills/SkillStands` | part | components/workforce/skills/SkillStands.vue, on 3 pages |  |
+| ···kj | `part:workforce/skills/SkillTerms` | part | components/workforce/skills/SkillTerms.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ···kj | `part:workforce/skills/SkillUses` | part | components/workforce/skills/SkillUses.vue, on 3 pages |  |
+| ···kj | `part:workforce/skills/SkillVersions` | part | components/workforce/skills/SkillVersions.vue, on 4 pages |  |
+| ···kj | `part:workforce/skills/SkillWay` | part | components/workforce/skills/SkillWay.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:workforce/studio/ActReach` | part | components/workforce/studio/ActReach.vue, on 3 pages |  |
 | ····· | `part:workforce/studio/ApproversPart` | part | components/workforce/studio/ApproversPart.vue, on 3 pages |  |
 | ····· | `part:workforce/studio/BeginWith` | part | components/workforce/studio/BeginWith.vue, on 3 pages |  |

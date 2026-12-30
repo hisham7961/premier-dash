@@ -84,7 +84,6 @@ const pageOf = (entry) => ({ name: 'consolidation.entry', params: { group: id.va
               <TileGrid>
                 <Tile rank="lead" :wide="12" :title="nameOf(item)" :period="formatDate(item.effective_from, locale)" :to="pageOf(item)">
                   <p class="read__sum big"><AmountCell :metric="item.total" /></p>
-                  <p class="read__reason"><bdi>{{ item.reason }}</bdi></p>
                   <template #foot><StatusChip :tone="STATUS_TONES[item.status.code]" :label="said(item.status, locale)" /> <span v-if="undoes(item)" class="read__undoes">{{ isolateFigures(undoes(item)) }}</span></template>
                 </Tile>
                 <div class="read">
@@ -112,6 +111,5 @@ const pageOf = (entry) => ({ name: 'consolidation.entry', params: { group: id.va
 .row__says { font-size: var(--type-1); color: var(--text-3); }
 .read { grid-column: 1 / -1; min-inline-size: 0; }
 .read__sum { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.read__reason { max-inline-size: 60ch; margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .read__undoes { font-size: var(--type-1); color: var(--text-2); }
 </style>

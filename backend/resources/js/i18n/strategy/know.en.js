@@ -130,6 +130,7 @@ export default {
         name: 'Brand', role: 'What the company is to it', offers: 'Products in it', assets: 'Addresses', everywhere: 'everywhere', unproven: 'No proof named for part of it', noRole: 'Not said yet', none: 'No brand was entered or found yet.', noneSo: 'No brand fits what is chosen.', clear: 'Show all in use',
     },
     offers: {
+        noCategory: 'No category',
         search: 'Search names, item codes and barcodes', state: 'State', alive: 'In use and waiting', all: 'All', kind: 'Kind', everyKind: 'Every kind', choose: 'Choose', name: 'Name', brand: 'Brand', sku: 'Item code', gtin: 'Barcode', none: 'No product and no service was entered or found yet.', noneSo: 'Nothing fits what is chosen.', clear: 'Show all in use', back: 'All products and services',
         family: 'Family', category: 'Category', unit: 'Unit', pack: 'Pack', period: 'Period', features: 'Features', limits: 'Limits', books: 'In the books', inBooks: 'Linked to products of the books.', notInBooks: 'Not linked to a product of the books.', about: 'About it',
         prices: 'Prices', pricesNote: 'What the company asks and what it was paid are two things and stay apart.', asked: 'What we ask', noneAsked: 'No price of ours is on record.', openPrice: 'What it rests on', paid: 'What we were paid on average', paidDays: 'From sales of {days}.',

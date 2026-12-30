@@ -8,9 +8,9 @@
  * "not available" beside real amounts reads as a small one.
  */
 import { computed } from 'vue';
-import FigureTable from './FigureTable.vue';
+import DueRows from '../../planning/DueRows.vue';
 import ListNotes from '../ListNotes.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import { figure } from '../../figureText.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
@@ -74,22 +74,16 @@ function under(one) {
     ].filter(Boolean);
 }
 
-const table = computed(() => ({
-    columns: [
-        { key: 'what', label: t('legal.scenario.payment'), primary: true },
-        ...(new Set(drawn.value.map(({ jurisdiction_id: place }) => place)).size > 1 ? [{ key: 'place', label: t('legal.scenario.where') }] : []),
-        ...(drawn.value.some(({ on }) => on) ? [{ key: 'on', label: t('legal.scenario.when') }] : []),
-        { key: 'amount', label: t('legal.scenario.amount'), kind: 'money' },
-    ],
-    rows: drawn.value.map((one, at) => ({
-        key: at,
-        what: words(one, 'label'),
-        under: under(one),
-        place: props.reader.placeOf(one.jurisdiction_id),
-        on: whenOf(one),
-        amount: one.amount,
-    })),
-}));
+/** A place is said only where there is more than one to tell apart. */
+const isSeveral = computed(() => new Set(drawn.value.map(({ jurisdiction_id: place }) => place)).size > 1);
+const rows = computed(() => drawn.value.map((one, at) => ({
+    key: at,
+    name: words(one, 'label'),
+    on: one.on,
+    also: one.on && !one.every ? null : whenOf(one),
+    says: [isSeveral.value && props.reader.placeOf(one.jurisdiction_id), ...under(one)],
+    metric: one.amount,
+})));
 
 const notes = computed(() => {
     const [unread, unsaid, withheld] = [lacks('not_yet_measured', (one) => !isAsked(one)), lacks('not_yet_measured', isAsked), lacks('not_permitted')];
@@ -107,16 +101,16 @@ const dated = computed(() => known.value.some(({ on, amount }) => on !== null &&
 </script>
 
 <template>
-  <PageSection v-if="drawn.length > 0 || notes.length > 0" :title="t('legal.scenario.costs')">
-    <FigureTable v-if="drawn.length > 0" :table="table" />
+  <SheetPart v-if="drawn.length > 0 || notes.length > 0" :title="t('legal.scenario.costs')">
+    <DueRows v-if="drawn.length > 0" :label="t('legal.scenario.costs')" :items="rows" hue="amber" />
     <ListNotes :notes="notes" />
     <p v-if="dated && !isPast && opens('/cash-flow')" class="cash">
       <router-link :to="{ path: '/cash-flow', query: { scenario: scenario.id } }">{{ t('legal.scenario.onCashFlow') }}</router-link>
     </p>
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.cash { margin: var(--space-2) var(--space-1) 0; font-size: var(--type-1); }
-.cash a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.cash { margin: var(--space-3) 0 0; font-size: var(--type-1); }
+.cash a { font-weight: var(--weight-word); color: var(--text); text-underline-offset: 4px; }
 </style>

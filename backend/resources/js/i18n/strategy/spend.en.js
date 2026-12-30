@@ -45,7 +45,7 @@ export default {
         pauseAll: 'Pause for every company',
     },
     limits: {
-        nearest: 'The nearest limit',
+        close: 'By the day and by the run',
         ofMost: 'Of {most}, {left} left.',
         today: 'Today {taken} of {most}.',
         oneRun: 'At most {most} in one run.',

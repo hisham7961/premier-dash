@@ -22,7 +22,7 @@
       "why": "The list shows every finding as a row of one line, so nothing of it is folded away."
     },
     {
-      "page": "^(insights|subscriptions)$",
+      "page": "^(insights|subscriptions|abc|exports|decisions|statistics)$",
       "what": "تحتاج هذه الصفحة إلى صلاحي.*فاطلبها من Owner|This page needs .*from Owner",
       "why": "The same two sentences, the second in its own line. An account that is called after its role has no name to ask for, so the reader's word for the role is said."
     },
@@ -80,6 +80,36 @@
       "page": "^subscriptions$",
       "what": "(شهر لكل دورة|الشركات المعروضة: كل الشركات)",
       "why": "The number stands in the word itself for one month and for two, as the language has it; the filter says what is chosen without repeating its name."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(الإنفاق على الإعلانات عند|Spending on advertising|W\\.L\\.L\\.: )",
+      "why": "The finding in the lead says its matter as the title; the company it is about stands beside its gravity, in the line over it."
+    },
+    {
+      "page": "^reports$",
+      "what": "\"(غير متاح|Not available)\"",
+      "why": "The reports that cannot be answered stand last on their shelf under the words said once, each with its own reason."
+    },
+    {
+      "page": "^targets$",
+      "what": "(عملة التقارير|Reporting currency)",
+      "why": "The currency of a target stands beside its amount in the form and is called the currency."
+    },
+    {
+      "page": "^reports$",
+      "what": "(\\d+\\.\\d{4,}%|\\d{4}-\\d\\d-\\d\\d 00:00:00|\"(inbound|outbound|yes|no|bank|cash|a|b|c)\"|\"(down_payment_invoice_lines|down_payment_order_lines|duplicate_source_identities|expenses_of_unknown_kind|incomplete_invoice_lines|incomplete_order_lines|invalid_currency_mappings|invalid_unit_conversions|legal_evidence_coverage|legal_readiness|legal_source_coverage|mapper_failures|missing_currency_rates|missing_historical_periods|missing_models|missing_optional_fields|missing_product_costs|missing_required_fields|missing_warehouse_mappings|non_commercial_invoice_lines|odoo_reconciliation_discrepancies|own_books|skipped_sync_records|source_schema_changes|sources_no_evidence|sources_no_authority|sources_holes|sources_standing|sources_conflicts|sources_refused|sources_shape|sources_no_company|stale_records|sync_completeness|tax_agreement|unavailable_tax_data|unexpected_local_records|unresolved_company_relationships|unresolved_customer_relationships|unresolved_document_relationships|unsupported_subscription_data)\")",
+      "why": "A share has two places with the whole of it in its title, a period is a day in the reader's language, and a code of the register is said by its name."
+    },
+    {
+      "page": "^(reports|explorer|statistics|dashboards)$",
+      "what": "(لا يوجد هنا ما يُقاس عليه|هذه الكميات مسجَّلة بوحدات|There is nothing here to measure against|These quantities are recorded in units)",
+      "why": "The cell says the reason in short and the whole sentence stands once under the table, with the names of the rows it is true of."
+    },
+    {
+      "page": "^exports$",
+      "what": "(the column \"(الحالة|وقت الطلب|Status|Requested)\" of the table|\"(وقت الطلب|Requested)\" stands under another name|the table \"(تصدير جديد|New export)\" had 5 rows and has 4)",
+      "why": "The files stand as rows without a head: the state is a word, the time a date with its hour, and the file in the making stands by itself beside the form."
     }
   ]
 }

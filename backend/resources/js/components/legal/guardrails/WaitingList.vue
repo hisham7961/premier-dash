@@ -2,7 +2,7 @@
 /*
  * Operations that wait for a person, oldest first, under the reason each group of them waits for.
  *
- * One button to a row. What can be answered is a choice with consequences, and it is made in the
+ * It stands in a piece of the page and has no ground of its own. One button to a row. What can be answered is a choice with consequences, and it is made in the
  * dialog, where each choice says what it does.
  */
 import { computed } from 'vue';
@@ -22,6 +22,10 @@ const props = defineProps({
     mayAsk: { type: Boolean, default: false },
     /** The hold that is being passed on now. */
     asking: { type: Number, default: null },
+    /** The key of a reason that stands beside this list already. */
+    told: { type: String, default: null },
+    /** It stands in a narrow piece, so that each row is one column. */
+    narrow: { type: Boolean, default: false },
 });
 const emit = defineEmits(['answer', 'ask']);
 
@@ -33,10 +37,10 @@ const at = (moment) => formatDateTime(moment, locale.value);
 </script>
 
 <template>
-  <div class="waiting">
+  <div class="waiting" :class="{ 'waiting--narrow': narrow }">
     <section v-for="group in groups" :key="group.key" class="waiting__group">
-      <header>
-        <h3>{{ operation(group.operation) }}</h3>
+      <header v-if="group.key !== told">
+        <h4>{{ operation(group.operation) }}</h4>
         <p>{{ isolateFigures(pick(group)) }}</p>
       </header>
       <ul>
@@ -64,33 +68,22 @@ const at = (moment) => formatDateTime(moment, locale.value);
 </template>
 
 <style scoped>
-.waiting { display: grid; gap: var(--space-3); }
-.waiting__group {
-    overflow: hidden;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.waiting header { padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
-.waiting h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.waiting header p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); overflow-wrap: anywhere; }
+.waiting { display: grid; gap: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
+.waiting h4, .waiting p { margin: 0; overflow-wrap: anywhere; }
+.waiting h4 { font-size: var(--type-2); font-weight: var(--weight-name); }
+.waiting header { margin-block-end: var(--space-2); }
+.waiting header p { max-width: 60ch; color: var(--text-2); }
 .waiting ul { margin: 0; padding: 0; list-style: none; }
-.waiting li {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) auto;
-    align-items: center;
-    gap: var(--space-2) var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-.waiting li + li { border-block-start: 1px solid var(--border); }
-.waiting li p { margin: 0; overflow-wrap: anywhere; }
-.waiting__name { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration: none; }
-.waiting__name:hover { color: var(--brand-ink); text-decoration: underline; }
+.waiting li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) auto; align-items: center; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); color: var(--text-2); }
+.waiting li + li { border-block-start: 1px solid var(--line); }
+.waiting__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
+.waiting__name:hover { text-decoration: underline; text-underline-offset: 4px; }
 .waiting__act { display: grid; justify-items: end; gap: var(--space-1); max-width: 15rem; text-align: end; }
+.waiting--narrow li { grid-template-columns: minmax(0, 1fr) auto; }
+.waiting--narrow .waiting__who { grid-column: 1; }
+.waiting--narrow .waiting__act { grid-column: 2; grid-row: 1 / span 2; }
 @media (max-width: 760px) {
-    .waiting li { grid-template-columns: minmax(0, 1fr); }
-    .waiting__act { justify-items: stretch; max-width: none; margin-block-start: var(--space-1); text-align: start; }
+    .waiting li, .waiting--narrow li { grid-template-columns: minmax(0, 1fr); }
+    .waiting .waiting__act { grid-column: 1; grid-row: auto; justify-items: start; max-width: none; margin-block-start: var(--space-1); text-align: start; }
 }
 </style>

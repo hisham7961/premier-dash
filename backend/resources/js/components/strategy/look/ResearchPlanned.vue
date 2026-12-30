@@ -5,6 +5,8 @@
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import Gripping from '../../layout/Gripping.vue';
+import OriginKey from './OriginKey.vue';
+import OriginWords from './OriginWords.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
 import SaidLines from '../SaidLines.vue';
@@ -40,11 +42,7 @@ watch(() => props.plan, async () => {
 }, { immediate: true });
 
 const searches = computed(() => props.plan.searches.map((one, index) => ({
-    key: index, name: one.words,
-    about: [
-        whereOf(one, locale.value),
-        one.origin.map((part) => word('from', { text: part.text, from: said(part.from, locale.value) })).join('. '),
-    ],
+    key: index, name: one.words, origin: one.origin, about: [whereOf(one, locale.value)].filter(Boolean),
 })));
 const addresses = computed(() => props.plan.addresses.map((address) => ({ key: address, name: address })));
 const beyond = computed(() => (props.plan.beyond ?? []).map((address) => ({ key: address, name: address })));
@@ -68,7 +66,8 @@ async function begin() {
       <template #lead="{ grips }">
         <Tile rank="lead" :title="word(plan.may_begin ? 'title' : 'titleNot')" :period="plan.may_begin ? word('subtitle') : null" :wide="12" :grips="grips">
           <SaidLines v-if="problems.length > 0" :said="problems" tone="danger" :title="word('problems')" />
-          <ol v-if="searches.length > 0" class="sent" :aria-label="word('searches')"><li v-for="one in searches" :key="one.key"><q><bdi>{{ one.name }}</bdi></q><small v-for="line in one.about" :key="line">{{ isolateFigures(line) }}</small></li></ol>
+          <ol v-if="searches.length > 0" class="sent" :aria-label="word('searches')"><li v-for="one in searches" :key="one.key"><q><OriginWords :words="one.name" :origin="one.origin" /></q><small v-for="line in one.about" :key="line">{{ isolateFigures(line) }}</small></li></ol>
+          <OriginKey :searches="plan.searches" />
           <section v-if="addresses.length > 0"><h3>{{ word('addresses') }}</h3><RowList bare :rows="addresses" /></section>
         </Tile>
       </template>
@@ -91,6 +90,6 @@ async function begin() {
 .planned__cost { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); }
 .sent { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4) var(--space-5); margin: auto 0 0; padding: 0; list-style: none; }
 .sent li { display: grid; align-content: start; gap: var(--space-1); }
-.sent q { quotes: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.sent q { quotes: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .sent small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

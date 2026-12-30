@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import FigureText from '../../../components/ui/FigureText.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import ShelfOfSkills from '../../../components/workforce/skills/ShelfOfSkills.vue';
@@ -74,9 +75,10 @@ const unheld = computed(() => all.value.filter(({ held_by }) => held_by === 0).l
     </template>
 
     <WorkforceRegion
-      v-if="answer === null || shelves.length === 0" quiet :title="word('pages.skills')" :resource="library" :rows="8" :is-empty="() => shelves.length === 0"
+      v-if="answer === null || shelves.length === 0" quiet :plain="answer === null" :title="word('pages.skills')" :resource="library" :rows="8" :is-empty="() => shelves.length === 0"
       :empty="word(isNarrowed ? 'list.noneFits' : 'list.none')"
     >
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :wide="8" :rows="[186, 176]" @retry="again" /></template>
       <template #empty><UiButton v-if="isNarrowed" size="sm" @click="clear">{{ word('filters.clear') }}</UiButton></template>
     </WorkforceRegion>
     <WorkforceRegion v-for="shelf in shelves" v-else :key="shelf.key" class="shelf" :title="word(`shelves.${shelf.key}`)">

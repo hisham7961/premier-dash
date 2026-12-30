@@ -10,7 +10,7 @@
  *
  * Somebody comes here for one figure and not to read them all: the names stand in a list, and beside it
  * the one that is chosen, how it is worked out first and large, then what it is read from, then when it is
- * not given. The address names it, so that a definition can be sent.
+ * not given. The address names it, so that a definition can be sent. What holds for all of them stands at the foot.
  */
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../components/PageBody.vue';
@@ -19,7 +19,6 @@ import ListAndReading from '../components/layout/ListAndReading.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
 import PageComing from '../components/layout/PageComing.vue';
 import Piece from '../components/layout/Piece.vue';
-import Tile from '../components/layout/Tile.vue';
 import UiIcon from '../components/UiIcon.vue';
 import { useInAddress } from '../composables/useInAddress.js';
 import UiInput from '../components/UiInput.vue';
@@ -75,7 +74,7 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader :title="t('definitions.title')" :subtitle="t('definitions.intro')" />
+        <PageHeader :title="t('definitions.title')" />
 
         <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :wide="5" :rows="[420, 200]" @retry="load" />
 
@@ -94,7 +93,7 @@ onMounted(load);
                         <p class="lead__formula" dir="auto">{{ say(item, 'formula') }}</p>
                         <p class="lead__key mono" dir="ltr">{{ item.key }}</p>
                     </Piece>
-                    <Tile>
+                    <Piece class="read">
                         <dl class="from">
                             <div v-for="field in FROM.filter(({ key }) => say(item, key))" :key="field.key">
                                 <dt><UiIcon :name="field.icon" :size="18" />{{ t(`definitions.${field.label}`) }}</dt>
@@ -102,29 +101,30 @@ onMounted(load);
                                 <dd dir="auto" :data-code="field.key === 'source' ? '' : null">{{ say(item, field.key) }}</dd>
                             </div>
                         </dl>
-                    </Tile>
-                    <Tile v-if="say(item, 'unavailable_when') || say(item, 'caution')" rank="quiet">
+                    </Piece>
+                    <Piece v-if="say(item, 'unavailable_when') || say(item, 'caution')" class="read">
                         <dl class="from from--care">
                             <div v-if="say(item, 'unavailable_when')"><dt><UiIcon name="unseen" :size="18" />{{ t('definitions.unavailableWhen') }}</dt><dd dir="auto">{{ say(item, 'unavailable_when') }}</dd></div>
                             <div v-if="say(item, 'caution')" class="is-care"><dt><UiIcon name="watch" :size="18" />{{ t('definitions.caution') }}</dt><dd dir="auto">{{ say(item, 'caution') }}</dd></div>
                         </dl>
-                    </Tile>
+                    </Piece>
                 </template>
             </ListAndReading>
-            <NoteLine v-if="meta" class="note" :notes="[locale === 'ar' ? meta.note_ar : meta.note]" marked />
+            <NoteLine v-if="meta" class="note" :notes="[t('definitions.intro'), locale === 'ar' ? meta.note_ar : meta.note]" marked />
         </div>
     </PageBody>
 </template>
 
 <style scoped>
-.defs { --both-columns: minmax(0, 4fr) minmax(0, 8fr); display: grid; gap: var(--space-3); }
-.name { display: flex; align-items: center; gap: var(--space-3); min-block-size: 32px; font-size: var(--type-2); }
-.name i { flex: none; inline-size: 8px; block-size: 24px; border-radius: var(--corner-pill); background: var(--hue); }
+.defs { --both-row: 44px; --both-columns: minmax(0, 4fr) minmax(0, 8fr); display: grid; gap: var(--space-3); }
+.name { display: flex; align-items: center; gap: var(--space-3); min-block-size: 28px; font-size: var(--type-2); }
+.name i { flex: none; inline-size: 8px; block-size: 20px; border-radius: var(--corner-pill); background: var(--hue); }
 .lead { display: grid; gap: var(--space-2); padding: var(--space-6) var(--space-5) var(--space-5); }
 .lead h2 { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .lead__label { margin: var(--space-4) 0 0; font-size: var(--type-1); font-weight: var(--weight-name); }
 .lead__formula { max-inline-size: 60ch; margin: 0; font-size: var(--type-4); line-height: var(--leading-body); }
 .lead__key { margin: var(--space-3) 0 0; font-size: var(--type-0); text-align: start; }
+.read { margin-block-start: var(--frame-gap); padding: var(--space-5); }
 .from { display: grid; gap: var(--space-5); margin: 0; }
 .from dt { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
 .from dd { max-inline-size: 72ch; margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }

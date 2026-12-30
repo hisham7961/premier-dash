@@ -9,8 +9,6 @@ import { said } from '../legalDuty.js';
 import { sentenceOf } from './words.js';
 
 export const RUN_TONES = { waiting: 'info', running: 'info', paused: 'warning', finished: 'positive', stopped: 'neutral', failed: 'danger' };
-export const STEP_TONES = { waiting: 'neutral', running: 'info', done: 'positive', not_done: 'warning' };
-export const DECISION_TONES = { suggested: 'info', confirmed: 'positive', excluded: 'neutral', rejected: 'neutral' };
 export const STRENGTH_TONES = { strong: 'positive', weak: 'warning', set_aside: 'neutral' };
 export const CLAIM_TONES = { agreed: 'positive', single: 'neutral', disagreed: 'warning', unconfirmed: 'warning' };
 export const STANDS_TONES = { fresh: 'positive', stale: 'warning', not_seen_yet: 'info', cannot: 'danger', held: 'warning', suggested: 'info', snoozed: 'neutral', paused: 'neutral', stopped: 'neutral' };

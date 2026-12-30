@@ -10,6 +10,7 @@ import FigureText from '../ui/FigureText.vue';
 import OpenableName from '../OpenableName.vue';
 import PartsBand from '../records/PartsBand.vue';
 import { consolidation as api } from '../../api/endpoints.js';
+import { amidLine } from '../../lib/bilingual.js';
 import { formatDateRange, formatFacts, formatNumber } from '../../lib/format.js';
 import { formatDecimal } from '../../lib/money.js';
 import { isAvailable } from '../../lib/metric.js';
@@ -42,7 +43,7 @@ function waitsOf({ id, in_hand: hand, may }) {
 }
 const result = computed(() => report.value?.totals?.find(({ what }) => what.code === 'result') ?? null);
 watch(result, (now) => emit('known', now !== null), { immediate: true });
-const about = computed(() => formatFacts([said(report.value.kind, locale.value), report.value.is_complete ? null : t('consolidation.report.incomplete')], locale.value));
+const about = computed(() => formatFacts([said(report.value.kind, locale.value), report.value.is_complete ? null : amidLine(t('consolidation.report.incomplete'))], locale.value));
 const say = (value) => formatDecimal(String(value), { compact: true, decimals: 1, locale: locale.value });
 /** Whose it is, where both have a part in it that is above nothing: a band cannot hold less than nothing. */
 const whose = computed(() => {

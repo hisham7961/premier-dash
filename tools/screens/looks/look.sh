@@ -3,7 +3,7 @@
 #
 #   tools/screens/looks/look.sh access 1/2 HOME OUT      what axe-core finds on every page of this release: names, roles, order, contrast
 #   tools/screens/looks/look.sh speed  1/1 HOME OUT      how quickly the pages of both come, and how evenly they move
-#   tools/screens/looks/look.sh films  1/2 HOME OUT      the same way through both, filmed: 1 at a desk, 2 on a telephone's width
+#   tools/screens/looks/look.sh films  1/3 HOME OUT      the same way through both, filmed: 1 at a desk, 2 on a telephone's width, 3 the app
 #
 # HOME is the folder that `proof/prepare.sh` laid out. What is measured or found is for whoever reads it: this ends well whatever it was.
 set -euo pipefail
@@ -36,6 +36,17 @@ case $what in
         node "$here/../speed.mjs" --before=8401 --after=8402 "${look[@]}" --out="$out" / /finance /orders /customers /inventory /reports /insights /legal /strategy /workforce /enterprise /settings
         cat "$out/speed.md" ;;
     films)
+        if [ "$part" = 3 ]; then
+            cp "$own"/mobile/test/{film,live_app}.dart "$before/mobile/test/"
+            noto=/usr/share/fonts/truetype/noto/NotoSansArabic
+            for one in "before:8401:$before" "after:8402:$own"; do
+                IFS=: read -r name port tree <<< "$one"
+                (cd "$tree/mobile" && flutter pub get > /dev/null
+                [ "$name" = after ] || export FILM_ARABIC=$noto-Regular.ttf,$noto-Bold.ttf
+                SHOT_BASE=http://127.0.0.1:$port FILM_WAY=$here/app.json FILM_OUT=$out/app-$name.mp4 flutter test test/film.dart)
+            done
+            exit
+        fi
         [ "$part" = 1 ] && way=desk corner=ar-dark-1440x900 scale=1 || way=hand corner=ar-dark-390x844 scale=2
         for one in before:8401 after:8402; do node "$here/../film.mjs" "$here/$way.json" --port="${one#*:}" "${look[@]}" --corner="$corner" --scale="$scale" --out="$out/$way-${one%:*}.mp4"; done ;;
 esac
