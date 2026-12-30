@@ -22,11 +22,6 @@
       "why": "A batch past its day says for how many days it has been so, where the word stood alone; and the switch for those batches is the block of colour that names them and the choice above the table."
     },
     {
-      "page": "stock",
-      "what": "\\(button\\)$|^\\\".*(الموجود فعلياً|On hand).*\\\" is \\\"",
-      "why": "The row of a product is opened by the same press; it says the name, the places as one bar and what is free, and is therefore called otherwise."
-    },
-    {
       "page": "inventory",
       "what": "^[\\d.,-]+ \\\"(LOT-?\\s?\\d+|Show the other products|المتاح للبيع|Available to sell|منتجاً متوفراً بلا حد أدنى.*|products in stock have no low.*|Expired)\\\"|\\\"(أظهر المنتجات الـ\\d+ الأخرى|Show the other \\d+ products)\\\"|^(منتجاً|products|# منتجاً متوفراً بلا حد|# products in stock have no)",
       "why": "The products without a least stock are a block of amber with their number and the way to set one; the list of them is opened there, where it stood under a button that counted the others."
@@ -38,18 +33,8 @@
     },
     {
       "page": "products",
-      "what": "العلامة|Brand|نشط|Active|^(نعم|Yes)$",
-      "why": "The two switches are the choice above the table now: all, goods that are stocked, those without a brand, and with the archived ones. Whether a product is in use is a column only while archived ones are in the list, and a brand stands under the name of its product."
-    },
-    {
-      "page": "products",
       "what": "\\\"(الرمز|SKU|التكلفة \\(KWD\\)|Cost \\(KWD\\)|الشركات المعروضة: كل الشركات)\\\"|^GET /",
       "why": "Sorting by name, code, price and cost, the pages, how many to a page and the way into a product are the same presses on the same table and ask the same; the tour now spends its presses on the four choices above the table first."
-    },
-    {
-      "page": "product",
-      "what": ".",
-      "why": "The figures of the product are the lead of its page and its places are drawn; each is said once, where the head and the table of the shelves repeated them."
     },
     {
       "page": "products",
@@ -85,6 +70,31 @@
       "page": "stock",
       "what": "^\"Quantity on hand\" \\(checkbox\\)$|^\"Sort by\" \\(choice\\)$",
       "why": "Only what is on the shelf is the first of two pills over the list and is on from the start; on a phone the order of the rows is chosen in the sheet beside the search, under the same names."
+    },
+    {
+      "page": "stock",
+      "what": "^\".*(الموجود فعلياً|On hand).*\" (is \"|\\(button\\)$)",
+      "why": "The row of a product is opened by the same press; it says the name, the places as one bar and what is free, and is therefore called otherwise."
+    },
+    {
+      "page": "products",
+      "what": "^(نعم|Yes)$|^\"(نشط|Active)\" \\(checkbox\\)$",
+      "why": "Archived products come into the list by the last of the four choices over the table; only then is there a column that says which are in use, for without them every row would say yes."
+    },
+    {
+      "page": "products",
+      "what": "^\"(العلامة|Brand)\" is ",
+      "why": "The brand stands under the name of its product, and those without one are a choice over the table, where a column of its own was empty in nearly every row."
+    },
+    {
+      "page": "product",
+      "what": "^(نشط|Active)$",
+      "why": "A product in use is the usual state and has no word; one that is archived says so beside its name."
+    },
+    {
+      "page": "product",
+      "what": "^(أين يوجد المخزون|Where the stock is)$",
+      "why": "Where all of it lies in one place or none is on the shelf, the piece of what is on hand says how much there is and leads to the shelves; with two places or more a table stands under the word warehouse, one row for each."
     }
   ]
 }
