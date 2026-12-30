@@ -1318,6 +1318,10 @@ jobs:
     env:
       # The release the pages are held against: what V7 ended with.
       BEFORE: 954a9be3a024ac0c39b7da665e3a86cca5a7ad68
+      # How that release was taken down: `hashFiles` of tools/screens/{proof,tour}/**, tour*.mjs and mobile/test/live_*.dart
+      # when it was. A tour that only finds more leaves the name as it is: more that was said before can take nothing from
+      # the pages of today. One that would say less of that release, or say it in other words, gives a new name.
+      TAKEN_DOWN: ca4d4c6f40da193928568379b7662b8861de456f8002039a01d96e567aec3fd3
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_USERNAME: premier
@@ -1341,7 +1345,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/home/before${{ matrix.phone && '-phone' || '' }}
-          key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ hashFiles('tools/screens/proof/**', '!tools/screens/proof/parts.mjs', 'tools/screens/tour/**', 'tools/screens/tour*.mjs', 'mobile/test/live_*.dart') }}-${{ needs.proof-world.outputs.world }}
+          key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ env.TAKEN_DOWN }}-${{ needs.proof-world.outputs.world }}
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2

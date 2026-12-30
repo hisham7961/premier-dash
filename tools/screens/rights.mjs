@@ -27,14 +27,18 @@ const browser = await chromium.launch();
 
 /** Runs in the browser: whether the page has come. */
 const isThere = () => Boolean(document.querySelector('main, form')?.innerText.trim()) && ![...document.querySelectorAll('[aria-busy="true"]')].some((el) => el.checkVisibility());
-/** Runs in the browser: what this reader finds. What a page puts into the bar above it counts as its own. */
+/** Runs in the browser: what this reader finds. What a page puts into the bar above it counts as its own, and the way through a center does not, wherever it stands. */
 const found = () => {
     const main = document.querySelector('main') ?? document.body;
-    const own = [...document.querySelectorAll('input, select, textarea, button, a[href]')].filter((el) => (main.contains(el) || el.closest('#bar-acts, #bar-scope, #row-scope, #bar-kept')) && el.checkVisibility({ visibilityProperty: true }));
-    const text = main.innerText.replace(/[\u2060\u2066-\u2069\u200e\u200f]/g, '');
+    const ways = [...main.querySelectorAll('nav, .cnav')].filter((el, at, all) => !all.some((one) => one !== el && one.contains(el)));
+    const own = [...document.querySelectorAll('input, select, textarea, button, a[href]')].filter((el) => (main.contains(el) || el.closest('#bar-acts, #bar-scope, #row-scope, #bar-kept')) && !ways.some((way) => way.contains(el)) && el.checkVisibility({ visibilityProperty: true }));
+    const text = (el) => el.innerText.replace(/[\u2060\u2066-\u2069\u200e\u200f]/g, '');
+    /** 4,461.00 and 4,461 are one amount. */
+    const plain = (amount) => Number(amount.replaceAll(',', ''));
+    const words = (el) => (text(el).match(/\p{L}{2,}/gu) ?? []).length;
 
     return {
-        at: location.pathname, words: (text.match(/\p{L}{2,}/gu) ?? []).length, figures: [...new Set(text.match(/\d[\d,]*\.\d{2,3}\b/g) ?? [])],
+        at: location.pathname, words: ways.reduce((sum, way) => sum - words(way), words(main)), figures: [...new Set(text(main).match(/\d[\d,]*\.\d{2,3}\b/g) ?? [])].map(plain), numbers: [...new Set((text(main).match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map(plain))],
         fields: own.filter((el) => el.matches('input, select, textarea')).length, acts: own.filter((el) => el.matches('button, a[href]')).length,
     };
 };
@@ -58,9 +62,10 @@ function differs(was, is) {
     if (was.at !== is.at) all.push(`led to ${was.at}, now to ${is.at}`);
     if (!isShut(was) && isShut(is)) all.push('closed');
     if (isShut(was) && !isShut(is) && is.figures.length > 0) all.push('opened');
-    if (was.fields > 0 && is.fields === 0) all.push(`fields ${was.fields} → 0`);
+    // A choice may be a press now: what counts is that there is nothing in its place.
+    if (was.fields > 0 && is.fields === 0 && is.acts < was.acts + was.fields) all.push(`fields ${was.fields} → 0`);
     if (was.acts > 1 && is.acts === 0) all.push(`acts ${was.acts} → 0`);
-    if (was.figures.length > 1 && was.figures.filter((one) => is.figures.includes(one)).length < was.figures.length / 3) all.push(`figures ${was.figures.length} → ${is.figures.length}`);
+    if (was.figures.length > 1 && was.figures.filter((one) => is.numbers.includes(one)).length < was.figures.length / 3) all.push(`figures ${was.figures.length} → ${is.figures.length}`);
     if (was.words > 60 && is.words < was.words / 4) all.push(`words ${was.words} → ${is.words}`);
     const now = is.refused.filter((one) => !was.refused.includes(one));
     if (now.length > 0) all.push(`refused ${now.join(' ')}`);
@@ -85,7 +90,7 @@ await Promise.all(Array.from({ length: Number(opt('workers', 2)) }, async () => 
         looked += 1;
         const said = differs(was, is);
         if (said.length > 0) lines.push(`${reader}\t${path}\t${said.join('; ')}`);
-        if (args.includes('--all')) console.log(`${reader}\t${path}\t${JSON.stringify({ was: { ...was, figures: was.figures?.length }, is: { ...is, figures: is.figures?.length } })}`);
+        if (args.includes('--all')) console.log(`${reader}\t${path}\t${JSON.stringify({ was: { ...was, numbers: undefined, figures: was.figures?.length }, is: { ...is, numbers: undefined, figures: is.figures?.length } })}`);
     }
     await context?.close();
 }));
