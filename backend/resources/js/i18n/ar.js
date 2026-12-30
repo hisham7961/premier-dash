@@ -956,6 +956,7 @@ export default {
             addWord: 'اكتب واحداً ثم اضغط Enter',
             addAnother: 'إضافة آخر',
             change: 'تغيير',
+            held: 'مكتوب سابقاً: {names}.',
             rest: 'يمكن إضافتها: {names}',
             typeToSearch: 'اكتب اسماً أو رمزاً',
             needed: 'ما زال مطلوباً: {fields}.',
