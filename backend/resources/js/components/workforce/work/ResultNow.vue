@@ -29,7 +29,7 @@ const asked = computed(() => [{ label: word('aim.purpose'), value: props.order.p
       <dl v-if="asked.length > 0" class="came__asked"><div v-for="one in asked" :key="one.label"><dt>{{ one.label }}</dt><dd dir="auto">{{ isolateFigures(one.value) }}</dd></div></dl>
       <p v-if="!result" class="came__none">{{ word('order.noResults') }}</p>
       <div v-else class="came__of">
-        <h3>{{ word('results.number', { n: result.number }) }}</h3>
+        <p class="came__name">{{ word('results.number', { n: result.number }) }}</p>
         <p v-if="says" class="came__says">{{ isolateFigures(says) }}</p>
         <p class="came__about"><StateMark of="result" :state="result.state" /><span>{{ t(`workforce.work.form.${result.form}`, {}, '') }}</span><span v-if="result.is_of_a_former_aim">{{ word('results.former') }}</span><SinceWhen v-if="result.at" :on="result.at" /></p>
         <p v-if="inLocale(result.why, 'text', locale)">{{ isolateFigures(inLocale(result.why, 'text', locale)) }}</p>
@@ -45,7 +45,7 @@ const asked = computed(() => [{ label: word('aim.purpose'), value: props.order.p
 <style scoped>
 .came { display: grid; gap: var(--space-5); }
 .came__of { display: grid; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 2px solid currentcolor; }
-.came h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); }
+.came .came__name { margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); }
 .came__asked { display: grid; gap: var(--space-3); margin: 0; }
 .came__asked dt { font-size: var(--type-1); }
 .came__asked dd { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; white-space: pre-line; }

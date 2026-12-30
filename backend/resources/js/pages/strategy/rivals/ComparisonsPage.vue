@@ -20,6 +20,7 @@ import NothingYet from '../../../components/legal/NothingYet.vue';
 import OfferBeside from '../../../components/strategy/rivals/OfferBeside.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OursCell from '../../../components/strategy/rivals/OursCell.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PickSeveral from '../../../components/legal/PickSeveral.vue';
 import PriceMove from '../../../components/strategy/rivals/PriceMove.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
@@ -33,6 +34,7 @@ import { formatDate, formatFacts, formatList, formatNumber } from '../../../lib/
 import { labelOf, listIn, moneyOf } from '../../../lib/strategy/rivals.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
@@ -47,6 +49,7 @@ const set = (changes) => router.replace({ path: route.path, query: Object.fromEn
 
 const beside = useStrategyResource((ask) => ask('/rival-comparisons', asked.value), { also: () => asked.value, ready: () => view.value === 'prices' });
 const answer = computed(() => beside.data.value ?? null);
+const isComing = useComing(beside);
 /** What can be chosen stays there while other rows are on their way. */
 const meta = ref(null);
 watch(beside.data, (now) => { if (now) meta.value = now.meta; }, { immediate: true });
@@ -120,6 +123,7 @@ const reaches = computed(() => [word('reaches', { n: count(pairs.value.length), 
         </template>
         <Tile :title="word('atLess')" :wide="12"><p class="note note--read">{{ word('sharedBasis') }}</p><SaidLines :said="answer.meta.notes" /></Tile>
       </Gripping>
+      <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[394]" />
 
       <CenterRegion :title="word(asked.price === 'offer' ? 'titleOffer' : 'title')" :subtitle="meta ? word('asOf', { day: formatDate(meta.as_of, locale) }) : null" :resource="beside" :rows="6">
         <div v-if="offered.length > 0 && answer.data.rivals.length > 0" class="offers">

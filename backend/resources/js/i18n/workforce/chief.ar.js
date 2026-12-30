@@ -18,7 +18,7 @@ export default {
     },
     question: { title: 'سؤال واحد أولاً', send: 'إرسال الجواب', other: 'بلد آخر', missing: 'اختر جواباً أو اكتبه.' },
     plan: {
-        title: 'الخطة', graph: 'ما ينتظر ماذا', now: 'يبدأ فوراً', then: 'بعد ذلك', alone: 'يبدأ فوراً أيضاً ولا ينتظره شيء', last: 'في النهاية', joined: 'نتيجة واحدة', joinedBy: 'يجمع الأجزاء {name}.', joinedByNobody: 'تُجمع الأجزاء.',
+        title: 'الخطة', graph: 'ما ينتظر ماذا', now: 'يبدأ فوراً', then: 'بعد ذلك', alone: 'يبدأ فوراً أيضاً ولا ينتظره شيء', last: 'في النهاية', joined: 'النتيجة', joinedBy: 'يجمع الأجزاء {name}.', joinedByNobody: 'تُجمع الأجزاء.',
         after: 'ينتظر: {names}', reviewer: 'المراجعة: {name}', nobody: 'لا أحد في دور {role}', mayMiss: 'يستمر الباقي بدونه', result: 'فتح نتيجته', kept: 'أُنجز وفق خطة سابقة وما زال مناسباً',
         ended: 'أُنجز {when}', began: 'بدأ {when}', tries: { one: 'محاولة واحدة', two: 'محاولتان', few: '{n} محاولات', many: '{n} محاولة', other: '{n} محاولة' }, risk: { moderate: 'مخاطره مرتفعة', sensitive: 'حساس' },
         cannot: 'لا يمكن أن تبدأ هكذا', noSteps: 'لا توجد خطوات بعد.',

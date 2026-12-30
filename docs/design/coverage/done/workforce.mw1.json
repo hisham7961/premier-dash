@@ -1,0 +1,123 @@
+{
+  "phone:AcademyScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "Who may do what here because they showed it, and what waits for me?",
+      "leads": "Everybody of the office as towers of skills side by side, whole where one was passed for; the thumb goes along them and the face, the name and the count over them follow",
+      "why": "Twenty-five times the same three sentences stood under each other. The office is one drawing for a thumb, papers, remarks and lessons that wait grip into it with their numbers, the tested are rows that open on their skills, and the never tested are a wall of faces with what holds for all of them said once. The ways on are one panel with how much of each is in use"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:SkillTowers": {
+        "words": "All of an office on one line, one slim tower each, the chosen one lit",
+        "looked": "the thumb on the drawing, and the row it stands on in the pictures"
+      }
+    }
+  },
+  "phone:ExercisesScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "Is the right answer of this exercise right, so that I can approve it?",
+      "leads": "The question that waits, large, and gripping into it on lime its one right answer as a figure with how it was worked out and the approval",
+      "why": "The answer was folded behind a line and the acts behind three dots. One exercise is read as it is checked, from the question to the figure to the reckoning to the button; the others open in their row, what has to be known stands by its points, and the act that adds to a list stands at the foot of that list"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:LearnerScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What may this employee do, what has it still to show, and what follows if it is tested now?",
+      "leads": "Its face in the ring of its exercises, each part by its last answer, with how many are right beside it and the skills it may use under it",
+      "why": "Six boxes of words and a button in a bar at the foot. The ring joins them, the test grips into it with what it is made of and its button, on lime only while something is still to be shown; the exercises are one panel by skill with those still missing first, and a running test, a draft and the earlier tests each have their own piece"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:ExerciseRing": {
+        "words": "The exercises around a face, and small before the name of each skill",
+        "looked": "seen at both sizes in the pictures of employees 5, 7 and 25"
+      },
+      "phonepart:TrialRow": {
+        "words": "The day first, then version and who asked, the result as a word",
+        "looked": "seen under employee 5 in the wide window"
+      }
+    }
+  },
+  "phonepart:BooksCard": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "The books of the invented company open under its name with the price at the end of each line and the cost under the name"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:HoldsNow": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "The skills somebody may use are whole pieces of teal and those still missing are outlines, where both were lines of the same words"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:NamesHeld": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: names that belong together stand as pieces beside each other, whole where they hold and an outline where they do not yet"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:Point": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: one of several things to be known, behind a small mark in the hue of its matter, instead of a dot typed into the text"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:Quiet": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: the one quiet sentence beside what leads, in the second ink, with its figures in their own direction"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:RightAnswer": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "What has to come is written as the figure it is, large, with the reckoning under it, where it was a list of names and values"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  }
+}

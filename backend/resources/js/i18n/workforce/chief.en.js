@@ -18,7 +18,7 @@ export default {
     },
     question: { title: 'One question first', send: 'Answer', other: 'Another country', missing: 'Choose or write an answer.' },
     plan: {
-        title: 'The plan', graph: 'What waits for what', now: 'Begins at once', then: 'After that', alone: 'Also at once, and nothing waits for it', last: 'At the end', joined: 'One result', joinedBy: '{name} puts the parts together.', joinedByNobody: 'The parts are put together.',
+        title: 'The plan', graph: 'What waits for what', now: 'Begins at once', then: 'After that', alone: 'Also at once, and nothing waits for it', last: 'At the end', joined: 'The result', joinedBy: '{name} puts the parts together.', joinedByNobody: 'The parts are put together.',
         after: 'Waits for: {names}', reviewer: 'Looked at by {name}', nobody: 'Nobody has the role {role}', mayMiss: 'The rest goes on without it', result: 'Open its result', kept: 'Done under an earlier plan and still right',
         ended: 'Done {when}', began: 'Began {when}', tries: { one: '{n} attempt', other: '{n} attempts' }, risk: { moderate: 'Raised risk', sensitive: 'Sensitive' },
         cannot: 'It cannot begin like this', noSteps: 'There are no steps yet.',
