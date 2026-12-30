@@ -100,3 +100,14 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 - The files (`exports`, `explorer`, the package of a closing) were made and opened in both languages. Their look is a matter of `dp0`: the head is the old navy, a sheet
   holds its figures as text and an Arabic one does not run from the right, the report names no currency although its rows hold money.
 - The paper behind the tax (`ClosingFigures.taxWorkingPaper`) is no file: the server answers with its lines and the page of the period draws them.
+
+### What the proofs found last
+
+- A bar of filters that is as wide as what is in it could fold and unfold without end, and the page stood still with it. The width it
+  has once it is folded counts as too narrow now (`lib/foldAtWidth.js`). It was met on a report grouped by its currency.
+- The list beside a report was as tall as the window although it begins under the bar, so that every short report scrolled. It ends in
+  the window it begins in.
+- A page of one record in the legal center gives what it is for as `purpose`, and it stands behind the mark in the bar. As a `subtitle`
+  it was in the page and never seen.
+- What contributed nothing has no place in the order of the concentration: a dash, and no number beside its bar.
+- A reason in `coverage/known` is held against the bare words of a line: neither its kind before it nor the part it stands in after it.
