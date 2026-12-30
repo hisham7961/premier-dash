@@ -4,7 +4,8 @@
  * ring, coral after the day it was wanted by. Once it is answered the days it did not need are bare. What the first and the last of them are is
  * said under them, and for a question of one day that is all. Where they are too many to be counted the squares stand close, like a band. Time runs from left to right in both languages.
  */
-import { computed, useId } from 'vue';
+import { computed } from 'vue';
+import Stretch from '../../marks/Stretch.vue';
 import { today } from '../../../lib/legalRisk.js';
 
 const props = defineProps({
@@ -20,8 +21,6 @@ const props = defineProps({
     isOver: { type: Boolean, default: false },
 });
 
-/** The hatching is drawn here and not taken from the document, for it is written in the ink of the block it stands on. */
-const hatch = useId();
 const MOST = 120;
 const dayOf = (value) => Math.round(Date.parse(`${value.slice(0, 10)}T00:00:00Z`) / 86_400_000);
 const squares = computed(() => {
@@ -44,8 +43,7 @@ const isMany = computed(() => squares.value.length > 31);
 <template>
   <div class="asked">
     <div v-if="squares.length > 1" class="asked__days" :class="{ 'asked__days--many': isMany }" :style="{ '--n': squares.length }" aria-hidden="true">
-      <svg class="asked__hatch"><pattern :id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="currentColor" /></pattern></svg>
-      <i v-for="one in squares" :key="one.day" :class="[`is-${one.look}`, { 'is-now': one.isNow }]"><svg v-if="one.look === 'left'"><rect width="100%" height="100%" :fill="`url(#${hatch})`" /></svg></i>
+      <i v-for="one in squares" :key="one.day" :class="[`is-${one.look}`, { 'is-now': one.isNow }]"><Stretch v-if="one.look === 'left'" look="inked" :round="0" /></i>
     </div>
     <div class="asked__ends" :class="{ 'asked__ends--along': squares.length > 1 }"><p>{{ begins }}</p><p v-if="ends">{{ ends }}</p></div>
   </div>
@@ -54,8 +52,7 @@ const isMany = computed(() => squares.value.length > 31);
 <style scoped>
 .asked { --mark: var(--sky-hue); display: grid; gap: var(--space-2); min-width: 0; container-type: inline-size; }
 .asked__days { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-1); padding: var(--space-1); color: var(--mark); direction: ltr; }
-.asked__days svg { display: block; inline-size: 100%; block-size: 100%; }
-.asked__days .asked__hatch { position: absolute; inline-size: 0; block-size: 0; }
+.asked__days i > * { block-size: 100%; }
 .asked__days--many { gap: 0; }
 .asked__days i { block-size: var(--space-6); border-radius: var(--space-2); background: var(--mark); }
 .asked__days--many i { border-inline-end: 1px solid transparent; border-radius: 0; background-clip: padding-box; }
