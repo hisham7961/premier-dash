@@ -80,12 +80,13 @@ const findOf = (one) => ({
     about: formatFacts([formatDate(one.found_on, locale.value), one.relevance === null ? null : word('known', { share: shareOf(one.coverage, locale.value) })], locale.value),
 });
 /** A place is met once, however often it was found: its fit and its reasons are the same each time, and what differs is as what it was found. */
-function placesOf(some) {
+function placesOf(some, inAll) {
     const held = new Map();
     some.forEach((one) => { const key = [one.host ?? nameOf(one), one.relevance].join('|'); held.set(key, [...(held.get(key) ?? []), one]); });
 
     return [...held].map(([key, finds]) => {
-        const [speaks, against] = [lines(finds.map(({ why }) => why), 2), lines(finds.map((one) => one.against), 1)];
+        const speaks = lines(finds.map(({ why }) => why), 2);
+        const against = inAll === null ? lines(finds.map((one) => one.against), 1) : null;
 
         return {
             key, name: nameOf(finds[0]), host: formatFacts([...new Set(finds.map(nameOf))].slice(1).concat(finds[0].host ?? []), locale.value), fit: finds[0].relevance === null ? null : pointsOf(finds[0].relevance, locale.value), isGuess: finds.some((one) => one.is_exploratory),
@@ -94,7 +95,17 @@ function placesOf(some) {
     });
 }
 const HUES = { strong: 'teal', weak: 'amber', set_aside: 'graphite' };
-const strengths = computed(() => (meta.value?.strengths ?? []).map((one) => ({ key: one.code, name: said(one, locale.value), means: one.code === 'weak' ? word('weak') : null, hue: HUES[one.code] ?? 'sky', open: one.code !== 'strong', places: placesOf(list.rows.value.filter(({ strength }) => strength.code === one.code)) })).filter(({ places }) => places.length > 0));
+/** What speaks first against every find of a group, where it holds several places: said once at its head. */
+function againstAll(some) {
+    const each = some.map((one) => lines([one.against], 1));
+    return new Set(some.map(nameOf)).size > 1 && each[0] !== '' && each.every((one) => one === each[0]) ? each[0] : null;
+}
+const strengths = computed(() => (meta.value?.strengths ?? []).map((one) => {
+    const some = list.rows.value.filter(({ strength }) => strength.code === one.code);
+    const inAll = againstAll(some);
+
+    return { key: one.code, name: said(one, locale.value), means: [one.code === 'weak' ? word('weak') : null, inAll ? word('against', { why: inAll }) : null].filter(Boolean).join(' '), hue: HUES[one.code] ?? 'sky', open: one.code !== 'strong', places: placesOf(some, inAll) };
+}).filter(({ places }) => places.length > 0));
 
 async function matchAgain() {
     if (await run(() => center.post('/finds/match-again', {}))) useUiStore().toast(word('matching'), 'success');

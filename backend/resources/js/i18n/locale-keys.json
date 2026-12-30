@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35476,
-    "web_count": 32689,
+    "count": 35477,
+    "web_count": 32690,
     "handset_count": 22614,
     "keys": [
         "abc.bandCount",
@@ -26437,6 +26437,7 @@
         "strategy.look.ways.does.render",
         "strategy.look.ways.does.search",
         "strategy.look.ways.does.statistics",
+        "strategy.look.ways.each",
         "strategy.look.ways.lastSuccess",
         "strategy.look.ways.more",
         "strategy.look.ways.none",

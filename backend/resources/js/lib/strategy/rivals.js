@@ -2,7 +2,7 @@
  * What the pages about competitors share: how an amount and a distance are written, how prices of single
  * days become a line by month, and what the four ways of knowing something look like.
  */
-import { figure, isolateFigures } from '../../components/figureText.js';
+import { figure, isolateFigures, sentenceIn } from '../../components/figureText.js';
 import { formatDate } from '../format.js';
 import { isAvailable, isRange } from '../metric.js';
 import { formatDecimal, formatPercent } from '../money.js';
@@ -91,6 +91,6 @@ export const inTheWayOfThePage = (sentence, locale) => (sentence ? `${locale ===
 
 /** A change at one of them as a matter of `NeedsYou`: a price is named by how far it moved, whatever else changed by its sentence. */
 export const changeAsMatter = (one, locale, kind) => ({
-    key: one.id, one, kind, when: formatDate(one.seen_on, locale), title: inTheWayOfThePage(isolateFigures(sentenceOf(one.said, locale)), locale), to: `/strategy/changes?change=${one.id}`,
+    key: one.id, one, kind, when: formatDate(one.seen_on, locale), title: sentenceIn(sentenceOf(one.said, locale), locale), to: `/strategy/changes?change=${one.id}`,
     figure: one.percent === null || one.percent === undefined ? null : { metric: { state: 'ok', value: one.percent }, kind: 'percent' },
 });

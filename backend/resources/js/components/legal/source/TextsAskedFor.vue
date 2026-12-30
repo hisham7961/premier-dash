@@ -8,7 +8,7 @@ import OptionalSection from '../OptionalSection.vue';
 import UiButton from '../../UiButton.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { calledBy, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
@@ -48,7 +48,7 @@ function brought() {
           <UiButton
             v-if="mayBring && row.source.text_is_permitted"
             size="sm"
-            :aria-label="t('legal.source.bringOf', { name: nameOf(row.source) })"
+            :aria-label="calledBy(t('legal.source.bring'), t('legal.source.bringOf', { name: nameOf(row.source) }), nameOf(row.source))"
             @click="bringing = row.source"
           >{{ t('legal.source.bring') }}</UiButton>
         </li>
