@@ -112,7 +112,7 @@ class GoalRow extends StatelessWidget {
     final way = wayOfGoal(line);
     final hue = hueOfGoal(codeOf(line['state']), context.hues);
 
-    final percent = _percent(context, line);
+    final percent = percentOf(context, line);
     final drawn = way?.now == null
         ? const ExcludeSemantics(
             child: Hatched(child: SizedBox(height: _high)),
@@ -148,7 +148,7 @@ class GoalRow extends StatelessWidget {
 
   static const double _high = 14;
 
-  static String? _percent(BuildContext context, Json line) {
+  static String? percentOf(BuildContext context, Json line) {
     final share = Metric.from(line['reached_percent']);
     if (!share.isAvailable || signOf(share.raw) < 0) return null;
 
@@ -304,33 +304,41 @@ class GoalRow extends StatelessWidget {
 }
 
 /// What the mark on the line of a goal is.
-class _KeyOfWay extends StatelessWidget {
-  const _KeyOfWay();
+class KeyOfWay extends StatelessWidget {
+  const KeyOfWay({super.key, this.isAcross = false});
+
+  /// The lines stand up, and the mark lies across them.
+  final bool isAcross;
 
   @override
   Widget build(BuildContext context) => Row(
     spacing: Space.two,
     children: [
-      Container(width: 3, height: Space.four, color: context.shades.text),
+      Container(
+        width: isAcross ? Space.four : 3,
+        height: isAcross ? 3 : Space.four,
+        color: context.shades.text,
+      ),
       Flexible(child: Text(_t(context, 'expected'), style: context.type.bodySmall)),
     ],
   );
 }
 
-/// The goals of one version, a panel for each objective.
-class GoalCards extends StatelessWidget {
-  const GoalCards({
+/// An objective with a light for every key result it is known by. Open, it holds them on their lines, what is late first.
+class ObjectiveRow extends StatelessWidget {
+  const ObjectiveRow(
+    this.one, {
     super.key,
-    required this.objectives,
     required this.scorecard,
     required this.plan,
     required this.version,
     required this.desk,
     this.themes = const [],
     this.notes = false,
+    this.isOpen = false,
   });
 
-  final List<Json> objectives;
+  final Json one;
 
   /// `{lines, withheld, note}`.
   final Json scorecard;
@@ -341,35 +349,54 @@ class GoalCards extends StatelessWidget {
 
   /// Whether a count can be noted: on the version in force, by who prepares plans.
   final bool notes;
+  final bool isOpen;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: Space.two,
-    children: [
-      for (final one in objectives) _objective(context, one),
-      if (isWithheld(scorecard['withheld'])) PageNote(withheldNote(context)),
-    ],
-  );
-
-  Widget _objective(BuildContext context, Json one) {
+  Widget build(BuildContext context) {
     final lines = goalsInOrder(linesOf(one, scorecard));
+    final about = aboutObjective(context, one, themes);
 
-    return RowPanel(
-      title: asSaid(one['name']) ?? '',
-      about: aboutObjective(context, one, themes),
-      foot: lines.isEmpty
-          // What is kept back is said beneath them all, and is not taken for a goal nobody measures.
-          ? PageNote(
+    return lines.isEmpty
+        ? EntryRow(
+            name: asSaid(one['name']) ?? '',
+            about: about,
+            // What is kept back is not taken for a goal nobody measures.
+            beneath: PageNote(
               isWithheld(scorecard['withheld']) ? withheldNote(context) : _t(context, 'noResults'),
-            )
-          : const _KeyOfWay(),
-      children: [
-        for (final line in lines)
-          GoalRow(line, plan: plan, version: version, desk: desk, notes: notes),
-      ],
-    );
+            ),
+          )
+        : FoldRow(
+            name: asSaid(one['name']) ?? '',
+            about: about,
+            beneath: _Lights(lines),
+            isOpen: isOpen,
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final line in lines)
+                  GoalRow(line, plan: plan, version: version, desk: desk, notes: notes),
+                const SizedBox(height: Space.two),
+                const KeyOfWay(),
+              ],
+            ),
+          );
   }
+}
+
+class _Lights extends StatelessWidget {
+  const _Lights(this.lines);
+
+  final List<Json> lines;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Wrap(
+      spacing: Space.one,
+      children: [
+        for (final line in lines) PointLight(hueOfGoal(codeOf(line['state']), context.hues)),
+      ],
+    ),
+  );
 }
 
 /// The key results of an objective.
@@ -468,15 +495,7 @@ class ObjectivesScreen extends StatelessWidget {
             about: aboutObjective(context, objective),
             beneath: switch (goalsInOrder(linesOf(objective, card))) {
               [] => isWithheld(card['withheld']) ? null : PageNote(_t(context, 'noResults')),
-              final lines => ExcludeSemantics(
-                child: Wrap(
-                  spacing: Space.one,
-                  children: [
-                    for (final line in lines)
-                      PointLight(hueOfGoal(codeOf(line['state']), context.hues)),
-                  ],
-                ),
-              ),
+              final lines => _Lights(lines),
             },
           ),
       ],
@@ -524,7 +543,7 @@ class _AllGoals extends StatelessWidget {
                   ),
               ]),
               const SizedBox(height: Space.two),
-              const _KeyOfWay(),
+              const KeyOfWay(),
             ],
             if (plans.any((one) => isWithheld(mapOf(one['scorecard'])['withheld'])))
               const RegionNotes(isWithheld: true),

@@ -184,6 +184,8 @@ const standing = computed(() => {
 
 const rest = computed(() => holds.value.rest);
 const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.length > 0));
+/** What nobody wrote down for this period at all, said once and together. */
+const none = computed(() => [['payments', 'pay'], ['events', 'event'], ['claims', 'refund']].filter(([key]) => found.value[key]?.length === 0).map(([, kind]) => t(`legal.taxLedger.${kind}.none`)));
 </script>
 
 <template>
@@ -253,6 +255,7 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
           <LatenessList v-if="rest.late.length > 0" :answer="lateOf(rest.late)" />
         </PageSection>
 
+        <NoteLine v-if="none.length > 0" :notes="none" />
         <div v-if="mayRecord" class="also">
           <span>{{ t('legal.taxLedger.balances.another') }}</span>
           <UiButton size="sm" :loading="dialog.opening.value === 'pay'" @click="act.pay()">{{ t('legal.taxLedger.pay.record') }}</UiButton>

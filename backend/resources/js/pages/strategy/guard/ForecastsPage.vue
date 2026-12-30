@@ -29,7 +29,7 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.guard.forecasts.${key}`, values);
 const asked = useStrategyResource((ask) => ask('/guard/forecasts'));
 const all = computed(() => asked.data.value?.data ?? null);
-const columnsOf = (...keys) => keys.map((key) => ({ key, label: word(key), primary: key === 'figure', numeric: ['expected', 'range', 'actual', 'offBy'].includes(key), sentence: ['range'].includes(key) }));
+const columnsOf = (...keys) => keys.map((key) => ({ key, label: word(key), primary: key === 'figure', numeric: ['expected', 'range', 'actual', 'offBy'].includes(key), sentence: ['range'].includes(key), figure: key === 'actual' }));
 
 /** The figure in the lead: the one somebody chose, else the first that something is expected for. */
 const chosen = ref(null);
