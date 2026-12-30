@@ -28,7 +28,7 @@ const about = computed(() => {
 
 <template>
   <div class="gap">
-    <p class="gap__sum"><ViewFigure :metric="one.difference" signed /></p>
+    <p class="gap__sum"><ViewFigure :metric="one.difference" :signed="Number(one.difference?.value) !== 0" /></p>
     <p class="gap__why">{{ say(one.reason.title) }}</p>
     <Facing class="gap__drawn" :one="one.expected?.value ?? null" :other="one.observed?.value ?? null" :gap="gap" />
     <dl class="gap__sides">
