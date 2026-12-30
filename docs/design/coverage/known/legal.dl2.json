@@ -673,8 +673,8 @@
     },
     {
       "page": "legal.scenarioCompare",
-      "what": "^(ما يجلبه من ضرائب واشتراكات: |لا رقم في أيٍّ من هذه السيناريوهات عن: )",
-      "why": "Both sentences stand under the table, word for word, as notes on what is not compared; read by hand on the same two scenarios."
+      "what": "^(ما يجلبه من ضرائب واشتراكات[،:] |Taxes and contributions this would bring[,:] |التغيّر في المبيعات،? |Change in sales, |لا رقم في أيٍّ من هذه السيناريوهات عن: )",
+      "why": "Why a figure is missing stands under the name of its scenario below the table: the reason once, the lines it holds for beneath it; the lines no scenario has a figure for are the note after that."
     },
     {
       "page": "legal.rules",

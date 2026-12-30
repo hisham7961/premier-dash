@@ -11858,6 +11858,7 @@ export default {
                 line: 'What it brings',
                 rulesOf: 'Rules of {date}',
                 missing: '{what}, {scenarios}: {why}',
+                why: 'Why a figure is missing',
                 nowhere: 'None of these scenarios has a figure for: {lines}.',
             },
             form: {

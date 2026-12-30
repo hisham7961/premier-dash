@@ -90,3 +90,9 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - What no invented record shows (a listed name, what was read in a paper, methods tried, duties abroad, an approved conclusion) was looked at with answers written into the browser by hand.
 - In a reason `after` names the press a dialog came by; how often a thing was seen is no part of `what`.
 - An address of `legal.scenario` with `?run=` belongs to the world it was pressed in: a tour of another day gets a 404 for it.
+
+## Judged a second time (the ones that went back, and what had no judge)
+- Mended: `legal.scenarioCompare` says why a figure is missing under the name of its scenario; `source/ReadWords` begins at the side its language begins on.
+- Every dialog the reasons speak of was opened in both releases by a script (33 presses, words and number of fields held against each other): nothing is lost.
+- Not judged: `legal/LeftOut`, `compliance/ReadInItsPaper` (no invented record shows them), and `legal.products`, which wears its old order and is another piece's.
+- `?entity=1` in an address opens a page for the trading company; without it the holding is shown, which has next to nothing.
