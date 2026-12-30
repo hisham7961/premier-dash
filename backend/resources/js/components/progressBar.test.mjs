@@ -19,3 +19,9 @@ test('nothing done draws nothing, and more than all of it fills the bar', async 
     assert.match(await drawn({ percent: '0' }), /class="bar__fill[^>]*display:none/);
     assert.match(await drawn({ percent: '140' }), /max\(10px, 100%\)/);
 });
+
+test('what nobody knows is hatched and read out without a figure', async () => {
+    const html = await drawn({ percent: null, label: 'Of the year' });
+    assert.match(html, /bar--unknown/);
+    assert.doesNotMatch(html, /aria-valuenow/);
+});

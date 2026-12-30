@@ -112,3 +112,6 @@ export function thickness(count, width) {
 }
 /** How round it may be at its cap: a thin one all the way, a thicker one by the corners of the scale. */
 export const roundness = (count, width) => { const thick = thickness(count, width); return thick <= 12 ? Math.max(1, Math.round(thick / 2)) : thick < 24 ? 6 : thick < 44 ? 12 : 20; };
+
+/** A step of an axis is round, so of what is written only what tells it from the next stays: 100K, and 2.5M where it is a half. */
+export const asStep = (written) => String(written).replace(/[^\d]0(?=[KMB]$)/, '');
