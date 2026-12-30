@@ -1112,7 +1112,7 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:strategy/ProjectFigures` | part | components/strategy/ProjectFigures.vue, on 9 pages |  |
 | ····· | `part:strategy/RowsByKind` | part | components/strategy/RowsByKind.vue, on 7 pages |  |
 | ····· | `part:strategy/SaidLines` | part | components/strategy/SaidLines.vue, on 84 pages |  |
-| ····· | `part:strategy/SaidRecord` | part | components/strategy/SaidRecord.vue, on 4 pages |  |
+| ····· | `part:strategy/SaidRecord` | part | components/strategy/SaidRecord.vue, on 5 pages |  |
 | ····· | `part:strategy/ScatterPlot` | drawing | components/strategy/ScatterPlot.vue, on 14 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:strategy/ScoreCard` | drawing | components/strategy/ScoreCard.vue, on 8 pages |  |
 | ····· | `part:strategy/ScoreRose` | part | components/strategy/ScoreRose.vue, on 4 pages |  |

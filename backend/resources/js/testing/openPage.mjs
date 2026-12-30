@@ -15,11 +15,12 @@
  * Nothing is laid out here. What a screen looks like is still for eyes: tools/screens/README.md.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { mock } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { compileScript, parse } from 'vue/compiler-sfc';
+import { compileScript, parse, version } from 'vue/compiler-sfc';
 import { whyClosed, withPages } from './pages.mjs';
 import { serverHas } from './server.mjs';
 
@@ -57,6 +58,14 @@ globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} 
 globalThis.IntersectionObserver = globalThis.ResizeObserver;
 globalThis.Document = class {};
 globalThis.ShadowRoot = class {};
+// What waits a second and more, a message that goes by itself for one, holds nobody up once the test has said all it has to say.
+const wait = globalThis.setTimeout;
+globalThis.setTimeout = (then, after, ...rest) => {
+    const timer = wait(then, after, ...rest);
+    if (after >= 1000) timer.unref?.();
+
+    return timer;
+};
 // A group whose parts travel to their places asks what a part is. Nothing is laid out here, so nothing travels.
 globalThis.Element ??= class {};
 globalThis.__PREMIER__ = { apiBase: '/api/v1', locale: 'ar', timezone: 'Asia/Kuwait', demoMode: false };
@@ -84,19 +93,30 @@ const blankCanvas = new Proxy({}, {
 
 /* ── A component file, compiled as the build compiles it ──────────────────────────────── */
 
+/** As the build has it: the template within the setup, and pictures by their own names. */
+const AS_BUILT = { inlineTemplate: true, templateOptions: { transformAssetUrls: false } };
+/** What a component was compiled to is kept under what it was made of, so that three hundred tests do not compile the same button each. */
+const KEPT = fileURLToPath(new URL('../../../node_modules/.cache/components/', import.meta.url));
+const keptAs = (filename, text) => `${KEPT}${createHash('sha256').update([version, JSON.stringify(AS_BUILT), filename, text].join('\0')).digest('hex')}.mjs`;
+
 registerHooks({
     load(url, context, next) {
         if (!url.endsWith('.vue')) return next(url, context);
 
         const filename = fileURLToPath(url);
-        const { descriptor, errors } = parse(readFileSync(filename, 'utf8'), { filename });
+        const text = readFileSync(filename, 'utf8');
+        const kept = keptAs(filename, text);
+        if (existsSync(kept)) return { format: 'module', source: readFileSync(kept, 'utf8'), shortCircuit: true };
+
+        const { descriptor, errors } = parse(text, { filename });
         if (errors.length > 0) throw errors[0];
 
-        const { content } = compileScript(descriptor, {
-            id: filename,
-            inlineTemplate: true,
-            templateOptions: { transformAssetUrls: false },
-        });
+        const { content } = compileScript(descriptor, { id: filename, ...AS_BUILT });
+
+        // Written beside and then named, so that a test that runs at the same time never reads half of it.
+        mkdirSync(KEPT, { recursive: true });
+        writeFileSync(`${kept}.${process.pid}`, content);
+        renameSync(`${kept}.${process.pid}`, kept);
 
         return { format: 'module', source: content, shortCircuit: true };
     },

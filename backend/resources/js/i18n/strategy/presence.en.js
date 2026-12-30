@@ -53,7 +53,6 @@ export default {
         lastLook: 'Last look: {when}',
         elsewhere: 'Where we stand',
         score: 'Brand score',
-        scoreIs: '{value} of 100',
         scoreOn: 'On {day}',
         openFindings: 'Open findings on our sites', openOf: '{n} {severity}',
         noScore: 'Too little is known for one',

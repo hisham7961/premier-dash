@@ -170,7 +170,8 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
 .fit small, .moves { white-space: nowrap; }
 .fit small { font-size: var(--type-0); color: var(--text-3); }
 .named { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-5); }
-@media (max-width: 640px) { .named { padding-inline: var(--space-4); } }
+/* In a row of a phone every value stands at the far edge, and so do the words under it. */
+@media (max-width: 640px) { .named { padding-inline: var(--space-4); } .fit { justify-items: end; } .moves { justify-content: flex-end; } :deep(td:not(.td--primary)) .line { margin-inline-start: auto; } }
 .named h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .named h3 + .note { margin-block-start: calc(-1 * var(--space-2)); }
 .named__kind { display: grid; gap: var(--space-2); }

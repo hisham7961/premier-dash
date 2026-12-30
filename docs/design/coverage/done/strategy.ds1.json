@@ -29,6 +29,11 @@
     },
     "with": {
       "filter:AssetList": "Search, state and what to stand by, the rest folded, between the doors and the list."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Six doors, three of them crossed out: one sees before reading how many addresses are ours and still open. The record puts the address large on black with whose it is, and a page of another seller says that it is read and never counted for us. When it was read and how often stand beside it, with who entered it and on which day."
     }
   },
   "web:strategy.brand": {
@@ -42,6 +47,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The role stands large over the field of its country, hatched because no document proves it, and the lime tile asks for exactly that document. Products are tiles with kind, category and code in one line. Each of the four forms is offered once, at the head of the list it adds to, and ending a role says that it stays on record."
     }
   },
   "web:strategy.brandScore": {
@@ -58,6 +68,11 @@
     },
     "with": {
       "tabs:BrandScorePage.days": "30 days, 90 days or a year at the head of the course they belong to."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The score of 62.2 is called the last one, over six petals that show what it is made of, and what could not be judged is grouped by its reason and not by its name. The trend stands beside it with thirty, ninety or all days, and the lime tile holds the single thing that stands in the way. Nobody can take the open petals for bad ones."
     }
   },
   "web:strategy.brands": {
@@ -76,6 +91,11 @@
       "tabs:BrandsPage.tab": "Brands, and products and services, over what they change.",
       "filter:BrandList": "Search and state between the drawing and the table.",
       "filter:OfferList": "Search, kind and state over what waits; what waits and what is confirmed are two lists, so no row says its state."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Each brand is a tile with a ball for every product sold under it and what the company is to it in which country; the foot is hatched where the role rests on nothing, also on a phone beside the name. The map of countries is three short lines. Under the second tab fifty products wait, one opens on black with what was paid and what we ask kept apart, and confirm is the one full button."
     }
   },
   "web:strategy.budget": {
@@ -115,6 +135,11 @@
     },
     "with": {
       "dialog:strategy.presence.channels.bringTitle": "What is in the table, where it is from and the file, in this order; what is left out is said before the file is chosen."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two lanes say everything: Instagram hatched in red because no page stands at its address, YouTube with one lit week of eight. The signal carries the channel that is gone as its title, with the reason and the way to its address. Opened, a channel leads with its rhythm by weekday, our own figures name the table they came from, and what is known of no post is said once under the posts."
     }
   },
   "web:strategy.coverage": {
@@ -197,6 +222,11 @@
     },
     "with": {
       "filter:GapsPage": "Search, market and state over the shelves, kind and offer folded."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Shelves by kind show at once that most of what is missing was asked of us and never delivered, eighteen of them waiting for a word. A gap opened leads with the days it has been open, lime for the decision, amber for what speaks against it and violet for what we could offer, each a sentence. That nobody has looked what others sell is said as such."
     }
   },
   "web:strategy.knowledge": {
@@ -238,6 +268,11 @@
     },
     "with": {
       "filter:PresenceList": "State, severity and nature stay in one bar over the findings, and what is typed stands first where there is something to type."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The dial says 62.2 once and the line beside it only out of how much and of which day. Every site has its visits as lights: coral stubs where it did not answer, hatching where nobody went. What presses is listed by gravity two and two, and a finding opened leads with the sentence while its four readings with their days stand beside it. The oldest site at nought is seen at once."
     }
   },
   "web:strategy.presenceAdvice": {
@@ -254,6 +289,11 @@
     },
     "with": {
       "steps:AdviceRecord": "The steps stand beside the advice, each with its number large, and what is supposed to come of them under them."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A field of three by three, weight against effort, shows where the cheap and heavy advice lies: rings are proposed, full balls are taken up. The record leads with the advice and its reason, the steps are numbered beside it, and draft, findings and work stand two and two under it. That the effect is supposed and was not measured is said where the effect is said."
     }
   },
   "web:strategy.presenceSite": {
@@ -273,6 +313,11 @@
       "dialog:strategy.presence.advice.edit": "The draft opens in the large window, language first and the text under it.",
       "dialog:strategy.presence.advice.word": "One question, the language, and who words it is said over it.",
       "dialog:strategy.presence.advice.giveTitle": "Who does it and until when, and it may be nobody yet."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The visits are blocks as tall as the pages read, and their field ends where the tallest ends. How long the site took to arrive and its pages by kind follow, three to a row. Beside the competitors only what differs is drawn, on one scale; what is the same for all is a line, and those of whom nothing is known are named once instead of filling lanes with the same word."
     }
   },
   "web:strategy.readPage": {
@@ -302,6 +347,11 @@
     },
     "with": {
       "dialog:strategy.presence.mentions.addTitle": "One field, the address, and over it what is kept of the page and what is not."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A single amber ball in October is all that asks for an answer, and the field shows it at a glance without calling it a crisis. Question and fact have lanes of their own. The page behind it leads with the words found, keeps the signs weak where they are weak, lists seven readings with their prices, and hands what the law must say to the compliance centre."
     }
   },
   "web:strategy.research": {
@@ -343,6 +393,11 @@
       "dialog:strategy.rivals.overview.changeTerms": "It stands with who they are to us; where two answers stand against each other the field is left open.",
       "dialog:strategy.rivals.read.add": "The act stands with the pages that are read, beside who they are.",
       "dialog:strategy.rivals.seen.add": "The act stands in the head of what was seen; words of others are given in quotation marks and how they came to us in one quiet line."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One rose answers how close they are: five petals as wide as their weight, two of them hatched because nothing is known, and 94.6 in the middle. Beside it the dots of what was seen of each side. Range, offers, changes and sightings are four quiet tabs; an item draws its price over its days and lists each reading with tax and delivery. The six forms ask only what one can have seen oneself, the rest folded."
     }
   },
   "web:strategy.rivals": {
@@ -360,6 +415,11 @@
     "with": {
       "dialog:strategy.rivals.directory.name": "The act stands in the head; the form opens in the kind of competitor and where they sell, in the order they are asked.",
       "tabs:CompetitorsPage.filters.state": "The states are the lenses over the list, with the search and the kind in one bar beside them."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The half circle puts each rival as near to us as its score says and leaves the fifteen nobody worked out as hollow rings on a hatched outer band, so nearness is never guessed. The lime tile takes the one fall that matters, 18.60 percent, as two bars. The list keeps four columns, names the merely named by kind, and on a phone fit and moves stand at the far edge. Adding a rival tells its consequence beside the button; without the right the whole page is the closed gate."
     }
   },
   "web:strategy.rivalsChanges": {
@@ -381,6 +441,11 @@
       "filter:ResponseList": "One choice of how far an answer is.",
       "dialog:ResponseChoices.actsOn@ResponseChoices": "Each way to answer has its act under it; why, how one would see that it worked and the day to look again are asked.",
       "dialog:ResponseChoices.actsOn@ResponseChoices~2": "The same form from an outlook."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Falls hang under the line of days and rises stand over it, all on one measure, with the minor ones folded. A change that is opened leads with its sentence and its two prices as bars, what it means for us beside it with every limit, and the ways to answer as lines held against each other by what speaks against them. An answer shows its three steps and what came of it, and says that this proves no cause."
     }
   },
   "web:strategy.rivalsCompare": {
@@ -399,6 +464,11 @@
       "tabs:ComparisonsPage.view": "Prices or what belongs together, over the page.",
       "tabs:ComparisonsPage.asked.price": "List prices or prices of an offer, beside the choice of offers and competitors.",
       "filter:MatchList": "Two choices over the pairs; a pair is our offer and theirs facing each other with the sign of what they are to each other."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Our price is the white upright and theirs lean away from it, coral where cheaper and teal where dearer, so the serum at 27.2 percent below is read before any number. The basis, 100 ml on both sides, stands beside the drawing and in every row. Pairs nobody checked are paler and say so, those with nothing alike are one line of names, and the ways at the end of the rows stand on one edge."
     }
   },
   "web:strategy.run": {

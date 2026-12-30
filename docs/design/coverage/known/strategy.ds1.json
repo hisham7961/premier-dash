@@ -551,6 +551,26 @@
       "page": "strategy\\.rival",
       "what": "^Bahrain$|شوهد # ، وقبله في",
       "why": "The country stands under the name at the head of the page with the kind and the standing; the changes stand under the day they were seen on, with the reading before beside each."
+    },
+    {
+      "page": "strategy\\.presence",
+      "what": "^62[.,]?2? |\"(من 100|من 100\\. في #)\"|(النتيجة الآن|The score now)",
+      "why": "The score stands once, in the ring of the dial; the line beside it says out of how much it is and of which day."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "(غير معروف|Not known|لم يُقرأ|Not read).*(بجانب|beside)|under \"(بجانب المنافسين|Beside competitors)\"",
+      "why": "Beside competitors a measure on which they differ is drawn on one scale; those of whom none of the measures is known are named together in one line, and a measure that is the same for everybody it is known of is one line."
+    },
+    {
+      "page": "strategy\\.channels",
+      "what": "^(word|figure): (شكل المنشور غير معروف|Form not known|غير معروف|Not known|—)$|the column \"(عن|About)\" of the table \"(المنشورات|Posts)\"",
+      "why": "Where the form of no post on the page is known, that is said once under the posts; what a post is about has its column as soon as one post names something."
+    },
+    {
+      "page": "strategy\\.brands",
+      "what": "the (column|table) .*\"(العلامات والمنتجات|Brands and products)\"|under \"(العلامات والمنتجات|Brands and products)\"",
+      "why": "The brands are tiles over the page: each with what the company is to it and where, how many products are sold under it and how many addresses it has. The products are asked of the server fifty at a time as before; the tour pressed the two tabs in the other order and held one list against the other."
     }
   ]
 }
