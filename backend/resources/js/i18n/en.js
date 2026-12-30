@@ -13320,6 +13320,7 @@ export default {
         notPermitted: 'Settlement history needs permission to view receivables.',
     },
     suppliers: {
+        owedMost: 'Whom we owe most',
         inPeriod: 'From order to payment',
         owed: 'Owed to them,',
         nothingWaits: 'No order waits to arrive, and none of their bills is late.',
