@@ -1592,7 +1592,10 @@
         "what": "old clothes",
         "why": "What the board came to is a sentence, that an option leads or that none can be recommended; the points of the options follow at once under it."
       }
-    ]
+    ],
+    "with": {
+      "tabs:SessionPage.tab": "The answer first, then the voices, the facts and what is open. What the board came to is on the first, so that the others are read only by who doubts it."
+    }
   },
   "web:strategy.brief": {
     "rethought": {
@@ -1630,7 +1633,13 @@
         "what": "old clothes",
         "why": "On a phone what was critical and nobody has taken comes before the figures of the day, because it wants an answer."
       }
-    ]
+    ],
+    "with": {
+      "tabs:BriefingPage.show": {
+        "words": "Today and how I am told are two words in the bar over the page; today is the one that opens.",
+        "looked": "2026-12-30, ds0, in a window of 1000, pressed How I am told on /strategy/briefing"
+      }
+    }
   },
   "web:strategy.briefings": {
     "rethought": {
@@ -1816,7 +1825,10 @@
       "on": "2026-12-30"
     },
     "with": {
-      "tabs:PlanPage.tab": "What it is about, its goals, its work, its doubts, its reviews and what it is tied to: words over the content.",
+      "tabs:PlanPage.tab": {
+        "words": "Seven words under how the plan stands. On what it is about and on the goals the results lead on black, on the others the days and who looks after it, so that no part begins with what is not its own.",
+        "looked": "2026-12-30, ds0, in a window of 1000, pressed the words of /strategy/plans/1 one after the other"
+      },
       "part:strategy/StepMatrix": "Likely against grave as steps of one ink, the count in each field, with the risks named beside it."
     },
     "exceptions": [
@@ -1897,7 +1909,15 @@
       "on": "2026-12-30"
     },
     "with": {
-      "tabs:TowerPage.days": "The days stand in the head of the drawing whose threads they change."
+      "tabs:TowerPage.days": "The days stand in the head of the drawing whose threads they change.",
+      "tabs:TowerPage.days@TowerPage": {
+        "words": "How many days the company is looked at over, as words beside the heading of the piece that leads, since they belong to it.",
+        "looked": "2026-12-30, ds0, at 1440, saw it on /strategy with one company chosen"
+      },
+      "tabs:TowerPage.days@TowerPage~2": {
+        "words": "How many days the figures of the companies run over, as words beside the heading they belong to and not in a bar of their own.",
+        "looked": "2026-12-30, ds0, at 1440, saw it on /strategy with all companies chosen"
+      }
     }
   },
   "web:strategy.warRoom": {
