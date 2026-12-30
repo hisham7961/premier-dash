@@ -472,7 +472,7 @@
       "why": "Confirm and follow stand on the page under the same conditions as before and send the same address with the same body (FindPage, act); that line of the page is as it was."
     },
     {
-      "page": "strategy\\.(coverage|reputation|rivals|brands|budget)",
+      "page": "strategy\\.(coverage|reputation|rivals|brands|budget|rivalsCompare|presenceAdvice)$",
       "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)|^\"(الشركة|Company)\" \\(choice\\)",
       "why": "The company in view and the saved views stand in the bar over every page of the centre, at the same place on this one as on the page they were found on."
     },
@@ -721,6 +721,109 @@
       "page": "strategy\\.knowledge",
       "what": "^(لا ينتظر طلب أكثر من يومين|الطلبات من عُمان|رقم من أرقام الشركة|عدد الطلبات|ما قيل هنا من قبل|تخطط للبيع فيها|مستوى السعر|كان: )|\"عن\"|^\"(النشاط|الدولة \\*)\" does not offer|\"هل الشركة موجودة هناك",
       "why": "The tour came to another statement than before, whose evidence, history and boxes for correcting are its own; the record, its evidence and its form are the same for every statement."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "^لمن هو$|\"قُرئ ولا جديد\", 4 times before",
+      "why": "Whose an address is stands in its record beside the word 'official' or the seller it belongs to, and in the form that changes it; how each reading went is the row of visits under it, each day once."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "\"المنتج أو الخدمة\" \\(choice\\)",
+      "after": "تعديل",
+      "why": "The form of an address asks for the product or service as soon as it is a page of the shop (knowForms, assetFields); the tour opened the form of an account, where there is none to choose."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "(POST|PATCH) /strategy/companies/1/assets/\\d+",
+      "why": "Look now and Change stand in the record of a place as before and ask the same; the tour stopped at its number of presses before it came to them, for the doors of the board are pressed first."
+    },
+    {
+      "page": "strategy\\.brand$",
+      "what": "^(الصفة حسب الدولة|Role by country)$",
+      "why": "The countries are fields of their own now (BrandLands), each with its place, its role, proof and since when, so that no heading over them has to say what they are."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "0 \"(العناوين|المنتجات)\"",
+      "why": "A brand nothing is sold under says it in words, 'no products, no addresses', in its line under the field."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "^Subscriptions، كل شهر$|was called \"a row\"",
+      "why": "The kind stands over the shelf of the products, and how often a plan is paid for in its record; the brand is opened by its name."
+    },
+    {
+      "page": "strategy\\.channels",
+      "what": "^Rating$",
+      "why": "The rating is a sentence under the name of the language: how many of how many stars, and by how many comments."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "\"(المعروض حالياً|ما يمكننا تقديمه|ما يعارضها)\" \\(long text\\)|^يظهر بالحجم نفسه",
+      "after": "إضافة فجوة",
+      "why": "The three fields that may stay empty are folded in the same form and named on the fold: 'Can be added: what is offered now, what we could offer, what speaks against it'."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "^(شكوى المشترين|Complaint of buyers)، |^(شكوى المشترين|Complaint of buyers), |the column \"(آخر ملاحظة|المطلوب|Last seen|What is asked for)\"|\"(آخر ملاحظة|Last seen)\"|the table \"(الفجوات|Gaps)\" had 21 rows and has 15",
+      "why": "A gap is a place on the shelf of its kind and a name under it with its market and its days, from when it was first seen to when last; what all of a kind have in common is said once at the head of the kind."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "^(غير معروف|Not known)$",
+      "why": "A gap of which nobody knows when it was seen last has no day in its line and a hatched place on the shelf."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "180 \"(طلبه العملاء|Customers ordered)|1 \"Asked for in Oman",
+      "why": "What is asked for is the same sentence for all gaps of one kind and is said once at its head, and again in the record of each."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "^(field: )?\"(نوع الفجوة|عرضنا|Kind of gap|Our offer)\" does not offer",
+      "why": "Kind and offer stand under More filters with all their choices, 'All' among them; on a phone the tour met the field of the form 'Add a gap' of the same name, where 'All' and what only the books report are no choice."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "(column|stands under another name).*\"?(الزمن|Time|How long a page takes)\"?",
+      "why": "How long a page took is a bar at the page itself with its seconds, all on one scale, and the figures over it are those of the site."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "^قنديلة للعناية$",
+      "why": "Of whom none of the measures is known is named once under the scales, and leads to its page."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": "اختاره Owner|^(ما اختير|من الاختيار إلى ما نتج عنه\\.|يُراجع في #|A price of a week says little\\.|اختير|رُوجع بعد التنفيذ|Ours is made without scent, and the page did not say so\\.)$|response=[12]|\"يُراجع في\"|^(field: )?\"الحالة\" does not offer",
+      "after": "^ردودنا$|\"ردودنا\"|ردودنا",
+      "why": "The tab leads from an open change to the list of our answers at its own address: each with what it answers, who chose it and when, the day it is looked at again, why, and how it stands, and the same choice of states over it."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": "يحتاج التوقع إلى قراءات|\"(تحويله إلى مهمة|إغلاق)\", \\d times before",
+      "why": "Why there is no forecast yet is said once where it is the same for several of them, and beside one alone only where it is its own; each can be made a task from its row and from its record."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "\"(الدولة|البائع)\" \\((choice|text)\\)|^(حيث يسري هذا السعر|إن كان يبيعه طرف آخر)\\.$|\"(الضريبة|التوصيل) \\*\", 2 times",
+      "why": "The form asks for the day, the kind and the price first; country, seller, tax, delivery and the page it stood on are folded in the same form and named on the fold."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "2026-1[0-2]-\\d\\d \"(آخر مشاهدة|السعر المعلن|اليوم|عن|شوهد|شركة مرسونة)|400 \"Marsoona Argan Shampoo ml\"|(أفادت به الشركة|\"حتى\") ?\"? ?stands under|\"(أفادت به الشركة|حتى)\" stands under another name",
+      "why": "Each reading stands once in the table of readings of the offer, with its day, its kind and its price, and is a point on the course over it; it is no longer said again in the list and beside the sentence."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^(act|field)?:? ?\"(إدخال عرض لهم|يوم المشاهدة \\*|الصفحة التي ورد فيها|خيارات أخرى|الاسم|النوع)\", \\d times before",
+      "why": "Each act stands once, at the head of the list it adds to; the forms and their fields are the same and are open one at a time."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "POST /strategy/companies/1/rivals/6/(items|pages)",
+      "why": "The two forms stand in the head of the list and in the overview and send the same; the tour stopped at its number of presses before it sent them."
     }
   ]
 }

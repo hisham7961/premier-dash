@@ -5,7 +5,7 @@
       "on": "2026-12-30",
       "question": "Did what we decided come true, and was it carried out?",
       "leads": "each measured outcome on a lane between what was expected and what came, over the room that was allowed",
-      "why": "One decision of one filled a wide black bar that looked like a button without words. Each decision is a disc now, full where it was carried out, and a lesson stands large in its own words with its decision and its reader under it, where its text had come last."
+      "why": "The one outcome that came is told large on its lane. Each decision is a disc, full where it was carried out; lessons stand in their own words, and that nobody has rated the advice yet is a line under them and no empty panel."
     },
     "seen": {
       "by": "ds1",
@@ -13,11 +13,6 @@
     },
     "with": {
       "dialog:strategy.board.calibration.take": "What it does, and a note why."
-    },
-    "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The one outcome is a track with the expected span hatched, what was expected as a ring and what came as a ball beyond it, plus 28 per cent beside; whether decisions were carried out is one ball for each, and how forecasts held is told in balls by part."
     }
   },
   "web:strategy.assets": {
@@ -222,7 +217,7 @@
       "on": "2026-12-30",
       "question": "What did the searches find outside, how well does it fit us, and which of it waits for a word?",
       "leads": "every find as a bead over the scale from no fit to a perfect one, beside the best that waits for an answer",
-      "why": "Seventeen long rows named seven places again and again with the same reasons. Each place stands once now with its fit large and what speaks for it, and beside it every time it was found, in which part, how much was known and what was answered."
+      "why": "Each place stands once with its fit large and what speaks for it, and beside it every time it was found and what was answered. What speaks against all of a group is said once at the head of the group."
     },
     "seen": {
       "by": "ds1",
@@ -231,11 +226,6 @@
     "with": {
       "tabs:FindsPage.filters.strength": "All, strong, weak and set aside with their numbers, over the search.",
       "filter:FindsPage": "Search and answer; kind, closeness and order folded."
-    },
-    "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Seventeen balls lie on one scale from does not fit to fits altogether, green for a yes, a ring for what waits, hatched for a no; under it one place has one row with its score, what speaks for it, against it and every kind it was found as."
     }
   },
   "web:strategy.gaps": {
@@ -316,7 +306,7 @@
       "on": "2026-12-30",
       "question": "Which advice should be taken up first, and what is it worth against its effort?",
       "leads": "the advice as rings and beads in a field of weight against effort, with the first to take up on the signal",
-      "why": "Eleven pieces of advice ran down one half of the window. Two stand beside each other under their priority now, so that the whole of it is read with the field in two windows, and what was taken up keeps its state beside its name."
+      "why": "Two pieces of advice stand beside each other under their priority, so that all of it is read with the field in two windows. The one to take up first is named so on the signal, with its priority over it and the sentence under it."
     },
     "seen": {
       "by": "ds1",
@@ -324,11 +314,6 @@
     },
     "with": {
       "steps:AdviceRecord": "The steps stand beside the advice, each with its number large, and what is supposed to come of them under them."
-    },
-    "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "A field of three by three, weight against effort, shows where the cheap and heavy advice lies: rings are proposed, full balls are taken up. The record leads with the advice and its reason, the steps are numbered beside it, and draft, findings and work stand two and two under it. That the effect is supposed and was not measured is said where the effect is said."
     }
   },
   "web:strategy.presenceSite": {
@@ -337,7 +322,7 @@
       "on": "2026-12-30",
       "question": "Does our site answer, what is wrong on it, and what stands on its pages?",
       "leads": "every visit of ours as a block in the hue of how the site answered, beside the gravest finding",
-      "why": "The pages were a table with a name at one end, a short bar at the other and nothing between. They stand by kind now, three to a row, each with its time as a bar over its whole width, its price under it, and what is missing or closed said at that page alone."
+      "why": "The pages stand by kind, three to a row, each with its time as a bar and what is missing said at that page alone. What to mend first has its name large on the signal, with how grave it is over it."
     },
     "seen": {
       "by": "ds1",
@@ -348,11 +333,6 @@
       "dialog:strategy.presence.advice.edit": "The draft opens in the large window, language first and the text under it.",
       "dialog:strategy.presence.advice.word": "One question, the language, and who words it is said over it.",
       "dialog:strategy.presence.advice.giveTitle": "Who does it and until when, and it may be nobody yet."
-    },
-    "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The visits are blocks as tall as the pages read, and their field ends where the tallest ends. How long the site took to arrive and its pages by kind follow, three to a row. Beside the competitors only what differs is drawn, on one scale; what is the same for all is a line, and those of whom nothing is known are named once instead of filling lanes with the same word."
     }
   },
   "web:strategy.readPage": {
@@ -361,16 +341,11 @@
       "on": "2026-12-30",
       "question": "What did this page say when it was read, and did it ever change?",
       "leads": "the course of the page from its first reading to the last, with every change as a mark on it",
-      "why": "Looked at anew: a page that never changed is one sentence over one line, its state and its days beside it, and what was understood from it under them. There is no more to say of a page with one fact, and nothing is said twice."
+      "why": "A page that never changed is one sentence over one line, its state and its days beside it, and what was understood from it under them; a price has the decimals of its money. Nothing is said twice."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The price and whether it is in stock stand large as the first thing a page said, its state and its days beside them; a page never read says so in one large line instead of claiming a text."
     }
   },
   "web:strategy.reputation": {
@@ -400,7 +375,7 @@
       "on": "2026-12-30",
       "question": "What did each search bring, what may be looked for next, and what left the house?",
       "leads": "the last searches as columns of what each one found, with the next one to begin on the signal",
-      "why": "The list under the drawing named the same eight searches in the same order. It is a row for each thing looked for now, so one sees what was sought how often and never found; and the words that left are underlined by where each is from, which took the place of one sentence repeated for every search."
+      "why": "A row for each thing looked for, so one sees what was sought how often and never found. The words that may leave stand in four columns under where each is from, and every way to search with how it stands is behind a fold that says so."
     },
     "seen": {
       "by": "ds1",
@@ -410,11 +385,6 @@
       "filter:ResearchPage": "Kind and state over the searches.",
       "form:ResearchAsk": "What to look for, then words, places and addresses; it opens under the drawing.",
       "form:ResearchPlanned": "The words that would be sent, what they may cost beside the button, and what was held back."
-    },
-    "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Eight searches stand as columns of balls for what each found, an empty ring where nothing was found, and beside them the promise that the exact words are shown before anything leaves. The words it may use take the whole width in five columns."
     }
   },
   "web:strategy.rival": {
@@ -470,14 +440,14 @@
   "web:strategy.rivalsChanges": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What moved at them, when, and what does it mean for us?",
       "leads": "the line of what moved over time, prices that fell under it and those that rose on it",
-      "why": "The changes hang on a thread of their days, full where something weighed much; between the price before and after lies a bar as long as it moved, all on one measure. The one pointed at lights in the line above, and several small ones of a day are one line that opens."
+      "why": "The changes hang on a thread of their days, full where something weighed much; between the price before and after lies a bar as long as it moved, all on one measure. A change that is opened is one large sentence, the course of an outlook stands under it in the same column, and the answers to choose from are compared under two heads."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:ChangesPage.view": "What changed, what may follow and our answers, over the page.",
@@ -486,11 +456,6 @@
       "filter:ResponseList": "One choice of how far an answer is.",
       "dialog:ResponseChoices.actsOn@ResponseChoices": "Each way to answer has its act under it; why, how one would see that it worked and the day to look again are asked.",
       "dialog:ResponseChoices.actsOn@ResponseChoices~2": "The same form from an outlook."
-    },
-    "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Falls hang under the line of days and rises stand over it, all on one measure, with the minor ones folded. A change that is opened leads with its sentence and its two prices as bars, what it means for us beside it with every limit, and the ways to answer as lines held against each other by what speaks against them. An answer shows its three steps and what came of it, and says that this proves no cause."
     }
   },
   "web:strategy.rivalsCompare": {
@@ -522,16 +487,11 @@
       "on": "2026-12-30",
       "question": "What was sent out, what was read, and what did it bring?",
       "leads": "the way from the words to the finds as beads, a bead for each search, page and find",
-      "why": "Eleven steps stood under each other with the same three origins explained six times over. The words sent stand in two columns with their origins underlined and explained once, and beside them the sites by what came of the visit, so a closed door is seen at once."
+      "why": "The words sent stand in two columns with their origins underlined and explained once, and beside them the sites by what came of the visit. The steps of the way share their lines, so that beads, figures and notes are read across."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The way of one search runs from words to places to finds with its count at each step; the signal says how it ended and leads to what it found, and the sites it read stand under it by what became of them."
     }
   },
   "web:strategy.sources": {
