@@ -30498,7 +30498,8 @@ const Map<String, String> _ar = {
       'في كل سنة بعد الأولى يتغيّر الربح قبل الضريبة بمقدار {profit}.',
   'legal.scenario.effect.later.same':
       'في كل سنة بعد الأولى يكون الربح وما يبقى منه كما لو لم يحدث هذا.',
-  'legal.scenario.effect.waits': 'حيث لا يُعطى رقم فجزء منه غير معروف. وما ينقص مسمّى في هذه الصفحة.',
+  'legal.scenario.effect.waits':
+      'حيث لا يُعطى رقم فجزء منه غير معروف. وما ينقص مسمّى في هذه الصفحة.',
   'legal.scenario.effect.booksOf': 'أرقام اليوم هي ما في الدفاتر للمدة {period}.',
   'legal.scenario.effect.withheld': '{what}: {why}',
   'legal.scenario.effect.unknown': 'ما لم يُعرف بعد',

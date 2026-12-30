@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 175 | 811 | 301 |
+| Ruled paper (`paper`) | 169 | 809 | 307 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
-| A heading that states the finding (`finding`) | 53 | 102 | 55 |
-| Any of the three | 266 | 988 of 3337 | 382 |
+| A heading that states the finding (`finding`) | 55 | 104 | 57 |
+| Any of the three | 262 | 986 of 3340 | 388 |
 
 ## Where mending reaches furthest
 
@@ -17,7 +17,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:496`: a shape with edges that curve (248 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (163 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (141 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (147 lines)
 - paper, `components/layout/NeedsYou.vue:101`: .needs__others li + li has a line of its own (99 lines)
 - paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (91 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
@@ -116,10 +116,12 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:451`: "This account is not synchronised for now" (1 lines)
 - finding, `pages/admin/SyncPage.vue:457`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:203`: "The order they are asked in" (1 lines)
+- finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/PricingFilesPage.vue:65`: "Files nobody has approved" (1 lines)
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:134`: "Cases it has to pass" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:160`: "{n} versions of it" (1 lines)
+- finding, `pages/legal/ScenarioPage.vue:225`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `pages/legal/SourcePage.vue:128`: "{n} changes waiting" (1 lines)
 - finding, `pages/legal/TaxMattersPage.vue:101`: "A record is missing" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:145`: "Tax on purchases, by what it was declared to be" (1 lines)
@@ -356,16 +358,19 @@ Built of the new parts, and not finished:
 
 And 29 that wait for their redesign.
 
-## Legal and compliance (271 of 792 lines)
+## Legal and compliance (269 of 794 lines)
 
 Built of the new parts, and not finished:
 
+- `web:legal.guardrail-policy-write`: finding ×1, paper ×1; first pages/legal/GuardrailPolicyForm.vue:234
 - `web:legal.rule`: finding ×2, paper ×1; first pages/legal/RuleVersionPage.vue:160
 - `web:legal.change`: paper ×2; first components/legal/source/ReadWords.vue:72
 - `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:169
 - `web:legal.review`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.officerRun`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.guardrail-decision`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.guardrail-policy`: paper ×2; first components/legal/guardrails/PolicyWords.vue:83
 - `web:legal.pricing-file`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.report`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.taxReconciliation`: finding ×1, paper ×3; first pages/legal/TaxReconciliationPage.vue:145
@@ -390,6 +395,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxLedger.register`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:legal.risk`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.case`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.scenario`: finding ×1, paper ×1; first pages/legal/ScenarioPage.vue:225
 - `web:legal.document`: paper ×4; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.controls.record`: paper ×3; first components/legal/compliance/NoticeList.vue:123
 - `web:legal.controls.requirement`: paper ×3; first pages/legal/ComplianceRequirementPage.vue:238
@@ -411,6 +417,8 @@ Built of the new parts, and not finished:
 - `web:legal.onboarding`: paper ×1; first components/legal/entity/AlikeCompanies.vue:48
 - `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:211
 - `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:132
+- `web:legal.governance`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.guardrails`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:legal.correspondence`: paper ×1; first components/legal/letters/MailboxPanel.vue:84
 - `web:legal.controls`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.technology`: paper ×1; first components/layout/SheetPart.vue:37
@@ -444,7 +452,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 188 that wait for their redesign.
+And 180 that wait for their redesign.
 
 ## Strategy (152 of 286 lines)
 
@@ -548,7 +556,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (225 of 1287 lines)
+## Between the centers (225 of 1288 lines)
 
 Built of the new parts, and not finished:
 
