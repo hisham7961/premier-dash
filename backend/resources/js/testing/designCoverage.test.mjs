@@ -381,7 +381,8 @@ test('pages that are proven on many machines are dealt out once each, and what n
     assert.throws(() => telephones('device/desk'));
     // So is what both releases are looked at for besides what they say.
     assert.deepEqual(looks('look/speed device legal look/access').map(({ look, part }) => `${look} ${part}`), ['speed 1/1', 'access 1/2', 'access 2/2']);
-    assert.deepEqual([parts('look', app), looks('device sales'), looks('look').length], [[], [], 8]);
+    assert.deepEqual([parts('look', app), looks('device sales'), looks('look').length], [[], [], 12]);
     assert.deepEqual(looks('look/guide look/room').map(({ key }) => key), ['guide-1', 'room-1']);
+    assert.deepEqual(looks('look/rights').map(({ part }) => part), ['1/4', '2/4', '3/4', '4/4']);
     assert.throws(() => looks('look/colour'));
 });

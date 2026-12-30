@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 241 | 129 | 0 |
 | Phone pickers | 0 | 7 | 5 | 0 |
-| Parts | 1615 | 914 | 1753 | 5 |
+| Parts | 1617 | 914 | 1755 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 15 | 10 | 23 | 0 |
-| All | 3391 | 1734 | 3564 | 41 |
+| All | 3393 | 1734 | 3566 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 73 | 111 | 163 | 264 |
 | Enterprise center (V7) (`enterprise`) | 218 | 72 | 130 | 235 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 462 | 3 | 951 | 1417 |
+| Between the centers (`shared`) | 462 | 3 | 953 | 1419 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -300,10 +300,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `form:AlertRule` | form | in it | |
 | | `part:notices/DaysAndHours`*, `part:notices/WaitingAlerts`*, `part:notices/WaysToArrive` | part | in it | |
 | rswkj | `file:AiChat.download` | file | `/api/v1/ai/conversations/attachments/{attachment}/download` |  |
-| ·s··· | `letter:email` | letter | backend/app/Domain/Notifications/Channels/EmailChannel.php | 49 kinds |
-| ····· | `letter:inapp` | letter | backend/app/Domain/Notifications/Channels/InAppChannel.php | 49 kinds |
-| ····· | `letter:push` | letter | backend/app/Domain/Notifications/Channels/PushChannel.php | 49 kinds |
-| ····· | `letter:whatsapp` | letter | backend/app/Domain/Notifications/Channels/WhatsAppChannel.php | 49 kinds |
+| ·s··j | `letter:email` | letter | backend/app/Domain/Notifications/Channels/EmailChannel.php | 49 kinds |
+| ····j | `letter:inapp` | letter | backend/app/Domain/Notifications/Channels/InAppChannel.php | 49 kinds |
+| ····j | `letter:push` | letter | backend/app/Domain/Notifications/Channels/PushChannel.php | 49 kinds |
+| ····j | `letter:whatsapp` | letter | backend/app/Domain/Notifications/Channels/WhatsAppChannel.php | 49 kinds |
 
 ## Legal: audit and closing (12 lines, 62 surfaces within them)
 
@@ -800,21 +800,21 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:PortalFrame` | filter | components/legal/portal/PortalFrame.vue, on 9 pages |  |
 | rs··j | `steps:WorkingBody` | steps | components/legal/tax/WorkingBody.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:ComplianceModulePage` | filter | pages/legal/ComplianceModulePage.vue, on 2 pages |  |
-| ····· | `file:ComplianceReport.exportAcross` | file | `/api/v1/legal/compliance-reports/exports` |  |
-| ····· | `file:CustomReport.export` | file | `/api/v1/legal/custom-reports/{report}/export` |  |
-| ····· | `file:BooksAudit.export` | file | `/api/v1/legal/entities/{entity}/books-audit/export` |  |
-| ····· | `file:EntityStatements.export` | file | `/api/v1/legal/entities/{entity}/books/statements/{statement}/export` |  |
-| ····· | `file:ComplianceReport.export` | file | `/api/v1/legal/entities/{entity}/compliance-reports/exports` |  |
-| ····· | `file:LegalCorrespondence.evidence` | file | `/api/v1/legal/entities/{entity}/correspondence/{correspondence}/evidence/{document}/download` |  |
-| ····· | `file:LegalDocument.download` | file | `/api/v1/legal/entities/{entity}/documents/{document}/download` |  |
-| ····· | `file:LegalTransferPricing.export` | file | `/api/v1/legal/entities/{entity}/transfer-pricing/{workpaper}/export` |  |
+| ····j | `file:ComplianceReport.exportAcross` | file | `/api/v1/legal/compliance-reports/exports` |  |
+| ····j | `file:CustomReport.export` | file | `/api/v1/legal/custom-reports/{report}/export` |  |
+| ····j | `file:BooksAudit.export` | file | `/api/v1/legal/entities/{entity}/books-audit/export` |  |
+| ····j | `file:EntityStatements.export` | file | `/api/v1/legal/entities/{entity}/books/statements/{statement}/export` |  |
+| ····j | `file:ComplianceReport.export` | file | `/api/v1/legal/entities/{entity}/compliance-reports/exports` |  |
+| ····j | `file:LegalCorrespondence.evidence` | file | `/api/v1/legal/entities/{entity}/correspondence/{correspondence}/evidence/{document}/download` |  |
+| ····j | `file:LegalDocument.download` | file | `/api/v1/legal/entities/{entity}/documents/{document}/download` |  |
+| ····j | `file:LegalTransferPricing.export` | file | `/api/v1/legal/entities/{entity}/transfer-pricing/{workpaper}/export` |  |
 | ····· | `file:FilingDocument.download` | file | `/api/v1/legal/filings/documents/{document}/download` |  |
-| ····· | `file:PackVersion.file` | file | `/api/v1/legal/packs/{pack}/versions/{version}/file` |  |
-| ····· | `file:AdviserPortal.download` | file | `/api/v1/legal/portal/entities/{entity}/documents/{document}/download` |  |
-| ····· | `file:AdviserAssigned.report` | file | `/api/v1/legal/portal/entities/{entity}/reports/{report}/file` |  |
+| ····j | `file:PackVersion.file` | file | `/api/v1/legal/packs/{pack}/versions/{version}/file` |  |
+| ····j | `file:AdviserPortal.download` | file | `/api/v1/legal/portal/entities/{entity}/documents/{document}/download` |  |
+| ····j | `file:AdviserAssigned.report` | file | `/api/v1/legal/portal/entities/{entity}/reports/{report}/file` |  |
 | ····· | `file:AdviserPortal.reviewFile` | file | `/api/v1/legal/portal/entities/{entity}/reviews/{review}/file` |  |
 | ····· | `file:AdviserAssigned.take` | file | `/api/v1/legal/portal/entities/{entity}/rooms/{room}/documents/{paper}/copy` |  |
-| ····· | `file:LegalTaxWorking.workpaper` | file | `/api/v1/legal/tax-workings/{working}/workpaper` |  |
+| ····j | `file:LegalTaxWorking.workpaper` | file | `/api/v1/legal/tax-workings/{working}/workpaper` |  |
 
 ## Strategy (77 lines, 0 surfaces within them)
 
@@ -893,7 +893,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:strategy.workspace` | T4 Work queue | `/strategy/workspace` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | rs·kj | `web:strategy.officer` | T11 Conversation | `/strategy/officer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | rs·kj | `web:strategy.tower` | T1 Command view | `/strategy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `file:Paper.export` | file | `/api/v1/strategy/companies/{entity}/opportunities/papers/{paper}/versions/{version}/export` |  |
+| ····j | `file:Paper.export` | file | `/api/v1/strategy/companies/{entity}/opportunities/papers/{paper}/versions/{version}/export` |  |
 | rs··j | `file:Channel.exports` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
 | rs··j | `file:Channel.bring` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
 | ····· | `file:Portfolio.export` | file | `/api/v1/strategy/group/export` |  |
@@ -918,7 +918,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.feedback` | T3 Register | `/workforce/academy/feedback` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.rooms.arrange` | T14 Virtual office | `/workforce/rooms/arrange` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.rooms.versions` | T13 Structure | `/workforce/rooms/versions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.costs.budgets` | T3 Register | `/workforce/costs/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.costs.budgets` | T3 Register | `/workforce/costs/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.costs.lines` | T3 Register | `/workforce/costs/lines` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.costs.load` | T3 Register | `/workforce/costs/load` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.quality.reviews` | T3 Register | `/workforce/quality/reviews` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -965,7 +965,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.projects` | T3 Register | `/workforce/projects` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.rooms` | T13 Structure | `/workforce/rooms` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.look` | T3 Register | `/workforce/my-look` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.costs` | T2 Analysis | `/workforce/costs` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.costs` | T2 Analysis | `/workforce/costs` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.approvals` | T4 Work queue | `/workforce/approvals` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.governance` | T3 Register | `/workforce/governance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.emergency` | T4 Work queue | `/workforce/emergency` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1170,9 +1170,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
 | rs··j | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
 | ····· | `steps:StepsOf@StepsOf` | steps | components/enterprise/keep/StepsOf.vue, on 2 pages, not reached: its page was not opened |  |
-| ····· | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |
-| ····· | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
-| ····· | `file:View.file` | file | `/api/v1/enterprise/views/{view}/file` |  |
+| ····j | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |
+| ····j | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
+| ····j | `file:View.file` | file | `/api/v1/enterprise/views/{view}/file` |  |
 
 ## Settings and administration (22 lines, 98 surfaces within them)
 
@@ -1707,12 +1707,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `panel:VersionPage` | panel | pages/workforce/studio/VersionPage.vue, on 3 pages |  |
 | ···k· | `form:AssistantPage@AssistantPage~2` | form | pages/workforce/talk/AssistantPage.vue, on 3 pages |  |
 | rs·kj | `filter:ResultsPage` | filter | pages/workforce/work/ResultsPage.vue, on 3 pages |  |
-| ····· | `paper:csv` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
-| ····· | `paper:xlsx` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
-| ·s··· | `paper:pdf` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
-| ····· | `paper:xml` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
-| ····· | `paper:json` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
-| ····· | `paper:zip` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
-| ····· | `paper:xbrl` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
-| ····· | `paper:ixbrl` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
-| ·s··· | `paper:about` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
+| ····j | `paper:csv` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
+| ····j | `paper:xlsx` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
+| ·s··j | `paper:pdf` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
+| ····j | `paper:xml` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
+| ····j | `paper:json` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
+| ····j | `paper:zip` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
+| ····j | `paper:xbrl` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
+| ····j | `paper:ixbrl` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
+| ·s··j | `paper:about` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |

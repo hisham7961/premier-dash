@@ -156,3 +156,9 @@ export function divisionSays(body) {
 
     return { how, from_on: from, because, ...(how === 'by_parts' ? { parts: Object.fromEntries(parts) } : {}) };
 }
+
+/** How much of a limit is used, of a hundred, for the length of a bar. The words beside it are the server's own amounts. */
+export const shareOf = (taken, limit) => (Number(limit) > 0 ? (Number(taken ?? 0) / Number(limit)) * 100 : 0);
+
+/** An amount of a limit in its own unit: dollars, a length of time or a count. */
+export const writtenLimit = (one, value, locale, tn) => ((one.unit ?? 'money') === 'money' ? written(value, 'USD', locale, digitsOfLimit(one.limit, one.taken, one.left)) : one.unit === 'seconds' ? asLength(value, tn) : formatNumber(value, { locale }));

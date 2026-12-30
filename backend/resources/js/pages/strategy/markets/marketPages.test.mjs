@@ -254,7 +254,7 @@ test('a paper that was called ready says what holds it back now, and the law is 
 test('the order of markets says what is sure and what is assumed, and what is withheld or left out is told', async () => {
     const page = await open('expansion');
     for (const words of ['Between 31.8 and 81.8, depending on what is missing', 'The order goes by the points that are sure']) assert.ok(page.text().includes(words), words);
-    await page.click('Show why: Oman');
+    await page.click('Show why: Oman, The company wants to go there, Law: Partly known, 37.5');
     assert.ok(page.text().includes('These parts rest on what somebody assumes: Cost of'));
 
     const all = fixture('markets');

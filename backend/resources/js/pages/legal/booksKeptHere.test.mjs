@@ -77,7 +77,7 @@ test('a year of the books is twelve months in the order of time, each called by 
         inOrder(page.text(), 'How complete the books are', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Nothing on record', '11', 'Partial', '1');
         // The latest month that is not in order stands open; another is opened by what it is called.
         inOrder(page.text(), 'Partial', 'December 2026', 'Nothing on record');
-        await page.click('March 2026, Partial');
+        await page.click('Mar 2026, Partial');
         inOrder(page.text(), 'Dec', 'March 2026', 'Partial', 'Rent is expected here and is not there.');
         assert.doesNotMatch(page.text(), /December 2026/);
     });

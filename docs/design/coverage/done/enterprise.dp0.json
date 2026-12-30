@@ -1,4 +1,25 @@
 {
+  "file:Diagnosis.file": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The state of a connection as text for whoever looks after it: which connector, how it signs in and where it stands; no key and no address of the shop in it."
+    }
+  },
+  "file:File.template": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The empty table of orders with one invented line that shows how a day, a yes and an amount are written; opens with Arabic letters whole."
+    }
+  },
+  "file:View.file": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The missing money of a month on two upright sheets: four tables with their names and one sentence each, and a heading that no longer leaves its dots on the sheet before."
+    }
+  },
   "part:enterprise/blocks/NoughtsBlock": {
     "rethought": {
       "by": "dp0",
