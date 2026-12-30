@@ -158,6 +158,8 @@ One figure is a figure and no drawing. Never two scales, never a map, never a ri
 
 A page is a few hundred parts and is styled often, so a rule says whom it is about: `.words > :not(:first-child)` and not `* + *`, a class and not whatever stands after a summary. The hues and hatchings of the drawings stand once in the document and only as they are asked for (`fillOf('hatch', 'teal')`). `node tools/screens/speed.mjs` measures the slowest pages of both releases.
 
+**A page comes from its head down, and stands still while it comes.** What it asks first is what its lead waits for, and what lies under the first window comes after it (`layout/Later`). A piece has its place and its height from the first moment, whether its figures are there or not: the first window in the shape it will have (`PageComing`), a lead of its own answer (`form="lead"`), the head of a register (`stands`), a tile (`:loading="308"`). What stands under something that is still coming has its place too and is seen once that has come (`useFillsDown`). A drawing with a file of its own is fetched while its figures are on their way (`lib/ahead.js`). Whatever moves on a page while it opens stays under 0.05 of the browsers' own measure.
+
 ## The states
 
 Waiting (in the shape of what comes), nothing (what would fill it, and the next act), wrong (what, and again), old, not allowed, partly known: one part, `StateBlock`, in three depths. A lime piece says that nothing waits only when everybody asked has answered.

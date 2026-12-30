@@ -57,6 +57,17 @@ if [ -n "$mine" ] && [ "$now" != "$(cat $S/tmp/guards-$key.ok 2>/dev/null)" ]; t
 $g
 (all of it: $S/tmp/guards-$key.txt. Sizes: \`node design/rewrite.mjs PATH\` turns numbers into tokens in the files you name and never in others; look at the picture afterwards, for a mark laid by half its size must stay there. What is measured on a drawing gets a line with its reason in EXCEPTIONS of design/rewrite.mjs, naming your folder; then put the new count into \"said\" of design/literals.json.)"
 fi
+# The guards of the app, where this piece has written in it (a minute).
+theirs=$(git log --first-parent --no-merges --since='2026-12-28 23:30' --format= --name-only | grep -E '^mobile/.*\.dart$' | sed 's#.*/##' | sort -u)
+now=$(git rev-parse HEAD:mobile/lib HEAD:mobile/test | tr '\n' ' ')
+if [ -n "$theirs" ] && [ "$now" != "$(cat $S/tmp/guards-phone-$key.ok 2>/dev/null)" ]; then
+  (cd mobile && PATH=/opt/flutter/bin:$PATH timeout 400 flutter test --no-pub -r failures-only $(cat $S/tmp/guards-phone.txt) > $S/tmp/guards-phone-$key.txt 2>&1); ended=$?
+  p=$(awk -v names="$(echo "$theirs" | tr '\n' ' ')" 'BEGIN{n=split(names,a," ")} /\[E\]/{t=$0;next} /main\.<fn>|package:/{next} {for(i=1;i<=n;i++) if(index($0,a[i])){ if(t!=""){sub(/.*\/mobile\//,"",t); print t;t=""} print; break }}' $S/tmp/guards-phone-$key.txt | cut -c1-240 | awk '!seen[$0]++')
+  [ $ended = 0 ] && echo "$now" > $S/tmp/guards-phone-$key.ok
+  [ -z "$p" ] || wrong="${wrong:-}
+$p
+(all of it: $S/tmp/guards-phone-$key.txt)"
+fi
 wait; wrong=$(cat "$side"/[1-4])${wrong:-}
 [ -z "$wrong" ] || { echo "Not joined yet. Put this right in wt/$key, commit, and run this again:"; echo "$wrong" | head -90; echo "(tools/v4/delivered.json and tools/v5 name evidence; tools/release/tests_renamed.json tells of new names; families() in backend/tests/Architecture/WordsOfCodesTest.php lists where codes come from)"; exit 4; }
 exec 9> $S/tmp/design.lock; flock -w 540 9 || { echo "Others are joining since nine minutes; try again."; exit 75; }

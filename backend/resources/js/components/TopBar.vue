@@ -120,8 +120,8 @@ async function signOut() {
 .bar__name:has(h1) + .bar__called { display: none; }
 .bar__under { margin: var(--space-1) 0 0; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
 
-/* A long name is a size smaller at once, so that it stands in one line beside whose figures these are. */
-@container called (max-width: 480px) { .bar__page--long :is(.bar__name :deep(h1), .bar__called) { font-size: var(--type-4); } }
+/* A long name is a size smaller as soon as it would take a second line, and what the answer rests on is then its word alone. */
+@container called (max-width: 620px) { .bar__page--long :is(.bar__name :deep(h1), .bar__called) { font-size: var(--type-4); } }
 @container called (max-width: 340px) { .bar__name :deep(h1), .bar__called { font-size: var(--type-4); } }
 
 /* A cluster is one capsule, and what is in it is chosen in it. */
@@ -188,6 +188,7 @@ async function signOut() {
     .bar:has(.bar__state > *) { --others: 770px; }
     .bar:has(.bar__state .rests) { --others: 610px; }
 }
+@media (min-width: 1360px) and (max-width: 1559px) { .bar:has(.bar__page--long) .bar__state :deep(.rests__word) { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }
 @media (min-width: 1240px) and (max-width: 1359px) { .bar:has(.bar__scope > :nth-child(3)) { --others: 450px; } }
 @media (min-width: 1440px) and (max-width: 1679px) { .bar:has(.bar__scope > :nth-child(4)):not(:has(.bar__scope > .seg ~ .seg)) { --others: 450px; } }
 @media (min-width: 1560px) { .bar:has(.bar__state .rests) { --others: 740px; } }
