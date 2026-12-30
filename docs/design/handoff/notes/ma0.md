@@ -70,6 +70,6 @@ Last commit of wt/ma0: 81f15503, joined.
 
 ## Judged (30 December)
 
-Changed while judging: the shape of waiting (`PageShape`), sheets keep the ground and the clock of their page, a search over long choices and over the figures of the explorer, the shelves of the reports, the definitions by matter, the supplier on a bill, the year under a course of months. Words of the judge stand in `done/dashboard.judge-ma0.json`.
+Changed while judging: the shape of waiting (`PageShape`), sheets keep the ground and the clock of their page, a search over long choices and over the figures of the explorer, the shelves of the reports, the definitions by matter, the supplier on a bill, the ink of money in and out on the black piece of a payment, the year under a course of months. The words of the judge stand in `done/dashboard.ma0.json`, signed judge-ma0.
 
-Left: `PanelScreen` has no piece that leads and says "highest first" over an order made by another figure. The filled book of subscriptions and the records of payment, product and delivery were not seen.
+Left: `PanelScreen` has no piece that leads and says "highest first" over an order made by another figure. The filled book of subscriptions and the new shape of waiting were not seen.

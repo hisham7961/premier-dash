@@ -13,6 +13,11 @@
     },
     "with": {
       "phonepart:Carry": "Two bands of one length, the upper by count and the lower by amount, joined so that the eye sees a few grow into most; each class keeps its hue in both."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The headline says that 17 of 47 carry 80.8% and the two bands show it: how many above, what they bring below. The first class is ranked under it with a running share, the others wait behind a row."
     }
   },
   "phone:DashboardScreen": {
@@ -31,6 +36,11 @@
       "phonepart:Course": "The days as small columns inside the azure block of collections: a course at a glance, the exact days are on the piece that leads.",
       "phonepart:Capsules": "How many times the target is reached: one capsule for each whole, the part past it hatched where it is not there yet.",
       "phonepart:River": "What was invoiced by country enters violet, cost and running leave amber and coral, what nobody can explain is a dotted thread with its name, and what is left ends on lime with its share."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "One amount with its columns fills the black piece, cash on azure and profit on violet stand under it, and the gravest matter is met before the first scroll; held at 360 wide in letters half again as large and in both themes."
     }
   },
   "phone:DashboardsScreen": {
@@ -50,6 +60,11 @@
       "phonepart:PartOfAView": "A part of an enterprise view that can stand on a dashboard, as on the web. Not drawn in the invented world; read in the source.",
       "phonepart:LegalBrief": "The legal centre in short on a dashboard: what is late first. Not drawn in the invented world; read in the source.",
       "phonepart:TowerInShort": "The strategy tower in short on a dashboard: what waits for a decision. Not drawn in the invented world; read in the source."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Without a dashboard the templates are rows with a line on each; with one, its first figure leads and the block takes the colour of its matter, gross profit in violet."
     }
   },
   "phone:DefinitionsScreen": {
@@ -63,6 +78,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Search leads, then the figures in tiles by matter, so sales and money are told apart before a name is read; each opens to source and formula. Seen in both languages, dark, and in large letters."
     }
   },
   "phone:ExplorerScreen": {
@@ -79,6 +99,11 @@
     },
     "with": {
       "phoneform:explorer_screen": "Figures, grouping, and view with order, each a sheet of choices with one line of what each means; nothing is asked that the server does not support for the chosen figures."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Three steps on black with the first on lime make a question in a few presses; I asked for orders by company and had the answer in one window, and a word finds a figure among more than a hundred."
     }
   },
   "phone:ExportsScreen": {
@@ -92,6 +117,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The newest file leads with how far it has come and a way to stop it, finished ones are rows that open; choosing among the reports has a search and says what each holds."
     }
   },
   "phone:FinancePage": {
@@ -121,6 +151,11 @@
     },
     "with": {
       "phonesheet:insights.decision.whenPrompt": "Following a finding asks one thing, the day to come back to it, on the system's own date wheel."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Seventeen checks are dots at a glance, the gravest finding is told whole on lime with its answers, the others are rows that open to the same; before it was a stack of open cards of labels."
     }
   },
   "phone:PanelScreen": {
@@ -151,6 +186,11 @@
     "with": {
       "phonepart:CrossingLink": "Where the record crosses a border, one row that leads into the legal centre with what it found.",
       "phonepart:ProductMarketsCard": "On a product: in which markets it may be sold. No product was opened by the walk; read in the source."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Order, bill, payment, product and delivery opened by hand: who it is with and the amount lead on black, money in is a green that reads there, a bill names its supplier, a missing unit is said in words."
     }
   },
   "phone:ReportsScreen": {
@@ -168,6 +208,11 @@
     "with": {
       "phoneform:reports_screen": "A regular sending is asked on one sheet under the name of its report: its name, the format, how often and at which hour, and the weekday or the day of the month only where the rhythm has one.",
       "phonepart:LedgerView": "A general ledger as one is kept: each account with its entries under it by day and what it stood at afterwards. Not opened by the walk; read in the source."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Eleven shelves with their counts fit under the search and open in place, on a tablet in two columns; a report opens on its own paper with picks and figures. The endless list is gone."
     }
   },
   "phone:RowSheet": {
@@ -207,6 +252,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Before a letter is typed the places lie in groups; for NordMed the records came by kind with their figure at the end of the row, and the field stays on top."
     }
   },
   "phone:StatisticsScreen": {
@@ -220,6 +270,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The subject's figure leads over its days, two picks change subject and tax, and a press on all time gave the whole history with quarters named by their year; how it was counted keeps to one line."
     }
   },
   "phone:SubscriptionsScreen": {
@@ -246,6 +301,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The running target leads with what is reached and its days as dots; the others are rows that open a sheet for changing and removing. Large letters wrap and cover nothing."
     }
   },
   "phone:_TargetSheet": {
@@ -259,6 +319,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "One question to a step with the answers given above it, and an amount that is none is refused in words beside the field; far easier with one hand than the crowded sheet before."
     }
   },
   "phone:screens/DecisionsScreen": {
@@ -275,6 +340,11 @@
     },
     "with": {
       "phonepart:LeadWords": "The empty book says on the black piece, in words, that nothing is kept yet, with the one act that leads to the findings."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "With a full book the late one stands on lime with its day and note, then the dated, the undated and the saved; the empty book is named by what it would hold and leads to the findings."
     }
   },
   "phone:screens/filter_sheet/_FilterSheet": {
@@ -291,6 +361,11 @@
     },
     "with": {
       "phonesheet:FilterSheet._pickRange": "A span of one's own is picked on the system's own range picker and comes back into the sheet as the chosen days."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Days in three named groups, companies as rows with a tick, tax as two halves, currency as pills, one lime button at the thumb; everything is in sight without a second sheet."
     }
   },
   "phoneform:targets_screen": {
@@ -304,6 +379,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Company, measure, stretch and amount are asked in that order and pills replace the lists; what was answered stays readable while the next is asked."
     }
   },
   "phonepart:AboveKeys": {
@@ -326,6 +406,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Black on a white page, lime on the black piece, plain in a list: on all these pages it was clear which one press is meant."
     }
   },
   "phonepart:Again": {
@@ -337,6 +422,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A failed page kept its head and had one button to ask again, in the words of the page."
     }
   },
   "phonepart:AreaSwitch": {
@@ -425,6 +515,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Says in a sentence what is not there and what would bring it, without a drawing or an apology."
     }
   },
   "phonepart:Block": {
@@ -436,6 +531,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Azure, violet and lime each mean one matter on these pages, with inks that read on each of them."
     }
   },
   "phonepart:Bodies": {
@@ -491,6 +591,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Full width, name over meaning, the chosen one black with a tick: hard to miss and hard to press wrongly."
     }
   },
   "phonepart:Choices": {
@@ -513,6 +618,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Columns with round heads are pressed one by one, days without trade stay gaps, and over years each step carries its year."
     }
   },
   "phonepart:CountDots": {
@@ -524,6 +634,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The checks of the findings are countable at a glance, the grave ones in their colour among the quiet ones."
     }
   },
   "phonepart:DaysAround": {
@@ -546,6 +661,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A triangle with its percentage in the colour of whether it is welcome; legible on black and on white."
     }
   },
   "phonepart:Digits": {
@@ -557,6 +677,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Amounts under each other in the ranking and in the records line up digit for digit."
     }
   },
   "phonepart:Drawing": {
@@ -590,6 +715,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The small wavy sign before gross profit and margin tells an estimate without a second column."
     }
   },
   "phonepart:Falls": {
@@ -612,6 +742,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Whole number large, fraction and currency small and paler, in Arabic too in the right order; eight digits still fit at 390."
     }
   },
   "phonepart:FilterButton": {
@@ -623,6 +758,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Company and days as two capsules in the head, saying what is on; one press brings the sheet of both."
     }
   },
   "phonepart:FindField": {
@@ -634,6 +774,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Magnifier, words and an emptying cross on one round field; it stood right on black, on white and inside a sheet."
     }
   },
   "phonepart:FindPick": {
@@ -667,6 +812,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The shelves and the classes open under their own row, the arrow turns, and nothing above them moves."
     }
   },
   "phonepart:Gripping": {
@@ -711,6 +861,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Way back, name and at most three acts; a long product name shrinks and wraps and pushes nothing off the edge."
     }
   },
   "phonepart:HeadRoom": {
@@ -733,6 +888,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Title and one paler line begin at the same height on every tile, so a page is skimmed along one edge."
     }
   },
   "phonepart:HueMark": {
@@ -799,6 +959,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The one black piece of a window: name, days, figure and drawing, with the round way on cut into its corner."
     }
   },
   "phonepart:LeadWords": {
@@ -832,6 +997,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "One matter on lime with its day, its reason and the acts under it; the late one came before the dated ones."
     }
   },
   "phonepart:MoreAside": {
@@ -920,6 +1090,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Only what differs from the usual gets a word with a sign, as the amber excess on a delivery of 70 for 6."
     }
   },
   "phonepart:Once": {
@@ -986,6 +1161,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Facts in two columns with the name small above the value; a long company name wraps inside its own half."
     }
   },
   "phonepart:Panes": {
@@ -1063,6 +1243,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A full circle of fingertip size with its sign visible; the arrow that sends a question shows in both themes now."
     }
   },
   "phonepart:RowLine": {
@@ -1096,6 +1281,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Two or three picks in one line over the figure instead of rows of chips; the line wraps in large letters."
     }
   },
   "phonepart:ScopePick": {
@@ -1107,6 +1297,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Says what is chosen, not what could be, and opens all choices with one line on each."
     }
   },
   "phonepart:ScopePill": {
@@ -1173,6 +1368,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The margin on the violet block is read as filled dots of a row, with the percentage beside it for who wants it exact."
     }
   },
   "phonepart:ShortList": {
@@ -1184,6 +1384,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Six rows and then how many more there are, so that neither findings nor decisions run on without end."
     }
   },
   "phonepart:Sides": {
@@ -1195,6 +1400,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "On the tablet the leading piece and what goes with it stand beside each other, and in one column on the phone in the same order."
     }
   },
   "phonepart:Skinned": {
@@ -1250,6 +1460,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Subtotal, tax and total of an order as a ruled account with the last line heaviest."
     }
   },
   "phonepart:StatisticsPanelCard": {
@@ -1261,6 +1476,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A panel is its figure, its course and one line on how it was counted; a balance is not drawn as a sum over days, and says so."
     }
   },
   "phonepart:StepForm": {
@@ -1272,6 +1492,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The step that is open stands large, those before it are lines to go back to, and going on is always at the same place."
     }
   },
   "phonepart:Strata": {
@@ -1294,6 +1519,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Partner, state and day in three lines over the amount; the same head carried a payment, a delivery and an order."
     }
   },
   "phonepart:Swipe": {
@@ -1316,6 +1546,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A small grid sign on the drawing, in the same corner every time, large enough for the thumb and quiet beside the figure."
     }
   },
   "phonepart:Tile": {
@@ -1327,6 +1562,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "One light ground with soft corners for everything that does not lead; no rules are drawn between tiles."
     }
   },
   "phonepart:ToTop": {
@@ -1404,6 +1644,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Pills that turn black when chosen; many of one group wrap without being cut at the edge."
     }
   },
   "phonepart:kit/EntryRow": {
@@ -1415,6 +1660,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Name at the start, figure at the end, the difference in a second quiet line; a whole row is one target."
     }
   },
   "phonepart:kit/SignMark": {
@@ -1461,6 +1711,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The filter sheet and the form for a saved set both end in one wide lime button above the edge of the phone, never scrolled away."
     }
   },
   "phonesheet:TargetSheet._pickStart": {
@@ -1499,6 +1754,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Comes from below with grip, title and round cross, leaves the page in sight, and is white in the light theme also when the black piece opened it."
     }
   },
   "phonesheet:statistics.taxPresentation": {
