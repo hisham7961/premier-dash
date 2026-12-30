@@ -1,4 +1,48 @@
 {
+  "dialog:legal.scenario.form.which": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The twelve kinds stood in one long list that had to be scrolled; they are now three columns, one a thread in the hue it has on the page, so that all of them are in sight at once."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/scenario/FigureTable": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "A table of two columns may now draw each figure under its name on one scale from nought, solid for what was supposed and hatched for what might have been; its notes keep the line of the sheet it stands in."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/scenario/ScenarioForm": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What the kind cannot be asked without comes first, then where, for whom and on which day, then what makes the answer whole; the day of the rules, who may open it, the rate and the note wait behind one line that says what they begin with."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/scenario/TableCell": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "One cell for every table of an answer: a name with its terms under it, an answer as a word, a figure. It was looked at on the sheet of seven kinds of scenario and holds there as it is."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
   "web:legal.change": {
     "rethought": {
       "by": "dl2",
@@ -481,6 +525,54 @@
       }
     }
   },
+  "web:legal.scenario": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What would it bring if we did this, what does that rest on, and what is still missing before it can be the plan?",
+      "leads": "The figure or the sentence the scenario comes to, laid out as large bars that begin where the one before ends (duty and import tax, salaries and what is paid on top, the limit and what lies above it) or as a bead for every duty; beside it on lime the questions the rules still ask, or the step to the plan.",
+      "why": "Fourteen sections of one weight followed each other and the questions that keep a third of the duties open stood in the sixth. They are the lime piece now, the way to the plan stands under them instead of at the foot, and what was supposed and what nobody has stated stand side by side with the acts that change them. The charges at the border are the drawing and no second table; the rest is one sheet."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.scenario.answer.form": "The questions the rules ask, each with who asks it and over which months; opened from the lime piece that names the same questions.",
+      "dialog:legal.scenario.plan.remove": "Deleting is a quiet act on the piece about the plan, and the question names the scenario and what is deleted with it.",
+      "part:legal/scenario/AnswerForm": {
+        "words": "One field for each question in the order the lime piece names them, and beside the button that an approval no longer covers the changed question.",
+        "looked": "dl2, opened with 'answer them' on scenario 3, at 1440 and 390"
+      },
+      "part:legal/scenario/ClosedList": "The names behind a count: rules that do not apply, duties that are the same either way, the rules a run rested on; closed, quiet, a finger high.",
+      "part:legal/scenario/CostsAndDates": "A payment is a row with a leaf of the calendar and a hatched bar for its size, with who stated it under its name, in place of a table of three columns.",
+      "part:legal/scenario/DutiesAsked": {
+        "words": "What would apply stands under its subjects in two columns of names; what nobody can settle yet stands beside it on its own amber line with what it turns on, where fourteen rows ended in the same word.",
+        "looked": "dl2, on scenarios 3, 4, 5 and 11"
+      },
+      "part:legal/scenario/IfDifferent": "Each figure that could turn out otherwise is five bars from nought, the supposed one solid among them, and two such figures stand beside each other.",
+      "part:legal/scenario/PlanStanding": "A piece of the first window: a sentence for where it stands, teal once it is the plan, on lime where asking or adopting is the one thing that waits.",
+      "part:legal/scenario/ReliefsAndFindings": "What might reduce it and what was looked up read as short entries beside each other, without a grey box round them.",
+      "part:legal/scenario/ScenarioAnswer": {
+        "words": "The leading piece: one drawing for answers in money, another for answers in duties, both hatched where nothing has happened or nobody knows.",
+        "looked": "dl2, on ten scenarios of the invented world and for a reader without the amounts"
+      },
+      "part:legal/scenario/ScenarioPieces": {
+        "words": "The pieces round the answer in the order the page takes them; only one of them is ever on lime.",
+        "looked": "dl2, on scenarios with open questions, without any, blocked, adopted and as an earlier run"
+      },
+      "part:legal/scenario/ScenarioRuns": "When it was worked out stands last on the sheet, the newest three in sight and the earlier ones behind their number.",
+      "part:legal/scenario/WhatCouldGoWrong": "What could follow from a missed duty is a short list beside its name; a table over the whole width only where a rule states a penalty.",
+      "part:legal/scenario/WhatDiffers": {
+        "words": "Branch against company, or before against after: the lead counts the duties on each side in beads, this table names them, and those that are the same stand behind their number.",
+        "looked": "dl2, on scenarios 5 and 8"
+      },
+      "part:legal/scenario/WhatItDoes": {
+        "words": "The tables of what is sold, spent and left, each under the company it is about; what is not known left this part and stands beside the question.",
+        "looked": "dl2, on scenarios 3, 4, 7 and 11"
+      }
+    }
+  },
   "web:legal.scenarioCompare": {
     "rethought": {
       "by": "dl2",
@@ -492,6 +584,25 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-29"
+    }
+  },
+  "web:legal.simulator": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "Which decisions am I weighing, how far has each come, and which one waits for me?",
+      "leads": "Three threads (what is sold, the company itself, its people) that run from a draft to the plan, each scenario a bead as far along as its decision has come; on lime the one its author can move on with here, on teal what is the plan already.",
+      "why": "The page was a table of twelve rows of which nine said draft and all said the same day. Where each stands became a drawing whose beads open the scenario and light its row; the step that waited two pages away (asking again, adopting) is done on the lime piece; the row now says what was supposed, and the usual state and the common day are said once under the table. Choosing what to compare builds a bar at the foot of the window with the names and the act, where before the button stood above the first row."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/scenario/ScenarioRoads": {
+        "words": "Beads on three threads instead of a column of states: what cannot be worked out is hatched before the draft, the plan is the largest bead at the end.",
+        "looked": "dl2, on the list of the invented world with 12 scenarios, pointed at and opened by a bead, in both languages, grounds and at 390"
+      }
     }
   },
   "web:legal.source": {

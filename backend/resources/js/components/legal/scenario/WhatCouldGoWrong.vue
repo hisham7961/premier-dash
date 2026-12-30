@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import FigureTable from './FigureTable.vue';
 import ListNotes from '../ListNotes.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLanguage, nameIn, SEVERITY_TONES } from '../../../lib/legalRisk.js';
 import { isAvailable, isRange, unavailableText } from '../../../lib/metric.js';
@@ -70,17 +70,17 @@ const general = computed(() => termsOf(props.answer.penalties_naming_no_duty ?? 
 </script>
 
 <template>
-  <PageSection v-if="answer.risks.length > 0" :title="t('legal.scenario.risks')" :subtitle="t('legal.scenario.risksNote')">
+  <SheetPart v-if="answer.risks.length > 0" :beside="table.columns.length < 3" :flush="table.columns.length > 2" :title="t('legal.scenario.risks')" :note="t('legal.scenario.risksNote')">
     <FigureTable :table="table" />
     <template v-if="general.length > 0">
-      <h3 class="under">{{ t('legal.scenario.generalPenalties') }}</h3>
+      <h4 class="under">{{ t('legal.scenario.generalPenalties') }}</h4>
       <ul class="penalties"><li v-for="line in general" :key="line">{{ isolateFigures(line) }}</li></ul>
     </template>
     <ListNotes :notes="notes" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.under { margin: var(--space-3) var(--space-1) 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.penalties { margin: var(--space-1) var(--space-1) 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.under { margin: var(--space-3) 0 0; padding-inline: var(--table-inset, 0px); font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-name); }
+.penalties { margin: 0; padding: 0; padding-inline: var(--table-inset, 0px); list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
 </style>
