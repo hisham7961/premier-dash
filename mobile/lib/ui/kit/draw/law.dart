@@ -480,7 +480,7 @@ class Stays extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(starts, textDirection: way, style: small),
+                child: Text(starts, textDirection: way, textAlign: TextAlign.left, style: small),
               ),
               Text(ends, textDirection: way, style: small),
             ],
