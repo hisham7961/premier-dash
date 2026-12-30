@@ -51,7 +51,7 @@ function standing({ here, employees, for_one_person: isPersonal }) {
 <template>
   <div class="roles">
     <div class="roles__by">
-      <SearchField id="role-q" v-model="words" :label="word('find')" />
+      <SearchField id="role-q" v-model="words" :label="word('find')" placeholder="" />
       <UiField :label="word('department')" for-id="role-department"><UiSelect id="role-department" v-model="department" :options="departments" /></UiField>
     </div>
     <NothingYet v-if="found.length === 0" :text="word('noneFound')" />

@@ -58,6 +58,22 @@
       "what": ".",
       "after": "^خطّط لمبلغ$|^Plan an amount$",
       "why": "The sheet that plans an amount is the one it was: the way it goes, the day, the amount, the tax it settles, with the same words and checks. The walk comes to it after other rows of the page now, and does not press each of its choices again."
+    },
+    {
+      "page": "^CashFlowScreen$",
+      "what": "AED",
+      "after": "^الشركات المعروضة",
+      "why": "The sheet of company, days, currency and tax asks what it asked. The plan answers in the currency that was chosen; the walk leaves the sheet with another one."
+    },
+    {
+      "page": "^CashFlowScreen$",
+      "what": "^\\S+ KWD \"(?:الرصيد الافتتاحي|الرصيد الختامي|Opening balance|Closing balance)\"|(?:الأدنى مع الافتراضات|Lowest with assumptions)",
+      "why": "The course of the balance is drawn once, from the opening to the end, and the two amounts are read under it. Where neither the closing nor the lowest balance is known with the assumptions, one line says so of both."
+    },
+    {
+      "page": "^PaymentsScreen$",
+      "what": "(?:مقبوضة|Received)(?:$|\"|،|,)",
+      "why": "The collections lead the page, and a payment that came in is the usual row of it and carries no word. One that went out says so beside its amount."
     }
   ]
 }

@@ -59,5 +59,6 @@ a.lane__policy:hover { text-decoration: underline; text-underline-offset: 4px; }
     .lane { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-3); }
     .lane__track { --at: 82%; min-block-size: 36px; }
     .lane__why { min-block-size: 44px; }
+    a.lane__policy { display: flex; align-items: center; min-block-size: 44px; }
 }
 </style>

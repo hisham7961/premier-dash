@@ -11,7 +11,7 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 
 ## Done (line written, committed)
 - `legal.rules`, `legal.jurisdictions`, `legal.jurisdiction` (by whoever was here first).
-- `legal.sources`: the first window was laid out by the first builder; line written. The parts "found by itself" and "where it is looked for" keep their old order (said in `exceptions`).
+- `legal.sources`: the first window was laid out by the first builder; line written. Its tabs "found by itself" and "the search", and the page of a found source (`search/FoundSource.vue`: the day it takes effect leads, the decision beside it), were thought anew last.
 - `legal.rule`: `law/RuleLead.vue` (clause, bar of steps, next step on the signal), one sheet with `marks/Stations`.
 - `legal.source`: `source/ReadingLane.vue`, `source/SourceFacts.vue`, one sheet.
 - `legal.change`: the paper leads, `ChangeReading` is the piece beside it.
@@ -50,5 +50,20 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - A form that decides something shows what it would do while it is filled in: the drawing of the page stands beside it, hatched (`GuardrailPolicyForm.vue`).
 - Nothing happened, nothing recorded: one line in the lead, never a piece of its own.
 
-## Left, in the order I would take them
-industries, industry-coverage · discovery, discovery.duties · monitoring · by-country, by-country-records, presence · rule.write
+- The answers of rules are one bar wherever they stand (`duty/AnswerBar`, `AnswerKey`): hatched is what nobody can say, and that is told first.
+- Money of several currencies is never drawn against each other (`crossBorder/AmountBar`, `longestOf` in `lib/dealings.js`); a sum known only as a span is hatched up to its most; lines without a figure stand once, by their reason (`TradedLines`).
+- A piece that stays in sight while a form is filled in stands at 148px, under the bar of the frame.
+- A form that writes a rule reads out what it will say, with what it still wants (`law/RuleSoFar`, `heldInWords` in `lib/legalRuleForm.js`).
+- A hatch is `marks/Stretch` with `look="open"`, never a gradient of a page; a ring with a name in it is `marks/OpenRing`. A guard holds both.
+
+## The last nine pages (all rethought, line written, seen in both languages and grounds at 1440 and 390)
+- `legal.industries`: activities as lines with licence and practice; `legal.industry-coverage`: a board of countries and activities, empty is not researched; `legal.monitoring`: what the last looks found, beside rounds of what is watched.
+- `legal.discovery`, `legal.discovery.duties`: one bar of all answers, and on amber what is missing and how to settle it.
+- `legal.by-country`, `legal.by-country-records`, `legal.presence`: sales abroad on the bar of all sales, a ledger by day, and the countries an adviser has to look at.
+- `legal.rule.write`: the rule read out beside its boxes.
+- Handed over in runs 52668555947 and 52668692324, the same pages in both; the later one is to be read.
+- Run 52659579689 (guardrails, simulator, jurisdiction) is worked through: reasons in `known/legal.dl2.json`, nothing was lost. Eleven lines of its `frame` are the search of the frame.
+
+## Left
+- `legal.presence`: the dialog that concludes was seen in the test alone; `legal.rule.write` was never saved by hand.
+- `legal.scenario`: the two windows of run 52652143387 named above.

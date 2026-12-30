@@ -59,21 +59,21 @@
   "web:workforce.exercises": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What does this office ask of its employees, and what is the right answer?",
       "leads": "The exercise that waits for approval on the signal: the question, the one right answer as its figure, and how it was worked out",
       "why": "The right answer was folded behind a line. Question, answer and reckoning are one piece now in the order somebody checks them, and what has to be known stands beside them by its points"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "filter:NarrowBy": "One row of choices over the list, the same on every list of the academy",
       "dialog:workforce.academy.exercises.act.skillTitle": "Only the skill is asked, out of those of the library that read and prepare; the form follows",
       "dialog:workforce.academy.exercises.act.changeTitle": "The question and what a right answer holds, with the books of the invented company beside them",
       "dialog:workforce.academy.exercises.act.approveCurriculumTitle": "Says what is counted by it from then on",
-      "dialog:workforce.academy.exercises.act.endTitle": "Asks why, and says what stays",
+      "dialog:workforce.academy.exercises.act.endTitle": "The reason in one line, and that earlier tests stay as they are",
       "dialog:workforce.academy.exercises.act.curriculumTitle": "Its name, for whom, then what belongs to it; what it follows and how long its test holds wait behind one line",
       "dialog:useExerciseActs.describe": "A bench of two columns: the exercise, and the books it is answered from",
       "dialog:useExerciseActs.box": "The question before what a right answer holds"
@@ -109,21 +109,21 @@
   "web:workforce.lesson": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What was expected, what came, and did the advice cause it?",
       "leads": "Before, expected and came on one scale with the difference under them; on the signal the step that moves the lesson on",
       "why": "Five boxes of words of one weight became a drawing and a thread: advised, decided, whether it was the cause, the better way. A part nobody answered yet hangs on a broken thread"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
-      "dialog:workforce.academy.lessons.act.change": "In the order it is told: what was noticed, why, what to do, what should come of it",
       "dialog:workforce.academy.lessons.act.reviewTitle": "Whether the advice was the cause as cards, why one thinks so, then what to do next time",
       "dialog:workforce.academy.lessons.act.proposeTitle": "Says that a second person decides, and that nothing changes until then",
-      "dialog:workforce.academy.lessons.act.endTitle": "Asks why, and says what stays",
-      "dialog:workforce.academy.lessons.act.offerTitle": "Asks for the words without names or figures, since every office reads them"
+      "dialog:workforce.academy.lessons.act.endTitle": "The reason in a box, and that the lesson stays here to be read",
+      "dialog:workforce.academy.lessons.act.offerTitle": "Asks for the words without names or figures, since every office reads them",
+      "dialog:workforce.academy.lessons.act.changeTitle": "In the order it is told: what was noticed, why, what to do, what should come of it"
     },
     "judged": {
       "by": "judge-dw1",
@@ -403,25 +403,20 @@
   "web:workforce.studio.new": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Whom do we need, and who will it be?",
       "leads": "The five ways to begin beside whom each offers; then the question, and beside it the colleague as they will be, changing with every answer",
-      "why": "The preview stood in small words at the side and did not follow what was written. The colleague stands there now with face, cloth, level and what they have, and what still stands between them and their first work is said over the button"
+      "why": "The preview stood in small words at the side and did not follow what was written. The colleague stands there now with face, cloth, level and what they have, what still stands between them and their first work is said over the button, and while the question is fetched the page already has its two sides"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:BeginWith.way": "Five ways as five choices under the question, the chosen one on lime with why one would take it",
       "filter:RoleChoice": "Search and department over the roles, each with a face",
       "dialog:workforce.studio.new.whose": "Asked once somebody shared was chosen",
       "dialog:workforce.studio.department.title": "Opened under the departments when the one that is needed is not there yet"
-    },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "All five ways pressed, a role and the office's own template taken on to questions two and three. The black piece keeps face, level and the three counts in sight and follows each answer; the button of the empty beginning no longer competes with the lime of the chosen way."
     }
   },
   "web:workforce.studio.preview": {
@@ -446,23 +441,18 @@
   "web:workforce.studio.template": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What does somebody get who begins with this template?",
       "leads": "The template as one paper that opens with the duties and closes with whom it is made for, each part changed where it stands, beside the marks of level, skills, rights and set times; to begin with it is the button that weighs most",
-      "why": "Its steps opened one by one and nothing showed what they add up to. The sum stands beside them with whoever was begun from it, and the act it is for is a button and no longer a link among others"
+      "why": "Its steps opened one by one and nothing showed what they add up to. The sum stands beside them with whoever was begun from it, the act it is for is a button and no longer a link among others, and it waits in the shape of paper and black piece"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:workforce.studio.templates.rename": "The title and what it is for in both languages side by side",
       "dialog:workforce.studio.templates.title": "Says that whoever began from it goes on"
-    },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "The duties lead the paper, each part has its Change at the end of its row, and the black piece beside it says how far one would go and that nobody has begun from it. To begin is the one black button; renaming and closing are quieter and lie next to it."
     }
   },
   "web:workforce.studio.templates": {
@@ -490,14 +480,14 @@
   "web:workforce.studio.version": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What is this colleague going to be, and what is still in the way?",
       "leads": "The next step on the signal: what is missing with the button that settles it, or the act that takes the version on; under it the way with its five stops",
-      "why": "Ten steps opened as ten pages. They are one paper from name to training now, each changed where it stands with the others in sight, and the colleague goes down the paper beside it"
+      "why": "Its ten parts opened one instead of the others. They are one paper from name to training now, each changed where it stands with the others in sight, the colleague goes down the paper beside it, and both are drawn while the record is on its way"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "filter:LinesEditor": "Its lines are written where they stand in the paper",
@@ -506,11 +496,6 @@
       "dialog:useStudioActs.version": "Each step of the way asks in one dialog and says what cannot be changed meanwhile",
       "dialog:workforce.studio.acts.discard.title": "One sentence says that the present version goes on",
       "dialog:workforce.studio.acts.next_version.title": "Says that the present version holds until the new one is approved"
-    },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Read as Joud, Hashem, Rana and Najla. What comes next is the first thing told, on lime where I can act and on white where I cannot; 'Settle it' opens the place and people of Hashem and goes there, on a phone too, even when pressed before the paper has come."
     }
   },
   "web:workforce.trial": {

@@ -89,6 +89,8 @@ test('a Latin name of several words is one thing in an Arabic sentence, its last
     assert.equal(isolateFigures('لدى Medora Thermometer 500ml مخزون'), `لدى ${LRI}Medora Thermometer 500ml${PDI} مخزون`);
     assert.equal(isolateFigures('دفع Pearl Bay 500 KWD'), `دفع ${LRI}Pearl Bay${PDI} ${LRI}500 KWD${PDI}`);
     assert.equal(isolateFigures('Pearl Bay paid.'), 'Pearl Bay paid.', 'an English sentence is not cut into names');
+    assert.equal(isolateFigures('قيود Cedarline Medical Supplies Co. لم تُرحَّل'), `قيود ${LRI}Cedarline Medical Supplies Co.${PDI} لم تُرحَّل`);
+    assert.equal(isolateFigures('باع Pearl Bay Trading. ثم اشترى'), `باع ${LRI}Pearl Bay Trading${PDI}. ثم اشترى`, 'the stop after any other word ends the sentence');
 });
 
 test('two figures with an Arabic word between them are two things, however they were fenced', () => {

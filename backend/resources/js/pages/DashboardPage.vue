@@ -42,6 +42,7 @@ import Tiny from '../components/marks/Tiny.vue';
 import Twin from '../components/marks/Twin.vue';
 import Units from '../components/marks/Units.vue';
 import UiIcon from '../components/UiIcon.vue';
+import { fillOf } from '../components/charts/looks.js';
 import StateBlock from '../components/StateBlock.vue';
 import UiButton from '../components/UiButton.vue';
 import StatusChip from '../components/StatusChip.vue';
@@ -478,7 +479,7 @@ watch(() => filters.query, () => {
                     <dd class="big"><FigureText :metric="one.metric" :kind="one.kind" :show-currency="false" reason /></dd>
                     <dd v-if="one.change || isAvailable(one.metric)" class="figures__beside">
                       <Pair v-if="one.change" :now="shown(one.change.current)" :before="shown(one.change.previous)" :hue="FIGURE_HUES[one.key]" :open="one.change.current?.state === 'estimated'" />
-                      <span v-else-if="isAvailable(one.metric)" class="share"><svg width="100%" height="10" aria-hidden="true"><rect width="100%" height="10" rx="5" class="share__all" /><rect :width="`${Math.min(100, one.metric.value)}%`" height="10" rx="5" fill="url(#hatch-violet)" /></svg></span>
+                      <span v-else-if="isAvailable(one.metric)" class="share"><svg width="100%" height="10" aria-hidden="true"><rect width="100%" height="10" rx="5" class="share__all" /><rect :width="`${Math.min(100, one.metric.value)}%`" height="10" rx="5" :fill="fillOf('hatch', 'violet')" /></svg></span>
                       <ChangeBadge v-if="one.change" :percent="one.change.percent" :points="one.change.points" :direction="one.change.direction" :favourable="one.change.favourable" />
                     </dd>
                   </div>

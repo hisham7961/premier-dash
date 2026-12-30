@@ -47,7 +47,7 @@ const rows = computed(() => props.plans.map((one) => {
   <ul class="plans">
     <li v-for="row in rows" :key="row.key">
       <div class="plans__is">
-        <h3><OpenableName :to="row.to"><bdi>{{ row.one.name }}</bdi></OpenableName></h3>
+        <h2><OpenableName :to="row.to"><bdi>{{ row.one.name }}</bdi></OpenableName></h2>
         <StatusChip :tone="row.tone" :label="row.state" />
         <p v-if="row.summary" class="plans__for"><bdi>{{ row.summary }}</bdi></p>
         <p v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</p>
@@ -65,7 +65,7 @@ const rows = computed(() => props.plans.map((one) => {
 .plans { container-type: inline-size; display: grid; gap: var(--space-6); margin: 0; padding: var(--space-5) var(--table-inset); list-style: none; }
 .plans li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-7); }
 .plans__is, .plans__stands { display: grid; align-content: start; justify-items: start; gap: var(--space-1); min-width: 0; }
-.plans h3 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; overflow-wrap: anywhere; }
+.plans h2 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; overflow-wrap: anywhere; }
 .plans p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .plans .plans__for { max-width: 60ch; font-size: var(--type-2); color: var(--text); }
 .plans .is-late { color: var(--critical); }

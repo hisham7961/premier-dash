@@ -499,6 +499,7 @@ class _Ahead extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
     final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+    final short = plan.buckets.indexWhere((one) => one.bucket == plan.firstShortfall);
 
     /// Nothing is known to have happened on the first day of a week or a month: it is said of the whole of it.
     String when(String? first, String onDay, String inWeek, String inMonth) => strings(
@@ -545,6 +546,9 @@ class _Ahead extends StatelessWidget {
                 ),
             ],
             says: strings('cashFlow.shortfallChartTitle'),
+            // What is there now leads the block and the lowest stands under the drawing. Between them it reads the
+            // period that first goes under nought, the one the line below names.
+            opensOn: short < 0 ? null : short + (plan.openingCash.isAvailable ? 1 : 0),
             measure: Measure(currency: plan.currency, decimals: plan.currencyDecimals ?? 3),
           ),
         ],
@@ -738,6 +742,7 @@ class _SlowPayers extends StatelessWidget {
           fontFeatures: tabular,
         ),
       ),
+      goesOn: auth.opensPage('customer'),
       onTap: auth.opensPage('customer')
           ? () => openPage<void>(
               context,

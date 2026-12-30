@@ -465,6 +465,11 @@
     "seen": {
       "by": "df0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "Two bands on the group and on its structure: the head full, black in light and white in dark, the trading company eighty percent of blue with twenty hatched under a plate; at 390 the plate holds the figure alone and the words other owners stand under the band."
     }
   },
   "part:consolidation/PaperLead": {
@@ -512,7 +517,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "April to June whole, July to September hatched twice, with the days in words beside each bar and who asked; on a phone the bar lies under its row on the same months."
+      "words": "Read again on the reports and on the group: months from April to September from the left in both languages, a whole violet bar, two hatched ones, each with its days in words and who asked; at 390 the bar has the width of the piece."
     }
   },
   "part:consolidation/StructurePaper": {
@@ -529,6 +534,22 @@
       "by": "judge-df0",
       "on": "2026-12-30",
       "words": "The bands with control and way of taking in under each, now one sentence; in the draft an act at every company and under them the piece for one business kept in two accounts, which said that no two look alike."
+    }
+  },
+  "part:legal/crossBorder/CrossingLink": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "why": "One underlined line at the foot of the filing of an invoice, beside whose books it is in: what crossed a border and what the rules say of it. It is asked once a year and takes no piece of its own; with two legal entities each has its line by name"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "Under the last reading from Odoo on INV/2026/90223 and in the pane of the register, in both languages: one line, underlined at rest, that leads to the border the document crossed and is not taken for a figure."
     }
   },
   "part:records/InvoiceRecord": {
@@ -582,6 +603,11 @@
     "with": {
       "dialog:accountKinds.propose": "The kind comes first, then the days, then why it is so and what that rests on",
       "part:accounts/KindLead": "The amount with its share of all expenses as the hatched end of one bar"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "12,642.500 of no kind known as a hatched sliver at the end of a teal band, which says at a glance how little it is; four accounts beside the chosen one, coral for its amount, lime for the proposal with approve and refuse. Pressed on the stands at trade fairs, where the lime offers to propose, and its form opened with the closed books said at the day. On a phone the list first and the account behind it."
     }
   },
   "web:consolidation": {
@@ -603,7 +629,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "The one group is a black piece with 1,736,179 for its quarter, cut into what is the owners' and what is others'; four ways to what waits stand as pills, its two companies as tiles. Seen for owner and preparer, with no group at all, and refused to a reader. The form for a new group opens with names, head and companies."
+      "words": "One group, one black piece: 1,736,179 cut into 1.5M of its owners and 166.3K of others, four pills for what waits, the head on white and the trading company on violet. The release before had three lines of text on an empty page. Seen in both languages, dark, and at 390 with the pills one under the other."
     }
   },
   "web:consolidation.chart": {
@@ -656,7 +682,12 @@
       "by": "df0",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "The reason somebody wrote names each row, the amount at its end, and only the draft has a word. Beside it the chosen entry: 1,500 over cash in azure against other current assets in violet, reason and proof under them. Two cards at 390 in place of eight labelled lines. The eleven rights a stranger lacks are told on the page that turns him away."
+    }
   },
   "web:consolidation.entry": {
     "rethought": {
@@ -674,7 +705,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "An approved entry leads with 30 September and three ticked stations, a draft with its state and the lime to put it up; under both cash in azure faces other current assets in violet. As decider and as the one who waits it was seen with the answer changed in the browser."
+      "words": "Approved entry 1: its day leads and three ticked stations tell who prepared and who approved, then debit against credit with 1,000 over each. In a hand the day broke after its month and stands on one line now, in Arabic as in English."
     }
   },
   "web:consolidation.group": {
@@ -699,7 +730,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "Result over its falls, and gripping into it the lime with four pairs, one entry and two drafts; three numbered papers under it, companies as bands, reports on their months. At 834 and 390 the pieces come apart whole. Adding, taking out, renaming and putting away were each opened."
+      "words": "The result over its falls with the lime gripping into the corner: four pairs, one entry, two drafts. What governs it as three numbers in three hues, companies as bands, three reports on their months. At 390 income and net worth stand beside each other now, and the river gives its names to a key."
     }
   },
   "web:consolidation.line": {
@@ -720,7 +751,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "Bank and cash is one band of four parts, or three posts where a group entry is added to the companies; the rows below keep own currency and rate for the dirham books alone. At 390 each part is name, company, amount and bar."
+      "words": "Bank and cash in three posts, 9,151,325 of the companies, a thin teal step of 1,000 and what the report says. Rate and own currency stand only at the two dirham accounts, and one sentence says that all are taken whole. On a phone three bars with every figure in full, and each part as name, company, amount."
     }
   },
   "web:consolidation.matches": {
@@ -755,7 +786,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "The pair is two bars on one scale, and where 1,980 meets 1,890 the end of the shorter is hatched and +90 leads. Checked, verified, refused, without a pair and contacts were all opened, as were the form that finds pairs and those that verify and refuse."
+      "words": "The amounts agree in large words over azure and violet of one length, and the documents under it in two columns. The pair 103, whose contact may be one of several companies, said so only once it was opened, though it can be ticked with all others; the row has its sign now, desk and phone. The form that finds pairs is a sheet with its two days filled in."
     }
   },
   "web:consolidation.part": {
@@ -774,7 +805,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "27,452,578 dirham beside 2,243,782 dinar with the rate between them; an account in dinar has no second block, a line says that it goes in whole. Entries run by day with a way to the invoice where there is one, and on a phone each is one row with its side in a word."
+      "words": "27,452,578.79 dirham in black against 2,243,782.995 dinar in violet with the rate of the last day between, seen dark and at 390; the account in dinar has one block and a line that a hundred percent goes in. Partner, debit and credit keep their columns, and an empty cell stays empty."
     }
   },
   "web:consolidation.policies": {
@@ -841,7 +872,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "The falls run from income to the 65.4 percent of the group's owners with exact figures in a column at their side; the eight things not settled lie on lime, a complete report has its net worth in azure there. All four parts were read, a line was opened in its place, and the 500 and the waiting shape were seen."
+      "words": "1,736,179 over the falls, 65.4 percent at their end, and eight things not settled as dots on lime with the three pages that settle them. Owned and owed as two bands of equal length. The statement read to its foot: both black sums, nought as 0, and the exact 1,569,830.661 of the group's owners as a line of its own."
     }
   },
   "web:consolidation.reports": {
@@ -861,8 +892,8 @@
     },
     "judged": {
       "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The days of the latest report lead and the others follow as rows with their state, who asked and when. The choice between the combined view and the formal one was pressed and answers."
+      "on": "2026-12-30",
+      "words": "30 September leads, and three bars on six months show at once that the second quarter is whole and the third is hatched twice. The months ran from the right in Arabic against every other course of time; they run as the others do. In a hand the choice of kind stood between the name and its day and stands under both."
     }
   },
   "web:consolidation.structure": {
@@ -900,7 +931,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "A violet 1 for the version in force beside a lime draft, the bands of both companies, and two rows of versions that keep one grid; at 390 the names stand under their day and no longer in it."
+      "words": "Violet 1 is in force, lime says draft for version 2, and the bands under them show 100 and 80 percent with a hatched fifth of other owners. Both versions follow as rows with who prepared and who decided. While the draft stands no second one is offered, and the lime is the way to it."
     }
   },
   "web:finance": {
@@ -924,7 +955,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "Looked at beside the fourteen equal boxes it was, for thirty days and for the year: 285,361 leads and the river under it shows what the costs took, down to 72.3 percent of ledger revenue, which now stays inside its block on a phone. Cash grips in at the side with its fall under nought hatched. The one lime piece is the expense of unknown kind with the way to settle it. An analyst without the forecast reads why the course is missing, in its place."
+      "words": "285,361 and the violet river with 72.3 percent at its end beside azure cash that falls through nought, then 4.9M of coral whose oldest band towers over four flat ones. The same for the owner as before the mend, to the pixel. A reader without rights had eight empty pieces that refused one figure each; now 394,913 of sales leads and eleven withheld names stand once beside it, all of it in one window."
     }
   },
   "web:invoice": {
@@ -943,7 +974,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "INV/2026/90223 opened at its address: 20,929 left on coral and the way beside it. The due day of 12 February stood ticked although it lies ahead; it is open now and only what was raised is done. The eight columns of the lines keep their heads in both languages, the ledger is one sentence that opens to both sides, and a number that is not there says who might have taken it away."
+      "words": "INV/2026/90223 alone on its page: what is left on coral, and of raised, due and paid only the first is ticked. Eight columns on the desk, name with amount and quantity at 390 with the rest behind the arrow. An address of another company answers that this invoice is not here, with the way back."
     }
   },
   "web:invoices": {
@@ -967,7 +998,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-30",
-      "words": "4.8M owed over a band of five ages, 249 late on lime at the corner, then the list beside the open document. A row speaks only when it is late, paid or a credit; filtered to overdue and turned oldest first it asked the server for exactly that. On a phone the first rows stand in the first window, where the release before had a table seven thousand pixels long. A search for nothing says so and offers all of them."
+      "words": "4.8M over one band of five ages, 249 late on lime, and under them the lines with INV/2026/90394 open beside: coral, three stations, five lines, the order it came from. A search that finds nothing says so in Arabic at 390 and lets everything in again. The document in the pane has its headings one level apart."
     }
   }
 }

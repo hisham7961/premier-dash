@@ -14,3 +14,6 @@ What to watch: the pages of every centre stand on these; run the web tests of th
 - `FormFields`: the legend of a ticked list or of repeated rows stands 4 px off the labels of the other fields.
 - A class within `<style scoped>` also dresses the root of a part that stands inside: `whole`, `open`, `row` meet without a word. A test that names such pairs is worth having.
 - Where a lead comes apart under 1080 px, exact figures and the rounded ones of `Falls` say the same in one window. The exact ones stay where they are quoted; one rule for finance and the group.
+- `dir="auto"` and a bare `bdi` on a sentence: an Arabic sentence that begins with an English name runs the wrong way. `runs(text, locale)` of `lib/bilingual.js` is the shared answer; other centres still write `dir="auto"`.
+- "Choose other days" is said wherever nothing was found, also where nothing exists yet and no days would help. The shared empty state needs both cases: nothing in these days, and nothing yet, with the way to begin.
+- A block of colour with one figure and nothing drawn is mostly empty beside a tall lead (`marketing.budget`, `commerce.marketplaces`). The grip could let such a block be lower.

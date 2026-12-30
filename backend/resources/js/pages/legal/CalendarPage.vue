@@ -166,7 +166,7 @@ const chooseSpan = (span) => list.set(span === OWN
           </StoryPart>
           <StoryPart v-if="dates.undated.length > 0" :title="t('legal.calendar.noDate')" :note="t('legal.calendar.noDateIntro')" open>
             <section v-for="part in undated" :key="part.key" class="undatedPart">
-              <h4 v-if="whose && part.entity" class="undatedPart__whose"><bdi>{{ asWritten(inLocale(part.entity, 'name', locale)) }}</bdi></h4>
+              <h3 v-if="whose && part.entity" class="undatedPart__whose"><bdi>{{ asWritten(inLocale(part.entity, 'name', locale)) }}</bdi></h3>
               <FirstFew v-slot="{ rows: shown }" :rows="part.entries" :most="6">
                 <ul class="undated">
                   <li v-for="entry in shown" :key="entry.key"><DatedItem :entry="entry" /></li>

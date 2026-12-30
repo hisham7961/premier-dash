@@ -59,5 +59,5 @@ html:not([dir='rtl']) .against__now { background: linear-gradient(270deg, var(--
 .against__key i { inline-size: 18px; block-size: 10px; border-radius: var(--corner-pill); background: var(--hue); }
 .against__key .is-before { block-size: 6px; margin-inline-start: var(--space-3); background: var(--rest); }
 @media (max-width: 640px) { .against__lanes { grid-template-columns: minmax(0, 1fr) auto; } .against__bed { grid-column: 1 / -1; grid-row: 2; } .against__say { display: flex; align-items: baseline; gap: var(--space-2); } }
-@media (prefers-reduced-motion: no-preference) { .against__lanes li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
+@media (prefers-reduced-motion: no-preference) { .against__lanes li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) backwards; } }
 </style>

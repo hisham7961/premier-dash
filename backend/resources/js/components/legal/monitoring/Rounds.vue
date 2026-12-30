@@ -56,7 +56,7 @@ const pointed = computed(() => laid.value.flatMap(({ beads }) => beads).find(({ 
 
 <style scoped>
 .rounds { display: grid; justify-items: center; gap: var(--space-2); margin: 0; }
-.rounds__field { position: relative; inline-size: 100%; max-inline-size: 24rem; aspect-ratio: 1; }
+.rounds__field { position: relative; inline-size: 100%; max-inline-size: 30rem; aspect-ratio: 1; }
 .rounds__ring { position: absolute; inset: 0; margin: auto; }
 .rounds__name { position: absolute; inset-inline: 0; justify-self: center; inline-size: fit-content; margin-inline: auto; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-tight); white-space: nowrap; translate: 0 -50%; }
 .bead { position: absolute; z-index: 1; display: grid; place-items: center; inline-size: 34px; block-size: 34px; color: inherit; text-decoration: none; transform: translate(-50%, -50%); }

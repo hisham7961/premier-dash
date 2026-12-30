@@ -1,22 +1,26 @@
 <script setup>
 /*
- * Pages that were found by themselves: what each is, who publishes there and how it was read.
+ * Pages that were found by themselves: how many wait for somebody leads, and under it stands what each is, who publishes there and
+ * how it was read.
  *
  * Each says that it is only observed, and nothing is decided from a line of a list: whoever takes one up
  * or sets it aside opens it first.
  */
 import { computed, useId } from 'vue';
+import FigureText from '../../ui/FigureText.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import TablePager from '../../TablePager.vue';
+import Tile from '../../layout/Tile.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
-import { inOneLine, said } from '../../../lib/legalDuty.js';
+import { counted, inOneLine, said } from '../../../lib/legalDuty.js';
 import { lawSearch as api } from '../../../api/endpoints.js';
 import { SEEN_TONES } from '../../../lib/legalSources.js';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
@@ -80,23 +84,29 @@ const nothing = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="words('title')" :subtitle="words('note')">
-    <div class="choose">
-      <SegmentedTabs :model-value="state" :options="STATES.map((value) => ({ value, label: t(`legal.lawSearch.found.states.${value}`) }))" :aria-label="words('stateLabel')" @update:model-value="set({ found: $event === 'observed' ? '' : $event, page: '' })" />
-      <UiField v-if="meta" :label="t('legal.place.subject')" :for-id="field" class="choose__subject"><UiSelect :id="field" :model-value="filters.topic" :options="subjects" @update:model-value="set({ topic: $event, page: '' })" /></UiField>
-    </div>
-    <ResourceState :resource="list" :rows="6">
-      <RowList v-if="rows.length > 0" :rows="rows">
-        <template #within="{ row }"><p class="where"><bdi dir="ltr">{{ row.url }}</bdi></p></template>
-      </RowList>
-      <NothingYet v-else :text="nothing"><slot v-if="state === 'observed'" name="empty" /></NothingYet>
-      <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event, page: '' })" />
-    </ResourceState>
-  </PageSection>
+  <Tile rank="lead" :title="words('title')" :wide="12" class="found">
+    <template #acts><SegmentedTabs :model-value="state" :options="STATES.map((value) => ({ value, label: t(`legal.lawSearch.found.states.${value}`) }))" :aria-label="words('stateLabel')" @update:model-value="set({ found: $event === 'observed' ? '' : $event, page: '' })" /></template>
+    <p v-if="meta?.total != null" class="found__count"><FigureText :metric="counted(meta.total)" kind="count" /></p>
+    <p class="found__note">{{ words('note') }}</p>
+  </Tile>
+  <Sheet>
+    <SheetPart :title="t(`legal.lawSearch.found.states.${state}`)">
+      <template v-if="meta" #acts><UiField :label="t('legal.place.subject')" :for-id="field" class="subject"><UiSelect :id="field" :model-value="filters.topic" :options="subjects" @update:model-value="set({ topic: $event, page: '' })" /></UiField></template>
+      <ResourceState :resource="list" :rows="6">
+        <RowList v-if="rows.length > 0" :rows="rows" bare>
+          <template #within="{ row }"><p class="where"><bdi dir="ltr">{{ row.url }}</bdi></p></template>
+        </RowList>
+        <NothingYet v-else :text="nothing"><slot v-if="state === 'observed'" name="empty" /></NothingYet>
+        <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event, page: '' })" />
+      </ResourceState>
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
-.choose { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-3); }
-.choose__subject { flex: 0 1 240px; }
-.where { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.found__count, .found__note { margin: 0; }
+.found__count { font-size: var(--type-7); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.found__note { max-inline-size: 70ch; margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.subject { inline-size: 240px; max-inline-size: 100%; }
+.where { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 </style>
