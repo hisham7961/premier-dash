@@ -10,7 +10,7 @@
  *     </FilterBar>
  *
  * The bar is one line. Where its controls do not fit beside what is typed they fold behind one button all together, and stand in rows of
- * their own while it is pressed; what is set in them stands as a chip meanwhile.
+ * their own while it is pressed, those of `more` with them: one press shows all there is. What is set in them stands as a chip meanwhile.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import UiIcon from '../UiIcon.vue';
@@ -33,7 +33,8 @@ const bar = ref(null);
 const isFolded = ref(false);
 const isOpen = ref(false);
 /** What stands out of sight and is set. */
-const isAway = (el) => (more.value?.contains?.(el) ?? false) || (isFolded.value && !isOpen.value && !el?.matches?.("[type='search']"));
+const isLaidOut = computed(() => isFolded.value && isOpen.value);
+const isAway = (el) => !isLaidOut.value && ((more.value?.contains?.(el) ?? false) || (isFolded.value && !el?.matches?.("[type='search']")));
 const set = computed(() => [...controls].filter(({ said }) => said.value !== null));
 const chosen = computed(() => set.value.filter(({ el }) => isAway(el.value))
     .map((control) => ({ control, what: [control.label(), control.said.value].filter(Boolean).join(': ') })));
@@ -70,13 +71,16 @@ onMounted(() => {
 onBeforeUnmount(() => sized?.disconnect());
 watch([isFolded, () => controls.size], async () => { await nextTick(); measure(); }, { flush: 'post' });
 
+watch(isLaidOut, (is) => { if (more.value) more.value.open = is; }, { flush: 'post' });
+
 /** A press beside what floats closes it, and so does Escape, which leads back to the button. */
 function beside(event) {
-    if (more.value?.open && !more.value.contains(event.target)) more.value.open = false;
+    if (!isLaidOut.value && more.value?.open && !more.value.contains(event.target)) more.value.open = false;
 }
 function onEscape(event) {
     if (!more.value?.open) return;
     event.stopPropagation();
+    if (isLaidOut.value) { isOpen.value = false; bar.value?.querySelector('.filters__fold')?.focus(); return; }
     more.value.open = false;
     more.value.querySelector('summary')?.focus();
 }
@@ -214,4 +218,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 }
 .filters__clear { min-height: 44px; padding: 0; font: inherit; font-size: var(--type-1); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
 .filters__clear:hover { color: var(--text); }
+.filters--folded.is-open > .filters__more { flex: 1 0 100%; }
+.filters--folded.is-open > .filters__more > summary { display: none; }
+.filters--folded.is-open .filters__rest { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: var(--space-2); inline-size: 100%; min-inline-size: 0; max-block-size: none; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
 </style>
