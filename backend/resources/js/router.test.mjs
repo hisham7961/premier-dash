@@ -44,7 +44,7 @@ globalThis.document = {
 
 const { createApp } = await import('vue');
 const { createPinia, setActivePinia } = await import('pinia');
-const { createMemoryHistory, createRouter } = await import('vue-router');
+const { createMemoryHistory, createRouter, routerKey } = await import('vue-router');
 const { routes: table, permissionGuard, placeAfter } = await import('./router.js');
 const { asksOf, PAGES, withPages } = await import('./testing/pages.mjs');
 const { IN_NO_TABLE } = await import('./lib/pages.js');
@@ -317,4 +317,31 @@ test('every address a notice can carry opens a page of this client', () => {
 
     const installed = createRouter({ history: createMemoryHistory(), routes: table });
     assert.deepEqual(addresses.filter((address) => installed.resolve(address).name === 'not-found'), [], 'these open nothing');
+});
+
+/* ── A way that is asked for again ─────────────────────────────────────── */
+
+const { useOpenable } = await import('./composables/useOpenable.js');
+
+test('an address is looked for among the pages once, and whom its page is open to is asked each time', () => {
+    const auth = reader(['sales.view']);
+    const router = createRouter({ history: createMemoryHistory(), routes: table });
+    const asked = [], resolve = router.resolve;
+    router.resolve = (address, ...rest) => { asked.push(address); return resolve(address, ...rest); };
+    const app = createApp({});
+    app.provide(routerKey, router);
+    const opens = app.runWithContext(() => useOpenable());
+    asked.length = 0;
+
+    for (let at = 0; at < 5; at++) assert.equal(opens('/orders'), '/orders');
+    assert.deepEqual(asked, ['/orders']);
+    for (let at = 0; at < 3; at++) assert.equal(opens('/no-such-page'), null);
+    assert.equal(asked.length, 2);
+
+    const may = (permissions) => { auth.user = withPages({ id: 4, is_owner: false, permissions, security: { must_change_password: false } }); };
+    may([]);
+    assert.equal(opens('/orders'), null, 'the page is shut to them now');
+    may(['sales.view']);
+    assert.equal(opens('/orders'), '/orders');
+    assert.equal(asked.length, 2);
 });

@@ -60,7 +60,7 @@ async function compare() {
 </template>
 
 <style scoped>
-.kept { display: grid; gap: var(--space-4); }
+.kept { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
 .rows { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .rows li { display: flex; gap: var(--space-3); align-items: baseline; }
 .rows p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

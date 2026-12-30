@@ -21,6 +21,7 @@
  */
 
 import { decimalSign } from './money.js';
+import { daysIn } from './intl.js';
 
 /** States that carry a single figure to show. `range` is deliberately not one of them. */
 const WITH_VALUE = ['ok', 'estimated'];
@@ -110,7 +111,7 @@ export function emptyText(metric, otherwise, t, locale) {
 
 const A_DAY_IN_WORDS = /(?<![\d-])\d{4}-\d{2}-\d{2}(?![\d-]|T)/g;
 /** A calendar day as `formatDate` writes one. Written here and not borrowed, because that file needs a window and this one is read without one. */
-const asRead = (day, locale) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(day));
+const asRead = (day, locale) => daysIn(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(day));
 
 /**
  * The translated basis for an estimated metric — why the figure is approximate.

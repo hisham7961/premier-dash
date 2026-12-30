@@ -8,6 +8,7 @@
 import Bars from './charts/Bars.vue';
 import Tile from './layout/Tile.vue';
 import { useI18n } from '../i18n/index.js';
+import { numbersIn } from '../lib/intl.js';
 
 defineProps({
     /** `[{ key, name, value }]`, the business week from its first day. */
@@ -17,7 +18,7 @@ defineProps({
 
 const { t, locale } = useI18n();
 /** A share in whole per cent: beyond that a weekday's share is measured by the calendar and not by the trade. */
-const sharePercent = (share) => new Intl.NumberFormat(locale.value === 'ar' ? 'ar' : 'en', { style: 'percent', maximumFractionDigits: 0 }).format(Number(share) / 100);
+const sharePercent = (share) => numbersIn(locale.value === 'ar' ? 'ar' : 'en', { style: 'percent', maximumFractionDigits: 0 }).format(Number(share) / 100);
 </script>
 
 <template>

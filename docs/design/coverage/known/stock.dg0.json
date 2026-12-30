@@ -1,0 +1,75 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "stock",
+      "what": "^[\\d.,]+ \\\"(المتاح للاستخدام|الموجود فعلياً|محجوز|الكمية|المحجوز هنا|Units|Kilograms|Hours|On hand|Free to use|المواضع|Places|التشغيلات|Batches|أرصدة المخزون|Stock balances|صفحة من|Page of|القيمة \\(KWD\\)|إجمالاً|WH\\d+ [A-Z].*|(Vitalis|Orion|Medora|NordMed|Crescent|Zenith) .*)\\\"( stands|$)",
+      "why": "What lies on the shelf and what is free of it stand once in the row of the product, with its places drawn as one bar; before the same figures stood in the row and again in the fold under it. Opened, a row still says each place with its batch, what is held there, its value and its last count. How many there are of a kind stands beside its tab."
+    },
+    {
+      "page": "stock",
+      "what": "^[\\d.,-]+ \\\"(آخر جرد|Last counted)\\\"",
+      "why": "The day of the last count stands in the row that is opened, beside the place it belongs to; the tour before had every row open, and now opens a few of them."
+    },
+    {
+      "page": "stock",
+      "what": "^([\\d.,-]+ \\\"(القيمة \\(KWD\\)|تاريخ الانتهاء|الأيام المتبقية|الكمية|محجوز|المتاح للاستخدام|المتاح للبيع|Available to sell)\\\"|LOT-\\d+$)",
+      "why": "The tables by place and by batch have the same columns and the same first 25 rows as before, seen on both releases side by side. The tour now comes to them through the block of what is past its day and through a warehouse, and so reads other rows of them."
+    },
+    {
+      "page": "stock",
+      "what": "^(منتهٍ|Expired|\\\"(منتهٍ|Expired)\\\" \\(checkbox\\))$|^[\\d.,-]+ \\\"Expired\\\"",
+      "why": "A batch past its day says for how many days it has been so, where the word stood alone; and the switch for those batches is the block of colour that names them and the choice above the table."
+    },
+    {
+      "page": "stock",
+      "what": "\\(button\\)$|^\\\".*(الموجود فعلياً|On hand).*\\\" is \\\"",
+      "why": "The row of a product is opened by the same press; it says the name, the places as one bar and what is free, and is therefore called otherwise."
+    },
+    {
+      "page": "inventory",
+      "what": "^[\\d.,-]+ \\\"(LOT-?\\s?\\d+|Show the other products|المتاح للبيع|Available to sell|منتجاً متوفراً بلا حد أدنى.*|products in stock have no low.*|Expired)\\\"|\\\"(أظهر المنتجات الـ\\d+ الأخرى|Show the other \\d+ products)\\\"|^(منتجاً|products|# منتجاً متوفراً بلا حد|# products in stock have no)",
+      "why": "The products without a least stock are a block of amber with their number and the way to set one; the list of them is opened there, where it stood under a button that counted the others."
+    },
+    {
+      "page": "inventory",
+      "what": "^(يُقيَّم بتكلفة المنتج كما هي اليوم.*|Valued at .*|تقدير|Estimate|أين يوجد المخزون|Where the stock is|منتهٍ|Expired|عند الحد أو دونه|At or below threshold)$|\\\"(تعيين حد أدنى|Set a threshold)\\\"|^GET /admin/(thresholds|brands)\\?",
+      "why": "What the value rests on is a note under the lead, the places are the drawing itself, and a batch past its day says for how many days. The way to set a least stock stands once, on the block of what has none, and leads to the page that reads the thresholds and the brands."
+    },
+    {
+      "page": "products",
+      "what": "العلامة|Brand|نشط|Active|^(نعم|Yes)$",
+      "why": "The two switches are the choice above the table now: all, goods that are stocked, those without a brand, and with the archived ones. Whether a product is in use is a column only while archived ones are in the list, and a brand stands under the name of its product."
+    },
+    {
+      "page": "products",
+      "what": "\\\"(الرمز|SKU|التكلفة \\(KWD\\)|Cost \\(KWD\\)|الشركات المعروضة: كل الشركات)\\\"|^GET /",
+      "why": "Sorting by name, code, price and cost, the pages, how many to a page and the way into a product are the same presses on the same table and ask the same; the tour now spends its presses on the four choices above the table first."
+    },
+    {
+      "page": "product",
+      "what": ".",
+      "why": "The figures of the product are the lead of its page and its places are drawn; each is said once, where the head and the table of the shelves repeated them."
+    },
+    {
+      "page": "products",
+      "what": "^the table \"المنتجات\" had 85 rows and has 25$",
+      "why": "A page of a hundred is chosen at the foot as before and gives all 85 products; it was pressed by hand. The tour read the table before the longer page had come."
+    },
+    {
+      "page": "stock",
+      "what": "^\"(الكمية الموجودة فعلياً|Quantity on hand)\" is|^\"(السابق|التالي|Previous|Next|ما معنى هذه الأرقام؟|What do these figures mean\\?|كيف يُقاس هذا؟|How is this measured\\?|لكل صفحة|Per page)\"$",
+      "why": "One pager and one place for what the figures mean stand on the page, for the three ways to look at the shelves; before each of the three carried its own beneath the other."
+    },
+    {
+      "page": "stock",
+      "what": "^(كل المستودعات|All warehouses|\"(المستودع|Warehouse)\" \\(choice\\))$",
+      "why": "A warehouse is chosen by pressing its shelf in the drawing, which says how much lies there; pressed again, all of them are in view."
+    },
+    {
+      "page": "stock",
+      "what": "^GET /inventory/(balances|by-item|lots)\\?.*sort=(quantity|places|lot|expiry), by a press$",
+      "why": "The headings of the tables and the choice of the order beside the search ask the same, by quantity, places, batch and day; the tour now spends its presses on the shelves and the block of batches first."
+    }
+  ]
+}

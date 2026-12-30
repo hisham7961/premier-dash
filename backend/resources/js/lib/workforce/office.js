@@ -5,6 +5,8 @@
  * the sentences, steps and reasons it prints are theirs.
  */
 
+import { daysIn } from '../intl.js';
+
 /**
  * The states a figure can have, in the order the counts stand in, each with the sign it has in the picture.
  * Every state stands in one of them, so that together they are everybody. `always` stands also at nought.
@@ -100,7 +102,7 @@ export function followed(picture, change) {
 /** The hour in the office, 0 to 24, by its own clock. Null where its zone is not known to this browser. */
 export function hourIn(zone, now = new Date()) {
     try {
-        const said = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(({ type, value }) => [type, Number(value)]));
+        const said = Object.fromEntries(daysIn('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(({ type, value }) => [type, Number(value)]));
 
         return said.hour + said.minute / 60;
     } catch {

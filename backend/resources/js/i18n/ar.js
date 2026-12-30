@@ -15154,7 +15154,7 @@ export default {
         suggested: 'الكمية المقترحة',
         whatItSays: 'على ماذا تقوم التوصية',
         limits: 'ما لا تفعله هذه القائمة',
-        askedShort: 'فُحص {n} صنفاً',
+        askedShort: { zero: 'لم يُفحص أي صنف', one: 'فُحص صنف واحد', two: 'فُحص صنفان', few: 'فُحصت {n} أصناف', many: 'فُحص {n} صنفاً', other: 'فُحص {n} صنف' },
         nothingHere: 'لا توصية في هذه الفئة.',
         showAll: 'اعرض كل الاقتراحات',
         risk: {
