@@ -26,6 +26,7 @@ import Gripping from '../components/layout/Gripping.vue';
 import HeatGrid from '../components/charts/HeatGrid.vue';
 import MoneyText from '../components/MoneyText.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
+import NothingYet from '../components/legal/NothingYet.vue';
 import PageComing from '../components/layout/PageComing.vue';
 import Reaches from '../components/marks/Reaches.vue';
 import Tile from '../components/layout/Tile.vue';
@@ -378,11 +379,14 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
         <template v-if="view === 'movement'">
             <PageComing v-if="movement.state.value !== 'ready'" :state="movement.state.value" :rows="[96, 260]" @retry="movement.load()" />
 
+            <!-- No day was looked at: that is all there is to say, with what starts it. -->
+            <NothingYet v-else-if="!bridge?.available && !(forRange?.days_observed > 0)" :text="`${t('subscriptions.noMovementTitle')}.`" :means="[...new Set([said(forRange) ?? movementRefusal, movementRefusal])].filter(Boolean).join(' ')" shape="columns" />
+
             <!-- Nothing can be compared yet: the days that were looked at and the days that were not, and what starts it. -->
             <Tile v-else-if="!bridge?.available" rank="lead" :wide="12" :title="t('subscriptions.noMovementTitle')">
                 <div class="unseen">
                     <p v-if="forRange" class="unseen__many big">{{ forRange.days_observed ?? 0 }}<small>{{ t('subscriptions.daysObservedLabel') }}</small></p>
-                    <span class="unseen__days hatched" aria-hidden="true"><i /></span>
+                    <span class="unseen__days hatched" dir="ltr" aria-hidden="true"><i /></span>
                     <p class="unseen__why">{{ said(forRange) ?? movementRefusal }}</p>
                     <p v-if="movementRefusal !== said(forRange)" class="unseen__why">{{ movementRefusal }}</p>
                 </div>
