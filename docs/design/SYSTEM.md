@@ -81,7 +81,7 @@ A figure is written by one part (`ui/FigureText.vue`, `ui/kit/figure.dart`): its
 
 One leading piece with **one great drawing**. **One** block of lime. **One to three** blocks of other hues. The rest charcoal or white. No two pieces drawn alike. **At least one pair that grips** in the first window; under 1080 of room they come apart, each whole, in the order they are written.
 
-A drawing fills its piece. Where a block is half empty the drawing is too small or the block too tall. Nothing is drawn under a cut corner. A name is never cut off where there is room for a second line.
+A drawing fills its piece. Where a block is half empty the drawing is too small or the block too tall. Nothing is drawn under a cut corner. A name is never cut off where there is room for a second line. Where one of many is looked at, the drawing of the others steps back and their words stay to be read, in the third ink.
 
 ## Pieces
 

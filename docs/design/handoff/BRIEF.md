@@ -20,7 +20,7 @@ A deep redesign of **every** surface, web, iOS and Android, down to the last dia
 2. **What leads.** One thing in the first window answers the question: a figure, a day, a state that differs, the matter that waits. Then what is needed to decide. Then the rows. What is needed once a year is folded and says what lies in it.
 3. **The rows**: the name, what differs, the figure. What all of them agree on is said once. The usual state has no word and no colour. A sentence stands under the name and is no column. A row opens where that saves a page.
 4. **The way through**: a page behind a page that holds three lines becomes a part or a side panel, and its address still works. The one act of the page is on the lime, the others are quiet.
-5. **Forms, dialogs, filters, builders** are pages too: the fields stand in the order of thinking, the few that decide come first, the rest folded with their usual value said; what will happen is said beside the button, what is wrong at its field.
+5. **Forms, dialogs, filters, builders** are pages too: the fields stand in the order of thinking, the few that decide come first, the rest folded with their usual value said; what will happen is said beside the button, what is wrong at its field. A window that ends, removes or takes back something names it under its title (`about` in what `useDialog` is given, with a quiet `note`), for the row it was opened from lies under the window.
 6. **Its states**, each seen: coming (in the shape of what comes), nothing (what would fill it, and the next act), wrong (what, and again), forbidden, old, partly known, off, waiting for a second person, done.
 7. **390 wide, Arabic first**, is a layout of its own and not the desk squeezed.
 8. Take one thing more away.

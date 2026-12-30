@@ -52,8 +52,7 @@ const inside = (one) => { const [a, b] = [known(one.first), known(one.second)]; 
 <style scoped>
 .twin { min-width: 0; }
 .twin ul { display: flex; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.twin li { flex: 1 1 0; min-width: 0; transition: opacity var(--time-quick); }
-.twin li.is-quiet { opacity: 0.45; }
+.twin li { flex: 1 1 0; min-width: 0; }
 .twin__one { display: grid; justify-items: center; gap: var(--space-1); color: var(--text); text-align: center; text-decoration: none; }
 .twin__key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-3); font-size: var(--type-0); color: var(--text-2); }
 /* A sign and its name stay together where the line breaks. */
@@ -66,6 +65,10 @@ const inside = (one) => { const [a, b] = [known(one.first), known(one.second)]; 
 .twin__bar b { position: absolute; inset-block-end: calc(100% + 4px); inset-inline: -10px; text-align: center; font-size: var(--type-1); font-weight: var(--weight-name); }
 .twin__bar i { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: var(--part); border-radius: var(--corner-small) var(--corner-small) var(--corner-mark) var(--corner-mark); background: var(--inner); }
 .twin__bar i.is-loss { background: var(--coral-hue); }
+/* The bar steps back, its words stay to be read. */
+.twin .is-quiet .twin__bar { background: color-mix(in oklab, var(--outer) 18%, var(--fill-b)); }
+.twin .is-quiet .twin__bar i { opacity: 0.45; }
+.twin .is-quiet .twin__one { color: var(--text-2); }
 :is(.twin__bar, .twin__bar i).is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 7px); }
 .twin__bar.is-none { block-size: 100%; }
 .twin__name { order: 2; text-align: center; min-block-size: 2.7em; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); overflow-wrap: anywhere; }
