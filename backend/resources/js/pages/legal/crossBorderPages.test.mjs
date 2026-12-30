@@ -44,8 +44,8 @@ test('a customer’s address abroad does not make a sale an export, and what cro
     const text = await read('', { '/legal/entities/1/crossings': supplies([outline(41)]) });
 
     assert.match(text, /Supplies whose direction is not settled\n1/);
-    assert.match(text, /Export\n+Export ?0/);
-    inOrder(text, 'INV/SYN/41', 'Customer invoice', 'Example Buyer', '1,250.500', 'Between Kuwait and United Arab Emirates', 'Not settled');
+    assert.match(text, /Export, Import, Inside one country, Between other countries: None/);
+    inOrder(text, 'INV/SYN/41', 'Customer invoice', 'Example Buyer', 'Between Kuwait and United Arab Emirates', 'Not settled', '1,250.500');
     assert.match(text, /7 more are between two parties in one country and are not listed\./);
 });
 

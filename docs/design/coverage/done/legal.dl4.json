@@ -1,4 +1,15 @@
 {
+  "dialog:legal.crossBorder.supply.describeClass": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "What moved and from where to where come first because they settle the direction; whose it was and where it is kept follow; a correction names the kind it is of."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:legal.products.one.openFile": {
     "rethought": {
       "by": "dl4",
@@ -178,6 +189,37 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    }
+  },
+  "web:legal.cross-border": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which of what went to or came from abroad has nobody said the direction of, and which do I describe now?",
+      "leads": "How many are not settled, over the documents of the period as parcels at the border of the entity's own country: those nobody settled hatched on the line, exports beyond it",
+      "why": "The strip of five cells and the filter became one drawing whose heaps narrow the rows; the first document that waits stands on lime and is described from the list, and the next takes its place; what is described as a kind came up from under the table; date and kind of paper went under its number and direction into its way."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/crossBorder/BorderGate": {
+        "words": "The five counts of directions as parcels on this side of the border, on it and beyond it; a direction nothing took is named once and has no cell of nought.",
+        "looked": "opened with the owner on the list, the heap of exports pressed: four rows are left and the heap stays marked"
+      },
+      "part:legal/crossBorder/KindsDescribed": {
+        "words": "Data kept abroad and yearly services stood under twenty-five rows of documents; now each is a line beside what waits, with its open end drawn open.",
+        "looked": "opened with the owner on the list, and on the entity that is only planned, where it says that nothing is described"
+      },
+      "part:legal/crossBorder/NextToDescribe": {
+        "words": "One document at a time instead of twenty-two chips that all say not settled; it tells why an address abroad settles nothing and holds the one act of the page.",
+        "looked": "opened with the owner, its button pressed: the form names the invoice, the buyer and the two countries"
+      },
+      "part:legal/crossBorder/WayMark": {
+        "words": "Two ends and the line between them stand before the words of a route, whole where the direction is settled and broken where nobody has said it.",
+        "looked": "opened with the owner and with a reader in the rows of the list and beside each kind"
+      }
     }
   },
   "web:legal.product": {
