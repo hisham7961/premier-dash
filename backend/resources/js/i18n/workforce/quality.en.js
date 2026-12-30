@@ -97,6 +97,7 @@ export default {
     },
     models: {
         subtitle: 'Which approved model is good enough for which work. Work goes to one of them alone.', overview: 'What fits', none: 'No model is approved yet. The work that needs none goes on.',
+        noneAnywhere: 'No model is good enough for any kind yet', zone: 'From here on a model is good enough', neverAsked: 'Not evaluated yet: {names}', casesAsked: '{n} of {all} cases asked', onceAsked: 'Its right answers, its time and where data goes are known once it was evaluated.', noneApproved: 'No model is approved yet', noneMeans: 'The work that needs none goes on.',
         kind: 'Kind of work', fits: 'Good enough', noneFits: 'None yet', floor: 'Has to answer right', neverCheaper: 'Never handed to a cheaper model to save money',
         agreeing: 'That two models give the same answer proves nothing. Only cases with a known answer count.', rests: 'What it rests on', least: 'At least {n} cases of a kind, and not older than {days} days.',
         model: 'Model', fit: 'Fit', right: 'Right answers', broke: '{n} broke off', reviewed: 'Its work, reviewed', accepted: '{n} of {all} accepted', notReviewed: 'Not reviewed yet', time: 'Usual time', seconds: '{n} seconds',
