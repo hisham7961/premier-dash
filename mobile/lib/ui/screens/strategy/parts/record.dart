@@ -10,7 +10,16 @@ import '../../../../models/papers.dart' show Json;
 import '../../../widgets/states.dart';
 
 class RecordSection extends StatelessWidget {
-  const RecordSection({super.key, required this.load, required this.builder, this.missing});
+  const RecordSection({
+    super.key,
+    required this.load,
+    required this.builder,
+    this.missing,
+    this.shape,
+  });
+
+  /// What it looks like while it comes, where the page has a shape of its own.
+  final Widget? shape;
 
   final Future<Json> Function() load;
   final Widget Function(BuildContext context, Json one) builder;
@@ -22,6 +31,7 @@ class RecordSection extends StatelessWidget {
   Widget build(BuildContext context) => AsyncSection<Json?>(
     rows: 6,
     panel: true,
+    shape: shape,
     load: () async {
       try {
         return await load();

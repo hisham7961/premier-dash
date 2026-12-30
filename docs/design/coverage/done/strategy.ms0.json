@@ -1,4 +1,53 @@
 {
+  "phone:BriefScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What did this brief find, how grave is it, and has somebody taken it on?",
+      "leads": "How many points it has, each a light in the hue of its weight, with a press for each weight; or the one matter it was written for; and on lime the gravest of them with Take it on.",
+      "why": "A head of six lines of text and nine cards of rows became one drawing that narrows, one register of parts with their lights, and one panel for what is not known, not open, unchanged and read from. The figures of the business stand together over their course."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:BriefingScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What came of yesterday, and what is critical now that nobody has taken on?",
+      "leads": "The first figure of the last finished day on black over its thirty days, the cash under it, and gripping into it on lime the first critical matter with the press that takes it on.",
+      "why": "Eight critical matters with a button each stood before the brief; they are one matter at a time that steps up when the one before it is taken, with all of them one press away. The two tabs are gone: how one is told is the last line of the page. The parts of the brief are nine lines that open."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:briefing.grave": {
+        "words": "All critical matters of the two days with whose they are, from the edge under the first one",
+        "looked": "Drawn with a tap on Show all; each row goes to its brief"
+      },
+      "phonepart:HowToldPart": {
+        "words": "The week as a drawing of the hours a brief comes, then a switch for each rhythm and what is wanted besides",
+        "looked": "strategy_office_test opens it by its address, turns a rhythm on and changes its days"
+      }
+    }
+  },
+  "phone:BriefingsScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Which briefs were written, which of them has nobody taken on, and what of them reached me?",
+      "leads": "The two lists by their number on black, the briefs of the last days on a line for each kind with a ring where nobody took one on, and on lime how many wait and the press that leaves them alone.",
+      "why": "The sentence, the tabs, the button and the heading over the list were four rows before the first brief. The tabs became the two numbers, the kinds became lines that narrow the list, having one written stands on the piece itself, and a row says what happened before its kind. A message opens on the ways it went."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phone:StrategyPage": {
     "rethought": {
       "by": "ms0",
@@ -133,6 +182,215 @@
         "words": "All matters of one company on one line, what presses first",
         "looked": "ms0 drew /strategy with two companies in view"
       }
+    }
+  },
+  "phonepart:BriefActs": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "One act in words and the rest behind a round button, so that the foot of the lead holds them beside what grips into it."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:BriefBody": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Nine cards were joined into one register of parts, each with its number and its lights, and the four notes at the end into one panel of what stands behind the brief."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:BriefFigures": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "A sentence with a figure in it is taken apart into name, figure and movement, the first one over the columns of its days, and each opens on what it rests on."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:BriefHead": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "It leads by what the brief is: figures over their course, points by their weight, or one sentence set large. Who took it on is one line and only once somebody did."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:BriefPoint": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "A light for how grave it is before the sentence, one quiet line under it, and what can be done with it only once it is opened: it was a row with a chip and two links on each."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:BriefWhole": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The brief on a page of its own: it keeps which weight is looked at for the piece that leads and for the points under it, and lets the taking on grip into the lead."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:BriefingsLead": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The two lists of the page and the drawing of the open one share a piece: briefs along their days by kind, messages by the way they went and what became of each."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:Foremost": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The first of what waits has the one block of lime: since when, what it is, the way into it, and how many wait where no other piece says so."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:LinesOverTime": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Only lines that do not lead stand here, each by its name with its last known figure and the days that are missing in words."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:NotKnownNote": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "What could not be said opens under the line that counts it in a brief, and stands in full under the question it answers in a meeting."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:PointActs": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The way to its page comes first, then the records and following up, all on one line under the point that was opened."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:PointGround": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "What a figure rests on, the way to its page, its records and following it up stand together under a point, the same in a brief and in a meeting."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:PointLight": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "One mark for how grave something is on all pages of the executive office: coral, amber, sky, teal, and a ring where nothing is told of it."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:PointLights": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The points of a part as a row of small lights, the gravest first, so that a part that presses is seen before it is opened."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:WaitingRow": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "What waits after the first is a plain row with its gravity and its day, since the first of them stands on the lime with its answer."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:WriteBrief": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "A field for the kind and a button after it became a sheet of five rows whose press has it written; while it is written the button is gone and the page says so."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonesheet:BriefActs.RoundAct": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The words of a model and the three kinds of file are wanted seldom: they lie behind one round button beside following up, each with its sign."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonesheet:write.on": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The day the brief is as of, asked only by whoever wants another than today, on the wheel of days of the app."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonesheet:write.title": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The five kinds are rows and the press on one has it written; the day it is as of stands over them as today and is changed there."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
     }
   }
 }
