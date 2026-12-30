@@ -54,6 +54,8 @@ const hands = computed(() => handsOf(props.figure));
 /** What did not succeed or is done cannot be paused any more. */
 const isOver = computed(() => ['failed', 'done'].includes(props.figure.state));
 const isCounted = computed(() => Number.isInteger(doing.value?.steps_known) && doing.value.steps_known > 0);
+/** The picture has no count for whoever waits, where the answer has the steps themselves: they are told by their list. */
+const noSteps = computed(() => !resource.isLoading.value && (told.value?.steps ?? []).length === 0);
 const others = computed(() => (told.value?.doing ?? []).filter(({ id }) => id !== doing.value?.order));
 const lines = computed(() => [['next', others.value], ['heldUp', (told.value?.held_up ?? []).filter(({ id }) => id !== doing.value?.order)], ['done', told.value?.done ?? []]].filter(([, list]) => list.length > 0));
 const over = computed(() => ['manager', 'reviewer', 'answers_for_it'].map((key) => ({ key, who: told.value?.[key] ?? null })).filter((one) => one.who !== null));
@@ -133,7 +135,7 @@ function changed() {
       <p class="part__lead"><OpenableName :to="doing.to"><bdi>{{ doing.title }}</bdi></OpenableName></p>
       <template v-if="isCounted"><ProgressBar :percent="(doing.steps_done / doing.steps_known) * 100" :height="7" aria-hidden="true" /></template>
       <p v-if="doing.steps_said" class="part__small">{{ isolateFigures(saidIn(doing.steps_said, locale)) }}</p>
-      <p v-else class="part__small">{{ t('workforce.parts.steps.unknown') }}</p>
+      <p v-else-if="noSteps" class="part__small">{{ t('workforce.parts.steps.unknown') }}</p>
       <p v-if="doing.step" class="part__now">{{ word('now') }} <bdi>{{ saidIn(doing.step, locale) }}</bdi></p>
     </section>
     <p v-else-if="hands === 'nothing' || hands === 'waiting'" class="part part__small">{{ hands === 'nothing' ? word('nothing') : isolateFigures(tn('workforce.office.panel.waiting', figure.waiting)) }}</p>
