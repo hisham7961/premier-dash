@@ -76,8 +76,8 @@ const isMarked = computed(() => ({ queue: rows.value.some(({ waiting }) => waiti
 .room button.is-on { color: var(--on-bone); background: var(--bone); }
 .room__who { display: grid; flex: 1 1 auto; min-inline-size: 0; line-height: var(--leading-head); }
 .room__who b { font-size: var(--type-2); font-weight: var(--weight-name); }
-.room__who small { font-size: var(--type-1); color: var(--text-3); }
-.room .is-on small { color: inherit; }
+.room__who small { font-size: var(--type-1); color: var(--text-3); overflow-wrap: break-word; }
+.room .is-on small, .room .is-on :deep(.chip) { color: inherit; }
 .room__places { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--space-1); max-inline-size: 64px; }
 .room i { box-sizing: border-box; flex: none; inline-size: 14px; block-size: 14px; border-radius: var(--corner-pill); }
 .room .is-full { border-radius: var(--corner-mark); background: var(--sky-hue); }
@@ -92,7 +92,9 @@ const isMarked = computed(() => ({ queue: rows.value.some(({ waiting }) => waiti
 @container (max-width: 660px) {
     .room__group { grid-template-columns: minmax(0, 1fr); }
     .room__told { grid-column: 1; }
-    .room__ones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .room__ones { grid-template-columns: repeat(2, minmax(min-content, 1fr)); }
+    .room__who { min-inline-size: min-content; }
+    .room__who :deep(.chip) { white-space: normal; }
     .room button { gap: var(--space-2); padding-inline: var(--space-1); }
     .room__places { max-inline-size: 16px; }
 }

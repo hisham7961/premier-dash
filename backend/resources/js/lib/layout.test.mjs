@@ -72,6 +72,9 @@ test('a table becomes a list of cards on a phone', () => {
     // no Arabic cursive, and the first render of these cards read "ا لـفا تورة" — the joins
     // broken, the letters pushed apart — where it should read "الفاتورة".
     assert.match(narrow, /\.table td::before\s*\{[^}]*font-family:\s*var\(--font-sans\)/);
+    // One face is written for both languages, and the Arabic letters of it are Arabic ones.
+    assert.match(css, /--font-sans:\s*var\(--face\)/);
+    assert.match(readFileSync(new URL('../../css/tokens.css', import.meta.url), 'utf8'), /--face:[^;]*'Alexandria'/);
 });
 
 test('nothing is set in capitals and no letters are spaced, in either language', () => {

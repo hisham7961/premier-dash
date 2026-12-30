@@ -38,3 +38,7 @@
 **Where things went.** The columns charged, estimated and held of Where it went are the bar and the small words under the amount; the limits of one run or a day of a budget and Change and End open with its name; skills and the way to an employee open under the face; the note on limits of an employee is among the notes.
 
 **How to look.** The world has no task that waits for money and no month that can be looked ahead to; both were seen with invented answers put in by the browser, as were the first day and a refused answer.
+
+**The proof 52825188757 (`schedules`, `schedules.item`, `health`) is worked through.** Put back: the way to the page of the employee, from the post under the sentence of a schedule; a budget and failed runs among what health has none of. The line of the present hour has its word in a box of its own. The rest is meant, with its reasons in `coverage/known/workforce.dw2.json`; against the pages as they were fetched nothing is left open.
+
+**The proof 52834122199 (the four pages of costs) is read.** Mended after it: parts of a line are joined by a comma, the word Today over the nearest limit has a box of its own, the state of a pressed employee is read on its ground, and long posts keep their words whole on a phone. Reasons are written; open are a few lines of `costs.lines` that ask the server after a press on the office, and Escape on the form of Change once it is written in.

@@ -294,13 +294,16 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
         spacing: Space.three,
         children: [
           Pairs([
-            if (namedWord(strings, curriculum['role']) case final role when role.isNotEmpty)
+            // Its role and how many exercises it has stand beside its face; here only where they differ from that.
+            if (namedWord(strings, curriculum['role']) case final role
+                when role.isNotEmpty && role != Somebody.from(one['employee'])?.title(strings))
               (_word(strings, 'role'), role),
             if (mapOf(one['version'])['number'] case final Object number)
               (_word(strings, 'version'), '$number'),
             if (curriculum['holds_days'] case final num days)
               (_word(strings, 'holdsFor'), academyMany(strings, 'employee.days', days)),
-            if (mapOf(curriculum['counts'])['exercises'] case final Object count)
+            if (mapOf(curriculum['counts'])['exercises'] case final Object count
+                when count != _allOf(one).length)
               (_word(strings, 'count'), '$count'),
           ]),
           if (!hasAdded) Quiet(_word(strings, 'addedNone')),

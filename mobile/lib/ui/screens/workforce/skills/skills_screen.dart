@@ -59,6 +59,20 @@ int _heldBy(Json skill) => (skill['held_by'] as num? ?? 0).toInt();
 
 bool _isInWay(Json skill) => standingOf(skill) != 'ready';
 
+/// The most employees any of [skills] has.
+int _mostOf(List<Json> skills) =>
+    skills.fold(1, (most, one) => _heldBy(one) > most ? _heldBy(one) : most);
+
+/// A skill as its book: how it stands, and the taller the more employees have it.
+({BookStands stands, double tall}) _bookOf(Json one, int most) => (
+  stands: _isInWay(one)
+      ? BookStands.inWay
+      : _heldBy(one) == 0
+      ? BookStands.free
+      : BookStands.held,
+  tall: _heldBy(one) == 0 ? 0.24 : 0.36 + 0.64 * _heldBy(one) / most,
+);
+
 /// The name of a shelf. One this app does not know is called as the server calls it.
 String _nameOf(Strings strings, String shelf) =>
     strings.or('workforce.skills.shelves.$shelf', shelf);
@@ -147,6 +161,7 @@ class _LibraryState extends State<_Library> {
       );
     }
     final found = _among();
+    final most = _mostOf(all);
     final waiting = [
       for (final one in all)
         if (const {'waiting', 'failed'}.contains(standingOf(one))) one,
@@ -228,7 +243,9 @@ class _LibraryState extends State<_Library> {
                     title: _nameOf(strings, shelf),
                     // A shelf that is read alone is read whole.
                     few: shelves.length == 1 ? found.length : 4,
-                    rows: [for (final one in _ordered(found, shelf)) _row(context, strings, one)],
+                    rows: [
+                      for (final one in _ordered(found, shelf)) _row(context, strings, one, most),
+                    ],
                   ),
                 ),
             ],
@@ -257,15 +274,26 @@ class _LibraryState extends State<_Library> {
   VoidCallback? _open(Json one) =>
       widget.to('/workforce/skills/${one['key']}?office=${widget.office}');
 
-  Widget _row(BuildContext context, Strings strings, Json one) {
+  Widget _row(BuildContext context, Strings strings, Json one, int most) {
     final held = _heldBy(one);
     final unusual = unusualOf(strings, one);
     final isReady = !_isInWay(one);
 
     return EntryRow(
+      // The same book as on its shelf over the list.
+      lead: InHue(
+        (hues) => hues.sky,
+        child: SizedBox(width: 18, child: BookShelf([_bookOf(one, most)], high: 40, most: 14)),
+      ),
       name: ownWords(strings, one) ?? '',
       about: ownWords(strings, one, 'purpose'),
-      beneath: isReady && unusual.isEmpty && held == 0
+      figure: held == 0
+          ? null
+          : Text(
+              strings.plural('workforce.skills.list.holders', held),
+              style: EntryRow.figureStyle(context),
+            ),
+      beneath: isReady && unusual.isEmpty
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,11 +301,6 @@ class _LibraryState extends State<_Library> {
                 if (!isReady) skillMark(strings, standingOf(one)),
                 if (_missingOf(strings, one) case final missing?) Quiet(missing),
                 if (unusual.isNotEmpty) Quiet(together(strings, unusual)),
-                if (held > 0)
-                  Text(
-                    strings.plural('workforce.skills.list.holders', held),
-                    style: context.type.titleSmall,
-                  ),
               ],
             ),
       goesOn: true,
@@ -305,7 +328,7 @@ class _Shelves extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final most = all.fold(1, (most, one) => _heldBy(one) > most ? _heldBy(one) : most);
+    final most = _mostOf(all);
     final ready = all.where((one) => !_isInWay(one)).length;
     final shelves = {
       ...skillShelves,
@@ -396,17 +419,7 @@ class _Shelves extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.one,
             children: [
-              BookShelf([
-                for (final one in skills)
-                  (
-                    stands: _isInWay(one)
-                        ? BookStands.inWay
-                        : _heldBy(one) == 0
-                        ? BookStands.free
-                        : BookStands.held,
-                    tall: _heldBy(one) == 0 ? 0.24 : 0.36 + 0.64 * _heldBy(one) / most,
-                  ),
-              ], high: 46),
+              BookShelf([for (final one in skills) _bookOf(one, most)], high: 46),
               // Large letters put the count under the name, before a word of it is broken.
               Wrap(
                 alignment: WrapAlignment.spaceBetween,

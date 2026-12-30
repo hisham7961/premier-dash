@@ -173,7 +173,7 @@ const acts = useStandingActs(dialog, entityId);
               </RecordHead>
               <Piece class="reading">
                 <p v-if="row.standing.length > 0" class="asks">{{ row.standing[0] }}</p>
-                <p v-if="row.tax.basis" class="says">{{ isolateFigures(inLocale(row.tax, 'basis', locale)) }}</p>
+                <p v-if="row.tax?.basis" class="says">{{ isolateFigures(inLocale(row.tax, 'basis', locale)) }}</p>
                 <p v-for="remark in row.remarks" :key="remark" class="says">{{ isolateFigures(remark) }}</p>
                 <p v-if="row.treaty && meta.may_ask" class="act">
                   <OpenableLink v-if="row.treaty.determination_id" class="go" :to="{ name: 'legal.taxStanding' }">{{ word('question') }}</OpenableLink>
