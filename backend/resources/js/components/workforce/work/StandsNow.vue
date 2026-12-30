@@ -50,8 +50,8 @@ const mayAnswer = computed(() => props.order.may.includes('answer'));
 
 const waits = computed(() => {
     const it = props.order.waits_for;
-    // The state above and its reason have said that it waits for other work.
-    if (!it || (it.what === 'work' && props.order.why)) return null;
+    // The state above and its reason have said that it waits for other work, or for whoever looks at its result.
+    if (!it || (it.what === 'work' && props.order.why) || (it.what === 'review' && props.order.why?.key === 'somebody_looks_at_it')) return null;
     if (it.what === 'moment') return it.at ? word('waits.moment', { when: when(it.at) }) : null;
 
     return t(`workforce.work.waits.${it.what}`, {}, '') || null;

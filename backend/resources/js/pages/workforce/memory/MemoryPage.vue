@@ -19,14 +19,14 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
 import { useKnowledgeActs } from '../../../composables/useKnowledgeActs.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
-import { STANDS } from '../../../lib/workforce/memory.js';
+import { KEPT_LAYERS, KINDS, STANDS } from '../../../lib/workforce/memory.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t } = useI18n();
 const router = useRouter();
 const { filters } = useAddressFilters(['part', 'office']);
 
-const list = useWorkforceList((ask, { stand, ...rest }) => ask('/knowledge', stand ? { ...rest, view: stand } : rest), ['stand', 'layer', 'kind', 'department_id', 'deployment_id', 'q'], { among: { stand: STANDS } });
+const list = useWorkforceList((ask, { stand, ...rest }) => ask('/knowledge', stand ? { ...rest, view: stand } : rest), ['stand', 'layer', 'kind', 'department_id', 'deployment_id', 'q'], { among: { stand: STANDS, layer: KEPT_LAYERS, kind: KINDS } });
 const { dialog, add } = useKnowledgeActs(() => list.resource.load());
 
 const PARTS = { kept: KeptPart, known: KnownPart, preview: PreviewPart, reads: ReadsPart, terms: TermsPart };

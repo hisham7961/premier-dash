@@ -35,6 +35,7 @@ const facesOf = ({ orders }) => [...new Map(orders.filter(({ who }) => who).map(
 .asked__one:not(.is-none) strong { font-size: var(--type-7); line-height: var(--leading-tight); }
 .asked__one:not(.is-none) { padding-block: var(--space-4); }
 .is-none { color: var(--text-3); font-weight: var(--weight-text); }
+.is-none:hover, .is-none[aria-pressed='true'] { color: var(--text-2); }
 .asked__faces { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: var(--space-2); }
 @container asked (min-width: 600px) {
   .asked__one { grid-template-columns: minmax(0, 1fr) auto minmax(3ch, auto); }
