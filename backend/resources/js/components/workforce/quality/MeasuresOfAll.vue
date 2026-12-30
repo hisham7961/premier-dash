@@ -86,7 +86,7 @@ const marks = computed(() => [...new Map(groups.value.flatMap(({ staff }) => sta
         <details v-for="line in group.staff" :key="line.one.who.id">
           <summary>
             <WhoFace :who="line.one.who" :size="40" />
-            <span class="all__line"><b><bdi>{{ inLocale(line.one.who, 'name', locale) }}</bdi></b>
+            <span class="all__line"><b><bdi>{{ inLocale(line.one.who, 'name', locale) }}</bdi></b><small>{{ inLocale(line.one.who, 'title', locale) }}</small>
               <span v-for="each in line.rest" :key="each.key" class="all__less" :class="{ 'is-unwanted': each.isUnwanted }"><span>{{ each.name }}</span> <b>{{ isolateFigures(each.said) }}</b><i class="all__bar" aria-hidden="true"><i :style="{ inlineSize: `${each.full}%` }" /></i></span>
               <span v-if="line.rest.length === 0" class="all__whole">{{ t('workforce.quality.performance.allWhole') }}</span></span>
           </summary>

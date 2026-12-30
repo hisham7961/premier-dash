@@ -667,6 +667,18 @@
             "page": "^workforce\\.(office)$",
             "what": "^POST /workforce/offices/1/orders\\?companies\\[\\]=1 sends .*\"method\":\"sales_review\"",
             "why": "Sent by hand from the panel of the same person in both releases: the same words, person, urgency and result go along, and only the key of the request is new with every press"
+        },
+        {
+            "page": "^workforce\\.(performance)$",
+            "what": "(^\"فتح التفاصيل\" to /workforce/performance/\\d+\\?days=365|^the link to /workforce/performance/\\d+\\?days=365 was called)",
+            "after": "الأيام",
+            "why": "Looked at with a year chosen: on a desk the name of each of the 23 employees is the way to the details with the days that were chosen, and at 390 the way is called Open the details in the opened row"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "\"Dalal Al-Marsa\" is \"Dalal Al-Marsa المستشارة القانونية\" now",
+            "after": "كتابة رسالة",
+            "why": "In the list of whom a message may go to, a colleague stands with the title of the work beside the name"
         }
     ],
     "faults": [
