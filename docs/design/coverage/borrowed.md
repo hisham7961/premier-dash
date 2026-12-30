@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 169 | 809 | 307 |
+| Ruled paper (`paper`) | 168 | 805 | 303 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 55 | 104 | 57 |
-| Any of the three | 262 | 986 of 3340 | 388 |
+| Any of the three | 261 | 982 of 3342 | 384 |
 
 ## Where mending reaches furthest
 
@@ -52,7 +52,7 @@ A place in a shared part goes from every surface at once.
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
-- paper, `components/enterprise/opening/OpeningNeeds.vue:102`: .needs-of__others li has a line of its own (16 lines)
+- paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -500,7 +500,7 @@ Built of the new parts, and not finished:
 
 And 69 that wait for their redesign.
 
-## Enterprise center (V7) (63 of 229 lines)
+## Enterprise center (V7) (59 of 230 lines)
 
 Built of the new parts, and not finished:
 
@@ -508,7 +508,6 @@ Built of the new parts, and not finished:
 - `web:enterprise.account`: finding ×1, paper ×1; first components/enterprise/builder/PreviewResult.vue:38
 - `web:enterprise.source`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:enterprise.experiment`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:enterprise.request`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
 - `web:enterprise.catalogue`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.keeping`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.holders`: paper ×2; first components/layout/LeadArea.vue:132
@@ -522,13 +521,10 @@ Built of the new parts, and not finished:
 - `web:enterprise.authority`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:enterprise/ViewPage`: paper ×5, flow ×5; first components/enterprise/opening/OpeningNeeds.vue:102
-- `part:enterprise/opening/NoAnswer`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
-- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:246
-- `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
-- `part:enterprise/opening/RegisterOpening`: paper ×3, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:246
-- `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
-- `part:enterprise/opening/ViewOpening`: paper ×3, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:246
+- `part:enterprise/ViewPage`: paper ×4, flow ×5; first components/enterprise/opening/OpeningDrawing.vue:275
+- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:275
+- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:275
+- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:275
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:495
 
@@ -556,7 +552,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (225 of 1288 lines)
+## Between the centers (225 of 1289 lines)
 
 Built of the new parts, and not finished:
 
