@@ -59,7 +59,7 @@ const sides = computed(() => (isOver.value ? ['expected', 'exposure', 'observed'
 .missing__sides dd { font-size: var(--type-4); }
 .missing__sides div:last-child:not(:first-child) { text-align: end; }
 .missing__back { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-5); margin-block-start: var(--space-5); }
-.missing__back > span { display: flex; gap: 2px; block-size: 10px; }
+.missing__back > span { display: flex; gap: var(--space-1); block-size: 10px; }
 .missing__back :deep(svg) { block-size: 100%; }
 .missing__back dl { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
 .missing__back dl div { display: flex; align-items: baseline; gap: var(--space-2); }

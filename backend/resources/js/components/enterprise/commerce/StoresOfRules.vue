@@ -59,7 +59,7 @@ const says = (lane) => [lane.floors + lane.asked > 0 ? tn('enterprise.commerce.l
 .stores__line::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 32px; block-size: 2px; background: var(--rest-lit); }
 .stores__reach { position: absolute; inset-inline-start: 0; inset-block-start: 31px; block-size: 4px; border-radius: var(--corner-pill); background: var(--violet-hue); }
 .stores__reach.is-asked { background: repeating-linear-gradient(90deg, var(--violet-hue) 0 4px, transparent 4px 8px); }
-.stores__mark { position: absolute; inset-block-start: 26px; inline-size: 14px; block-size: 14px; margin-inline-start: -7px; border-radius: var(--corner-pill); background: var(--violet-hue); box-shadow: 0 0 0 3px var(--fill-b); }
+.stores__mark { position: absolute; inset-block-start: 25px; inline-size: 16px; block-size: 16px; margin-inline-start: calc(var(--space-2) * -1); border-radius: var(--corner-pill); background: var(--violet-hue); box-shadow: 0 0 0 3px var(--fill-b); }
 .stores__mark.is-asked { background: var(--fill-b); box-shadow: inset 0 0 0 3px var(--violet-hue); }
 .stores__mark b { position: absolute; inset-block-end: calc(100% + var(--space-1)); inset-inline-start: 50%; inline-size: max-content; font-size: var(--type-0); font-weight: var(--weight-figure); translate: -50% 0; }
 .stores__mark b:dir(rtl) { translate: 50% 0; }
