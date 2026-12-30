@@ -22,7 +22,7 @@ const { spec, close, done } = props.acts.dialog;
 </template>
 
 <style scoped>
-.will { margin: var(--space-4) 0 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.will { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .will:empty { display: none; }
-.will b { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
+.will b { font-weight: var(--weight-text); color: var(--text-2); }
 </style>

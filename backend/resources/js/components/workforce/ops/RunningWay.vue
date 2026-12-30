@@ -42,7 +42,6 @@ const stops = computed(() => {
 
 <template>
   <Tile rank="lead" class="way" :title="word('way')" :grips="grips">
-    <p class="way__since"><SinceWhen :as-of="now.as_of" /></p>
     <ol>
       <li v-for="one in stops" :key="one.key" :class="[one.hue ? `hue-${one.hue}` : 'is-none', { 'is-broken': one.isBroken }]" :style="one.hue ? { '--on-hue': `var(--${one.hue}-on)` } : null">
         <span class="way__disc"><UiIcon v-if="one.icon" :name="one.icon" :size="34" /><b v-else class="num">{{ count(one.value) }}</b></span>
@@ -53,6 +52,7 @@ const stops = computed(() => {
         </div>
       </li>
     </ol>
+    <p class="way__since"><SinceWhen :as-of="now.as_of" /></p>
   </Tile>
 </template>
 
@@ -60,7 +60,7 @@ const stops = computed(() => {
 .way { container: way / inline-size; }
 .way p { margin: 0; }
 .way__since { font-size: var(--type-1); color: var(--text-3); }
-.way ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: auto 0; padding: var(--space-5) 0 0; list-style: none; }
+.way ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: auto 0; padding: var(--space-5) 0; list-style: none; }
 .way li { position: relative; display: grid; align-content: start; justify-items: start; gap: var(--space-4); padding-inline-end: var(--space-3); }
 .way li:not(:last-child)::before { content: ''; position: absolute; inset-block-start: 45px; inset-inline: 92px 0; block-size: 6px; border-radius: var(--corner-pill); background: var(--text-3); opacity: 0.5; }
 .way li.is-broken::before { opacity: 1; background: repeating-linear-gradient(90deg, var(--hue) 0 6px, transparent 6px 14px); }
@@ -73,12 +73,12 @@ const stops = computed(() => {
 .way__places i { inline-size: 14px; block-size: 14px; border: 2px solid var(--text-3); border-radius: var(--corner-pill); }
 .way__places .is-taken { border-color: var(--lime-hue); background: var(--lime-hue); }
 @container way (max-width: 619px) {
-    .way ol { grid-template-columns: minmax(0, 1fr); }
-    .way li { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 0 0 var(--space-5); }
+    .way ol { grid-template-columns: minmax(0, 1fr); padding-block-start: 0; }
+    .way li { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 0 0 var(--space-4); }
     .way li:last-child { padding: 0; }
-    .way__disc { min-inline-size: 72px; block-size: 72px; }
+    .way__disc { min-inline-size: 64px; block-size: 64px; }
     .way__disc b { font-size: var(--type-5); }
-    .way li:not(:last-child)::before { inset-block: 76px 4px; inset-inline: 33px auto; inline-size: 6px; block-size: auto; }
+    .way li:not(:last-child)::before { inset-block: calc(50% + 32px) calc(32px - 50%); inset-inline: 29px auto; inline-size: 6px; block-size: auto; }
     .way li.is-broken::before { background: repeating-linear-gradient(180deg, var(--hue) 0 6px, transparent 6px 14px); }
 }
 </style>

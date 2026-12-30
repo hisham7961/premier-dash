@@ -30,6 +30,7 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asWritten, saidIn } from '../../../lib/bilingual.js';
 import { theUsual } from '../../../lib/sameForAll.js';
+import { isInAHand } from '../../../composables/useFillsDown.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useScheduleActs } from '../../../composables/useScheduleActs.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
@@ -57,6 +58,8 @@ const missed = computed(() => rows.value.filter((one) => one.state === 'on' && !
 const proposed = computed(() => rows.value.filter((one) => one.state === 'proposed'));
 /** Beside the hours stands what was missed, else what waits to be turned on, else what comes next. */
 const beside = computed(() => (missed.value.length > 0 ? 'missed' : proposed.value.length > 0 ? 'proposed' : rows.value.some((one) => one.next_at) ? 'next' : null));
+/** In a hand the hours come before what narrows the list, until it is narrowed. */
+const isPhone = isInAHand();
 /** Why nearly all last times came to what they did. It is told beside the drawing, or under the rows where nothing was missed. */
 const usualWhy = computed(() => (isWhole.value && rows.value.length > 1 ? theUsual(rows.value.filter(({ last }) => last?.why).map(({ last }) => asWritten(saidIn(last.why, locale.value)))) : null));
 /** How often in a row all of those missed, where it is the same: told beside the drawing too. */
@@ -74,7 +77,7 @@ const { opening } = acts.dialog;
     <template v-if="may('add')" #actions><UiButton variant="primary" :loading="opening === 'add'" @click="acts.add()">{{ word('add') }}</UiButton></template>
     <div class="narrow">
       <SegmentedTabs :model-value="tab" :options="tabs" :aria-label="word('which')" @update:model-value="show" />
-      <FilterBar v-if="tab === 'list' && !list.isFirst.value" class="narrow__bar"><UiField :label="word('state')" for-id="schedules-state"><UiSelect id="schedules-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event || null })" /></UiField></FilterBar>
+      <FilterBar v-if="(!isPhone || filters.state) && tab === 'list' && !list.isFirst.value" class="narrow__bar"><UiField :label="word('state')" for-id="schedules-state"><UiSelect id="schedules-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event || null })" /></UiField></FilterBar>
     </div>
 
     <ComingPart v-if="tab === 'coming'" />
@@ -96,6 +99,7 @@ const { opening } = acts.dialog;
           </template>
           <ToTurnOn v-if="missed.length > 0 && proposed.length > 0" :proposed="proposed" :opening="opening" @act="acts.act" />
         </Gripping>
+        <FilterBar v-if="isPhone && !filters.state" class="narrow narrow--under"><UiField :label="word('state')" for-id="schedules-state"><UiSelect id="schedules-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event || null })" /></UiField></FilterBar>
         <div class="groups" :class="{ 'groups--two': groups.length > 1 }">
           <Tile v-for="{ every, some } in groups" :key="every" :wide="12" :title="t(`workforce.ops.form.rhythm.${every}`)">
             <LineRows><ScheduleRow v-for="one in some" :key="one.id" :schedule="one" grouped offers :told-why="usualWhy" :told-times="toldTimes" :opening="opening" @act="(what) => acts.act(what, one)" @mouseenter="lit = one.id" @mouseleave="lit = null" /></LineRows>
@@ -113,6 +117,7 @@ const { opening } = acts.dialog;
 <style scoped>
 .narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .narrow__bar { flex: 1 1 320px; min-inline-size: 0; }
+.narrow--under { margin-block-end: var(--space-3); }
 .first { margin-block-end: var(--space-3); }
 .groups { display: grid; gap: var(--space-3); align-items: start; }
 .note { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

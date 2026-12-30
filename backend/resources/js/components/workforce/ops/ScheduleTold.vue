@@ -106,6 +106,7 @@ button.said__mark { cursor: pointer; }
 @container said (max-width: 619px) {
     .said__sentence { font-size: var(--type-4); }
     .said__times > li:nth-last-child(n + 12) { display: none; }
-    .said__what { flex-direction: column; }
+    /* The sentence comes before the face: its hour is the first figure. */
+    .said__what { flex-direction: column-reverse; }
 }
 </style>
