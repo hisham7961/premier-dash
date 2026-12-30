@@ -11,7 +11,7 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 
 ## Done (line written, committed)
 - `legal.rules`, `legal.jurisdictions`, `legal.jurisdiction` (by whoever was here first).
-- `legal.sources`: the first window was laid out by the first builder; line written. The parts "found by itself" and "where it is looked for" keep their old order (said in `exceptions`).
+- `legal.sources`: the first window was laid out by the first builder; line written. Its tabs "found by itself" and "the search", and the page of a found source (`search/FoundSource.vue`: the day it takes effect leads, the decision beside it), were thought anew last.
 - `legal.rule`: `law/RuleLead.vue` (clause, bar of steps, next step on the signal), one sheet with `marks/Stations`.
 - `legal.source`: `source/ReadingLane.vue`, `source/SourceFacts.vue`, one sheet.
 - `legal.change`: the paper leads, `ChangeReading` is the piece beside it.
@@ -65,6 +65,5 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - Run 52659579689 (guardrails, simulator, jurisdiction) is worked through: reasons in `known/legal.dl2.json`, nothing was lost. Eleven lines of its `frame` are the search of the frame.
 
 ## Left
-- `legal.sources`: the tabs "found by itself" and "how it is searched", and the page of a found source, wear new clothes and were not thought anew.
 - `legal.presence`: the dialog that concludes was seen in the test alone; `legal.rule.write` was never saved by hand.
 - `legal.scenario`: the two windows of run 52652143387 named above.
