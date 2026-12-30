@@ -4,8 +4,8 @@
  *
  * It leads with the way itself, from the orders of a shop over the payments and the payouts to the bank, each stage as long as it is tied and
  * hatched where it is not yet, a line for each currency. What leaves the way or goes beside it stands under it. The figure counts records, for
- * amounts of different currencies are never added. The one act, following a number, is on lime beside the way with what it found, and it stands for a reader
- * who may not see how much is tied as well.
+ * amounts of different currencies are never added. The one act, following a number, is on lime beside the way with what it found, and it leads for a reader
+ * who may not see how much is tied.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -38,6 +38,8 @@ const told = computed(() => agreed.data.value?.data ?? []);
 const chain = computed(() => chainOf(told.value, (title) => sentenceOf(title, locale.value)));
 /** What nothing could be tied to, and why: it stands by itself, for no waiting will change it. */
 const cannot = computed(() => [...chain.value.stages, ...chain.value.beside].flatMap(({ key, name, rows }) => rows.filter((one) => one.cannot > 0).map((one) => ({ ...one, key, name }))));
+/** Two or three pieces beside the way have room under the search, where nothing there cannot be tied. */
+const isShort = computed(() => cannot.value.length === 0 && chain.value.beside.reduce((sum, { rows }) => sum + rows.length, 0) <= 3);
 const all = computed(() => told.value.reduce((sum, one) => sum + one.count, 0));
 const tied = computed(() => told.value.reduce((sum, one) => sum + one.tied, 0));
 const days = computed(() => {
@@ -51,14 +53,14 @@ const days = computed(() => {
   <EnterprisePage :title="t('enterprise.ties.pages.money')" :subtitle="word('moneySubtitle')">
     <ResourceState :resource="agreed" :rows="5" page>
       <template #coming="{ state, closed, again }">
-        <Gripping v-if="state === 'forbidden'" form="step" beside-first :wide="9">
-          <template #lead="{ grips }"><Tile rank="lead" :title="word('tied')" :wide="12" :grips="grips"><StateBlock state="forbidden" stays v-bind="closed" /></Tile></template>
-          <template #beside="{ grips }"><FollowNumber :grips="grips" /></template>
+        <Gripping v-if="state === 'forbidden'" form="step" :wide="8" :rows="[200, 0]">
+          <template #lead="{ grips }"><FollowNumber rank="lead" :grips="grips" /></template>
+          <template #beside="{ grips }"><Tile :title="word('tied')" :wide="12" :grips="grips"><StateBlock state="forbidden" stays v-bind="closed" /></Tile></template>
         </Gripping>
         <PageComing v-else :state="state" form="step" :wide="9" :rows="[560]" @retry="again" />
       </template>
       <StateBlock v-if="told.length === 0 && number === ''" state="empty" shape="links" :title="word('nothingAsked')" :body="word('nothingAskedMeans')" />
-      <Gripping v-else form="step" beside-first :wide="9">
+      <Gripping v-else form="step" beside-first :stacked="isShort" :wide="9">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('tied')" :period="days" :wide="12" :grips="grips">
             <template v-if="told.length > 0">
@@ -81,8 +83,15 @@ const days = computed(() => {
             </li>
           </ul>
         </Tile>
+        <Tile v-else-if="chain.beside.length > 0 && isShort" :title="word('besideTitle')" :wide="12">
+          <ul class="beside">
+            <template v-for="kind in chain.beside" :key="kind.key">
+              <li v-for="one in kind.rows" :key="one.currency"><h3>{{ kind.name }}</h3><TiedCell :one="one" :hue="kind.hue" /></li>
+            </template>
+          </ul>
+        </Tile>
       </Gripping>
-      <Tile v-if="chain.beside.length > 0" :title="word('besideTitle')" :wide="12">
+      <Tile v-if="chain.beside.length > 0 && !isShort" :title="word('besideTitle')" :wide="12">
         <ul class="beside">
           <template v-for="kind in chain.beside" :key="kind.key">
             <li v-for="one in kind.rows" :key="one.currency"><h3>{{ kind.name }}</h3><TiedCell :one="one" :hue="kind.hue" /></li>

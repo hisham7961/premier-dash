@@ -18,7 +18,7 @@ import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
 import ViewFigure from '../ViewFigure.vue';
 import { CASE_TONES, entityOf } from '../../../lib/enterprise/money.js';
-import { asWritten, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -53,7 +53,7 @@ const columns = () => [
 ];
 
 /** What nearly every case here says of itself, its state with why: said once under the table, and beside a name only where it differs. */
-const stands = (one) => inOneLine([say(one.state.title), say(one.reason.title)], locale.value);
+const stands = (one) => inOneLine([say(one.state.title), amidLine(say(one.reason.title))], locale.value);
 const usual = computed(() => {
     const said = props.cases.map(stands);
     const times = (one) => said.filter((other) => other === one).length;
@@ -94,5 +94,5 @@ const saysNone = computed(() => props.cases.some(({ expected, observed }) => !ex
 .about > span { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-2); }
 .about > .about__stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-block-start: var(--space-1); }
 .about > .about__waits { font-weight: var(--weight-name); color: var(--text); }
-.cases__once { padding-inline: var(--space-5); color: var(--text-2); }
+.cases__once { padding: var(--space-1) var(--space-5) var(--space-3); color: var(--text-2); }
 </style>
