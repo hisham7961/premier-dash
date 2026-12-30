@@ -67,7 +67,7 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 .tower header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; }
 .tower h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-figure); color: var(--text); }
 .tower h3 a { color: inherit; text-decoration: none; }
-.tower > :deep(.said) { font-size: var(--type-0); line-height: var(--leading-body); }
+.tower > :deep(.said-lines) { font-size: var(--type-0); line-height: var(--leading-body); }
 /* All of it is the way in, and its name is what a keyboard and a screen reader find. Under the hand it stands on a ground. */
 .tower--opens { isolation: isolate; }
 .tower h3 a::after { content: ''; position: absolute; inset: -6px -8px; z-index: -1; border-radius: var(--corner-inner); }

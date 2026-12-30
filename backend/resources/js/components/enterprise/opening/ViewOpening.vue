@@ -153,5 +153,5 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 .opening__why { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); color: var(--text-3); font-size: var(--type-1); }
 .opening__why:not(:has(*)) { display: none; }
 .opening__why p { margin: 0; line-height: var(--leading-body); }
-.opening__why > :deep(.note) { flex: 1 1 320px; }
+.opening__why > :deep(.note-line) { flex: 1 1 320px; }
 </style>
