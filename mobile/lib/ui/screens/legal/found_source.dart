@@ -14,7 +14,7 @@ import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show LinkLine;
@@ -23,6 +23,7 @@ import 'found_pages_screen.dart' show foundBy;
 import 'jurisdiction_screen.dart';
 import 'legal_links.dart';
 import 'paper_pieces.dart';
+import 'place_parts.dart';
 import 'source_pieces.dart';
 import 'source_screen.dart';
 
@@ -33,6 +34,7 @@ class FoundSource extends StatelessWidget {
     required this.found,
     required this.place,
     required this.done,
+    this.about,
   });
 
   final Desk desk;
@@ -42,6 +44,9 @@ class FoundSource extends StatelessWidget {
 
   /// The place it speaks for, with its level and country. Nothing can be taken up without one.
   final Json? place;
+
+  /// What kind of page it is, and where.
+  final String? about;
 
   /// Reads the page again after a decision.
   final Future<void> Function(Object answer) done;
@@ -58,56 +63,187 @@ class FoundSource extends StatelessWidget {
   LawSearchRepository get _api => LawSearchRepository(desk.auth.api);
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: Space.two,
-    children: [
-      _standing(context),
-      _days(context),
-      if (_isEvidence) _words(context),
-      _how(context),
-    ].nonNulls.toList(),
+  Widget build(BuildContext context) => _isEvidence
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (Gripping.isFor(context))
+              Gripping(
+                above: (grip) => _taking(context, grip),
+                below: (grip) => _standing(context, grip),
+              )
+            else ...[
+              _taking(context),
+              _standing(context),
+            ],
+            _words(context),
+            _rest([_how(context)]),
+          ],
+        )
+      : _rest([_days(context), _how(context)]);
+
+  /// What stands behind one line each.
+  Widget _rest(List<Widget> parts) => Tile(
+    padding: const EdgeInsets.symmetric(vertical: Space.two),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: parts),
+  );
+
+  static Widget _inset(List<Widget> rows) => Padding(
+    padding: EdgeInsets.fromLTRB(Tile.room.left, 0, Tile.room.right, Space.four),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: rows,
+    ),
   );
 
   String _decided(BuildContext context) => _aside == null
       ? foundBy(context, 'takenUpBy', _seen['taken_up_by'], _seen['taken_up_at'])
       : foundBy(context, 'setAsideBy', _aside!['by'], _aside!['at']);
 
-  Widget? _standing(BuildContext context) {
-    if (!_isEvidence) return null;
-
+  /// What it is, and the day it takes effect with the sentence that was read from. The other days are
+  /// smaller, and each has its own name.
+  Widget _taking(BuildContext context, [Cuts? grip]) {
     final strings = Strings.of(context);
     String w(String key) => strings('legal.lawSearch.one.$key');
+    final on = _seen['effective_on'];
+    final doubt = mapOrNull(_seen['effective_doubt']);
+    final quote = _seen['effective_quote'];
+    final read = _seen['read_at'];
+    final why = mapOrNull(_seen['not_read']);
 
-    return NoteBox(
-      title: _isObserved ? strings('legal.lawSearch.found.states.observed') : _decided(context),
-      lines: [
-        if (_isObserved)
-          ?saidOf(strings, _seen['standing'])
-        else if (_aside?['why'] case final String why)
-          isolated(why),
-      ],
-      action: _meta['may_decide'] != true
-          ? null
-          : ActRow([
-              if (_isObserved) ...[
-                if (place != null)
-                  RecordAct.asking(w('takeUp'), () => _takeUp(strings), primary: true),
-                RecordAct.asking(
-                  w('setAside'),
-                  () => FormSheet(
-                    title: w('setAside'),
-                    body: w('setAsideBody'),
-                    action: w('setAside'),
-                    asks: (_) => [FormAsk.words('why', w('why'), required: true, lines: 3)],
-                    send: (answers) =>
-                        _api.decide(_id, 'set-aside', {'why': answers['why']}).then((_) => true),
-                  ),
-                  quiet: true,
+    return Tile(
+      title: isolated(nameOf(strings, _seen) ?? '${_seen['title'] ?? ''}'),
+      about: about,
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final small = context.type.bodySmall;
+          Widget day(String label, Object? on) => MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(w(label), style: small),
+                Text(
+                  on is String ? isolated(formatsOf(context).date(on)) : w('notSaid'),
+                  style: on is String ? context.type.titleSmall : small,
                 ),
-              ] else
-                RecordAct(w('putBack'), () => _api.decide(_id, 'put-back').then((_) => true)),
-            ], done: done),
+              ],
+            ),
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(w('effective'), style: context.type.bodyMedium),
+                  Text(
+                    on is String
+                        ? isolated(formatsOf(context).date(on))
+                        : w(doubt == null ? 'notSaid' : 'notSettled'),
+                    style: FigureSize.high.style(context),
+                  ),
+                  if (doubt != null) ProseText(saidOf(strings, doubt) ?? '', style: small),
+                ],
+              ),
+              if (quote is String && quote.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.one,
+                  children: [
+                    ProseText(w(on == null ? 'quotedDoubt' : 'quoted'), style: small),
+                    QuoteText(quote),
+                  ],
+                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.four,
+                children: [
+                  Expanded(child: day('published', _seen['published_on'])),
+                  Expanded(child: day('modified', _seen['modified_on'])),
+                ],
+              ),
+              FractionallySizedBox(
+                widthFactor: grip == null ? 1 : 0.46,
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(w('read'), style: small),
+                      Text(
+                        read is String ? isolated(formatsOf(context).dateTime(read)) : w('notRead'),
+                        style: small,
+                      ),
+                      if (why != null) ProseText(saidOf(strings, why) ?? '', style: small),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// That nobody has said what it is, with the decision there is about it; or who set it aside, and why.
+  Widget _standing(BuildContext context, [Cuts? grip]) {
+    final strings = Strings.of(context);
+    String w(String key) => strings('legal.lawSearch.one.$key');
+    final mayDecide = _meta['may_decide'] == true;
+    final said = _isObserved ? saidOf(strings, _seen['standing']) : _aside?['why'] as String?;
+
+    return Tile(
+      rank: _isObserved && mayDecide ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Semantics(
+                header: true,
+                child: Headline(
+                  _isObserved
+                      ? strings('legal.lawSearch.found.states.observed')
+                      : _decided(context),
+                ),
+              ),
+            ),
+            if (said != null)
+              ProseText(_isObserved ? said : isolated(said), style: context.type.titleMedium),
+            if (mayDecide)
+              ActRow([
+                if (_isObserved) ...[
+                  if (place != null)
+                    RecordAct.asking(w('takeUp'), () => _takeUp(strings), primary: true),
+                  RecordAct.asking(
+                    w('setAside'),
+                    () => FormSheet(
+                      title: w('setAside'),
+                      body: w('setAsideBody'),
+                      action: w('setAside'),
+                      asks: (_) => [FormAsk.words('why', w('why'), required: true, lines: 3)],
+                      send: (answers) =>
+                          _api.decide(_id, 'set-aside', {'why': answers['why']}).then((_) => true),
+                    ),
+                    quiet: true,
+                  ),
+                ] else
+                  RecordAct(w('putBack'), () => _api.decide(_id, 'put-back').then((_) => true)),
+              ], done: done),
+          ],
+        ),
+      ),
     );
   }
 
@@ -138,6 +274,7 @@ class FoundSource extends StatelessWidget {
           if (mapOf(_seen['authority'])['id'] case final of?) 'authority_id': '$of',
         },
         asks: asks,
+        mayWait: sourceMayWait,
         send: (answers) async {
           final body = filledIn([for (final ask in asks(answers)) ask.name], answers);
           final of = body['authority_id'];
@@ -154,7 +291,7 @@ class FoundSource extends StatelessWidget {
 
   Widget _days(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.type.bodySmall;
     String w(String key) => strings('legal.lawSearch.one.$key');
     final doubt = mapOrNull(_seen['effective_doubt']);
     final quote = _seen['effective_quote'];
@@ -165,66 +302,59 @@ class FoundSource extends StatelessWidget {
       quiet: on is! String,
     );
 
-    return Panel(
-      title: w('days'),
-      rows: [
-        PanelRow(
-          children: [
-            day('published', _seen['published_on']),
-            day('modified', _seen['modified_on']),
-            day(
-              'effective',
-              _seen['effective_on'],
-              without: doubt == null ? null : w('notSettled'),
-            ),
-            if (doubt != null) ProseText(saidOf(strings, doubt) ?? '', style: small),
-            Fact(
-              w('read'),
-              _seen['read_at'] is String
-                  ? isolated(formatsOf(context).dateTime(_seen['read_at'] as String))
-                  : w('notRead'),
-              quiet: _seen['read_at'] == null,
-            ),
-            if (mapOrNull(_seen['not_read']) case final why?)
-              ProseText(saidOf(strings, why) ?? '', style: small),
-          ],
+    return PartOfPlace(
+      name: w('days'),
+      stands: _seen['effective_on'] is String
+          ? '${w('effective')} ${isolated(formatsOf(context).date(_seen['effective_on'] as String))}'
+          : w(doubt == null ? 'notSaid' : 'notSettled'),
+      child: _inset([
+        day('published', _seen['published_on']),
+        day('modified', _seen['modified_on']),
+        day('effective', _seen['effective_on'], without: doubt == null ? null : w('notSettled')),
+        if (doubt != null) ProseText(saidOf(strings, doubt) ?? '', style: small),
+        Fact(
+          w('read'),
+          _seen['read_at'] is String
+              ? isolated(formatsOf(context).dateTime(_seen['read_at'] as String))
+              : w('notRead'),
+          quiet: _seen['read_at'] == null,
         ),
-        if (quote is String && quote.isNotEmpty)
-          PanelRow(
-            children: [
-              ProseText(w(_seen['effective_on'] == null ? 'quotedDoubt' : 'quoted'), style: small),
-              QuoteText(quote),
-            ],
-          ),
-      ],
+        if (mapOrNull(_seen['not_read']) case final why?)
+          ProseText(saidOf(strings, why) ?? '', style: small),
+        if (quote is String && quote.isNotEmpty) ...[
+          ProseText(w(_seen['effective_on'] == null ? 'quotedDoubt' : 'quoted'), style: small),
+          QuoteText(quote),
+        ],
+      ]),
     );
   }
 
   /// How it begins, and the way to all of it: a law can run to hundreds of pages.
   Widget _words(BuildContext context) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
+    final text = context.type;
     String w(String key) => strings('legal.lawSearch.one.$key');
     final words = '${_seen['words'] ?? ''}'.trim();
 
-    return Panel(
+    return Tile(
       title: w('words'),
-      rows: [
-        PanelRow(
-          children: [
-            if (words.isEmpty)
-              ProseText(w('noWords'), style: text.bodyMedium)
-            else ...[
-              Text(
-                words,
-                maxLines: 8,
-                overflow: TextOverflow.ellipsis,
-                textDirection: directionOf(words),
-                style: text.bodyMedium,
-              ),
-              LinkLine(
-                strings('legal.source.read'),
-                () => openPage<void>(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (words.isEmpty)
+            ProseText(w('noWords'), style: text.bodyMedium)
+          else ...[
+            Text(
+              words,
+              maxLines: 8,
+              overflow: TextOverflow.ellipsis,
+              textDirection: directionOf(words),
+              style: text.bodyLarge?.copyWith(height: 1.6),
+            ),
+            ActRow([
+              RecordAct(strings('legal.source.read'), () async {
+                openPage<void>(
                   context,
                   TextScreen(
                     title: nameOf(strings, _seen) ?? '${_seen['title'] ?? ''}',
@@ -237,18 +367,19 @@ class FoundSource extends StatelessWidget {
                       ].join(' '),
                     },
                   ),
-                ),
-              ),
-            ],
+                );
+                return null;
+              }),
+            ]),
           ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _how(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.type.bodySmall;
     final formats = formatsOf(context);
     String w(String key, [Map<String, Object?>? args]) => strings('legal.lawSearch.one.$key', args);
     final versions = rowsOf(_seen['versions']).length;
@@ -262,67 +393,62 @@ class FoundSource extends StatelessWidget {
             filters: desk.filters,
           );
 
-    return Panel(
-      title: w('how'),
-      note: _isEvidence ? null : _decided(context),
-      rows: [
-        PanelRow(
-          children: [
-            for (final (label, value) in [
-              (strings('legal.source.place'), nameOf(strings, _seen['jurisdiction'])),
-              (strings('legal.source.authority'), nameOf(strings, _seen['authority'])),
-              (w('publisher'), saidOf(strings, _seen['publisher_known_by'])),
-              (strings('legal.place.subject'), saidOf(strings, _seen['topic_name'])),
-              (w('came'), saidOf(strings, _seen['how'])),
-              (w('foundAt'), isolated(formats.dateTime(_seen['found_at'] as String?))),
-              (
-                w('next'),
-                _seen['next_look_at'] is String
-                    ? isolated(formats.date(_seen['next_look_at'] as String))
-                    : null,
-              ),
-              (
-                strings('legal.source.language'),
-                _seen['original_language'] == null
-                    ? null
-                    : languageName(strings, _seen['original_language']),
-              ),
-              (
-                w('versionsLabel'),
-                versions == 0
-                    ? w('notRead')
-                    : strings.plural('legal.lawSearch.one.versions', versions),
-              ),
+    return PartOfPlace(
+      name: w('how'),
+      stands: _isEvidence
+          ? together(strings, [
+              saidOf(strings, _seen['how']),
+              isolated(formats.dateTime(_seen['found_at'] as String?)),
             ])
-              if (value != null) Fact(label, value),
-            if (_seen['original_language'] != null && _seen['language_was_said'] != true)
-              ProseText(w('languageGuessed'), style: small),
-          ],
+          : _decided(context),
+      child: _inset([
+        for (final (label, value) in [
+          (strings('legal.source.place'), nameOf(strings, _seen['jurisdiction'])),
+          (strings('legal.source.authority'), nameOf(strings, _seen['authority'])),
+          (w('publisher'), saidOf(strings, _seen['publisher_known_by'])),
+          (strings('legal.place.subject'), saidOf(strings, _seen['topic_name'])),
+          (w('came'), saidOf(strings, _seen['how'])),
+          (w('foundAt'), isolated(formats.dateTime(_seen['found_at'] as String?))),
+          (
+            w('next'),
+            _seen['next_look_at'] is String
+                ? isolated(formats.date(_seen['next_look_at'] as String))
+                : null,
+          ),
+          (
+            strings('legal.source.language'),
+            _seen['original_language'] == null
+                ? null
+                : languageName(strings, _seen['original_language']),
+          ),
+          (
+            w('versionsLabel'),
+            versions == 0 ? w('notRead') : strings.plural('legal.lawSearch.one.versions', versions),
+          ),
+        ])
+          if (value != null) Fact(label, value),
+        if (_seen['original_language'] != null && _seen['language_was_said'] != true)
+          ProseText(w('languageGuessed'), style: small),
+        // An address is held to be copied, and runs from left to right in either language.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: SelectableText('${_seen['url'] ?? ''}', style: small),
         ),
-        PanelRow(
-          children: [
-            // An address is held to be copied, and runs from left to right in either language.
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: SelectableText('${_seen['url'] ?? ''}', style: small),
-            ),
-            for (final walk in rowsOf(_seen['walks']))
-              LinkLine(
-                w('walk', {'when': isolated(formats.dateTime(walk['asked_at'] as String?))}),
-                () => openPage<void>(
-                  context,
-                  JurisdictionScreen(
-                    auth: desk.auth,
-                    filters: desk.filters,
-                    id: idOf(walk['jurisdiction_id']),
-                    walk: idOf(walk['id']),
-                  ),
-                ),
+        for (final walk in rowsOf(_seen['walks']))
+          LinkLine(
+            w('walk', {'when': isolated(formats.dateTime(walk['asked_at'] as String?))}),
+            () => openPage<void>(
+              context,
+              JurisdictionScreen(
+                auth: desk.auth,
+                filters: desk.filters,
+                id: idOf(walk['jurisdiction_id']),
+                walk: idOf(walk['id']),
               ),
-            if (toPage != null) LinkLine(w('toPage'), toPage),
-          ],
-        ),
-      ],
+            ),
+          ),
+        if (toPage != null) LinkLine(w('toPage'), toPage),
+      ]),
     );
   }
 }
