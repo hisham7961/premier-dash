@@ -30,6 +30,79 @@
       "page": "reorder",
       "what": "^(0 \\\"|المنتجات المفحوصة: #|الاقتراحات: #|Products examined: #|Suggestions: #)",
       "why": "Where nothing has to be ordered the page says so in one piece, with how many products were examined for it; that there are no suggestions is that sentence."
+    },
+    {
+      "page": "budgets",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"Majlis Social example told",
+      "why": "The sentences of the server about single days stand once with the plan they are about. The same sentence came again with every period and with the end of the year."
+    },
+    {
+      "page": "outlook",
+      "what": "^\"(اليوم|أمس|آخر \\d+ أيام|آخر \\d+ يوماً|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات|Cedarline (Medical Supplies|Laboratories|Trading FZ)|غير شامل الضريبة|شامل الضريبة|إلغاء|تطبيق)\"( \\((button|tab)\\))?$|^الافتراضية — KWD$|^\"عملة التقارير\" \\(choice\\)$|^\\d+ \"(آخر يوماً|آخر أيام)\"",
+      "why": "The tour had closed the sheet of companies and days in this one corner when it looked. It opens from the bar as on every page and holds the three companies, twenty spans of days, the currency and the tax; in English the same step found all of it."
+    },
+    {
+      "page": "outlook",
+      "what": "^POST /analytics/forecast with .*(\"metric\":\"store_article_pieces_given_back\"|\"grain\":\"year\"|\"horizon\":12)",
+      "why": "Each of the four choices still asks this: the figure, the days it is gathered by, how far ahead and the method were set one after the other and the same questions went out. In this corner the tour set them in another order, one upon the other."
+    },
+    {
+      "page": "reorder",
+      "what": "^1 \"الاقتراحات\"$",
+      "why": "How many are suggested is the figure of the page and is written once; the list under it does not count itself again."
+    },
+    {
+      "page": "what-if",
+      "what": "^(أسعار الصرف|افتراضات الضريبة|مشتريات المخزون|سعر الاشتراك|نمو الاشتراكات|تسرّب الاشتراكات|تأخّر سداد العملاء|توقيت سداد الموردين|Exchange rates|Tax assumptions|Inventory purchasing|Subscription (price|growth|churn)|Customer payment delay|Supplier payment timing)",
+      "why": "Each lever that is not modelled stands with its reason in the note under the board, its name and the reason now parted by a dash, where they ran into each other before."
+    },
+    {
+      "page": "what-if",
+      "what": "\"(الآن AED|الآن مرة|الآن)\"|^(الآن # AED|تقديري\\. حتى #)$|^\\d{4}-\\d\\d-\\d\\d \"تقديري حتى\"$|^GET /enterprise/views/what-if/models/group\\?.*currency=AED|^POST /enterprise/views/what-if/models/group/run\\?",
+      "why": "In the release before the tour had left the currency of reports on AED and all companies chosen, and here it had not. The same question asked in KWD gives the same levers, each with what it is now, and the day they are known until stands once with the name of the question."
+    },
+    {
+      "page": "what-if",
+      "what": "^\"خط الأرز الأمريكتين ذ\\.م\\.م, .* \\(text\\)$",
+      "why": "The levers of a second company come when all companies are chosen in the piece of the question; the tour chose one here."
+    },
+    {
+      "page": "what-if",
+      "what": "^السيناريوهات المحفوظة$|^\"حدّد الحالة المتحفظة والمتفائلة\" \\(checkbox\\)$|^\"(يبدأ في|من يقول ذلك)\" \\((date|text)\\)$|^\"(جرّب|إزالة)\"",
+      "why": "When it begins, who says so and the outer cases of one's own stand in one fold under the form that says what is in it. The kept ones stand under the question, and where none is kept that is one line. One act tries it, and a part somebody added is taken away in its own piece."
+    },
+    {
+      "page": "what-if",
+      "what": "^\"نسبة التغيير\" \\(number\\)$",
+      "why": "A press on a step answers at once; the field for another number comes with the name of the lever or beside the answer."
+    },
+    {
+      "page": "what-if",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is \"كل الشركات\" now$",
+      "why": "The sheet of companies and days stands open there: its first choice is all companies."
+    },
+    {
+      "page": "what-if",
+      "what": "^POST /analytics/what-if sends .*\"change_percent\":0",
+      "why": "The levers that were pressed in the two tours are not the same ones; what is sent has the same form."
+    },
+    {
+      "page": "frame",
+      "what": "^\"[^\"]+\" to /(customers|purchase-orders|suppliers|invoices|payments|products|stock|deliveries|reports|targets|exports|definitions|admin/)|^الاستراتيجية$|^the link to /admin/users was called",
+      "why": "The pages of the business and of the settings stand in the map of the whole house, each in the list that the block of its centre opens (all twenty-nine were looked for there and found), and the rail names the settings by the name of their centre. Among these few pages the tour met the opened map on one of them, so it counted it with that page and not with the frame."
+    },
+    {
+      "page": "frame",
+      "what": "^\"(light|dark|English|العربية)\" \\(button\\)$|^(المظهر|Theme)$|^\"العربية\" is \"العربية ",
+      "why": "The look and the language are chosen in the menu of the person, on every page. Among these few pages the tour met that menu on the budgets and counted it with that page; the other button in Arabic is the language of a label in the budgets."
+    }
+  ],
+  "faults": [
+    {
+      "page": "budgets",
+      "kind": "language",
+      "what": "Majlis Social example",
+      "why": "The name of an invented advertising account as it was typed where the account is connected; the server puts it into its Arabic sentence as it stands."
     }
   ]
 }

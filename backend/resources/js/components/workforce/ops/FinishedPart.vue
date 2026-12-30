@@ -13,7 +13,7 @@ const word = (key) => t(`workforce.ops.day.${key}`);
 <template>
   <Tile :title="word('finished')" hue="teal" :grips="grips">
     <DayRows :rows="rows" :count="count" :all="all">
-      <template #default="{ row }"><OpenableLink v-if="row.result" :to="`/workforce/results/${row.result}`">{{ word('result') }}</OpenableLink><span v-else>{{ word('noResult') }}</span></template>
+      <template #under="{ row }"><OpenableLink v-if="row.result" :to="`/workforce/results/${row.result}`">{{ word('result') }}</OpenableLink><span v-else>{{ word('noResult') }}</span></template>
     </DayRows>
   </Tile>
 </template>

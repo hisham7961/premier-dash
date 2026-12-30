@@ -343,7 +343,8 @@ test('a report says that it exists to everybody and who it is about only to thos
     assert.match(shown, /What happened\nAn invented account\./);
     // What nobody recorded is one line, and not a row for each of them.
     assert.match(shown, /Not recorded\nWho was affected, Conclusion/);
-    assert.equal(times(shown, 'Not recorded'), 2);
+    // The day it happened and the line under the person; the piece of what holds nothing yet has a name of its own.
+    assert.equal(times(shown.replace('Not recorded yet', ''), 'Not recorded'), 2);
     assert.match(shown, /Move it on/);
 
     const withheld = await visit('/legal/products/reports/1', { '/legal/product-adverse-events/1': report({ personal: MASKED, personal_withheld: true }) }, { permissions: ['legal.view', 'legal.manage_obligations'] });
@@ -369,7 +370,11 @@ const recall = (over = {}) => ({
 });
 
 test('a case tells its whole story, names a batch the books do not hold, and says that nothing is sent', async () => {
-    const text = await visit('/legal/products/recalls/1', { '/legal/product-recalls/1': recall() });
+    const text = await visit('/legal/products/recalls/1', { '/legal/product-recalls/1': recall(), '/legal/products/39/batches': batches() });
+
+    // What can still be held back is the stock of its own batches, and what went out of them is said to be unknown.
+    assert.match(text, /Still with us of its batches\nLOT-1\b/);
+    assert.match(text, /1,719/);
 
     assert.match(text, /The books hold no batch named LOT-9 for this product\./);
     assert.doesNotMatch(text, /no batch named LOT-1 /);
@@ -382,6 +387,7 @@ test('a case tells its whole story, names a batch the books do not hold, and say
 test('work is offered only to those who can open the case, and a closed case takes no more of it', async () => {
     await visit('/legal/products/recalls/1', {
         '/legal/product-recalls/1': recall(),
+        '/legal/products/39/batches': batches(),
         '/legal/tasks/people': (request) => { assert.deepEqual(['kind', 'company'].map((key) => request.query.get(key)), ['recall_action', '1']); return { data: [{ id: 8, name: 'Third Person' }] }; },
         'POST /legal/product-recalls/1/tasks': recall(),
     }, {}, async (page) => {
@@ -392,7 +398,7 @@ test('work is offered only to those who can open the case, and a closed case tak
         assert.deepEqual(page.asked.find((request) => request.method === 'POST').body, { title: 'Call the distributor', responsible_user_id: '8' });
     });
 
-    const closed = await visit('/legal/products/recalls/1', { '/legal/product-recalls/1': recall({ is_settled: true, state: 'closed', may_move_to: [] }) });
+    const closed = await visit('/legal/products/recalls/1', { '/legal/product-recalls/1': recall({ is_settled: true, state: 'closed', may_move_to: [] }), '/legal/products/39/batches': batches() });
     assert.doesNotMatch(closed, /Add a task|Draft a text|Move the case on|Ask for approval/);
 });
 
@@ -483,7 +489,7 @@ test('every page reads in Arabic, with its figures where they were written', asy
     const pages = [
         ['/legal/products', { '/legal/product-summary': summary({ expiring: [{ what: 'document', id: 1, kind: 'market_registration', on: '2026-12-10', days: -12, file_id: 7, product_id: 39, product: 'Example Hand Gel 50ml', market: 'Kuwait', market_ar: 'الكويت', role: 'importer' }], expiring_total: 1 }), '/legal/product-priorities': lacking(), '/legal/products': products }, /منذ 12 يوماً/],
         ['/legal/products/files/7', { '/legal/product-files/7': file({ requirements: { researched: true, outstanding: 2, ambiguous: [], rows: [requirement({ subject: 'ingredient', names: 'Example fragrance', limit: '1.000000', unit: 'percent' })] } }) }, /مطلبان ما زالا مفتوحين/],
-        ['/legal/products/recalls/1', { '/legal/product-recalls/1': recall() }, /لا توجد في الدفاتر دفعة باسم LOT-9 لهذا المنتج/],
+        ['/legal/products/recalls/1', { '/legal/product-recalls/1': recall(), '/legal/products/39/batches': batches() }, /لا توجد في الدفاتر دفعة باسم LOT-9 لهذا المنتج/],
         ['/legal/products/reports/1', { '/legal/product-adverse-events/1': report() }, /البلاغ AE-2026-0001/],
         ['/legal/products/39', { '/legal/products/39': whole, '/legal/products/39/batches': batches() }, /المنتج: \S*Example Hand Gel 50ml/],
         ['/legal/products/parties', makers([maker()]), /سارية/],

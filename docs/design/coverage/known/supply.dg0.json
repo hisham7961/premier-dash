@@ -1,0 +1,115 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "deliveries",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(المنفَّذ|Completed)\"",
+      "why": "The day a movement was carried out leads the record that is read beside the list, and is the day of each row once the list is ordered by it; in the other order the row says only that it is done."
+    },
+    {
+      "page": "deliveries",
+      "what": "^\"(كل الأنواع|All types)\" \\(choice\\)$|^the column \"(النوع|Type)\"",
+      "why": "Which way it goes is chosen on the drawing, a group of beads for each kind, and in the sheet of the filters on a phone; in the row it is a word beside the number."
+    },
+    {
+      "page": "deliveries",
+      "what": "^\"(المتأخرة فقط|المتأخرة|Late only)\"",
+      "why": "Only those that are late is one of the pills over the list, called Late, and the lime piece leads to the same with the longest first."
+    },
+    {
+      "page": "deliveries",
+      "what": "^44 \"إجمالاً\"$|^التصفية والترتيب بتاريخ تنفيذ",
+      "why": "The count of the narrowed list leads the page, and the sentence on which day counts stands under the list for the choice that is made; the choice of the day is a field in the bar."
+    },
+    {
+      "page": "deliveries",
+      "what": "^GET /deliveries\\?.*(sort=(number|partner|completed|state)|direction=asc|state\\[\\]=cancel|date_basis=completed|per_page=100|page=2).* by ",
+      "why": "The same can be asked for: the order and its direction, the state, the day that counts, how many to a page and the next page stand in the bar and under the list. The rows are lines and no table, so no heading is pressed for it."
+    },
+    {
+      "page": "deliveries",
+      "what": "^\"(المرجع|المجدول|المنفَّذ|الحالة|Reference|Scheduled|Completed|Status)\" \\(button\\)$|^\"(كل الحالات|التاريخ|All statuses|Date)\" \\(choice\\)$",
+      "why": "On a phone the order of the rows, the state and the day that counts are chosen in one sheet beside the search."
+    },
+    {
+      "page": "deliveries",
+      "what": "^the column \"(المرجع|الحالة|Reference|Status)\"|^\"(العميل / المورّد|Customer / supplier)\"|^the link to /deliveries/\\d+ was called \"a row\"",
+      "why": "A row is a line of the day, the party, the number, the state and the way, with how late it is at its end; it opens the record beside the list, which has the link to its own page."
+    },
+    {
+      "page": "delivery",
+      "what": "^the column \"(المنقول|Moved)\" of the table \"(الأصناف|Items)\"$",
+      "why": "What was moved is a column as soon as anything of it has moved. Here nothing has yet, which the way of the delivery in its head says, and the column would be empty in every row."
+    },
+    {
+      "page": "purchase-order",
+      "what": "^(الاستلام|الفوترة|Receipt|Billing)$",
+      "why": "How far it has come and how far it is billed are the second and third station of its way in the head, each in the word of Odoo, and need no label."
+    },
+    {
+      "page": "purchase-order",
+      "what": "\"(المفوتر|Billed)\"",
+      "why": "What is billed stands in a column while a bill is still to come. Here all of it is billed, which the last station of its way says, and the column would repeat the ordered quantity in every row."
+    },
+    {
+      "page": "purchase-orders",
+      "what": "^\"(ابحث برقم الأمر أو المورد أو مرجع المورد|Search by order number, supplier or supplier reference)\" \\(text\\)$",
+      "why": "The search stands in the row over the list and says shorter what it looks in: number, supplier, reference."
+    },
+    {
+      "page": "purchase-orders",
+      "what": "^\"(Order|Supplier|Expected|Status|Receipt|Amount)\" is no column of the table \"Purchase orders\"|^the column \"(الحالة|Receipt)\" of the table|^the table \"(أوامر الشراء|Purchase orders)\" had|^the link to /purchase-orders/\\d+ was called \"a row\"",
+      "why": "A row is a line of the day, the supplier, the number, when it is expected, how far it has come and is billed, with the amount at its end; it opens the order beside the list, which has the link to its own page and a table of its lines."
+    },
+    {
+      "page": "purchase-orders",
+      "what": "^GET /purchase-orders\\?.*(sort=(number|supplier|expected|state|amount)|direction=asc|state\\[\\]=cancel|per_page=100|page=2).* by ",
+      "why": "The same can be asked for: the order and its direction and the state stand in the bar, how many to a page and the next page under the list. The rows are lines and no table, so no heading is pressed for it."
+    },
+    {
+      "page": "purchase-orders",
+      "what": "^(كل الحالات|All statuses)$|^\"(الأمر|تاريخ الطلب|الوصول المتوقع|الحالة|Order|Status)\" \\(button\\)$|^\"(الحالة|الاستلام|Status|Receipt)\" \\(choice\\)$|^\"(المورد|المبلغ|Supplier|Ordered|Expected|Amount)\" is ",
+      "why": "On a phone the order of the rows, the state and the receipt are chosen in one sheet beside the search, and a row holds what the headings named."
+    },
+    {
+      "page": "supplier",
+      "what": "^(الارتباطات المفتوحة|Open commitments)$|\"(الارتباطات المفتوحة|Open commitments)\"",
+      "why": "The two open commitments are a piece each, what is ordered and has not come and what has come without its bill, with the number of orders and the way to them; the word over both is gone."
+    },
+    {
+      "page": "supplier",
+      "what": "^(إجمالي المستحق|Total owed)$|\"Total owed\"",
+      "why": "What is owed in all is the figure of the head, called the open payable, and the ages under it are its parts; it is not written a second time under them."
+    },
+    {
+      "page": "supplier",
+      "what": "^\"السداد\" is no column",
+      "why": "Whether a bill is paid is said once under the list where it holds for all of them, and in the row where it does not."
+    },
+    {
+      "page": "suppliers",
+      "what": "^\"(ابحث بالاسم أو البريد أو الهاتف أو الرقم الضريبي|Search by name, email, phone or tax number)\" \\(text\\)$",
+      "why": "The search stands in the row over the list and says shorter what it looks in: name, email, phone, tax number."
+    },
+    {
+      "page": "suppliers",
+      "what": "^the column \"(الموقع|Location)\" of the table \"(الموردون|Suppliers)\"$",
+      "why": "The city stands under the name of the supplier in every row."
+    },
+    {
+      "page": "suppliers",
+      "what": "^\"(الرصيد المستحق \\(KWD\\)|آخر طلب|Open payable \\(KWD\\)|Last order)\" \\(button\\)$",
+      "why": "On a phone the rows are cards without headings; by which figure they are ordered is chosen in the sheet beside the search."
+    },
+    {
+      "page": "deliveries",
+      "what": "^the table \"(التسليمات|Deliveries)\" had 100 rows and has 25$",
+      "why": "The tour set how many stand on a page and looked before they were there; asked for a hundred, the list holds a hundred."
+    },
+    {
+      "page": "deliveries",
+      "what": "^\"Status\" is \"Compliance status\" now$",
+      "why": "On a phone the rows have no headings, so the state is chosen, and ordered by, in the sheet beside the search. The other name is that of a page in the menu."
+    }
+  ]
+}

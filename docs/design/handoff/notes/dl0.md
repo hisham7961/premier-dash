@@ -20,3 +20,5 @@
 - A request on `approvals` has one press, at the end of its row.
 - A folded row of a table lets its name wrap even where the column is kept on one line elsewhere, and an amount known between two bounds wraps too.
 - `late` in the old clothes is excused in the lines of the pages that are led by a word, a day or a name.
+- `risks` as it stands now has no proof yet: its tour walks about forty choices of the grid and the filters at every window and takes over two hours; both runs were cancelled before they handed anything over. What the older comparison named was looked for on the page by hand.
+- The mark `More pages below` in the map does nothing at the end of the map; the tour called it dead once on `approvals`. It belongs to `PageMap`.

@@ -1,0 +1,73 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "customer",
+      "what": "^(إجمالي المستحق|Total open)$|^[-\\d.]+ \"Total open\"",
+      "why": "The sum of what is open is the figure of the head now, called the open balance, and the ages under it are its parts; it is not written a second time under them."
+    },
+    {
+      "page": "customer",
+      "what": "^(مؤكد|Confirmed)$|\"(الحالة|Status)\"",
+      "why": "Every order of the list stands confirmed, so the state is said once under the list, \"each is confirmed unless it says otherwise\", and is no column of the same word."
+    },
+    {
+      "page": "customer",
+      "what": "^\\d+ \"(NordMed|Medora|Orion|Crescent) .*(آخر )?يوماً\"$",
+      "why": "The number is of the days in the words of the pack or of the period beside the product; the products bought stand under Recent movement as before, each with its quantity and value."
+    },
+    {
+      "page": "customers",
+      "what": "^(.*فرد|.*Individual)$",
+      "why": "A person is told from a firm by the word under the name, in a line of its own; before it stood in the same line, so that the two were read as one word."
+    },
+    {
+      "page": "customers",
+      "what": "^\"(ابحث بالاسم أو البريد أو الهاتف أو الرقم الضريبي|Search by name, email, phone or tax number)\" \\(text\\)$",
+      "why": "The search stands in the row over the list and says shorter what it looks in: name, email, phone, tax number."
+    },
+    {
+      "page": "customers",
+      "what": "^\"(أي العملاء|Which customers)\" \\(choice\\)$",
+      "why": "Which customers is chosen by the pills over the list, a press for each choice with how many it holds, in place of a select that hid them."
+    },
+    {
+      "page": "customers",
+      "what": "^محسوبة من # إلى # ، وليس للمدة المختارة\\.$",
+      "why": "The days it is counted from stand beside the name of the drawing, and under it the sentence that they are not those of the chosen period."
+    },
+    {
+      "page": "customers",
+      "what": "^\"(جدد|وفاء محتمل) 0 0\\.000\" \\(button\\)$",
+      "why": "A segment nobody is in is named in the drawing with its nought, and is no press, for there is nobody to show."
+    },
+    {
+      "page": "customers",
+      "what": "^the column \"الدرجات \\(الحداثة والتكرار والقيمة\\)\"",
+      "why": "The three scores stand each under its own name in the row, so the heading needs not say in which order they are read."
+    },
+    {
+      "page": "customers",
+      "what": "^\"(الرصيد المستحق \\(KWD\\)|آخر طلب|Open balance \\(KWD\\)|Last order)\" \\(button\\)$|^the column \"(الموقع|Location)\" of the table \"(العملاء|Customers)\"$",
+      "why": "On a phone the row says the name, the place and the two amounts under each other; by which of them the rows are ordered is chosen in the sheet beside the search."
+    },
+    {
+      "page": "customers",
+      "what": "^\\d \"الدرجات \\(الحداثة والتكرار والقيمة\\)\"$",
+      "why": "Each of the three scores is read under its own name in the row, recency, frequency, value, and no longer under one heading for the three."
+    },
+    {
+      "page": "customers",
+      "what": "^PUT /companies/selection sends",
+      "why": "The tour left another choice of companies behind it. The choice is sent in the same form."
+    }
+  ],
+  "faults": [
+    {
+      "page": "customers",
+      "kind": "language",
+      "what": "طارق",
+      "why": "The name of an invented customer as somebody typed it in Odoo, Tariq Al Sabah; that a seat of the workforce with the same first name has an English one says nothing of this record."
+    }
+  ]
+}

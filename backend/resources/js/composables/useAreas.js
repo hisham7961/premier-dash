@@ -31,7 +31,8 @@ export function useAreas() {
     const { t } = useI18n();
 
     const areas = computed(() => {
-        const path = route?.path ?? '/';
+        // Before the address has been read nobody stands anywhere yet: that is not the first page.
+        const path = route?.matched?.length === 0 ? '' : route?.path ?? '/';
         const groups = menuOf(t, terminology, auth.legalWaiting).map((group) => ({
             key: group.key,
             icon: group.icon,

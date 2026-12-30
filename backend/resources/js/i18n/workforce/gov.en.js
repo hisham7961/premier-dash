@@ -71,7 +71,7 @@ export default {
     emergency: {
         subtitle: 'Put work to rest and let it go on. Nothing is deleted by it, and every other center goes on.',
         standing: 'What rests now', nothingRests: 'Nothing rests. Every employee at work may work.', before: 'What rested before',
-        put: 'Put to rest', putNote: 'You read first what would stand still. It takes your password.', restsAlready: 'It rests already.', stopOffice: 'Stop the office', kept: 'Task no. {n}, about a record that is not open to you',
+        put: 'Put to rest', putNote: 'You read first what would stand still. It takes your password.', noneOf: 'Of these there is none to pause now: {names}.', restsAlready: 'It rests already.', stopOffice: 'Stop the office', kept: 'Task no. {n}, about a record that is not open to you',
         scopes: {
             office: { name: 'The whole office', says: 'A pause can be lifted by whoever may set one. A stop is lifted only by somebody who governs, with a reason.', act: 'Pause the office' },
             department: { name: 'A department', says: 'Its employees, and the departments below it.', act: 'Choose a department', none: 'No department to pause.' },
@@ -94,6 +94,7 @@ export default {
     trail: {
         subtitle: 'Who did what in this office. Nothing in it can be changed.', none: 'Nothing was recorded in this office yet.', noneOfThese: 'Nothing matches this choice.',
         action: 'What happened', person: 'Who', from: 'From', to: 'Until', allActions: 'Everything', allPeople: 'Everybody', another: 'Another act', platform: 'The platform', nothing: 'nothing', fromTo: 'from {from} to {to}',
+        acts: 'Acts', drawn: '{n} of them drawn here',
         columns: { at: 'When', action: 'What happened', by: 'Who', about: 'About', said: 'What changed' }, about: '{kind} no. {n}', record: 'Record',
         kinds: {
             WorkforceOffice: 'Office', WorkforceDeployment: 'Employee', WorkforceDeploymentVersion: 'Version of an employee', WorkforceEmployee: 'Employee', WorkforceDepartment: 'Department', WorkforcePerson: 'Colleague', WorkforcePolicy: 'Rule',

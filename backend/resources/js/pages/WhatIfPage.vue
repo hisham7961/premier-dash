@@ -47,6 +47,7 @@ import { refusalsOf } from '../lib/refusals.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
+import { inOneLine } from '../lib/bilingual.js';
 import DirectionMark from '../components/ui/DirectionMark.vue';
 
 const { t, locale } = useI18n();
@@ -242,15 +243,13 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
             @open-filters="filterOpen = true"
         />
 
-        <BusinessQuestions v-if="mayAsk" ref="business" />
-
         <StateBlock v-if="!isAsking && levers.state.value !== 'ready'" :state="levers.state.value" :rows="3" @retry="levers.load()" />
 
         <template v-else-if="!isAsking">
             <LeadArea
                 :class="{ 'is-untried': !simulated && !isUntried }"
                 :label="simulated && lead ? lead.label : t('whatIf.resultTitle')"
-                :period="simulated ? `${t('whatIf.column.scenario')} \u00b7 ${t('whatIf.estimated')}` : null"
+                :period="simulated ? inOneLine([t('whatIf.column.scenario'), t('whatIf.estimated')], locale) : null"
                 :metric="lead?.scenario ?? null"
                 :statement="simulated && lead ? null : t('whatIf.nothingTried')"
                 :finding="moved"
@@ -369,6 +368,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
             </Sheet>
         </template>
 
+        <BusinessQuestions v-if="mayAsk" ref="business" />
         <p v-if="opens({ name: 'legal.simulator' })" class="elsewhere">
             {{ t('whatIf.withTheLaw') }}
             <router-link :to="{ name: 'legal.simulator' }">{{ t('legal.modules.simulator') }}</router-link>
@@ -386,7 +386,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 .board__row { display: grid; gap: var(--space-1); grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .board__name { grid-column: 1 / -1; min-block-size: var(--frame-touch); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: var(--weight-name); text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; cursor: pointer; }
 .board__step { min-block-size: var(--frame-touch); border: 0; border-radius: var(--corner-pill); background: none; box-shadow: inset 0 0 0 1px var(--hue); color: var(--text); font: inherit; font-size: var(--type-2); font-weight: var(--weight-figure); cursor: pointer; }
-.board__step.is-far { grid-column: span 2; background: var(--hue); color: var(--on); }
+.board__step.is-far { grid-column: span 2; background: var(--hue-deep); color: var(--on); }
 .board__step.is-first-over { margin-inline-start: var(--space-2); }
 .board__step:hover, .board__step.is-far:hover { background: var(--signal); color: var(--on-signal); }
 .board__name:focus-visible, .board__step:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }

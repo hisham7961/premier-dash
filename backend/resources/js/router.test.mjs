@@ -44,7 +44,7 @@ globalThis.document = {
 
 const { createApp } = await import('vue');
 const { createPinia, setActivePinia } = await import('pinia');
-const { createMemoryHistory, createRouter, routerKey } = await import('vue-router');
+const { createMemoryHistory, createRouter, routeLocationKey, routerKey } = await import('vue-router');
 const { routes: table, permissionGuard, placeAfter } = await import('./router.js');
 const { asksOf, PAGES, withPages } = await import('./testing/pages.mjs');
 const { IN_NO_TABLE } = await import('./lib/pages.js');
@@ -344,4 +344,25 @@ test('an address is looked for among the pages once, and whom its page is open t
     may(['sales.view']);
     assert.equal(opens('/orders'), '/orders');
     assert.equal(asked.length, 2);
+});
+
+const { reactive } = await import('vue');
+const { useAreas } = await import('./composables/useAreas.js');
+
+test('until the address has been read nobody stands anywhere, and the frame names no page', () => {
+    reader(['dashboard.view', 'sales.view']);
+    const router = createRouter({ history: createMemoryHistory(), routes: table });
+    const app = createApp({});
+    app.provide(routerKey, router);
+    const route = reactive({ ...router.currentRoute.value });
+    app.provide(routeLocationKey, route);
+    const { here } = app.runWithContext(() => useAreas());
+    const named = () => here.value?.pages.find(({ current }) => current)?.to ?? null;
+
+    assert.equal(route.path, '/', 'the router stands on the first address before it has read one');
+    assert.equal(named(), null);
+    for (const address of ['/', '/orders']) {
+        Object.assign(route, router.resolve(address));
+        assert.equal(named(), address);
+    }
 });

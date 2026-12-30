@@ -88,5 +88,5 @@ watch(said, measure, { flush: 'post' });
 .note-line--open .note__more { margin-inline-start: 0; }
 .note__more:hover { color: var(--text); text-decoration-color: currentColor; }
 /* What a finger meets is larger than what is seen. */
-@media (pointer: coarse) { .note__more { position: relative; } .note__more::after { content: ''; position: absolute; inset: calc(-1 * var(--space-3)); } }
+@media (pointer: coarse) { .note__more { position: relative; display: inline-block; min-block-size: 24px; } .note__more::after { content: ''; position: absolute; inset: calc(-1 * var(--space-3)); } }
 </style>

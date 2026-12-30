@@ -72,7 +72,7 @@ export default {
     emergency: {
         subtitle: 'إيقاف العمل والإذن باستئنافه. لا يُحذف شيء بذلك، وتستمر بقية المراكز.',
         standing: 'المتوقف الآن', nothingRests: 'لا شيء متوقف. ويجوز لكل موظف على رأس عمله أن يعمل.', before: 'ما أُوقف سابقاً',
-        put: 'الإيقاف', putNote: 'تقرأ أولاً ما سيتوقف. ويحتاج إلى كلمة مرورك.', restsAlready: 'متوقف بالفعل.', stopOffice: 'إيقاف المكتب', kept: 'المهمة رقم {n}، عن سجل ليس متاحاً لك',
+        put: 'الإيقاف', putNote: 'تقرأ أولاً ما سيتوقف. ويحتاج إلى كلمة مرورك.', restsAlready: 'متوقف بالفعل.', noneOf: 'لا يوجد الآن ما يُوقف من هذه: {names}.', stopOffice: 'إيقاف المكتب', kept: 'المهمة رقم {n}، عن سجل ليس متاحاً لك',
         scopes: {
             office: { name: 'المكتب كله', says: 'الإيقاف المؤقت يرفعه كل من يحق له وضعه. أما الإيقاف فلا يرفعه إلا من يتولى الحوكمة، مع ذكر السبب.', act: 'إيقاف المكتب مؤقتاً' },
             department: { name: 'قسم', says: 'موظفوه والأقسام التابعة له.', act: 'اختيار قسم', none: 'لا قسم يمكن إيقافه.' },
@@ -96,6 +96,7 @@ export default {
     trail: {
         subtitle: 'من فعل ماذا في هذا المكتب. ولا يمكن تغيير شيء فيه.', none: 'لم يُسجَّل شيء في هذا المكتب بعد.', noneOfThese: 'لا شيء يطابق هذا الاختيار.',
         action: 'ما حدث', person: 'من', from: 'من يوم', to: 'حتى يوم', allActions: 'كل شيء', allPeople: 'الجميع', another: 'إجراء آخر', platform: 'المنصة', nothing: 'لا شيء', fromTo: 'من {from} إلى {to}',
+        acts: 'الإجراءات', drawn: 'المرسوم منها هنا {n}',
         columns: { at: 'متى', action: 'ما حدث', by: 'من', about: 'بشأن', said: 'ما تغيّر' }, about: '{kind} رقم {n}', record: 'سجل',
         kinds: {
             WorkforceOffice: 'مكتب', WorkforceDeployment: 'موظف', WorkforceDeploymentVersion: 'إصدار موظف', WorkforceEmployee: 'موظف', WorkforceDepartment: 'قسم', WorkforcePerson: 'زميل', WorkforcePolicy: 'قاعدة',

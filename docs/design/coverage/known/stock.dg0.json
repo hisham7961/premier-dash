@@ -70,6 +70,21 @@
       "page": "stock",
       "what": "^GET /inventory/(balances|by-item|lots)\\?.*sort=(quantity|places|lot|expiry), by a press$",
       "why": "The headings of the tables and the choice of the order beside the search ask the same, by quantity, places, batch and day; the tour now spends its presses on the shelves and the block of batches first."
+    },
+    {
+      "page": "stock",
+      "what": "^\"الكمية الموجودة فعلياً\" \\(checkbox\\)$",
+      "why": "Only what is on the shelf is the first of two pills over the list, and is on from the start as the box was."
+    },
+    {
+      "page": "stock",
+      "what": "^\"الترتيب حسب\" \\(choice\\)$",
+      "why": "On a phone the order of the rows is chosen in the sheet beside the search, under the same names."
+    },
+    {
+      "page": "stock",
+      "what": "^\"Quantity on hand\" \\(checkbox\\)$|^\"Sort by\" \\(choice\\)$",
+      "why": "Only what is on the shelf is the first of two pills over the list and is on from the start; on a phone the order of the rows is chosen in the sheet beside the search, under the same names."
     }
   ]
 }
