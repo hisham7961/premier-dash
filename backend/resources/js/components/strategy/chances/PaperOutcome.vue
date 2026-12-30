@@ -90,7 +90,7 @@ const criteria = computed(() => props.shown.criteria.map((one) => {
 .tests h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .tests__scale { position: relative; block-size: 40px; margin-block: var(--space-6) var(--space-1); border-block-end: 2px solid var(--ring-rest); }
 .tests__range { position: absolute; inset-block-start: 6px; block-size: 26px; }
-.tests__base { position: absolute; inset-block: 0 4px; inline-size: 4px; margin-inline-start: -2px; border-radius: 2px; background: var(--text); }
+.tests__base { position: absolute; inset-block: 0 4px; inline-size: 4px; margin-inline-start: -2px; border-radius: var(--corner-mark); background: var(--text); }
 .tests__bound { position: absolute; inset-block: 0; border-inline-start: 2px dashed var(--amber-hue); }
 .tests__bound small { position: absolute; inset-block-end: 100%; inset-inline-start: 0; translate: -50%; font-size: var(--type-1); font-style: normal; line-height: var(--leading-head); white-space: nowrap; color: var(--text-2); }
 .tests dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: 0; direction: ltr; }

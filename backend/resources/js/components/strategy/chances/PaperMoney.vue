@@ -17,6 +17,7 @@ import StatusChip from '../../StatusChip.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatBucket, formatNumber, sumDecimalStrings } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
+import { decimalsOf } from '../../../lib/money.js';
 import { sumOf } from '../../../lib/strategy/chances.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -91,7 +92,7 @@ const lineRows = computed(() => (way.value.plan?.lines ?? []).map((line) => ({ .
     <NothingYet v-if="!way" :text="word('noMoney')" />
     <div v-else class="money">
       <div v-if="ways.length > 1" class="tabs"><SegmentedTabs :options="tabs" :model-value="way.key" :aria-label="word('which')" @update:model-value="picked = $event" /></div>
-      <Course v-if="steps.length > 1" :key="way.key" :steps="steps" :lines="course" :band="band" :band-name="band ? t('strategy.markets.entry.cashBand') : null" :currency="figures.currency" :decimals="0" :height="260" :label="word('cashTitle')" :unsure-name="t('outlook.estimate')" />
+      <Course v-if="steps.length > 1" :key="way.key" :steps="steps" :lines="course" :band="band" :band-name="band ? t('strategy.markets.entry.cashBand') : null" :currency="figures.currency" :decimals="decimalsOf(dated[0].cash_so_far)" :height="260" :label="word('cashTitle')" :unsure-name="t('outlook.estimate')" />
       <ExplainNotes :title="t('strategy.parts.chart.method')" :notes="[word('cashHow'), word('cashEstimate')]" />
       <ProjectFigures :figures="figures" :name="way.title" />
       <FoldedPart :label="word('months.title')"><p class="note">{{ word('months.note') }}</p><DataTable :columns="monthColumns" :rows="monthRows" :most="13" /></FoldedPart>

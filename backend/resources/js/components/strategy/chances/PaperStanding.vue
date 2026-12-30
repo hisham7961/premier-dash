@@ -14,6 +14,7 @@ import { onSignal } from '../../../lib/signal.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({
     paper: { type: Object, required: true },
@@ -28,7 +29,8 @@ const auth = useAuthStore();
 const word = (key, values) => t(`strategy.chances.paper.${key}`, values);
 const shown = computed(() => props.paper.shown);
 const review = computed(() => shown.value.review ?? (props.isNewest ? props.paper.review : null));
-const answers = computed(() => props.isNewest && review.value?.value === 'waiting' && auth.can('strategy.approve') && props.paper.opportunity !== null);
+const opens = useOpenable();
+const answers = computed(() => props.isNewest && review.value?.value === 'waiting' && auth.can('strategy.approve') && props.paper.opportunity !== null && opens(`/strategy/pipeline/${props.paper.opportunity.id}`));
 const look = computed(() => (answers.value || props.mayWrite ? onSignal(true) : review.value?.value === 'approved' && props.isNewest ? { hue: 'teal' } : onSignal(false)));
 const facts = computed(() => [
     { key: 'until', label: word('until'), value: shown.value.content.until ? formatDate(shown.value.content.until, locale.value) : null, sentence: true },

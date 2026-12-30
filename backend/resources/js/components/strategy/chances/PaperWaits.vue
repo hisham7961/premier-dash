@@ -13,10 +13,12 @@ import { onSignal } from '../../../lib/signal.js';
 import { sentencesOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({ papers: { type: Array, required: true }, grips: { type: Object, default: () => ({}) } });
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
+const opens = useOpenable();
 const word = (key, values) => t(`strategy.chances.papers.${key}`, values);
 const first = computed(() => firstPaper(props.papers));
 const waits = computed(() => first.value?.review.value === 'waiting');
@@ -33,7 +35,7 @@ const act = computed(() => word(!isYours.value ? 'read' : waits.value ? 'readAnd
     <p v-for="line in sentencesOf(first.verdict?.because ?? [], locale)" :key="line">{{ isolateFigures(line) }}</p>
     <p class="waits__sum"><small>{{ word('columns.needed') }}</small>{{ isolateFigures(sumOf(first.needed, locale) ?? word('notWorkedOut')) }}</p>
     <p v-if="others > 0">{{ isolateFigures(tn('strategy.chances.papers.alsoWait', others, { n: formatNumber(others, { locale }) })) }}</p>
-    <p class="waits__act"><UiButton variant="primary" :to="`/strategy/papers/${first.id}`" :aria-label="`${act}: ${first.name}`">{{ act }}</UiButton></p>
+    <p v-if="opens(`/strategy/papers/${first.id}`)" class="waits__act"><UiButton variant="primary" :to="`/strategy/papers/${first.id}`" :aria-label="`${act}: ${first.name}`">{{ act }}</UiButton></p>
   </Tile>
 </template>
 

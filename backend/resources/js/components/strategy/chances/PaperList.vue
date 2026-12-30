@@ -87,7 +87,7 @@ const rows = computed(() => props.papers.map((one, at) => ({
 .paper__thread { position: absolute; inset-block-start: calc(50% - 8px); block-size: 16px; }
 .paper__track small { position: absolute; inset-block-start: calc(50% + 10px); inset-inline-end: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
 /* A sheet with its corner turned down: whole where it holds, an outline where it is a draft. */
-.paper__sheet { position: absolute; inset-block-start: calc(50% - 19px); display: grid; place-items: center; inline-size: 30px; block-size: 38px; border-radius: 4px; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); color: var(--on); background: var(--hue); }
+.paper__sheet { position: absolute; inset-block-start: calc(50% - 19px); display: grid; place-items: center; inline-size: 30px; block-size: 38px; border-radius: var(--corner-mark); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); color: var(--on); background: var(--hue); }
 .paper__track small.is-before { inset-block-start: calc(50% - 2em); margin-inline-end: var(--space-2); }
 .is-draft .paper__sheet { background: var(--text-3); }
 .paper__sum { justify-self: end; font-size: var(--type-4); font-weight: var(--weight-figure); white-space: nowrap; }
