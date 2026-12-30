@@ -81,6 +81,31 @@
       "phonepart:HeldFields": "the subjects of one place as a line of fields, pressed as a whole row"
     }
   },
+  "phone:WriteRuleScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What does the rule I am writing say so far, and what is still missing before it can be saved as a draft?",
+      "leads": "The rule itself on black as one clause, live over every step: on whom it falls, a stem, what it lays down; the step of six grips into it.",
+      "why": "Seven steps of bare boxes became six under the clause they build: what it looks at stands with whom it reaches, for a condition needs both; of what it gives only the asked and filled boxes stand open and one line names the rest; the kind of rule is asked before its name and the days before the name of the version. A part of the clause is pressed to be put right, and a draft that is corrected opens where it is read through instead of on step one."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:legal.law.addCondition": {
+        "words": "one condition in three questions, and with it whether it holds where this is not so, which was a switch under every row",
+        "looked": "ml2 opened it from Whom it reaches on the draft of version 132"
+      },
+      "phonesheet:legal.law.addLook": "one thing the rule needs to know; asked first where the rule looks at nothing, since no condition can stand without it",
+      "phonesheet:legal.law.caseOf": "made-up facts and what the rule should say for them, in the order they are thought of",
+      "phonepart:ConditionEditor": {
+        "words": "a condition is a row that opens and carries its own removal; all or one of them is a segment over them and a group inside hangs on a stem of the clause",
+        "looked": "ml2 opened it in the step Whom it reaches, with a group added"
+      }
+    }
+  },
   "phonepart:CaseRow": {
     "rethought": {
       "by": "ml2",

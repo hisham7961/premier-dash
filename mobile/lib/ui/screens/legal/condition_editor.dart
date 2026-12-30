@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/papers.dart';
 import '../../../models/rule_writing.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'rule_asks.dart';
@@ -37,14 +37,17 @@ class ConditionEditor extends StatelessWidget {
   /// One condition, asked for on a sheet of its own: a new one, or [held] to put right.
   Future<void> _write(BuildContext context, [RulePart? held]) async {
     final strings = Strings.of(context);
-    List<FormAsk> of(Json answers) => asks.condition(reads, answers);
+    List<FormAsk> of(Json answers) => [
+      ...asks.condition(reads, answers),
+      if (answers['input'] != null) FormAsk.yes(_not, strings('legal.law.not')),
+    ];
 
     final said = await showSheet<Json>(
       context,
       FormSheet(
         title: strings(held == null ? 'legal.law.addCondition' : 'legal.law.correctCondition'),
         action: strings('legal.law.keepLook'),
-        held: held?.said ?? const {},
+        held: {...?held?.said, if (held?.not ?? false) _not: true},
         asks: of,
         settle: (_, answers) => asks.settleCondition(reads, answers),
         send: (answers) async => saidBy(of, answers),
@@ -52,57 +55,69 @@ class ConditionEditor extends StatelessWidget {
     );
     if (said == null) return;
 
-    held == null ? group.parts.add(RulePart.condition(said)) : held.said = said;
+    final not = said.remove(_not) == true;
+    held == null
+        ? group.parts.add(RulePart.condition(said, not: not))
+        : (held
+            ..said = said
+            ..not = not);
     onChanged();
   }
+
+  /// The question whether it holds where the condition is not so. It is asked with the condition and kept beside it.
+  static const _not = 'not';
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final parts = group.parts;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
       children: [
         if (parts.length > 1)
-          ChoiceField(
-            label: strings('legal.law.together'),
-            value: group.op,
-            required: true,
-            choices: [
-              for (final one in choicesOf(strings, asks.offers['operators']))
-                if (const {'all', 'any'}.contains(one.$1)) one,
-            ],
-            onChanged: (op) {
-              group.op = op;
-              onChanged();
-            },
-          ),
-        if (parts.isEmpty)
-          ProseText(
-            strings(deep == 1 ? 'legal.law.everybody' : 'legal.law.emptyGroup'),
-            style: theme.textTheme.bodyMedium,
-          ),
-        for (final part in parts) _part(context, strings, part),
-        Wrap(
-          spacing: 16,
-          runSpacing: 4,
-          children: [
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-              onPressed: reads.isEmpty ? null : () => _write(context),
-              child: Text(strings('legal.law.addCondition'), textAlign: TextAlign.center),
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.two),
+            child: Semantics(
+              label: strings('legal.law.together'),
+              container: true,
+              explicitChildNodes: true,
+              child: Segments<String>(
+                isWide: true,
+                chosen: group.op ?? 'all',
+                choices: [
+                  for (final one in choicesOf(strings, asks.offers['operators']))
+                    if (const {'all', 'any'}.contains(one.$1)) (one.$1, one.$2),
+                ],
+                onChoose: (op) {
+                  group.op = op;
+                  onChanged();
+                },
+              ),
             ),
-            if (deep < _deepest && reads.isNotEmpty)
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+          ),
+        if (parts.isEmpty && deep > 1)
+          ProseText(strings('legal.law.emptyGroup'), style: context.type.bodySmall),
+        for (final part in parts)
+          part.isGroup ? _group(strings, part) : _one(context, strings, part),
+        const SizedBox(height: Space.two),
+        Wrap(
+          spacing: Space.two,
+          runSpacing: Space.two,
+          children: [
+            Act(
+              strings('legal.law.addCondition'),
+              sign: Signs.add,
+              onPressed: reads.isEmpty ? null : () => _write(context),
+            ),
+            if (deep < _deepest && parts.isNotEmpty && reads.isNotEmpty)
+              Act(
+                strings('legal.law.addGroup'),
+                kind: ActKind.plain,
                 onPressed: () {
                   parts.add(RulePart.group(group.op == 'all' ? 'any' : 'all'));
                   onChanged();
                 },
-                child: Text(strings('legal.law.addGroup'), textAlign: TextAlign.center),
               ),
           ],
         ),
@@ -110,67 +125,80 @@ class ConditionEditor extends StatelessWidget {
     );
   }
 
-  Widget _part(BuildContext context, Strings strings, RulePart part) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final lacking = part.isGroup
-        ? const <String>[]
-        : unanswered((answers) => asks.condition(reads, answers), part.said);
+  Widget _remove(Strings strings, RulePart part, [String? name]) => RoundAct(
+    Signs.close,
+    says: [strings('legal.law.removeCondition'), ?name].join(': '),
+    onPressed: () {
+      group.parts.remove(part);
+      onChanged();
+    },
+  );
 
-    return Container(
-      padding: const EdgeInsetsDirectional.only(start: 12),
-      decoration: BoxDecoration(
-        border: BorderDirectional(
-          start: BorderSide(color: colors.muted.withValues(alpha: 0.3), width: 2),
+  Widget _one(BuildContext context, Strings strings, RulePart part) {
+    final lacking = unanswered((answers) => asks.condition(reads, answers), part.said);
+    final words = asks.inWords(part.said, reads);
+
+    return Row(
+      spacing: Space.two,
+      children: [
+        Expanded(
+          child: EntryRow(
+            name: words,
+            about: part.not ? strings('legal.law.not') : null,
+            beneath: lacking.isEmpty
+                ? null
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: NewsMark(
+                      strings('legal.form.needed', {'fields': formatsOf(context).list(lacking)}),
+                      news: News.critical,
+                    ),
+                  ),
+            way: Signs.pencil,
+            onTap: () => _write(context, part),
+          ),
         ),
+        _remove(strings, part, words),
+      ],
+    );
+  }
+
+  /// A group inside the group: a stem along all that belongs to it.
+  Widget _group(Strings strings, RulePart part) => Builder(
+    builder: (context) => Container(
+      margin: const EdgeInsets.symmetric(vertical: Space.two),
+      padding: const EdgeInsetsDirectional.only(start: Space.three),
+      decoration: BoxDecoration(
+        border: BorderDirectional(start: BorderSide(color: context.hues.sky.hue, width: 2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
         children: [
-          if (part.isGroup)
-            ConditionEditor(
-              group: part,
-              reads: reads,
-              asks: asks,
-              onChanged: onChanged,
-              deep: deep + 1,
-            )
-          else
-            ProseText(asks.inWords(part.said, reads), style: theme.textTheme.bodyLarge),
-          if (lacking.isNotEmpty)
-            ProseText(
-              strings('legal.form.needed', {'fields': formatsOf(context).list(lacking)}),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.negative),
-            ),
-          SwitchListTile(
-            title: Text(strings('legal.law.not'), style: theme.textTheme.bodyMedium),
-            contentPadding: EdgeInsets.zero,
-            value: part.not,
-            onChanged: (not) {
-              part.not = not;
-              onChanged();
-            },
-          ),
-          Wrap(
-            spacing: 16,
+          Row(
             children: [
-              if (!part.isGroup)
-                TextButton(
-                  onPressed: () => _write(context, part),
-                  child: Text(strings('legal.source.correct')),
+              Expanded(
+                child: SwitchListTile(
+                  title: Text(strings('legal.law.not'), style: context.type.bodyMedium),
+                  contentPadding: EdgeInsets.zero,
+                  value: part.not,
+                  onChanged: (not) {
+                    part.not = not;
+                    onChanged();
+                  },
                 ),
-              TextButton(
-                onPressed: () {
-                  group.parts.remove(part);
-                  onChanged();
-                },
-                child: Text(strings('legal.law.removeCondition')),
               ),
+              _remove(strings, part),
             ],
+          ),
+          ConditionEditor(
+            group: part,
+            reads: reads,
+            asks: asks,
+            onChanged: onChanged,
+            deep: deep + 1,
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }

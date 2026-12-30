@@ -1,5 +1,6 @@
-/// Writing a rule, or putting a draft of one right, a step at a time: what it decides, what it looks
-/// at, whom it reaches, what it gives, the days it covers and the cases it has to pass.
+/// Writing a rule, or putting a draft of one right, a step at a time: what it decides, whom it reaches by what it looks
+/// at, what it gives, the days it covers and the cases it has to pass. Over every step stands the rule as it reads so
+/// far, and a press on a part of it leads to its questions. One that is put right opens where it is read through.
 ///
 /// It is built from the server's grammar, choice by choice. Nothing is sent before the last step, and
 /// what is saved then is a draft that applies to nobody. The text it rests on is named on its own page.
@@ -14,22 +15,19 @@ import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../../models/rule_writing.dart';
 import '../../../models/sources.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../kit/panes.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show RowTile, RowsCard;
 import 'condition_editor.dart';
+import 'law_drawings.dart';
 import 'law_pieces.dart';
-import 'market_pieces.dart' show NothingYet;
 import 'paper_pieces.dart';
 import 'rule_asks.dart';
+import 'rule_so_far.dart';
 
 enum _Step {
   decides('legal.law.whatDecides'),
-  looksAt('legal.law.reads'),
   reaches('legal.law.asks'),
   gives('legal.law.gives'),
   days('legal.law.whichDays'),
@@ -66,7 +64,13 @@ class WriteRuleScreen extends StatefulWidget {
 
 class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
   RuleDraft? _draft;
-  _Step _step = _Step.decides;
+  late _Step _step = widget.correct == null ? _Step.decides : _Step.check;
+
+  /// It has been read through once, so whoever puts a part of it right goes back there and not on to the next part.
+  late bool _isRead = widget.correct != null;
+
+  /// The questions of a step that stand open: the ones that have to be answered, and those that were when it was opened.
+  Set<String> _open = {};
   bool _changed = false;
 
   /// The steps somebody has left. What is missing on one is said from then on, and not before.
@@ -103,7 +107,19 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
   void _go(_Step step) => setState(() {
     _seen.add(_step);
     _step = step;
+    _isRead = _isRead || step == _Step.check;
+    _open = {
+      for (final MapEntry(:key, :value) in _answersOf(step).entries)
+        if ('${value ?? ''}'.trim().isNotEmpty) key,
+    };
   });
+
+  Json _answersOf(_Step step) => switch (step) {
+    _Step.decides => _draft!.about,
+    _Step.gives => _draft!.outcome,
+    _Step.days => _draft!.days,
+    _ => const {},
+  };
 
   // ─── What it says so far ───
 
@@ -189,6 +205,8 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
       );
     }
 
+    final foot = _foot(strings);
+
     return AsksBeforeLeaving(
       changed: _changed,
       child: Scaffold(
@@ -198,55 +216,138 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
           // Each step is read from its top.
           key: ValueKey(_step),
           padding: pageRoom(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              ProseText(
-                strings('legal.law.stepOf', {
-                  'n': isolated('${_step.index + 1}'),
-                  'm': isolated('${_Step.values.length}'),
-                }),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              ..._parts(strings, draft),
-            ],
+          child: LayoutBuilder(
+            builder: (context, room) => room.maxWidth >= _twoColumns
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Space.two,
+                    children: [
+                      Expanded(child: _soFar(draft, foot)),
+                      Expanded(child: _asked(strings, draft)),
+                    ],
+                  )
+                : Gripping.isFor(context)
+                ? Gripping(
+                    above: (grip) => _soFar(draft, foot, grip),
+                    below: (grip) => _asked(strings, draft, grip),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.two,
+                    children: [_soFar(draft, foot), _asked(strings, draft)],
+                  ),
           ),
         ),
       ),
     );
   }
 
+  /// From this much room on the rule stands beside its questions, and not over them.
+  static const double _twoColumns = 680;
+
+  /// Leads to [step], where the reader does not stand on it already.
+  VoidCallback? _to(_Step step) => busy || _step == step ? null : () => _go(step);
+
+  Widget _soFar(RuleDraft draft, Widget foot, [Cuts? grip]) => RuleSoFar(
+    draft: draft,
+    asks: _asks,
+    given: _givenInWords(draft),
+    isWhole: _step == _Step.check,
+    isFallsSaid: _isRead || _seen.contains(_Step.reaches),
+    onName: _to(_Step.decides),
+    onFalls: _to(_Step.reaches),
+    onGives: _to(_Step.gives),
+    grip: grip,
+    foot: grip == null
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [if (!_isRead) _way, foot],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              if (!_isRead) _way,
+              FractionallySizedBox(
+                widthFactor: 0.46,
+                alignment: AlignmentDirectional.centerStart,
+                child: foot,
+              ),
+            ],
+          ),
+  );
+
+  Widget get _way => ExcludeSemantics(
+    child: WayMarks([
+      for (final step in _Step.values)
+        step.index < _step.index ? 'done' : (step == _step ? 'now' : 'open'),
+    ]),
+  );
+
+  String? _daysInWords(Strings strings, RuleDraft draft) => draft.days['effective_from'] == null
+      ? null
+      : daysCovered(strings, draft.days['effective_from'], draft.days['effective_to']);
+
+  /// How far it has come, or the days it covers once it was read through, and what it is written into.
+  Widget _foot(Strings strings) => Builder(
+    builder: (context) {
+      final into = named(mapOf(_draft!.into['version'])['version_label']);
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!_isRead)
+            ProseText(
+              strings('legal.law.stepOf', {
+                'n': isolated('${_step.index + 1}'),
+                'm': isolated('${_Step.values.length}'),
+              }),
+              style: context.type.titleMedium,
+            )
+          else
+            ProseText(
+              _daysInWords(strings, _draft!) ?? strings('legal.law.noDay'),
+              style: context.type.titleMedium,
+            ),
+          ProseText(
+            strings('legal.law.writtenInto', {'name': into}),
+            style: context.type.bodySmall,
+          ),
+        ],
+      );
+    },
+  );
+
   Widget _bar(Strings strings) {
     final last = _step == _Step.check;
+    final back = !_isRead && _step.index > 0 ? _Step.values[_step.index - 1] : null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: Space.two,
       children: [
         if (refusals.isNotEmpty) RefusalNote(refusals),
         Row(
-          spacing: 12,
+          spacing: Space.three,
           children: [
-            if (_step.index > 0)
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: busy ? null : () => _go(_Step.values[_step.index - 1]),
-                child: Text(strings('legal.law.stepBack')),
-              ),
+            if (back != null) Act(strings('legal.law.stepBack'), onPressed: _to(back)),
             Expanded(
-              child: FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: busy
-                    ? null
-                    : last
-                    ? _save
-                    : () => _go(_Step.values[_step.index + 1]),
-                child: Text(
-                  strings(last ? 'legal.law.saveDraft' : 'legal.law.stepNext'),
-                  textAlign: TextAlign.center,
+              child: Act(
+                strings(
+                  last
+                      ? 'legal.law.saveDraft'
+                      : _isRead
+                      ? 'legal.law.toTheWhole'
+                      : 'legal.law.stepNext',
                 ),
+                kind: ActKind.main,
+                isWide: true,
+                isUnderWay: last && busy,
+                onPressed: last
+                    ? (busy ? null : _save)
+                    : _to(_isRead ? _Step.check : _Step.values[_step.index + 1]),
               ),
             ),
           ],
@@ -255,30 +356,26 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
     );
   }
 
+  /// What is asked in this step, gripping into the rule it changes.
+  Widget _asked(Strings strings, RuleDraft draft, [Cuts? grip]) => Tile(
+    grip: grip,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.four,
+      children: [
+        BesideGrip(grip, child: Semantics(header: true, child: Headline(strings(_step.title)))),
+        ..._parts(strings, draft),
+      ],
+    ),
+  );
+
+  Widget _quiet(String words) =>
+      Builder(builder: (context) => ProseText(words, style: context.type.bodySmall));
+
   List<Widget> _parts(Strings strings, RuleDraft draft) => switch (_step) {
-    _Step.decides => [
-      _heading(
-        strings,
-        note: strings('legal.law.writtenInto', {
-          'name': named(mapOf(draft.into['version'])['version_label']),
-        }),
-      ),
-      if (draft.rule != null) Fact(strings('legal.law.decides'), saidOf(strings, draft.kind) ?? ''),
-      ..._fields(_about, draft.about, onChanged: _decided),
-    ],
-    _Step.looksAt => [_looks(strings, draft)],
-    _Step.reaches => [
-      _heading(strings, note: strings('legal.law.asksNote')),
-      if (draft.inputs.isEmpty) ProseText(strings('legal.law.looksAtNothing')),
-      ConditionEditor(
-        group: draft.root,
-        reads: draft.reads,
-        asks: _asks,
-        onChanged: () => _change(() {}),
-      ),
-    ],
+    _Step.decides => _fields(_about, draft.about, onChanged: _decided),
+    _Step.reaches => _reaches(strings, draft),
     _Step.gives => [
-      _heading(strings),
       if (draft.kind == null)
         ProseText(strings('legal.law.chooseKind'))
       else if (_gives({...draft.outcome}).isEmpty)
@@ -286,37 +383,50 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
       else
         ..._fields(_gives, draft.outcome, onChanged: (_) => keepOffered(_gives, draft.outcome)),
     ],
-    _Step.days => [_heading(strings), ..._fields(_days, draft.days)],
-    _Step.cases => [_cases(strings, draft)],
+    _Step.days => _fields(_days, draft.days),
+    _Step.cases => _cases(strings, draft),
     _Step.check => _check(strings, draft),
   };
 
-  Widget _heading(Strings strings, {String? note}) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 4,
-    children: [
-      Semantics(
-        header: true,
-        child: Text(strings(_step.title), style: Theme.of(context).textTheme.titleLarge),
-      ),
-      if (note != null) ProseText(note, style: Theme.of(context).textTheme.bodyMedium),
-    ],
-  );
+  /// The questions of one step, in the page itself: the ones that decide, and behind one line that names them those that
+  /// may stay open. [onChanged] follows an answer up in the others.
+  List<Widget> _fields(Asks asks, Json answers, {void Function(String name)? onChanged}) {
+    final strings = Strings.of(context);
+    final all = asks(answers);
+    final first = [
+      for (final ask in all)
+        if (ask.required || _open.contains(ask.name)) ask,
+    ];
+    final rest = [
+      for (final ask in all)
+        if (!first.contains(ask)) ask,
+    ];
+    Widget field(FormAsk ask) => ask.field(
+      answers[ask.name],
+      (answer) => _change(() {
+        answers[ask.name] = answer;
+        onChanged?.call(ask.name);
+      }),
+      error: _seen.contains(_step) && ask.required && '${answers[ask.name] ?? ''}'.trim().isEmpty
+          ? strings('legal.frame.needed')
+          : null,
+    );
+    if (first.isEmpty || rest.length < 3) return [for (final ask in all) field(ask)];
 
-  /// The questions of one step, in the page itself. [onChanged] follows an answer up in the others.
-  List<Widget> _fields(Asks asks, Json answers, {void Function(String name)? onChanged}) => [
-    for (final ask in asks(answers))
-      ask.field(
-        answers[ask.name],
-        (answer) => _change(() {
-          answers[ask.name] = answer;
-          onChanged?.call(ask.name);
-        }),
-        error: _seen.contains(_step) && ask.required && '${answers[ask.name] ?? ''}'.trim().isEmpty
-            ? Strings.of(context)('legal.frame.needed')
-            : null,
+    return [
+      for (final ask in first) field(ask),
+      FoldRow(
+        key: ValueKey(_step),
+        name: strings('legal.law.alsoGives'),
+        about: formatsOf(context).list([for (final ask in rest) ask.label]),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [for (final ask in rest) field(ask)],
+        ),
       ),
-  ];
+    ];
+  }
 
   /// Another kind of rule gives other things, and so do its cases.
   void _decided(String name) {
@@ -328,17 +438,57 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
       ];
   }
 
-  // ─── What it looks at ───
+  // ─── Whom it reaches, and by what ───
 
-  Widget _looks(Strings strings, RuleDraft draft) => RowsCard(
-    title: strings(_step.title),
-    note: strings('legal.law.readsNote'),
-    empty: strings('legal.law.looksAtNothing'),
-    rows: [
+  /// Something that was put together here: pressed it is put right, and beside it stands what takes it away.
+  Widget _row(
+    String name, {
+    String? about,
+    required VoidCallback onOpen,
+    required String removes,
+    VoidCallback? onRemove,
+  }) => Row(
+    spacing: Space.two,
+    children: [
+      Expanded(
+        child: EntryRow(name: name, about: about, way: Signs.pencil, onTap: onOpen),
+      ),
+      if (onRemove != null) RoundAct(Signs.close, says: '$removes: $name', onPressed: onRemove),
+    ],
+  );
+
+  Widget _add(String words, VoidCallback onPressed) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Act(words, sign: Signs.add, onPressed: onPressed),
+  );
+
+  List<Widget> _reaches(Strings strings, RuleDraft draft) {
+    final add = _add(strings('legal.law.addLook'), _look);
+    if (draft.inputs.isEmpty) {
+      return [
+        ProseText(strings('legal.law.asksNote')),
+        _quiet(strings('legal.law.readsNote')),
+        add,
+      ];
+    }
+
+    return [
+      if (draft.root.parts.isEmpty) ProseText(strings('legal.law.asksNote')),
+      ConditionEditor(
+        group: draft.root,
+        reads: draft.reads,
+        asks: _asks,
+        onChanged: () => _change(() {}),
+      ),
+      const SizedBox(height: Space.two),
+      Semantics(
+        header: true,
+        child: Headline(strings('legal.law.reads'), about: strings('legal.law.readsNote')),
+      ),
       for (final read in draft.reads)
-        RowTile(
-          title: saidOf(strings, read['label']) ?? '',
-          lines: [
+        _row(
+          saidOf(strings, read['label']) ?? '',
+          about: [
             together(strings, [
               saidOf(strings, read['source']),
               saidOf(strings, read['type']),
@@ -346,32 +496,16 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
               if (howManyRead(read) != 'one') saidOf(strings, read['reads']),
             ]),
             if (!draft.used.contains(read['name'])) strings('legal.law.notUsed'),
-          ],
-          children: [
-            Wrap(
-              spacing: 16,
-              children: [
-                TextButton(
-                  onPressed: () => _look('${read['name']}'),
-                  child: Text(strings('legal.source.correct')),
-                ),
-                if (!draft.used.contains(read['name']))
-                  TextButton(
-                    onPressed: () => _change(() => draft.inputs.remove(read['name'])),
-                    child: Text(strings('legal.place.remove')),
-                  ),
-              ],
-            ),
-          ],
+          ].join('\n'),
+          onOpen: () => _look('${read['name']}'),
+          removes: strings('legal.place.remove'),
+          onRemove: draft.used.contains(read['name'])
+              ? null
+              : () => _change(() => draft.inputs.remove(read['name'])),
         ),
-    ],
-    foot: [
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: OutlinedButton(onPressed: _look, child: Text(strings('legal.law.addLook'))),
-      ),
-    ],
-  );
+      add,
+    ];
+  }
 
   Future<void> _look([String? name]) async {
     final strings = Strings.of(context);
@@ -403,40 +537,23 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
 
   // ─── Its cases ───
 
-  Widget _cases(Strings strings, RuleDraft draft) => RowsCard(
-    title: strings(_step.title),
-    note: strings('legal.law.itsCasesNote'),
-    empty: strings(draft.kind == null ? 'legal.law.chooseKind' : 'legal.law.noCases'),
-    rows: [
+  List<Widget> _cases(Strings strings, RuleDraft draft) => [
+    if (draft.kind == null)
+      ProseText(strings('legal.law.chooseKind'))
+    else ...[
+      if (draft.cases.isEmpty) ProseText(strings('legal.law.noCases')),
+      _quiet(strings('legal.law.itsCasesNote')),
       for (final (at, one) in draft.cases.indexed)
-        RowTile(
-          title: isolated(inLanguage(strings, one['name'], one['name_ar']) ?? ''),
-          lines: [strings('legal.law.expects.${one['expects']}')],
-          children: [
-            Wrap(
-              spacing: 16,
-              children: [
-                TextButton(
-                  onPressed: () => _case(at),
-                  child: Text(strings('legal.source.correct')),
-                ),
-                TextButton(
-                  onPressed: () => _change(() => draft.cases = [...draft.cases]..removeAt(at)),
-                  child: Text(strings('legal.place.remove')),
-                ),
-              ],
-            ),
-          ],
+        _row(
+          isolated(inLanguage(strings, one['name'], one['name_ar']) ?? ''),
+          about: strings('legal.law.expects.${one['expects']}'),
+          onOpen: () => _case(at),
+          removes: strings('legal.place.remove'),
+          onRemove: () => _change(() => draft.cases = [...draft.cases]..removeAt(at)),
         ),
+      _add(strings('legal.law.addCase'), _case),
     ],
-    foot: [
-      if (draft.kind != null)
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton(onPressed: _case, child: Text(strings('legal.law.addCase'))),
-        ),
-    ],
-  );
+  ];
 
   Future<void> _case([int? at]) async {
     final strings = Strings.of(context);
@@ -467,64 +584,50 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
 
   // ─── Reading it through ───
 
+  /// The parts by their names, with what the clause over them does not say, and what is still missing.
   List<Widget> _check(Strings strings, RuleDraft draft) {
-    final colors = PremierColors.of(context);
-    final reads = draft.reads;
-    final conditions = [for (final part in draft.root.conditions) _asks.inWords(part.said, reads)];
-    final said = <_Step, List<String?>>{
-      _Step.decides: [titleIn(strings, draft.about), saidOf(strings, draft.kind)],
-      _Step.looksAt: [
-        if (draft.usedReads.isEmpty) strings('legal.law.looksAtNothing'),
-        for (final read in draft.usedReads) saidOf(strings, read['label']),
-      ],
-      _Step.reaches: [if (conditions.isEmpty) strings('legal.law.everybody'), ...conditions],
-      _Step.gives: _giveLines(strings, draft),
-      _Step.days: [
-        named(draft.days['version_label']),
-        if (draft.days['effective_from'] == null)
-          strings('legal.law.noDay')
-        else
-          daysCovered(strings, draft.days['effective_from'], draft.days['effective_to']),
-      ],
-      _Step.cases: [
-        draft.cases.isEmpty
-            ? strings('legal.law.noCases')
-            : strings.plural('legal.law.cases', draft.cases.length),
-      ],
+    final looks = [for (final read in draft.usedReads) ?saidOf(strings, read['label'])];
+    final about = <_Step, String?>{
+      _Step.reaches: looks.isEmpty
+          ? null
+          : strings('legal.law.pair', {
+              'label': strings('legal.law.reads'),
+              'value': formatsOf(context).list(looks),
+            }),
+      _Step.days: named(draft.days['version_label']),
+      _Step.cases: draft.cases.isEmpty
+          ? strings('legal.law.noCases')
+          : strings.plural('legal.law.cases', draft.cases.length),
     };
 
     return [
-      _heading(strings, note: strings('legal.law.saveDraftNote')),
-      Panel(
-        title: strings('legal.law.rule'),
-        rows: [
-          for (final MapEntry(key: step, value: lines) in said.entries)
-            PanelRow(
-              onTap: () => _go(step),
-              children: [
-                Text(strings(step.title), style: Theme.of(context).textTheme.titleMedium),
-                for (final line in lines.nonNulls)
-                  ProseText(line, style: Theme.of(context).textTheme.bodyMedium),
-                if (_lacking(step) case final missing when missing.isNotEmpty)
-                  ProseText(
-                    strings('legal.form.needed', {'fields': formatsOf(context).list(missing)}),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.negative),
-                  ),
-              ],
-            ),
-          if (draft.about['notes'] case final String notes when notes.trim().isNotEmpty)
-            NothingYet(isolated(notes)),
-        ],
-      ),
+      for (final step in _Step.values)
+        if (step != _Step.check)
+          EntryRow(
+            name: strings(step.title),
+            about: about[step],
+            beneath: switch (_lacking(step)) {
+              [] => null,
+              final missing => Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: NewsMark(
+                  strings('legal.form.needed', {'fields': formatsOf(context).list(missing)}),
+                  news: News.critical,
+                ),
+              ),
+            },
+            goesOn: true,
+            onTap: _to(step),
+          ),
+      if (draft.about['notes'] case final String notes when notes.trim().isNotEmpty)
+        ProseText(isolated(notes)),
+      _quiet(strings('legal.law.saveDraftNote')),
     ];
   }
 
   /// What it gives, answer by answer, as the boxes say it.
-  List<String> _giveLines(Strings strings, RuleDraft draft) {
-    if (draft.kind == null) return [strings('legal.law.chooseKind')];
-    final asks = _gives({...draft.outcome});
-    if (asks.isEmpty) return [strings('legal.law.givesOnly')];
-
+  List<Given> _givenInWords(RuleDraft draft) {
+    final strings = Strings.of(context);
     String? inWords(FormAsk ask) => switch (draft.outcome[ask.name]) {
       null || '' => null,
       true => strings('app.yes'),
@@ -536,9 +639,8 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
     };
 
     return [
-      for (final ask in asks)
-        if (inWords(ask) case final words?)
-          strings('legal.law.pair', {'label': ask.label, 'value': isolated(words)}),
+      for (final ask in _gives({...draft.outcome}))
+        if (inWords(ask) case final words?) (label: ask.label, value: words),
     ];
   }
 }
