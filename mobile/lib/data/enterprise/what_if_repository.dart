@@ -120,7 +120,7 @@ class WhatIfModelsRepository {
 
   final EnterpriseDesk _desk;
 
-  /// An act names its companies in what is sent, as a question does beside its address.
+  /// An act names its companies in what is sent as well as in its address.
   Json _named([Json? body]) => {'companies': _desk.companies.join(','), ...?body};
 
   Future<Json> _told(Future<Map<String, dynamic>> answer) async => mapOf((await answer)['data']);
