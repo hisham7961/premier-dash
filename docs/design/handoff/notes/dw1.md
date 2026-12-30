@@ -53,7 +53,8 @@ In the workshop of the office: publish and drop. Not pictured there: take a piec
 ### Proofs
 
 - 52625026097 (the pages as they stood before): three of its five parts are worked through (workforce-1d981711, -0faabbdb, -1101f6ee). What they missed has its reason in `known/workforce.dw1.json`. The parts workforce-2d1f58c1 and -68e9b700 were still under way.
-- 52637940346: all 24 pages as they stand now, five specifications. Nobody has worked through its words yet.
+- 52637940346: all 24 pages as they stood before the judge. The parts workforce-412f7a39 (materials, material, lessons, lesson) and -4981e0ae (academy, academyEmployee, trial, exercises, feedback) are worked through: on `material` the time given to the page ran out before the dialogs of a paper were pressed, so 24 things there have no reason and need none if the next run opens them; they were opened and seen by hand. The other three were still under way.
+- 52647548072: the twelve judged pages as they stand after the judge, three specifications. Nobody has worked through its words yet.
 - To look again from your own tree the comparison wants the name under which the pictures lie: `prove.mjs workforce --compare --tree=/tmp/premier-v4/wt/design --only='…'`. Without `--tree` it opens the release before anew and takes a quarter of an hour. Put back what it writes into `coverage/found` and `coverage/proven`.
 
 ## Judged (judge-dw1, 30 December)

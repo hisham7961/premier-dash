@@ -235,6 +235,21 @@
             "page": "workforce\\.exercises",
             "what": "^\"(إضافة آخر|Add another)\" \\(button\\)",
             "why": "In the form of what has to be known the same button is called by what it adds: \"Add a point\"."
+        },
+        {
+            "page": "workforce\\.exercises",
+            "what": "^(احسبه باليد من الدفاتر المعروضة أدناه\\.|Work it out by hand from the books (shown )?below\\.)$|^\"(دفاتر الشركة المتخيلة|The books of the invented company)\" \\(button\\)",
+            "why": "The books of the invented company stand open beside the exercise, on a handset under it, and no longer behind a line; so the hint says \"shown here\"."
+        },
+        {
+            "page": "workforce\\.exercises",
+            "what": "^POST /workforce/offices/1/academy/curricula\\?.*\"title_en\"",
+            "why": "How long a test holds waits behind \"Can be added\" in the same form and is sent as before once it is written; the tour writes only what stands open."
+        },
+        {
+            "page": "workforce\\.feedback",
+            "what": "^(اختر|Choose)$|^(ما زال مطلوباً|Still needed): (ماذا يُصنع منها|What is to be made of it)|^\"(هل هي صحيحة؟|ماذا يُصنع منها؟|Is it right\\?|What is to be made of it\\?) \\*\" \\(choice\\)",
+            "why": "Whether a remark is right and what becomes of it are answered on cards that say what follows, with the same names and the same answers sent; the second is asked once the first is a yes."
         }
     ]
 }
