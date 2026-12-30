@@ -266,7 +266,7 @@ class _CompaniesFoundState extends State<CompaniesFound> {
                     about: _about(strings, company),
                     onTap: () => _open(company),
                   ),
-              ], measure: const Measure(decimals: 0)),
+              ], measure: const Measure()),
             ),
             ...more,
             if (systems > 1)
