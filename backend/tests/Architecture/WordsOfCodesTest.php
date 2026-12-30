@@ -448,6 +448,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.products.file.verdict' => ProductComplianceVocabulary::CLAIM_VERDICTS,
             'legal.products.parties.kind' => ProductComplianceVocabulary::SITE_CERTIFICATE_KINDS,
             'legal.products.recalls.action' => self::written('Domain/Legal/Products/ProductRecalls.php', '/->note\(\$\w+, \'(\w+)\'/'),
+            'legal.products.recalls.audience' => ProductSafetyVocabulary::TEXT_AUDIENCES,
             'legal.products.recalls.kind' => ProductSafetyVocabulary::RECALL_KINDS,
             'legal.products.recalls.kindMeans' => ProductSafetyVocabulary::RECALL_KINDS,
             'legal.products.recalls.state' => ProductSafetyVocabulary::RECALL_STATES,
