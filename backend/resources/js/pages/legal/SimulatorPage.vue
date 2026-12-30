@@ -160,7 +160,7 @@ const opened = (scenario) => router.push(to(scenario));
         <div v-if="chosen.length > 0" class="bench" role="group" :aria-label="t('legal.scenario.side.title')">
           <p class="bench__says" aria-live="polite">{{ ticked.length < 2 ? t('legal.scenario.chooseTwo') : isolateFigures(tn('legal.scenario.chosen', ticked.length)) }}</p>
           <ul class="bench__names">
-            <li v-for="row in chosen" :key="row.id"><button type="button" @click="tick(row.id, false)"><bdi>{{ nameIn(row.name) }}</bdi><UiIcon name="close" :size="14" /><span class="sr-only">{{ t('app.remove') }}</span></button></li>
+            <li v-for="row in chosen" :key="row.id"><button type="button" @click="tick(row.id, false)"><bdi>{{ nameIn(row.name) }}</bdi><UiIcon name="close" :size="14" /><span class="sr-only">{{ t('legal.compliance.remove') }}</span></button></li>
           </ul>
           <UiButton variant="primary" :disabled="ticked.length < 2" @click="compare">{{ t('legal.scenario.compare') }}</UiButton>
         </div>
