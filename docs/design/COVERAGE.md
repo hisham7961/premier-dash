@@ -73,6 +73,8 @@ It makes the invented world from nothing (`tools/screens/proof/world.sh`, a quar
 PROOF_HOME=/that/folder node tools/screens/prove.mjs sales --compare
 ```
 
+A page may keep its browser busy without an end, or take the memory of the machine. `tools/screens/standstill.mjs` looks after the tour from outside: after ten minutes without a word the process of that page is ended and the page is opened again, and a page that no browser lives through three times stands in `faults.md`.
+
 The app itself is gone through on two telephones as well, Android's emulator and Apple's simulator: built for them, signed in by typing, with larger letters, on white, away and back, and while no answer comes. The hand is `mobile/test/device.dart`, the walk `tools/screens/device/walk.mjs`; the pictures lie with the run for five days.
 
 ```bash
