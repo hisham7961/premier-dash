@@ -608,6 +608,11 @@
       "page": "enterprise.weights",
       "what": "^the link to /enterprise/settings was called |^\"(اقتراح أوزان أخرى|Propose other weights)\"",
       "why": "The settings are one of the areas in the bar and the link says where it leads. Other weights are proposed at each company they are of, nine here, and not once more over them."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^# طلبات من .+ متأخرة\\.$|^# orders of .+ are late\\.$",
+      "why": "The lime names the suppliers that press most, and \"and 5 more\" under them opens the others. Pressed on a telephone on 2026-12-30: seven stood there at rest and twelve after it."
     }
   ]
 }

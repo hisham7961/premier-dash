@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 781 | 294 |
-| A flow in bands (`flow`) | 38 | 362 | 122 |
+| Ruled paper (`paper`) | 191 | 782 | 295 |
+| A flow in bands (`flow`) | 38 | 361 | 121 |
 | A heading that states the finding (`finding`) | 63 | 119 | 69 |
-| Any of the three | 291 | 980 of 3412 | 396 |
+| Any of the three | 292 | 980 of 3413 | 396 |
 
 ## Where mending reaches furthest
 
@@ -57,8 +57,8 @@ A place in a shared part goes from every surface at once.
 ## A flow, or a heading that states the finding
 
 - flow, `components/abc/FewAndMuch.vue:47`: a shape with edges that curve (1 lines)
-- flow, `components/access/DataLoom.vue:54`: a shape with edges that curve (1 lines)
-- flow, `components/access/Outlets.vue:68`: a shape with edges that curve (4 lines)
+- flow, `components/access/DataLoom.vue:58`: a shape with edges that curve (1 lines)
+- flow, `components/access/Outlets.vue:68`: a shape with edges that curve (3 lines)
 - finding, `components/access/RoleRecord.vue:68`: "{n} permissions" (1 lines)
 - flow, `components/access/WayThrough.vue:25`: a shape with edges that curve (1 lines)
 - flow, `components/charts/flow.js:136`: a shape with edges that curve (1 lines)
@@ -112,14 +112,14 @@ A place in a shared part goes from every surface at once.
 - flow, `lib/pieces.js:70`: a shape with edges that curve (35 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (39 lines)
 - finding, `pages/AccountKindsPage.vue:184`: "What was said before ({n})" (1 lines)
-- finding, `pages/admin/BenchmarksPage.vue:284`: "No corpus is installed" (1 lines)
-- finding, `pages/admin/BenchmarksPage.vue:285`: "No model is enabled" (1 lines)
+- finding, `pages/admin/BenchmarksPage.vue:293`: "No corpus is installed" (1 lines)
+- finding, `pages/admin/BenchmarksPage.vue:294`: "No model is enabled" (1 lines)
 - finding, `pages/admin/ErrorsPage.vue:283`: "The last {count} times" (1 lines)
 - finding, `pages/admin/PermissionCenterPage.vue:335`: "Companies this person may read" (1 lines)
-- finding, `pages/admin/ReconciliationPage.vue:363`: "The comparison did not begin" (1 lines)
-- finding, `pages/admin/SyncPage.vue:451`: "This account is not synchronised for now" (1 lines)
-- finding, `pages/admin/SyncPage.vue:457`: "Data sets are failing for one reason" (1 lines)
-- finding, `pages/admin/ThresholdsPage.vue:203`: "The order they are asked in" (1 lines)
+- finding, `pages/admin/ReconciliationPage.vue:369`: "The comparison did not begin" (1 lines)
+- finding, `pages/admin/SyncPage.vue:455`: "This account is not synchronised for now" (1 lines)
+- finding, `pages/admin/SyncPage.vue:461`: "Data sets are failing for one reason" (1 lines)
+- finding, `pages/admin/ThresholdsPage.vue:218`: "The order they are asked in" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
@@ -519,7 +519,7 @@ Built of the new parts, and not finished:
 
 And 36 that wait for their redesign.
 
-## Settings and administration (21 of 53 lines)
+## Settings and administration (21 of 54 lines)
 
 Built of the new parts, and not finished:
 
@@ -527,15 +527,15 @@ Built of the new parts, and not finished:
 - `web:admin.roles`: finding ×1; first components/access/RoleRecord.vue:68
 - `web:admin.companies`: flow ×1; first components/access/Outlets.vue:68
 - `web:admin.odoo`: flow ×1; first components/access/Outlets.vue:68
-- `web:admin.sync`: finding ×2, flow ×1; first pages/admin/SyncPage.vue:451
+- `web:admin.sync`: finding ×2, flow ×1; first pages/admin/SyncPage.vue:455
 - `web:admin.brands`: paper ×1; first pages/admin/BrandsPage.vue:293
-- `web:admin.thresholds`: finding ×1; first pages/admin/ThresholdsPage.vue:203
+- `web:admin.thresholds`: finding ×1; first pages/admin/ThresholdsPage.vue:218
 - `web:admin.ai`: flow ×1; first components/access/WayThrough.vue:25
-- `web:admin.benchmarks`: finding ×2; first pages/admin/BenchmarksPage.vue:284
-- `web:admin.reconciliation`: finding ×1; first pages/admin/ReconciliationPage.vue:363
+- `web:admin.benchmarks`: finding ×2; first pages/admin/BenchmarksPage.vue:293
+- `web:admin.dataQuality`: paper ×1; first components/access/FiguresTouched.vue:43
+- `web:admin.reconciliation`: finding ×1; first pages/admin/ReconciliationPage.vue:369
 - `web:admin.audit`: paper ×1; first pages/admin/AuditLogPage.vue:217
 - `web:admin.errors`: finding ×1; first pages/admin/ErrorsPage.vue:283
-- `web:admin.integrations`: flow ×1; first components/access/Outlets.vue:68
 
 And 8 that wait for their redesign.
 
