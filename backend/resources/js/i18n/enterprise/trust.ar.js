@@ -24,6 +24,8 @@ export default {
     since: 'منذ {day}',
     touches: 'أرقام تعتمد عليه',
     andMore: 'و{n} غيرها',
+    foundOn: 'اكتُشف في {day}.',
+    restOnIt: { one: 'رقم واحد يعتمد عليه', two: 'رقمان يعتمدان عليه', few: '{n} أرقام تعتمد عليه', many: '{n} رقماً يعتمد عليه', other: '{n} رقم يعتمد عليه' },
     noFigure: 'لا يعتمد عليه أي رقم.',
     lookedAt: 'تمت المراجعة',
     lookTitle: 'ماذا وجدت؟',
