@@ -23,7 +23,7 @@ export default {
     steps: { low: 'low', medium: 'moderate', high: 'high' },
     center: { subtitle: 'What waits for an answer, and every question of the company with what became of it.', view: 'What is shown', waits: 'What waits', decisions: 'Questions', requests: 'Requests for approval' },
     inbox: {
-        gravest: 'The gravest', byGravity: 'By how grave they are',
+        gravest: 'The gravest', byGravity: 'How grave',
         late: 'Past their day', openIt: 'Open it',
         title: 'What waits', subtitle: 'Everything in the center that needs somebody, each once, the gravest first.',
         whose: 'For whom', whoseAll: 'Everything open to me', mine: 'Mine', others: 'Open to whoever takes it',

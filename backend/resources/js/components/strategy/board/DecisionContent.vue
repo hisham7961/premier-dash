@@ -116,7 +116,7 @@ const shownTiles = computed(() => [isChosen.value, reached.value.length > 0, ass
         <FactList :facts="weighs" /><p class="note">{{ isolateFigures(word('weightsBecause')) }} <bdi>{{ version.weights_because }}</bdi></p>
       </Tile>
       <Tile v-if="open.length > 0" :title="word('open')" :wide="shownTiles % 2 === 1 ? 6 : 12">
-        <ul class="open"><li v-for="one in open" :key="one.key"><span>{{ one.says }}</span><UiButton v-if="writes && one.act" size="sm" :aria-label="t('strategy.board.options.of', { act: one.act, what: one.of })" @click="emit('ask', one.ask)">{{ one.act }}</UiButton></li></ul>
+        <ul class="open"><li v-for="one in open" :key="one.key"><span><strong>{{ one.of }}</strong> {{ one.says }}</span><UiButton v-if="writes && one.act" size="sm" :aria-label="t('strategy.board.options.of', { act: one.act, what: one.of })" @click="emit('ask', one.ask)">{{ one.act }}</UiButton></li></ul>
       </Tile>
     </TileGrid>
   </template>
@@ -126,6 +126,7 @@ const shownTiles = computed(() => [isChosen.value, reached.value.length > 0, ass
 <style scoped>
 .open { display: grid; margin: 0; padding: 0; list-style: none; }
 .open li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 44px; padding-block: var(--space-2); border-block-end: 1px solid var(--line); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.open strong { margin-inline-end: var(--space-2); font-weight: var(--weight-name); color: var(--text); }
 .open li:last-child { border: 0; }
 .note { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35600,
-    "web_count": 32789,
+    "count": 35601,
+    "web_count": 32790,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -28342,6 +28342,7 @@
         "strategy.plans.top.endBody",
         "strategy.plans.top.ended",
         "strategy.plans.top.endedBy",
+        "strategy.plans.top.fromReview",
         "strategy.plans.top.goal",
         "strategy.plans.top.leave",
         "strategy.plans.top.leaveBody",
