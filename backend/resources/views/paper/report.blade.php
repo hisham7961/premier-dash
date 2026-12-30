@@ -9,9 +9,9 @@
 @page {
     size: A4 landscape; margin: 19mm 12mm 17mm;
     @foreach ($running as $place => $text)
-    {{ '@'.$place }} { content: "{!! $text !!}"; direction: {{ $direction }}; font-family: 'Geist', 'Alexandria', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif; font-size: 7.5pt; color: {{ str_contains($place, 'top') ? '#0a0a0c' : '#5f626e' }}; @if (str_starts_with($place, 'top')) font-weight: 600; @endif }
+    {{ '@'.$place }} { content: "{!! $text !!}"; direction: {{ $direction }}; font-family: 'Geist', 'Alexandria', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif; font-variant-ligatures: none; font-size: 7.5pt; color: {{ str_contains($place, 'top') ? '#0a0a0c' : '#5f626e' }}; @if (str_starts_with($place, 'top')) font-weight: 600; @endif }
     @endforeach
-    {{ '@bottom-center' }} { content: "{{ $page }} " counter(page) " {{ $of }} " counter(pages); direction: {{ $direction }}; font-family: 'Geist', 'Alexandria', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif; font-size: 7.5pt; font-weight: 600; color: #0a0a0c; }
+    {{ '@bottom-center' }} { content: "{{ $page }} " counter(page) " {{ $of }} " counter(pages); direction: {{ $direction }}; font-family: 'Geist', 'Alexandria', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif; font-variant-ligatures: none; font-size: 7.5pt; font-weight: 600; color: #0a0a0c; }
 }
 @page :first { margin-top: 12mm; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } }
 body { font-size: 8.5pt; line-height: 1.45; }
@@ -22,6 +22,7 @@ header { display: flex; flex-wrap: wrap; align-items: end; justify-content: spac
 .named { flex: 1 1 70mm; max-width: 150mm; }
 h1 { font-size: 25pt; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .days { margin-block-start: 1mm; font-size: 12pt; color: var(--ink-2); }
+.days b { font-weight: 400; color: var(--ink-3); }
 .figures { display: flex; flex-wrap: wrap; justify-content: end; gap: 4mm 12mm; }
 .figures.of-four { display: grid; grid-template-columns: auto auto; }
 .figure b { display: block; font-size: 38pt; font-weight: 660; line-height: 1.05; font-variant-numeric: tabular-nums; }

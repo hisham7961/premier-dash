@@ -36,7 +36,7 @@ final class PaperTable
     private const SENTENCE = 70;
 
     /** A name up to this long stands on one line, for it is what a row is found by. */
-    private const NAME = 28;
+    private const NAME = 36;
 
     /** What the drawing takes of the sheet, of a hundred. */
     private const DRAWN = 18;
@@ -249,10 +249,11 @@ final class PaperTable
             if ($index > 0 || ! $isGrouped) {
                 $mark = match (true) {
                     $class === 'num' && preg_match('/^[-+]?0(\.0+)?%?$/', $value) === 1 => 'num nil',
-                    $class !== 'num' && $index === 0 => trim('first '.$class.(mb_strlen($value) <= self::NAME ? ' whole' : '')),
+                    $class !== 'num' && $index === 0 => trim('first '.$class.(mb_strlen($value) <= self::NAME && preg_match('/^[-+]?\\d[\\d,.]*%?$/', $value) !== 1 ? ' whole' : '')),
                     default => $class,
                 };
-                $out .= '<td'.self::classed($mark).'>'.self::isolated($value, $class).'</td>';
+                // What stands on one line is given nowhere to break.
+                $out .= '<td'.self::classed($mark).'>'.(str_ends_with($mark, 'whole') ? '<bdi>'.e($value).'</bdi>' : self::isolated($value, $class)).'</td>';
             }
         }
 

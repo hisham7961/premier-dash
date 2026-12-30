@@ -179,18 +179,15 @@ final class ReportWriter
         $heading = ($isArabic ? (new Style)->setCellAlignment(CellAlignment::RIGHT) : new Style)->setFontBold()->setCellVerticalAlignment(CellVerticalAlignment::BOTTOM)
             ->setBorder(new Border(new BorderPart(Border::BOTTOM, '0A0A0C', Border::WIDTH_THIN)));
 
-        $writer->addRow(Row::fromValues([$title], (new Style)->setFontBold()->setFontSize(18)->setShouldWrapText(false)));
-
-        foreach ($about as $line) {
-            $writer->addRow(Row::fromValues([$line], $quiet));
+        // A sheet of which nothing more is to be said begins with its headings: its name is what it is.
+        foreach ($about === [] ? [] : [$title, ...$about, ''] as $at => $line) {
+            $writer->addRow(Row::fromValues([$line], $at === 0 ? (new Style)->setFontBold()->setFontSize(18)->setShouldWrapText(false) : $quiet));
         }
-
-        $writer->addRow(Row::fromValues(['']));
 
         $isTable = $headers !== [] && $headers !== [''];
         ! $isTable || $writer->addRow(Row::fromValuesWithStyles($headers, $heading, $atItsEnd));
 
-        $top = count($about) + 3;
+        $top = $about === [] ? 1 : count($about) + 3;
         $long = array_map(static fn (string $header): int => (int) ceil(mb_strlen($header) / 2) + 2, array_values($headers));
         $count = 0;
 
@@ -1283,7 +1280,7 @@ final class ReportWriter
             ]),
         ])->render();
         $house = view('house.mark')->render().($isRtl ? 'لوحة بريمير' : 'Premier Dashboard');
-        $says = $days === '' ? '' : '<p class="days">'.self::prose($days, $meta).'</p>';
+        $says = $days === '' ? '' : '<p class="days"><b>'.e(self::said($meta, 'Period', 'الفترة')).'</b> '.self::prose($days, $meta).'</p>';
         $figures = $leads === [] ? '' : '<div class="figures'.match (count($leads)) {
             1 => '', 4 => ' of-many of-four', default => ' of-many'
         }.'">'.implode('', array_map(
