@@ -26,5 +26,5 @@ const words = computed(() => {
 </template>
 
 <style scoped>
-.code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.95em; overflow-wrap: anywhere; }
+.code { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 </style>
