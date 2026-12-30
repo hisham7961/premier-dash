@@ -51,21 +51,18 @@ class _SecretFieldState extends State<SecretField> {
     widget.label,
     help: widget.hint,
     wrong: widget.error,
-    child: Semantics(
-      label: widget.label,
-      child: TextField(
-        controller: widget.controller,
-        obscureText: _covered,
-        autofillHints: [widget.fills],
-        autocorrect: false,
-        enableSuggestions: false,
-        onChanged: widget.onChanged,
-        decoration: InputDecoration(
-          suffixIcon: IconButton(
-            tooltip: Strings.of(context)(_covered ? 'auth.showPassword' : 'auth.hidePassword'),
-            onPressed: () => setState(() => _covered = !_covered),
-            icon: UprightIcon(_covered ? Signs.eye : Signs.eyeOff),
-          ),
+    child: TextField(
+      controller: widget.controller,
+      obscureText: _covered,
+      autofillHints: [widget.fills],
+      autocorrect: false,
+      enableSuggestions: false,
+      onChanged: widget.onChanged,
+      decoration: InputDecoration(
+        suffixIcon: IconButton(
+          tooltip: Strings.of(context)(_covered ? 'auth.showPassword' : 'auth.hidePassword'),
+          onPressed: () => setState(() => _covered = !_covered),
+          icon: UprightIcon(_covered ? Signs.eye : Signs.eyeOff),
         ),
       ),
     ),
@@ -96,19 +93,16 @@ class CodeField extends StatelessWidget {
     label,
     help: hint,
     wrong: error,
-    child: Semantics(
-      label: label,
-      child: TextField(
-        controller: controller,
-        keyboardType: TextInputType.number,
-        autofillHints: const [AutofillHints.oneTimeCode],
-        autocorrect: false,
-        textDirection: TextDirection.ltr,
-        textAlign: readersEdge(context),
-        style: const TextStyle(fontFeatures: tabular),
-        onChanged: onChanged,
-        onSubmitted: (_) => onDone?.call(),
-      ),
+    child: TextField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      autofillHints: const [AutofillHints.oneTimeCode],
+      autocorrect: false,
+      textDirection: TextDirection.ltr,
+      textAlign: readersEdge(context),
+      style: const TextStyle(fontFeatures: tabular),
+      onChanged: onChanged,
+      onSubmitted: (_) => onDone?.call(),
     ),
   );
 }
