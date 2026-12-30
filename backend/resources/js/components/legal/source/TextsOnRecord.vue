@@ -15,7 +15,7 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, calledBy } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
 import { sureness } from '../../../lib/legalLaw.js';
@@ -160,8 +160,8 @@ const form = computed(() => {
       </template>
       <template #cell-acts="{ row }">
         <span class="acts">
-          <UiButton v-if="canBeRead(row)" variant="ghost" size="sm" :aria-label="t('legal.source.readOf', { name: row.version_label })" @click="open(row)">{{ t('legal.source.read') }}</UiButton>
-          <UiButton v-for="act in actsOn(row)" :key="act" :variant="weight(act, row)" size="sm" :aria-label="t(`legal.source.${act}Of`, { name: row.version_label })" @click="doing = { act, version: row }">{{ t(`legal.source.${act}`) }}</UiButton>
+          <UiButton v-if="canBeRead(row)" variant="ghost" size="sm" :aria-label="calledBy(t('legal.source.read'), t('legal.source.readOf', { name: row.version_label }), row.version_label)" @click="open(row)">{{ t('legal.source.read') }}</UiButton>
+          <UiButton v-for="act in actsOn(row)" :key="act" :variant="weight(act, row)" size="sm" :aria-label="calledBy(t(`legal.source.${act}`), t(`legal.source.${act}Of`, { name: row.version_label }), row.version_label)" @click="doing = { act, version: row }">{{ t(`legal.source.${act}`) }}</UiButton>
         </span>
       </template>
     </DataTable>
