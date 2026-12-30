@@ -188,6 +188,8 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
     gap: var(--space-4);
     width: min(720px, 100%);
+    /* Beside a short row of acts the bar is no wider than its button, and what it opens still wants room for two menus. */
+    min-inline-size: min(30rem, 80vw);
     padding: var(--space-5);
     background: var(--float);
     border-radius: var(--corner-tile);
@@ -206,7 +208,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
     .filters > :deep(.field:not(:has(> [type='search']))) > :is(.select, .input) { min-height: 36px; max-width: none; padding-inline: 0 var(--space-6); text-overflow: ellipsis; }
     .filters > :deep(.select) { flex: 1 1 calc(50% - var(--space-2)); }
     .filters__more[open] { flex-basis: 100%; }
-    .filters__rest { position: static; width: 100%; margin-block-start: var(--space-2); box-shadow: none; background: var(--tile); }
+    .filters__rest { position: static; width: 100%; min-inline-size: 0; margin-block-start: var(--space-2); box-shadow: none; background: var(--tile); }
 }
 .filters__clear { min-height: 44px; padding: 0; font: inherit; font-size: var(--type-1); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
 .filters__clear:hover { color: var(--text); }
