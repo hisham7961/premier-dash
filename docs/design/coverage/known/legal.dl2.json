@@ -694,7 +694,7 @@
     {
       "page": "legal.technology.record",
       "what": "^GET /legal/(jurisdictions|tasks/people|entities/\\d+/(compliance-records|documents|compliance-workflows))\\?|^(PATCH|POST) /legal/entities/\\d+/compliance-records/\\d+(/(review-task|status))?\\?|^POST /legal/entities/\\d+/compliance-workflows/\\d+/runs\\?|^\"(الدولة|المسؤول|المستند الذي يستند إليه)\"$",
-      "why": "Correcting an entry, asking for a review, starting steps and changing its state stand in the lead of the entry. All four were pressed by hand on the way of making a contract, where the round had sent them: the dialogs have their fields and ask the same addresses, and the state was changed. The round sent them from another entry this time."
+      "why": "Correcting an entry, asking for a review and starting steps were opened by hand on the way of making a contract: each dialog has its fields and asks the same addresses. Its state was changed there as well. The round sent them from another entry this time, so the numbers in what is sent are others."
     },
     {
       "page": "legal.scenario",
@@ -704,23 +704,28 @@
     {
       "page": "legal.scenario",
       "what": "^# (مرة|مرات)، آخرها في|/legal/simulator/\\d+\\?run=\\d+|^المعروض الآن$|^(أُعيد احتسابه مما حُفظ حينها|هذا ما قاله في)|^GET /legal/simulations/\\d+/runs\\?|^DELETE /legal/simulations/\\d+\\?",
-      "why": "How often a question was worked out, and the number each working has, come from the presses of the round itself, so they are others each time. The list of workings with its links and the act that removes a question stand on the page; both were read there by hand."
-    },
-    {
-      "page": "legal.scenario",
-      "what": ".",
-      "after": "run=|عرض ما قاله|Show what it said",
-      "why": "What an earlier working said is opened from the list of them, and its number belongs to the round that made it. The page of the question itself says every one of these words, read by hand as the owner and as a reader."
+      "why": "Workings belong to whoever ran them, and how many there are and what numbers they have come from the presses of the round. On a reader's own working, opened by hand from his list, stand the day it was said, that it came to the same, which one is shown now, how often and by which rules."
     },
     {
       "page": "legal.sources",
-      "what": "^(GET /legal/(modules|observed-sources|law-research|entities/\\d+/law-research)\\?|DELETE /legal/law-research/sites/\\d+\\?|POST /legal/sources/coverage/\\d+/(certification|certify)\\?).*companies\\[\\]=3|^\"(الشركات المعروضة: كل الشركات)\" is |^\"الكيان القانوني\" does not offer|^أرقامه من دفاتر ",
-      "why": "The round chose every company in the bar of the frame before and one company now. With every company chosen by hand the parts of this page ask the same addresses for all three, and the choice of a legal entity then has those of each."
+      "what": "^(GET /legal/(observed-sources|entities/\\d+/law-research|law-research)\\?|DELETE /legal/law-research/sites/\\d+\\?|POST /legal/sources/coverage/\\d+/(certification|certify)\\?).*companies\\[\\]=3|^\"الشركات المعروضة: كل الشركات\" is |^\"الكيان القانوني\" does not offer|^أرقامه من دفاتر |^PUT /companies/selection sends ",
+      "why": "Which companies are shown is chosen in the bar of the frame, and the round chose others. With all three chosen by hand this page asks the same addresses for all three, in every state and for one subject, offers both entities, and says whose books are read; removing a site, asking for a signature and signing send what they sent."
     },
     {
       "page": "legal.jurisdiction",
-      "what": "^\"إلغاء\"$",
-      "why": "Every dialog of a place has its way out; the round opened two fewer of them here."
+      "what": "^\"(إلغاء|ملاحظات)\"$",
+      "why": "Opened by hand on Jebel Ali: adding an authority, correcting, switching off, removing and recording rates each have their way out, and the notes stand in the dialog that adds an authority and in the one that corrects, there under the line that names what may be added."
+    },
+    {
+      "page": "frame",
+      "what": "^\"(المنتجات والأسواق القطاعات والمنتجات|بلاغات الضرر المنتجات والأسواق|مقارنة الكيانات عبر الحدود|الضوابط الإعدادات)\" \\(option\\)$",
+      "after": "ابحث في المركز",
+      "why": "The search of the centre was asked for all four by hand as the owner, in the pages as they were and as they are: it names each of them, with the same words beside it. The round typed something else this time."
+    },
+    {
+      "page": "legal.sources",
+      "what": "^GET /legal/modules\\?",
+      "why": "Neither the page as it was nor as it is asks for the parts of the centre: both were opened by hand in every part and watched. Another page of the centre asks it, which the round reached by a press."
     }
   ]
 }

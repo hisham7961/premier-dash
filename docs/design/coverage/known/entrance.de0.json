@@ -1,15 +1,20 @@
 {
-  "renamed": [],
-  "reasons": [
-    {
-      "page": "login",
-      "what": "كل أرقام شركاتك في مكان واحد|Every figure from your companies",
-      "why": "It praised the product to somebody who has it. Whose house it is, is said by the mark and the name."
-    },
-    {
-      "page": "frame",
-      "what": "^لوحة بريمير$|^Premier Dashboard$|^الامتثال$|^Compliance$|^\\\"?system\\\"?|^\\\"?Owner\\\"?",
-      "why": "The name of the product stands on the door and in the title of the window, the centre is named in the list of all centres, the ground is chosen in the menu of the account between light, dark and as the machine has it, and that menu says what it is instead of the role."
-    }
-  ]
+    "renamed": [],
+    "reasons": [
+        {
+            "page": "login",
+            "what": "كل أرقام شركاتك في مكان واحد|Every figure from your companies",
+            "why": "It praised the product to somebody who has it. Whose house it is, is said by the mark and the name."
+        },
+        {
+            "page": "frame",
+            "what": "^لوحة بريمير$|^Premier Dashboard$|^الامتثال$|^Compliance$|^\\\"?system\\\"?|^\\\"?Owner\\\"?",
+            "why": "The name of the product stands on the door and in the title of the window, the centre is named in the list of all centres, the ground is chosen in the menu of the account between light, dark and as the machine has it, and that menu says what it is instead of the role."
+        },
+        {
+            "page": "^(login|password|unreached)$",
+            "what": "(?:(الإيراد اليومي بـKWD|Daily revenue in KWD))|(?:(^\"(تعديل|Edit)\" \\(button\\)|the link to /targets|GET /targets))|(?:the link to /orders was called)|(?:(ماذا تعني هذه الأرقام|What these figures mean))|(?:(لا يُعرف ما نوع المصروف|It is not known what kind of expense))|(?:(\"عروض الأسعار المفتوحة\"|\"المبيعات\"|\"مقارنة بالفترة السابقة\"|\"vs previous period\") stands under another name)|(?:(الإنفاق على الإعلانات عند|Spending on advertising|W\\.L\\.L\\.: ))|(?:(آخر مزامنة ناجحة|The last successful synchronisation|^Data is older than expected$|^البيانات أقدم|^23:44 \"|^2026-12-28 \"(اللوحة الرئيسية|Dashboard)\"|^\\d+ \"آخر تحديث قبل ساعات\"|^بيانات تجريبية$))|(?:^(تظهر أولاً دائماً، مهما كانت النسبة أدناه\\.|يحتاج إليك|على مستوى الشركات|Always shown first.*|Needs you|Across the companies)$)|(?:(^5 \"الأماكن التي لها قواعد معتمدة من\"|^the table \"(ما هو مستحق|What is owed)\" had 4 rows and has 2|^\\d+ \"(معرّضة للخطر|الحالة غير معلومة|متأخرة|أنواع الشركات من)\"))",
+            "why": "With a session these three addresses lead to the first page of the reader, and that is what the tour read there. What moved on it is told with the dashboard, in dashboard.dc0.json, in the same words."
+        }
+    ]
 }
