@@ -75,6 +75,17 @@ test('rows of several currencies are divided each for itself, and never where a 
     assert.equal(bandsOf(block('9'), { parts: ['late', 'later'] }), null, 'without a whole of their own they are no bands');
 });
 
+test('a table that is told whole by its bands leaves them its sentence, and one that says more stays', () => {
+    const areas = (...more) => table('by_area', [['name', 'words'], ['critical', 'figure'], ['high', 'figure'], ['medium', 'figure'], ['all', 'figure'], ...more], [row('law', { critical: count(1), high: count(2), medium: count(0), all: count(3), since: '2026-12-01' }), row('money', { critical: count(0), high: count(1), medium: count(1), all: count(2), since: '2026-12-02' })], { says: said('One can stand in several.') });
+    const whole = composed([areas()], 'tower.risks');
+
+    assert.equal(whole.opening.drawing.isWhole, true, 'and with it what the table says of itself');
+    assert.deepEqual(whole.rest, []);
+    const more = composed([areas(['since', 'day'])], 'tower.risks');
+    assert.equal(more.opening.drawing.isWhole, false);
+    assert.equal(more.rest.length, 1);
+});
+
 test('the lime names what waits by the words that tell its rows apart, and by how a row stands', () => {
     const plans = table('plans', [['name', 'words'], ['why', 'words'], ['stands', 'state']], [
         { ...row('a', { why: 'x', stands: { said: said('s.over'), tone: 'act' } }), cells: { name: 'same', why: 'x', stands: { said: said('s.over'), tone: 'act' } } },
