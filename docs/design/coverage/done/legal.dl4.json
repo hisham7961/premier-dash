@@ -265,6 +265,22 @@
       "on": "2026-12-30"
     }
   },
+  "web:legal.advisors": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Who works for us from outside, how long still, and who of them is waiting for me?",
+      "leads": "Every engagement along the same days, what is left of it whole after today's stem; on lime the requests that wait for the owner, by adviser",
+      "why": "The table of five columns became the drawing itself: a person, what for and which entity, and the bar until the last day. Who is not engaged and whose account nobody confirmed are two short pieces under it, and an account in use says nothing."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.adviser.invite.title": "Name, profession, sign-in and language; how long the link works and that it opens nothing stands beside the button"
+    }
+  },
   "web:legal.cross-border": {
     "rethought": {
       "by": "dl4",
@@ -323,6 +339,31 @@
       "on": "2026-12-30"
     },
     "with": {}
+  },
+  "web:legal.engagements": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Who may be given what of this entity, until when, and what would I open by agreeing to the next one?",
+      "leads": "The parts of the centre against the engagements, a mark where a part may be given; the one that waits for approval is a hatched column and stands on lime with its decision",
+      "why": "The list told a purpose and a date and never what each engagement lets out. The matrix says it for all of them at once, the names stand behind its numbers, what waits took one sky piece, and those that are over are outlines along their days behind one line."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.adviser.engage.title": "Whom, field, purpose and days first; the parts their field needs are ticked; what stays withheld is said in one line and opened to change it",
+      "part:legal/advisors/EngageDialog": "The withheld kinds and the copies went behind one line that says how they stand now, so the form is one window high",
+      "part:legal/advisors/MayBeGiven": {
+        "words": "New: a part a row, an engagement a column, whole where it may be given today, hatched where it only would be",
+        "looked": "dl4, on the page of entity 1 with one engaged and one waiting"
+      },
+      "part:legal/advisors/WaitsUnder": {
+        "words": "New: what waits by the engagement it waits under, each name the way to it",
+        "looked": "dl4, on the page of entity 1, where an approval waits as well"
+      }
+    }
   },
   "web:legal.expansion": {
     "rethought": {
