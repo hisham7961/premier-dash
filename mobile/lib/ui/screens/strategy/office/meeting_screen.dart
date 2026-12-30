@@ -311,7 +311,8 @@ class _Room extends StatelessWidget {
         ),
       Aside(_Reports(meeting, id: id, desk: desk)),
       for (final one in besides) Aside(one),
-      if (meeting['ended_at'] == null) Aside(_end(context)),
+      if (meeting['ended_at'] == null)
+        Aside(_end(context, sentence(context, mapOf(meeting['brief'])['title']))),
     ]);
   }
 
@@ -346,7 +347,7 @@ class _Room extends StatelessWidget {
     );
   }
 
-  Widget _end(BuildContext context) => Tile(
+  Widget _end(BuildContext context, String? over) => Tile(
     child: Builder(
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -357,7 +358,8 @@ class _Room extends StatelessWidget {
             firm: false,
             first: askAct(
               _t(context, 'end'),
-              body: _t(context, 'endBody'),
+              // The page it was opened from lies under the sheet, so it says which meeting this is.
+              body: [?over, _t(context, 'endBody')].join('\n'),
               asks: () async =>
                   (_) => const <FormAsk>[],
               send: (_) => desk.repository.end(id),
@@ -572,31 +574,54 @@ class _Reports extends StatelessWidget {
     if (!page.mounted) return;
     if (finished.isEmpty) return sayDone(page, _t(page, 'noneFinished'));
 
-    final sent = await showSheet<bool>(
+    final sent = await openSheet<bool>(
       page,
-      FormSheet(
-        title: _t(page, 'addReport'),
-        action: _t(page, 'addReport'),
-        asks: (_) => [
-          FormAsk.choice('export_id', _t(page, 'whichReport'), required: true, [
-            for (final one in finished)
-              (
-                '${one.id}',
-                isolated(inLanguage(strings, one.name ?? one.report, one.nameAr) ?? one.report),
-                one.format.toUpperCase(),
-              ),
-          ]),
-        ],
-        send: (answers) async {
-          await doneOrReadAgain(
-            page,
-            () => desk.repository.layBeside(id, int.parse('${answers['export_id']}')),
-          );
-
-          return true;
-        },
-      ),
+      title: _t(page, 'addReport'),
+      about: _t(page, 'whichReport'),
+      fits: true,
+      builder: (_) => _Finished([
+        for (final one in finished)
+          (
+            id: one.id,
+            name: isolated(inLanguage(strings, one.name ?? one.report, one.nameAr) ?? one.report),
+            format: one.format.toUpperCase(),
+          ),
+      ], lay: (report) => doneOrReadAgain(page, () => desk.repository.layBeside(id, report))),
     );
     if (sent == true && page.mounted) await settledOn(page, _t(page, 'added'));
   }
+}
+
+/// The finished reports of the reader. A press on one lays it beside the meeting.
+class _Finished extends StatefulWidget {
+  const _Finished(this.all, {required this.lay});
+
+  final List<({int id, String name, String format})> all;
+  final Future<void> Function(int report) lay;
+
+  @override
+  State<_Finished> createState() => _FinishedState();
+}
+
+class _FinishedState extends State<_Finished> with Acts {
+  Future<void> _lay(int report) async {
+    if (await act(() => widget.lay(report)) && mounted) Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      RefusalNote(refusals),
+      for (final one in widget.all)
+        EntryRow(
+          name: one.name,
+          about: one.format,
+          lead: const SignMark(Signs.paper),
+          way: Signs.add,
+          onTap: busy ? null : () => _lay(one.id),
+        ),
+    ],
+  );
 }

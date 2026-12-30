@@ -1059,8 +1059,8 @@ void main() {
     );
     await screen.tap('Lay a report beside it');
     expect(screen.says('72'), isFalse);
-    await _choose(screen, 'One of my finished reports', 'Report 71');
-    await screen.tap('Lay a report beside it');
+    expect(screen.says('One of my finished reports'), isTrue);
+    await screen.tap('Report 71');
     expect(_sent(screen).single.body, {'export_id': 71});
   });
 
