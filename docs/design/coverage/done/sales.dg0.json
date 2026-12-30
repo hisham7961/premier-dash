@@ -1,4 +1,15 @@
 {
+  "part:records/OrderRecord": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "One order in full, the same part on its own page and beside the list: head, way, lines, papers, sums. Papers there are none of are one line and no longer two empty panels"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
   "web:order": {
     "rethought": {
       "by": "dg0",
