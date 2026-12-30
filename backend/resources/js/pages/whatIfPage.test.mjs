@@ -28,6 +28,21 @@ test('a refusal is what the server said, and the limit counted is the number of 
     }
 });
 
+test('one press on a step asks at once, and the number stays to be changed', async () => {
+    let asked = null;
+    const keep = (request) => { asked = request; return new Response(JSON.stringify({ message: 'No.', errors: { assumptions: ['Not today.'] } }), { status: 422 }); };
+    const page = await openPage('/what-if', { answers: answers({ 'POST /analytics/what-if': keep }) });
+
+    try {
+        await page.click('Sales volume, +5%');
+        assert.ok(asked, 'the step asks at once');
+        assert.match(page.text(), /Not today\./);
+        assert.match(page.text(), /Run the scenario/, 'the number can be changed beside the answer');
+    } finally {
+        page.close();
+    }
+});
+
 test('it opens the simulator that reads the law, to whoever may read that one', async () => {
     const page = await openPage('/what-if', { locale: 'ar', answers: answers({ '/legal/simulations': { data: [], meta: {} }, '/legal/simulation-types': { data: {}, meta: {} } }) });
     try {

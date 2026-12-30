@@ -67,3 +67,10 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). The front page, integrations, data,
 - Mended by the judge: rows are named by what tells them apart; two or three matters are read from afar; what is over is no call for a hand; the act of a matter stands on the lime; bands take the ink of their colour; a file of a view is asked for with its companies in the address (before, no view of the centre could make one).
 - Not seen: the dialog that closes a matter (none of the invented matters can be closed here) and a finished file of a view (the policy that holds files while the books are incomplete stands in the invented business).
 - Open on the server: codes shown as they are kept in supply.returns and supply.delivery; three sentences alike on three views of excellence; treasury.ahead begins its weekly line without today.
+
+## Judged again (30 December, second judge)
+- All 102 views seen Arabic light 1440 as they stand; the tower's views before beside after; English dark, the phone, a failure, a wait, a closed area, the reader of marketing, the dialog that turns the center off in part.
+- Mended by the judge: shares that came without a unit (`SHARES` in `asSaid.js`) have their sign and their hundred dots; the rose stands beside its figure on a wide piece; two currencies with nothing drawn grip with what is short; what waits is evenly spaced (`OpeningNeeds`); beside a lead with nothing drawn the lime takes the wider part; staves fill a tall piece; a list one thing is chosen from (the 360 views, the origin of a figure) stands on the piece that leads; lessons lead to the improvements they come from; no goal in force is said as that.
+- Without a judge still: `enterprise.excellence` (the view of the value says one range twice in a window and one note twice) and `WaitedFile` (a file that is waited for cannot be had here: the policy that holds files answers 409).
+- To be narrowed in `known/`: the two reasons whose `what` is `^.+$` behind "a row", and the one for every request "by a press".
+- `still.mjs` over the whole center takes more than eight minutes: ask it for one page at a time.

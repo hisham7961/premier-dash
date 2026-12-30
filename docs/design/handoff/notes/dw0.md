@@ -38,3 +38,25 @@ Passed: `workforce`, `office`, `tower`, `tower.count`, `day`, `organisation`, `e
 **What the judge moved, for the comparison.** Person: with more than eight to work with (and a part here) they have a piece as wide as the page, and "Their place here" grips into the lead. People: where all stand alike it is one line under them and no list. My work: a row under the first shows one act, the others are behind "More steps". The empty list of former colleagues says that nobody has left.
 
 Of the proof of `work`, `work.item`, `results` (52708330766) only the filters of a phone have their reason; the words "AI employee" and "Colleague", the departments and the days in full still want one or go back on the page (`still.mjs`).
+
+## The second part, 30 December, evening
+
+**Built anew:** `meetings.one` (`talk/MeetingTable`, `CameOfIt`, the minutes as a `Story`), `meetings` (`talk/MeetingsAhead`; held and searched ones stay a `Register`), `messages` and `messages.one` (one page, `MessagesPage`, for both addresses; `talk/MessageReading` stands beside the list; one counts as read only when it is opened by its address), `approvals` (`gov/WaitingByCenter` on ink, the first on lime, one list under them), `approvals.one` (what is asked on ink, the state, what a yes brings about and both acts on lime, the limits under it).
+**Shared:** `eachItsWay` of `lib/bilingual.js` holds together what follows the colon of a title in the other script (`PageHeader`, `OneLine`).
+**Left:** `ask` and `results.item` as they were. Ask: the form of `chief/AskPage.vue` on ink with letters of `--type-5`, the ways of `WaysPart` few and the rest folded, grouped by matter. Result: the draft above. The dialog behind Fill of `organisation`; the reasons for 52708330766 and 52712045345; the shared faults of `LeadArea` (a lead as high as the list beside it) and of the first rows at 390.
+**What moved, for the comparison:** the minutes begin with what was decided; the agenda and what is kept stand under what came of it; "Planned" is not said of a row that has its day; the requests of this reader stand in the one list of approvals and no longer twice; the kind of a request is the name of the lime piece.
+
+## Judged again, 30 December, night
+
+**Passed:** `meetings`, `meetings.one`, `messages`, `messages.one`, `approvals`, `approvals.one`, with the parts and windows of them that were seen (`coverage/done/shared.dw0.json`). **Back, still the build of before:** `ask`, `results.item`; the drafts above say what would pass.
+
+**What the judge changed.** A meeting that runs tells on teal what was said last and what is asked, with who said it, and what is kept at its foot; one to come has its agenda numbered there. The four requests after the first stand under it (`approvals.next`). Who may decide stands beside the cost. A message is read with the face of its writer. Fill on `organisation` asks for the lead alone (`fill` of `useDepartmentForms`); the whole form stays behind Change. Windows that end or decide name what they are about. Records and mentions of a message are folded. Words beside a number on the tower bend with it (`BENDS` of `lib/workforce/ops.js`).
+
+**Open in the comparison** (`still.mjs`): `mine` (the windows of evidence and of handing on, for "Sales of the week": they open and hold every field; the tour pressed them at another place), `work` after a search and "Show all work", `tower` for all offices ("Now and today" is told by the names of the parts), `employee` (record, transfer), and what is less often said on `results` and `work`. The names of pages in `proof.sh` are whole: `workforce:^(workforce\.meetings)$`; 52714279917 opened nothing for that reason.
+`dialog:workforce.people.department.fillTitle` was made by the judge and wants another one.
+
+## `results.item` made anew, 30 December, late
+
+Stands: `work/ResultLead` (who, the first known figure with what it was, one drawing of a table's column; beside it whether it counts, lime only for `workforce.review` while it is in review; what is not known, each reason once), `work/ResultPart` (a part: its figures, tables without the columns nobody knows, its sources behind their count). `lib/workforce/resultSays.js` says which line of the answer a figure tells already and which column can be drawn (one unit, one currency, two rows or more). Look at `/workforce/results/51` (draft, cash), `/3` (final, many figures), `/7` (sent back), `/14` (no figures).
+**What moved, for the comparison:** a line of the answer that names a known figure is that figure with its day and what it was before; the notices are behind their count with the first of them in sight, two answers that differ and what is urgent stay open; reasons stand under "What is not known"; sources and tables stand with their part; six rows of a table are open.
+**Left:** `ask` is the build of before; the draft above holds. `GET playbooks` gives `fits` as nothing for all 23 ways and names no matter for them: the groups have to be written by the key of each way.

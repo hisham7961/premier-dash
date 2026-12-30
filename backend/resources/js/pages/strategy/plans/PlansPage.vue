@@ -46,7 +46,7 @@ const mayAnswer = computed(() => auth.can('strategy.approve'));
 const asks = computed(() => {
     const { id, waiting_version: waiting, has_open_review: review } = running.value;
     const toReview = { to: planAt(id, { tab: 'reviews' }), says: word('toReview') };
-    if (waiting) return { title: word('waits', { n: waiting }), to: planAt(id, { version: waiting }), says: word('toWaiting'), also: review ? toReview : null };
+    if (waiting) return { title: t('strategy.plans.top.forApproval', { n: waiting }), to: planAt(id, { version: waiting }), says: word('toWaiting'), also: review ? toReview : null };
 
     return review ? { title: word('review'), ...toReview } : null;
 });

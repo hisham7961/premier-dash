@@ -7,7 +7,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import RefusalNote from './legal/RefusalNote.vue';
-import SheetPart from './layout/SheetPart.vue';
+import FoldedPart from './legal/FoldedPart.vue';
 import StateBlock from './StateBlock.vue';
 import UiButton from './UiButton.vue';
 import UiField from './UiField.vue';
@@ -100,11 +100,10 @@ const would = computed(() => {
 </script>
 
 <template>
-  <SheetPart beside :title="word('title')">
+  <FoldedPart :label="word('title')" :says="held === null || failed ? '' : isolateFigures(now)" :open="failed || undefined">
     <StateBlock v-if="failed" state="error" @retry="load" />
     <StateBlock v-else-if="held === null" state="loading" :rows="2" />
     <div v-else class="kept">
-      <p class="kept__now">{{ isolateFigures(now) }}</p>
       <p class="kept__note">{{ word('note') }}</p>
       <div v-if="!isOpen"><UiButton @click="change">{{ word('change') }}</UiButton></div>
       <form v-else class="kept__form" @submit.prevent="save">
@@ -126,7 +125,7 @@ const would = computed(() => {
         </div>
       </form>
     </div>
-  </SheetPart>
+  </FoldedPart>
 </template>
 
 <style scoped>

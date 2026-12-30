@@ -9,14 +9,14 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ result: { type: Object, required: true } });
+const props = defineProps({ result: { type: Object, required: true }, /** The sources of its parts, and what is not known, stand elsewhere on the page. */ rest: { type: Boolean, default: false } });
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.work.result.${key}`, values);
 const within = (group, key) => t(`workforce.work.result.${group}.${key}`, {}, '') || word(`${group}.other`);
 
 const coverage = computed(() => props.result.coverage.map((one) => word('coverageOf', { ...one, what: within('what', one.what) })));
-const unknown = computed(() => props.result.unknown.map(({ why }) => why));
+const unknown = computed(() => (props.rest ? [] : props.result.unknown).map(({ why }) => why));
 const assumptions = computed(() => props.result.assumptions.map(({ words }) => ({ text: words.en, text_ar: words.ar })));
 </script>
 
@@ -29,7 +29,7 @@ const assumptions = computed(() => props.result.assumptions.map(({ words }) => (
     <section v-if="coverage.length > 0"><h3>{{ word('coverage') }}</h3><p v-for="line in [...new Set(coverage)]" :key="line">{{ isolateFigures(line) }}</p></section>
     <SaidLines :said="unknown" :title="word('unknown')" />
     <SaidLines :said="assumptions" :title="word('assumptions')" />
-    <section>
+    <section v-if="!rest || result.sources.length > 0">
       <h3>{{ word('sources') }}</h3>
       <p v-if="result.sources.length === 0">{{ word('noSources') }}</p>
       <FirstFew v-else v-slot="{ rows }" :rows="result.sources" :most="8">

@@ -5,7 +5,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import AskTheBusiness from './AskTheBusiness.vue';
-import FilterBar from '../../legal/FilterBar.vue';
+import BarField from '../../frame/BarField.vue';
 import KeptScenario from './KeptScenario.vue';
 import KeptScenarios from './KeptScenarios.vue';
 import ResourceState from '../../ResourceState.vue';
@@ -65,10 +65,9 @@ defineExpose({ isAsking: computed(() => model.value !== null || scenario.value !
 <template>
   <ResourceState v-if="known.length > 0" :resource="list" :rows="3">
     <div class="questions">
-      <FilterBar>
-        <UiField :label="word('question')"><UiSelect :model-value="model?.key ?? ''" :options="questions" @update:model-value="ask" /></UiField>
-        <UiField v-if="model && whose.length > 1" :label="word('company')"><UiSelect :model-value="companies" :options="whose" @update:model-value="(value) => address.set({ companies: value })" /></UiField>
-      </FilterBar>
+      <!-- What is asked is a choice of the whole page and stands in the bar, so that the first row belongs to the answer. -->
+      <BarField :label="word('question')"><UiSelect :model-value="model?.key ?? ''" :options="questions" @update:model-value="ask" /></BarField>
+      <BarField v-if="model && whose.length > 1" :label="word('company')"><UiSelect :model-value="companies" :options="whose" @update:model-value="(value) => address.set({ companies: value })" /></BarField>
       <KeptScenario v-if="scenario" :id="scenario" :companies="companies" :known="known" @back="address.set({ scenario: null })" @another="another" @gone="gone" />
       <AskTheBusiness v-else-if="model" :key="`${model.key} ${companies} ${follows?.id ?? ''}`" :model="model.key" :companies="companies" :scenarios="scenarios" :follows="follows" @kept="kept" />
       <KeptScenarios v-if="!scenario && (model || scenarios.length > 0)" :scenarios="scenarios" :companies="companies" @open="open" />
@@ -77,6 +76,7 @@ defineExpose({ isAsking: computed(() => model.value !== null || scenario.value !
 </template>
 
 <style scoped>
+.questions:empty { display: none; }
 .questions { display: grid; gap: var(--space-4); }
 /* A company is chosen by its whole name. */
 .questions :deep(.field > .select) { max-width: none; }

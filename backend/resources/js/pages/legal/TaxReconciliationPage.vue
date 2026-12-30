@@ -14,6 +14,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import MeasureTile from '../../components/legal/tax/MeasureTile.vue';
 import MeasuresBeside from '../../components/legal/tax/MeasuresBeside.vue';
 import MoneyText from '../../components/MoneyText.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -140,6 +141,7 @@ const accountColumns = computed(() => [
           <template v-else>
             <h3 class="of">{{ book.net.name }}</h3>
             <BooksAndRules :rows="book.sides" />
+            <NoteLine v-if="book.net.reasons.length > 0" class="why" :notes="book.net.reasons" />
           </template>
           <template v-if="book.owed" #beside="{ grips }"><MeasureTile :row="book.owed" full :hue="book.isOwed ? 'coral' : 'sky'" :grips="grips" /></template>
           <template #others>
@@ -177,5 +179,6 @@ const accountColumns = computed(() => [
 <style scoped>
 .of { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .untold { padding: var(--space-3) var(--space-5) var(--space-5); }
+.why { margin-block-start: var(--space-3); }
 .go { margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: inherit; }
 </style>

@@ -4,5 +4,5 @@ export default [
     { id: 'workforce.meetings.one', to: '/workforce/meetings/:meeting(\\d+)', key: 'meeting', within: 'workforce.meetings', component: () => import('../../../pages/workforce/talk/MeetingPage.vue') },
     { id: 'workforce.assistant', to: '/workforce/assistant', key: 'assistant', group: 'workforce', component: () => import('../../../pages/workforce/talk/AssistantPage.vue') },
     { id: 'workforce.messages', to: '/workforce/messages', key: 'messages', group: 'operations', component: () => import('../../../pages/workforce/talk/MessagesPage.vue') },
-    { id: 'workforce.messages.one', to: '/workforce/messages/:message(\\d+)', key: 'message', within: 'workforce.messages', component: () => import('../../../pages/workforce/talk/MessagePage.vue') },
+    { id: 'workforce.messages.one', to: '/workforce/messages/:message(\\d+)', key: 'message', within: 'workforce.messages', component: () => import('../../../pages/workforce/talk/MessagesPage.vue') },
 ];

@@ -9,6 +9,8 @@ import { whatChanged } from '../formFields.js';
 /** The list a number of the tower opens, by the same query. One of another office than the one in view names it. */
 export const listOf = (count, office = null) => `/workforce/tower/${count}${office === null ? '' : `?office=${office}`}`;
 
+/** What is a thing that is counted, and not only how some of them stand: its words bend with the number (`counts.said`). */
+export const BENDS = new Set(['work.needs_answer', 'work.needs_approval', 'projects.stuck', 'projects.to_decide', 'projects.late', 'schedules.missed', 'schedules.due_and_waiting', 'schedules.proposed', 'schedules.stopped', 'quality.for_you', 'quality.waiting_long', 'approvals.for_you']);
 /** What is wrong, that first which holds up most. `bad` wants somebody now, `waits` will if nobody looks. */
 const WRONG = [
     ['work.stuck', 'bad'], ['work.late', 'bad'], ['work.failed_today', 'bad'], ['projects.stuck', 'bad'], ['projects.late', 'bad'], ['schedules.stopped', 'bad'],
