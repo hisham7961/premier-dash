@@ -114,7 +114,9 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, alo
     let count = 0;
     let isFresh = unfolded === null;
     const seen = new Set();
-    const spent = () => count >= most.presses || Date.now() - began > most.minutes * 60_000;
+    // What stands round the pages is pressed on the first of them, and takes nothing from what that page may be pressed for itself.
+    const around = { presses: 0, time: 0 };
+    const spent = () => count - around.presses >= most.presses || Date.now() - began - around.time > most.minutes * 60_000;
     const named = ({ key, time }) => `${key} ${time}`;
     // What stands outside the page and is there without it as well is pressed on one page of the run. What only this page puts there is its own.
     const isOwn = (one) => explored.has('frame known') && !explored.has(one.key);
@@ -173,42 +175,50 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, alo
         if (path.at(-1)?.does === 'look for') here.splice(3);
         for (const [at, one] of here.entries()) {
             if (spent()) { told.left += here.length - at; return; }
-            const before = await stand();
-            let did = await pressOne(one);
-            if (did !== 'pressed' && !isFresh) did = await goBack(path) ? await pressOne(one) : 'gone';
-            count++;
-            if (did !== 'pressed') { told.presses.push({ path: [...path, one].map(({ words }) => words), ...(one.frame || one.nav ? { frame: true } : {}), failed: did, asks: [], things: [] }); await goBack(path); continue; }
-
-            isFresh = false;
-            const wrote = isWriting();
-            const after = await stand();
-            const isAway = after.path !== before.path;
-            const reading = isAway || wrote ? null : await page.evaluate(READS, {});
-            const way = [...path, one];
-            // What took something off the page, or asked for another, is undone before the next is pressed: the order of two
-            // choices is no part of what a page does, and a page that puts them the other way round does the same.
-            const old = sight;
-            if (reading) sight = new Set(reading.things.filter(({ kind }) => kind !== 'act').map(keyOf));
-            const asks = taken();
-            const entry = { path: way.map(({ words }) => words), ...(way.some(({ frame, nav }) => frame || nav) ? { frame: true } : {}), asks, things: reading ? take(reading, asks) : [] };
-            if (isAway) entry.to = after.url;
-            else if (after.url !== before.url) entry.view = after.url;
-            const isOver = after.dialogs > before.dialogs;
-            if (reading) {
-                meet(reading, entry.path);
-                if (isOver) entry.over = reading.dialogs.at(-1)?.n ?? '';
-                // A choice that only marks itself, or puts the same list in another order, is no other sight of the page.
-                if (isOver || entry.things.filter(({ kind }) => kind !== 'act').length > 4) { entry.shot = true; await shot(entry.path); if (dress && isOver) clothes.push(...(await dress()).map((fault) => ({ ...fault, pressed: entry.path.at(-1) }))); }
-            }
-            told.presses.push(entry);
-            if (isAway || wrote || after.look !== before.look) { if (!await goBack(path)) return; continue; }
-            if (way.length < most.deep && (isOver || entry.things.length > 0)) await explore(way);
-            if (!isOver && reading && (entry.asks.length > 0 || [...old].some((key) => !sight.has(key)))) { if (!await goBack(path)) return; continue; }
-            const now = await stand();
-            if (now.path !== before.path || now.look !== before.look) { if (!await goBack(path)) return; continue; }
-            for (let tries = 0; tries < 2 && (await stand()).dialogs > before.dialogs; tries++) { await page.keyboard.press('Escape'); await settle(); }
-            if ((await stand()).dialogs !== before.dialogs && !await goBack(path)) return;
+            const from = { presses: count, time: Date.now() };
+            const isOn = await pressAndTell(path, one);
+            if (path.length === 0 && (one.frame || one.nav)) { around.presses += count - from.presses; around.time += Date.now() - from.time; }
+            if (!isOn) return;
         }
+    }
+    /** Presses one thing, tells what it brought and leaves the page as it was; false where the page does not come back. */
+    async function pressAndTell(path, one) {
+        const before = await stand();
+        let did = await pressOne(one);
+        if (did !== 'pressed' && !isFresh) did = await goBack(path) ? await pressOne(one) : 'gone';
+        count++;
+        if (did !== 'pressed') { told.presses.push({ path: [...path, one].map(({ words }) => words), ...(one.frame || one.nav ? { frame: true } : {}), failed: did, asks: [], things: [] }); await goBack(path); return true; }
+
+        isFresh = false;
+        const wrote = isWriting();
+        const after = await stand();
+        const isAway = after.path !== before.path;
+        const reading = isAway || wrote ? null : await page.evaluate(READS, {});
+        const way = [...path, one];
+        // What took something off the page, or asked for another, is undone before the next is pressed: the order of two
+        // choices is no part of what a page does, and a page that puts them the other way round does the same.
+        const old = sight;
+        if (reading) sight = new Set(reading.things.filter(({ kind }) => kind !== 'act').map(keyOf));
+        const asks = taken();
+        const entry = { path: way.map(({ words }) => words), ...(way.some(({ frame, nav }) => frame || nav) ? { frame: true } : {}), asks, things: reading ? take(reading, asks) : [] };
+        if (isAway) entry.to = after.url;
+        else if (after.url !== before.url) entry.view = after.url;
+        const isOver = after.dialogs > before.dialogs;
+        if (reading) {
+            meet(reading, entry.path);
+            if (isOver) entry.over = reading.dialogs.at(-1)?.n ?? '';
+            // A choice that only marks itself, or puts the same list in another order, is no other sight of the page.
+            if (isOver || entry.things.filter(({ kind }) => kind !== 'act').length > 4) { entry.shot = true; await shot(entry.path); if (dress && isOver) clothes.push(...(await dress()).map((fault) => ({ ...fault, pressed: entry.path.at(-1) }))); }
+        }
+        told.presses.push(entry);
+        if (isAway || wrote || after.look !== before.look) return goBack(path);
+        if (way.length < most.deep && (isOver || entry.things.length > 0)) await explore(way);
+        if (!isOver && reading && (entry.asks.length > 0 || [...old].some((key) => !sight.has(key)))) return goBack(path);
+        const now = await stand();
+        if (now.path !== before.path || now.look !== before.look) return goBack(path);
+        for (let tries = 0; tries < 2 && (await stand()).dialogs > before.dialogs; tries++) { await page.keyboard.press('Escape'); await settle(); }
+
+        return (await stand()).dialogs === before.dialogs || goBack(path);
     }
     if (press) {
         sight = new Set((unfolded ?? first).things.filter(({ kind }) => kind !== 'act').map(keyOf));
