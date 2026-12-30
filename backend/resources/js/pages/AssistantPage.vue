@@ -714,7 +714,7 @@ watch(() => filters.companies, () => {
 /* Nothing open: the box leads, four questions run into it, and what was asked before stands beside it. */
 .ask { display: grid; align-content: start; gap: var(--space-4); min-width: 0; }
 .assistant--asks .ask { padding: var(--space-6); border-radius: var(--corner-tile); color: var(--text); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
-.ask__name { margin: 0 0 var(--space-2); font-size: clamp(var(--type-5), 4vw, var(--figure-lead)); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.ask__name { margin: 0 0 var(--space-2); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .offers { margin-block-start: calc(-1 * var(--space-4)); }
 .examples { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .example {
@@ -737,7 +737,7 @@ watch(() => filters.companies, () => {
     transition: background-color var(--time-quick) var(--spring);
 }
 .example:hover:not(:disabled) { background: color-mix(in srgb, var(--hue) 26%, var(--fill-b)); }
-@media (min-width: 900px) { .examples { grid-template-columns: repeat(4, minmax(0, 1fr)); } .example { min-height: 128px; } }
+@media (min-width: 900px) { .ask__name { font-size: var(--type-6); } .examples { grid-template-columns: repeat(4, minmax(0, 1fr)); } .example { min-height: 128px; } }
 @media (max-width: 899px) { .offers { margin-block-start: 0; } .example { border-block-start: 0; border-inline-start: 3px solid var(--hue); border-radius: var(--corner-small); } }
 /* A box nothing can be sent from looks like one. */
 .composer:has(.composer__input:disabled) { border-color: var(--on-shut); border-style: dashed; background: var(--shut); }
@@ -791,6 +791,7 @@ html[dir='rtl'] .open__turned { transform: none; }
 .assistant--reads .about { max-width: none; }
 .assistant--reads .files { grid-column: 1 / -1; }
 
+@media (min-width: 1240px) { .ask__name { font-size: var(--figure-lead); } }
 @media (min-width: 1100px) {
     .assistant--asks:not(.assistant--first) { grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); }
     /* What was asked before is as high as the piece it stands beside, and goes on within itself. */
