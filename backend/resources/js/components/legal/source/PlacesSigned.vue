@@ -154,6 +154,8 @@ const form = computed(() => {
 .quiet { color: var(--text-muted); }
 .acts { display: inline-flex; justify-content: flex-end; gap: var(--space-1) var(--space-2); white-space: nowrap; }
 @media (max-width: 640px) {
-    .cell { text-align: end; }
+    /* How a place came to be supported is read whole, on a second line where one is too short. */
+    .cell { text-align: end; white-space: normal; }
+    :deep(.td--second) .cell { text-align: start; }
 }
 </style>
