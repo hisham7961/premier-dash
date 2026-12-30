@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 174 | 812 | 316 |
+| Ruled paper (`paper`) | 174 | 812 | 317 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 57 | 106 | 59 |
-| Any of the three | 269 | 990 of 3349 | 398 |
+| Any of the three | 269 | 990 of 3349 | 399 |
 
 ## Where mending reaches furthest
 
@@ -637,6 +637,7 @@ Built of the new parts, and not finished:
 - `part:strategy/presence/AdviceList`: paper ×2; first components/layout/NeedsYou.vue:103
 - `part:strategy/presence/ScoreCourse`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:strategy/presence/WorstFinding`: paper ×1; first components/layout/NeedsYou.vue:103
+- `part:strategy/rivals/EffectRecord`: paper ×2; first components/strategy/rivals/ResponseChoices.vue:57
 - `part:strategy/rivals/RivalOverview`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:103
 - `part:strategy/spend/SpendSignal`: paper ×1; first components/layout/NeedsYou.vue:103
 - `part:workforce/academy/LessonRead`: paper ×1; first components/layout/StoryPart.vue:35
@@ -659,4 +660,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:495
 
-And 138 that wait for their redesign.
+And 137 that wait for their redesign.
