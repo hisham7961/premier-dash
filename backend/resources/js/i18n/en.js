@@ -10447,6 +10447,12 @@ export default {
                 search: 'Search by name',
                 noneFound: 'Nobody matches.',
                 withdrawIntro: 'From that day it covers no product. It stays on record.',
+                certificates: 'Site certificates in force',
+                sites: 'Sites',
+                where: 'Where the sites are',
+                bare: 'No certificate in force',
+                listed: 'Parties',
+                ofPage: 'Counted from the parties on this page of the list.',
                 siteIn: 'Site in {country}',
             },
             reports: {
