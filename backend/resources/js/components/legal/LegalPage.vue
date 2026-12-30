@@ -192,7 +192,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 .named { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .named:has(.named__line, .head__subtitle) { margin-block-start: calc(-1 * var(--space-2)); }
 .named > :deep(.head) { flex: 1 1 100%; }
-.named:not(:has(.trail, .named__line, .head__subtitle, .head__side *)) { display: none; }
+.named:not(:has(.trail, .named__line, .head__subtitle, .head__side :not(.acts))) { display: none; }
 .named__line { flex: 1 1 320px; }
 .choices {
     display: flex;
