@@ -3,7 +3,7 @@
  * One part of a view, by its kind. The kinds are a closed list on both sides. One this client does not know is told
  * by its name and says so: a newer server may not make an older page fall apart, nor leave something out in silence.
  */
-import { computed, defineAsyncComponent, h, provide } from 'vue';
+import { computed, defineAsyncComponent, h, inject, provide, ref } from 'vue';
 import BarsBlock from './blocks/BarsBlock.vue';
 import BesideBlock from './blocks/BesideBlock.vue';
 import CohortsBlock from './blocks/CohortsBlock.vue';
@@ -49,6 +49,8 @@ const props = defineProps({
     isNamed: { type: Boolean, default: false },
 });
 const { t, locale } = useI18n();
+/** A list of no days, of payments or of papers, does not say that these days hold nothing. */
+const isOfDays = inject('enterprise.isOfDays', ref(true));
 const title = computed(() => sentenceOf(props.block.title, locale.value));
 const says = computed(() => isolateFigures(sentenceOf(props.block.says, locale.value)));
 /** What a table in it is called for whoever hears it. */
@@ -63,7 +65,7 @@ const own = computed(() => (props.block.kind === 'trust' ? { companies: props.co
     <h2 v-if="quiet" class="sr-only">{{ title }}</h2>
     <NoteLine v-if="says" class="part__says" :notes="[says]" />
     <NothingYet v-if="drawn === null" :text="t('enterprise.ground.unknownKind')" />
-    <NothingYet v-else-if="holdsNothing(block)" :text="t('enterprise.ground.nothingHere')" />
+    <NothingYet v-else-if="holdsNothing(block)" :text="t(isOfDays ? 'enterprise.ground.nothingHere' : 'enterprise.ground.nothingIn')" />
     <component :is="drawn" v-else v-bind="own" :block="block" />
   </component>
 </template>
