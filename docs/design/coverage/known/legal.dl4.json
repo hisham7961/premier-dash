@@ -839,5 +839,13 @@
    "what": "^\"(سحب|Withdraw|Take back)\" is \"(سحب|Withdraw|Take back): ",
    "why": "The press that takes a draft back now says which draft it is for, whom it speaks to and in which language, so that several of them are told apart by ear."
   }
+ ],
+ "faults": [
+  {
+   "page": "^legal\\.pack$",
+   "kind": "code",
+   "what": "quarterly_vat_return",
+   "why": "The hint of the field where two rules are named as one duty shows the shape the server asks for: small Latin letters without spaces. A name of any other shape is refused, so the example has to be one."
+  }
  ]
 }

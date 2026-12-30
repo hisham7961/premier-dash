@@ -24,6 +24,8 @@ export default {
     since: 'Since {day}',
     touches: 'Figures that rest on it',
     andMore: 'and {n} more',
+    foundOn: 'Found on {day}.',
+    restOnIt: { one: '1 figure rests on it', other: '{n} figures rest on it' },
     noFigure: 'No figure uses it.',
     lookedAt: 'I have looked',
     lookTitle: 'What did you find?',

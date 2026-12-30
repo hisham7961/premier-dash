@@ -4,23 +4,23 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 189 | 866 | 421 |
-| A flow in bands (`flow`) | 44 | 1373 | 726 |
-| A heading that states the finding (`finding`) | 70 | 126 | 81 |
-| Any of the three | 303 | 1653 of 3574 | 806 |
+| Ruled paper (`paper`) | 188 | 873 | 430 |
+| A flow in bands (`flow`) | 44 | 1375 | 736 |
+| A heading that states the finding (`finding`) | 71 | 127 | 82 |
+| Any of the three | 303 | 1657 of 3581 | 818 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1052 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (299 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (299 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (301 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (301 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (205 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (165 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (115 lines)
 - paper, `components/layout/NeedsYou.vue:109`: .needs__others li + li has a line of its own (96 lines)
-- paper, `kit/rows.dart:147`: a line between one row and the next (66 lines)
+- paper, `kit/rows.dart:147`: a line between one row and the next (75 lines)
 - paper, `screens/legal/paper_pieces.dart:638`: a line between one row and the next (61 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
@@ -99,8 +99,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/brand.dart:92`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (299 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (299 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (301 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (301 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:413`: a shape with edges that curve (1 lines)
@@ -125,6 +125,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:463`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
 - finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
+- finding, `pages/enterprise/ties/CasePage.vue:79`: "It could be one of these" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
@@ -588,7 +589,7 @@ Built of the new parts, and not finished:
 
 And 175 that wait for their redesign.
 
-## Strategy (206 of 319 lines)
+## Strategy (208 of 321 lines)
 
 Built of the new parts, and not finished:
 
@@ -640,6 +641,8 @@ Built of the new parts, and not finished:
 - `web:strategy.accountability`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:109
 - `web:strategy.office`: flow ×1, paper ×2; first components/ui/FirstShape.vue:43
 - `web:strategy.officer`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:AccountabilityScreen`: paper ×1, flow ×2; first kit/rows.dart:147
+- `phone:strategy/board/DecisionScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:strategy/board/DecisionsScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:WarRoomScreen`: paper ×2; first kit/rows.dart:147
 - `phone:SessionScreen`: paper ×2, flow ×2; first kit/rows.dart:147
@@ -650,6 +653,8 @@ Built of the new parts, and not finished:
 - `phone:BriefScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:strategy/office/OfficeScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:strategy/office/TowerScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
+- `phone:ObjectivesScreen`: paper ×1, flow ×2; first kit/rows.dart:147
+- `phone:strategy/plans/PlansScreen`: paper ×2; first screens/legal/searched_list.dart:678
 - `phonesheet:LookFirst.due`: flow ×2; first kit/draw/drawing.dart:519
 - `phonesheet:requests.title`: flow ×2; first kit/draw/drawing.dart:519
 - `phonesheet:open.title`: paper ×1; first screens/legal/searched_list.dart:678
@@ -659,11 +664,14 @@ Built of the new parts, and not finished:
 - `phonesheet:write.on`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonesheet:filters.title@listing`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonesheet:legal.view.everything@listing`: paper ×1; first screens/legal/searched_list.dart:678
+- `phonepart:OptionsPanel`: paper ×1, flow ×2; first kit/rows.dart:147
+- `phonepart:DecisionContent`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phonepart:WhatWaits`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:DaysToSettle`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:SessionLead`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:JudgedBy`: paper ×1; first kit/rows.dart:147
 - `phonepart:MoneyOfEach`: paper ×1, flow ×2; first kit/rows.dart:147
+- `phonepart:MoneyOfOption`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:VoicesPanel`: paper ×1; first kit/rows.dart:147
 - `phonepart:OpenPoints`: paper ×1; first kit/rows.dart:147
 - `phonepart:BeforeIt`: paper ×1, flow ×2; first kit/rows.dart:147
@@ -678,9 +686,9 @@ Built of the new parts, and not finished:
 - `phonepart:WriteBrief`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 121 that wait for their redesign.
+And 116 that wait for their redesign.
 
-## AI workforce and virtual office (145 of 263 lines)
+## AI workforce and virtual office (147 of 265 lines)
 
 Built of the new parts, and not finished:
 
@@ -745,6 +753,8 @@ Built of the new parts, and not finished:
 - `phone:SkillReviewsScreen`: paper ×1, flow ×3; first kit/rows.dart:147
 - `phone:SkillScreen`: paper ×1, flow ×3; first kit/rows.dart:147
 - `phone:SkillsScreen`: paper ×1, flow ×2; first kit/rows.dart:147
+- `phone:NewEmployeeScreen`: paper ×1, flow ×2; first kit/rows.dart:147
+- `phone:PreviewScreen`: paper ×1; first kit/rows.dart:147
 - `phone:StudioScreen`: paper ×1; first kit/rows.dart:147
 - `phonesheet:legal.view.everything@led_list`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:WentStrip`: flow ×2; first kit/draw/drawing.dart:519
@@ -760,7 +770,7 @@ Built of the new parts, and not finished:
 
 And 72 that wait for their redesign.
 
-## Enterprise center (V7) (106 of 235 lines)
+## Enterprise center (V7) (106 of 238 lines)
 
 Built of the new parts, and not finished:
 
@@ -773,6 +783,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.experiment`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.alert`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.request`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.conflict`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.file`: paper ×1, finding ×1, flow ×1; first components/enterprise/files/FileStatements.vue:62
 - `web:enterprise.connectors`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.catalogue`: flow ×1; first components/ui/FirstShape.vue:43
@@ -793,10 +804,12 @@ Built of the new parts, and not finished:
 - `web:enterprise.event`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.match`: paper ×1, flow ×1; first components/enterprise/links/BothSides.vue:73
 - `web:enterprise.thing`: paper ×1, flow ×1; first components/enterprise/links/DecisionsMade.vue:37
+- `web:enterprise.case`: finding ×1, flow ×1; first pages/enterprise/ties/CasePage.vue:79
 - `web:enterprise.settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.events`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.messages`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.matches`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.cases`: paper ×1, flow ×1; first components/enterprise/ties/FacingRows.vue:54
 - `web:enterprise.money`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.questions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:enterprise.authority`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
@@ -809,7 +822,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 62 that wait for their redesign.
+And 59 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 

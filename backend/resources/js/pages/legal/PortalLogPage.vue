@@ -110,6 +110,7 @@ const show = (day) => document.getElementById(`day-${day}`)?.scrollIntoView({ bl
 .line__who, .line__times summary { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .line__times summary { align-items: center; column-gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); cursor: pointer; }
 .line__times summary span { font-weight: var(--weight-name); color: var(--text); }
+@media (pointer: coarse) { .line__times summary { min-block-size: 44px; } }
 @media (min-width: 900px) {
     .lead { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: start; }
     .lead__days { grid-area: 1 / 2 / span 2 / 3; }

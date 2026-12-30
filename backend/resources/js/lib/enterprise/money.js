@@ -35,3 +35,32 @@ export function chainOf(told, say) {
 
     return { stages: gathered(STAGES), beside: gathered({ ...BESIDE, ...others }) };
 }
+
+/** A case that waits for somebody, and not only for its day. */
+export const isUnsettled = ({ state }) => state.key === 'open' || state.key === 'reopened';
+
+const onlyOneSide = (one) => (one.expected === null) !== (one.observed === null);
+const sizeOf = ({ difference }) => `${String(difference.value ?? '').replace(/^-/, '')} ${difference.currency}`;
+
+/**
+ * Cases whose amounts stand on both sides of each other: one is expected and was not seen, the other was seen and nobody expected it.
+ * That says nothing of their being one, so they are laid together and not tied. Of several alike the nearest in days go together.
+ *
+ * @returns {{ pairs: Array<{ expected: object, seen: object }>, others: object[] }} both in the order the server gave
+ */
+export function facingCases(cases) {
+    const free = new Set(cases.filter((one) => isUnsettled(one) && onlyOneSide(one) && one.difference?.value));
+    const pairs = [];
+    for (const one of cases) {
+        if (!free.has(one)) continue;
+        const facing = [...free].filter((other) => (other.expected === null) !== (one.expected === null) && other.kind.key === one.kind.key && sizeOf(other) === sizeOf(one))
+            .sort((a, b) => Math.abs(a.days - one.days) - Math.abs(b.days - one.days))[0];
+        if (!facing) continue;
+        free.delete(one);
+        free.delete(facing);
+        pairs.push(one.expected ? { expected: one, seen: facing } : { expected: facing, seen: one });
+    }
+    const paired = new Set(pairs.flatMap(({ expected, seen }) => [expected, seen]));
+
+    return { pairs, others: cases.filter((one) => !paired.has(one)) };
+}
