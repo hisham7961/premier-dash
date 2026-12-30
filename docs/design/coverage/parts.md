@@ -1168,7 +1168,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:strategy/CenterFigure` | part | components/strategy/CenterFigure.vue, on 2 pages |  |
 | ····· | `part:strategy/CenterRegion` | part | components/strategy/CenterRegion.vue, on 52 pages |  |
 | rs··j | `part:strategy/CenterRegister` | part | components/strategy/CenterRegister.vue, on 6 pages |  |
-| rs··j | `part:strategy/ChartFigure` | part | components/strategy/ChartFigure.vue, on 10 pages |  |
+| rs··j | `part:strategy/ChartFigure` | part | components/strategy/ChartFigure.vue, on 9 pages |  |
 | ····· | `part:strategy/CompareTable` | table | components/strategy/CompareTable.vue, on 30 pages |  |
 | ····· | `part:strategy/ConfidenceNote` | part | components/strategy/ConfidenceNote.vue, on 36 pages |  |
 | ···k· | `part:strategy/CoverageNote` | part | components/strategy/CoverageNote.vue, on 8 pages |  |
@@ -1259,7 +1259,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/chances/PaperVersions` | part | components/strategy/chances/PaperVersions.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/chances/PaperWaits` | part | components/strategy/chances/PaperWaits.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/chances/PaperWays` | part | components/strategy/chances/PaperWays.vue, on 2 pages |  |
-| rs··· | `part:strategy/chances/PaperWriting` | part | components/strategy/chances/PaperWriting.vue, on 2 pages |  |
+| rs··j | `part:strategy/chances/PaperWriting` | part | components/strategy/chances/PaperWriting.vue, on 2 pages |  |
 | rs··j | `part:strategy/fetch/PublicLists` | part | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
 | rs··j | `part:strategy/fetch/ReadSites` | part | components/strategy/fetch/ReadSites.vue, on 2 pages |  |
 | rs··j | `part:strategy/fetch/SaidOnPage` | part | components/strategy/fetch/SaidOnPage.vue, on 2 pages, not reached: no press led to it |  |
@@ -1383,9 +1383,9 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/markets/MarketNumbers` | part | components/strategy/markets/MarketNumbers.vue, on 2 pages |  |
 | rs··j | `part:strategy/markets/MarketOffers` | part | components/strategy/markets/MarketOffers.vue, on 2 pages |  |
 | rs··j | `part:strategy/markets/MarketRanking` | part | components/strategy/markets/MarketRanking.vue, on 2 pages |  |
-| rs··· | `part:strategy/markets/MarketSeries` | part | components/strategy/markets/MarketSeries.vue, on 2 pages |  |
+| rs··j | `part:strategy/markets/MarketSeries` | part | components/strategy/markets/MarketSeries.vue, on 2 pages |  |
 | rs··j | `part:strategy/markets/MarketWeave` | part | components/strategy/markets/MarketWeave.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/markets/OfferStock` | part | components/strategy/markets/OfferStock.vue, on 2 pages |  |
+| rs··j | `part:strategy/markets/OfferStock` | part | components/strategy/markets/OfferStock.vue, on 2 pages |  |
 | rs··j | `part:strategy/markets/OpenPlace` | part | components/strategy/markets/OpenPlace.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/markets/PartnerFit` | part | components/strategy/markets/PartnerFit.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/markets/PartnerNext` | part | components/strategy/markets/PartnerNext.vue, on 2 pages, not reached: no press led to it |  |
@@ -1421,14 +1421,14 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:strategy/officer/OfficerMandate` | part | components/strategy/officer/OfficerMandate.vue, on 2 pages |  |
 | rs·kj | `part:strategy/officer/OfficerStands` | part | components/strategy/officer/OfficerStands.vue, on 2 pages |  |
 | rs·kj | `part:strategy/officer/WorkLines` | part | components/strategy/officer/WorkLines.vue, on 2 pages |  |
-| ····· | `part:strategy/plans/CapitalOptions` | part | components/strategy/plans/CapitalOptions.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:strategy/plans/CapitalOptions` | part | components/strategy/plans/CapitalOptions.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/plans/DifferenceLines` | part | components/strategy/plans/DifferenceLines.vue, on 2 pages |  |
 | rs·kj | `part:strategy/plans/FarthestBehind` | part | components/strategy/plans/FarthestBehind.vue, on 2 pages |  |
 | rs··j | `part:strategy/plans/GoalLines` | part | components/strategy/plans/GoalLines.vue, on 3 pages |  |
 | rs··j | `part:strategy/plans/GoalWay` | part | components/strategy/plans/GoalWay.vue, on 3 pages |  |
-| ····· | `part:strategy/plans/LaidAmounts` | part | components/strategy/plans/LaidAmounts.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:strategy/plans/MarketFields` | part | components/strategy/plans/MarketFields.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:strategy/plans/PlaceMap` | part | components/strategy/plans/PlaceMap.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:strategy/plans/LaidAmounts` | part | components/strategy/plans/LaidAmounts.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:strategy/plans/MarketFields` | part | components/strategy/plans/MarketFields.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:strategy/plans/PlaceMap` | part | components/strategy/plans/PlaceMap.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/plans/PlanAsks` | part | components/strategy/plans/PlanAsks.vue, on 2 pages |  |
 | rs··j | `part:strategy/plans/PlanDoubts` | part | components/strategy/plans/PlanDoubts.vue, on 2 pages |  |
 | rs··j | `part:strategy/plans/PlanFacts` | part | components/strategy/plans/PlanFacts.vue, on 2 pages |  |
@@ -1443,12 +1443,12 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:strategy/plans/PlansInTime` | part | components/strategy/plans/PlansInTime.vue, on 2 pages |  |
 | ····· | `part:strategy/plans/PointBody` | part | components/strategy/plans/PointBody.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/plans/PointField` | part | components/strategy/plans/PointField.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:strategy/plans/PointRows` | part | components/strategy/plans/PointRows.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:strategy/plans/PointRows` | part | components/strategy/plans/PointRows.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/plans/PointsWait` | part | components/strategy/plans/PointsWait.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:strategy/plans/ResultsBar` | part | components/strategy/plans/ResultsBar.vue, on 2 pages |  |
 | rs··j | `part:strategy/plans/ResultsRun` | part | components/strategy/plans/ResultsRun.vue, on 3 pages |  |
 | rs··j | `part:strategy/plans/RoadmapBars` | part | components/strategy/plans/RoadmapBars.vue, on 2 pages |  |
-| ····· | `part:strategy/plans/ScenarioCases` | part | components/strategy/plans/ScenarioCases.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:strategy/plans/ScenarioCases` | part | components/strategy/plans/ScenarioCases.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/plans/WorkInFull` | part | components/strategy/plans/WorkInFull.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/plans/WorkLines` | part | components/strategy/plans/WorkLines.vue, on 2 pages |  |
 | rs··j | `part:strategy/plans/WorkMonths` | part | components/strategy/plans/WorkMonths.vue, on 2 pages, not reached: no press led to it |  |

@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 188 | 853 | 407 |
+| Ruled paper (`paper`) | 189 | 854 | 408 |
 | A flow in bands (`flow`) | 44 | 1369 | 703 |
 | A heading that states the finding (`finding`) | 70 | 126 | 80 |
-| Any of the three | 302 | 1647 of 3564 | 782 |
+| Any of the three | 303 | 1648 of 3564 | 783 |
 
 ## Where mending reaches furthest
 
@@ -87,7 +87,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/markets/PartnerNext.vue:43`: "Is this what it was taken for?" (18 lines)
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
-- finding, `components/strategy/plans/ScenarioCases.vue:52`: "The last twelve months as they were and under each scenario" (18 lines)
+- finding, `components/strategy/plans/ScenarioCases.vue:60`: "The last twelve months as they were and under each scenario" (18 lines)
 - flow, `components/Threads.vue:51`: a shape with edges that curve (28 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1053 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
@@ -597,8 +597,8 @@ Built of the new parts, and not finished:
 - `web:strategy.entry`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `web:strategy.market`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.partner`: finding ×1, flow ×1; first components/strategy/markets/PartnerNext.vue:43
-- `web:strategy.paper`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
-- `web:strategy.analysis`: paper ×4, finding ×1, flow ×1; first components/strategy/plans/PointRows.vue:40
+- `web:strategy.paper`: paper ×2, flow ×1; first components/strategy/chances/PaperWriting.vue:91
+- `web:strategy.analysis`: paper ×4, finding ×1, flow ×1; first components/strategy/plans/PointRows.vue:45
 - `web:strategy.capitalOption`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `web:strategy.brief`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.sources`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:109
@@ -823,7 +823,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (608 of 1416 lines)
+## Between the centers (609 of 1416 lines)
 
 Built of the new parts, and not finished:
 
@@ -866,7 +866,7 @@ Built of the new parts, and not finished:
 - `dialog:workforce.studio.proposals.asideTitle`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.studio.proposals.renewTitle`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.studio.proposals.backTitle`: flow ×1; first components/ui/FirstShape.vue:43
-- `dialog:strategy.chances.paper.leaveOut`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
+- `dialog:strategy.chances.paper.leaveOut`: paper ×2, flow ×1; first components/strategy/chances/PaperWriting.vue:91
 - `dialog:strategy.group.portfolio.fileTitle`: paper ×1, flow ×2; first components/strategy/group/WhoTheyAre.vue:114
 - `dialog:strategy.look.exclusions.add`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:strategy.look.find.sameTitle`: flow ×2; first components/current/Rose.vue:28
@@ -971,6 +971,7 @@ Built of the new parts, and not finished:
 - `part:strategy/chances/ChancePicture`: paper ×1, flow ×2; first components/strategy/chances/ChanceSides.vue:49
 - `part:strategy/chances/ChanceWaits`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/chances/ChanceWork`: paper ×1, flow ×1; first components/strategy/chances/ChanceWork.vue:118
+- `part:strategy/chances/PaperWriting`: paper ×1; first components/strategy/chances/PaperWriting.vue:91
 - `part:strategy/fetch/PublicLists`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/group/ComparisonRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/group/LaidOptions`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1012,7 +1013,7 @@ Built of the new parts, and not finished:
 - `part:strategy/plans/PlanLinks`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanTop`: finding ×2, flow ×1; first components/strategy/plans/PlanTop.vue:40
 - `part:strategy/plans/PointsWait`: paper ×1, flow ×1; first components/strategy/plans/PointsWait.vue:62
-- `part:strategy/plans/ScenarioCases`: finding ×1; first components/strategy/plans/ScenarioCases.vue:52
+- `part:strategy/plans/ScenarioCases`: finding ×1; first components/strategy/plans/ScenarioCases.vue:60
 - `part:strategy/plans/WorkInFull`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/presence/AdviceList`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:109
 - `part:strategy/presence/ChannelRecord`: flow ×1; first components/ui/FirstShape.vue:43
