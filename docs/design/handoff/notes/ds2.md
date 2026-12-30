@@ -48,5 +48,14 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `capitalOption` (`/1` has a plan and is asked for, `/3` a stated sum with its least and most, `/2` a sum alone): `EntryCash` takes the sum as `takes` and draws the plan; `OptionStanding` holds state, reason and acts. The form folds country, kind of work and evidence.
 - `forecasts` (`/strategy/forecasts`): `ForecastLead` draws periods of one length only, as `Range` with what came in; `ForecastTrust` chooses the figure. No scale holds two lengths.
 - Not looked at: an option that went ahead or was turned down (the invented world has none), these pages while they fail.
-- **Next: `initiatives`**, not thought anew. The thought for it: `RoadmapBars` is hidden from readers and phones and `WorkLines` says all of it again under it. The months become the lead with every work of the plans in force as something to press, the first one late or held up read in full beside it on lime (`WorkLines` for one line, given all lines so that what it waits for keeps its name), and in a hand under the one pressed. `RoadmapBars` and `WorkLines` also stand in `PlanWork`, which is not of this piece.
 - Meant to be gone: the columns of `OptionRows`, the section "what the plan comes to" where only a sum was said (its sentence stands in the lead with the act), the table of how good the forecasts were (`ForecastTrust` says it).
+- The proof 52757300831 holds the three; its words and those of the four runs named above are still to be worked through.
+
+## Initiatives
+
+- `initiatives` (`/strategy/initiatives`): `WorkMonths` holds every work of the plans in force on one scale of months with today, threads and due days; `WorkInFull` reads the one that wants a hand first (`firstWork` in `lib/strategy/work.js`), on lime for who may note how far it is. It stands beside two to nine rows from 1080 of room, otherwise under its row. The choice is a pill of the bar.
+- `?which=late` leaves one row, `?entity=2` has no plan; `--as=onlooker` reads without the money. The invented world has one plan in force, none with several, and no work whose own day has passed: these are held by `work.test.mjs` and the page test, not seen in a picture.
+- `RoadmapBars` and `WorkLines` stand only in `PlanWork` now.
+- Meant to be gone: the tabs of the choice (a pill), the link "Open the plan" at the head of each plan (its name leads there, and the act on lime), "nobody does it yet" (it says "Nobody yet").
+- The five older proofs are fetched; `still.mjs strategy '^strategy\.PAGE$'` names what has no reason: capitalOptions 33, capitalOption 77, forecasts 22, portfolio 83, portfolioCompare 94, portfolioCapital 32, portfolioRecords 45, portfolioRecord 3, partners 50, partner 19, opportunities 140, market 63, entry 88. Most of it is fields behind a fold of a form, columns that became a drawing, and the companies named once. For `opportunity` (52747068502) `told.sh` printed nothing: look whether that run came to its end.
+- **Next: `papers`, `paper`.**

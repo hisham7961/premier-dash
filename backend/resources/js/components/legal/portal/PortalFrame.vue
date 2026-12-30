@@ -6,16 +6,21 @@
  */
 import { computed, useId } from 'vue';
 import { useRoute } from 'vue-router';
+import BarField from '../../frame/BarField.vue';
 import FactList from '../FactList.vue';
+import HoldsAlong from '../advisors/HoldsAlong.vue';
+import InBar from '../../frame/InBar.vue';
 import LegalPage from '../LegalPage.vue';
+import PageComing from '../../layout/PageComing.vue';
 import PortalTabs from './PortalTabs.vue';
 import ResourceState from '../../ResourceState.vue';
-import StandingLead from '../StandingLead.vue';
 import StateBlock from '../../StateBlock.vue';
-import UiField from '../../UiField.vue';
+import Tile from '../../layout/Tile.vue';
 import UiSelect from '../../UiSelect.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -25,6 +30,10 @@ const props = defineProps({
     /** What the page asked for. A page that asks for nothing at first has none. */
     resource: { type: Object, default: null },
     rows: { type: Number, default: 5 },
+    /** The shape of the first pieces while they come, where the page has more than rows (`PageComing`). */
+    form: { type: String, default: null },
+    /** The first piece says whose house it is, so the bar does not. */
+    saysWhose: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -55,6 +64,12 @@ const became = computed(() => {
         notes: [t('legal.portal.closed.kept')],
     };
 });
+/** The days it held or will hold: to the day it was ended on, where that came before its own. */
+const along = computed(() => {
+    const { id: key, state, from, until, ended_at: at, discipline_label: field } = held.value;
+
+    return [{ key, name: name(field), from, until: at ? at.slice(0, 10) : until, looks: state === 'not_begun' ? 'not_begun' : 'over', says: name(held.value.state_label) }];
+});
 const terms = computed(() => [
     { key: 'purpose', label: t('legal.adviser.engage.purpose'), value: held.value.purpose },
     { key: 'from', label: t('legal.adviser.engage.from'), value: day(held.value.from) },
@@ -66,22 +81,35 @@ const terms = computed(() => [
   <LegalPage :title="title" :subtitle="subtitle" :whose="held ? name(held.entity) : false">
     <template #actions><slot v-if="mine.stands.value" name="actions" /></template>
     <template v-if="others.length > 1 || (others.length === 1 && !held)" #choices>
-      <UiField :label="t('legal.portal.which')" :for-id="id" class="which">
+      <BarField :label="t('legal.portal.which')" :for-id="id">
         <UiSelect :id="id" :model-value="mine.entityId.value ?? ''" :options="others" :placeholder="t('legal.frame.choose')" @update:model-value="mine.choose(Number($event))" />
-      </UiField>
+      </BarField>
     </template>
+    <InBar v-if="held && others.length < 2 && !saysWhose && !route.meta.within" place="scope"><span class="house"><bdi>{{ asWritten(name(held.entity)) }}</bdi></span></InBar>
 
     <PortalTabs v-if="held && mine.stands.value && !route.meta.within" />
 
     <StateBlock v-if="!held" state="empty" :title="t(others.length > 0 ? 'legal.portal.notYours' : 'legal.portal.nothingYet')" :body="t(others.length > 0 ? 'legal.portal.notYoursBody' : 'legal.portal.nothingYetBody')" :retryable="false" />
-    <StandingLead v-else-if="!mine.stands.value" :label="t('legal.portal.title')" :standing="name(held.state_label)" :why="became.why" :notes="became.notes">
+    <Tile v-else-if="!mine.stands.value" rank="lead" :title="asWritten(name(held.entity))" :wide="12" class="closed">
+      <p class="closed__state">{{ name(held.state_label) }}</p>
+      <p class="closed__why">{{ isolateFigures(became.why) }}</p>
+      <p v-for="note in became.notes" :key="note" class="closed__note">{{ note }}</p>
+      <HoldsAlong :items="along" :today="today()" :label="t('legal.portal.title')" class="closed__along" />
       <FactList :facts="terms" />
-    </StandingLead>
-    <ResourceState v-else-if="resource" :resource="resource" :rows="rows"><slot /></ResourceState>
+    </Tile>
+    <ResourceState v-else-if="resource" :resource="resource" :rows="rows">
+      <template v-if="form" #coming="{ state, closed }"><PageComing :state="state" :told="closed" :form="form" @retry="resource.load()" /></template>
+      <slot />
+    </ResourceState>
     <slot v-else />
   </LegalPage>
 </template>
 
 <style scoped>
-.which { flex: 0 1 560px; min-width: 0; }
+.closed p { margin: 0; line-height: var(--leading-body); }
+.closed .closed__state { margin-block-start: var(--space-2); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.closed .closed__why { margin-block-start: var(--space-2); font-size: var(--type-3); }
+.closed .closed__note { font-size: var(--type-1); color: var(--text-2); }
+.closed__along { margin-block: var(--space-5); }
+.house { display: inline-flex; align-items: center; max-inline-size: 24rem; min-block-size: 40px; padding-inline: var(--space-4); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); background: var(--tile); border-radius: var(--corner-pill); }
 </style>
