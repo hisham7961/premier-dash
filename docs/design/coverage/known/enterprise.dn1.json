@@ -520,6 +520,17 @@
       "page": "enterprise.data",
       "what": "^(لم يحدث شيء في هذه الأيام|قُرئت كل المصادر ولا يوجد فيها ما يخص هذه الفترة.*|Nothing happened in these days|Every source was read and there is nothing for them.*)$",
       "why": "The reports kept are of no days, so choosing other days could never bring one. The page says that none is kept yet and leads to where a report is made."
+    },
+    {
+      "page": "enterprise.marketing",
+      "what": "^(paid_search|paid_social|organic|direct|email|referral|\\d+d_click(_\\d+d_view)?|any_touch|last_click)$",
+      "why": "The code of a channel or of a way of counting is said in words now: a paid search, a direct visit, a click within seven days or a view within one. Read in both tables on 2026-12-30."
+    },
+    {
+      "page": "enterprise.excellence",
+      "what": "^(127500\\.94|187081\\.4) USD \"|^من # USD إلى # USD$",
+      "after": "^العملة$",
+      "why": "The walk before chose the dollar on this address. Chosen on 2026-12-30, the value stands there from 127,500.94 USD to 187,081.40 USD."
     }
   ]
 }
