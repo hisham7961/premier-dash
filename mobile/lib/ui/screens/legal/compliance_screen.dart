@@ -14,16 +14,16 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
-import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'compliance_dates.dart';
 import 'compliance_lists.dart';
 import 'compliance_pieces.dart';
 import 'each_company.dart';
+import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 
@@ -103,34 +103,32 @@ class ComplianceScreen extends StatelessWidget {
       spacing: Space.two,
       children: [
         if (duties.isNotEmpty) _links(context, desk, 'legal.compliance.registers', duties),
-        ProseText(
-          strings('legal.compliance.oneByOne'),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        ProseText(strings('legal.compliance.oneByOne'), style: context.type.bodySmall),
         _notes(strings, answer),
       ],
     );
   }
 
-  /// Areas by name, each with what it is about, or that its reader may not open it.
+  /// Areas by name, each with what it is about. Those their reader may not open say so once.
   Widget _links(BuildContext context, ComplianceDesk desk, String title, List<Json> areas) {
     final strings = Strings.of(context);
+    final closed = [
+      for (final area in areas)
+        if (area['permitted'] != true) said(strings, area),
+    ];
 
-    return RowsCard(
+    return RowPanel(
       title: strings(title),
-      rows: [
+      foot: closed.isEmpty ? null : _shut(context, strings, closed),
+      children: [
         for (final area in areas)
-          area['permitted'] == true
-              ? RowTile(
-                  title: said(strings, area),
-                  lines: [said(strings, area, 'about')],
-                  onTap: () => openArea(context, desk, area),
-                )
-              : RowTile(
-                  title: said(strings, area),
-                  lines: [strings('legal.compliance.closed')],
-                  quiet: true,
-                ),
+          if (area['permitted'] == true)
+            EntryRow(
+              name: said(strings, area),
+              about: said(strings, area, 'about').ifAny,
+              goesOn: true,
+              onTap: () => openArea(context, desk, area),
+            ),
       ],
     );
   }
@@ -143,34 +141,32 @@ class ComplianceScreen extends StatelessWidget {
   Widget _due(BuildContext context, ComplianceDesk desk, Json answer) {
     final strings = Strings.of(context);
     final meta = mapOf(answer['meta']);
-    final overdue = countOf(meta['overdue']);
     final items = rowsOf(answer['data']);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final notes = leftOutOfDues(context, meta);
 
-    ProseText line(String key, int n) =>
-        ProseText(strings.plural('legal.compliance.due.$key', n, {'days': _within}), style: small);
+    if (items.isEmpty) {
+      return LeadWords(
+        strings('legal.compliance.due.none'),
+        name: strings('legal.compliance.due.title'),
+        about: notes.join('\n').ifAny,
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
-      children: [
-        LeadFigure(
-          label: strings('legal.compliance.due.passed'),
-          metric: Metric(state: MetricState.ok, raw: '$overdue'),
-          kind: MetricKind.count,
-          scope: [
-            line('coming', countOf(meta['count']) - overdue),
-            for (final (key, fact) in const [
-              ('notConfirmed', 'not_confirmed'),
-              ('withheld', 'withheld'),
-            ])
-              if (countOf(meta[fact]) case final n when n > 0) line(key, n),
-            if (items.isEmpty)
-              for (final note in namesNone(context, meta)) ProseText(note, style: small),
-          ],
+      children: duesUnder(
+        context,
+        desk,
+        items,
+        notes: notes,
+        lead: (grip) => Tile(
+          title: strings('legal.compliance.due.title'),
+          rank: Rank.lead,
+          grip: grip,
+          child: DuesDrawn(items, grip: grip),
         ),
-        if (items.isNotEmpty) DueCard(desk, items, meta: meta),
-      ],
+      ),
     );
   }
 
@@ -190,12 +186,7 @@ class ComplianceScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (duties.isNotEmpty) _AppliesCard(desk, duties),
-        if (view.isNotEmpty)
-          ProseText(
-            strings('legal.compliance.wholeCompany'),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+        if (duties.isNotEmpty) _Applies(desk, duties, isNarrowed: view.isNotEmpty),
         AsyncSection<Json>(
           load: () => desk.repository.requirements(workspace: workspace.name, view: view),
           builder: (context, answer) => RequirementsCard(
@@ -215,88 +206,129 @@ class ComplianceScreen extends StatelessWidget {
   }
 }
 
+Widget _shut(BuildContext context, Strings strings, List<String> closed) => ProseText(
+  '${together(strings, closed)}. ${strings('legal.compliance.closed')}',
+  style: context.type.bodySmall,
+);
+
 /// Which duties reach this entity, and what in each of them needs somebody.
 ///
-/// They stand together by the answer, so the answer and a reason several of them share are said
-/// once. "Not known" is said as such: nobody having looked at customs is not the business having no
-/// customs to deal with.
-class _AppliesCard extends StatelessWidget {
-  const _AppliesCard(this.desk, this.areas);
+/// All of them are one band by their answer, and pressed answer by answer. "Not known" is said as such: nobody having
+/// looked at customs is not the business having no customs to deal with.
+class _Applies extends StatefulWidget {
+  const _Applies(this.desk, this.areas, {required this.isNarrowed});
 
   final ComplianceDesk desk;
   final List<Json> areas;
 
+  /// Something was chosen over the page that this part does not follow.
+  final bool isNarrowed;
+
+  @override
+  State<_Applies> createState() => _AppliesState();
+}
+
+class _AppliesState extends State<_Applies> {
+  String? _chosen;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.type.bodySmall;
     String why(Json area) => said(strings, area['applicability'], 'basis');
 
-    final open = [
-      for (final area in areas)
-        if (area['permitted'] == true) area,
-    ];
     final closed = [
-      for (final area in areas)
+      for (final area in widget.areas)
         if (area['permitted'] != true) said(strings, area),
     ];
+    final by = {
+      for (final state in const ['applicable', 'unknown', 'not_applicable'])
+        state: [
+          for (final area in widget.areas)
+            if (area['permitted'] == true && applicabilityOf(area) == state) area,
+        ],
+    };
+    final states = [
+      for (final MapEntry(key: state, value: areas) in by.entries)
+        if (areas.isNotEmpty) state,
+    ];
+    final chosen = states.contains(_chosen) ? _chosen : states.firstOrNull;
+    final here = [...?by[chosen]]..sort((a, b) => _pressing(b) - _pressing(a));
+    final shared = sharedReasons(here, why);
+    String nameOf(String state) => strings(appliesKey(state, planned: widget.desk.planned));
 
-    Widget head(Widget chip, [Iterable<String> reasons = const []]) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+    return Tile(
+      title: strings('legal.compliance.duties'),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
         children: [
-          chip,
-          for (final reason in reasons) ProseText(reason, style: small),
+          if (states.length > 1) ...[
+            Semantics(
+              label: [for (final state in states) '${nameOf(state)}: ${by[state]!.length}']
+                  .join(strings.isArabic ? '، ' : ', '),
+              child: AnswerBand(
+                applies: by['applicable']!.length,
+                unknown: by['unknown']!.length,
+                not: by['not_applicable']!.length,
+                isLead: true,
+              ),
+            ),
+            Segments<String>(
+              choices: [
+                for (final state in states)
+                  (state, '${nameOf(state)} ${isolated('${by[state]!.length}')}'),
+              ],
+              chosen: chosen!,
+              isWide: true,
+              onChoose: (state) => setState(() => _chosen = state),
+            ),
+          ] else if (chosen != null)
+            Text(nameOf(chosen), style: context.type.titleMedium),
+          for (final reason in shared) ProseText(reason, style: small),
+          ShortList(key: ValueKey(chosen), first: 6, [
+            for (final area in here)
+              _row(
+                context,
+                strings,
+                area,
+                // Why it applies stands on the page of the area, with the rule that says so.
+                why: chosen == 'applicable' || shared.contains(why(area)) ? null : why(area),
+              ),
+          ]),
+          if (closed.isNotEmpty) _shut(context, strings, closed),
+          if (widget.isNarrowed) ProseText(strings('legal.compliance.wholeCompany'), style: small),
         ],
       ),
     );
+  }
 
-    final rows = <Widget>[];
-    for (final state in const ['applicable', 'unknown', 'not_applicable']) {
-      final here = [
-        for (final area in open)
-          if (applicabilityOf(area) == state) area,
-      ];
-      if (here.isEmpty) continue;
+  /// How much the first thing it wants presses: [attentionOf] names the gravest first.
+  static int _pressing(Json area) => switch (attentionOf(area).firstOrNull?.$1) {
+    Signal.danger => 3,
+    Signal.warning => 2,
+    null => 0,
+    _ => 1,
+  };
 
-      final shared = sharedReasons(here, why);
-      rows
-        ..add(
-          head(
-            StateChip(
-              strings(appliesKey(state, planned: desk.planned)),
-              signalOf(state == 'unknown' ? 'undecided' : state),
-            ),
-            shared,
-          ),
-        )
-        ..addAll([
-          for (final area in here)
-            RowTile(
-              title: said(strings, area),
-              chips: [
-                for (final (signal, key, n) in attentionOf(area))
-                  StateChip(strings.plural('legal.compliance.attention.$key', n), signal),
-              ],
-              lines: [if (!shared.contains(why(area))) why(area)],
-              onTap: () => openArea(context, desk, area),
-            ),
-        ]);
-    }
-    if (closed.isNotEmpty) {
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          child: ProseText(
-            '${together(strings, closed)}. ${strings('legal.compliance.closed')}',
-            style: small,
-          ),
-        ),
-      );
-    }
+  Widget _row(BuildContext context, Strings strings, Json area, {String? why}) {
+    final wants = attentionOf(area);
+    String words((Signal, String, int) one) =>
+        strings.plural('legal.compliance.attention.${one.$2}', one.$3);
+    final first = wants.firstOrNull;
+    final isNews = first != null && first.$1 != Signal.info;
 
-    return RowsCard(title: strings('legal.compliance.duties'), rows: rows);
+    return EntryRow(
+      name: said(strings, area),
+      about: [
+        together(strings, [for (final one in wants.skip(isNews ? 1 : 0)) words(one)]),
+        why ?? '',
+      ].where((line) => line.isNotEmpty).join('\n').ifAny,
+      state: isNews
+          ? NewsMark(words(first), news: first.$1 == Signal.danger ? News.critical : News.watch)
+          : null,
+      goesOn: true,
+      onTap: () => openArea(context, widget.desk, area),
+    );
   }
 }

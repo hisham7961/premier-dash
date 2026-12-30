@@ -9,16 +9,18 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart' show Urgency;
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_area_screen.dart';
+import 'compliance_dates.dart';
 import 'compliance_pieces.dart';
 import 'compliance_record_screen.dart';
 import 'compliance_requirement_screen.dart';
 import 'each_company.dart';
+import 'law_pieces.dart' show IfAny;
 
 // ─── Where things open ───
 
@@ -48,88 +50,6 @@ Future<void> openRequirement(
   Object? id, {
   String? area,
 }) => desk.open(context, ComplianceRequirementScreen(desk: desk, id: idOf(id), area: area));
-
-// ─── What falls due ───
-
-/// What falls due, soonest first: entries that run out, reviews, tests, hearings and steps of a
-/// workflow in one list, each opening where it can be dealt with.
-class DueCard extends StatelessWidget {
-  const DueCard(
-    this.desk,
-    this.items, {
-    super.key,
-    this.named = true,
-    this.most = 5,
-    this.meta = const {},
-  });
-
-  final ComplianceDesk desk;
-  final List<Json> items;
-
-  /// What came with them, for what a country or an activity left out.
-  final Json meta;
-
-  /// The dates come from several areas, so each says which.
-  final bool named;
-  final int most;
-
-  @override
-  Widget build(BuildContext context) => FirstFew(
-    count: items.length,
-    most: most,
-    builder: (context, shown, more) => RowsCard(
-      title: Strings.of(context)('legal.compliance.due.title'),
-      rows: [for (final item in items.take(shown)) _row(context, item)],
-      foot: [
-        ...more,
-        for (final note in namesNone(context, meta))
-          ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    ),
-  );
-
-  Widget _row(BuildContext context, Json item) {
-    final strings = Strings.of(context);
-    final area = said(strings, item, 'module_label');
-    final owner = mapOf(item['owner'])['name'];
-
-    return RowTile(
-      title: isolated(said(strings, item, 'title')),
-      children: [
-        DateDue(
-          '${item['due_on']}',
-          what: said(strings, item, 'event'),
-          days: countOf(item['days_left']),
-        ),
-        ProseText(
-          together(strings, [
-            if (named) area,
-            if (item['set_by_law'] == true && item['subject'] != 'record')
-              strings('legal.compliance.due.setByLaw'),
-            // Beside the name of an area a person needs no word to be known by.
-            if (named)
-              owner ?? strings('legal.compliance.nobody')
-            else
-              strings('legal.compliance.ownedBy', {
-                'name': owner == null ? strings('legal.compliance.nobody') : isolated('$owner'),
-              }),
-          ]),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-      onTap: () => switch (item['subject']) {
-        'record' => openEntry(context, desk, item['subject_id'], area: area),
-        'requirement' => openRequirement(context, desk, item['subject_id'], area: area),
-        // A test, a hearing or a step is dealt with on the page of its area.
-        _ => openArea(context, desk, {
-          'key': item['module'],
-          'label': item['module_label'],
-          'label_ar': item['module_label_ar'],
-        }),
-      },
-    );
-  }
-}
 
 // ─── What is asked ───
 
@@ -212,94 +132,159 @@ class _RequirementsCardState extends State<RequirementsCard> {
               if (row['status'] == _status) row,
           ];
 
-    return RowsCard(
+    return Tile(
       title: strings(
         widget.desk.every ? 'legal.compliance.requirement.whoAsks' : 'legal.compliance.asked',
       ),
-      note: all.isEmpty ? null : strings('legal.compliance.askedApart'),
-      head: [
-        ...widget.head,
-        // A list that is read at a glance needs nothing to narrow it. One that arrives in parts is
-        // narrowed where it is asked for.
-        if (widget.open && !widget.desk.every && all.length > 6)
-          standingMenu(strings, widget.words, _status, (status) {
-            setState(() => _status = status);
-          }),
-      ],
-      empty: all.isEmpty
-          ? widget.empty ?? strings('legal.compliance.requirement.none')
-          : strings('legal.compliance.requirement.noneOfStatus'),
-      rows: [
-        for (final group in SourceGroup.of(listed, widget.words, totals: widget.totals))
-          _group(context, strings, group),
-      ],
-      foot: [
-        ...widget.foot,
-        for (final note in widget.notes)
-          ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    );
-  }
-
-  Widget _group(BuildContext context, Strings strings, SourceGroup group) {
-    return Folded(
-      key: ValueKey(group.source['value']),
-      title: said(strings, group.source),
-      open: widget.open,
-      flush: true,
-      subtitle: widget.desk.every
-          ? null
-          : ProseText(
-              standingWords(strings, formatsOf(context), group, rowsOf(widget.words['statuses'])),
-              style: Theme.of(context).textTheme.bodySmall,
+      about: all.isEmpty ? null : strings('legal.compliance.askedApart'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          // A list that is read at a glance needs nothing to narrow it. One that arrives in parts is
+          // narrowed where it is asked for.
+          if (widget.open && !widget.desk.every && all.length > 6)
+            standingMenu(strings, widget.words, _status, (status) {
+              setState(() => _status = status);
+            }),
+          if (all.isEmpty)
+            ProseText(
+              widget.empty ?? strings('legal.compliance.requirement.none'),
+              style: context.type.bodyMedium,
+            )
+          else if (listed.isEmpty)
+            ProseText(
+              strings('legal.compliance.requirement.noneOfStatus'),
+              style: context.type.bodyMedium,
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final group in SourceGroup.of(listed, widget.words, totals: widget.totals))
+                  _group(context, strings, group),
+              ],
             ),
-      children: [
-        for (final row in group.rows) ...[const Divider(), _row(context, strings, row)],
-        if (group.ended > 0) ...[
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: ProseText(
-              strings.plural('legal.compliance.requirement.ended', group.ended),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
+          ...widget.head,
+          ...widget.foot,
+          for (final note in widget.notes) ProseText(note, style: context.type.bodySmall),
         ],
-      ],
+      ),
     );
   }
 
-  Widget _row(BuildContext context, Strings strings, Json row) {
+  static const _drawn = <(String, HueStep Function(Spectrum))>[
+    ('met', _teal),
+    ('not_met', _coral),
+    ('blocked', _coral),
+    ('needs_review', _amber),
+    ('unknown', _mute),
+  ];
+  static HueStep _teal(Spectrum hues) => hues.teal;
+  static HueStep _coral(Spectrum hues) => hues.coral;
+  static HueStep _amber(Spectrum hues) => hues.amber;
+  static HueStep _mute(Spectrum hues) => hues.mute;
+
+  /// Who asks, with a dot for each thing asked: whole in the hue of its state, a ring where nobody has looked.
+  Widget _group(BuildContext context, Strings strings, SourceGroup group) {
+    final words = widget.desk.every
+        ? null
+        : standingWords(strings, formatsOf(context), group, rowsOf(widget.words['statuses']));
+    // What every one of them would say the same is said once over them.
+    final usual = _sameOf(group.rows, (row) => said(strings, row, 'status_reason'));
+    final origin = _sameOf(group.rows, (row) => originOf(strings, widget.words, row));
+    final place = _sameOf(group.rows, (row) => said(strings, row['jurisdiction'], 'name'));
+
+    return FoldRow(
+      key: ValueKey(group.source['value']),
+      name: said(strings, group.source),
+      about: words,
+      isOpen: widget.open,
+      beneath: widget.desk.every
+          ? null
+          : CountDots(
+              [for (final (status, hue) in _drawn) (status, group.byStatus[status] ?? 0, hue)],
+              says: words ?? '',
+              unsure: const {4},
+            ),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (together(strings, [origin, place, usual]).ifAny case final same?)
+            ProseText(same, style: context.type.bodySmall),
+          for (final row in group.rows)
+            _row(
+              context,
+              strings,
+              row,
+              shared: {?usual, ?origin, ?place},
+              most: _usualStatus(group),
+            ),
+          if (group.ended > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.two),
+              child: ProseText(
+                strings.plural('legal.compliance.requirement.ended', group.ended),
+                style: context.type.bodySmall,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String? _sameOf(List<Json> rows, String Function(Json row) says) {
+    final all = {for (final row in rows) says(row)};
+
+    return rows.length > 1 && all.length == 1 ? all.single.ifAny : null;
+  }
+
+  /// The state nearly every row has: it is said over them, and only what differs says so on its row.
+  static String? _usualStatus(SourceGroup group) {
+    for (final MapEntry(key: status, value: n) in group.byStatus.entries) {
+      if (n > 1 && n * 4 >= group.rows.length * 3) return status;
+    }
+
+    return null;
+  }
+
+  Widget _row(
+    BuildContext context,
+    Strings strings,
+    Json row, {
+    required Set<String> shared,
+    String? most,
+  }) {
     final ended = row['retired_at'] != null;
     final undecided = row['applicability'] == 'undecided';
     final area = said(strings, row, 'module_label');
+    final due = ended ? null : row['due_on'] as String?;
+    final owner = mapOf(row['owner'])['name'];
+    final isUsual = !ended && row['applicability'] == 'applies' && row['status'] == most;
 
-    return RowTile(
-      title: isolated(said(strings, row, 'title')),
-      company: widget.desk.center.whose(strings, row),
-      quiet: ended,
-      chips: [requirementChip(strings, row)],
-      lines: [
+    return EntryRow(
+      name: isolated(said(strings, row, 'title')),
+      about: [
         together(strings, [
+          widget.desk.center.whose(strings, row),
           if (widget.named) area,
-          originOf(strings, widget.words, row),
-          said(strings, row['jurisdiction'], 'name'),
+          for (final part in [
+            originOf(strings, widget.words, row),
+            said(strings, row['jurisdiction'], 'name'),
+          ])
+            if (!shared.contains(part)) part,
+          if (due != null)
+            '${strings('legal.compliance.date.due_on')} ${isolated(formatsOf(context).date(due))}',
+          if (owner != null) strings('legal.compliance.ownedBy', {'name': isolated('$owner')}),
         ]),
         if (undecided) ...[
           said(strings, row, 'applicability_reason'),
           said(strings, row, 'missing_facts'),
-        ] else
-          said(strings, row, 'status_reason'),
-      ],
-      children: [
-        if (row['due_on'] case final String on when !ended)
-          DateDue(on, what: strings('legal.compliance.date.due_on')),
-        if (mapOf(row['owner'])['name'] case final owner?)
-          Text(
-            strings('legal.compliance.ownedBy', {'name': isolated('$owner')}),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-      ],
+        ] else if (said(strings, row, 'status_reason') case final why when !shared.contains(why))
+          why,
+      ].where((line) => line.isNotEmpty).join('\n').ifAny,
+      state: isUsual ? null : requirementMark(strings, row),
+      figureText: due == null ? null : farOff(strings, daysUntil(due)),
       onTap: () => widget.desk.openUnder(
         context,
         row,
@@ -424,6 +409,16 @@ String standingWords(Strings strings, Formats formats, SourceGroup group, List<J
     ]);
 
 /// Where one requirement stands: no longer asked, not known to apply, or how it was judged.
+NewsMark requirementMark(Strings strings, Json row) {
+  if (row['retired_at'] != null) {
+    return NewsMark(strings('legal.compliance.requirement.noLongerAsked'), news: News.calm);
+  }
+
+  return row['applicability'] == 'applies'
+      ? NewsMark(said(strings, row, 'status_label'), news: newsOf(row['status']))
+      : NewsMark(said(strings, row, 'applicability_label'), news: newsOf(row['applicability']));
+}
+
 StateChip requirementChip(Strings strings, Json row) {
   if (row['retired_at'] != null) {
     return StateChip(strings('legal.compliance.requirement.noLongerAsked'), Signal.none);

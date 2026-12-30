@@ -6472,6 +6472,7 @@ const Map<String, String> _en = {
   'legal.compliance.duties': 'What applies to this entity',
   'legal.compliance.stillMissing': 'Still missing: {fields}.',
   'legal.compliance.asked': 'What is asked of this entity',
+  'legal.compliance.appliesHere': 'Applies here',
   'legal.compliance.askedApart': 'Grouped by who asks for it. The groups are never added together.',
   'legal.compliance.askedOfEvery': 'What is asked of each company',
   'legal.compliance.oneByOne': 'Whether an area applies, what falls due and the parts beside the registers are read for one company at a time.',
@@ -6519,6 +6520,8 @@ const Map<String, String> _en = {
       'No approved rule covers this in {place} yet. Drafts waiting for approval: {drafts}.',
   'legal.compliance.coverage.approved_versions_disagree': 'Two approved versions of one rule both claim today in {place}, so nothing is concluded from either.',
   'legal.compliance.due.title': 'Dates',
+  'legal.compliance.due.next': 'What comes next',
+  'legal.compliance.due.none': 'Nothing falls due.',
   'legal.compliance.due.passed': 'Dates already passed',
   'legal.compliance.due.setByLaw': 'Set by law',
   'legal.compliance.due.today': 'today',
@@ -21990,6 +21993,7 @@ const Map<String, String> _ar = {
   'legal.compliance.duties': 'ما ينطبق على هذا الكيان',
   'legal.compliance.stillMissing': 'لا يزال ينقصه: {fields}.',
   'legal.compliance.asked': 'المطلوب من هذا الكيان',
+  'legal.compliance.appliesHere': 'هل ينطبق هنا',
   'legal.compliance.askedApart': 'مجموعات بحسب الجهة التي تطلب، ولا يُجمع بعضها إلى بعض.',
   'legal.compliance.askedOfEvery': 'المطلوب من كل شركة',
   'legal.compliance.oneByOne':
@@ -22074,6 +22078,8 @@ const Map<String, String> _ar = {
   'legal.compliance.coverage.approved_versions_disagree':
       'نسختان معتمدتان من قاعدة واحدة تسريان اليوم معاً في {place}، فلا يُبنى حكم على أي منهما.',
   'legal.compliance.due.title': 'المواعيد',
+  'legal.compliance.due.next': 'ما يحلّ بعدها',
+  'legal.compliance.due.none': 'لا مواعيد مستحقة.',
   'legal.compliance.due.passed': 'مواعيد فاتت',
   'legal.compliance.due.setByLaw': 'حدّده القانون',
   'legal.compliance.due.today': 'اليوم',
