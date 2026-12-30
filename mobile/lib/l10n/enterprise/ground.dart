@@ -58,6 +58,7 @@ const Map<String, String> groundEn = {
   'enterprise.ground.since': 'Since {day}',
   'enterprise.ground.noLeads': 'Nothing can be done from here with your access.',
   'enterprise.ground.nothingHere': 'There is nothing to show here for these days.',
+  'enterprise.ground.nothingIn': 'There is nothing to show here.',
   'enterprise.ground.unknownKind':
       'This part needs a newer version of the application. Load the page again.',
   'enterprise.ground.andMoreOne': '{names} and one more',
@@ -304,6 +305,7 @@ const Map<String, String> groundAr = {
   'enterprise.ground.since': 'منذ {day}',
   'enterprise.ground.noLeads': 'لا إجراء متاحاً من هنا ضمن صلاحياتك.',
   'enterprise.ground.nothingHere': 'لا يوجد ما يُعرض هنا لهذه الأيام.',
+  'enterprise.ground.nothingIn': 'لا يوجد ما يُعرض هنا.',
   'enterprise.ground.unknownKind': 'يحتاج هذا الجزء إلى إصدار أحدث من التطبيق. أعد تحميل الصفحة.',
   'enterprise.ground.andMoreZero': '{names}',
   'enterprise.ground.andMoreOne': '{names} وواحد آخر',

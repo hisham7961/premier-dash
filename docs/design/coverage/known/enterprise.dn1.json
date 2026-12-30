@@ -396,7 +396,7 @@
       "why": "The companies of an area are chosen in its bar and stand in its address. The bar of the days does not ask for them a second time, so nothing is kept for all pages by a press here."
     },
     {
-      "page": "enterprise.(marketing|commerce|technology)",
+      "page": "enterprise.(marketing|commerce|technology|excellence|treasury|supply)",
       "what": "^\"(من|إلى|From|To)\"(, 2 times|$)|^\"(خيارات أخرى( 1)?|عرض الأرقام في جدول|السابق|التالي|إلغاء التصفية)\"( \\(button\\))?(, 2 times|$)|^\"لكل صفحة\"|^\\d+ \"(صفحة من|خيارات أخرى|ملاحظات مهمة)\"",
       "why": "What belongs to the table alone stands once: its pages at its foot, the days compared with and the filters behind the sign that counts them, the notes behind the mark in the bar."
     },
@@ -531,6 +531,22 @@
       "what": "^(127500\\.94|187081\\.4) USD \"|^من # USD إلى # USD$",
       "after": "^العملة$",
       "why": "The walk before chose the dollar on this address. Chosen on 2026-12-30, the value stands there from 127,500.94 USD to 187,081.40 USD."
+    },
+    {
+      "page": "enterprise.(treasury|supply|technology|excellence)",
+      "what": "^.+$",
+      "after": "^a row$",
+      "why": "A row leads to the page of that one thing, which has an address of its own: a payment opened from the list on 2026-12-30 told its amount, fee and net, where it stands, its refunds and its order. The walk leaves for that address now."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^(لا يوجد ما يُعرض هنا لهذه الأيام\\.|There is nothing to show here for these days\\.)$",
+      "why": "A list of no days, of payments or of papers, does not say that these days hold nothing. It says that there is nothing to show here."
+    },
+    {
+      "page": "enterprise.treasury",
+      "what": "^24\\.36 \"المبلغ\"",
+      "why": "The amount of a payment stood as a figure and again as the whole of its own bars. It stands once in the window."
     }
   ]
 }
