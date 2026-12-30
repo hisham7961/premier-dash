@@ -74,7 +74,7 @@ const pane = ref(null);
 }
 :root[data-theme='light'] .door { background: radial-gradient(80% 70% at 60% 34%, #ffffff, transparent 72%), linear-gradient(200deg, var(--page) 40%, color-mix(in srgb, var(--aqua-hue) 20%, var(--page))); }
 .door__current { z-index: -1; }
-.door__house { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 40vh; padding: var(--space-5); }
+.door__house { display: flex; align-items: flex-start; gap: var(--space-3); min-height: min(39vh, 330px); padding: var(--space-5); }
 .door__mark { margin-block-start: var(--space-1); color: var(--text); }
 .door__said { display: grid; gap: var(--space-1); min-width: 0; }
 .door__said > * { margin: 0; }
@@ -141,6 +141,8 @@ const pane = ref(null);
 }
 .door__asked :deep(.asked__way:hover) { text-decoration-color: currentColor; }
 @media (max-width: 899px) { .door--door .door__mark { display: none; } }
+/* In a low window the current passes where the day would stand. */
+@media (max-width: 899px) and (max-height: 760px) { .door--door .door__day { display: none; } }
 
 @media (min-width: 900px) {
     .door { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 500px; }
@@ -157,7 +159,7 @@ const pane = ref(null);
 .door--room .door__mark, .door--band .door__mark { color: var(--lime-hue); }
 .door--room .door__pane, .door--band .door__pane { margin: 0; border-radius: var(--corner-tile); }
 .door--room .door__languages, .door--band .door__languages { order: -1; align-self: flex-end; }
-.door--room .door__asked, .door--band .door__asked { max-width: none; padding: 0; }
+.door--room .door__asked, .door--band .door__asked { max-width: none; margin-block: 0; padding: 0; }
 @media (min-width: 900px) {
     .door--room { --mark: 64px; grid-template: minmax(calc(100dvh - 2 * var(--space-4)), auto) / minmax(300px, 1fr) minmax(0, 2.4fr); }
     .door--room .door__house { flex-direction: column; justify-content: space-between; position: sticky; inset-block-start: var(--space-4); max-height: calc(100dvh - 2 * var(--space-4)); padding: var(--space-6); overflow-y: auto; }

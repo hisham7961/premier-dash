@@ -4,9 +4,11 @@
  *
  * Reading it is not answering it. A notice nobody has read yet carries a mark before it and a heavier name. A matter that waits for somebody says so until one of those who
  * were told takes it on, and then says who.
+ *
+ * `follows` stands on a notice that says the same as the one straight over it: the name is not written twice, and what differs is the way in.
  */
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import RefusalNote from '../legal/RefusalNote.vue';
 import StatusChip from '../StatusChip.vue';
 import UiButton from '../UiButton.vue';
@@ -20,6 +22,7 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     item: { type: Object, required: true },
     busy: { type: Boolean, default: false },
+    follows: { type: Boolean, default: false },
     refusals: { type: Array, default: () => [] },
 });
 defineEmits(['open', 'take-on']);
@@ -37,17 +40,19 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 </script>
 
 <template>
-  <li class="notice" :class="{ 'notice--unread': !item.read_at, 'notice--asks': item.needs_answer }">
+  <li class="notice" :class="{ 'notice--unread': !item.read_at, 'notice--asks': item.needs_answer, 'notice--follows': follows }">
     <time class="notice__time" :datetime="item.created_at" :title="when(item.created_at)"><bdi>{{ formatTime(item.created_at, locale) }}</bdi></time>
     <div class="notice__body">
-      <p v-if="isUsual" class="sr-only">{{ kind }}</p>
+      <p v-if="isUsual || follows" class="sr-only">{{ kind }}</p>
       <StatusChip v-else :tone="NOTICE_TONES[severity]" :label="kind" />
       <p class="notice__title">
-        <router-link v-if="page" :to="page" @click="$emit('open', $event)"><bdi>{{ say('title') }}</bdi></router-link>
-        <bdi v-else>{{ say('title') }}</bdi>
+        <component :is="page ? RouterLink : 'span'" v-bind="page ? { to: page, onClick: (event) => $emit('open', event) } : {}">
+          <bdi :class="{ 'sr-only': follows }">{{ say('title') }}</bdi>
+          <template v-if="follows">{{ ' ' }}<span>{{ isolateFigures(say('body')) }}</span></template>
+        </component>
         <span v-if="!item.read_at" class="sr-only">{{ t('notifications.isUnread') }}</span>
       </p>
-      <p class="notice__text">{{ isolateFigures(say('body') ?? '') }}</p>
+      <p v-if="!follows" class="notice__text">{{ isolateFigures(say('body') ?? '') }}</p>
       <!-- An alert whose limit could not be applied says so on its own face: held back in silence,
            it would read as nothing having happened. -->
       <p v-if="item.data?.threshold_applied === false" class="notice__note"><UiIcon name="watch" :size="16" />{{ item.data.threshold_note }}</p>
@@ -69,7 +74,11 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 .notice__body { display: grid; gap: var(--space-1); min-width: 0; max-width: 80ch; }
 .notice__body p { margin: 0; }
 .notice__title { font-size: var(--type-2); overflow-wrap: anywhere; }
-.notice--unread .notice__title { font-weight: var(--weight-name); }
+/* Its name stands over it once, so what differs is read in one line. */
+.notice--follows { padding-block: 0; }
+.notice--follows.notice--unread::before { inset-block-start: 0.7em; }
+.notice--follows .notice__title { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.notice--unread:not(.notice--follows) .notice__title { font-weight: var(--weight-name); }
 .notice__title a { color: inherit; text-decoration: none; }
 /* The whole notice is the way to its page; what can be pressed on it lies above that. */
 .notice__title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }

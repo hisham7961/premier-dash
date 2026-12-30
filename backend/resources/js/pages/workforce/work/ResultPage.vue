@@ -1,28 +1,26 @@
 <script setup>
 /*
- * One result: what it says, whether it counts, its figures as the engine gave them, and what it rests on, is not
- * known and was taken for given. As a file it is made again with the rights of whoever asks.
+ * One result: its leading figure and what it says, whether it counts, and what is not known. Then what differs or is advised, the notices
+ * behind their count, and each of its parts with its figures, tables and sources. As a file it is made again with the rights of whoever asks.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import GiveFeedback from '../../../components/workforce/shared/GiveFeedback.vue';
-import LeadTile from '../../../components/workforce/shared/LeadTile.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ResultAnswer from '../../../components/workforce/work/ResultAnswer.vue';
 import ResultBasis from '../../../components/workforce/work/ResultBasis.vue';
-import ResultFigures from '../../../components/workforce/work/ResultFigures.vue';
-import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
-import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import ResultLead from '../../../components/workforce/work/ResultLead.vue';
+import ResultPart from '../../../components/workforce/work/ResultPart.vue';
 import UiButton from '../../../components/UiButton.vue';
-import WayTo from '../../../components/workforce/shared/WayTo.vue';
 import WorkQuality from '../../../components/workforce/shared/WorkQuality.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { exportsApi } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { inLocale, saidIn } from '../../../lib/bilingual.js';
+import { saidIn } from '../../../lib/bilingual.js';
+import { drawnOf, figuresOf, linesOf, untoldIn } from '../../../lib/workforce/resultSays.js';
 import { saveResponse, tokenOf } from '../../../lib/download.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -37,6 +35,29 @@ const dialog = useDialog();
 const record = useWorkforceResource((ask) => ask(`/results/${id}`));
 const result = computed(() => record.data.value?.data ?? null);
 const title = computed(() => result.value?.title ?? t('workforce.work.pages.result'));
+
+const figures = computed(() => figuresOf(result.value));
+const leading = computed(() => figures.value.known[0] ?? null);
+const wantsAWord = ({ key, severity }) => severity === 'urgent' || String(key).startsWith('disagree');
+/** What wants a word of its reader stands open; what is only to be known is behind its count. */
+const open = computed(() => ({ ...result.value, answer: [], findings: result.value.findings.filter(wantsAWord) }));
+const says = computed(() => open.value.findings.length > 0 || result.value.advice.length > 0 || result.value.words !== null);
+const notices = computed(() => ({ answer: [], advice: [], words: null, findings: result.value.findings.filter((one) => !wantsAWord(one)) }));
+/** What was asked of each skill, with what it gave; the figure that leads has been said. */
+const parts = computed(() => {
+    const { figures: all, tables, sources } = result.value;
+    const keys = [...new Set([...(result.value.parts ?? []).map(({ key }) => key), ...all.map(({ part }) => part), ...tables.map(({ part }) => part)])];
+
+    return keys.map((key) => ({
+        key, title: saidIn(result.value.parts?.find((one) => one.key === key)?.title, locale.value) ?? word('figures'), sources: sources.filter(({ part }) => part === key),
+        figures: figures.value.known.filter((one) => one.part === key && one !== leading.value), tables: tables.filter(({ part }) => part === key),
+    })).filter(({ figures: known, tables: held }) => known.length > 0 || held.length > 0);
+});
+/** A part without a table is a few figures: such parts stand beside each other, right under what leads. */
+const small = computed(() => parts.value.filter(({ tables }) => tables.length === 0));
+const large = computed(() => parts.value.filter(({ tables }) => tables.length > 0));
+const rest = computed(() => ({ ...result.value, sources: result.value.sources.filter(({ part }) => !parts.value.some(({ key }) => key === part)) }));
+const hasRest = computed(() => ['sources', 'opened', 'coverage', 'assumptions'].some((key) => (rest.value[key]?.length ?? 0) > 0) || result.value.sources.length === 0);
 
 const takeFile = () => dialog.ask({
     title: word('file.title'), body: word('file.body'), action: word('file.make'), said: word('file.saved'), held: { format: result.value.formats[0] },
@@ -56,27 +77,20 @@ const takeFile = () => dialog.ask({
     <template v-if="result?.may.includes('file')" #actions><UiButton @click="takeFile">{{ word('file.title') }}</UiButton></template>
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="result">
-        <div class="result__main">
-          <LeadTile :who="result.who" :to="result.who?.to ?? null" :over="[inLocale(result.who, 'name', locale), inLocale(result.who, 'title', locale), inLocale(result.who, 'department', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') || null">
-            <template #state><StateMark of="result" :state="result.state" /></template>
-            <p v-if="result.why">{{ isolateFigures(typeof result.why === 'string' ? result.why : saidIn({ en: result.why.text, ar: result.why.text_ar }, locale)) }}</p>
-            <p v-if="!result.is_final" class="result__draft">{{ word('draft') }}</p>
-            <p v-if="result.is_of_a_former_aim" class="result__draft">{{ word('former') }}</p>
-            <SinceWhen :on="result.at" />
-            <template #acts>
-              <WayTo v-if="result.to_review" variant="primary" :to="result.to_review">{{ word('review') }}</WayTo>
-              <OpenableLink class="result__way" :to="result.to_order">{{ word('toWork') }}</OpenableLink>
-              <OpenableLink class="result__way" :to="`/workforce/lessons?result=${result.id}&of=${result.order_id}`">{{ t('workforce.academy.lessons.fromResult') }}</OpenableLink>
-            </template>
-          </LeadTile>
-          <ResultAnswer :result="result" :level="2" />
-          <ResultFigures v-if="result.figures.length > 0 || result.tables.length > 0" :result="result" />
-          <p v-else class="result__none">{{ word('noFigures') }}</p>
-          <GiveFeedback :order="result.order_id" :result="result.id" />
-          <WorkQuality :order="result.order_id" :result="result.id" @changed="record.load()" />
+        <ResultLead :result="result" :leading="leading" :lines="linesOf(result, figures.known)" :drawn="drawnOf(result, leading)" :untold="untoldIn(result, figures.unknown, locale)" />
+        <div v-if="says || small.length > 0" class="result__row">
+          <ResultPart v-for="{ key, ...one } in small" :key="key" v-bind="one" :reasons="result.unknown" />
+          <ResultAnswer v-if="says" :result="open" :level="2" />
         </div>
-        <div class="result__side">
-          <WorkforceRegion :title="word('basis')"><ResultBasis :result="result" /></WorkforceRegion>
+        <FoldedPart v-if="notices.findings.length > 0" :label="`${word('findings')} (${notices.findings.length})`" :says="isolateFigures(saidIn(notices.findings[0].words, locale))"><ResultAnswer bare :result="notices" /></FoldedPart>
+        <ResultPart v-for="{ key, ...one } in large" :key="key" v-bind="one" :reasons="result.unknown" />
+        <p v-if="result.figures.length === 0 && result.tables.length === 0" class="result__none">{{ word('noFigures') }}</p>
+        <div class="result__end">
+          <WorkQuality :order="result.order_id" :result="result.id" @changed="record.load()" />
+          <div class="result__side">
+            <WorkforceRegion v-if="hasRest" :title="word('basis')"><p v-if="result.sources.length === 0" class="result__none">{{ word('noSources') }}</p><ResultBasis rest :result="rest" /></WorkforceRegion>
+            <GiveFeedback :order="result.order_id" :result="result.id" />
+          </div>
         </div>
       </div>
     </RecordState>
@@ -85,9 +99,10 @@ const takeFile = () => dialog.ask({
 </template>
 
 <style scoped>
-.result, .result__main, .result__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
-.result__draft { color: var(--text); }
+.result { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.result__end, .result__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-content: start; align-items: start; }
+.result__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-3); }
+.result__row > * { grid-column: auto; }
 .result__none { margin: 0; font-size: var(--type-1); color: var(--text-2); }
-.result__way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
-@media (min-width: 1100px) { .result { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); } }
+@media (min-width: 1100px) { .result__end { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 </style>

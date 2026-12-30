@@ -1,0 +1,66 @@
+{
+  "web:inventory": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What is the stock worth, and what of it needs somebody",
+      "leads": "The value, over the days its batches have left",
+      "why": "The batches past their day are told on the signal by name, day and quantity, so the table beside them holds only the others"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:product": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What does it sell, is there any left, and what does it earn",
+      "leads": "The revenue of the days chosen, with what is on the shelf gripping into it",
+      "why": "What is left of the price is one violet block led by the margin; the warehouses are a table only where there is more than one"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/products/ProductMarketsCard": "the countries it is sold in and where its file is not in force, for whoever may see legal"
+    }
+  },
+  "web:products": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "Which products sell, and what does the cost take of each price",
+      "leads": "The five that sold most, over how many products there are",
+      "why": "Every row draws its price cut into cost and what is left, which two columns of figures never showed"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:ProductsPage": "search, brand and columns"
+    }
+  },
+  "web:stock": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "Where does it lie, what is reserved, and which batch is past its day",
+      "leads": "What the stock is worth, over its warehouses as shelves of boxes",
+      "why": "The bar of a row is cut by warehouse in the hue its shelf has; the signal names the oldest batch"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:StockPage.tab": "by product, by place, by batch, each with its count",
+      "filter:StockPage": "search and order; the warehouse is chosen on the shelves, and by name where they do not stand",
+      "part:inventory/ItemPlaces": "the warehouses of one product beside each other, their places as bars",
+      "part:inventory/StockItemRow": "a product: name, bar by warehouse, value, and how much with what is free"
+    }
+  }
+}

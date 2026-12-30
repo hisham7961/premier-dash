@@ -7,7 +7,6 @@
 import { computed } from 'vue';
 import OpenableLink from '../legal/OpenableLink.vue';
 import Sheet from '../layout/Sheet.vue';
-import StateScene from '../ui/StateScene.vue';
 import StateBlock from '../StateBlock.vue';
 import UiButton from '../UiButton.vue';
 import { formatDate, formatNumber } from '../../lib/format.js';
@@ -50,10 +49,10 @@ function endOf(item) {
 </script>
 
 <template>
-  <Sheet :title="t('assistant.conversations')" :notes="kept">
+  <p v-if="!failed && !coming && talks.length === 0" class="none"><b>{{ t('assistant.conversations') }}</b> {{ t('assistant.noConversations') }}</p>
+  <Sheet v-else :title="t('assistant.conversations')" :notes="kept">
     <StateBlock v-if="failed" state="error" @retry="$emit('retry')" />
     <StateBlock v-else-if="coming" state="loading" :rows="4" />
-    <div v-else-if="talks.length === 0" class="none"><StateScene state="empty" class="none__drawing" /><p>{{ t('assistant.noConversations') }}</p></div>
     <ul v-else class="talks">
       <li v-for="item in shown" :key="item.id">
         <OpenableLink class="talk" :to="{ path: '/assistant', query: { conversation: String(item.id) } }">
@@ -72,9 +71,8 @@ function endOf(item) {
 </template>
 
 <style scoped>
-.none { margin: 0; padding: 0 var(--table-inset) var(--space-5); color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
-.none__drawing { max-inline-size: 180px; margin-block-end: var(--space-3); }
-.none p { margin: 0; }
+.none { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: var(--space-3) var(--space-6); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.none b { color: var(--text); font-weight: var(--weight-name); }
 .talks { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0 calc(var(--table-inset) - var(--space-3)) var(--space-4); list-style: none; }
 .talk { display: grid; gap: var(--space-1); min-height: 56px; align-content: center; padding: var(--space-2) var(--space-3); border-radius: var(--corner-inner); color: inherit; text-decoration: none; }
 .talk:hover { background: var(--up); }

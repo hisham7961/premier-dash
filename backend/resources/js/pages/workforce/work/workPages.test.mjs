@@ -245,7 +245,7 @@ test('a result names what it opened in the other centers and leads there, and on
 test('one result says its answer, what differs first, figures as they came and what is not known with its reason', async () => {
     const page = await open('/workforce/results/9', { [`${HERE}/orders/4/quality`]: workQuality(), [`${HERE}/results/9`]: result() });
     const text = read(page);
-    for (const said of [/In short The margin fell by 2.4%/, /Two answers differ.*What stands out Urgent ?Costs rose/, /Net sales.*1,250.500.*Estimated/, /Delivery cost.*Not known.*No cost is recorded/, /By shop.*61.50?%.*Not known/, /78 of 81 days/, /The rate of today/, /Agree on delivery prices again/, /Quality.*Result, version 2.*Checks ?Says what is missing ?Holds, with a remark.*3 checks hold.*Accepted/]) assert.match(text, said);
+    for (const said of [/In short Nour.*Net sales 1,250.500 KWD.*The margin fell by 2.4%.*Does it count Final Held 1 of 2 checks/, /Two answers differ.*What stands out Urgent ?Costs rose/, /Net sales.*1,250.500.*Estimated/, /What is not known.*No cost is recorded.*Delivery cost/, /By shop.*61.50?%.*Not known/, /78 of 81 days/, /The rate of today/, /Agree on delivery prices again/, /Quality.*Result, version 2.*Checks ?Says what is missing ?Holds, with a remark.*3 checks hold.*Accepted/]) assert.match(text, said);
     assert.doesNotMatch(text, /This is a draft/);
     page.close();
 });

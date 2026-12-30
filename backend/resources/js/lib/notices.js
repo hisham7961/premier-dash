@@ -29,6 +29,12 @@ export function daysOf(items, { t, locale, now = new Date() }) {
     return [...days.values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
+/** Whether a notice repeats the name of the one over it and nothing else: weight and name alike, its own words under it, and nobody to take it on. */
+export function saysTheSame(item, over) {
+    return Boolean(over && item.body && !item.needs_answer && !over.needs_answer
+        && item.title === over.title && item.title_ar === over.title_ar && item.severity === over.severity);
+}
+
 /** Which side of the business a kind of alert speaks of. What is of no centre is of the business itself. */
 const SIDES = [
     ['groupCompliance', /^legal_|^product_paper_/],

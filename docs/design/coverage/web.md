@@ -8,81 +8,82 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Rows of tabs | 88 | 30 | 65 | 0 |
 | Dialogs and forms over a page | 712 | 0 | 339 | 1 |
 | Questions before an act | 153 | 9 | 82 | 0 |
-| Forms in a page | 57 | 21 | 36 | 0 |
+| Forms in a page | 57 | 21 | 36 | 4 |
 | Filters and searches | 140 | 46 | 104 | 0 |
 | Side panels | 40 | 0 | 34 | 0 |
 | Steps and wizards | 29 | 0 | 14 | 0 |
-| Outside pages | 19 | 0 | 19 | 0 |
-| Pages of an error | 1 | 0 | 1 | 0 |
-| Files made by an act | 37 | 0 | 37 | 0 |
+| Outside pages | 20 | 0 | 20 | 20 |
+| Pages of an error | 1 | 0 | 1 | 1 |
+| Files made by an act | 37 | 0 | 37 | 1 |
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 233 | 122 | 0 |
 | Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1471 | 853 | 1619 | 2 |
+| Parts | 1476 | 853 | 1625 | 5 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3238 | 1663 | 3419 | 10 |
+| All | 3244 | 1663 | 3426 | 39 |
 
 5 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
-| Entrance (`entrance`) | 33 | 18 | 18 | 52 |
+| Entrance (`entrance`) | 34 | 18 | 18 | 25 |
 | Dashboard and analysis (`dashboard`) | 36 | 49 | 157 | 167 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
-| Customers (`customers`) | 8 | 4 | 4 | 6 |
+| Customers (`customers`) | 8 | 4 | 3 | 6 |
 | Stock and products (`stock`) | 7 | 3 | 3 | 7 |
 | Supply (`supply`) | 10 | 9 | 3 | 17 |
-| AI assistant and notices (`assistant`) | 12 | 11 | 17 | 24 |
+| AI assistant and notices (`assistant`) | 12 | 11 | 17 | 23 |
 | Legal: audit and closing (`closing`) | 43 | 32 | 81 | 84 |
 | Legal and compliance (`legal`) | 580 | 293 | 712 | 799 |
 | Strategy (`strategy`) | 77 | 125 | 130 | 287 |
 | AI workforce and virtual office (`workforce`) | 73 | 109 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 103 | 230 |
 | Settings and administration (`settings`) | 79 | 42 | 54 | 54 |
-| Between the centers (`shared`) | 461 | 3 | 876 | 1341 |
+| Between the centers (`shared`) | 461 | 3 | 882 | 1347 |
 
-## Entrance (30 lines, 4 surfaces within them)
+## Entrance (31 lines, 4 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `web:login` | T15 Gate | `/login`, not reached: it led to dashboard | sending, refused, waiting |
+| r···j | `web:login` | T15 Gate | `/login`, not reached: it led to dashboard | sending, refused, waiting |
 | | `form:LoginPage`*, `form:LoginPage~2`* | form | in it | |
-| ····· | `web:password` | T15 Gate | `/password`, not reached: it led to dashboard | sending, done, refused, waiting |
+| r···j | `web:password` | T15 Gate | `/password`, not reached: it led to dashboard | sending, done, refused, waiting |
 | | `form:ForcePasswordPage`* | form | in it | |
-| ····· | `web:unreached` | T15 Gate | `/unreached`, not reached: it led to dashboard | sending, done, waiting |
-| r···· | `web:forbidden` | T15 Gate | `/forbidden` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| ····· | `web:not-found` | T15 Gate | `/:pathMatch(.*)*` | loading, error, forbidden, offline, old, missing, empty, sending, done, refused, waiting |
+| r···j | `web:unreached` | T15 Gate | `/unreached`, not reached: it led to dashboard | sending, done, waiting |
+| r···j | `web:forbidden` | T15 Gate | `/forbidden` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:not-found` | T15 Gate | `/:pathMatch(.*)*` | loading, error, forbidden, offline, old, missing, empty, sending, done, refused, waiting |
 | | `part:strategy/FirstPage`* | part | in it | |
-| ·swk· | `form:InvitationPage` | form | outside/InvitationPage.vue, not reached: it is no part of a page |  |
-| ·swk· | `form:RecoverPage` | form | outside/RecoverPage.vue, not reached: it is no part of a page |  |
-| ·swk· | `form:RecoverPage~2` | form | outside/RecoverPage.vue, not reached: it is no part of a page |  |
-| ·swk· | `form:StopRecoveryPage` | form | outside/StopRecoveryPage.vue, not reached: it is no part of a page |  |
-| ·swk· | `outside:InvitationPage` | outside | outside/InvitationPage.vue | loading, error, ended, done |
-| ·swk· | `outside:RecoverPage` | outside | outside/RecoverPage.vue | loading, error, ended, done |
-| ·swk· | `outside:RoomPage` | outside | outside/RoomPage.vue | loading, error, ended, done |
-| ·swk· | `outside:StopRecoveryPage` | outside | outside/StopRecoveryPage.vue | loading, error, ended, done |
-| rswk· | `view:app` | outside | backend/resources/views/app.blade.php |  |
-| ·swk· | `view:403` | outside | backend/resources/views/errors/403.blade.php |  |
-| ·swk· | `view:404` | outside | backend/resources/views/errors/404.blade.php |  |
-| ·swk· | `view:419` | outside | backend/resources/views/errors/419.blade.php |  |
-| ·swk· | `view:429` | outside | backend/resources/views/errors/429.blade.php |  |
-| ·swk· | `view:4xx` | outside | backend/resources/views/errors/4xx.blade.php |  |
-| ·swk· | `view:500` | outside | backend/resources/views/errors/500.blade.php |  |
-| ·swk· | `view:503` | outside | backend/resources/views/errors/503.blade.php |  |
-| ·swk· | `view:5xx` | outside | backend/resources/views/errors/5xx.blade.php |  |
-| ·swk· | `view:layout` | outside | backend/resources/views/errors/layout.blade.php |  |
-| ·swk· | `view:mark` | outside | backend/resources/views/house/mark.blade.php |  |
-| ·swk· | `view:noscript` | outside | backend/resources/views/house/noscript.blade.php |  |
-| ·swk· | `view:plain` | outside | backend/resources/views/house/plain.blade.php |  |
-| rswk· | `view:legal` | outside | backend/resources/views/legal.blade.php |  |
-| rswk· | `view:outside` | outside | backend/resources/views/outside.blade.php |  |
-| ·swk· | `error:server` | error | backend/bootstrap/app.php | 404, 403, 419, 429, 500, 503 |
+| rswkj | `form:InvitationPage` | form | outside/InvitationPage.vue, not reached: it is no part of a page |  |
+| rswkj | `form:RecoverPage` | form | outside/RecoverPage.vue, not reached: it is no part of a page |  |
+| rswkj | `form:RecoverPage~2` | form | outside/RecoverPage.vue, not reached: it is no part of a page |  |
+| rswkj | `form:StopRecoveryPage` | form | outside/StopRecoveryPage.vue, not reached: it is no part of a page |  |
+| rswkj | `outside:InvitationPage` | outside | outside/InvitationPage.vue | loading, error, ended, done |
+| rswkj | `outside:RecoverPage` | outside | outside/RecoverPage.vue | loading, error, ended, done |
+| rswkj | `outside:RoomPage` | outside | outside/RoomPage.vue | loading, error, ended, done |
+| rswkj | `outside:StopRecoveryPage` | outside | outside/StopRecoveryPage.vue | loading, error, ended, done |
+| rswkj | `view:app` | outside | backend/resources/views/app.blade.php |  |
+| rswkj | `view:403` | outside | backend/resources/views/errors/403.blade.php |  |
+| rswkj | `view:404` | outside | backend/resources/views/errors/404.blade.php |  |
+| rswkj | `view:419` | outside | backend/resources/views/errors/419.blade.php |  |
+| rswkj | `view:429` | outside | backend/resources/views/errors/429.blade.php |  |
+| rswkj | `view:4xx` | outside | backend/resources/views/errors/4xx.blade.php |  |
+| rswkj | `view:500` | outside | backend/resources/views/errors/500.blade.php |  |
+| rswkj | `view:503` | outside | backend/resources/views/errors/503.blade.php |  |
+| rswkj | `view:5xx` | outside | backend/resources/views/errors/5xx.blade.php |  |
+| rswkj | `view:layout` | outside | backend/resources/views/errors/layout.blade.php |  |
+| rswkj | `view:current` | outside | backend/resources/views/house/current.blade.php |  |
+| rswkj | `view:mark` | outside | backend/resources/views/house/mark.blade.php |  |
+| rswkj | `view:noscript` | outside | backend/resources/views/house/noscript.blade.php |  |
+| rswkj | `view:plain` | outside | backend/resources/views/house/plain.blade.php |  |
+| rswkj | `view:legal` | outside | backend/resources/views/legal.blade.php |  |
+| rswkj | `view:outside` | outside | backend/resources/views/outside.blade.php |  |
+| rswkj | `error:server` | error | backend/bootstrap/app.php | 404, 403, 419, 429, 500, 503 |
 | ····· | `file:GuestRoom.take` | file | `/api/v1/outside/room/documents/{document}/copy` |  |
 
 ## Dashboard and analysis (16 lines, 43 surfaces within them)
@@ -240,7 +241,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:OrdersPage`* | filter | in it | |
 | | `part:records/Horizon`* | part | in it | |
 
-## Customers (2 lines, 10 surfaces within them)
+## Customers (2 lines, 9 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -252,18 +253,18 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:customers` | T3 Register | `/customers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:CustomersPage.view@CustomersPage`, `tabs:CustomersPage.view@CustomersPage~2` | tabs | in it | |
 | | `filter:CustomersPage` | filter | in it | |
-| | `part:CustomerSegments`, `part:current/Shoal`*, `part:marks/Bubbles`* | part | in it | |
+| | `part:CustomerSegments`, `part:current/Shoal`* | part | in it | |
 
 ## Stock and products (4 lines, 6 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `web:product` | T5 Record | `/products/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:product` | T5 Record | `/products/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:legal/products/ProductMarketsCard` | part | in it | |
-| ····· | `web:inventory` | T2 Analysis | `/inventory` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:products` | T3 Register | `/products` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:inventory` | T2 Analysis | `/inventory` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:products` | T3 Register | `/products` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ProductsPage` | filter | in it | |
-| ····· | `web:stock` | T3 Register | `/stock` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:stock` | T3 Register | `/stock` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StockPage.tab` | tabs | in it | |
 | | `filter:StockPage` | filter | in it | |
 | | `part:inventory/ItemPlaces`, `part:inventory/StockItemRow` | part | in it | |
@@ -272,31 +273,31 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `web:purchase-order` | T5 Record | `/purchase-orders/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:supplier` | T5 Record | `/suppliers/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:purchase-order` | T5 Record | `/purchase-orders/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:supplier` | T5 Record | `/suppliers/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:SupplierDetailPage.tab` | tabs | in it | |
-| ····· | `web:delivery` | T5 Record | `/deliveries/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:purchase-orders` | T3 Register | `/purchase-orders` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:delivery` | T5 Record | `/deliveries/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:purchase-orders` | T3 Register | `/purchase-orders` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:PurchaseOrdersPage` | filter | in it | |
 | | `part:records/Slabs`* | part | in it | |
-| ····· | `web:suppliers` | T3 Register | `/suppliers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:suppliers` | T3 Register | `/suppliers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:SuppliersPage` | filter | in it | |
-| ····· | `web:deliveries` | T3 Register | `/deliveries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:deliveries` | T3 Register | `/deliveries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:DeliveriesPage` | filter | in it | |
 
 ## AI assistant and notices (7 lines, 12 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `web:assistant` | T11 Conversation | `/assistant` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:assistant` | T11 Conversation | `/assistant` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:assistant.fileRemove`, `dialog:assistant.delete`* | question | in it | |
 | | `form:AssistantPage@AssistantPage` | form | in it | |
 | | `part:assistant/EarlierTalks`, `part:assistant/FilesAsked`*, `part:assistant/QuestionStreams`*, `part:assistant/ThinkingStream`* | part | in it | |
-| ····· | `web:notifications` | T4 Work queue | `/notifications` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:notifications` | T4 Work queue | `/notifications` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:NotificationsPage.only` | tabs | in it | |
 | | `form:AlertRule` | form | in it | |
 | | `part:notices/DaysAndHours`*, `part:notices/WaitingAlerts`*, `part:notices/WaysToArrive` | part | in it | |
-| ····· | `file:AiChat.download` | file | `/api/v1/ai/conversations/attachments/{attachment}/download` |  |
+| rswkj | `file:AiChat.download` | file | `/api/v1/ai/conversations/attachments/{attachment}/download` |  |
 | ····· | `letter:email` | letter | backend/app/Domain/Notifications/Channels/EmailChannel.php | 49 kinds |
 | ····· | `letter:inapp` | letter | backend/app/Domain/Notifications/Channels/InAppChannel.php | 49 kinds |
 | ····· | `letter:push` | letter | backend/app/Domain/Notifications/Channels/PushChannel.php | 49 kinds |
@@ -916,7 +917,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.person` | T5 Record | `/workforce/people/:person` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.skill` | T5 Record | `/workforce/skills/:skill([a-z_]+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.work.item` | T5 Record | `/workforce/work/:order` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.results.item` | T5 Record | `/workforce/results/:result` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.results.item` | T5 Record | `/workforce/results/:result` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.tower.count` | T5 Record | `/workforce/tower/:count([a-z]+\.[a-z_]+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.schedules.item` | T12 Calendar and timeline | `/workforce/schedules/:schedule` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.meetings.one` | T11 Conversation | `/workforce/meetings/:meeting` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -948,7 +949,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:workforce.memory` | T3 Register | `/workforce/memory` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.preferences` | T9 Settings | `/workforce/preferences` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.publicKnowledge` | T3 Register | `/workforce/public-knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.ask` | T11 Conversation | `/workforce/ask` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.ask` | T11 Conversation | `/workforce/ask` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.projects` | T3 Register | `/workforce/projects` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.rooms` | T13 Structure | `/workforce/rooms` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.look` | T3 Register | `/workforce/my-look` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1562,7 +1563,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
 | rs··j | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
 | ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
-| ····· | `filter:SortField` | filter | components/SortField.vue, on 5 pages |  |
+| ·s··· | `filter:SortField` | filter | components/SortField.vue, on 5 pages |  |
 | ····· | `filter:TablePager` | filter | components/TablePager.vue, on 145 pages |  |
 | ····· | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
@@ -1637,8 +1638,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `panel:RoomPanel` | panel | components/workforce/office/RoomPanel.vue, on 3 pages |  |
 | ···k· | `steps:StepsOf@StepsOf~2` | steps | components/workforce/office/StepsOf.vue, on 3 pages |  |
 | ···k· | `filter:HeardPart` | filter | components/workforce/ops/HeardPart.vue, on 3 pages |  |
-| ···k· | `form:KeepPart` | form | components/workforce/plan/KeepPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `steps:PlanSteps` | steps | components/workforce/plan/PlanSteps.vue, on 4 pages |  |
+| ·s·k· | `form:KeepPart` | form | components/workforce/plan/KeepPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ·s·k· | `steps:PlanSteps` | steps | components/workforce/plan/PlanSteps.vue, on 4 pages |  |
 | ····· | `panel:AdviceReasons` | panel | components/workforce/quality/AdviceReasons.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `filter:MonthsPart` | filter | components/workforce/quality/MonthsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `form:GiveFeedback` | form | components/workforce/shared/GiveFeedback.vue, on 3 pages |  |
