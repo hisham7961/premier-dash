@@ -15,6 +15,7 @@ import { inLanguage, titleOf } from '../../../lib/legalWords.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
 import { useI18n } from '../../../i18n/index.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 
 const props = defineProps({
     open: { type: Boolean, default: false },
@@ -38,7 +39,7 @@ const ONE_OF_A_KIND = ['letter', 'case'];
 const kinds = computed(() => ['document', 'letter', 'case', 'rule'].filter((one) => !ONE_OF_A_KIND.includes(one) || offered.value[one])
     .map((one) => ({ value: one, label: t(`legal.letter.reply.source.${one}`) })));
 const papers = computed(() => offered.value.documents.map((row) => ({ value: row.id, label: titleOf(row, locale.value) ?? t('legal.document.nameWithheld') })));
-const rules = computed(() => offered.value.rules.map((row) => ({ value: row.rule_version_id, label: `${inLanguage(locale.value, row.title, row.title_ar)}, ${row.version}` })));
+const rules = computed(() => offered.value.rules.map((row) => ({ value: row.rule_version_id, label: inOneLine([inLanguage(locale.value, row.title, row.title_ar), row.version], locale.value) })));
 
 /** What was read off the paper chosen, as passages to quote. */
 const paper = useResource((signal) => api.document(props.entity, Number(document.value), signal));

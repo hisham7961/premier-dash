@@ -106,7 +106,7 @@ const weeks = computed(() => { const all = []; for (let day = Math.ceil(first.va
 .line__rest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-1) var(--space-5); margin: var(--space-3) 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 .line__rest li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-2); }
 .line__rest i { inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); background: var(--hue); }
-.line__rest b { font-weight: var(--weight-name); color: var(--text); text-align: match-parent; }
+.line__rest b { font-weight: var(--weight-name); color: var(--text); text-align: -webkit-match-parent; text-align: match-parent; }
 /* The mark steps back, its name stays to be read. */
 .line__one.is-quiet, .is-quiet i { opacity: 0.35; }
 :is(.line__name, li).is-quiet, :is(.line__name, li).is-quiet b { color: var(--text-3); }

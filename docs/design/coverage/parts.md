@@ -294,7 +294,7 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:legal/approvals/ApprovalTabs` | part | components/legal/approvals/ApprovalTabs.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:legal/case/CaseForm` | part | components/legal/case/CaseForm.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/compliance/AppliesHere` | part | components/legal/compliance/AppliesHere.vue, on 2 pages |  |
-| rs··j | `part:legal/compliance/DateDue` | part | components/legal/compliance/DateDue.vue, on 8 pages |  |
+| rs··j | `part:legal/compliance/DateDue` | part | components/legal/compliance/DateDue.vue, on 11 pages |  |
 | rs··j | `part:legal/compliance/DeclaredForm` | part | components/legal/compliance/DeclaredForm.vue, on 7 pages |  |
 | rs··j | `part:legal/compliance/DeclaredValue` | part | components/legal/compliance/DeclaredValue.vue, on 2 pages |  |
 | rs··j | `part:legal/compliance/DueRows` | part | components/legal/compliance/DueRows.vue, on 4 pages, not reached: no press led to it |  |
@@ -321,7 +321,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:legal/crossBorder/AnswerBlock` | part | components/legal/crossBorder/AnswerBlock.vue, on 5 pages |  |
 | ····· | `part:legal/crossBorder/AnswerList` | part | components/legal/crossBorder/AnswerList.vue, on 2 pages |  |
 | rs··j | `part:legal/crossBorder/CrossBorderTabs` | part | components/legal/crossBorder/CrossBorderTabs.vue, on 14 pages, not reached: no press led to it |  |
-| ····· | `part:legal/crossBorder/DutyList` | part | components/legal/crossBorder/DutyList.vue, on 3 pages, not reached: no press led to it |  |
+| rs··· | `part:legal/crossBorder/DutyList` | part | components/legal/crossBorder/DutyList.vue, on 3 pages, not reached: no press led to it |  |
 | ····j | `part:legal/crossBorder/ResultInRange` | part | components/legal/crossBorder/ResultInRange.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/documents/DayDialog` | part | components/legal/documents/DayDialog.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/documents/DocumentRows` | part | components/legal/documents/DocumentRows.vue, on 2 pages |  |
