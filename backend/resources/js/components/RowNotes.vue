@@ -55,7 +55,7 @@ const notes = computed(() =>
 
 <style scoped>
 .notes__about {
-    font-weight: 500;
+    font-weight: var(--weight-word);
     color: var(--text);
 }
 </style>

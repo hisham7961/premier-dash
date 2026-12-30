@@ -29,7 +29,7 @@ const tone = computed(() => toneOfVariance(props.metric, props.favourable));
 </template>
 
 <style scoped>
-.verdict { display: block; font-size: var(--type-0); font-weight: 500; }
+.verdict { display: block; font-size: var(--type-0); font-weight: var(--weight-word); }
 .verdict--positive { color: var(--positive-text); }
 .verdict--danger { color: var(--danger-text); }
 </style>

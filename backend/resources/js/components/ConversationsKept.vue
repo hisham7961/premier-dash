@@ -132,7 +132,7 @@ const would = computed(() => {
 .kept, .kept__form { display: grid; gap: var(--space-3); }
 .kept__form { max-width: 32rem; }
 .kept p { margin: 0; line-height: var(--leading-body); }
-.kept__now { font-weight: 500; }
+.kept__now { font-weight: var(--weight-word); }
 .kept__note { font-size: var(--type-1); color: var(--text-3); max-width: 65ch; }
 .kept__would { display: grid; gap: var(--space-1); font-size: var(--type-1); }
 .kept__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }

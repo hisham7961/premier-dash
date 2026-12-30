@@ -108,7 +108,7 @@ const style = computed(() => companyChipStyle(resolved.value));
     align-items: center;
     gap: var(--space-2);
     max-inline-size: 100%;
-    font-weight: 500;
+    font-weight: var(--weight-word);
     white-space: nowrap;
     color: var(--company-ink-light);
 }
