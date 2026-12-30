@@ -161,3 +161,4 @@ Closed (part 15): the words of every line stand in the register, and what 527923
 - Seen failed, forbidden and offline: questions, authority, tolerances, cases, case, money, conflict (`states/bad.mjs` beside `look.mjs`). Windows seen: what did you find, who is believed, say what is expected, propose another, take apart.
 - `connector.version`: what is new was read against versions 1 and 5; each kind of data is a heading over its lines. The raw words come from the labels in PHP.
 - A contradiction for the invented world everybody gets belongs in PHP and is not made.
+- RUN 52830375261: cases, case, conflict, questions, tolerances, authority, money, money.way. Not read yet; 52809890359 no longer matters.
