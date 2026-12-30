@@ -181,8 +181,10 @@ const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').at(-1
 test('the list says what each study is about and which of its places nobody has reviewed', async () => {
     const text = await read('/legal/expansion', answers());
 
-    assert.match(text, /Where to open next ?A company not yet formed\nKuwait, Dubai, Oman ?one has no reviewed rules\nDec 22, 2026 ?Owner ?Version 2/);
-    assert.match(text, /The Levant company ?First Trading Company W\.L\.L\.\nOman ?No place here has reviewed rules on file/);
+    assert.match(text, /Where to open next\nA company not yet formed\nKuwait ?Reviewed rules on file\nDubai ?Reviewed rules on file\nOman ?No reviewed rules yet\none has no reviewed rules\nDec 22, 2026, Owner, Version 2/);
+    // The place most of them wait for stands beside them, with every study that waits.
+    assert.match(text, /No reviewed rules yet\nOman\n2 studies wait for them:\nWhere to open next\nThe Levant company/);
+    assert.match(text, /The Levant company\nFirst Trading Company W\.L\.L\.\nOman ?No reviewed rules yet\nNo place here has reviewed rules on file/);
 });
 
 test('a new study is sent as the question it asks and nothing else, and then opened', async () => {
@@ -248,6 +250,20 @@ test('costs under different conditions are not set against each other, and a con
     assert.ok(!/cheap|better place|recommend/i.test(text.replace('neither better', '')), 'the page prefers a place');
 });
 
+test('a gap in the comparison asks for that place and that subject, and a reader who may not write is offered none', async () => {
+    await read('/legal/expansion/2', answers(), {}, async (page) => {
+        const gap = page.all('button').find((one) => one.props['aria-label']?.startsWith('Record what was found, '));
+
+        assert.ok(gap, 'a gap cannot be filled');
+        await page.fire(gap, 'click');
+        assert.match(page.text(), /Hatched: nobody has looked it up\. Press it to record what you find\./);
+    });
+    await read('/legal/expansion/2', answers(), { permissions: ['legal.view'] }, (page) => {
+        assert.ok(!page.all('button').some((one) => one.props['aria-label']?.startsWith('Record what was found')), 'a reader is offered what would be refused');
+        assert.match(page.text(), /Hatched: nobody has looked it up\.(?! Press)/);
+    });
+});
+
 test('a long comparison is folded by part, and each part says how much it holds', async () => {
     const long = matrix();
     const cost = long.data.dimensions.filter(({ group }) => group === 'cost');
@@ -259,9 +275,11 @@ test('a long comparison is folded by part, and each part says how much it holds'
         assert.equal(part().props['aria-expanded'], false);
         assert.match(part().text(), new RegExp(`${cost.length + 9} subjects`));
         assert.match(page.text(), /Foreign ownership/, 'whether it can be done is not folded');
-        assert.doesNotMatch(page.text(), /\nFormation cost/);
+        // The answers in short stand over the comparison, so the part itself is read from its heading on.
+        const reasons = () => page.text().slice(page.text().indexOf('The places side by side'));
+        assert.doesNotMatch(reasons(), /\nFormation cost/);
         await page.click(part().text());
-        assert.match(page.text(), /\nFormation cost/);
+        assert.match(reasons(), /\nFormation cost/);
     });
 });
 
@@ -294,7 +312,7 @@ test('nothing on the page promises anything, and what the rules leave unsaid is 
 
     assert.match(text, /This is not advice and guarantees nothing\./);
     assert.match(text, /Topic\nKuwait\nDubai\nTax on sales\n2 rules\nSays nothing\n?.*None of these places has an approved rule on: Data and privacy\./s);
-    assert.match(text, /Version 2 ?Changed: the places, the number of employees/);
+    assert.match(text, /Version 2\nChanged: the places, the number of employees/);
 });
 
 test('a company not yet formed is told what to find out about each place, with what every remark rests on', async () => {
@@ -308,7 +326,7 @@ test('a company not yet formed is told what to find out about each place, with w
 
         // Nothing left open is not a place approved of, and one nobody reviewed has nothing to record beside the others.
         assert.match(text, /Dubai\nRecord what was found\nWhat is on file leaves nothing open here that this study asks about\. That does not mean the company would be allowed or safe there\./);
-        assert.match(text, /Oman\nNobody has reviewed what is on file for Oman\.\nOn file\nOman\nNobody has reviewed its rules/);
+        assert.match(text, /Oman\nNobody has reviewed what is on file for Oman\.\nWhat this rests on ?1\nOn file\nOman\nNobody has reviewed its rules/);
         assert.ok(!text.includes('From the company\'s own file'), 'a company not yet formed has a file');
     });
 });
@@ -328,14 +346,14 @@ test('what is said of the file of the company names the facts it rests on, and n
     const about = { data: { ...suggestions.data, state: 'derived', reason: null, reason_ar: null, recommendations: [claimed] }, meta: suggestions.meta };
     const text = await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2': company, '/legal/expansion-studies/2/recommendations': about }));
 
-    assert.match(text, /An activity is claimed and nobody has checked it\.\nCompany file\nActivity carried on\nTold to us/);
+    assert.match(text, /An activity is claimed and nobody has checked it\.\nWhat this rests on ?1\nCompany file\nActivity carried on\nTold to us/);
 });
 
 test('an older version says so, and only the latest can be changed', async () => {
     const older = one({ versions: versions.map((version) => ({ ...version, is_this: version.id === 2 })).concat({ id: 5, version: 3, is_this: false, changed: ['title'], author: 'Owner', recorded_at: '2026-12-22T10:00:00Z' }) });
     const text = await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2': older }));
 
-    assert.match(text, /This is version 2\. The question has changed since\.\nOpen the latest version/);
+    assert.match(text, /This is version 2\. The question has changed since\. ?Open the latest version/);
     assert.ok(!text.includes('Change the question'));
 });
 

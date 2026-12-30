@@ -39,6 +39,7 @@ const unsaid = computed(() => topics.value.filter((topic) => !said.value.include
           <tr v-for="topic in rows" :key="topic.key">
             <th scope="row">{{ topic.label }}</th>
             <td v-for="one in topic.rules" :key="one.place" :class="{ silent: one.count === 0 }">
+              <span class="beads" aria-hidden="true"><i v-for="bead in Math.min(Math.max(one.count, 1), 8)" :key="bead" /></span>
               {{ one.count > 0 ? tn('legal.expansion.rulesOnFile', one.count) : t('legal.expansion.saysNothing') }}
             </td>
           </tr>
@@ -51,13 +52,17 @@ const unsaid = computed(() => topics.value.filter((topic) => !said.value.include
 </template>
 
 <style scoped>
-.rules { overflow-x: auto; background: var(--surface); border-radius: var(--radius-lg); }
+.rules { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
-th, td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; }
-thead th { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); background: var(--surface-sunken); }
+th, td { padding: var(--space-3) 0; padding-inline-end: var(--space-4); text-align: start; vertical-align: top; }
+thead th { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 tbody th { font-weight: 500; color: var(--text); }
 tbody tr > * { border-block-start: 1px solid var(--border); }
 td { white-space: nowrap; color: var(--text); }
 .silent { color: var(--text-muted); }
+/* A bead for each rule, and a ring where the rules say nothing. */
+.beads { display: flex; gap: var(--space-1); margin-block-end: var(--space-1); }
+.beads i { width: var(--space-2); height: var(--space-2); border-radius: var(--corner-pill); background: var(--sky-hue); }
+.silent .beads i { background: none; box-shadow: inset 0 0 0 1.5px var(--graphite-hue); }
 .unsaid { margin: var(--space-2) var(--space-1) 0; max-width: 52rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 </style>

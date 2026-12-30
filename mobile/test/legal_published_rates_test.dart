@@ -244,7 +244,6 @@ void main() {
     await used.tap('Exchange rates it publishes');
     await used.tap('Take back');
     await used.enter('Why', 'A figure was misread.');
-    await used.tap('Exchange rates it publishes');
     await used.tap('Take back');
     expect(used.asked.lastWhere((one) => one.method == 'POST').path, '$_rates/7/withdraw');
   });

@@ -426,6 +426,8 @@ const catalogue = computed(() => [
 
 /** Whether there is a wide column at all: a course of the days, or somebody who bought it. */
 const hasSales = computed(() => available.value && (columns.value.length > 0 || Boolean(performance.value.customers?.available)));
+/** With two or three buyers beside a table of warehouses the catalogue stands under the buyers, so that both columns end together. */
+const isFew = computed(() => hasSales.value && isSpread.value && buyers.value.length < 4);
 
 const comparisonDates = computed(() => {
     const range = performance.value?.comparison?.range;
@@ -507,6 +509,7 @@ watch(() => route.params.id, () => load());
                         <p v-else class="none">{{ t('products.noBuyers') }}</p>
                         <RowNotes :figures="bought" :rows="buyers" :name-of="(row) => row.name" missing />
                     </Tile>
+                    <Tile v-if="isFew" :title="t('products.catalogue')"><RecordFacts :facts="catalogue" /></Tile>
                 </div>
                 <div class="two__side">
                     <!-- Of what it was sold for, what is left once its cost is taken: the share as the block, what it comes to under it. -->
@@ -555,7 +558,7 @@ watch(() => route.params.id, () => load());
                             <NoteLine :notes="[locale === 'ar' ? warehouses.note_ar : warehouses.note]" />
                         </template>
                     </Tile>
-                    <Tile :title="t('products.catalogue')"><RecordFacts :facts="catalogue" /></Tile>
+                    <Tile v-if="!isFew" :title="t('products.catalogue')"><RecordFacts :facts="catalogue" /></Tile>
                 </div>
             </div>
 
