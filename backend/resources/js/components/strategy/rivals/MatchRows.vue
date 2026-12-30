@@ -3,7 +3,7 @@
 import { computed } from 'vue';
 import DecisionBar from '../DecisionBar.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate } from '../../../lib/format.js';
 import { labelOf } from '../../../lib/strategy/rivals.js';
@@ -21,6 +21,8 @@ const word = (key, values) => t(`strategy.rivals.match.${key}`, values);
 
 const rows = computed(() => props.matches.map((one) => ({
     key: one.id, one, name: word('pair', { ours: one.offer_name, theirs: one.item.name }), to: `/strategy/competitors/${one.item.party_id}?tab=items&item=${one.item.id}`,
+    // The two often bear the same name, so each is said with whose it is.
+    two: inOneLine([`${word('ourSide')}: ${one.offer_name}`, `${asWritten(one.item.party)}: ${one.item.name}`], locale.value),
     about: [
         sentencesOf(one.basis, locale.value).join(' '),
         one.against.length > 0 ? word('against', { why: sentencesOf(one.against, locale.value).join(' ') }) : null,
@@ -53,7 +55,7 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
         <p v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</p>
         <blockquote v-if="row.quote"><bdi dir="auto">{{ row.quote }}</bdi></blockquote>
       </div>
-      <DecisionBar class="match__acts" :acts="actsOn(row.one)" :act="act(row.one)" @done="emit('done')" />
+      <DecisionBar class="match__acts" :acts="actsOn(row.one)" :act="act(row.one)" :about="row.two" @done="emit('done')" />
     </li>
   </ul>
 </template>

@@ -75,7 +75,7 @@ const act = (key, { reason, ...body }) => (key === 'party'
       <p v-else class="said">{{ word('noSigns') }}</p>
       <SaidLines :said="one.next_step" :title="word('next')" />
       <template v-if="acts.length > 0" #acts><DecisionBar :acts="acts" :act="act" :about="one.title ?? one.host" @done="mention.load()" /></template>
-      <template #beside><CenterRegion framed :title="word('evidence')" :resource="evidence"><template #default="{ answer }"><EvidenceList class="inside" :evidence="answer.data" /></template></CenterRegion></template>
+      <template #beside><CenterRegion framed :title="word('evidence')" :resource="evidence"><template #default="{ answer }"><EvidenceList class="inside" :evidence="answer.data" :most="3" /></template></CenterRegion></template>
       <template #under>
         <LawLink v-if="one.asks_the_law || one.law_link" :link="one.law_link" :may="may" :keep="(link) => center.put(`/presence/mentions/${id}/law-link`, { link })" @done="mention.load()" />
         <CenterRegion :title="word('about')"><FactList :facts="facts" /></CenterRegion>
