@@ -170,4 +170,11 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - Mended by the judge: a waiting opportunity lost its next step, day, owner and review day (`ChanceNext follows` in `ChanceWaits`, held by a page test); a day gone by is a line of its own on `incident`; "estimate" is said once under `ProjectFigures`; the name of the upright line in `Points` breaks inside a narrow field; `LaidOptions` shows where the money would go only where something fits the order.
 - Proof 52836765860 is read; its reasons are in `known/strategy.ds2.json`. All 69 lines of the piece are judged. `RemedyResult`, `IncidentParts` and the growth-share picture were read with an answer laid into the page, for the invented world holds none.
 - `pd_ds2` now holds a tie between two uses of capital and a kept order (`/strategy/portfolio/records/4`).
-- Open: `/strategy/analyses/4` answers 500 from `AnalysisDrawn.php:155` in this world, and the page shows its failed state. On `guard` the first group of guardians that are off leaves the rest of its row empty.
+
+## Mended after the judge (31 December): analysis, guard
+
+- `/strategy/analyses/4` answers: `AnalysisDrawn` read the rows of the engine as arrays, and they are `ResultRow`. The one change to PHP in this piece; held by `AnalysesTest::without_a_share_our_own_sales_are_told_by_category_with_their_growth`.
+- With the real answer the page wrote "Not available" for every growth and every part of our sales, for the server tells both as bare numbers: `MarketFields` takes them as figures, growth with its sign and direction, the part with its bar. In a hand the row leads with growth.
+- What a product takes stands on the lime beside the act that adds one (`needs` of `PointsWait`), no longer in the lead; without the lime it stays in the lead.
+- `guard`: those that are off are one list, three beside each other at most; the one that looks at our own books says so.
+- **Open, in PHP:** `AnalysisLook.php:138` has the same fault (`static fn (array $row)`, given a `ResultRow`): looking at the figures of a forces analysis answers 500 as soon as buyers or suppliers have rows and the reader may see them. `$row->metrics[$metric]` with the type `ResultRow` mends it.
