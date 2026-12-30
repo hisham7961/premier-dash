@@ -167,7 +167,7 @@ summary:hover { background: var(--fill-b); }
 .does__name b { display: block; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .does__name span { display: block; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
 .does__state { justify-self: end; font-size: var(--type-1); text-align: end; color: var(--text-2); }
-.within { padding: var(--space-3) calc(var(--space-2) + 20px + var(--space-3)) var(--space-5); }
+.within { padding: var(--space-3) var(--space-6) var(--space-5); }
 .parts { display: grid; gap: var(--space-4) var(--space-6); margin-block-end: var(--space-3); }
 @container (min-width: 700px) {
     .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -24,6 +24,6 @@ const reach = computed(() => reachOf(props.metric, props.most));
 </template>
 
 <style scoped>
-.reach { display: flex; gap: 2px; block-size: 14px; }
+.reach { display: flex; gap: var(--space-1); block-size: 14px; }
 .reach > .stretch { flex: none; block-size: 100%; }
 </style>

@@ -28,7 +28,7 @@ const laid = computed(() => props.rings.map((ring, at) => {
     // Each ring begins a little further round than the one inside it, so that the beads never stand in rows.
     const turn = (((at * 0.38) % 1) - 0.4) * step * 0.9;
 
-    return { ...ring, radius, open: `${((Math.asin(Math.min(1, ROOM / radius)) * 180) / Math.PI).toFixed(1)}deg`, beads: ring.beads.map((bead, i) => {
+    return { ...ring, radius, open: Number(((Math.asin(Math.min(1, ROOM / radius)) * 180) / Math.PI).toFixed(1)), beads: ring.beads.map((bead, i) => {
         const angle = ((clear + step * (i + 0.5) + turn - 90) * Math.PI) / 180;
 
         return { ...bead, x: 50 + radius * Math.cos(angle), y: 50 + radius * Math.sin(angle) };
@@ -41,7 +41,7 @@ const pointed = computed(() => laid.value.flatMap(({ beads }) => beads).find(({ 
   <figure class="rounds" role="group" :aria-label="label">
     <div class="rounds__field" @pointerleave="near = null">
       <template v-for="ring in laid" :key="ring.key">
-        <i class="rounds__ring" aria-hidden="true" :style="{ inset: `${50 - ring.radius}%`, '--open': ring.open }" />
+        <svg class="rounds__ring" aria-hidden="true" :style="{ inlineSize: `${ring.radius * 2}%`, blockSize: `${ring.radius * 2}%` }"><circle cx="50%" cy="50%" r="50%" pathLength="360" :stroke-dasharray="`0 ${ring.open} ${360 - 2 * ring.open} ${ring.open}`" /></svg>
         <span class="rounds__name" :style="{ 'inset-block-start': `${50 - ring.radius}%` }">{{ ring.name }}</span>
         <router-link
           v-for="bead in ring.beads" :key="bead.key" :to="bead.to" class="bead" :class="[`bead--${bead.look}`, { 'bead--blind': bead.blind, 'bead--near': near === bead.key }]"
@@ -56,14 +56,16 @@ const pointed = computed(() => laid.value.flatMap(({ beads }) => beads).find(({ 
 <style scoped>
 .rounds { display: grid; justify-items: center; gap: var(--space-2); margin: 0; }
 .rounds__field { position: relative; inline-size: 100%; max-inline-size: 24rem; aspect-ratio: 1; }
-.rounds__ring { position: absolute; border: 1px solid color-mix(in srgb, currentColor 32%, transparent); border-radius: 50%; mask: conic-gradient(transparent var(--open), #000 0 calc(360deg - var(--open)), transparent 0); }
-.rounds__name { position: absolute; inset-inline: 0; justify-self: center; inline-size: fit-content; margin-inline: auto; font-size: var(--type-0); font-weight: var(--weight-word); line-height: 1; white-space: nowrap; transform: translateY(-50%); }
+/* Opened at the top, where its name stands. */
+.rounds__ring { position: absolute; inset: 0; margin: auto; overflow: visible; fill: none; stroke: color-mix(in srgb, currentColor 32%, transparent); stroke-width: 1; transform: rotate(-90deg); }
+.rounds__name { position: absolute; inset-inline: 0; justify-self: center; inline-size: fit-content; margin-inline: auto; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-tight); white-space: nowrap; transform: translateY(-50%); }
 .bead { position: absolute; z-index: 1; display: grid; place-items: center; inline-size: 34px; block-size: 34px; color: inherit; text-decoration: none; transform: translate(-50%, -50%); }
 .bead i { box-sizing: border-box; display: grid; place-items: center; inline-size: 14px; block-size: 14px; font-style: normal; border-radius: 50%; background: currentColor; transition: transform var(--time-quick) var(--spring); }
 .bead--found i { inline-size: 28px; block-size: 28px; font-size: var(--type-1); font-weight: var(--weight-figure); }
 .bead--found i, .bead--stopped i { background: var(--on); color: var(--fill-a); }
 .bead--never i { background: var(--fill-a); border: 2px solid currentColor; }
-.bead--running i { background: linear-gradient(90deg, currentColor 50%, var(--fill-a) 0); border: 2px solid currentColor; }
+.bead--running i { position: relative; overflow: hidden; background: var(--fill-a); border: 2px solid currentColor; }
+.bead--running i::before { content: ''; position: absolute; inset: 0 50% 0 0; background: currentColor; }
 .bead--stopped i { inline-size: 24px; block-size: 24px; font-size: var(--type-2); }
 .bead--stopped i::before { content: '×'; font-weight: var(--weight-lead); }
 .bead--blind i { outline: 2px dashed currentColor; outline-offset: 2px; }

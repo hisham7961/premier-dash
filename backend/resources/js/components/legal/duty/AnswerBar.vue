@@ -37,12 +37,12 @@ const parts = computed(() => ['yes', ...OTHER_ANSWERS].map((key) => ({ key, coun
 </template>
 
 <style scoped>
-.answers { display: flex; gap: 3px; min-inline-size: 0; block-size: 26px; }
+.answers { display: flex; gap: var(--space-1); min-inline-size: 0; block-size: 26px; }
 .answers__part { position: relative; display: grid; place-items: center; flex: 0 1 auto; min-inline-size: 26px; font-size: var(--type-1); color: var(--sky-on); }
 .answers__part > .stretch { position: absolute; inset: 0; block-size: 100%; }
-.answers__part b { position: relative; font-weight: var(--weight-figure); line-height: 1; }
+.answers__part b { position: relative; font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .answers__part--exempt { color: var(--teal-on); }
-.answers__part--unknown b { padding: 3px 7px; color: var(--text); background: var(--tile); border-radius: var(--corner-pill); }
+.answers__part--unknown b { padding: var(--space-1) var(--space-2); color: var(--text); background: var(--tile); border-radius: var(--corner-pill); }
 .answers__part--no b { color: var(--text); }
 .answers--big { flex: 1 1 56px; min-block-size: 56px; max-block-size: 128px; }
 .answers__nil { inline-size: 26px; block-size: 6px; margin-block: auto; border-radius: var(--corner-pill); background: var(--up); }

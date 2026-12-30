@@ -7,6 +7,7 @@
  */
 import { computed, ref } from 'vue';
 import StatusChip from '../../StatusChip.vue';
+import Stretch from '../../marks/Stretch.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -64,7 +65,7 @@ const pointed = computed(() => near.value ?? props.chosen);
 <template>
   <div class="board" @pointerleave="near = null">
     <p class="board__key">
-      <span v-for="reason in REASONS" :key="reason"><i class="hole" :class="`hole--${LOOKS[reason]}`" aria-hidden="true" />{{ word(reason) }}</span>
+      <span v-for="reason in REASONS" :key="reason"><i class="hole" :class="`hole--${LOOKS[reason]}`" aria-hidden="true"><Stretch v-if="LOOKS[reason] === 'open'" look="open" :round="7" /></i>{{ word(reason) }}</span>
       <b v-if="pointed" class="board__near">{{ nameOf(pointed) }}</b>
     </p>
     <ul>
@@ -73,7 +74,7 @@ const pointed = computed(() => near.value ?? props.chosen);
           <summary>
             <b class="board__name"><bdi>{{ line.name }}</bdi></b>
             <span class="board__holes" aria-hidden="true">
-              <i v-for="one in inOrder" :key="one.code" class="hole" :class="[`hole--${LOOKS[reasonOf(line, one)]}`, { 'hole--away': pointed && pointed.code !== one.code }]" :title="`${nameOf(one)}: ${word(reasonOf(line, one))}`" @pointerenter="near = one" />
+              <i v-for="one in inOrder" :key="one.code" class="hole" :class="[`hole--${LOOKS[reasonOf(line, one)]}`, { 'hole--away': pointed && pointed.code !== one.code }]" :title="`${nameOf(one)}: ${word(reasonOf(line, one))}`" @pointerenter="near = one"><Stretch v-if="LOOKS[reasonOf(line, one)] === 'open'" look="open" :round="7" /></i>
             </span>
             <span class="board__says">
               <template v-if="chosen"><StatusChip :tone="COVERAGE_TONES[reasonOf(line, chosen)]" :label="word(reasonOf(line, chosen))" /><span v-if="said(line.activities[chosen.code])">{{ isolateFigures(said(line.activities[chosen.code])) }}</span></template>
@@ -101,7 +102,7 @@ const pointed = computed(() => near.value ?? props.chosen);
 <style scoped>
 .board { container-type: inline-size; margin-block-start: var(--space-5); font-size: var(--type-1); }
 ul { margin: 0; padding: 0; list-style: none; }
-.board__key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); min-block-size: 24px; margin: 0 0 var(--space-2); padding-inline-start: 20px; color: var(--text-2); }
+.board__key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); min-block-size: 24px; margin: 0 0 var(--space-2); padding-inline-start: var(--space-5); color: var(--text-2); }
 .board__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .board__near { margin-inline-start: auto; font-weight: var(--weight-name); color: var(--text); }
 summary { display: grid; grid-template-columns: 12px minmax(0, 11rem) auto minmax(0, 1fr); align-items: center; column-gap: var(--space-4); min-block-size: 44px; border-radius: var(--corner-small); cursor: pointer; }
@@ -110,12 +111,12 @@ summary:hover { background: var(--fill-b); }
 .board__holes { display: inline-flex; }
 .board__says { display: grid; justify-items: start; line-height: var(--leading-head); color: var(--text-2); }
 .board__held { color: var(--text); }
-.hole { box-sizing: border-box; display: inline-block; flex: none; inline-size: 20px; block-size: 20px; padding: 3px; background-clip: content-box; border-radius: 50%; }
+.hole { box-sizing: border-box; display: inline-block; flex: none; inline-size: 20px; block-size: 20px; border: 3px solid transparent; background-clip: padding-box; border-radius: 50%; }
 .hole--lit { background-color: var(--sky-lit, var(--sky)); }
-.hole--open { background-image: repeating-linear-gradient(135deg, var(--sky) 0 2px, transparent 2px 4px); }
+.hole > .stretch { block-size: 100%; }
 .hole--none::before { content: ''; display: block; box-sizing: border-box; inline-size: 14px; block-size: 14px; border: 1.5px solid var(--hatch); border-radius: 50%; }
 .board__holes .hole--away { opacity: 0.35; }
-.board__within { margin: 0; padding: var(--space-2) 28px var(--space-5); }
+.board__within { margin: 0; padding: var(--space-2) var(--space-5) var(--space-5); }
 .board__within > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); padding-block: var(--space-2); }
 .board__within dt { flex: 1 1 11rem; font-weight: var(--weight-name); }
 .board__within dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; color: var(--text-2); }
@@ -124,6 +125,6 @@ summary:hover { background: var(--fill-b); }
     summary { grid-template-columns: 12px minmax(0, 1fr); row-gap: var(--space-1); padding-block: var(--space-3); }
     .board__holes, .board__says { grid-column: 2; }
     .board__within { padding-inline: var(--space-2); }
-    .hole { inline-size: 18px; block-size: 18px; padding: 2px; }
+    .hole { inline-size: 18px; block-size: 18px; border-width: 2px; }
 }
 </style>

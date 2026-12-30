@@ -80,6 +80,8 @@ const countries = computed(() => (data.value?.countries ?? []).map((row) => ({ .
 const own = computed(() => (data.value?.own_entities ?? []).map((row) => ({ ...row, id: row.entity.id })));
 
 /* All of what the page leads with as one bar: what went abroad first, then what nobody can place, then what stayed at home. */
+/** Abroad, nobody can place it, at home. */
+const SIDES = [['full', 'sky'], ['open', 'amber'], ['rest', 'chalk']];
 const across = computed(() => {
     const rows = leading.value?.why ? [] : countries.value.filter((row) => row[lead.value]);
     const most = longestOf([leading.value?.total?.amount]);
@@ -142,11 +144,11 @@ const notes = computed(() => {
               <template v-if="!leading.why">
                 <div v-if="across.length > 1" class="across" aria-hidden="true">
                   <span v-for="{ row, at, reach } in across" :key="row.id" :class="{ 'across--home': at === 2 }" :style="{ inlineSize: `max(${reach.high * 100}%, 6px)` }">
-                    <Stretch :look="['full', 'open', 'rest'][at]" :hue="['sky', 'amber', 'chalk'][at]" :round="14" />
+                    <Stretch :look="SIDES[at][0]" :hue="SIDES[at][1]" :round="14" />
                   </span>
                 </div>
                 <ul v-if="across.length > 1" class="names">
-                  <li v-for="side in sides" :key="side.at" :class="`names--${side.at}`"><i aria-hidden="true" />{{ side.names }}</li>
+                  <li v-for="side in sides" :key="side.at"><i aria-hidden="true"><Stretch :look="SIDES[side.at][0]" :hue="SIDES[side.at][1]" :round="4" /></i>{{ side.names }}</li>
                 </ul>
               </template>
               <div class="scope">
@@ -216,15 +218,14 @@ const notes = computed(() => {
 .filters { margin-block-end: var(--space-3); }
 .count { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); }
 .second { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); }
-.across { display: flex; flex: 1 1 64px; gap: 3px; min-block-size: 64px; max-block-size: 112px; margin-block: var(--space-5) var(--space-3); }
+.across { display: flex; flex: 1 1 64px; gap: var(--space-1); min-block-size: 64px; max-block-size: 112px; margin-block: var(--space-5) var(--space-3); }
 .across > span { position: relative; flex: 0 1 auto; min-inline-size: 6px; }
 .across > .across--home { flex: 1 1 0; }
 .across .stretch { position: absolute; inset: 0; block-size: 100%; }
 .names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .names li { display: inline-flex; align-items: center; gap: var(--space-2); }
-.names i { flex: none; inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); background: var(--sky); }
-.names--1 i { background: repeating-linear-gradient(135deg, var(--amber) 0 2px, transparent 2px 4px); }
-.names--2 i { background: var(--up); }
+.names i { flex: none; inline-size: 12px; block-size: 12px; }
+.names i > .stretch { block-size: 100%; }
 .scope { margin-block-start: auto; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .scope p, .note { margin: 0; }
 .note { font-size: var(--type-1); line-height: var(--leading-body); }
