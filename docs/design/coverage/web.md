@@ -1054,7 +1054,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.tolerances` | T3 Register | `/enterprise/cases/tolerances` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.propose` | dialog | in it | |
-| ····· | `web:enterprise.accounts` | T3 Register | `/enterprise/treasury/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.accounts` | T3 Register | `/enterprise/treasury/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/treasury/AccountCard` | part | in it | |
 | ····· | `web:enterprise.money.way` | T5 Record | `/enterprise/money/:kind([a-z]+)/:origin/:key` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.leak` | T5 Record | `/enterprise/leaks/:leak`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
@@ -1142,7 +1142,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:useBudgetForms.changeTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:ViewFile` | filter | components/enterprise/ViewFile.vue, on 9 pages |  |
 | rs··j | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
-| ·s··· | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
+| rs··· | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
 | ····· | `steps:StepsOf@StepsOf` | steps | components/enterprise/keep/StepsOf.vue, on 2 pages, not reached: its page was not opened |  |
 | ····· | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |
 | ····· | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
