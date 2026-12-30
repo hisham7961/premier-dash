@@ -808,7 +808,7 @@
       "on": "2026-12-30",
       "question": "Why do the two sides differ, and what would close it?",
       "leads": "The difference, with expected and seen running from the middle outward on one scale",
-      "why": "Facts, ties and steps stood under each other in boxes with the acts in a bar far above. The difference and its two sides became one drawing, what closes it stands beside it, what rests on it is the foot of the same piece, and the history folds."
+      "why": "Facts, ties and steps stood under each other in boxes with the acts in a bar far above. The difference and its two sides became one drawing with what rests on it at its foot. What closes it stands beside it, and under a short decision the one part that helps with it: the tied record, a candidate, what was kept back, or what happened."
     },
     "seen": {
       "by": "dn2",
@@ -828,6 +828,14 @@
       "part:enterprise/ties/KeptBack": {
         "words": "What a payout kept back was a table; it falls step by step from what was sold to what was paid",
         "looked": "dn2 opened a case of a payout with fees at 1440"
+      },
+      "steps:CaseSteps": {
+        "words": "What happened stands open under a short decision where there is nothing else to say there, and folds with its count everywhere else",
+        "looked": "judge of dn2 opened case 31 of company 1 at 1440, where it stands, and case 30, where it folds"
+      },
+      "part:enterprise/ties/CouldBe": {
+        "words": "One or two candidates stand under what would close the case, each with the act that ties it; more of them take a row of their own",
+        "looked": "judge of dn2 opened cases 27 and 40 of company 1 at 1440 and 390"
       }
     }
   },

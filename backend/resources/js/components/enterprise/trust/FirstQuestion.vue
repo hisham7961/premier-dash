@@ -9,7 +9,7 @@ import OpenableLink from '../../legal/OpenableLink.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { againstUsual } from '../../../lib/enterprise/trust.js';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { named } from '../../../lib/enterprise/named.js';
@@ -68,13 +68,13 @@ const look = computed(() => (props.leads ? onSignal(props.mayDecide) : {}));
       <p class="question__quiet">{{ say(conflict.weight) }}</p>
       <div class="question__acts"><UiButton :variant="leads && mayDecide ? 'primary' : 'secondary'" :to="to(conflict)" :aria-label="calledBy(word(mayDecide ? 'answerIt' : 'openIt'), name)">{{ word(mayDecide ? 'answerIt' : 'openIt') }}</UiButton></div>
       <ul v-if="others.length > 0" class="question__others">
-        <li v-for="one in others" :key="one.id"><OpenableLink :to="to(one)">{{ isolateFigures(nameOf(one)) }}</OpenableLink><span>{{ isolateFigures(inOneLine([say(one.kind_title), between(one), day(one.day)], locale)) }}</span><span>{{ say(one.weight) }}</span></li>
+        <li v-for="one in others" :key="one.id"><OpenableLink :to="to(one)">{{ isolateFigures(nameOf(one)) }}</OpenableLink><span>{{ isolateFigures(inOneLine([say(one.kind_title), amidLine(between(one)), day(one.day)], locale)) }}</span><span>{{ say(one.weight) }}</span></li>
       </ul>
     </template>
     <template v-else>
       <p v-if="read" class="question__sum"><FigureText :value="read.found" :currency="read.currency" :kind="kind" /></p>
       <dl v-if="read" class="question__bars">
-        <div v-for="bar in bars" :key="bar.key"><dt>{{ word(bar.key) }}</dt><dd v-if="bar.key === 'usual'"><FigureText :value="read.usual" :currency="read.currency" :kind="kind" /></dd><dd v-else class="sr-only"><FigureText :value="read.found" :currency="read.currency" :kind="kind" /></dd><i :class="`is-${bar.key}`" :style="{ inlineSize: `max(4px, ${bar.share}%)` }" aria-hidden="true" /></div>
+        <div v-for="bar in bars" :key="bar.key" :class="{ 'sr-only': bar.share === 0 }"><dt>{{ word(bar.key) }}</dt><dd v-if="bar.key === 'usual'"><FigureText :value="read.usual" :currency="read.currency" :kind="kind" /></dd><dd v-else class="sr-only"><FigureText :value="read.found" :currency="read.currency" :kind="kind" /></dd><i :class="`is-${bar.key}`" :style="{ inlineSize: `max(4px, ${bar.share}%)` }" aria-hidden="true" /></div>
       </dl>
       <p v-else class="question__what">{{ isolateFigures(say(drift.says)) }}</p>
       <p><bdi>{{ drift.source }}</bdi></p>

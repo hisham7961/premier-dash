@@ -20,7 +20,7 @@ import TieList from '../../../components/enterprise/ties/TieList.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import WayStations from '../../../components/enterprise/ties/WayStations.vue';
 import { entityOf } from '../../../lib/enterprise/money.js';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { onSignal } from '../../../lib/signal.js';
@@ -83,9 +83,9 @@ const caseName = ({ about }) => (about.key ? about.name : tn('enterprise.ties.of
             <li v-for="one in way.cases" :key="one.id">
               <strong><ViewFigure :metric="one.difference" signed /></strong>
               <OpenableLink :to="{ path: `/enterprise/cases/${one.id}`, query: entityOf(route) }"><bdi>{{ caseName(one) }}</bdi></OpenableLink>
-              <span>{{ isolateFigures(inOneLine([say(one.kind.title), say(one.state.title), tn('enterprise.ties.days', one.days)], locale)) }}</span>
+              <span>{{ isolateFigures(inOneLine([say(one.kind.title), amidLine(say(one.state.title)), tn('enterprise.ties.days', one.days)], locale)) }}</span>
               <span>{{ say(one.reason.title) }}</span>
-              <span>{{ word('expected') }} <ViewFigure v-if="one.expected" :metric="one.expected" /><template v-else>{{ word('none') }}</template> · {{ word('observed') }} <ViewFigure v-if="one.observed" :metric="one.observed" /><template v-else>{{ word('none') }}</template></span>
+              <dl class="cases__sides"><div v-for="side in ['expected', 'observed']" :key="side"><dt>{{ word(side) }}</dt><dd><ViewFigure v-if="one[side]" :metric="one[side]" /><template v-else>{{ word('none') }}</template></dd></div></dl>
               <span v-if="one.waits_for_a_second">{{ word('waitsForOther') }}</span>
             </li>
           </ul>
@@ -114,6 +114,9 @@ const caseName = ({ about }) => (about.key ? about.name : tn('enterprise.ties.of
 .cases li { display: grid; justify-items: start; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
 .cases strong { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .cases a { font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.cases__sides { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; }
+.cases__sides div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+.cases__sides dd { margin: 0; font-weight: var(--weight-name); }
 .quiet { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .why { margin-block-start: var(--space-3); }
 .why--wide :deep(.ties) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }

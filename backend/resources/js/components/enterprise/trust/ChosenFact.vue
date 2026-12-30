@@ -56,7 +56,7 @@ const others = computed(() => (props.fact.days.length < 2 ? [] : props.fact.days
 .fact .fact__quiet { font-size: var(--type-1); font-weight: var(--weight-text); }
 .fact ul { display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
 .fact li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.fact li > span { display: grid; }
+.fact li > span { display: grid; justify-items: start; }
 .fact li.is-counted { font-weight: var(--weight-name); }
 .fact li i { box-sizing: border-box; inline-size: 14px; block-size: 14px; margin-block-start: var(--space-1); border: 2px dashed currentcolor; border-radius: var(--corner-pill); }
 .fact li.is-counted i { border: 0; background: currentcolor; }

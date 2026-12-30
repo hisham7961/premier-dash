@@ -380,6 +380,11 @@
       "page": "^enterprise\\.(matches|match|thing)$",
       "what": "^\"?((اختر|Choose):? )?(هل (.+) هو نفسه \\4؟?|Is (.+) the same as \\5\\?)\"?$",
       "why": "Two records of one name are asked about by where each stands, \"Is Bahar Laboratories example the same in the one source and in the other?\", for a question that named the same thing twice could not be told apart; two of different names are asked as before."
+    },
+    {
+      "page": "^enterprise\\.cases$",
+      "what": "^-[\\d.,]+ \"(Difference|الفرق)\" stands under another name: \"mov ",
+      "why": "An amount that came to the bank and was not expected is a bar under the line of the drawing now; its words for the ear name the movement, that it was seen and not expected, its age and the amount. Where the same amount is missing on the other side the two lie in one row under the drawing."
     }
   ],
   "faults": [
