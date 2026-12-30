@@ -5,15 +5,15 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 187 | 792 | 307 |
-| A flow in bands (`flow`) | 40 | 1334 | 551 |
+| A flow in bands (`flow`) | 40 | 1333 | 551 |
 | A heading that states the finding (`finding`) | 58 | 113 | 64 |
-| Any of the three | 285 | 1597 of 3434 | 606 |
+| Any of the three | 285 | 1596 of 3434 | 606 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1056 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1055 lines)
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (260 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
@@ -83,7 +83,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/look/ResearchPlanned.vue:67`: "These words would be sent" (20 lines)
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1056 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1055 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/workforce/work/ResultNow.vue:32`: "Result {n}" (22 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
@@ -674,7 +674,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (592 of 1352 lines)
+## Between the centers (591 of 1352 lines)
 
 Built of the new parts, and not finished:
 
@@ -872,4 +872,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 399 that wait for their redesign.
+And 398 that wait for their redesign.
