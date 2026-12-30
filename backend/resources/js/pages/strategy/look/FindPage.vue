@@ -119,7 +119,7 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
             <div class="answer">
               <p class="answer__state">{{ said(one.decision, locale) }}</p>
               <p v-if="one.decided_by">{{ isolateFigures(word('decidedBy', { name: one.decided_by.name, day: day(one.decided_at) })) }}</p>
-              <p v-if="one.decided_because"><q><bdi dir="auto">{{ one.decided_because }}</bdi></q></p>
+              <p v-if="one.decided_because"><bdi dir="auto"><q>{{ one.decided_because }}</q></bdi></p>
               <DecisionBar :acts="acts" :act="act" @done="find.load()" />
             </div>
           </Tile>
@@ -175,11 +175,6 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
 .besides .about { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); }
 .besides .about div { justify-content: flex-start; }
 .calm { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.answer q::before, .answer q::after { content: none; }
-.answer q bdi::before { content: open-quote; }
-.answer q bdi::after { content: close-quote; }
-.answer q bdi:dir(ltr) { quotes: '“' '”'; }
-.answer q bdi:dir(rtl) { quotes: '«' '»'; }
 .calm b { font-weight: var(--weight-name); color: var(--text); }
 .says { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
 .says li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: var(--space-3); }

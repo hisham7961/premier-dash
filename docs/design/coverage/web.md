@@ -14,7 +14,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Steps and wizards | 34 | 0 | 18 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
 | Pages of an error | 1 | 0 | 1 | 1 |
-| Files made by an act | 37 | 0 | 37 | 3 |
+| Files made by an act | 35 | 0 | 35 | 3 |
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
@@ -23,7 +23,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Parts | 1637 | 935 | 1776 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 15 | 10 | 23 | 0 |
-| All | 3414 | 1759 | 3590 | 41 |
+| All | 3412 | 1759 | 3588 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -39,10 +39,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Stock and products (`stock`) | 7 | 3 | 4 | 7 |
 | Supply (`supply`) | 10 | 9 | 2 | 17 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
-| Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
+| Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
 | Legal and compliance (`legal`) | 579 | 293 | 765 | 814 |
 | Strategy (`strategy`) | 77 | 134 | 173 | 322 |
-| AI workforce and virtual office (`workforce`) | 73 | 114 | 168 | 267 |
+| AI workforce and virtual office (`workforce`) | 72 | 114 | 168 | 266 |
 | Enterprise center (V7) (`enterprise`) | 218 | 72 | 140 | 238 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 463 | 3 | 963 | 1430 |
@@ -305,7 +305,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `letter:push` | letter | backend/app/Domain/Notifications/Channels/PushChannel.php | 49 kinds |
 | ····j | `letter:whatsapp` | letter | backend/app/Domain/Notifications/Channels/WhatsAppChannel.php | 49 kinds |
 
-## Legal: audit and closing (12 lines, 62 surfaces within them)
+## Legal: audit and closing (11 lines, 62 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -337,7 +337,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:legal.audit.finding.ask` | dialog | components/legal/audit/AskDialog.vue, on 2 pages |  |
 | rswkj | `file:ClosingDocument.download` | file | `/api/v1/legal/closing/documents/{document}/download` |  |
 | rswk· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
-| rswk· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
 ## Legal and compliance (267 lines, 637 surfaces within them)
 
@@ -898,7 +897,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `file:Channel.bring` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
 | ····· | `file:Portfolio.export` | file | `/api/v1/strategy/group/export` |  |
 
-## AI workforce and virtual office (73 lines, 0 surfaces within them)
+## AI workforce and virtual office (72 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -974,7 +973,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.performance` | T2 Analysis | `/workforce/performance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `file:RoomSets.copy` | file | `/api/v1/workforce/offices/{office}/room-sets/{set}/copy` |  |
 
 ## Enterprise center (V7) (106 lines, 171 surfaces within them)
 

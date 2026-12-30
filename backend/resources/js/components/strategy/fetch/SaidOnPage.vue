@@ -22,7 +22,7 @@ defineProps({ things: { type: Array, required: true }, leads: { type: Boolean, d
             <bdi class="things__value">{{ fact.value }}</bdi>
             <small v-if="fact.how">{{ isolateFigures(fact.how) }}</small>
             <StatusChip v-for="doubt in fact.doubts" :key="doubt.key" tone="warning" :label="doubt.says" />
-            <q v-if="fact.quoted" :lang="fact.language"><bdi dir="auto">{{ fact.quoted }}</bdi></q>
+            <bdi v-if="fact.quoted" dir="auto" :lang="fact.language"><q>{{ fact.quoted }}</q></bdi>
             <p v-for="other in fact.translations" :key="other.language"><bdi :lang="other.language">{{ other.words }}</bdi><span>{{ other.by }}</span></p>
           </dd>
         </div>
@@ -45,10 +45,5 @@ defineProps({ things: { type: Array, required: true }, leads: { type: Boolean, d
 .is-leading > li:not(.is-short) .is-long .things__value { font-size: var(--type-2); }
 .things small, .things q, .things dd p { margin: 0; font-size: var(--type-1); color: var(--text-3); overflow-wrap: anywhere; }
 .things dd p span { margin-inline-start: var(--space-2); }
-.things q::before, .things q::after { content: none; }
-.things q bdi::before { content: open-quote; }
-.things q bdi::after { content: close-quote; }
-.things q bdi:dir(ltr) { quotes: '\201C' '\201D'; }
-.things q bdi:dir(rtl) { quotes: '\00AB' '\00BB'; }
 @container (max-width: 24rem) { .things dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .things :is(.is-long, .is-wide) { grid-column: 1 / -1; } }
 </style>

@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 198 | 890 | 446 |
 | A flow in bands (`flow`) | 44 | 1374 | 750 |
 | A heading that states the finding (`finding`) | 72 | 129 | 84 |
-| Any of the three | 314 | 1661 of 3590 | 836 |
+| Any of the three | 314 | 1661 of 3588 | 836 |
 
 ## Where mending reaches furthest
 
@@ -397,7 +397,7 @@ Built of the new parts, and not finished:
 
 And 3 that wait for their redesign.
 
-## Legal: audit and closing (40 of 84 lines)
+## Legal: audit and closing (40 of 83 lines)
 
 Built of the new parts, and not finished:
 
@@ -695,7 +695,7 @@ Built of the new parts, and not finished:
 
 And 112 that wait for their redesign.
 
-## AI workforce and virtual office (148 of 266 lines)
+## AI workforce and virtual office (148 of 265 lines)
 
 Built of the new parts, and not finished:
 
