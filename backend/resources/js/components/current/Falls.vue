@@ -64,7 +64,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
 </script>
 
 <template>
-  <div ref="host" class="falls" :style="isListed ? { paddingBlockStart: `${height}px` } : { blockSize: `${height}px` }" :aria-label="label" role="group" tabindex="0" v-on="on">
+  <div ref="host" class="falls" :style="isListed ? { '--high': `${height}px` } : { blockSize: `${height}px` }" :aria-label="label" role="group" tabindex="0" v-on="on">
     <svg v-if="falls" :viewBox="`0 0 ${width} ${height}`" class="fits" :width="width" :height="height" aria-hidden="true">
       <defs>
         <linearGradient :id="`${id}t`" gradientUnits="userSpaceOnUse" :x1="falls.x0" y1="0" :x2="falls.xEnd" y2="0"><stop offset="0" style="stop-color: var(--trunk)" /><stop offset="0.8" style="stop-color: var(--trunk)" /><stop offset="1" style="stop-color: var(--violet-hue)" /></linearGradient>
@@ -106,6 +106,8 @@ const quiet = (key) => near.value !== null && near.value !== key;
 <style scoped>
 .falls { --trunk: var(--ground-violet); position: relative; margin: 0; border-radius: var(--corner-inner); outline: 0; }
 .falls:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 6px; }
+/* Where a list follows, the drawing keeps its height above it. */
+.falls:has(> .falls__list)::before { content: ''; display: block; block-size: var(--high); }
 .falls em { font-size: var(--type-0); font-style: normal; }
 .falls > svg { position: absolute; inset-block-start: 0; inset-inline: 0; display: block; overflow: visible; }
 .falls__lane, .falls__body, .falls span { transition: opacity var(--time-base) var(--spring); }
@@ -127,7 +129,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .falls__mark--first .num { font-size: var(--type-5); }
 .falls__goal { translate: -50% -50%; box-sizing: border-box; inline-size: var(--wide); padding-inline: var(--space-1); text-align: center; justify-items: center; pointer-events: none; }
 .falls__goal:dir(rtl) { translate: 50% -50%; }
-.falls__goal .num { font-size: clamp(24px, calc(var(--wide) * 0.27), 36px); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.falls__goal .num { font-size: clamp(var(--figure-middle), round(down, calc(var(--wide) * 0.27), 6px), var(--figure-large)); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .falls__goal b { margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }
 /* What is left is too narrow to hold its own figure: it stands under it like the others. */
 .falls__goal.is-out { inline-size: 92px; padding-inline: 0; translate: -50% 0; color: var(--text); }

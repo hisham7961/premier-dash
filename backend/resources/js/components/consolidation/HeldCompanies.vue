@@ -47,9 +47,9 @@ const drawn = computed(() => {
         <!-- The words stand on the colour where it has room for them, and after it where it has none. -->
         <span v-if="item.share !== null && item.share < ROOM" class="held__ours held__ours--short" :style="{ inlineSize: `${item.share}%` }" aria-hidden="true" />
         <span class="held__say" :class="{ held__ours: item.share !== null && item.share >= ROOM }" :style="item.share !== null && item.share >= ROOM ? { inlineSize: `${item.share}%` } : null"><b v-if="item.say" class="num">{{ item.say }}</b><span>{{ item.isHead ? t('consolidation.overview.head') : item.say ? t('consolidation.held.ours') : t('consolidation.structure.notStated') }}</span></span>
-        <span v-if="item.rest" class="held__rest"><b class="num">{{ item.rest }}</b> {{ t('consolidation.report.word.theirs') }}</span>
+        <span v-if="item.rest" class="held__rest"><b class="num">{{ item.rest }}</b> <span class="held__whose">{{ t('consolidation.report.word.theirs') }}</span></span>
       </div>
-      <p v-if="item.says?.length" class="held__says"><span v-for="one in item.says.filter(Boolean)" :key="one">{{ one }}</span></p>
+      <p v-if="item.says?.length || item.rest" class="held__says" :class="{ 'held__says--rest': !item.says?.length }"><span v-if="item.rest" class="held__theirs">{{ item.rest }} {{ t('consolidation.report.word.theirs') }}</span><span v-for="one in (item.says ?? []).filter(Boolean)" :key="one">{{ one }}</span></p>
       <slot name="under" :item="item" />
     </li>
   </ul>
@@ -57,7 +57,7 @@ const drawn = computed(() => {
 
 <style scoped>
 .held { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
-.held li { min-inline-size: 0; }
+.held li { min-inline-size: 0; container-type: inline-size; }
 .held__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); margin-block-end: var(--space-2); }
 .held__name { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-inline-size: 0; font-size: var(--type-3); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .held__name small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
@@ -66,13 +66,20 @@ const drawn = computed(() => {
 .held--thin .held__band { min-block-size: 44px; }
 .held__band--head .held__ours { background: var(--bone); }
 .held__say { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 var(--space-2); padding: var(--space-2) var(--space-5); font-size: var(--type-1); color: var(--text); }
-.held__ours { flex: none; border-radius: var(--corner-inner); background: var(--band, var(--hue)); }
+.held__ours { flex: none; background: var(--band, var(--hue)); }
 .held__say.held__ours { color: var(--on-hue); }
 .held__band--head .held__say.held__ours { color: var(--on-bone); }
 .held__say b { font-size: var(--type-4); font-weight: var(--weight-lead); }
 .held__band:not(:has(.held__ours)) .held__say { color: var(--text-2); }
 .held__rest { position: absolute; inset-block-start: 50%; inset-inline-end: var(--space-3); translate: 0 -50%; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--tile); color: var(--text-2); font-size: var(--type-1); white-space: nowrap; }
 .held__says { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+/* Whose the rest is stands under a short band, so that nothing lies over the part that is ours. */
+.held__theirs, .held__says--rest { display: none; }
+@container (max-width: 480px) {
+    .held__whose { display: none; }
+    .held__says--rest { display: flex; }
+    .held__theirs { display: inline; }
+}
 .is-out .held__ours { opacity: 0.35; }
 @media (max-width: 640px) { .held__say { padding-inline: var(--space-4); } .held__rest { padding-inline: var(--space-2); } }
 /* In a narrow window the share stands over its words, so that they end before the name of the other owners begins. */

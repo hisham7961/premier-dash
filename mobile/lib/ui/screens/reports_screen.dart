@@ -564,7 +564,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ],
         ),
         body: AsyncView<ReportsCatalogue>(
-          skeleton: const LeadShape(),
+          skeleton: const PageShape(),
           load: () async {
             final catalogue = await widget.auth.reports.catalogue(widget.filters.analyticsQuery);
             final opening = widget.opening;
@@ -852,9 +852,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FoldRow(
-            name: strings('statistics.howCounted'),
-            about: answer.generatedAt == null
-                ? null
+            // The rows above carry how their own figures were counted, under that name.
+            name: answer.generatedAt == null
+                ? strings('statistics.howCounted')
                 : strings('reports.generated', {'at': formats.dateTime(answer.generatedAt)}),
             within: (context) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -913,6 +913,92 @@ class _ShelvesState extends State<_Shelves> {
       _has(one.about(true) ?? '') ||
       _has(one.about(false) ?? '');
 
+  Widget _row(BuildContext context, ReportInfo entry, String? about) => EntryRow(
+    name: entry.name(Strings.of(context).isArabic),
+    about: about,
+    lead: entry.id == widget.chosen
+        ? Icon(Signs.check, size: 18, color: context.shades.good)
+        : null,
+    onTap: () => widget.onOpen(entry),
+  );
+
+  Widget _closedShelves(
+    BuildContext context,
+    List<({ReportCategory category, List<Json> closed, List<ReportInfo> reports})> standing,
+  ) {
+    final arabic = Strings.of(context).isArabic;
+
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final one in standing)
+            FoldRow(
+              key: ValueKey(one.category.name(false)),
+              name: one.category.name(arabic),
+              figureText:
+                  '${[for (final entry in one.reports) entry.id, for (final group in one.closed) ...rowsOf(group['reports'])].length}',
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (one.category.said(arabic) case final said?)
+                    ProseText(said, style: context.type.bodySmall),
+                  _shelf(context, one.reports, one.closed),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _shelf(BuildContext context, List<ReportInfo> reports, List<Json> closed) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ShortList([
+          for (final entry in reports)
+            if (entry.available) _row(context, entry, entry.about(arabic)),
+        ], first: 40),
+        // Those that cannot be answered here, together by what they lack, which is said once for all of them.
+        for (final why in {
+          for (final entry in reports)
+            if (!entry.available) entry.why(arabic) ?? '',
+        })
+          FoldRow(
+            name: strings('reports.unavailable'),
+            about: together(strings, [
+              for (final entry in reports)
+                if (!entry.available && (entry.why(arabic) ?? '') == why) entry.name(arabic),
+            ]),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (why.isNotEmpty) ProseText(why, style: context.type.bodySmall),
+                for (final entry in reports)
+                  if (!entry.available && (entry.why(arabic) ?? '') == why)
+                    _row(context, entry, null),
+              ],
+            ),
+          ),
+        // Those that need another permission stand on the shelf they belong to, with what opens them said once.
+        for (final group in closed)
+          FoldRow(
+            name: strings('reports.notOpen'),
+            about: together(strings, [
+              for (final entry in rowsOf(group['reports']))
+                '${arabic ? entry['label_ar'] : entry['label']}',
+            ]),
+            within: (context) =>
+                ProseText(saidOf(strings, group['needs']) ?? '', style: context.type.bodySmall),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -924,72 +1010,33 @@ class _ShelvesState extends State<_Shelves> {
       ground: widget.isPage ? Ground.raised(context) : null,
       onChanged: (_) => setState(() {}),
     );
-    Widget row(ReportInfo entry, String? about) => EntryRow(
-      name: entry.name(arabic),
-      about: about,
-      lead: entry.id == widget.chosen
-          ? Icon(Signs.check, size: 18, color: context.shades.good)
-          : null,
-      onTap: () => widget.onOpen(entry),
-    );
-    final shelves = [
+    final standing = [
       for (final category in widget.catalogue.categories)
         if ((
               reports: category.reports.where(_isFound).toList(),
               closed: isLooking ? const <Json>[] : category.closed,
             )
             case final own when own.reports.isNotEmpty || own.closed.isNotEmpty)
-          Tile(
-            title: category.name(arabic),
-            about: category.said(arabic),
-            padding: widget.isPage ? Tile.room : const EdgeInsets.symmetric(vertical: Space.three),
-            rank: widget.isPage ? Rank.usual : Rank.quiet,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ShortList([
-                  for (final entry in own.reports)
-                    if (entry.available) row(entry, entry.about(arabic)),
-                ], first: isLooking || !widget.isPage ? 40 : 4),
-                // Those that cannot be answered here, together by what they lack, which is said once for all of them.
-                for (final why in {
-                  for (final entry in own.reports)
-                    if (!entry.available) entry.why(arabic) ?? '',
-                })
-                  FoldRow(
-                    name: strings('reports.unavailable'),
-                    about: together(strings, [
-                      for (final entry in own.reports)
-                        if (!entry.available && (entry.why(arabic) ?? '') == why)
-                          entry.name(arabic),
-                    ]),
-                    within: (context) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (why.isNotEmpty) ProseText(why, style: context.type.bodySmall),
-                        for (final entry in own.reports)
-                          if (!entry.available && (entry.why(arabic) ?? '') == why)
-                            row(entry, null),
-                      ],
-                    ),
-                  ),
-                // Those that need another permission stand on the shelf they belong to, with what opens them said once.
-                for (final group in own.closed)
-                  FoldRow(
-                    name: strings('reports.notOpen'),
-                    about: together(strings, [
-                      for (final entry in rowsOf(group['reports']))
-                        '${arabic ? entry['label_ar'] : entry['label']}',
-                    ]),
-                    within: (context) => ProseText(
-                      saidOf(strings, group['needs']) ?? '',
-                      style: context.type.bodySmall,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          (category: category, reports: own.reports, closed: own.closed),
     ];
+    final shelves = [
+      for (final one in standing)
+        Tile(
+          title: one.category.name(arabic),
+          about: one.category.said(arabic),
+          padding: widget.isPage ? Tile.room : const EdgeInsets.symmetric(vertical: Space.three),
+          rank: widget.isPage ? Rank.usual : Rank.quiet,
+          child: _shelf(context, one.reports, one.closed),
+        ),
+    ];
+    // Beside each other where the window has two columns, on one piece on a phone.
+    final isWide = widget.isPage && MediaQuery.sizeOf(context).width >= Sides.window;
+    final halves = isWide && standing.length > 3
+        ? [
+            standing.take((standing.length / 2).ceil()).toList(),
+            standing.skip((standing.length / 2).ceil()).toList(),
+          ]
+        : [standing];
     final none = Blank(title: strings('definitions.noMatch'), sign: Signs.search, room: Room.row);
 
     if (!widget.isPage) {
@@ -1025,7 +1072,13 @@ class _ShelvesState extends State<_Shelves> {
       ),
       if (widget.beside case final beside? when !isLooking) Aside(beside),
       if (shelves.isEmpty) Tile(child: none),
-      for (final (at, one) in shelves.indexed) at.isEven ? one : Aside(one),
+      // At rest every shelf is in sight with what stands on it, and opens where it is. What is looked for by
+      // its words lies open.
+      if (!isLooking && standing.isNotEmpty)
+        for (final (at, half) in halves.indexed)
+          if (at == 0) _closedShelves(context, half) else Aside(_closedShelves(context, half))
+      else
+        for (final (at, one) in shelves.indexed) at.isEven ? one : Aside(one),
     ]);
   }
 }

@@ -363,6 +363,10 @@ test('pages that are proven on many machines are dealt out once each, and what n
     assert.notDeepEqual(keyOf('legal:page-1$'), keyOf('legal:page-2$'), 'other pages of one center are never taken for each other');
     assert.deepEqual(parts('phone/legal:Plan legal:page-2$', app).map(({ phone, only }) => [phone, only]), [[true, '^(?:plans/PlanScreen)$'], [false, '^(?:legal\\.page-2)$']]);
     for (const asked of ['', 'nowhere', 'sales:legal', 'phone/sales']) assert.throws(() => parts(asked, app));
+    // A page that takes a machine an hour is not given nine others.
+    const long = parts('legal', register, 10, { 'legal.page-3': 110, 'legal.page-4': 60 }).map(({ only }) => register.filter(({ name, gone }) => !gone && new RegExp(only).test(name)).map(({ name }) => name));
+    assert.deepEqual([long.length, long.flat().length, new Set(long.flat()).size], [3, 23, 23]);
+    assert.deepEqual(long.map((some) => some.length), [1, 4, 18], 'the longest page stands alone, and fewer stand beside the second than where every page is short');
     // The app itself on a telephone is no page of the register: it is asked for beside the pages or alone.
     assert.deepEqual(telephones('device sales device/ios').map(({ system }) => system), ['android', 'ios']);
     assert.deepEqual([parts('device', app), telephones('legal:page-2$')], [[], []]);

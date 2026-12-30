@@ -160,6 +160,10 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     for (final metric in available) {
       groups.putIfAbsent(metric.group, () => []).add(metric);
     }
+    // Some hundred of them: found by their words, since nobody scrolls through that many.
+    var asked = '';
+    bool isAsked(MetricInfo one) =>
+        asked.isEmpty || '${one.name(arabic)} ${one.about(arabic)}'.toLowerCase().contains(asked);
 
     await openSheet<void>(
       context,
@@ -171,7 +175,20 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            for (final MapEntry(key: group, value: own) in groups.entries) ...[
+            FindField(
+              says: strings('app.search'),
+              onChanged: (words) => turn(() => asked = words.trim().toLowerCase()),
+            ),
+            if (!available.any(isAsked))
+              Blank(
+                title: strings('search.nothing', {'term': asked}),
+                sign: Signs.search,
+                room: Room.row,
+              ),
+            for (final (group, own) in [
+              for (final MapEntry(:key, :value) in groups.entries)
+                (key, value.where(isAsked).toList()),
+            ].where((one) => one.$2.isNotEmpty)) ...[
               Padding(
                 padding: const EdgeInsets.only(top: Space.three),
                 child: Text(
@@ -395,7 +412,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
         ),
         body: AsyncView<_Vocabulary>(
           key: _vocabulary,
-          skeleton: const LeadShape(),
+          skeleton: const PageShape(),
           load: () async {
             final query = widget.filters.analyticsQuery;
             final metrics = await widget.auth.intelligence.metrics(query);

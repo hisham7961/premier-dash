@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 168 | 805 | 303 |
+| Ruled paper (`paper`) | 167 | 803 | 302 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 55 | 104 | 57 |
-| Any of the three | 261 | 982 of 3342 | 384 |
+| Any of the three | 260 | 980 of 3343 | 383 |
 
 ## Where mending reaches furthest
 
@@ -138,16 +138,16 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
-- finding, `screens/insights_screen.dart:195`: "Nothing found in what could be checked" (1 lines)
+- finding, `screens/insights_screen.dart:196`: "Nothing found in what could be checked" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:181`: "{n} waiting" (1 lines)
 - finding, `screens/legal/company_books.dart:313`: "{n} entries" (1 lines)
 - finding, `screens/legal/company_months.dart:275`: "{n} entries" (2 lines)
 - finding, `screens/legal/cost_of_change.dart:112`: "No amount is worked out for these" (3 lines)
 - finding, `screens/legal/risks_screen.dart:603`: "Only one of these can be charged" (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
-- finding, `screens/record_detail_screens.dart:446`: "{shown} of the {total} lines of this entry are shown" (1 lines)
+- finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:750`: "This report cannot be answered yet" (1 lines)
-- finding, `screens/subscriptions_screen.dart:729`: "No movement can be measured yet" (1 lines)
+- finding, `screens/subscriptions_screen.dart:732`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (3 lines)
 
 ## Entrance (4 of 52 lines)
@@ -160,11 +160,11 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Dashboard and analysis (51 of 161 lines)
+## Dashboard and analysis (51 of 162 lines)
 
 Built of the new parts, and not finished:
 
-- `web:dashboard`: paper ×3, flow ×3; first components/MetricNotes.vue:58
+- `web:dashboard`: paper ×2, flow ×3; first components/charts/ChartFrame.vue:131
 - `web:statistics`: paper ×2; first components/AnalysisView.vue:385
 - `web:explorer`: paper ×2; first components/AnalysisView.vue:385
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
@@ -180,13 +180,13 @@ Built of the new parts, and not finished:
 - `phone:ExplorerScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:ExportsScreen`: finding ×1; first screens/exports_screen.dart:302
 - `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:160
-- `phone:InsightsScreen`: finding ×1, flow ×2; first screens/insights_screen.dart:195
-- `phone:RecordDetailScreen`: finding ×1, paper ×2, flow ×2; first screens/record_detail_screens.dart:446
+- `phone:InsightsScreen`: finding ×1, flow ×2; first screens/insights_screen.dart:196
+- `phone:RecordDetailScreen`: finding ×1, paper ×2, flow ×2; first screens/record_detail_screens.dart:458
 - `phone:ReportsScreen`: finding ×1, paper ×1, flow ×2; first screens/reports_screen.dart:750
 - `phone:SearchScreen`: paper ×1; first kit/rows.dart:160
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:495
-- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:729
+- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:732
 - `phone:TargetsScreen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
 - `phone:_TargetSheet`: paper ×1; first kit/rows.dart:160
 - `phonesheet:legal.letter.write.leave@steps`: paper ×1; first kit/rows.dart:160
@@ -224,7 +224,7 @@ Built of the new parts, and not finished:
 - `web:outlook`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:budgets`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:what-if`: paper ×5, flow ×2; first components/layout/SheetPart.vue:37
-- `web:reorder`: paper ×2; first components/MetricNotes.vue:58
+- `web:reorder`: paper ×1; first components/layout/SheetPart.vue:37
 
 And 2 that wait for their redesign.
 
@@ -247,7 +247,7 @@ Built of the new parts, and not finished:
 - `web:consolidation.group`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:account-kinds`: finding ×1; first pages/AccountKindsPage.vue:184
 - `web:invoice`: paper ×2; first components/records/Sums.vue:56
-- `web:finance`: paper ×4, flow ×2; first components/layout/SheetPart.vue:37
+- `web:finance`: paper ×3, flow ×2; first components/layout/SheetPart.vue:37
 - `web:invoices`: paper ×2; first components/records/Sums.vue:56
 - `dialog:consolidation.chart.changeTitle`: paper ×1; first components/layout/SheetPart.vue:37
 - `dialog:consolidation.chart.removeTitle`: paper ×1; first components/layout/SheetPart.vue:37
@@ -291,7 +291,7 @@ Built of the new parts, and not finished:
 
 Built of the new parts, and not finished:
 
-- `web:sales`: paper ×5; first components/MetricNotes.vue:58
+- `web:sales`: paper ×4; first components/layout/LeadArea.vue:132
 - `web:orders`: paper ×2; first components/records/Sums.vue:56
 - `part:records/OrderRecord`: paper ×2; first components/records/Sums.vue:56
 - `phone:SalesScreen`: paper ×1, flow ×2; first kit/rows.dart:160
@@ -308,13 +308,12 @@ Built of the new parts, and not finished:
 - `phone:CustomersScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 - `phone:CustomerDetailScreen`: paper ×1, flow ×2; first kit/rows.dart:160
 
-## Stock and products (5 of 7 lines)
+## Stock and products (4 of 7 lines)
 
 Built of the new parts, and not finished:
 
 - `web:product`: paper ×3; first components/charts/ChartFrame.vue:131
-- `web:inventory`: paper ×5; first components/MetricNotes.vue:58
-- `web:stock`: paper ×1; first components/MetricNotes.vue:58
+- `web:inventory`: paper ×4; first components/layout/LeadArea.vue:132
 - `phone:InventoryScreen`: paper ×1, flow ×2; first kit/rows.dart:160
 - `phone:StockScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 
@@ -552,7 +551,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (225 of 1289 lines)
+## Between the centers (224 of 1289 lines)
 
 Built of the new parts, and not finished:
 
@@ -643,4 +642,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:495
 
-And 139 that wait for their redesign.
+And 138 that wait for their redesign.

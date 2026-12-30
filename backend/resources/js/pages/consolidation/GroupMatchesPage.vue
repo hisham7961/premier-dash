@@ -194,7 +194,7 @@ const settled = () => {
 </script>
 
 <template>
-  <GroupPage :subtitle="word('subtitle')">
+  <GroupPage :purpose="word('subtitle')">
     <template #actions>
       <UiButton v-if="decides" size="sm" variant="primary" @click="find">{{ word('find') }}</UiButton>
     </template>
