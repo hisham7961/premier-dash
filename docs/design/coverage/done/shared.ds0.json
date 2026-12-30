@@ -1,0 +1,101 @@
+{
+  "dialog:strategy.board.form.begin": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The question, its kind and by when are asked; why it matters, how grave it is (medium) and who has it are folded under a line that names them."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.office.write.title": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Which brief is asked first and as of which day beside it, with what an empty day means under it and what will be written beside the button."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:BriefingsPage": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The answer stands in the bar and the two days behind one press; on a phone they open under the bar."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/TowerCard": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The count stands before the name on the hue of its state, and the state is not written on a card whose heading says it already."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/CompanyTower": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The cards became threads from four questions to five states, then the ones that call for action in one line, then what the other parts of the centre say of themselves in drawings."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/SentToMe": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What a message was about leads it, its general heading stands under, and when it came and whether it was read share a line; three stand beside each other on a desk."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/WaitingList": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What presses most stands whole on the signal with the count of all, three more under it; where the first waits for somebody else it is headed so and stands on amber."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/WriteBrief": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "One quiet press at the end of the row of pages opens the form, and the page says while it stays open that the brief is being written and then leads to it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:TowerPage.days@TowerPage": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Seven, thirty or ninety days stand in the head of the leading piece and change the sales drawn below as well."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  }
+}
