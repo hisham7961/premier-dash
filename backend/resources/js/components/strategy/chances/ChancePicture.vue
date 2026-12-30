@@ -70,7 +70,7 @@ const judge = ({ its, name }) => emit('ask', 'say', its, name);
       <ScoreRose v-else :title="t('strategy.chances.priority.title')" :score="one.score" :name-of="nameOf" :confidence="one.confidence" :notes="notes" :grips="grips"><template #before><StageBar class="way" :steps="journey.steps" :at="journey.at" :stopped="journey.stopped" /></template></ScoreRose>
     </template>
     <template #beside="{ grips }">
-      <ChanceWaits v-if="one.waits_for" :one="one" :grips="grips" @done="emit('done')" />
+      <ChanceWaits v-if="one.waits_for" :one="one" :steps="steps" :grips="grips" @done="emit('done')" />
       <ChanceNext v-else :one="one" :steps="steps" :grips="grips" @ask="(...about) => emit('ask', ...about)" @done="emit('done')" />
     </template>
     <Tile v-if="sign" class="order" :title="t('strategy.chances.priority.title')" :wide="12">

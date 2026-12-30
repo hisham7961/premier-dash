@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36823,
-    "web_count": 33910,
+    "count": 36824,
+    "web_count": 33911,
     "handset_count": 22793,
     "keys": [
         "abc.bandCount",
@@ -28469,6 +28469,7 @@
         "strategy.parts.project.runsOne",
         "strategy.parts.project.sensitivity",
         "strategy.parts.project.sensitivityNote",
+        "strategy.parts.project.supposed",
         "strategy.parts.region.empty",
         "strategy.parts.region.everything",
         "strategy.parts.region.narrowed",

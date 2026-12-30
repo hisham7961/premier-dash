@@ -79,7 +79,7 @@ const how = computed(() => props.worked.criteria.map((one) => ({ key: one.key, l
     <ListNotes :notes="notes" />
     <div class="laid__pair">
       <OptionTies :worked="worked" :called="called" :titles="titles" :forms="forms" />
-      <Tile :title="word('spread')" :wide="6">
+      <Tile v-if="worked.spread.company.length > 0" :title="word('spread')" :wide="6">
         <SegmentedTabs v-model="by" :options="spreads" :aria-label="word('spread')" />
         <ul class="laid__spread">
           <li v-for="row in spread" :key="row.id"><span><bdi>{{ row.name }}</bdi></span><b>{{ row.share }}</b><i aria-hidden="true"><i :style="{ inlineSize: `${row.wide}%` }" /></i><small><FigureValue :metric="row.amount" /></small></li>
