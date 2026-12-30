@@ -4,7 +4,7 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36498,
+    "count": 36500,
     "web_count": 33624,
     "handset_count": 22751,
     "keys": [
@@ -28356,6 +28356,7 @@
         "strategy.phone.workspace.more",
         "strategy.plans.capital.amount",
         "strategy.plans.capital.approved",
+        "strategy.plans.capital.asked",
         "strategy.plans.capital.atWorst",
         "strategy.plans.capital.beside",
         "strategy.plans.capital.caption",
@@ -28882,6 +28883,7 @@
         "strategy.plans.points.form.bys.category",
         "strategy.plans.points.form.bys.product",
         "strategy.plans.points.form.change",
+        "strategy.plans.points.form.changeNote",
         "strategy.plans.points.form.changeTitle",
         "strategy.plans.points.form.countriesHint",
         "strategy.plans.points.form.definition",

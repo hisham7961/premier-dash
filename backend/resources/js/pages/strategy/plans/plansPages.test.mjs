@@ -196,7 +196,7 @@ test('a share nobody published is drawn as standing in for one, and without any 
     const none = structuredClone(fixture('analyses-4'));
     Object.assign(none.data.drawn, { drawn: [], refusal: { key: 'x', text: 'Market shares are not known, so the picture is not drawn.', text_ar: 'x' } });
     const text = (await open('analyses/4', { answers: { '/analyses/4': none } })).text();
-    has(text, ['Why it is not drawn', 'Market shares are not known, so the picture is not drawn.']);
+    has(text, ['Growth and share\nMarket shares are not known, so the picture is not drawn.']);
     assert.ok(!text.includes('Published share\n'));
 });
 

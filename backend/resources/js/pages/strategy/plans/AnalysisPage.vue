@@ -29,7 +29,7 @@ import { asWritten } from '../../../lib/bilingual.js';
 import { formatDateTime, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { countryName } from '../../../lib/countries.js';
-import { LOOKED, PLACED } from '../../../lib/strategy/analyses.js';
+import { LOOKED, PLACED, saysOf } from '../../../lib/strategy/analyses.js';
 import { planAt } from '../../../lib/strategy/plans.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useAnalysisForms } from '../../../composables/useAnalysisForms.js';
@@ -82,6 +82,11 @@ const lacks = computed(() => {
 });
 const wants = computed(() => one.value.state.value !== 'ended' && (one.value.suggestions.length > 0 || mayLook.value || lacks.value.length > 0));
 const isEmpty = computed(() => !isPlaced.value && one.value.items.length === 0);
+/** The sums of the drawing open where they are drawn. What has no sum in it, and what is drawn as a place, is a row beneath. */
+const laid = computed(() => (isPlaced.value ? [] : { scenarios: one.value.drawn?.cases, capital: one.value.drawn?.options }[kind.value] ?? []).map(({ item_id: its }) => its));
+const listed = computed(() => (isPlaced.value ? [] : one.value.items.filter(({ id: its }) => !laid.value.includes(its))));
+const pointOf = (key) => one.value.items.find(({ id: its }) => String(its) === String(key)) ?? null;
+const changes = computed(() => Object.fromEntries(laid.value.filter(pointOf).map((its) => [String(its), saysOf(pointOf(its), { t, locale: locale.value }).map((line) => line.text ?? line)])));
 /** What stands under the drawing of its own figures, where there is something to lay out. */
 const hasRest = computed(() => ({ bcg: () => Boolean(one.value.drawn?.instead), scenarios: () => one.value.drawn?.cases.length > 0, capital: () => one.value.drawn?.options.some(({ figures }) => figures) })[kind.value]?.() ?? false);
 /** The law of each place, what somebody looked into first. */
@@ -104,12 +109,15 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
       <Gripping form="step" stacked :beside-first="one.suggestions.length > 0" :wide="wants || isPlaced ? 8 : 12" :rows="[260, 190]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="isPlaced ? word('lead') : word(`drawn.${kind}`)" :wide="12" :grips="grips">
+            <template v-if="mayWrite && laid.length > 0 && listed.length === 0" #acts><UiButton size="sm" :loading="forms.dialog.opening.value === 'point'" @click="add()">{{ t('strategy.plans.points.add') }}</UiButton></template>
             <p v-if="one.withheld > 0" class="quiet">{{ t('strategy.parts.region.withheld') }}</p>
             <PointField v-if="isPlaced" :analysis="one" :chosen="chosen?.id ?? null" :reads-under="narrow" :add="add" @choose="pressed = $event">
               <PointBody v-if="chosen" :key="chosen.id" :analysis="one" :point="chosen" :change="change" is-under @done="again" />
             </PointField>
             <p v-else-if="isEmpty && kind !== 'bcg'" class="empty">{{ t(`strategy.plans.kinds.${kind}.for`) }}</p>
-            <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" />
+            <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" v-bind="kind === 'scenarios' ? { changes } : kind === 'capital' ? { opens: true } : {}">
+              <template #opened="{ id: its }"><PointBody v-if="pointOf(its)" :analysis="one" :point="pointOf(its)" :change="change" is-under read-already @done="again" /></template>
+            </component>
           </Tile>
         </template>
         <template v-if="wants || isPlaced" #beside="{ grips }">
@@ -117,9 +125,9 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
           <Tile v-else-if="chosen" :title="sentenceOf(chosen.place.label, locale)" :wide="12" :grips="grips"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
         </template>
         <Tile v-if="isPlaced && wants && chosen && !narrow" :title="sentenceOf(chosen.place.label, locale)" :wide="12"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
-        <Tile v-if="!isPlaced && one.items.length > 0" :title="word(`points.${kind}`)" :wide="12">
+        <Tile v-if="listed.length > 0" :title="word(`points.${kind}`)" :wide="12">
           <template v-if="mayWrite" #acts><UiButton size="sm" :loading="forms.dialog.opening.value === 'point'" @click="add()">{{ t('strategy.plans.points.add') }}</UiButton></template>
-          <PointRows :analysis="one" :points="one.items" :change="change" @done="again" />
+          <PointRows :analysis="one" :points="listed" :change="change" @done="again" />
         </Tile>
       </Gripping>
       <SaidLines v-if="notKnown.length > 0" :said="notKnown" :title="word('notKnown')" />
