@@ -16,6 +16,8 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 
 const LEAST = 300;
+/** A phone is moved by the thumb anyway: there the sentence leads though its outline begins under the edge. */
+const LEAST_SMALL = 220;
 const UNDER = 180;
 const OPENING = 360;
 /** Nothing but the frame and a row of choices stands over what opens a page. */
@@ -84,8 +86,9 @@ export function useFirstWindow(host, isAsked, isLine = () => false) {
         const isGround = !isOnGround(el, main);
         const left = Math.min(MOST, Math.floor(window.innerHeight - top - under - (isGround && under < 24 ? 16 : 48)));
         // Once it has the window it keeps it when a keyboard takes some of it away: a form may be open over it.
-        const least = room.value === null ? LEAST : LEAST / 2;
+        const most = window.innerWidth < 900 ? LEAST_SMALL : LEAST;
         const isOpening = under >= UNDER;
+        const least = room.value === null || isOpening ? most : most / 2;
         const isFree = !isBeside && el.offsetWidth >= main.offsetWidth * 0.6 && !(isOpening && (isLine() || !isGround || top > HEAD));
         if (!isFree || left < least) { leave(); return; }
         holder = el;
