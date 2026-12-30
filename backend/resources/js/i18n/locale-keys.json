@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35688,
-    "web_count": 32877,
+    "count": 35689,
+    "web_count": 32878,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -6140,6 +6140,7 @@
         "enterprise.ground.tax.excluding_tax",
         "enterprise.ground.tax.including_tax",
         "enterprise.ground.theySay",
+        "enterprise.ground.toImprovements",
         "enterprise.ground.toKnow",
         "enterprise.ground.toKnow.one",
         "enterprise.ground.toKnow.other",
