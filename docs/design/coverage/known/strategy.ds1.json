@@ -472,7 +472,7 @@
       "why": "Confirm and follow stand on the page under the same conditions as before and send the same address with the same body (FindPage, act); that line of the page is as it was."
     },
     {
-      "page": "strategy\\.(coverage|reputation|rivals|brands|budget)",
+      "page": "strategy\\.(coverage|reputation|rivals|brands|budget|rivalsCompare|presenceAdvice|finds|exclusions)$",
       "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)|^\"(الشركة|Company)\" \\(choice\\)",
       "why": "The company in view and the saved views stand in the bar over every page of the centre, at the same place on this one as on the page they were found on."
     },
@@ -721,6 +721,275 @@
       "page": "strategy\\.knowledge",
       "what": "^(لا ينتظر طلب أكثر من يومين|الطلبات من عُمان|رقم من أرقام الشركة|عدد الطلبات|ما قيل هنا من قبل|تخطط للبيع فيها|مستوى السعر|كان: )|\"عن\"|^\"(النشاط|الدولة \\*)\" does not offer|\"هل الشركة موجودة هناك",
       "why": "The tour came to another statement than before, whose evidence, history and boxes for correcting are its own; the record, its evidence and its form are the same for every statement."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "^لمن هو$|\"قُرئ ولا جديد\", 4 times before",
+      "why": "Whose an address is stands in its record beside the word 'official' or the seller it belongs to, and in the form that changes it; how each reading went is the row of visits under it, each day once."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "\"المنتج أو الخدمة\" \\(choice\\)",
+      "after": "تعديل",
+      "why": "The form of an address asks for the product or service as soon as it is a page of the shop (knowForms, assetFields); the tour opened the form of an account, where there is none to choose."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "(POST|PATCH) /strategy/companies/1/assets/\\d+",
+      "why": "Look now and Change stand in the record of a place as before and ask the same; the tour stopped at its number of presses before it came to them, for the doors of the board are pressed first."
+    },
+    {
+      "page": "strategy\\.brand$",
+      "what": "^(الصفة حسب الدولة|Role by country)$",
+      "why": "The countries are fields of their own now (BrandLands), each with its place, its role, proof and since when, so that no heading over them has to say what they are."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "0 \"(العناوين|المنتجات)\"",
+      "why": "A brand nothing is sold under says it in words, 'no products, no addresses', in its line under the field."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "^Subscriptions، كل شهر$|was called \"a row\"",
+      "why": "The kind stands over the shelf of the products, and how often a plan is paid for in its record; the brand is opened by its name."
+    },
+    {
+      "page": "strategy\\.channels",
+      "what": "^Rating$",
+      "why": "The rating is a sentence under the name of the language: how many of how many stars, and by how many comments."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "\"(المعروض حالياً|ما يمكننا تقديمه|ما يعارضها)\" \\(long text\\)|^يظهر بالحجم نفسه",
+      "after": "إضافة فجوة",
+      "why": "The three fields that may stay empty are folded in the same form and named on the fold: 'Can be added: what is offered now, what we could offer, what speaks against it'."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "^(شكوى المشترين|Complaint of buyers)، |^(شكوى المشترين|Complaint of buyers), |the column \"(آخر ملاحظة|المطلوب|Last seen|What is asked for)\"|\"(آخر ملاحظة|Last seen)\"|the table \"(الفجوات|Gaps)\" had 21 rows and has 15",
+      "why": "A gap is a place on the shelf of its kind and a name under it with its market and its days, from when it was first seen to when last; what all of a kind have in common is said once at the head of the kind."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "^(غير معروف|Not known)$",
+      "why": "A gap of which nobody knows when it was seen last has no day in its line and a hatched place on the shelf."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "180 \"(طلبه العملاء|Customers ordered)|1 \"Asked for in Oman",
+      "why": "What is asked for is the same sentence for all gaps of one kind and is said once at its head, and again in the record of each."
+    },
+    {
+      "page": "strategy\\.gaps",
+      "what": "^(field: )?\"(نوع الفجوة|عرضنا|Kind of gap|Our offer)\" does not offer",
+      "why": "Kind and offer stand under More filters with all their choices, 'All' among them; on a phone the tour met the field of the form 'Add a gap' of the same name, where 'All' and what only the books report are no choice."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "(column|stands under another name).*\"?(الزمن|Time|How long a page takes)\"?",
+      "why": "How long a page took is a bar at the page itself with its seconds, all on one scale, and the figures over it are those of the site."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "^قنديلة للعناية$",
+      "why": "Of whom none of the measures is known is named once under the scales, and leads to its page."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": "اختاره Owner|^(ما اختير|من الاختيار إلى ما نتج عنه\\.|يُراجع في #|A price of a week says little\\.|اختير|رُوجع بعد التنفيذ|Ours is made without scent, and the page did not say so\\.)$|response=[12]|\"يُراجع في\"|^(field: )?\"الحالة\" does not offer",
+      "after": "^ردودنا$|\"ردودنا\"|ردودنا",
+      "why": "The tab leads from an open change to the list of our answers at its own address: each with what it answers, who chose it and when, the day it is looked at again, why, and how it stands, and the same choice of states over it."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": "يحتاج التوقع إلى قراءات|\"(تحويله إلى مهمة|إغلاق)\", \\d times before",
+      "why": "Why there is no forecast yet is said once where it is the same for several of them, and beside one alone only where it is its own; each can be made a task from its row and from its record."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "\"(الدولة|البائع)\" \\((choice|text)\\)|^(حيث يسري هذا السعر|إن كان يبيعه طرف آخر)\\.$|\"(الضريبة|التوصيل) \\*\", 2 times",
+      "why": "The form asks for the day, the kind and the price first; country, seller, tax, delivery and the page it stood on are folded in the same form and named on the fold."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "2026-1[0-2]-\\d\\d \"(آخر مشاهدة|السعر المعلن|اليوم|عن|شوهد|شركة مرسونة)|400 \"Marsoona Argan Shampoo ml\"|(أفادت به الشركة|\"حتى\") ?\"? ?stands under|\"(أفادت به الشركة|حتى)\" stands under another name",
+      "why": "Each reading stands once in the table of readings of the offer, with its day, its kind and its price, and is a point on the course over it; it is no longer said again in the list and beside the sentence."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^(act|field)?:? ?\"(إدخال عرض لهم|يوم المشاهدة \\*|الصفحة التي ورد فيها|خيارات أخرى|الاسم|النوع)\", \\d times before",
+      "why": "Each act stands once, at the head of the list it adds to; the forms and their fields are the same and are open one at a time."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "POST /strategy/companies/1/rivals/6/(items|pages)",
+      "why": "The two forms stand in the head of the list and in the overview and send the same; the tour stopped at its number of presses before it sent them."
+    },
+    {
+      "page": "strategy\\.exclusions",
+      "what": "the table \"(المستبعد الآن|Left out now)\" had \\d rows and has 0",
+      "why": "What is left out stands as names behind a hatched bar, each under its kind with the reason, who and when, and what may be done about it; it is no table any more."
+    },
+    {
+      "page": "strategy\\.finds",
+      "what": "\"(النوع|مدى القرب منا|الترتيب|Kind|How close to us|Order|Sorted by|How close they are)\" \\(choice\\)",
+      "why": "The kind, the closeness and the order are chosen under More filters, with the count of those that are set beside it."
+    },
+    {
+      "page": "strategy\\.finds",
+      "what": "(عُثر عليه في|[Ff]ound on)|والمعروف|مما يُحتسب|what counts is known|of what counts|[Kk]nown of",
+      "why": "Each place stands once with its site and its fit, and beside it every time it was found: as what, on which day, how much of what counts is known, and what was answered."
+    },
+    {
+      "page": "strategy\\.finds",
+      "what": "^\\d+ \"(ما يدعمه|For)",
+      "why": "What speaks for a place is said once at the place, and not again at each time it was found."
+    },
+    {
+      "page": "strategy\\.finds",
+      "what": "0 \"(الكل|تطابق قوي|All|Strong match|دليل ضعيف|Weak lead)\"",
+      "why": "The counts of the finds stand in the tabs over the list, where each tab says how many it holds."
+    },
+    {
+      "page": "strategy\\.run$",
+      "what": "^(الخطوات|Steps)$|^(كل بحث بكلماته|Every search with its words|Each search with its words)|^(بحث|Search)\\. |^(قراءة موقع|Reading a site|Site read)|\"(بحث|Search) |^(تمت|Done)$",
+      "why": "The steps are parted by what they were: the words that were sent, each with its language, country and results, and beside them the sites under what came of the visit; how many were done stands at each step of the drawing."
+    },
+    {
+      "page": "strategy\\.run$",
+      "what": "^(Search|بحث).*20\\d\\d",
+      "why": "The page is called by its place in the centre, and what was looked for and when stand on it."
+    },
+    {
+      "page": "strategy\\.research",
+      "what": "the column \"(مصدرها|النتيجة|عدد النتائج|التكلفة|الوقت|Where from|Where each is from|Result|Results|Finds|Cost|Time|When|What came back|Answer)\"|\"(الوقت|Time|When|عدد النتائج|Results|Number of results)\"( stands|,)|10 \"(عرض الكل|Show all)\"",
+      "why": "The words that were sent are read once however often they left: each piece is underlined by where it is from, and in one line under it stand whom they were put to, what came back, what it cost and when."
+    },
+    {
+      "page": "strategy\\.research",
+      "what": "^(بطلب من|بدأه المركز|Asked by|Started by the center)|/strategy/research/runs/\\d+ was called",
+      "why": "A search stands in the row of what was looked for with how many finds it brought, its day and who asked for it, and leads to the same page."
+    },
+    {
+      "page": "strategy\\.research",
+      "what": "^(اللغات|Languages|اللغتان معاً إن لم تختر\\.|Both languages if none is chosen\\.)$|\"(العربية|الإنجليزية|Arabic|English)\" \\(checkbox\\)|\"(كلمات من ملف الشركة|كلماتك|الدول|عناوين للقراءة|تحديد حدود أخرى|Words of the profile|Words from the profile|Your own words|Your words|Countries|Addresses to read|Set other limits)\" \\(|^(اتركها فارغة ليختار المركز|خمس على الأكثر|ست على الأكثر|صفحات عامة، عشر|Leave it empty|Five at the most|Six at the most|At most|Public pages)",
+      "why": "The form asks what is looked for; the languages, the words, the countries, the addresses and other limits are folded in the same form and named on the fold."
+    },
+    {
+      "page": "strategy\\.research",
+      "what": "(المعتاد|Usual|As a rule|Normally).*(عمليات البحث|searches|pages)|^(field|act)?:? ?\"(ابحث عن شيء|Look for something).*\" is \"",
+      "why": "How many searches and pages a search may take at the most stands beside the button that begins one, with the sentence that the words are seen before they leave."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "^(الآن وقبل|«قبل»|Now and before|“Before”|\"Before\")|the (column|table) .*\"(الآن وقبل|Now and before)\"|^(لا تغيير بعد|No change yet)",
+      "why": "What it is and was stands in the drawing of its steps, with how far it moved and the value before; only what is alike is said in a line under it."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "^(التغييرات|Changes|لا يُعاد كتابة شيء فيها\\.|Nothing in it is written over\\.|Nothing here is written over\\.)$",
+      "why": "The list of changes stands on the page of whatever has changed, and is not there where nothing did."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "^(آخر مشاهدة|Last seen)$|\"(آخر مشاهدة|Last seen)\"|^(الصفحات #|Pages #)|\"(الصفحات وعمليات البحث|Pages and searches)|^(شوهد|Seen): #",
+      "why": "When it was seen last and when it is looked at next stand under how it is doing, and the pages it has used in a figure of their own; a nought of searches is not said."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "\"(العربية|الإنجليزية|Arabic|English) (والكويت|والبحرين|and Kuwait|and Bahrain)",
+      "why": "The searches for it are gathered by their words, with the first and the last day they were sent."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "30 KWD \"Tirazel Bright Serum",
+      "why": "The price and the name of the thing are two lines, and the size belongs to the name."
+    },
+    {
+      "page": "strategy\\.watchlist$",
+      "what": "(POST|PUT) /strategy/companies/1/watchlists/\\d+",
+      "why": "Follow something and Change the list stand at the head of the list as before and send the same; the tour stopped at its number of presses before it sent them."
+    },
+    {
+      "page": "strategy\\.watchlists",
+      "what": "(صفحات قُرئت هذا الشهر|Pages read this month|الشركة كلها|The whole company|لم يُشاهد منذ مدة طويلة|Not seen for|آخر تغيير|Last change)|^(متوقفة مؤقتاً|Paused)$",
+      "why": "A list is its name with a mark for every thing on it by how that stands, who looks after it and its last change; how much was read is one figure for all lists over them, and stands for each list with its rules on its own page."
+    },
+    {
+      "page": "strategy\\.watchlists",
+      "what": "18:00 \"(شوهد|Seen)",
+      "why": "The day it was seen is said with its hour once in the list of what changed."
+    },
+    {
+      "page": "strategy\\.budget",
+      "what": "\"(بحسب نوع العمل هذا الشهر|By kind of work this month) ",
+      "why": "What the money went to stands open under its own name, and is no fold any more."
+    },
+    {
+      "page": "strategy\\.budget",
+      "what": "\"(حالات فشل|الحد الأقصى|من|التكلفة|الطلبات المدفوعة|وحدات النص|USD في الشهر|ما استُخدم حتى الآن|عمليات البحث|Failures|Most in|At most|Most|Of|Cost|Paid calls|Paid requests|Units of text|Text units|USD a month|What was used|Used so far|Searches)[^\"]*\", \\d+ times before",
+      "why": "Each limit stands once on its scale with what was used, what is left and what is expected; a nought of paid calls is not said for each kind of work, and the ceilings over several companies have a region of their own."
+    },
+    {
+      "page": "strategy\\.find$",
+      "what": "100 \"(من|Of|Out of)\"|\"(عُثر عليه في|Found on)\", 1 times",
+      "why": "How well it fits is said once in the middle of the rose, and the day it was found in the line about it."
+    },
+    {
+      "page": "strategy\\.knowledge",
+      "what": "\"(اختيار كل ما في الصفحة|Choose all on the page|Tick all on the page)\" \\(checkbox\\)|\"(خيارات أخرى|More filters|Other choices)[^\"]*\"|\"(صفحة من|Page of)\"|^(كل الأقسام|Every part|All parts|لا بيان يطابق ما اخترته\\.|No statement fits what you chose\\.)$|\"(الحالة|State)\" of the table",
+      "why": "What waits is ticked by itself, by its shelf or all at once on the lime tile; the choices stand over the shelves, and all of them are on one page."
+    },
+    {
+      "page": "strategy\\.knowledge",
+      "what": "^(ما سيغيّره الإصدار التالي|الإصدار #|ينتظر التأكيد|استُبدل|لا تعارض بين المصادر\\.|What the next version (would|will) change|Version #|Waits for confirmation|Replaced|No sources disagree\\.)$|\"(ما تغيّر منذ الإصدار|What changed since version)",
+      "why": "The versions stand on a line in the order they were made, and what the next one would say otherwise is read beside the button that makes it; where no sources disagree nothing is said of it."
+    },
+    {
+      "page": "strategy\\.knowledge",
+      "what": "^(من (التكاليف|استلام|المخزون|مركز|سجلات|الملف)|تقديري|نطاق الأسعار|أدنى متوسط|أكثر الموردين|مستنتج|ألمانيا|الأكثر مبيعا|مدد التوريد|نشاط|حتى #|أولوية|ميزانية النمو|For everything new|المخاطرة|No new market|الطاقة|سبب اختيار|From the|Estimated|Range of prices|Price range|The lowest|The suppliers|Worked out|Concluded|Germany|Best sellers|Lead times|Activity|Until #|Growth budget|Risk|Capacity|Why customers)|\"(تكلفة المبيعات|ما وصل في موعده|من KWD|أدنى متوسط|قيمة المخزون|حتى يُقاس|البيان|أكثر الموردين|Cost of sales|Arrived on time|From KWD|The lowest|Value of stock|Stock value|Until measured|Statement|The suppliers|بيانات|Statements|Facts)|\"(المكمّلات الغذائية|Food supplements)\"",
+      "why": "The statements lie on shelves by what they are about, those that wait on the tab that is named so and the others behind the blocks of what is known; each opens with its source, its days and its value as before. The tour stood on another shelf."
+    },
+    {
+      "page": "strategy\\.knowledge",
+      "what": "^(act|)[^\"]*\"(إلغاء|رفض|إنشاء الإصدار|Cancel|Refuse|Make the version)\", \\d+ times",
+      "why": "Each act stands once, at what it changes; one form is open at a time."
+    },
+    {
+      "page": "strategy\\.knowledge",
+      "what": "\"(النشاط|الاسم \\(بالعربية\\)|الاسم \\(بالإنجليزية\\)|الدولة \\*|Activity|Name \\(In Arabic\\)|Name \\(In English\\)|Country \\*)\" \\(",
+      "after": "تصحيح|Correct",
+      "why": "The form that corrects a statement asks for the fields of its own kind, and the tour corrected one of another kind."
+    },
+    {
+      "page": "strategy\\.knowledge",
+      "what": "\"(رفع جدول|Bring a table)\" \\(button\\)",
+      "why": "A table is brought at the head of the list of tables, under the tab of what was brought."
+    },
+    {
+      "page": "strategy\\.run$",
+      "what": "^(Read a site\\.|What was found$)",
+      "why": "The sites stand under what came of the visit, and what was found is the last step of the drawing with the way to its finds beside it."
+    },
+    {
+      "page": "strategy\\.research",
+      "what": "^(Both, if you tick none|Up to (five|six))|the column \"Where they are from\"",
+      "why": "The hints stand in the folded part of the same form, and each piece of the words is underlined by where it is from."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "^(Before is what stood there|Nothing in it is ever rewritten)|\"(Arabic|English) Kuwait Answered\"",
+      "why": "What it is and was stands in the drawing of its steps, the changes on the page of whatever has changed, and the searches for it are gathered by their words."
+    },
+    {
+      "page": "strategy\\.watchlists",
+      "what": "\"This list opens narrowed",
+      "why": "The days are chosen over the list of changes, and one year is shown where the last days held nothing."
+    },
+    {
+      "page": "strategy\\.budget",
+      "what": "\"(Tokens|Calls or pages)\", \\d+ times before",
+      "why": "Each limit stands once on its scale with what was used and what is left; a nought is not said for each kind of work."
     }
   ]
 }

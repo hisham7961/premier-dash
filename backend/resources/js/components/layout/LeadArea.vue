@@ -77,7 +77,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
             -->
             <dd class="big" :class="[fact.tone ? `area__fact--${fact.tone}` : null, { 'area__fact--word': fact.isWord }]">
               <template v-if="fact.text !== undefined">{{ fact.text }}</template>
-              <component :is="fact.to && openable(fact.to) ? RouterLink : 'span'" v-else v-bind="fact.to && openable(fact.to) ? { to: openable(fact.to), 'aria-label': fact.label } : {}"><FigureText :metric="fact.metric" :kind="fact.kind ?? 'money'" :show-currency="!isSaid(fact.metric)" /></component>
+              <component :is="fact.to && openable(fact.to) ? RouterLink : 'span'" v-else v-bind="fact.to && openable(fact.to) ? { to: openable(fact.to) } : {}"><span v-if="fact.to && openable(fact.to)" class="sr-only">{{ fact.label }}{{ ' ' }}</span><FigureText :metric="fact.metric" :kind="fact.kind ?? 'money'" :show-currency="!isSaid(fact.metric)" /></component>
               <ChangeBadge v-if="fact.change" class="area__moved" v-bind="fact.change" />
             </dd>
           </div>

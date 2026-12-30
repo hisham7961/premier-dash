@@ -33,7 +33,7 @@ const drawn = computed(() => {
       <rect :x="drawn.end" y="22" :width="Math.max(0, drawn.now - drawn.end)" :height="height - 48" rx="10" fill="url(#course-unseen)" />
       <path :d="`${drawn.line}V${height - 26}H${drawn.points[0].x}Z`" class="under" />
       <path :d="drawn.line" class="line" />
-      <g v-for="one in drawn.points" :key="one.at"><circle :cx="one.x" :cy="one.y" r="6" /><text :x="Math.max(one.x, 2)" :y="one.y - 14">{{ one.says }}</text></g>
+      <g v-for="(one, at) in drawn.points" :key="one.at"><circle :cx="one.x" :cy="one.y" r="6" /><text :x="at === 0 ? Math.max(one.x, 2) : one.x + 12" :y="one.y - 14">{{ one.says }}</text></g>
       <circle :cx="drawn.end" :cy="drawn.points.at(-1).y" r="10" class="last" />
       <text x="2" :y="height - 6" class="day">{{ days[0] }}</text><text v-if="drawn.end > 180 && drawn.end < width - 190" :x="drawn.end" :y="height - 6" text-anchor="middle" class="day">{{ days[1] }}</text><text :x="width - 2" :y="height - 6" text-anchor="end" class="day">{{ days[2] }}</text>
     </svg>

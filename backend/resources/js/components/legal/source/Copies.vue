@@ -11,7 +11,7 @@ import ReadWords from './ReadWords.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
-import { inLocale } from '../../../lib/bilingual.js';
+import { calledBy, inLocale } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -55,7 +55,7 @@ const open = (row) => { reading.value = { title: inOneLine([inLocale(props.sourc
           <span v-if="row.addresses_an_assistant" class="flag"><StatusChip tone="warning" :label="t('legal.source.aimedShort')" /></span>
         </template>
         <template #cell-acts="{ row }">
-          <span><UiButton v-if="canBeRead(row)" variant="ghost" size="sm" :aria-label="t('legal.source.readOf', { name: when(row) })" @click="open(row)">{{ t('legal.source.read') }}</UiButton></span>
+          <span><UiButton v-if="canBeRead(row)" variant="ghost" size="sm" :aria-label="calledBy(t('legal.source.read'), t('legal.source.readOf', { name: when(row) }), when(row))" @click="open(row)">{{ t('legal.source.read') }}</UiButton></span>
         </template>
       </DataTable>
       <p v-else-if="source.text_is_permitted" class="none">{{ t('legal.source.copiesNone') }}</p>

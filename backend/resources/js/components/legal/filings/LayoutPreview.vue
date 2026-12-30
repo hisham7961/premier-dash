@@ -44,11 +44,11 @@ const said = computed(() => [
     </template>
     <ResourceState v-else :resource="preview" :rows="4">
       <template v-if="shown">
-        <div v-if="shown.text !== null" class="file" role="region" tabindex="0" :aria-label="t('legal.filing.layouts.preview')">
+        <div v-if="shown.text !== null" class="file" role="group" tabindex="0" :aria-label="t('legal.filing.layouts.preview')">
           <pre v-if="ruler" dir="ltr" class="file__ruler" aria-hidden="true">{{ ruler }}</pre>
           <pre dir="ltr">{{ shown.text }}</pre>
         </div>
-        <div v-else class="file" role="region" tabindex="0" :aria-label="t('legal.filing.layouts.preview')">
+        <div v-else class="file" role="group" tabindex="0" :aria-label="t('legal.filing.layouts.preview')">
           <table dir="ltr">
             <tbody>
               <tr v-for="(row, at) in shown.rows" :key="at">

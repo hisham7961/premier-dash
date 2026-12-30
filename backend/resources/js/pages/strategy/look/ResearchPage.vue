@@ -113,7 +113,7 @@ const { isSaid, usual } = useUsualState(() => rows.value);
         <GapsNote v-if="answer.data.readiness.gaps.length > 0" :gaps="answer.data.readiness.gaps" />
         <h3 v-if="words.length > 0" class="words__title">{{ word('mayUse') }}</h3>
         <dl v-if="words.length > 0" class="words"><div v-for="one in words" :key="one.section"><dt>{{ one.name }}</dt><dd><q v-for="text in one.list" :key="text"><bdi>{{ text }}</bdi></q></dd></div></dl>
-        <WaysOut :ways="answer.data.ways" />
+        <WaysOut counted :ways="answer.data.ways" />
       </template>
     </CenterRegion>
 
@@ -144,7 +144,8 @@ const { isSaid, usual } = useUsualState(() => rows.value);
 .ways { display: flex; align-items: baseline; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-2); }
 .ways b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .words__title { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); }
-.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0 0 var(--space-4); }
+.words { columns: 14rem 4; column-gap: var(--space-5); margin: 0; }
+.words div { break-inside: avoid; padding-block-end: var(--space-4); }
 .words dt { font-size: var(--type-1); color: var(--text-3); }
 .words dd { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-read); }
 </style>

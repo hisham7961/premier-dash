@@ -1244,24 +1244,19 @@
   "web:legal.agreement": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What did this agreement come to, and does its file hold?",
       "leads": "One head: the agreement and what it came to in the period, or how its file stands where nothing can be worked out; what it lacks on its corner.",
-      "why": "The state of the file led with the amount on a block beside it; what a reader opens an agreement for is the amount, so it is said first, and the terms are a paper at the side."
+      "why": "What a reader opens an agreement for is the amount, so it is said first, and the terms are a paper at the side. An entry or a proof that is taken off is named in the form that asks, and whose books are read stands at the foot."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "part:legal/crossBorder/EvidenceTable": "What proves it, against what was kept of each.",
       "part:legal/crossBorder/ReliefHere": "Whether a treaty lowers the tax here.",
       "part:legal/crossBorder/WithholdingAnswer": "What was worked out of the tax withheld."
-    },
-    "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The amount of the period is the answer, on the dark head with its currency beside it; terms, entries, proofs and the tax withheld each have a sheet, and a missing proof is marked without shouting."
     }
   },
   "web:legal.agreements": {
@@ -1464,32 +1459,24 @@
   "web:legal.decision": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What was decided, from when, and is it proven?",
       "leads": "One head: the decision with its kind, the day it takes effect and how it stands; the papers and the decisions near it in the row under it.",
-      "why": "The name, the day and the standing were read in three places; one piece holds them, and what the decision changed follows at once."
+      "why": "The name, the day and the standing were read in three places; one piece holds them, and what the decision changed follows at once. Each act names the decision, or the answer of the authority, that it is done to."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:legal.dividend.payment.add": {
         "words": "A payment of a dividend: to whom, on which day, what reached them, the tax held back and the reference of the bank.",
         "looked": "dl3, in the browser at 1440 in English: on the decision that pays a dividend."
       },
-      "dialog:legal.dividend.payment.back": {
-        "words": "A payment written down by mistake is taken back with the reason; it stays on record and what it paid is open again.",
-        "looked": "dl3, in the browser at 1440 in Arabic and at 390 in English, dark: the answer of the server with one payment added to it by hand, because the invented data holds none."
-      },
+      "dialog:legal.dividend.payment.back": "A payment written down by mistake, named with whom it went to, its day and its amount, is taken back with the reason and stays on record.",
       "part:legal/governance/DividendSection": "What was paid of a dividend against what was decided.",
       "part:legal/governance/MeetingSection": "The meeting it was decided at.",
       "part:legal/governance/ProofSection": "What the authority did, with its papers."
-    },
-    "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The day it was decided is the largest thing, its facts in two short columns beside it, and the ground of the tile next to them tells a draft from one that has effect. What the authority did follows on its own sheet."
     }
   },
   "web:legal.document": {
@@ -1594,14 +1581,14 @@
   "web:legal.entity": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Who is this company, what runs out first, and what does its record lack?",
       "leads": "What runs out first on a line of days; what the record lacks stands on the signal with its act, and who owns it and who may sign beside.",
-      "why": "Each part of the record opens with an answer of its own, and what nobody recorded is said once in place of a line for every empty field."
+      "why": "Each part of the record opens with an answer of its own. Where a tile names the owners, the capital, the directors or the banks, the rows under it add only since when, who checked it and the acts; and every form names the record, the entry or the month it is about."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:StatementsSection.which": "The three statements of the entries are tabs over one sheet, as before.",
@@ -1621,28 +1608,19 @@
         "looked": "dl3, in the browser at 1440 in Arabic, on the books of the third company: the right to say so was added to the answer by hand."
       },
       "dialog:legal.books.complete.expect": "What a month has to hold to count as complete: an entry to an account or a paper of its balance, how often, and from which month.",
-      "dialog:legal.books.complete.noLonger": "An expectation of the books ends from a month on, with the reason.",
-      "dialog:legal.books.hand.*": {
-        "words": "The steps of an entry on its way into the books, each asked once with what follows: marked as reviewed, approved, or sent back with the reason.",
-        "looked": "dl3, in the browser at 1440 in English: mark as reviewed, approve and send back, on the books of the third company."
-      },
+      "dialog:legal.books.complete.noLonger": "An expectation of the books ends from a month on, with the reason; what was expected, and how often, is named over it.",
+      "dialog:legal.books.hand.*": "The steps of an entry on its way into the books, each asked once with what follows and under the name and the amount of the entry it is about.",
       "dialog:legal.books.add": "A file of entries is added to the books: the file, the period it covers and where it came from.",
       "dialog:legal.books.hand.hand-in": "Handing a prepared entry in for review is asked once; from then on another person looks at it.",
       "dialog:legal.books.close.*": {
         "words": "An entry or a file that never counted is discarded; the question says that a typed draft is deleted and a file stays on record as discarded.",
         "looked": "dl3, in the browser at 1440 in English: discard, on the books of the third company."
       },
-      "dialog:legal.books.complete.*": {
-        "words": "Under a month: a balance entered from a paper, with the account, the side and the document, and a note of something missing with what it is about.",
-        "looked": "dl3, in the browser at 1440 in English: a balance from a paper and a note of something missing, on the books of the third company."
-      },
+      "dialog:legal.books.complete.*": "Under a month, which the form names: a balance entered from a paper, which has to be in the archive, a note of something missing, and the approval of the month.",
       "dialog:legal.books.entry.add": "One entry by hand: its day, its amount, the account it goes to and the one it comes from; what it was for and its paper stand behind one line.",
-      "dialog:legal.books.entry.reverse": "An approved entry is reversed by a second entry, with the day and the reason.",
+      "dialog:legal.books.entry.reverse": "An approved entry, named with its day and its amount, is reversed by a second entry, with the day and the reason.",
       "dialog:legal.books.months.quiet": "Somebody says that nothing was booked from one month to another, with the paper that shows it.",
-      "dialog:legal.books.months.takeBack": {
-        "words": "The word that nothing was booked is taken back with the reason, and the months are unknown again.",
-        "looked": "dl3, in the browser at 1440 in Arabic: one such word for three months was added to the answer by hand."
-      },
+      "dialog:legal.books.months.takeBack": "The word that nothing was booked in the months named here is taken back with the reason, and they are unknown again.",
       "dialog:legal.owners.transfer.title@OwnershipPart": {
         "words": "Where no decision to transfer a share is on record, the question says that a share changes hands by a decision and offers to write it down.",
         "looked": "dl3, in the browser at 1440 in English: from the ownership of the first company, which has no such decision."
@@ -1655,7 +1633,7 @@
         "words": "A work of the life of the company is started: the day it starts and its steps, each of which can be left out before the start and not added after it.",
         "looked": "dl3, in the browser at 1440 in English: the closing of the first company, with its six steps."
       },
-      "dialog:legal.lifecycle.giveUp": "An open work is given up with the reason; its steps stay on record as they were.",
+      "dialog:legal.lifecycle.giveUp": "An open work is given up with the reason; the form names the work, and its steps stay on record as they were.",
       "dialog:useLifecycleActs.isBlocked": {
         "words": "Who has a step, when it is due and where it stands: not started, under way or held up.",
         "looked": "dl3, in the browser at 1440 in English: on the step that waits in the forming of the fourth company."
@@ -1668,7 +1646,7 @@
         "words": "A company whose formation is complete is entered as registered: its number, the day and its form.",
         "looked": "dl3, in the browser at 1440 in Arabic and at 390 in English, dark: the formation was made complete in the answer by hand."
       },
-      "dialog:legal.succession.add@useLifecycleActs": "Where no decision of a takeover or merger is on record, the question says so and closes.",
+      "dialog:legal.succession.add@useLifecycleActs": "Where no decision of a takeover or merger is on record, the question says so and opens the form that writes one, as the transfer of a share does.",
       "dialog:legal.succession.add@useLifecycleActs~2": "A takeover or a merger: which company follows which, on what day, and the decision behind it.",
       "dialog:legal.record.never.title@useLifecycleActs": "A company that was entered and never came to be is marked so, with the reason; its record stays readable.",
       "filter:BooksComplete": "The year is chosen over the drawing of its months.",
@@ -1699,11 +1677,6 @@
       "part:legal/entity/TimelineSection": "Everything that happened, on one line down the sheet.",
       "part:legal/entity/WhoPart": "Its particulars as a plate with the registration number large; what waits for approval on the signal.",
       "part:legal/entity/YearOfMonths": "The year as twelve months, the one that is open marked."
-    },
-    "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "Seen part by part, from the overview to the life of the company: each has its own lead (the registration number, who may sign as bands, the owners as shares, the year as months), what waits for approval is on lime, and the months of the year read without touching each other in Arabic."
     }
   },
   "web:legal.entity-access": {
@@ -1860,7 +1833,7 @@
       "on": "2026-12-30",
       "question": "Which part am I at, and what does it still lack?",
       "leads": "The part that is open by its name, with its place among the parts and the marks of how far each came; the next step stands on the signal.",
-      "why": "The parts stand as a rail beside the sheet. What the part still lacks is read on the signal, right over the button that says the part is done, and is no sheet of its own any more."
+      "why": "The parts stand as a rail beside the sheet, and what the part still lacks is read on the signal over the button that says it is done. A company of Odoo is confirmed under its own name, with how it is connected."
     },
     "seen": {
       "by": "dl3",
@@ -1874,11 +1847,6 @@
       "dialog:legal.onboarding.later": "A part is put off, with what it waits for.",
       "dialog:legal.onboarding.finish": "The adding of the company is finished; the question says what is still missing and that it can be filled in later in its record.",
       "steps:OnboardingStepsPage": "The parts as a rail beside the sheet, each with how far it came."
-    },
-    "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The nine parts stand as a rail at the side, the open one is named large over its nine marks, and the lime says what it still lacks right over the two buttons, done and put off. It all fits one window."
     }
   },
   "web:legal.redacted-copy": {
@@ -1910,7 +1878,7 @@
       "on": "2026-12-30",
       "question": "Who is related to us, what was done with each, and whom has nobody checked?",
       "leads": "Each party with why it is one and what was sold, bought, received and paid with it as bands on one scale; those nobody checked stand on the signal, each with its act.",
-      "why": "The lead was a count over dots with the parties as plates under it; the parties are the answer and now stand in it. A party is confirmed where it is named as not checked, and the links between the companies stand under that in the first window."
+      "why": "The parties are the answer and stand in the lead with their bands, in place of a count over dots. One that nobody checked is confirmed where it is named, and approving or ending a link names the two companies and what the link is for."
     },
     "seen": {
       "by": "dl3",
@@ -1919,34 +1887,24 @@
     "with": {
       "part:legal/crossBorder/LinkRows": "The links between our own entities, a row for each with its purpose.",
       "part:legal/crossBorder/PartyPlates": "The parties in the lead, a line each with the bands of what was done with it."
-    },
-    "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The parties are the answer: each with why it is related and four coloured bands of what passed. The two nobody checked stand on lime with their act, the links between the companies under them. A role without the right gets one calm sentence."
     }
   },
   "web:legal.related-party": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Do our books and theirs agree about this party?",
       "leads": "One head: the party, how many entries do not agree, and the two accounts against each other; who declared the relationship on its corner with the act.",
-      "why": "The party was named in a sentence over the page; its name now heads the piece that compares the books, and what is on record of it stands beside its dealings."
+      "why": "The party was named in a sentence over the page; its name now heads the piece that compares the books. Pairing names our entry before the other is chosen, taking a pair apart names both, and whose books are read stands at the foot."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "part:legal/crossBorder/LedgerTable": "The two accounts side by side inside the lead.",
       "part:legal/crossBorder/LedgerTotals": "What one side recorded of one movement, for each set of books and each currency.",
       "part:legal/crossBorder/PairRows": "What does not agree, a row for each pair with what is missing on which side."
-    },
-    "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "How many entries do not agree leads, beside the two ledgers read side by side; what is not known in theirs is said in words and not as zero. The state of the party and its acts are on the lime corner. A number that is not in the register gets a page of its own words."
     }
   },
   "web:legal.settings": {

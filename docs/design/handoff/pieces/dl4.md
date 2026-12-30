@@ -12,3 +12,4 @@ What to watch:
 - A study of a country is options and ranges with what is not known said openly, its steps in the order they have to be done.
 - The portal is the room of a guest: it says in one glance whose house it is, what is asked and by when; it never names what the guest may not see, and works on a phone from the first page to the handing in. `portal.*` is opened as the adviser and not as the owner.
 - No right, no wall between companies, no reading and no step of approval changes.
+- `pack` still has its layout of before.

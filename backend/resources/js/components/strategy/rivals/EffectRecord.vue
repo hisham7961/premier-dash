@@ -10,6 +10,7 @@ import ForecastChart from '../../ForecastChart.vue';
 import LawCard from '../LawCard.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import Piece from '../../layout/Piece.vue';
 import PriceMove from './PriceMove.vue';
 import PlainForm from '../../legal/PlainForm.vue';
 import RecordState from '../../legal/RecordState.vue';
@@ -103,6 +104,11 @@ const suppose = [
           </span>
           <WatchOutlook v-if="of === 'outlook' && nature.value === 'to_watch'" :outlook="about" />
         </template>
+        <template v-if="forecast" #under>
+          <Piece as="div" class="course"><ChartFigure :title="word('chart')" :days="forecast.days" :unit="forecast.currency" :method="forecast.how">
+            <ForecastChart :history="forecast.history" :points="forecast.points" :currency="forecast.currency" :currency-decimals="forecast.decimals" :grain="forecast.grain" :label="word('chart')" />
+          </ChartFigure></Piece>
+        </template>
         <template #beside>
           <CenterRegion :title="word('title')" :subtitle="word('note')">
             <NothingYet v-if="effect.data.value.meta.withheld" :text="word('withheld')" />
@@ -112,11 +118,6 @@ const suppose = [
         </template>
       </SaidRecord>
 
-      <CenterRegion v-if="forecast" :title="word('chart')">
-        <ChartFigure :title="word('chart')" :days="forecast.days" :unit="forecast.currency" :method="forecast.how">
-          <ForecastChart :history="forecast.history" :points="forecast.points" :currency="forecast.currency" :currency-decimals="forecast.decimals" :grain="forecast.grain" :label="word('chart')" />
-        </ChartFigure>
-      </CenterRegion>
       <ResponseChoices :about="{ [of]: about.id }" :responses="one.responses" :suppose="supposed" @chosen="$emit('chosen', $event)" />
       <LawCard v-if="one.law" :standing="one.law.standing" :title="word('law', { country: countryName(one.law.country, locale) })" />
     </template>
@@ -129,5 +130,7 @@ const suppose = [
 .ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+/* The course stands under what it says, in the column of the lead. */
+.course { padding: var(--space-4) var(--space-5); }
 .suppose { margin-block-start: var(--space-4); }
 </style>

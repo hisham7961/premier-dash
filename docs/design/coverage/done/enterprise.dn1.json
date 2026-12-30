@@ -153,6 +153,13 @@
       "words": "Lead, lime and one or two colours grip into each other and end on one line; where a figure stands alone it is told on the lead and the page is not a third of one colour."
     }
   },
+  "part:enterprise/opening/WaitingOpening": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The leading place in dark, the one beside it with its bent corner and the smaller ones wait in the outline the answer will have, wide and on a phone, so nothing jumps when it comes."
+    }
+  },
   "web:enterprise": {
     "rethought": {
       "by": "dn1",
@@ -198,6 +205,11 @@
         "words": "What it came to and why, and what closing it means",
         "looked": "dn1, in the test of the page; the matters of the invented business end elsewhere and cannot be closed"
       }
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "One day open stands as large as it matters, and on the lime are the two things one can do: open the matter where it stands, or put it off. Who tells of it and what the score loses by it stand below, and a matter that is not there says so."
     }
   },
   "web:enterprise.commerce": {
@@ -247,6 +259,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Improvements, what they were worth and where work is held up each lead with a figure of their own, and a gain nobody proved is told as a range. The procedures read as steps on a phone. Three of its views carry the same three sentences on the lime, which the server sends."
     }
   },
   "web:enterprise.integrations": {
@@ -296,6 +313,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "What would change stands in the signed words, and beside it who asks and why, over one button that reads and decides. A line above the button says that nothing has changed yet and that somebody else must agree; the dialog holds the same words and both answers."
     }
   },
   "web:enterprise.settings": {
@@ -327,6 +349,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Seventy staves of seventy-six in coral say how late buying is before a word is read, and what runs out first is named with its day. A consignment shows its way, its cost by kind and the same to the last digit under it; a suspect lot still leads to its orders and to a file."
     }
   },
   "web:enterprise.technology": {
@@ -340,6 +367,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Nine seats of twenty-five are lit and sixteen are dark, incidents hang on the days they happened, and calls stand by the source that made them. A project nothing is connected to asks for one step in place of six empty figures. Services keep their two outages quiet once they are over."
     }
   },
   "web:enterprise.treasury": {
@@ -353,6 +385,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "All views in Arabic beside the release before: what is bound lies as ten bands by the time it falls due, late in coral with its amount readable inside, and the oldest of 206 orders named on the lime beside it. Budgets past their plan show the plan as a line inside the bar. Money that is held stands apart from money in the books."
     }
   },
   "web:enterprise.weights": {
@@ -372,6 +409,11 @@
         "words": "The weights of one score as fields, the least that has to be known and why; it says that somebody else approves them",
         "looked": "dn1, opened from a kind of company, wide in Arabic and on a phone in English on black"
       }
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Five kinds of company under each other in one set of colours: it is seen at a glance that a holding is weighed by few things and a shop by many. Where ten boxes stood, the scores with parts of their own are now six smaller tiles, and each offers to propose others."
     }
   }
 }

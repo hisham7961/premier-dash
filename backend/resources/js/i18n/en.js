@@ -13013,6 +13013,7 @@ export default {
         overdue_90_plus: 'Over 90 days',
         ageingCredit: 'In credit',
         ageingTotal: 'Total',
+        withheld: 'Not open to your role',
         // The count of settled invoices behind a customer's payment habit, in the slowest
         // payers table. Written as "finance.invoices" on the page and missing from both
         // dictionaries, so the heading printed the dotted key itself.

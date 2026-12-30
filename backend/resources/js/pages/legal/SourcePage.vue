@@ -111,7 +111,7 @@ function corrected(answer) {
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.source.notHere')" :body="t('legal.source.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <template #coming="{ state, told }"><PageComing :state="state" :told="told" @retry="record.load()" /></template>
-      <ResourceState v-if="isEvidence" :resource="seen" :rows="8"><FoundSource v-if="seen.data.value" :found="seen.data.value" :place="source.jurisdiction" @changed="reload" /></ResourceState>
+      <ResourceState v-if="isEvidence" :resource="seen" :rows="8"><FoundSource v-if="seen.data.value" :found="seen.data.value" :place="source.jurisdiction" @changed="reload"><Copies :source="source" :copies="copies" :may-bring="mayKeep" @changed="reload" /></FoundSource></ResourceState>
       <Gripping v-else form="step" :wide="7">
         <template #lead="{ grips }">
           <Tile rank="lead" class="reads" :title="t('legal.source.reading')" :wide="12" :grips="grips">
@@ -139,10 +139,10 @@ function corrected(answer) {
         </Tile>
       </Gripping>
 
-      <Sheet>
-        <TextsOnRecord v-if="!isEvidence" :source="source" :meta="meta" @changed="reload" />
+      <Sheet v-if="!isEvidence">
+        <TextsOnRecord :source="source" :meta="meta" @changed="reload" />
         <Copies :source="source" :copies="copies" :may-bring="mayKeep" @changed="reload" />
-        <SourceCare v-if="!isEvidence" :source="source" @changed="reload" />
+        <SourceCare :source="source" @changed="reload" />
         <SheetPart v-if="settled.length > 0 || changes.error.value" :title="t('legal.source.itsChanges')" beside>
           <ResourceState :resource="changes" :rows="2"><ChangeRows :changes="settled" of-one /></ResourceState>
         </SheetPart>

@@ -14,10 +14,10 @@
  * the margin holds what it comes to, what belongs to it and where it is filed.
  * `reads` sets the text of a paper that is read and not looked up. `foot` stands under an edge line.
  */
-import { provide, useId } from 'vue';
+import { computed, provide, useId } from 'vue';
 import NoteLine from '../ui/NoteLine.vue';
 
-defineProps({
+const props = defineProps({
     title: { type: String, default: null },
     period: { type: String, default: null },
     /** What changes how it is read: in one line, in sight. */
@@ -32,6 +32,8 @@ defineProps({
 
 const heading = useId();
 provide('table.named', { 'aria-labelledby': heading });
+// With no name of its own its parts stand where that name would: the names of a page go down one step at a time.
+provide('sheet.step', computed(() => (props.title ? null : props.level)));
 </script>
 
 <template>

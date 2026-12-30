@@ -55,7 +55,7 @@ const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
       <template #cell-score="{ row }"><span v-if="row.score" class="points"><bdi class="score">{{ isolateFigures(t('strategy.parts.score.of', { value: row.score })) }}</bdi><small v-if="row.span">{{ isolateFigures(row.span) }}</small></span><span v-else class="none">{{ word('noScore') }}</span></template>
       <template #cell-known="{ row }"><span class="num">{{ row.known }}</span></template>
       <template #cell-law="{ row }"><StatusChip :tone="LAW[row.one.law.state] ?? 'neutral'" :label="t(`strategy.parts.law.states.${row.one.law.state}`)" /></template>
-      <template #cell-why="{ row }"><UiButton size="sm" variant="ghost" :aria-pressed="open?.market.id === row.id" :aria-label="word('whyOf', { market: row.name })" @click.stop="show(row.id)">{{ word(open?.market.id === row.id ? 'isOpen' : 'show') }}</UiButton></template>
+      <template #cell-why="{ row }"><UiButton size="sm" variant="ghost" :aria-pressed="open?.market.id === row.id" :aria-label="`${word(open?.market.id === row.id ? 'isOpen' : 'show')}: ${row.name}`" @click.stop="show(row.id)">{{ word(open?.market.id === row.id ? 'isOpen' : 'show') }}</UiButton></template>
     </DataTable>
     <section v-if="open" ref="beneath" class="why" :aria-label="word('whyOf', { market: nameOf(open.market) })">
       <ScoreCard :key="open.market.id" :title="nameOf(open.market)" :score="open.score" :name-of="partName" :as-of="day" />

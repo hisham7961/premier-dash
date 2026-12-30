@@ -47,15 +47,14 @@ const WORD = /[A-Za-z][A-Za-z\d]*(?:[-\/._][A-Za-z\d]+)*/;
  * last full stop belongs to nobody in a line that runs the other way, and is painted before the name. A number alone ends the
  * name, for what follows a name in a sentence is as often an amount; a number with its measure ("Bright Serum 30 ml") is the size
  * of the thing named and stays in it, or the line shows "ml 30 Bright Serum". A currency code is no measure.
+ * The short form of what a business is ("Cedarline Medical Supplies Co.") is written with its stop, which is no end of a sentence.
  * After "of" a number alone is a part of it too, as in "Box of 24".
  * A question asked in Latin letters keeps its mark: Arabic has one of its own, and this one would be painted at the far end.
  */
 const PART = /[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-\/._][A-Za-z\d]+)*/;
-const SHORT = /(?:[A-Za-z]\.){2,}/;
+const SHORT = /(?:[A-Za-z]\.){2,}|(?<![A-Za-z\d])(?:Co|Ltd|Inc|Corp|Est|Bros|Pvt|Pte)\.(?![A-Za-z\d])/;
 const SIZE = / \d[\d.,]*(?: \d[\d.,]*)* (?:[A-Za-z][a-z]+|[glmL])(?![A-Za-z])/;
-/** The full stop of a shortened word at the end of a name is part of the name: "Cedarline Medical Supplies Co.". */
-const POINT = /(?:(?<= (?:Co|Ltd|Inc|Corp|Est|Bros))\.)?/;
-const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:[?!]?[,:;]? (?:& )?(?:${SHORT.source}|${PART.source}|(?<= of )\\d+)|${SIZE.source})+${POINT.source}[?!]?)`);
+const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:[?!]?[,:;]? (?:& )?(?:${SHORT.source}|${PART.source}|(?<= of )\\d+)|${SIZE.source})+[?!]?)`);
 /* A whole address, or the beginning of one: its strokes and its colon stay on the side they were written on. */
 const ADDRESS = /https?:\/\/(?:[^\s\u0590-\u08ff\u2066-\u2069«»"']*[A-Za-z\d\/])?/;
 const WORD_OR_FIGURE = new RegExp(`${ADDRESS.source}|${WORD.source}|${FIGURE.source}`, 'g');
@@ -157,4 +156,18 @@ export function isolateFigures(text) {
     out += inside;
 
     return out + plain.replace(pieces, fence);
+}
+
+const ARABIC_NAME = /[\u0600-\u06ff][\u0600-\u06ff'’]*(?:[ \d.,\-]*[\u0600-\u06ff][\u0600-\u06ff'’]*)*/g;
+
+/**
+ * A whole sentence in the reader's language, whatever script the names in it have and whichever of them it begins with. In a
+ * line that runs to the right the Arabic names are set apart and not the words around them: fencing « has a new channel » would
+ * leave two Arabic names with nothing but a space between them, and the line would read from its end.
+ */
+export function sentenceIn(text, locale) {
+    if (typeof text !== 'string' || text === '') return text;
+    if (locale === 'ar') return `\u200F${isolateFigures(text)}`;
+
+    return `\u200E${RUNS_THE_OTHER_WAY.test(text) && !/[\u2066-\u2068]/.test(text) ? text.replace(ARABIC_NAME, (name) => `\u2067${name}${PDI}`) : text}`;
 }
