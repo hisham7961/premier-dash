@@ -424,6 +424,11 @@
     "with": {
       "filter:ApprovalsPage@ApprovalsPage": "The states are the lenses of the register, the opening one first.",
       "part:legal/approvals/RequestList": "What is asked and under it the reason, whose it is and who asked beside it, and one press at the end of the line; those for others follow with one sentence why."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "74 as one band cut by how long they have waited, with the four ages named under it, and the 66 that are mine to decide on lime in the corner. A reader who decides nothing gets 52 with no lime and is told whom each waits for. The full name of the company holds in one line at 1440 in English."
     }
   },
   "web:legal.calendar": {
@@ -447,6 +452,11 @@
       "part:legal/calendar/DatedItem": "The name, and one quiet line for what it is, where and by whom.",
       "part:legal/calendar/MonthsAhead": "Four small months in the lead, one at a time on a phone, a press on a day going to it.",
       "part:legal/calendar/WorkingDays": "A country a row group with weekend and years, and one act at the end of each."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The next day in large beside its months, 32 that passed on lime and 11 without a day in blue, then the days as an agenda. With the server failing on a phone in the dark one piece says so and gives the way to try again, with the filters still in reach."
     }
   },
   "web:legal.case": {
@@ -486,7 +496,12 @@
         "what": "old clothes",
         "why": "The case is named in full before its day, and on a phone its name takes several lines; the day follows at once."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The day of the decision over three stations: violation decided, objection decided, appeal lodged, the way still open hatched. The label over the day says that it is when it was decided. To object opens on a phone already knowing what it objects to, with its two buttons in sight."
+    }
   },
   "web:legal.cases": {
     "rethought": {
@@ -503,6 +518,11 @@
     "with": {
       "filter:CasesPage@CasesPage~2": "Lenses for what is open, passed or closed, menus for kind and stage, side and court behind the button.",
       "dialog:legal.case.form.revise": "What kind of case and which side we are on first, the decision it contests only for an objection or an appeal, then its name and what it is about; who hears it follows, and the boxes nobody has to fill wait behind one line."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The day that passed leads with how long ago in coral, and the other days lie on one line with today marked in lime. A reader without the right to names sees that they are withheld and still every day. With no case at all one sentence and the act to open one, without noughts."
     }
   },
   "web:legal.duty": {
@@ -544,7 +564,12 @@
         "what": "old clothes",
         "why": "The duty is named in full before its day, and in English on a phone its name takes three lines; the day follows at once."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The day is the largest thing, and under it the period runs from the left in Arabic and English, the late part in coral up to the white mark of today. The standing sits in the corner with its reason. Evidence comes first in the sheet with accept and refuse on each piece. Opened for a duty of another entity than the chosen one it names the one that owes it. The form for evidence asks two things a line."
+    }
   },
   "web:legal.inbox": {
     "rethought": {
@@ -567,6 +592,11 @@
       },
       "part:legal/work/CenterAlerts": "Each alert is a piece with its hour, its weight and one act; the mark of what is unread stands clear of the edge.",
       "part:legal/work/RecurringWork": "What comes round, how often and for whom in two lines, with its next day at the end."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "83 pieces as beads by what kind of work they are, six overdue on lime, then the list by time. The reason of a row wraps without a lone word at its end. The three records the comparison missed are there once all are shown. While it comes, the work that repeats is already readable below."
     }
   },
   "web:legal.inbox.everybody": {
@@ -586,6 +616,11 @@
         "words": "Entity, person and kind stand open, day, state and company behind one button that counts what is set.",
         "looked": "dl0 opened it with work without a date chosen, at 1440 and at 390"
       }
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Shelves by time instead of the beads of the page beside it: how much lies in each week is seen before any row is read. 13 stopped and 12 that nobody has stand apart, the second on lime, which is what somebody in charge can act on."
     }
   },
   "web:legal.legalHistory": {
@@ -614,7 +649,7 @@
       "by": "dl0",
       "on": "2026-12-30",
       "question": "Does it work for this company by itself, and on whose word?",
-      "leads": "When it works, with the next day, the authority and how much it may do under it and the three acts at its foot; the last run stands beside it in blue with what it read, made and moved.",
+      "leads": "When it works, with the next day and the authority, and the last run beside it in blue; where it never worked, that it does not, with the one act that lets it.",
       "why": "What waits for a decision comes next, with the menu of what is shown beside its name and not in a band of its own. What is to be done is said once over all suggestions that ask the same one after another, so a line is the finding and its two acts, with room between one matter and the next and no line. What it may do alone and what always takes a person are one sheet in two columns."
     },
     "seen": {
@@ -637,7 +672,12 @@
         "what": "old clothes",
         "why": "The page is led by when it works, in words; the figures are those of the last run, which follows it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "At work: when, with the next day and on whose word, and the last run in sky beside it. Never let work here: one large sentence with the drawing of the open ring and the button that lets it, no half-empty band. The window lists the nine things it may do, how often and at what hour, and says it can never do more than the one who lets it."
+    }
   },
   "web:legal.officerRun": {
     "rethought": {
@@ -660,15 +700,20 @@
         "what": "old clothes",
         "why": "The page is led by how the run ended, in words; what it made, moved and could not do follows under it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "What the run did as blue bars, one for each step at its own length, with three counts beside them. The steps are closed lines that carry their count, so an empty step is passed over at once."
+    }
   },
   "web:legal.outside": {
     "rethought": {
       "by": "dl0",
       "on": "2026-12-30",
       "question": "What was approved and is still to be done outside?",
-      "leads": "How many wait to be done, in one line with those that wait for a word, those that ran out and those done.",
-      "why": "The four counts are the way an act takes, so all four stand there, nought too, where only what held something was shown. What was asked is the first part of the sheet; the seven acts that reach outside are its last. While it comes, or cannot, one piece says so at the height of the lead."
+      "leads": "How many are approved and still to be done; where none is, how many wait for approval.",
+      "why": "The four counts are the way an act takes, so all four stand there, nought too, but a nought never leads while something waits. What was asked is the first part of the sheet; the acts that reach outside are its last, in two columns where there is room. While it comes, or cannot, one piece says so at the height of the lead."
     },
     "seen": {
       "by": "dl0",
@@ -690,7 +735,12 @@
         "what": "old clothes",
         "why": "The page is led by the way an act takes, in words; its four counts follow under their names."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "With nothing approved, the one that waits leads and the noughts stand small under their names. That nothing is sent, paid or signed from here is said right under the figure. The seven acts that reach outside lie in two columns on a desk and one on a phone. The sheet to ask begins with one choice and has its button in sight at 390."
+    }
   },
   "web:legal.overview": {
     "rethought": {
@@ -728,7 +778,12 @@
         "what": "old clothes",
         "why": "On a phone the page is led by the confirmed breach, by its name and its day: nothing is graver, and the share follows it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The share of 11.11% stands over seven rows of beads, one for each standing, so 18 that apply and 4 past their day are counted by eye. Lime holds the two confirmed breaches alone, coral what is past its day. For a reader of one role the same tower stands without the amounts; while it comes the grey pieces have its shape, corner included. The release before had six white boxes of equal weight."
+    }
   },
   "web:legal.review": {
     "rethought": {
@@ -751,7 +806,12 @@
         "what": "old clothes",
         "why": "The page is led by the conclusion in words; how much it could not find out follows under it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "12 found open, as amber bars by who found them, and the steps closed with their counts, the one that did not come to its end open. Read from top to bottom it is the review in the order it went. One reason from the server reads as a code there, as in the release before."
+    }
   },
   "web:legal.reviews": {
     "rethought": {
@@ -767,6 +827,11 @@
     },
     "with": {
       "dialog:legal.workspace.reviews.askTitle": "The days the figures cover first and how far to look ahead after them, both filled in with the usual; beside the button stands that nothing is sent, filed or paid."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "What the last review concluded is said as a sentence in large with its two counts, and the reviews before follow as rows. Where the role may not see a step, the conclusion says just that and shows no counts. Low head, since it is one sentence."
     }
   },
   "web:legal.risk": {
@@ -829,7 +894,12 @@
         "what": "old clothes",
         "why": "The risk is named in full before its amount, and on a phone its name takes several lines; the amount follows at once."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The fine of 4,500.000 and under it the way from the day it was found to the legal day, from the left in both languages. How grave, how likely and what can be done sit in the corner. The window for the fine that was set asks amount, day and paper in one screen and says that the estimate stays readable."
+    }
   },
   "web:legal.risks": {
     "rethought": {
@@ -854,6 +924,11 @@
         "looked": "dl0 looked at it as owner and as reader at 1440 and 390"
       },
       "part:legal/risk/PenaltyForecast": "One amount for the span that is chosen, and how it was projected behind one line, because it is a thought and not a debt."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "What the penalties could come to, from the least to the most, beside the grid of how grave against how likely; the late cell has a ring and its word. A press on the cell low and unlikely narrowed the list to its one suggested risk. The confirmed grave breach is on lime, also over an entity whose own register is empty. Without the right to amounts it leads with 18 open and says why."
     }
   },
   "web:legal.status": {
@@ -879,19 +954,29 @@
         "what": "old clothes",
         "why": "On a phone the page is led by the confirmed breach, by its name and its day; the share of what is met follows it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "12.50% and, on one line, six standings each with its beads; for the holding with three duties the same line shows 0, 1 and 2 without looking broken. Confirmed breaches take the lime only where there are any. The note of what is alike in every row no longer touches the round foot of the list."
+    }
   },
   "web:legal.workspace": {
     "rethought": {
       "by": "dl0",
       "on": "2026-12-30",
       "question": "What do I want to ask about this company?",
-      "leads": "The question about the company by name, with five that are ready to press and the box under them.",
-      "why": "Question and earlier questions stood in half a page beside nothing, and take its whole width now. What was asked before stands beside the question; where nothing was, the question has the width and one line under it says so. The way to files and voice is one line at its foot."
+      "leads": "The company by name on the black piece, the box to ask in under it, and five questions that run into the box, each in the hue of its matter.",
+      "why": "An empty conversation is no answer yet, so the page is led by whom it asks about and by what can be asked. Why nothing can be asked stands over the box, inside the piece it is about. What was asked before lies under it in two columns; with a conversation open the talk leads and the earlier ones stand beside it. The way to files and voice is one line at its foot."
     },
     "seen": {
       "by": "dl0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The company by name across the black piece, the box, and five streams into five offers in teal, violet, amber, coral and sky. That the assistant is not switched on is said over the box and all presses are quiet then. Seen with earlier questions beneath, with an open conversation leading over eight columns, and on a phone where the offers are lines under the box."
     }
   }
 }
