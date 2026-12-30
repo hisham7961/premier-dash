@@ -25,6 +25,28 @@
       "on": "2026-12-30"
     }
   },
+  "part:legal/governance/AuthorityRows": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Who may bind the company is a bar as long as the amount, longest first in the same money, and what a decision says of it opens under the name; it holds, and its link took the colour of the page."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/governance/StandingSection": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "One block, teal where the formation is proven and amber where it is not, with the changes a decision already names under it; it can stand beside a leading piece now and grip into it."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
   "part:legal/guardrails/AnswerDialog": {
     "rethought": {
       "by": "dl2",
@@ -411,6 +433,25 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-29"
+    }
+  },
+  "web:legal.governance": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What did the company's bodies decide, which of it has not reached the authority yet, and who may sign because of it?",
+      "leads": "Two lines through time: every decision a bead on the day it was taken, and a thread down to the authority's line only where one registered it; the latest or the one pointed at is named large. What waits stands beside it on lime, what proves the company on amber or teal under that.",
+      "why": "The page was a list in which a decision and its registration were one word at the end of a row, and what still waited had to be looked for. The two lines keep the two apart as the law does. Writing a decision down stands with the decisions, who may sign follows on the sheet, and the list with its two menus comes last."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/governance/DecisionsInTime": {
+        "words": "Beads on two lines, hatched while a decision is not on record, dashed where the authority has not answered, broken off where it refused.",
+        "looked": "dl2, on a company with eight decisions and on one with none, pointed at and opened by a bead, in both languages, grounds and at 390"
+      }
     }
   },
   "web:legal.guardrail-decision": {
