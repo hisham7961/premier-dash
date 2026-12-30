@@ -1,0 +1,20 @@
+{
+  "phone:RulesScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Which law is in force where, and what is being written?",
+      "leads": "A black sheet of the places, a field for each subject: sky where a rule is in force, an empty bed where nobody recorded one, with the versions in force today over it",
+      "why": "The list of thirty-odd equal rows became the sheet; a place that is pressed is read alone under it. What is being prepared grips into the sheet on lime with its steps. The rows are the subjects, each opening on its places, and the version nearly all of them hold is said once. The choice of country stands in the row of the pages."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:Dots": "how many rules of a version are ready, a ring for each that is not",
+      "phonepart:BringPack": "the act at the foot of what is being prepared; its sheet is as it was",
+      "phonepart:HeldFields": "the subjects of one place as a line of fields, pressed as a whole row"
+    }
+  }
+}

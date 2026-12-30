@@ -1206,6 +1206,11 @@ const Map<String, String> _en = {
   'legal.law.textsNotHereOne':
       '1 text it rests on is not on record here. Its rules cannot be approved until it is.',
   'legal.law.title': 'Rules',
+  'legal.law.sheetOpen': 'What is hatched is not in force.',
+  'legal.law.sheetEmpty': 'An empty place is a subject nobody has recorded there. It does not mean that nothing is owed.',
+  'legal.law.inForceToday': 'versions in force today',
+  'legal.law.bySubject': 'By subject',
+  'legal.law.sameForMost': '{name}: {value}, where nothing else is said.',
   'legal.law.toPlaces': 'Every country and place',
   'legal.law.together': 'How these conditions count',
   'legal.law.triedBy': 'Tried',
@@ -16331,6 +16336,11 @@ const Map<String, String> _ar = {
   'legal.law.textsNotHereTwo':
       'نصان تستند إليهما غير مسجَّلين هنا، ولا يمكن اعتماد قواعدها حتى يُسجَّلا.',
   'legal.law.title': 'القواعد',
+  'legal.law.sheetOpen': 'ما هو مخطَّط لم يبدأ العمل به.',
+  'legal.law.sheetEmpty': 'الخانة الفارغة موضوع لم يُسجَّل لذلك المكان، ولا تعني أن لا شيء يُلتزم به.',
+  'legal.law.inForceToday': 'نسخة سارية اليوم',
+  'legal.law.bySubject': 'بحسب الموضوع',
+  'legal.law.sameForMost': '{name}: {value}، ما لم يُذكر غيره.',
   'legal.law.toPlaces': 'كل الدول والأماكن',
   'legal.law.together': 'كيف تُحسب هذه الشروط معاً',
   'legal.law.triedBy': 'جُرّبت',

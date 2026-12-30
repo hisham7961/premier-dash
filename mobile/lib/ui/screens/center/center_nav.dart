@@ -17,6 +17,7 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
     required this.auth,
     required this.filters,
     this.search,
+    this.scope,
     this.resting = const {},
   });
 
@@ -27,6 +28,9 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
 
   /// The way into the search of the center, with what the button says. Null where there is none.
   final ({String label, Widget Function() page})? search;
+
+  /// What the page is shown for, where it is one choice that goes into the same line.
+  final Widget? scope;
 
   /// The pages that are turned off and still read, by id.
   final Set<String> resting;
@@ -84,7 +88,15 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
     final groups = center.navigation(auth.user);
 
     // One page is nothing to choose between.
-    if (groups.values.fold(0, (n, pages) => n + pages.length) < 2) return const SizedBox.shrink();
+    if (groups.values.fold(0, (n, pages) => n + pages.length) < 2) {
+      return switch (scope) {
+        null => const SizedBox.shrink(),
+        final held => Padding(
+          padding: const EdgeInsets.only(bottom: Space.two),
+          child: Align(alignment: AlignmentDirectional.centerStart, child: held),
+        ),
+      };
+    }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.two),
@@ -92,6 +104,7 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
         group: strings(center.labelOf(current.group)),
         page: strings(current.label),
         onTap: () => _choose(context, groups),
+        scope: scope,
         beside: switch (search) {
           null => null,
           (:final label, :final page) => RoundAct(
