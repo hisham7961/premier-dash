@@ -53,17 +53,18 @@ const items = computed(() => props.taxes.items.map((item) => {
     };
 }));
 const notes = computed(() => [props.taxes.items.some(({ counted, amount }) => counted && counted.currency !== amount.currency) && t('cashFlow.supposed.rate', { date: formatDate(props.taxes.converted_on, locale.value) })]);
-const totals = computed(() => [
+/** Where neither can be read the rows say it, with the reason once beneath them. */
+const totals = computed(() => (![props.taxes.filed, props.taxes.worked_out].some(({ in_window: one }) => isAvailable(one)) ? [] : [
     { key: 'filed', label: word('filed'), metric: props.taxes.filed.in_window },
     { key: 'workedOut', label: word('workedOut'), metric: props.taxes.worked_out.in_window },
 // What comes to nothing says nothing, unless both do.
-].filter(({ metric }, n, all) => !isAvailable(metric) || decimalSign(metric.value) !== 0 || (n === 0 && all.every(({ metric: one }) => isAvailable(one) && decimalSign(one.value) === 0))));
+].filter(({ metric }, n, all) => !isAvailable(metric) || decimalSign(metric.value) !== 0 || (n === 0 && all.every(({ metric: one }) => isAvailable(one) && decimalSign(one.value) === 0)))));
 </script>
 
 <template>
   <Tile :title="word('title')" :wide="wide">
     <template #acts><OpenableLink class="open" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></template>
-    <dl class="sums">
+    <dl v-if="totals.length > 0" class="sums">
       <div v-for="one in totals" :key="one.key"><dd class="big"><FigureText :metric="one.metric" /></dd><dt>{{ one.label }}</dt></div>
     </dl>
     <DueRows :label="word('title')" :items="items" :notes="notes" />

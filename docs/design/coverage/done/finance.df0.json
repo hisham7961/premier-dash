@@ -360,6 +360,42 @@
       "words": "The companies are two bands with how much of each is placed; the second pressed shows its thirteen accounts, each with the account of the group it stands on. What is shown and the search stand under the bands."
     }
   },
+  "part:records/InvoiceRecord": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "question": "How much of this document is still open, and since or until when?",
+      "leads": "What is left of it, on coral while it is owed, with the way from raised to settled in its corner",
+      "why": "Raised, due and settled are one way: the station of the due day is open while the day is ahead, coral with its days once it has passed, and whole when it was paid. Beside the register two columns that are steps on the way to another figure stay away; at its own address all eight stand."
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "Seen beside the register and alone, unpaid ahead of its day, 784 days late, and as a credit note on azure. The three stations tell the three apart without reading a word, and the sums do not repeat what is left while nothing was paid."
+    }
+  },
+  "part:records/JournalSides": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "question": "What stands against what in the entry?",
+      "leads": "The debits beside the credits, each line with a bar on one scale",
+      "why": "A table with two half empty columns of amounts became two sides beside each other, one under the other on a phone, each line named by what it is with its account beneath; the balance under them is the server's."
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "Opened on one debit against four credits: 20,929 on azure faces four violet bars that visibly add up to it. That these are accounting entries and not lines of the document is said above, the balance of nought below."
+    }
+  },
   "web:account-kinds": {
     "rethought": {
       "by": "df0",
@@ -658,6 +694,11 @@
       "part:marks/Ages": "The ages as posts on the block of receivables, with the exact amounts of the page under them",
       "part:marks/Course": "The balance ahead as a dashed course, because none of it has happened; withheld, its reason stands there",
       "part:marks/Dial": "The gross margin as an arc, hatched where it is an estimate"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "Looked at beside the fourteen equal boxes it was, for thirty days and for the year: 285,361 leads and the river under it shows what the costs took, down to 72.3 percent of ledger revenue, which now stays inside its block on a phone. Cash grips in at the side with its fall under nought hatched. The one lime piece is the expense of unknown kind with the way to settle it. An analyst without the forecast reads why the course is missing, in its place."
     }
   },
   "web:invoice": {
@@ -672,7 +713,12 @@
       "by": "df0",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "INV/2026/90223 opened at its address: 20,929 left on coral and the way beside it. The due day of 12 February stood ticked although it lies ahead; it is open now and only what was raised is done. The eight columns of the lines keep their heads in both languages, the ledger is one sentence that opens to both sides, and a number that is not there says who might have taken it away."
+    }
   },
   "web:invoices": {
     "rethought": {
@@ -691,6 +737,11 @@
         "words": "Search, type, payment and order are one bar; what is overdue, not paid or a credit note is one press",
         "looked": "df0 opened the list of kinds in the bar by hand, Arabic, light, 1440"
       }
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "4.8M owed over a band of five ages, 249 late on lime at the corner, then the list beside the open document. A row speaks only when it is late, paid or a credit; filtered to overdue and turned oldest first it asked the server for exactly that. On a phone the first rows stand in the first window, where the release before had a table seven thousand pixels long. A search for nothing says so and offers all of them."
     }
   }
 }

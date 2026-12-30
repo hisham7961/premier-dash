@@ -376,6 +376,7 @@ class _Due extends StatelessWidget {
       '${strings('subscriptions.renewalsCount')}: ${formats.count(answer.count)}',
       '${strings('subscriptions.renewalsCustomers')}: ${formats.count(answer.customers)}',
     ].join(' · ');
+    final isEmpty = answer.renewals.isEmpty && answer.count == 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -386,7 +387,8 @@ class _Due extends StatelessWidget {
           block: leads ? null : (hues) => hues.azure,
           matter: (hues) => hues.azure,
           title: strings('subscriptions.renewalsDue'),
-          about: facts,
+          // Where nothing falls due that is the answer, and no second piece says it once more.
+          about: isEmpty ? strings('subscriptions.noRenewals') : facts,
           child: Builder(
             builder: (context) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -425,12 +427,13 @@ class _Due extends StatelessWidget {
               ],
             ),
           ),
-        Tile(
-          title: strings('subscriptions.view.renewals'),
-          child: answer.renewals.isEmpty
-              ? Blank(title: strings('subscriptions.noRenewals'), room: Room.row)
-              : ShortList([for (final one in answer.renewals) row(one)], first: 5),
-        ),
+        if (!isEmpty)
+          Tile(
+            title: strings('subscriptions.view.renewals'),
+            child: answer.renewals.isEmpty
+                ? Blank(title: strings('subscriptions.noRenewals'), room: Room.row)
+                : ShortList([for (final one in answer.renewals) row(one)], first: 5),
+          ),
       ],
     );
   }

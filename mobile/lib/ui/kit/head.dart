@@ -102,7 +102,13 @@ class HeadBar extends StatelessWidget implements PreferredSizeWidget {
             : leading == null
             ? (leads ? const Center(child: BackButton()) : null)
             : Center(child: leading),
-        title: named,
+        // Alone in its line a name stops where the pieces under it do, and not at the glass.
+        title: actions.isEmpty && named != null
+            ? Padding(
+                padding: const EdgeInsetsDirectional.only(end: Space.three),
+                child: named,
+              )
+            : named,
         actionsPadding: const EdgeInsetsDirectional.only(end: 12, start: 4),
         actions: [
           for (final (index, action) in actions.indexed)

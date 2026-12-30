@@ -19,6 +19,14 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
   - A letter whose demand is the passage that sets the day says that passage in its head and again under what it asks for.
 - Pictures while at work: `bash /tmp/premier-v4/tools/xserve.sh dl3 8502`, then `node /tmp/premier-v4/tools/snap.mjs --port=8502 --out=DIR --type=jpg "name|/address|ar-light-1440|full"`.
 
+## What the judge of the companies mended (30 December)
+
+- `Gripping` (shared): what a lead writes under its name begins clear of the tongue over it (`step`). `Desk`: a tile takes its column.
+- `LegalPage`: the sentence of the page and its act stand in one row, the act at the end; choices stand on one foot line.
+- Pages: entities, entities-compared, entity-day, related-parties (links beside the parties, `LinkRows` draws its own sheet), onboarding.steps,
+  settings, the year on the money part of a company. The form that confirms a party is headed by its name (`useDatedRecordActs.confirm(send, name)`).
+- A full page picture of `related-party` in dark can show the lime piece too tall: that is the picture and not the page (measured, 150 high).
+
 ## What was changed by the second builder
 
 - `composables/useUsualState.js` (shared): `USUAL_OF_THE_PAGE` and `usualOfAll(rows)`. A page of several short lists provides the

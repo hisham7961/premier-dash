@@ -8,11 +8,11 @@ import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import FitField from '../../../components/strategy/look/FitField.vue';
+import FoundPlaces from '../../../components/strategy/look/FoundPlaces.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
-import RowsByKind from '../../../components/strategy/RowsByKind.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
@@ -21,7 +21,7 @@ import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
-import { DECISION_TONES, optionsFrom } from '../../../lib/strategy/look.js';
+import { optionsFrom } from '../../../lib/strategy/look.js';
 import { formatDate, formatFacts, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
@@ -72,19 +72,27 @@ const yes = computed(() => all.value.filter((one) => answerOf(one) === 'yes').le
 const isWaiting = computed(() => lately.data.value === null && lately.error.value === null);
 
 /** Enough to know which one to open. The page of a find says all of it. */
-const lines = (some, most) => sentencesOf(some, locale.value).slice(0, most).join(' ');
-const rowOf = (one) => ({
-    key: one.id, name: nameOf(one), to: `/strategy/finds/${one.id}`, state: said(one.decision, locale.value), tone: DECISION_TONES[one.decision.code], fit: one.relevance === null ? null : pointsOf(one.relevance, locale.value),
-    about: [
-        [said(one.kind, locale.value), one.host, word('foundOn', { day: formatDate(one.found_on, locale.value) }), one.relevance === null ? null : word('known', { share: shareOf(one.coverage, locale.value) })].filter(Boolean).join('. '),
-        one.relevance === null ? word('noFit') : null,
-        one.why.length > 0 ? word('for', { why: lines(one.why, 2) }) : null,
-        one.against.length > 0 ? word('against', { why: lines(one.against, 1) }) : null,
-        one.is_exploratory ? t('strategy.look.exploratory') : null,
-    ],
+const lines = (some, most) => [...new Set(some.flatMap((one) => sentencesOf(one, locale.value).slice(0, most)))].join(' ');
+const findOf = (one) => ({
+    id: one.id, to: `/strategy/finds/${one.id}`, as: said(one.kind, locale.value), state: said(one.decision, locale.value), answer: answerOf(one),
+    about: formatFacts([formatDate(one.found_on, locale.value), one.relevance === null ? null : word('known', { share: shareOf(one.coverage, locale.value) })], locale.value),
 });
+/** A place is met once, however often it was found: its fit and its reasons are the same each time, and what differs is as what it was found. */
+function placesOf(some) {
+    const held = new Map();
+    some.forEach((one) => { const key = [one.host ?? nameOf(one), one.relevance].join('|'); held.set(key, [...(held.get(key) ?? []), one]); });
+
+    return [...held].map(([key, finds]) => {
+        const [speaks, against] = [lines(finds.map(({ why }) => why), 2), lines(finds.map((one) => one.against), 1)];
+
+        return {
+            key, name: nameOf(finds[0]), host: formatFacts([...new Set(finds.map(nameOf))].slice(1).concat(finds[0].host ?? []), locale.value), fit: finds[0].relevance === null ? null : pointsOf(finds[0].relevance, locale.value), isGuess: finds.some((one) => one.is_exploratory),
+            for: speaks ? word('for', { why: speaks }) : null, against: against ? word('against', { why: against }) : null, finds: finds.map(findOf),
+        };
+    });
+}
 const HUES = { strong: 'teal', weak: 'amber', set_aside: 'graphite' };
-const strengths = computed(() => (meta.value?.strengths ?? []).map((one) => ({ key: one.code, name: said(one, locale.value), means: one.code === 'weak' ? word('weak') : null, hue: HUES[one.code] ?? 'sky', open: one.code !== 'strong', rows: list.rows.value.filter(({ strength }) => strength.code === one.code).map(rowOf) })));
+const strengths = computed(() => (meta.value?.strengths ?? []).map((one) => ({ key: one.code, name: said(one, locale.value), means: one.code === 'weak' ? word('weak') : null, hue: HUES[one.code] ?? 'sky', open: one.code !== 'strong', places: placesOf(list.rows.value.filter(({ strength }) => strength.code === one.code)) })).filter(({ places }) => places.length > 0));
 
 async function matchAgain() {
     if (await run(() => center.post('/finds/match-again', {}))) useUiStore().toast(word('matching'), 'success');
@@ -117,7 +125,7 @@ async function matchAgain() {
         </template>
       </FilterBar>
       <p v-if="filters.run_id" class="note">{{ word('ofOneRun') }} <UiButton size="sm" variant="ghost" @click="set({ run_id: null })">{{ word('ofAll') }}</UiButton></p>
-      <RowsByKind v-if="list.rows.value.length > 0" :kinds="strengths"><template #aside="{ row }"><span class="fit"><template v-if="row.fit !== null"><b class="num">{{ row.fit }}</b><small>{{ word('outOf') }}</small></template><small v-else>{{ word('unknown') }}</small></span></template></RowsByKind>
+      <FoundPlaces v-if="list.rows.value.length > 0" :strengths="strengths" :out-of="word('outOf')" :unknown="word('noFit')" :guess="t('strategy.look.exploratory')" />
       <div v-else class="nothing">
         <p class="note">{{ isNarrowed ? t('strategy.parts.region.narrowed') : word('none') }}</p>
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ word('ofAll') }}</UiButton>
@@ -136,7 +144,4 @@ async function matchAgain() {
 .nothing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
 .yes { display: flex; align-items: baseline; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-2); }
 .yes b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.fit { display: inline-grid; justify-items: end; line-height: var(--leading-tight); }
-.fit b { font-size: var(--type-3); font-weight: var(--weight-lead); }
-.fit small { font-size: var(--type-0); color: var(--text-3); white-space: nowrap; }
 </style>

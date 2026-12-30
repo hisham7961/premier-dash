@@ -34,7 +34,7 @@
     },
     {
       "page": "enterprise.data",
-      "what": "^(146|79) \"إجمالاً\"$",
+      "what": "^(146|79|81) \"إجمالاً\"$",
       "why": "How many figures the center knows is the server's to say, and it knows more of them now."
     },
     {
@@ -151,6 +151,71 @@
       "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
       "what": "^GET /enterprise/views/\\S+, by a press$|^GET /enterprise/(companies|views)/\\S+ by a press$",
       "why": "A request behind a press is made when that press is made. These pages have more to press than before (the areas, the word More, each chosen filter and its removal), so the walk reaches other presses. A row opens what it opened, and the order of a list is chosen over it or by the head of its column."
+    },
+    {
+      "page": "enterprise.integrations",
+      "what": "^0 \"(محدّث|لم يستجب قط|متأخر أو متوقف)\"|^1 \"(من أصل|متأخر أو متوقف)\"|^6 \"من أصل\"|^\"إلغاء التصفية\" \\(button\\)|^\"خيارات أخرى 1\"|^\"Cedarline Medical Supplies\" is ",
+      "why": "These are the sources of one provider after it was chosen. The way through the page now chooses another first, so the window with that provider was opened by hand on 2026-12-29: one behind, nought up to date, nought never answered, and the button that takes the choice away beside the search."
+    },
+    {
+      "page": "enterprise.weights",
+      "what": "PUT /companies/selection|POST /strategy/companies/\\d+/score-models/tower\\.commerce/proposals",
+      "why": "The company is chosen in the command bar and goes with each question, so no choice is stored first. The proposal of other weights was sent by hand on 2026-12-29 from its dialog: the same address, the same weights, share and words, and the same request for the password as in the release before."
+    },
+    {
+      "page": "enterprise.settings",
+      "what": "PUT /companies/selection|PUT /enterprise/center/switch|PUT /enterprise/companies/\\d+/switch|^\"Cedarline Medical Supplies\" is ",
+      "why": "The company is chosen in the command bar and goes with each question. The switch of the center and that of one company were pressed by hand on 2026-12-29, each with its dialog and its reason: the same addresses and the same words are sent, and the password is asked for as before."
+    },
+    {
+      "page": "enterprise.excellence",
+      "what": "^(2026|06|22) \"(Qafila Express|Marsa Shop|Tadfuq Pay|Typing the orders)",
+      "why": "The day on which somebody said it was printed as the machine writes it, 2026-11-22, and was read as two numbers. It stands as a day in the words of the reader now, with the name of who said it."
+    },
+    {
+      "page": "enterprise.excellence",
+      "what": "^العملة الأصلية$|^\"(العملة|الضريبة)\" \\(choice\\)",
+      "why": "The lessons learned hold no amount that was turned over. The currency and the tax are folded behind the other choices there, one press away; both were seen on 2026-12-30."
+    },
+    {
+      "page": "enterprise.(excellence|treasury)",
+      "what": "^0 \"filters set\"",
+      "why": "A view with hardly a choice has no line saying that nothing is chosen: its choices are behind the sign with the sliders beside its name."
+    },
+    {
+      "page": "enterprise.treasury",
+      "what": "^(30|90|91|180) \"(من إلى يوماً|حتى يوماً|to days|Up to days)\"|^متأخر$|^كما يذكرها Tadfuq Pay example",
+      "why": "On a phone the ages of what is missing are in the row and open with it: up to 30, 31 to 90, 91 to 180 and older, seen on 2026-12-30. Late payouts say so in their own rows, seven of them; the way a payout is reckoned stands on the page of the payout itself."
+    },
+    {
+      "page": "enterprise.treasury",
+      "what": "^\\S+(?: [A-Z]{3})? \"(الإنفاق على الإعلانات|المصروفات التشغيلية|Spent on advertising|Operating expenses) ",
+      "why": "The days a source told something unusual about were said at the lead and again under the table of the same plans. They are said once, under the table, and the rest of the days open with a press."
+    },
+    {
+      "page": "enterprise.(excellence|treasury)",
+      "what": "PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
+      "why": "The company is chosen in the command bar and goes with each question, so no choice of companies is stored first."
+    },
+    {
+      "page": "enterprise.treasury",
+      "what": "^\"(من|إلى)\"( \\(|$)",
+      "why": "The two days of a span of one's own stood twice, over the page and in the view. They stand once, with the choice of the days."
+    },
+    {
+      "page": "enterprise.data",
+      "what": "^(Added up out of: |By the accounting date|How it stood when Odoo|Net |Gross |The value |What (the |remains|was )|Settled inbound|Credits less|Debits less|Subscriptions in Odoo|How (many|often)|Every click|Times shown|On how many days|Out of every hundred|Clicks on advertisements, divided|Spent on advertising, divided)|^(صافي الإيراد ناقص|ما (تذكر المنصات|أُنفق مقابل)|كل نقرة|مرات الظهور |كم نقرة|نقرات الإعلانات مقسوماً|الإنفاق على الإعلانات مقسوماً)|^\"(Figure|Of)\" is ",
+      "why": "The meanings of the figures are read one at a time: every name is in the list, and the one that is pressed says its meaning, its basis and its rule beside it. One walk presses some of them."
+    },
+    {
+      "page": "enterprise.data",
+      "what": "^\\S+ \"(On time|Told once|في الموعد|ذُكر مرة واحدة)\"|^3 \"Cedarline Medical Supplies|^2 \"صفحة من\"|^\"(خيارات أخرى( 2)?|إلغاء التصفية)\"|^0 \"filters set\"|PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
+      "why": "The kinds of data are read one at a time beside their list, with how much is on time and told once. Of the days that are far from the usual the first four stand and the rest open with a press. The company is chosen in the command bar, and the choices of a view stand in one line."
+    },
+    {
+      "page": "enterprise.technology",
+      "what": "^5% \"أبطأ م ث\"",
+      "why": "On a phone the slowest of a hundred answers is in the row with its other measures and opens with it."
     }
   ]
 }

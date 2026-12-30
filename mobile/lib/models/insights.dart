@@ -77,6 +77,17 @@ class Insight {
 
   bool get isUrgent => severity == 'urgent';
 
+  /// Whose budget a finding is about, which the server writes before the sentence and a colon. It is a name of the
+  /// books, often in the other script, and is read under the sentence and not in it.
+  String? get whose {
+    final at = kind == 'budget_variance' ? title.lastIndexOf(': ') : -1;
+
+    return at < 1 ? null : title.substring(0, at);
+  }
+
+  /// [title] without the name before it.
+  String get finding => whose == null ? title : title.substring(whose!.length + 2);
+
   factory Insight.from(Map<String, dynamic> map) {
     final where = map['where'];
     final figures = map['figures'];

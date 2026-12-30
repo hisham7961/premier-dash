@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import ChangeRows from '../../../components/strategy/look/ChangeRows.vue';
+import FigureText from '../../../components/ui/FigureText.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -100,7 +101,7 @@ const days = computed(() => [7, 30, 90, 365].map((n) => ({ value: n === 30 ? '' 
     <ResourceState :resource="lists" :rows="6">
       <Gripping v-if="all.length > 0" form="step" :rows="[176, 150]" :wide="8">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('moved')" :wide="12" :grips="grips" :period="word('days', { n: count(365) })" :loading="lately.data.value === null && lately.error.value === null"><MovedField v-if="moves.length > 0" :moves="moves" :label="word('moved')" /><p v-else class="calm">{{ word(all.length === 0 ? 'nothingFollowed' : 'noChanges') }}</p></Tile></template>
-        <template #beside="{ grips }"><NeedsYou :title="word('suggestions')" :items="waiting.slice(0, 1)" :nothing="word('allSeen')" :grips="grips" :more="waiting.length > 0 ? { label: t('strategy.look.pages.coverage'), to: '/strategy/coverage' } : null" /></template>
+        <template #beside="{ grips }"><NeedsYou :title="word('suggestions')" :items="waiting.slice(0, 1)" :nothing="word('allSeen')" :grips="grips" :more="waiting.length > 0 ? { label: t('strategy.look.pages.coverage'), to: '/strategy/coverage' } : null"><template v-if="waiting.length > 1" #first><ul class="also"><li v-for="one in waiting.slice(1)" :key="one.key"><b class="num"><FigureText :metric="one.figure.metric" kind="count" /></b> <OpenableLink :to="one.to">{{ one.kind }}</OpenableLink></li></ul></template></NeedsYou></template>
         <Tile :title="word('use')" hue="sky" :wide="12"><UseScales :scales="use" /></Tile>
       </Gripping>
       <section class="lists"><h2>{{ word('lists') }}</h2><ListBoard v-if="board.length > 0" :lists="board" /><NothingYet v-if="all.every((one) => one.is_the_centers)" :text="word('noLists')" /></section>
@@ -124,6 +125,9 @@ const days = computed(() => [7, 30, 90, 365].map((n) => ({ value: n === 30 ? '' 
 .filters { margin-block-end: var(--space-3); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .calm { margin: auto 0 0; max-inline-size: 26rem; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
+.also { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); }
+.also b { font-weight: var(--weight-figure); }
+.also a { color: inherit; }
 .lists { display: grid; gap: var(--space-3); margin-block-start: var(--space-6); }
 .lists h2 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); }
 </style>

@@ -10,6 +10,67 @@
       "page": "GroupScreen",
       "what": "الإصدار سارٍ من اعتمده|Version in force from approved by|^(act: )?\"(Structure|Policy|Group accounts|هيكل المجموعة|سياسة التوحيد|حسابات المجموعة) (Version|الإصدار) ",
       "why": "Where the governing papers of a group all carry the same version, day and approver, the three rows say their names alone and the sentence stands once under them; where they differ each row keeps its own."
+    },
+    {
+      "page": "AccountKindsScreen",
+      "what": "كم يبلغ ذلك|How much that is|غير معروف الصنف|of a kind not known|معتمد|Approved|اقترحه|Proposed by|يستند إلى|Rests on|ما قيل من قبل|What was said before|The boxes go out|من فصاعداً|From on|It is about equipment|إهلاك|لم يُعتمد|اقتراح صنف|Propose a kind|رفض|Stands at trade fairs",
+      "why": "An account is a row with its name and its amount. What was said of it, by whom and what it rests on, what was said before, and proposing another kind open under that row; only what waits for an answer stands open."
+    },
+    {
+      "page": "consolidation/PaperScreen",
+      "what": "^(?:الحالة|State|الإجمالي|Total|حساب المجموعة|قائمة منبثقة)$|\"(?:الإجمالي|Total)\" stands under|^(?:مدين|دائن|Debit|Credit)،|^(?:Debit|Credit),",
+      "why": "The state is a mark beside the name of the paper, the sum is the figure that leads it, and each line says debit or credit by its column and its company under the account."
+    },
+    {
+      "page": "consolidation/PaperScreen",
+      "what": "^تعذّر تنفيذ|إلغاؤه؟|يبقى في السجل|القرار لشخص آخر|ملاحظة لمن سيبتّ|رفع للاعتماد|إلغاء المسودة|^(?:PUT|DELETE) /finance/consolidation",
+      "why": "Handing a paper up and dropping a draft ask as before, with the same words and the note for whoever decides. They stand once on the paper, so the walk meets them in another order and on a draft that was already dropped or changed."
+    },
+    {
+      "page": "consolidation/PaperScreen",
+      "what": ".",
+      "after": "^(?:تعديل|Edit|filled in)$|الشركة",
+      "why": "A line of an entry is asked in one sheet with the account, the side, the amount and the company; its name is what was chosen, without the heading of the lines read before it."
+    },
+    {
+      "page": "GroupScreen",
+      "what": "^\"(?:التقارير|Reports)\" is |^\"(?:توحيد رسمي|عرض مجمّع|Formal consolidation|Combined view) |^the link to /|^23:05|reports/2\\?",
+      "why": "A report of the group is a row by its days, with what is wrong with it as its one mark; what is usual, that it is ready and covers the whole group, is not said on each."
+    },
+    {
+      "page": "GroupScreen",
+      "what": "^\"?(?:إجراءات|Actions)\"?|^\"Cedarline Laboratories\"|^\"الشركة Cedarline|group entry not decided",
+      "why": "What may be done stands where it belongs and no longer behind a button named for acts: asking for a report over the reports, adding a company at the list of companies, in one sheet. How many entries wait is the figure of the piece that leads to them."
+    },
+    {
+      "page": "consolidation/PaperScreen",
+      "what": "entries/2/put-up",
+      "why": "Handing up a draft is asked by the act at the foot of the paper with the same question; the walk reached it on another draft."
+    },
+    {
+      "page": "consolidation/PaperScreen",
+      "what": "\"(?:ما تملكه المجموعة|Owned by the group)\"",
+      "why": "Each company of the structure is a row of its name and what the group holds of it, and how it is taken in stands under the name."
+    },
+    {
+      "page": "GroupEntriesScreen|GroupReportsScreen|InvoicesScreen",
+      "what": "^/(?:GroupEntries|GroupReports|Invoices)Screen$",
+      "why": "The page is reached as before, the entries and the reports from their group and the invoices from the menu and from what is owed on the finance page, in every window alike."
+    },
+    {
+      "page": "GroupEntriesScreen",
+      "what": "^\"(?:قيد المجموعة رقم|Group entry) \\d|^\"السطور ",
+      "why": "An entry is a row by what it says it is for, with its number, its state and its amount after it."
+    },
+    {
+      "page": "GroupReportsScreen",
+      "what": "^\"(?:توحيد رسمي|عرض مجمّع|مسجَّل واحد|Formal consolidation|Combined view|One on record) |^the link to /|^23:05|reports/2\\?",
+      "why": "A report is a row by its days, with what is wrong with it as its one mark. The hour it was worked out and that it covers the whole group are read on the report itself."
+    },
+    {
+      "page": "GroupReportsScreen",
+      "what": "^\"(?:التقرير|Report) |^قائمة منبثقة$",
+      "why": "Which reports are listed is chosen among names that stand open, and not in a sheet behind one pick."
     }
   ]
 }

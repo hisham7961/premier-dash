@@ -56,7 +56,7 @@ const shown = computed(() => all.value.filter((one) => !nothings.value.includes(
         <span class="long__name"><OpenableName :to="one.link"><bdi>{{ one.name }}</bdi></OpenableName><small v-if="one.says">{{ isolateFigures(sentenceOf(one.says, locale)) }}</small></span>
         <span class="long__track" :class="[one.hue ? `hue-${one.hue}` : null, { 'long__track--none': one.length === null, 'long__track--of': (of || one.of) && one.length !== null, 'long__track--was': one.was != null }]" aria-hidden="true">
           <i v-if="one.open !== null && one.open > (one.length ?? 0)" class="is-open" :style="{ inlineSize: `${one.open}%` }" />
-          <i v-if="one.length !== null" :class="{ 'is-below': one.isBelow }" :style="{ inlineSize: `${Math.max(1.5, one.length)}%` }" />
+          <i v-if="one.length > 0" :class="{ 'is-below': one.isBelow }" :style="{ inlineSize: `${Math.max(1.5, one.length)}%` }" />
           <i v-if="one.begins !== null" class="is-from" :style="{ insetInlineStart: `${one.begins}%` }" />
           <i v-if="one.was != null" class="is-was" :style="{ inlineSize: `${Math.max(1.5, one.was)}%` }" />
         </span>

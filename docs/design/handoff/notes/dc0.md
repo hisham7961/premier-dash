@@ -65,3 +65,17 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 
 - RUN 52518350554: six pages as they stood before the mends (`found/dashboard-58ebb161`).
 - RUN 52528249477: the twelve dashboard pages after the mends.
+- RUN 52625026097: `closing-8f06914b`, `closing-ef57b977`, `dashboard-8febd5b5` are read and have their reasons. The job of `dashboards|explorer|reports|targets`
+  was stopped after half an hour with three openings done, so it said nothing of them.
+- RUN 52638985527: all twenty after the second turn, in five specifications.
+
+## After the judging
+
+- `reports`: a drawn answer keeps the inset of its card; a table alone runs to the edges. A cell of a register is read as words (`wordsOf` in `ReportsPage.vue`):
+  shares with two places, days in the reader's language, codes by name (`reports.check.*` for the checks of the data). A remark longer than 90 letters is a `NoteLine`.
+- `components/AnalysisView.vue`: a gap says its reason in short, and the whole sentence stands once under the table. This holds for the explorer, the statistics and the widgets too.
+- `components/charts/Course.vue`: the ground under a line ends where the line does, dashed part included.
+- `components/current/river.js`: the last bend begins earlier where the river is short, so the profit never falls as a cliff.
+- `components/layout/ListAndReading.vue`: `--both-row` sets how high a row of the list is (64px where nobody says).
+- `components/DashboardWidget.vue`: a chart without a name of its own says by what it is grouped.
+- What a page is there for is a marked note at the foot of `reports`, `definitions` and `exports`.

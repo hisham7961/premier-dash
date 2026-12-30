@@ -12,6 +12,8 @@ import Gripping from '../../../components/layout/Gripping.vue';
 import ModelAdvice from '../../../components/strategy/spend/ModelAdvice.vue';
 import MonthRoom from '../../../components/strategy/spend/MonthRoom.vue';
 import ResearchBudgets from '../../../components/strategy/spend/ResearchBudgets.vue';
+import LimitsClose from '../../../components/strategy/spend/LimitsClose.vue';
+import ResearchSources from '../../../components/strategy/spend/ResearchSources.vue';
 import ResearchUse from '../../../components/strategy/spend/ResearchUse.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SpendSignal from '../../../components/strategy/spend/SpendSignal.vue';
@@ -67,15 +69,12 @@ const papers = ref(null);
 const isPausing = ref(false);
 const mayPause = computed(() => now.value?.may.manage && !now.value.pauses.company);
 
-/** The limit of the month that comes nearest: it is the one that would stop the reading. */
-const nearest = computed(() => {
-    const one = now.value.units.filter(({ month }) => month.most > 0).sort((a, b) => b.month.taken / b.month.most - a.month.taken / a.month.most)[0];
-    if (!one) return null;
-    const { unit, month, expected } = one;
+/** Every limit of the month, the one that comes nearest first: it is the one that would stop the reading. */
+const limits = computed(() => now.value.units.filter(({ month }) => month.most > 0 || month.taken > 0).sort((a, b) => b.month.taken / (b.month.most || Infinity) - a.month.taken / (a.month.most || Infinity)).map(({ unit, month, expected }) => {
     const amount = (value) => amountIn(unit, value, t, locale.value);
 
-    return [{ key: unit, name: t(`strategy.spend.units.${unit}`), count: amount(month.taken), used: month.taken, most: month.most, expected: expected.state === 'unavailable' ? null : expected.value, says: t('strategy.spend.limits.ofMost', { most: amount(month.most), left: amount(month.left) }) }];
-});
+    return { key: unit, name: t(`strategy.spend.units.${unit}`), count: amount(month.taken), used: month.taken, most: month.most, expected: expected.state === 'unavailable' ? null : expected.value, says: month.most === null ? null : t('strategy.spend.limits.ofMost', { most: amount(month.most), left: amount(month.left) }) };
+}));
 
 const mayAdvise = computed(() => auth.can('ai.manage'));
 </script>
@@ -100,17 +99,20 @@ const mayAdvise = computed(() => auth.can('ai.manage'));
             </Tile>
           </template>
           <template #beside="{ grips }">
-            <Tile v-if="!asksUs && nearest" :title="t('strategy.spend.limits.nearest')" hue="sky" :wide="12" :grips="grips"><UseScales :scales="nearest" /></Tile>
+            <Tile v-if="!asksUs && limits.length > 0" :title="t('strategy.spend.limits.title')" hue="sky" :wide="12" :grips="grips"><UseScales :scales="limits" slim /></Tile>
             <SpendSignal
               v-else v-model:asking="isPausing" :pauses="now.pauses" :waiting="waiting" :sources="now.choices.sources" :may-manage="now.may.manage" :grips="grips"
               @changed="budget.load()" @act="(what) => papers.decide(what, waiting)"
             />
           </template>
-          <Tile v-if="asksUs && nearest" :title="t('strategy.spend.limits.nearest')" hue="sky" :wide="12"><UseScales :scales="nearest" /></Tile>
-          <SpendSignal v-else-if="nearest" v-model:asking="isPausing" :pauses="now.pauses" :sources="now.choices.sources" :may-manage="now.may.manage" @changed="budget.load()" />
+          <Tile v-if="asksUs && limits.length > 0" :title="t('strategy.spend.limits.title')" hue="sky" :wide="12"><UseScales :scales="limits" slim /></Tile>
+          <SpendSignal v-else-if="limits.length > 0" v-model:asking="isPausing" :pauses="now.pauses" :sources="now.choices.sources" :may-manage="now.may.manage" @changed="budget.load()" />
         </Gripping>
 
-        <ResearchBudgets ref="papers" :budgets="now.budgets" :choices="now.choices" :may="now.may" :besides="waiting?.id" @changed="budget.load()" />
+        <div class="papers">
+          <ResearchBudgets ref="papers" :budgets="now.budgets" :choices="now.choices" :may="now.may" :besides="waiting?.id" @changed="budget.load()"><LimitsClose :units="now.units" /></ResearchBudgets>
+          <ResearchSources :now="now" />
+        </div>
         <ResearchUse :now="now" />
       </template>
     </ResourceState>
@@ -127,4 +129,7 @@ const mayAdvise = computed(() => auth.can('ai.manage'));
 .went { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-2); }
 .went dt { font-size: var(--type-1); color: var(--text-3); }
 .went dd { margin: var(--space-1) 0 0; font-weight: var(--weight-figure); }
+.papers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.papers > :deep(*) { min-inline-size: 0; margin: 0; }
+@media (min-width: 1240px) { .papers { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 </style>

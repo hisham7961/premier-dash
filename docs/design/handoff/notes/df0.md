@@ -35,3 +35,12 @@ was seen with the plan read as approved in the browser alone.
 - On a phone the sheet of "Ask about this" lies over the buttons to the record before and after; the proof names it, and closing the sheet gives them back.
 - `AskButton` on the azure of a payment stands at 4.49 to 1 at its lightest place; its ground is a shared token.
 - `frame` in the earlier proofs belongs to the shell and not to these pages.
+
+## 30 December: judged `finance`, `invoices`, `invoice`, `payments`, `cash-flow`
+
+- `treasury` has no page called `cash`; the page is `cash-flow`.
+- Where the horizon ends at its lowest, the lowest and the closing balance are one figure under both names. On a phone the basis and the case stand over the lead and not past the edge of the bar.
+- The due day of an invoice is open while the server counts no day over and something is owed.
+- A picture taken within a second of opening can show a drawing half laid out while the machine is busy; `document.getAnimations` and a second look tell.
+- Proofs 52637813586 and 52625026097 are read for these pages; 52645410697 holds them as they are now.
+- Left: to a reader without balances the table of `cash-flow` says "not available" in two whole columns.

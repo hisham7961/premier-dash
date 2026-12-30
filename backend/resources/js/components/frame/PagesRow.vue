@@ -100,11 +100,11 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
         v-for="(page, index) in pages" :key="keyOf(page)" :to="page.to" class="pages__page"
         :class="{ 'pages__page--now': page.current, 'pages__page--bare': page.current && !ready, 'pages__page--under': under.includes(index) }"
         :aria-current="page.current ? 'page' : undefined" :tabindex="under.includes(index) ? -1 : undefined"
-      ><span class="pages__name">{{ page.label }}</span><span v-if="page.rests" class="pages__rests">{{ t('legal.atRest.off') }}</span></router-link>
+      ><span class="pages__name" :title="page.current ? page.label : undefined">{{ page.label }}</span><span v-if="page.rests" class="pages__rests">{{ t('legal.atRest.off') }}</span></router-link>
     </nav>
     <span v-if="under.length > 0" data-more class="pages__more">
       <DropMenu side="end" :look="isOneButton ? 'chosen' : 'quiet'">
-        <template #opener><span class="pages__name">{{ isOneButton ? pages[current].label : t('nav.more') }}</span><UiIcon name="down" :size="14" /></template>
+        <template #opener><span class="pages__name" :title="isOneButton ? pages[current].label : undefined">{{ isOneButton ? pages[current].label : t('nav.more') }}</span><UiIcon name="down" :size="14" /></template>
         <template #default="{ close }">
           <template v-for="(index, nth) in listed" :key="keyOf(pages[index])">
             <span v-if="pages[index].apart && !pages[listed[nth - 1]]?.apart" class="pages__apart">{{ pages[index].apart }}</span>

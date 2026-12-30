@@ -65,6 +65,9 @@ const recorded = computed(() => [...standing.value].sort((a, b) => b.fact_count 
     .map((row) => ({ key: row.id, name: nameOf(row, locale.value), value: row.fact_count, to: partPath(row.id, 'standing') })));
 const isDrawn = computed(() => standing.value.length > 1 && standing.value.some(({ fact_count: held }) => held > 0));
 
+/** What is planned has its own piece beside those that stand, and is named among the plates only where none stands. */
+const listed = computed(() => (standing.value.length > 0 ? standing.value : all.value));
+
 const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?.length ?? 0);
 </script>
 
@@ -88,7 +91,7 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
         </template>
         <template v-if="waits && planned.length > 0" #others><PlannedCompanies :companies="planned" :about="!isNarrowed" /></template>
       </LeadArea>
-      <CompanyPlates v-if="all.length > 0" :companies="all" />
+      <CompanyPlates v-if="listed.length > 0" :companies="listed" />
       <StateBlock v-else state="empty" :title="isNarrowed ? t('table.noResults') : t('legal.entities.noneBody')" :body="viewed && !search ? t('legal.view.nothing') : null" :retryable="false" />
       <NoteLine v-if="connections > 1" marked :notes="[isolateFigures(t('legal.entities.manyConnections', { n: formatNumber(connections, { locale }) }))]" />
     </ResourceState>

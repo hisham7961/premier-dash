@@ -121,5 +121,5 @@ async function goOn() {
 .ceilings .is-off strong { color: var(--text-3); }
 .ceilings p { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .ceilings b { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
-@media (min-width: 1000px) { .every { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+@media (min-width: 1000px) { .every { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
 </style>
