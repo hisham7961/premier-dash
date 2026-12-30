@@ -32,7 +32,7 @@ const about = computed(() => formatList([...names.value.values()], locale.value)
 function called(record) {
     const whose = names.value.size > 1 ? names.value.get(record.legal_entity_id) : null;
 
-    return whose ? word('ofEntity', { what: asWritten(record.label), entity: asWritten(whose) }) : record.label;
+    return whose ? word('ofEntity', { what: asWritten(record.label), entity: asWritten(whose) }) : asWritten(record.label);
 }
 
 /** Only an address inside this application is followed. */

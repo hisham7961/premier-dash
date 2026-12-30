@@ -82,7 +82,7 @@ export function limitSays(unit, window, most, t, tn, locale) {
 /** Every limit of a budget that is not money, `[unit, window, most]`. */
 export const limitsOf = (limits) => Object.entries(limits ?? {}).flatMap(([unit, its]) => (unit === TOGETHER ? [[unit, null, its]] : Object.entries(its).map(([window, most]) => [unit, window, most])));
 
-/** The boxes of a budget. `choices` is what the server says can be chosen in this office. */
+/** The boxes of a budget: for what, how much, whom it pays and why; the rest waits behind its line. `choices` is what the server says can be chosen in this office. */
 export function budgetFields(choices, t, locale) {
     const say = (key) => t(`workforce.cost.ask.${key}`);
     const named = (what) => (one) => ({ value: String(one.id), label: calledIn({ of: one.id, ...one }, what, t, locale) });
@@ -95,23 +95,24 @@ export function budgetFields(choices, t, locale) {
     return [
         { key: 'scope', type: 'choice', label: say('scope'), required: true, start: 'office', options: ['office', ...Object.keys(SCOPES).filter((one) => choices[SCOPES[one]].length > 0)].map((value) => ({ value, label: say(`scopes.${value}`) })) },
         { key: 'target', type: 'choice', label: say('target'), required: true, when: ({ scope }) => scope in SCOPES, options: ofScope },
-        { key: 'paid_sources', type: 'several', label: say('sources'), hint: say('sourcesHint'), wide: true, options: sources },
         { key: 'month_money', type: 'number', label: say('month'), hint: say('monthHint'), required: true },
         { key: 'currency', type: 'choice', label: say('currency'), required: true, start: choices.currencies[0], options: choices.currencies.map((value) => ({ value, label: value })) },
-        { key: 'day_money', type: 'number', label: say('day'), hint: say('mayBeEmpty') },
-        { key: 'run_money', type: 'number', label: say('run'), hint: say('mayBeEmpty') },
-        { key: 'provider', type: 'choice', label: say('provider'), hint: say('providerHint'), when: (values) => paid(values).length > 0, options: paid },
-        { key: 'when_near', type: 'choice', label: say('whenNear'), required: true, wide: true, start: 'go_on', options: choices.when_near.map((value) => ({ value, label: t(`workforce.cost.whenNear.${value}`) })) },
+        { key: 'paid_sources', type: 'several', label: say('sources'), hint: say('sourcesHint'), wide: true, options: sources },
+        { key: 'because', type: 'long', label: say('because'), required: true, wide: true },
+        // What a budget may say besides: the first of them always has its answer, the others may stay empty.
+        { key: 'when_near', rest: true, type: 'choice', label: say('whenNear'), required: true, wide: true, start: 'go_on', options: choices.when_near.map((value) => ({ value, label: t(`workforce.cost.whenNear.${value}`) })) },
+        { key: 'day_money', rest: true, type: 'number', label: say('day'), hint: say('mayBeEmpty') },
+        { key: 'run_money', rest: true, type: 'number', label: say('run'), hint: say('mayBeEmpty') },
+        { key: 'provider', rest: true, type: 'choice', label: say('provider'), hint: say('providerHint'), when: (values) => paid(values).length > 0, options: paid },
         {
-            key: 'limits', type: 'rows', label: say('limits'), hint: say('limitsHint'), add: say('addLimit'), startsEmpty: true, wide: true,
+            key: 'limits', rest: true, type: 'rows', label: say('limits'), hint: say('limitsHint'), add: say('addLimit'), startsEmpty: true, wide: true,
             of: [
                 { key: 'unit', type: 'choice', label: say('unit'), required: true, options: [...Object.keys(choices.units), TOGETHER].map((value) => ({ value, label: value === 'seconds' ? say('minutes') : t(`workforce.cost.units.${value}`) })) },
                 { key: 'window', type: 'choice', label: say('window'), required: true, when: ({ unit }) => Boolean(unit) && unit !== TOGETHER, options: ({ unit }) => (choices.units[unit] ? WINDOWS.filter((one) => choices.units[unit].includes(one)) : []).map((value) => ({ value, label: t(`workforce.cost.windows.${value}`) })) },
                 { key: 'most', type: 'number', label: say('most'), required: true },
             ],
         },
-        { key: 'until', type: 'date', label: say('until'), hint: say('untilHint') },
-        { key: 'because', type: 'long', label: say('because'), required: true, wide: true },
+        { key: 'until', rest: true, type: 'date', label: say('until'), hint: say('untilHint') },
     ];
 }
 

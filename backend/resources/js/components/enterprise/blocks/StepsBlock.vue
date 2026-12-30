@@ -1,12 +1,13 @@
 <script setup>
 /* From one amount to another, each step with its sign. Where one is not known the picture has a gap and the end is told as not known. */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import AxisUnit from '../AxisUnit.vue';
 import OpenableName from '../../OpenableName.vue';
 import ViewFigure from '../ViewFigure.vue';
 import WaterfallChart from '../../WaterfallChart.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolate } from '../../figureText.js';
+import { useWidth } from '../../charts/width.js';
 import { decimalSign, formatPercent } from '../../../lib/money.js';
 import { placeOf, placesOf, withoutSign } from '../../../lib/enterprise/figures.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -18,20 +19,28 @@ const { t, locale } = useI18n();
 const lines = computed(() => [
     { key: ' from', ...props.block.from, isTotal: true }, ...props.block.steps, { key: ' to', ...props.block.to, isTotal: true },
 ].map((line) => ({
-    ...line, name: sentenceOf(line.title, locale.value), share: line.share ? isolate(formatPercent(line.share, { locale: locale.value, decimals: 1 })) : null,
+    ...line, name: sentenceOf(line.title, locale.value), share: line.share ? isolate(formatPercent(line.share, { locale: locale.value, decimals: 1, signed: true })) : null,
 })));
 /** A bridge with a hole in it stands on nothing after the hole. */
 const isDrawn = computed(() => lines.value.every(({ value }) => placeOf(value) !== null));
-const drawn = computed(() => lines.value.map(({ key, name, value, isTotal }) => (isTotal
+
+const host = ref(null);
+const width = useWidth(host, 900);
+/** Where the picture stands row by row it has every name and exact amount itself, and the rows under it would say them again. */
+const isRows = computed(() => isDrawn.value && width.value < Math.max(520, lines.value.length * 64));
+/** The share of a step stands with its name there. */
+const named = ({ name, share }) => (isRows.value && share ? `${name} ${share}` : name);
+const drawn = computed(() => lines.value.map(({ key, name, share, value, isTotal }) => (isTotal
     ? { id: key, label: name, value: value.value, sign: 0 }
-    : { id: key, label: name, value: withoutSign(value.value), sign: decimalSign(value.value) < 0 ? -1 : 1 })));
+    : { id: key, label: named({ name, share }), value: withoutSign(value.value), sign: decimalSign(value.value) < 0 ? -1 : 1 })));
 </script>
 
 <template>
-  <div class="bridge">
+  <div ref="host" class="bridge">
     <AxisUnit v-if="isDrawn" :of="block.from.value" />
-    <WaterfallChart v-if="isDrawn" :steps="drawn" :currency="block.from.value.currency ?? null" :decimals="placesOf(block.from.value)" :label="t('enterprise.ground.pictureOf', { title: sentenceOf(block.title, locale) })" />
-    <ol class="bridge__all">
+    <!-- The rows under it are its table. -->
+    <WaterfallChart v-if="isDrawn" bare :steps="drawn" :currency="block.from.value.currency ?? null" :decimals="placesOf(block.from.value)" :label="t('enterprise.ground.pictureOf', { title: sentenceOf(block.title, locale) })" />
+    <ol v-if="!isRows || lines.some(({ link }) => link)" class="bridge__all">
       <li v-for="line in lines" :key="line.key" class="line" :class="{ 'line--total': line.isTotal }">
         <span class="line__name"><OpenableName :to="line.link ?? null">{{ line.name }}</OpenableName></span>
         <span class="line__value figure-column"><ViewFigure :metric="line.value" :signed="!line.isTotal" /></span>

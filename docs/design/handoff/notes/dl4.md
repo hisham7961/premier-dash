@@ -112,3 +112,14 @@ names and months clear of today (`brief`: a short column of names); `Facing` and
 already says the state, so the days left lead); `NotesPart` sets field and talk beside each other across the page; `PackChanges` stands in columns; `NextStep`
 speaks larger where it has room. "Waiting for the business" is not said again on portal.requests in a piece of that name.
 `LinkOnce` was looked at with an invented answer, and a PDF inside a room only as far as the sentence of a browser that shows none.
+
+## Mended after the judging: the bar, and what moves while a page opens
+
+- `tools/shift.mjs` and `fills.mjs` open a page served by `dev.sh` without its style sheet: its policy refuses the sheet of the source server (`main` then stands at x = 8). They need
+  `bypassCSP: true` in `newContext`, as `snap.mjs` has. What was told of the bar by them was half true: the explanation line at the foot never shows before the page does, the rest was so and is mended.
+- What a page puts into the bar stands between its name and what is the same on every page (search, assistant, notices, person): these do not move any more. The line under the name stands at its foot from the first moment.
+- `LegalPage` shows the choices of the bar while the list of the companies is on its way (`EntityPicker coming`), and `CenterFrame` holds the place while it looks for the company an address names. On a phone nothing moves down a row.
+- What is left of 0.026 at 390 on a record with a long name comes from its second line over "demo data"; a house of its own has no such line.
+- `PaperSheets fills`: no taller than 340, and one or two of them carry their name as a title page does. The house of a portal page stands on a phone in the row of the pages.
+- `portal.reviews`, `portal.review`, `portal.notes`, `portal.log` at 390 were seen failed, forbidden and offline; every press of the log was tried with a finger.
+- The key in the hint of two rules that are one duty stays: the server takes only that shape, and the hint says which.

@@ -6,7 +6,6 @@
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import StateMark from '../shared/StateMark.vue';
-import UiIcon from '../../UiIcon.vue';
 import WhoFace from '../shared/WhoFace.vue';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale, inOneLine } from '../../../lib/bilingual.js';
@@ -42,7 +41,7 @@ const rows = computed(() => props.employees.map((one) => {
           <OpenableName :to="pageOfEmployee(row.deployment)"><bdi>{{ row.name }}</bdi></OpenableName>
           <p>{{ row.says }}</p>
           <StateMark v-if="row.state !== 'active'" of="deployment" :state="row.state" />
-          <details><summary>{{ say('skills') }}<UiIcon name="down" :size="14" /></summary><p>{{ row.skills }}</p></details>
+          <details><summary>{{ say('skills') }}</summary><p>{{ row.skills }}</p></details>
         </div>
         <span class="room__places" aria-hidden="true"><i v-for="n in Math.min(MOST, row.waiting)" :key="`w${n}`" class="is-waiting" /><i v-for="n in row.full" :key="`r${n}`" class="is-full" /><i v-for="n in row.open" :key="`f${n}`" /></span>
       </li>
@@ -57,9 +56,7 @@ const rows = computed(() => props.employees.map((one) => {
 .room li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: start; padding-block: var(--space-3); }
 .room p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .room__who { display: grid; justify-items: start; min-inline-size: 0; font-size: var(--type-2); }
-.room summary { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 32px; font-size: var(--type-1); color: var(--text-2); cursor: pointer; list-style: none; }
-.room summary::-webkit-details-marker { display: none; }
-.room details[open] summary svg { transform: rotate(180deg); }
+.room summary { display: inline-flex; align-items: center; min-block-size: 32px; font-size: var(--type-1); color: var(--text-2); }
 .room__places { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--space-1); max-inline-size: 84px; padding-block-start: var(--space-1); }
 .room i { box-sizing: border-box; flex: none; inline-size: 16px; block-size: 16px; border: 2px solid var(--sky-hue); border-radius: var(--corner-small); }
 .room .is-full { background: var(--sky-hue); }

@@ -1,39 +1,45 @@
 <script setup>
 /*
- * The ways to go on beside one another, with leaving it as it is among them: what each brings, takes and
- * risks, who does it, and what the figures would be under the assumptions named with it.
+ * The ways to go on beside one another, with leaving it as it is among them. What decides comes first: what each brings, what the figures would
+ * be, what it costs and risks, whether somebody has to say yes, and the act that chooses it. What is assumed, who does it and how it is measured
+ * lie behind a press. Once a way was chosen all of it is folded: the chosen one is read above.
  */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import CompareTable from '../CompareTable.vue';
 import DecisionBar from '../DecisionBar.vue';
 import FigureValue from '../../FigureValue.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import StatusChip from '../../StatusChip.vue';
 import { formatDate } from '../../../lib/format.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { isolateFigures } from '../../figureText.js';
 import { nameOf, percentOf, REMEDY_TONES } from '../../../lib/strategy/guard.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
-import { useGuardAct, usePeople } from '../../../composables/useGuardAct.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ incident: { type: Object, required: true } });
+const props = defineProps({
+    incident: { type: Object, required: true },
+    /** What `useIncidentActs` gives. */
+    can: { type: Object, required: true },
+    /** Another part of the page holds it and has its name. */
+    bare: { type: Boolean, default: false },
+});
 const emit = defineEmits(['done']);
 const { t, tn, locale } = useI18n();
-const { center, mayPrepare } = useGuardAct();
+const { center } = props.can;
+const mayPrepare = computed(() => props.can.mayPrepare.value);
 const word = (key, values) => t(`strategy.guard.ways.${key}`, values);
 const said = (one) => sentenceOf(one, locale.value);
-const people = usePeople(() => `/guard/incidents/${props.incident.id}/people`, () => mayPrepare.value);
 
 const FIGURES = ['revenue', 'operating_expenses', 'net_profit'];
 const ways = computed(() => props.incident.remedies);
-const things = computed(() => ways.value.map((one) => ({ key: one.way, name: said(one.name) })));
+const things = computed(() => ways.value.map((one) => ({ key: one.way, name: said(one.name), note: said(one.what) })));
 const wayOf = (thing) => ways.value.find(({ way }) => way === thing.key);
 const lineOf = (way, figure) => way.simulated?.lines.find((line) => line.figure === figure) ?? null;
 const isNothing = (way) => way.weight === 'nothing';
 
 const TEXTS = {
-    what: (way) => said(way.what),
     expected: (way) => said(way.expected),
     assumed: (way) => way.assumptions.map((one) => word('assumedOne', { name: said(one.name), percent: percentOf(one.percent, locale.value, true) })).join(locale.value === 'ar' ? '، ' : ', ') || word('assumedNone'),
     effort: (way) => (isNothing(way) ? null : word(`levels.${way.effort}`)),
@@ -46,11 +52,13 @@ const moves = (metric) => isAvailable(metric) && Number(metric.value) !== 0;
 /** A figure no way has, or expenses no way moves, are no line of their own. Why there is none stands once under the table. */
 const figures = computed(() => FIGURES.filter((figure) => ways.value.some((way) => (figure === 'operating_expenses' ? moves(lineOf(way, figure)?.change) : isAvailable(lineOf(way, figure)?.then)))));
 const lines = computed(() => [
-    ...['what', 'expected', 'assumed'].map((key) => ({ key, label: word(key) })),
+    { key: 'expected', label: word('expected') },
     ...figures.value.map((key) => ({ key, label: word(`figures.${key}`), figure: true })),
     { key: 'cost', label: word('cost.title') },
-    ...['effort', 'risk', 'role', 'weight', 'measure', 'state'].map((key) => ({ key, label: word(key) })),
+    ...['effort', 'risk', 'weight'].map((key) => ({ key, label: word(key) })),
+    { key: 'state', label: word('state'), keep: true },
 ]);
+const behind = computed(() => ['assumed', 'role', 'measure'].map((key) => ({ key, label: word(key) })));
 const about = computed(() => {
     const worked = ways.value.find(({ simulated }) => simulated)?.simulated;
     const missing = FIGURES.map((figure) => ways.value.map((way) => lineOf(way, figure)?.then).find((one) => one && !isAvailable(one))).find(Boolean);
@@ -84,20 +92,11 @@ function costActs(way) {
 }
 const sendCost = (way) => (key, body) => (key === 'back' ? center.delete(`/guard/remedies/${way.id}/cost`) : center.put(`/guard/remedies/${way.id}/cost`, body));
 
-const mayChoose = computed(() => mayPrepare.value && props.incident.state !== 'closed');
-function actsOf(way) {
-    const because = { key: 'because', type: 'long', label: word('because'), required: true };
-    if (isNothing(way)) return [{ key: 'choose', label: word('leave'), body: word('leaveBody'), said: word('left'), fields: [because] }];
-
-    return [{
-        key: 'choose', label: word('choose'), title: word('chooseTitle', { name: said(way.name) }), body: word(way.needs_approval ? 'chooseMaterial' : 'chooseLight'), action: word('choose'), said: word('chosen'),
-        fields: [because, { key: 'holder_id', type: 'choice', label: word('holder'), hint: word('holderHint'), options: people.value }, { key: 'due_on', type: 'date', label: word('due'), hint: word('dueHint') }],
-    }];
-}
 </script>
 
 <template>
-  <CenterRegion :title="word('title')" :subtitle="word('note')" :is-empty="() => ways.length === 0" :empty="word('none')">
+  <component :is="bare ? 'div' : CenterRegion" v-bind="bare ? {} : { title: word('title'), subtitle: word('note'), isEmpty: () => ways.length === 0, empty: word('none') }">
+    <p v-if="bare" class="note">{{ word('note') }}</p>
     <CompareTable :things="things" :lines="lines" :caption="word('caption')">
       <template v-for="(text, key) in TEXTS" :key="key" #[`cell-${key}`]="{ thing }">
         <span v-if="text(wayOf(thing))">{{ isolateFigures(text(wayOf(thing))) }}</span><span v-else aria-hidden="true">—</span>
@@ -119,15 +118,24 @@ function actsOf(way) {
         <DecisionBar v-if="mayCost(wayOf(thing))" class="choose" :acts="costActs(wayOf(thing))" :act="sendCost(wayOf(thing))" @done="emit('done')" />
       </template>
       <template #cell-state="{ thing }">
-        <StatusChip :tone="REMEDY_TONES[wayOf(thing).state]" :label="said(wayOf(thing).state_said)" />
-        <DecisionBar v-if="mayChoose && wayOf(thing).state === 'offered'" class="choose" :acts="actsOf(wayOf(thing))" :act="(key, body) => center.post(`/guard/remedies/${wayOf(thing).id}/choose`, body)" @done="emit('done')" />
+        <StatusChip v-if="wayOf(thing).state !== 'offered'" :tone="REMEDY_TONES[wayOf(thing).state]" :label="said(wayOf(thing).state_said)" />
+        <DecisionBar v-if="can.choosing(wayOf(thing)).length > 0" :acts="can.choosing(wayOf(thing))" :act="can.choose(wayOf(thing))" @done="emit('done')" />
+        <span v-else-if="wayOf(thing).state === 'offered'" class="quiet">{{ said(wayOf(thing).state_said) }}</span>
       </template>
     </CompareTable>
+    <FoldedPart :label="word('behind')">
+      <CompareTable :things="things.map(({ key, name }) => ({ key, name }))" :lines="behind" :caption="word('behind')">
+        <template v-for="{ key } in behind" :key="key" #[`cell-${key}`]="{ thing }">
+          <span v-if="TEXTS[key](wayOf(thing))">{{ isolateFigures(TEXTS[key](wayOf(thing))) }}</span><span v-else aria-hidden="true">—</span>
+        </template>
+      </CompareTable>
+    </FoldedPart>
     <ul class="about"><li v-for="line in about" :key="line">{{ isolateFigures(line) }}</li></ul>
-  </CenterRegion>
+  </component>
 </template>
 
 <style scoped>
+.note { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .choose { margin-block-start: var(--space-2); }
 .figure { display: flex; flex-direction: column; gap: var(--space-1); font-weight: 500; }
 .quiet { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }

@@ -8456,7 +8456,7 @@ export default {
             keepOne: 'The rule that stays',
             otherOne: 'The one that is counted with it',
             identity: 'What both ask for',
-            identityHint: 'A short name for the filing, such as quarterly_vat_return.',
+            identityHint: 'A short name for the filing in small Latin letters without spaces, such as quarterly_vat_return.',
             pairBasis: 'Why they are one duty',
             mergeThem: 'Count them as one',
             mergeBody: 'From the next evaluation each company has one duty where it had two.',
