@@ -12,7 +12,14 @@ export const nameOf = (part, locale) => sentenceOf(part.name, locale) ?? sentenc
 const nameIn = (part, locale) => (!part || part.hidden ? null : nameOf(part, locale));
 
 /** The question in one sentence, for whoever hears it: "Is this the same as that?" */
-export const asked = (match, t, locale) => t('enterprise.links.isItOne', { one: nameIn(match.ours[0], locale) ?? sentenceOf(match.name, locale), other: nameIn(match.theirs[0], locale) ?? t('enterprise.links.hidden') });
+export function asked(match, t, locale) {
+    const { sides: [one, other], isOne } = sidesOf(match, t, locale);
+
+    // Two of one name are told apart by where they stand.
+    return isOne && one.origin && other.origin && one.origin !== other.origin
+        ? t('enterprise.links.isItOneIn', { name: one.name, one: one.origin, other: other.origin })
+        : t('enterprise.links.isItOne', { one: nameIn(match.ours[0], locale) ?? sentenceOf(match.name, locale), other: nameIn(match.theirs[0], locale) ?? t('enterprise.links.hidden') });
+}
 
 /** What the two sides are called and where they stand; `isOne` where both carry one name, which is then written once. */
 export function sidesOf(match, t, locale) {

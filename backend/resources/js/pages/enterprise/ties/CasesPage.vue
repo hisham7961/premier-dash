@@ -25,6 +25,7 @@ import UiSelect from '../../../components/UiSelect.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import { entityOf, facingCases, isUnsettled } from '../../../lib/enterprise/money.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { listOver } from '../../../composables/centerList.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -32,6 +33,7 @@ import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../.
 import { useI18n } from '../../../i18n/index.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useUiStore } from '../../../stores/ui.js';
+import { written } from '../../../lib/enterprise/figures.js';
 
 const { t, tn, locale } = useI18n();
 const route = useRoute();
@@ -56,7 +58,9 @@ const drawnIn = computed(() => {
     return filters.value.currency || [...new Set(rows.value.map(({ difference }) => difference.currency))].sort((one, other) => count(other) - count(one))[0] || null;
 });
 const drawn = computed(() => rows.value.filter(({ difference }) => difference.currency === drawnIn.value && difference.value !== null)
-    .map((one) => ({ id: one.id, days: one.days, value: Number(one.difference.value), waits: !isUnsettled(one) })));
+    .map((one) => ({ id: one.id, days: one.days, value: Number(one.difference.value), waits: !isUnsettled(one), says: inOneLine([
+        nameOf(one), word(one.difference.value < 0 ? 'overSide' : 'missingSide'), tn('enterprise.ties.days', one.days), written(one.difference, { t, tn, locale: locale.value }),
+    ], locale.value) })));
 const sums = computed(() => [...(meta.value?.open ?? [])].sort((one, other) => (other.amount.currency === drawnIn.value) - (one.amount.currency === drawnIn.value)));
 const laid = computed(() => facingCases(rows.value));
 const first = computed(() => (filters.value.sort === '' ? laid.value.pairs[0]?.expected ?? null : null) ?? rows.value.find(isUnsettled) ?? null);
@@ -99,7 +103,7 @@ async function look() {
                 <div v-if="meta.explained > 0"><dt><Stretch class="sums__waits" look="open" hue="aqua" :round="5" />{{ word('onItsWay') }}</dt><dd>{{ formatNumber(meta.explained, { locale }) }}</dd></div>
               </dl>
               <ul class="key"><li v-for="one in key" :key="one.hue"><i :class="`hue-${one.hue}`" aria-hidden="true" />{{ word(one.word) }}</li></ul>
-              <Reflection v-model:near="near" :items="drawn" :days="(n) => tn('enterprise.ties.days', n)" :now="word('today')" @choose="(id) => router.push(to({ id }))" />
+              <Reflection v-model:near="near" :items="drawn" :days="(n) => tn('enterprise.ties.days', n)" :now="word('today')" :label="t('enterprise.ties.pages.cases')" @choose="(id) => router.push(to({ id }))" />
               <p class="told">{{ isolateFigures([sums.length > 1 ? word('drawnIn', { currency: drawnIn }) : null, pages ? word('drawnOf', { n: formatNumber(drawn.length, { locale }), all: formatNumber(meta.total, { locale }) }) : null].filter(Boolean).join(' ')) }}</p>
             </Tile>
           </template>

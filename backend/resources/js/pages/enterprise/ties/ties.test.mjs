@@ -40,6 +40,20 @@ test('the cases of a company stand each in its currency, and nothing is added ac
     page.close();
 });
 
+test('the drawing of the cases is one stop of the keyboard: the arrows go from case to case and Enter opens it', async () => {
+    const page = await open('/enterprise/cases?entity=7', { [`${at}/cases`]: { data: [row(5, { days: 2 }), row(6, { days: 9 })], meta }, [`${at}/cases/5`]: { data: one() } });
+    const drawing = page.all('div').find((one) => String(one.props.class).includes('reflection'));
+    const press = async (key) => { drawing.on.keydown({ key, preventDefault() {} }); await page.settle(); };
+    drawing.on.focus();
+    await page.settle();
+    assert.match(drawing.props['aria-activedescendant'], /-6$/, 'it begins with the oldest');
+    await press('ArrowRight');
+    assert.match(drawing.props['aria-activedescendant'], /-5$/);
+    await press('Enter');
+    assert.equal(page.where().path, '/enterprise/cases/5');
+    page.close();
+});
+
 test('one case shows what was kept back and what would close it, and a person accepts it with a reason', async () => {
     const sent = [];
     const page = await open('/enterprise/cases/5?entity=7', { [`${at}/cases/5`]: { data: one() }, [`POST ${at}/cases/5/accept`]: ({ body }) => { sent.push(body); return { data: one() }; } });
