@@ -66,6 +66,7 @@ export default {
     },
     planning: { title: 'Before you plan with them', note: 'What is still missing in each profile.', ready: 'Everything planning needs is written down.', fill: 'Fill it in' },
     compare: {
+        margin: 'Of every 100', left: 'left as profit', spent: 'spent', holds: 'In hand, and owed', allCountries: 'All countries', inMonth: 'in {month}', between: 'Most likely between {low} and {high}',
         model: 'Companies that earn with', everyModel: 'All of them',
         subtitle: 'The same days for every company, each in the currency of its own books.', caption: 'Figures side by side',
         days: 'Days', spans: { year: 'Last twelve whole months', quarter: 'Last three whole months', month: 'Last whole month', own: 'Other days' }, from: 'From', to: 'To', show: 'Show',

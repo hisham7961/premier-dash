@@ -1,12 +1,16 @@
 <script setup>
-/* Where each company sold, book by book. Only the largest countries of a book are drawn, and it says of how many. */
+/*
+ * Where each company sold: a line for each country, a column for each book, so that a country two of them sell in is seen at once. A bar is measured on
+ * the largest country of its own book, and never on another's. Only the largest countries of a book are sent, and it says of how many.
+ */
 import { computed } from 'vue';
-import BarList from '../../BarList.vue';
 import FigureValue from '../../FigureValue.vue';
+import LinesBeside from './LinesBeside.vue';
 import NothingYet from '../../legal/NothingYet.vue';
-import { callsBy } from '../../../lib/strategy/group.js';
+import { asWritten } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
 import { formatNumber } from '../../../lib/format.js';
+import { isAvailable } from '../../../lib/metric.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -14,43 +18,54 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** `[{ company_id, state, said?, books: [{ name, currency, total, countries_in_all, rows }] }]` */
     rows: { type: Array, required: true },
-    scope: { type: Object, required: true },
+    called: { type: Function, required: true },
 });
-
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.group.compare.${key}`, values);
 const count = (n) => formatNumber(n, { locale: locale.value });
-const called = computed(() => callsBy(props.scope, locale.value));
 const nameOf = ({ keys, labels }) => (keys?.country ? countryName(keys.country, locale.value) : null) ?? labels?.country ?? word('noCountry');
-const companies = computed(() => props.rows.map((one) => ({
-    ...one, name: called.value(one.company_id),
-    books: (one.books ?? []).map((book) => ({
-        ...book, isMore: book.countries_in_all > book.rows.length,
-        bars: book.rows.map((row, index) => ({ id: index, label: nameOf(row), value: row.metrics.invoiced_revenue?.value ?? null })),
-    })),
+const metricOf = (row) => row?.metrics.invoiced_revenue ?? null;
+const numberOf = (row) => (isAvailable(metricOf(row)) ? Number(metricOf(row).value) : null);
+const books = computed(() => props.rows.flatMap((one) => (one.books ?? []).map((book, index) => {
+    const of = Object.fromEntries(book.rows.map((row) => [nameOf(row), row]));
+
+    return { key: `${one.company_id}-${index}`, name: props.called(one.company_id), note: book.name, book, of, most: Math.max(0, ...book.rows.map((row) => numberOf(row) ?? 0)) };
 })));
+/** A country more of them sell in stands first, then the one that weighs most in a book. */
+const countries = computed(() => {
+    const names = [...new Set(books.value.flatMap(({ of }) => Object.keys(of)))];
+    const weight = (name) => books.value.reduce((sum, { of, most }) => sum + (of[name] && most > 0 ? (numberOf(of[name]) ?? 0) / most : 0), 0);
+
+    return names.sort((one, other) => weight(other) - weight(one)).map((name) => ({ key: name, label: name }));
+});
+const share = ({ key }, { of, most }) => (of[key] && most > 0 && numberOf(of[key]) > 0 ? (numberOf(of[key]) / most) * 100 : null);
+/** Whose figures are not there, and of which book only the largest countries are. */
+const said = computed(() => [
+    ...props.rows.filter(({ state }) => state !== 'told').map((one) => `${asWritten(props.called(one.company_id))}: ${sentenceOf(one.said, locale.value)}`),
+    ...books.value.filter(({ book }) => book.rows.length === 0).map(({ name }) => `${asWritten(name)}: ${word('noSales')}`),
+    ...books.value.filter(({ book }) => book.countries_in_all > book.rows.length).map(({ name, book }) => `${asWritten(name)}: ${word('firstOf', { n: count(book.rows.length), of: count(book.countries_in_all) })}`),
+]);
+const groups = computed(() => [{ key: 'countries', hue: 'violet', lines: [...countries.value, { key: 'total', label: word('allCountries'), isTotal: true }] }]);
 </script>
 
 <template>
   <div class="regions">
-    <section v-for="one in companies" :key="one.company_id">
-      <h3><bdi>{{ one.name }}</bdi></h3>
-      <NothingYet v-if="one.state !== 'told'" :text="sentenceOf(one.said, locale)" />
-      <article v-for="book in one.books" :key="book.name">
-        <p class="regions__book"><bdi>{{ book.name }}</bdi><strong><FigureValue :metric="book.total" /></strong></p>
-        <BarList :rows="book.bars" :currency="book.currency" :decimals="book.total?.decimals ?? 2" :empty-text="word('noSales')" />
-        <p v-if="book.isMore" class="regions__more">{{ isolateFigures(word('firstOf', { n: count(book.rows.length), of: count(book.countries_in_all) })) }}</p>
-      </article>
-    </section>
+    <LinesBeside v-if="countries.length > 0" :columns="books" :groups="groups" :caption="word('regions')" :share="share">
+      <template #cell="{ line, column }">
+        <strong v-if="line.isTotal"><FigureValue :metric="column.book.total" /></strong>
+        <FigureValue v-else-if="column.of[line.key]" class="regions__sum" :metric="metricOf(column.of[line.key])" />
+        <span v-else class="regions__none"><span aria-hidden="true">–</span><span class="sr-only">{{ word('noSales') }}</span></span>
+      </template>
+    </LinesBeside>
+    <NothingYet v-else-if="said.length === 0" :text="word('noSales')" />
+    <p v-for="line in said" :key="line">{{ isolateFigures(line) }}</p>
   </div>
 </template>
 
 <style scoped>
-.regions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-5); align-items: start; }
-.regions section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
-.regions h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.regions article { padding: var(--space-4) var(--space-4); background: var(--tile); border-radius: var(--corner-tile); }
-.regions__book { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.regions__book strong { color: var(--text); }
-.regions__more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-3); }
+.regions { --lines-figure: 11rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.regions__sum, .regions strong { font-size: var(--type-2); font-weight: var(--weight-figure); }
+.regions strong { font-size: var(--type-3); }
+.regions__none { color: var(--text-3); }
+.regions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

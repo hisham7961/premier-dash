@@ -8,9 +8,11 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** `{ companies, left_out, said }` of the answer, or null until there is one. */
     scope: { type: Object, default: null },
+    /** What else holds for the figures over it, said before the rest. */
+    also: { type: Array, default: () => [] },
 });
 const { locale } = useI18n();
-const notes = computed(() => sentencesOf([...(props.scope?.left_out ?? []).map(({ said }) => said), ...(props.scope?.said ?? [])], locale.value));
+const notes = computed(() => sentencesOf([...props.also, ...(props.scope?.left_out ?? []).map(({ said }) => said), ...(props.scope?.said ?? [])], locale.value));
 </script>
 
 <template><ListNotes v-if="notes.length > 0" :notes="notes" /></template>

@@ -67,6 +67,7 @@ export default {
     },
     planning: { title: 'قبل أن تخطط لها', note: 'ما ينقص ملف كل شركة.', ready: 'كل ما يلزم للتخطيط مدوّن.', fill: 'استكمال الملف' },
     compare: {
+        margin: 'من كل 100', left: 'بقي ربحاً', spent: 'أُنفق', holds: 'ما بيدها وما عليها', allCountries: 'كل البلدان', inMonth: 'في {month}', between: 'والأرجح بين {low} و{high}',
         model: 'مصدر الدخل', everyModel: 'كل الشركات',
         subtitle: 'الأيام نفسها لكل شركة، وكل منها بعملة دفاترها.', caption: 'الأرقام جنباً إلى جنب',
         days: 'الأيام', spans: { year: 'آخر اثني عشر شهراً كاملاً', quarter: 'آخر ثلاثة أشهر كاملة', month: 'آخر شهر كامل', own: 'أيام أخرى' }, from: 'من', to: 'إلى', show: 'عرض',
