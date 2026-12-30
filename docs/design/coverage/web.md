@@ -115,7 +115,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:Library` | filter | in it | |
 | | `part:LedgerTable` | table | in it | |
 | | `part:UiCard`, `part:records/Against`, `part:reports/Deliveries`*, `part:reports/ReportHead` | part | in it | |
-| r··kj | `web:targets` | T3 Register | `/targets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:targets` | T3 Register | `/targets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.delete@TargetsPage`, `dialog:targets.editTarget` | dialog | in it | |
 | r···j | `web:exports` | T3 Register | `/exports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ExportsPage` | filter | in it | |
@@ -222,7 +222,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:cashFlow.planned.takeOut`* | question | in it | |
 | | `dialog:cashFlow.planned.add` | dialog | in it | |
 | | `part:charts/Balance`, `part:legal/LegalPayments`, `part:legal/scenario/ScenarioPayments`*, `part:legal/tax/TaxPayments`, `part:planning/PlannedCash` | part | in it | |
-| r·wkj | `web:payments` | T3 Register | `/payments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:payments` | T3 Register | `/payments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:PaymentsPage` | filter | in it | |
 | | `part:records/Counted` | part | in it | |
 

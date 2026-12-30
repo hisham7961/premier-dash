@@ -80,7 +80,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/marks/Passing.vue:34`: a shape with edges that curve (1 lines)
 - flow, `components/marks/Passing.vue:35`: a shape with edges that curve (1 lines)
 - flow, `components/marks/Ranks.vue:31`: a shape with edges that curve (1 lines)
-- finding, `components/strategy/know/AssetList.vue:110`: "Nobody can open it" (18 lines)
+- finding, `components/strategy/know/AssetList.vue:113`: "Nobody can open it" (18 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - finding, `components/strategy/look/ResearchPlanned.vue:67`: "These words would be sent" (20 lines)
 - finding, `components/strategy/markets/PartnerNext.vue:43`: "Is this what it was taken for?" (18 lines)
@@ -182,7 +182,7 @@ Built of the new parts, and not finished:
 - `web:decisions`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:dashboard`: paper ×2, flow ×4; first components/charts/ChartFrame.vue:131
 - `web:statistics`: flow ×1, paper ×2; first components/ui/FirstShape.vue:43
-- `web:explorer`: paper ×2, flow ×1; first components/AnalysisView.vue:389
+- `web:explorer`: paper ×2, flow ×1; first components/AnalysisView.vue:390
 - `web:insights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:abc`: flow ×2, paper ×1; first components/abc/FewAndMuch.vue:47
 - `web:subscriptions`: finding ×3, paper ×1, flow ×1; first pages/SubscriptionsPage.vue:386
@@ -190,7 +190,7 @@ Built of the new parts, and not finished:
 - `web:targets`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:exports`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:definitions`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:dashboards`: paper ×3, flow ×3; first components/AnalysisView.vue:389
+- `web:dashboards`: paper ×3, flow ×3; first components/AnalysisView.vue:390
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:519
 - `phone:DashboardsScreen`: finding ×1, flow ×2; first screens/dashboards_screen.dart:271
@@ -683,11 +683,11 @@ Built of the new parts, and not finished:
 - `web:enterprise.questions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:enterprise.authority`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `part:enterprise/CompaniesOfTheCenter`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:284
 - `part:enterprise/opening/NoAnswer`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
-- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
-- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
+- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
+- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
@@ -791,7 +791,7 @@ Built of the new parts, and not finished:
 - `steps:Waterfall`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
 - `filter:DecisionList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:RequestList`: flow ×1; first components/ui/FirstShape.vue:43
-- `filter:AssetList`: paper ×2, finding ×2, flow ×1; first components/strategy/know/AssetList.vue:152
+- `filter:AssetList`: paper ×2, finding ×2, flow ×1; first components/strategy/know/AssetList.vue:156
 - `filter:BrandList`: finding ×1, paper ×1, flow ×1; first components/strategy/know/DecideChosen.vue:28
 - `filter:FactTable`: finding ×1, flow ×1; first components/strategy/know/DecideChosen.vue:28
 - `form:ImportRecord`: flow ×1; first components/ui/FirstShape.vue:43
