@@ -18,12 +18,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 234 | 123 | 0 |
-| Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1616 | 886 | 1728 | 5 |
+| Phone sheets | 0 | 236 | 124 | 0 |
+| Phone pickers | 0 | 7 | 5 | 0 |
+| Parts | 1616 | 895 | 1737 | 5 |
 | Tables | 34 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3394 | 1698 | 3535 | 41 |
+| All | 3394 | 1710 | 3546 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -41,7 +41,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
 | Legal and compliance (`legal`) | 579 | 293 | 763 | 812 |
-| Strategy (`strategy`) | 77 | 126 | 138 | 291 |
+| Strategy (`strategy`) | 77 | 129 | 147 | 302 |
 | AI workforce and virtual office (`workforce`) | 73 | 110 | 158 | 259 |
 | Enterprise center (V7) (`enterprise`) | 217 | 72 | 129 | 235 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
