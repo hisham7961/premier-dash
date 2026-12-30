@@ -58,8 +58,7 @@ const quiet = computed(() => props.kinds.filter(({ open, key }) => open === 0 &&
 
 <style scoped>
 .lanes { display: grid; margin: 0; padding: 0; list-style: none; }
-.lanes > li { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: var(--space-3); padding-block: var(--space-2); border-block-start: 1px solid var(--line); }
-.lanes > li:first-child { border-block-start: 0; }
+.lanes > li { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
 .lanes__name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); min-block-size: 40px; padding: var(--space-2) var(--space-3); margin-inline-start: calc(var(--space-3) * -1); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text); font: inherit; font-size: var(--type-2); text-align: start; cursor: pointer; }
 .lanes__name b { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .lanes__name:hover, .lanes__name[aria-pressed='true'] { background: var(--up); }
@@ -68,7 +67,10 @@ const quiet = computed(() => props.kinds.filter(({ open, key }) => open === 0 &&
 .lanes__one:hover { background: var(--up); }
 .lanes__one.is-in-hand { box-shadow: inset 0 0 0 2px var(--lime-hue); }
 .lanes__name:focus-visible, .lanes__one:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.steps-back { opacity: .4; }
+/* The drawing steps back; the name of the lane and its count stay to be read. */
+.lanes > .steps-back .lanes__own, .lanes__one.steps-back { opacity: .4; }
+.lanes > .steps-back .lanes__one.steps-back { opacity: 1; }
+.steps-back .lanes__name, .steps-back .lanes__name b { color: var(--text-3); }
 .lanes__more, .lanes__quiet { font-size: var(--type-1); color: var(--text-2); }
 .lanes__quiet { margin: var(--space-4) 0 0; }
 @media (max-width: 640px) { .lanes > li { grid-template-columns: minmax(0, 1fr); gap: 0; } .lanes__name { justify-content: flex-start; } .lanes__own { gap: 0; margin-inline-start: calc(var(--space-2) * -1); } }
