@@ -140,7 +140,7 @@ button.fall__step { cursor: pointer; }
 .fall__bar { position: absolute; border-radius: var(--corner-small); --round: 14px; transition: filter var(--time-quick); }
 .fall__wide .fall__bar, .fall__wide .fall__none { inset-inline: max(5px, calc(50% - 44px)); }
 .is-total .fall__bar { border-radius: var(--corner-inner) var(--corner-inner) var(--corner-mark) var(--corner-mark); }
-.is-fall { --a: var(--amber-lit); --b: var(--amber-hue); --c: var(--amber-deep); }
+.is-fall { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
 .is-up { --a: var(--teal-lit); --b: var(--teal-hue); --c: var(--teal-deep); }
 .is-loss { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
 .is-loss .fall__bar { border-radius: var(--corner-mark) var(--corner-mark) var(--corner-inner) var(--corner-inner); }
