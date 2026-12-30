@@ -2,6 +2,7 @@
  * Opportunities and the papers on them: how a stage, a judgement, a sum and an outcome are written. Every
  * state has its name from the server, `{ value, label: { text, text_ar } }`; here is what stands around it.
  */
+import { daysBetween } from '../legalDuty.js';
 import { asWritten } from '../bilingual.js';
 import { daysOf, pointsOf, sentenceOf, shareOf } from './words.js';
 import { decimalsOf, formatDecimal, formatPercent } from '../money.js';
@@ -127,3 +128,45 @@ export function criterionOf(one, currency, { t, locale }) {
 export const written = (text) => (text ? asWritten(text) : null);
 
 export const nameOf = (list, id) => list?.find((one) => one.id === id)?.name ?? null;
+
+export const PAPER_HUES = { draft: 'graphite', waiting: 'azure', approved: 'teal', older: 'amber' };
+const oldest = (papers) => [...papers].sort((one, other) => (one.written_on ?? '9999').localeCompare(other.written_on ?? '9999'))[0] ?? null;
+
+/** The paper that wants somebody first: the one that has waited longest for an answer, else the draft that has lain longest and can still be written on. */
+export const firstPaper = (papers) => oldest(papers.filter((one) => one.review?.value === 'waiting')) ?? oldest(papers.filter((one) => ['draft', 'older'].includes(one.review?.value)));
+
+/** Papers on one scale of days up to today: where each was written in percent, for how many days, and whether it still lies there without an approval. */
+export function papersInTime(papers, now) {
+    const days = papers.map((one) => one.written_on?.slice(0, 10) ?? null);
+    const from = days.filter(Boolean).sort()[0] ?? null;
+    const all = from ? Math.max(1, daysBetween(from, now)) : 1;
+
+    // A sheet has its own width on the scale: one written today still lies before its end.
+    return { from, rows: papers.map((one, at) => {
+        const since = days[at] ? Math.max(0, daysBetween(days[at], now)) : null;
+
+        return { at: since === null ? null : Math.min(88, 100 - (since / all) * 100), days: since, lies: since !== null && one.review?.value !== 'approved' };
+    }) };
+}
+
+/** How much of a budget a sum takes, in percent of its length; null where their currencies differ or one is not known. */
+export function shareWithin(sum, budget) {
+    if (!sum?.amount || !Number(budget?.amount) || sum.currency !== budget.currency) return null;
+
+    return Math.min(100, Math.max(2, (Number(sum.amount) / Number(budget.amount)) * 100));
+}
+
+/** A condition on a scale of its own: from the worse to the better case of the way, with what was asked. Places only, in percent; null where a case has no figure. */
+export function conditionScale(one, way) {
+    const of = (key) => way?.cases?.[key]?.figures?.[one.measure]?.value ?? null;
+    const [worst, base, best] = ['worst', 'base', 'best'].map(of);
+    if ([worst, base, best].includes(null)) return null;
+    const bounds = [one.at_least, one.at_most].filter((value) => value !== null && value !== undefined).map(Number);
+    const all = [worst, base, best].map(Number).concat(bounds);
+    const [low, high] = [Math.min(...all), Math.max(...all)];
+    if (low === high) return null;
+    const at = (value) => 4 + ((Number(value) - low) / (high - low)) * 92;
+    const [from, to] = [at(worst), at(best)].sort((a, b) => a - b);
+
+    return { worst, best, turned: at(worst) > at(best), from, wide: Math.max(1, to - from), base: at(base), bounds: bounds.map(at) };
+}
