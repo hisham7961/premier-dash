@@ -8,6 +8,7 @@ import { useRoute } from 'vue-router';
 import CapitalOptions from '../../../components/strategy/plans/CapitalOptions.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
+import KindShape from '../../../components/marks/KindShape.vue';
 import LawCard from '../../../components/strategy/LawCard.vue';
 import PointBody from '../../../components/strategy/plans/PointBody.vue';
 import PointField from '../../../components/strategy/plans/PointField.vue';
@@ -75,11 +76,12 @@ const chosen = computed(() => one.value.items.find(({ id: its }) => its === pres
 /** What it lacks, and where the first of it would be written. */
 const emptyPlace = computed(() => (isPlaced.value ? one.value.drawn.places.find(({ missing }) => missing) ?? null : null));
 const lacks = computed(() => {
-    if (isPlaced.value) return one.value.items.length === 0 && emptyPlace.value ? sentencesOf([emptyPlace.value.missing], locale.value) : [];
+    if (isPlaced.value) return one.value.items.length === 0 && emptyPlace.value ? [word('noneAnywhere')] : [];
     if (one.value.items.length === 0) return [word(`none.${kind.value}`)];
 
     return kind.value === 'positioning' ? sentencesOf(one.value.drawn?.missing ?? [], locale.value) : [];
 });
+const byPlace = computed(() => (isPlaced.value && one.value.items.length === 0 ? one.value.drawn.places.map((place) => ({ key: place.key, name: sentenceOf(place.name, locale.value), says: sentenceOf(place.missing, locale.value) })).filter(({ says }) => says) : []));
 const wants = computed(() => one.value.state.value !== 'ended' && (one.value.suggestions.length > 0 || mayLook.value || lacks.value.length > 0));
 const isEmpty = computed(() => !isPlaced.value && one.value.items.length === 0);
 /** The sums of the drawing open where they are drawn. What has no sum in it, and what is drawn as a place, is a row beneath. */
@@ -114,14 +116,14 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
             <PointField v-if="isPlaced" :analysis="one" :chosen="chosen?.id ?? null" :reads-under="narrow" :add="add" @choose="pressed = $event">
               <PointBody v-if="chosen" :key="chosen.id" :analysis="one" :point="chosen" :change="change" is-under @done="again" />
             </PointField>
-            <p v-else-if="isEmpty && kind !== 'bcg'" class="empty">{{ t(`strategy.plans.kinds.${kind}.for`) }}</p>
+            <p v-else-if="isEmpty && kind !== 'bcg'" class="empty"><KindShape :kind="kind" is-open /><span>{{ t(`strategy.plans.kinds.${kind}.for`) }}</span></p>
             <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" v-bind="kind === 'scenarios' ? { changes } : kind === 'capital' ? { opens: true } : {}">
               <template #opened="{ id: its }"><PointBody v-if="pointOf(its)" :analysis="one" :point="pointOf(its)" :change="change" is-under read-already @done="again" /></template>
             </component>
           </Tile>
         </template>
         <template v-if="wants || isPlaced" #beside="{ grips }">
-          <PointsWait v-if="wants" :analysis="one" :look="mayLook ? look : null" :lacks="lacks" :add="add ? () => add(emptyPlace?.key) : null" :looked="one.looked_at ? word('lookedAt', { at: formatDateTime(one.looked_at, locale) }) : null" :may-decide="mayWrite" :grips="grips" @done="again" />
+          <PointsWait v-if="wants" :analysis="one" :look="mayLook ? look : null" :lacks="lacks" :by-place="byPlace" :add="add ? () => add(emptyPlace?.key) : null" :looked="one.looked_at ? word('lookedAt', { at: formatDateTime(one.looked_at, locale) }) : null" :may-decide="mayWrite" :grips="grips" @done="again" />
           <Tile v-else-if="chosen" :title="sentenceOf(chosen.place.label, locale)" :wide="12" :grips="grips"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
         </template>
         <Tile v-if="isPlaced && wants && chosen && !narrow" :title="sentenceOf(chosen.place.label, locale)" :wide="12"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
@@ -146,6 +148,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.empty { margin: 0; max-width: 24ch; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
+.empty { --shape: clamp(160px, 20vw, 280px); --mark: var(--violet-lit); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); block-size: 100%; margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
+.empty span { flex: 1 1 16rem; max-width: 24ch; }
 .laws { --box-inset: 0; --box-ground: transparent; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-6); }
 </style>

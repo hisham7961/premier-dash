@@ -1,6 +1,6 @@
 <script setup>
 /*
- * One case: its two sides on one scale with the difference leading, what can be done about it beside them, and under that what was kept back,
+ * One case: its two sides on one scale with the difference leading and what rests on it at its foot, what can be done about it beside them, and under that what was kept back,
  * what is tied to it and what it could be. What happened to it is folded.
  */
 import { computed } from 'vue';
@@ -20,7 +20,7 @@ import Tile from '../../../components/layout/Tile.vue';
 import TileGrid from '../../../components/layout/TileGrid.vue';
 import UiButton from '../../../components/UiButton.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -48,13 +48,15 @@ const follow = () => dialog.ask({ title: t('enterprise.assure.followDo'), action
 
     return answer;
 } });
-const told = computed(() => (one.value ? inOneLine([say(one.value.kind.title), say(one.value.state.title)], locale.value) : null));
+const told = computed(() => (one.value ? inOneLine([say(one.value.kind.title), amidLine(say(one.value.state.title))], locale.value) : null));
 /** The first tie that is only asked is answered beside the two sides; the others stand in the list. */
 const asked = computed(() => (one.value.closes === null || one.value.request ? null : one.value.ties.find((tie) => tie.state.key === 'proposed' && tie.amount !== undefined && !tie.from.hidden && !tie.to.hidden) ?? null));
 const standing = computed(() => one.value.ties.filter((tie) => tie !== asked.value));
 /** What it could be besides the record that is asked already. */
 const choices = computed(() => one.value.choices.filter((choice) => ![asked.value?.from, asked.value?.to].some((side) => side?.key === choice.key && side.origin === choice.origin)));
 const hasChoices = computed(() => choices.value.length > 0 && may.value);
+/** Nothing is asked of a case that is closed: the one or two records that closed it have their room under what closed it. */
+const isClosed = computed(() => one.value.closes === null && one.value.side !== null && !hasChoices.value && [1, 2].includes(standing.value.length) && !one.value.more_ties);
 const may = computed(() => one.value.may.decide && one.value.request === null);
 const title = computed(() => (one.value === null ? null : one.value.about.key ? `${say(one.value.about.kind.title)} ${one.value.about.name}` : tn('enterprise.ties.ofADay', one.value.about.number, { day: formatDate(one.value.about.day, locale.value) })));
 </script>
@@ -63,16 +65,18 @@ const title = computed(() => (one.value === null ? null : one.value.about.key ? 
   <EnterprisePage :title="title ?? t('enterprise.ties.pages.case')" :subtitle="told">
     <ResourceState :resource="answer" :rows="8" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[320]" @retry="again" /></template>
-      <Gripping form="step" stacked :wide="8" :rows="[260, 72]">
+      <Gripping form="step" :stacked="isClosed" :wide="8" :rows="[260, 72]">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('difference')" :wide="12" :grips="grips"><CaseGap :one="one" :untied="one.side !== null && one.ties.length === 0" /></Tile></template>
         <template #beside="{ grips }">
           <CaseDecision :one="one" :asked="asked" :may="may" :may-follow="mayFollow" :grips="grips" @accept="accept(one)" @follow="follow" @confirm="confirm" @undo="undo" @approve="approve" @refuse="refuse" />
         </template>
-        <Tile v-if="one.rests.length > 0" :title="word('rests')" :wide="12"><ul class="rests"><li v-for="rest in one.rests" :key="rest.key">{{ isolateFigures(say(rest)) }}</li></ul></Tile>
+        <Tile v-if="isClosed" :title="word('tiedTo')" :wide="12">
+          <TieList class="tied" :ties="standing" :about="one.side" :may-decide="may" @confirm="confirm" @undo="undo" />
+        </Tile>
       </Gripping>
       <TileGrid class="under">
         <Tile v-if="one.way.length > 0" :title="word('wayTitle')" :wide="12"><KeptBack :gross="one.gross" :way="one.way" :expected="one.expected" /></Tile>
-        <Tile v-if="one.side && standing.length > 0" :title="word('tiedTo')" :wide="hasChoices ? 7 : 12">
+        <Tile v-if="one.side && standing.length > 0 && !isClosed" :title="word('tiedTo')" :wide="hasChoices ? 7 : 12">
           <TieList class="tied" :class="{ 'tied--wide': !hasChoices }" :ties="standing" :about="one.side" :may-decide="may" @confirm="confirm" @undo="undo" />
           <p v-if="one.more_ties" class="quiet">{{ word('moreTies') }}</p>
         </Tile>
@@ -98,7 +102,6 @@ const title = computed(() => (one.value === null ? null : one.value.about.key ? 
 
 <style scoped>
 .under { margin-block-start: var(--space-2); }
-.rests { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
 .quiet { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .tied { margin-block-start: var(--space-3); }
 .tied--wide :deep(.ties) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }

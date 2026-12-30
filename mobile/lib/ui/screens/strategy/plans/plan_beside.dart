@@ -6,50 +6,179 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/money.dart' show Decimal;
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
-import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../planning_decisions.dart' show typedIn;
+import '../office/brief_points.dart' as words show asSaid;
 import '../parts/asked_acts.dart';
 import '../parts/charts.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart' show showEvidence;
-import 'plan_screen.dart' show ShowVersion;
+import '../../../kit/kit.dart';
+import '../office/brief_points.dart' show PointLight;
+import '../parts/words.dart' show beside;
+import 'plan_acts.dart' show ShowVersion;
 import 'plans_words.dart';
 
 int _idOf(Json one) => (one['id'] as num).toInt();
 
-/// What a version takes for granted, each with how it is known and what watches it, and what could go wrong
-/// with what is done then.
-class PlanDoubts extends StatelessWidget {
-  const PlanDoubts(this.plan, {super.key, required this.desk});
+String _doubt(BuildContext context, String key, [Map<String, Object?>? args]) =>
+    say(context, 'doubts.$key', args);
 
+String _level(BuildContext context, Object? level) => levels.contains(level)
+    ? Strings.of(context)('strategy.parts.severity.$level')
+    : _doubt(context, 'notSaid');
+
+HueStep? _hueOfBasis(Object? basis, Spectrum hues) => switch (basis) {
+  'verified' => hues.teal,
+  'quoted' || 'observed' => hues.sky,
+  'assumed' => hues.amber,
+  _ => null,
+};
+
+/// The graver of how likely it is and what it would do, where both were said.
+HueStep? _hueOfRisk(Json one, Spectrum hues) {
+  final both = [one['likelihood'], one['effect']];
+  if (!both.every(levels.contains)) return null;
+
+  return both.contains('high') ? hues.coral : (both.contains('medium') ? hues.amber : hues.sky);
+}
+
+/// What a version takes for granted, each with how it is known and what watches it, and what could go wrong with what is
+/// done then: two rows that open, each with a light for every one.
+List<Widget> doubtsOf(
+  BuildContext context,
+  Json plan, {
+  required PlansDesk desk,
+  bool isOpen = false,
+}) {
+  final version = mapOf(plan['version']);
+  final assumptions = rowsOf(version['assumptions']);
+  final risks = rowsOf(version['risks']);
+  Widget lights(List<HueStep?> all) => ExcludeSemantics(
+    child: Wrap(spacing: Space.one, children: [for (final one in all) PointLight(one)]),
+  );
+
+  return [
+    if (assumptions.isEmpty)
+      EntryRow(name: _doubt(context, 'assumptions'), about: _doubt(context, 'noAssumptions'))
+    else
+      FoldRow(
+        name: _doubt(context, 'assumptions'),
+        figureText: isolated(countOf(context, assumptions.length)),
+        beneath: lights([
+          for (final one in assumptions) _hueOfBasis(codeOf(one['basis']), context.hues),
+        ]),
+        isOpen: isOpen,
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageNote(_doubt(context, 'assumptionsNote')),
+            for (final one in assumptions) _Assumption(one, plan: plan, desk: desk),
+          ],
+        ),
+      ),
+    if (risks.isEmpty)
+      EntryRow(name: _doubt(context, 'risks'), about: _doubt(context, 'noRisks'))
+    else
+      FoldRow(
+        name: _doubt(context, 'risks'),
+        figureText: isolated(countOf(context, risks.length)),
+        beneath: lights([for (final one in risks) _hueOfRisk(one, context.hues)]),
+        isOpen: isOpen,
+        within: (_) => _Risks(risks),
+      ),
+  ];
+}
+
+/// What the figure stood at when the line was written: a sum in its currency, or a number.
+String? _stood(Object? was) => switch (mapOf(was)['value']) {
+  {'money': final Object? money, 'currency': final Object? currency} => amountOf(money, {
+    'currency': currency,
+  }),
+  final Object? value => amountOf(value, const {}),
+};
+
+class _Assumption extends StatelessWidget {
+  const _Assumption(this.one, {required this.plan, required this.desk});
+
+  final Json one;
   final Json plan;
   final PlansDesk desk;
-
-  static String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
-      say(context, 'doubts.$key', args);
-
-  static String _level(BuildContext context, Object? level) => levels.contains(level)
-      ? Strings.of(context)('strategy.parts.severity.$level')
-      : _t(context, 'notSaid');
 
   @override
   Widget build(BuildContext context) {
     final version = mapOf(plan['version']);
-    final risks = rowsOf(version['risks']);
+    final figure = sentence(context, one['figure']);
+    final expected = amountOf(one['expected'], countedIn(one));
+    final evidence = listOf(one['evidence_ids']);
+
+    return EntryRow(
+      name: asSaid(one['text']) ?? '',
+      lead: PointLight(_hueOfBasis(codeOf(one['basis']), context.hues)),
+      about: codeSaid(context, one['basis']),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (asSaid(one['source']) case final source?)
+            PageNote(_doubt(context, 'source', {'name': source})),
+          PageNote(
+            figure == null
+                ? _doubt(context, 'notWatched')
+                : _doubt(
+                    context,
+                    expected == null
+                        ? 'watchedOnly'
+                        : one['tolerance'] == null
+                        ? 'watched'
+                        : 'watchedWithin',
+                    {
+                      'figure': isolated(figure),
+                      'expected': expected,
+                      'span': say(context, 'form.spans.${one['over']}'),
+                      'percent': shareIn(context, one['tolerance']),
+                    },
+                  ),
+          ),
+          if (_stood(one['was']) case final was?) PageNote(_doubt(context, 'was', {'was': was})),
+          if (evidence.isNotEmpty)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(
+                Strings.of(context)('strategy.parts.evidence.open'),
+                onPressed: () => showEvidence(
+                  context,
+                  load: () => desk.repository.evidence(_idOf(plan), version['version'], one['key']),
+                  what: '${one['text']}',
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What could go wrong: where two or more can be placed, by how likely each is and what it would do, and then each with what
+/// is done then.
+class _Risks extends StatelessWidget {
+  const _Risks(this.risks);
+
+  final List<Json> risks;
+
+  @override
+  Widget build(BuildContext context) {
     final steps = [for (final level in levels) _level(context, level)];
     int? place(Object? level) => switch (levels.indexOf('$level')) {
       -1 => null,
       final at => at,
     };
-    final placed = [
+    final entries = <MatrixEntry, Json>{
       for (final one in risks)
         if (levels.contains(one['likelihood']) && levels.contains(one['effect']))
           (
@@ -57,94 +186,24 @@ class PlanDoubts extends StatelessWidget {
             across: place(one['effect']),
             up: place(one['likelihood']),
             onTap: null,
-          ),
-    ];
+          ): one,
+    };
+    final isDrawn = entries.length > 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
       children: [
-        RowsCard(
-          title: _t(context, 'assumptions'),
-          note: _t(context, 'assumptionsNote'),
-          empty: _t(context, 'noAssumptions'),
-          rows: [
-            for (final one in rowsOf(version['assumptions'])) _assumption(context, version, one),
-          ],
-        ),
-        RowsCard(
-          title: _t(context, 'risks'),
-          empty: _t(context, 'noRisks'),
-          rows: [for (final one in risks) _risk(context, one)],
-        ),
-        if (placed.length > 1)
-          SectionCard(
-            child: StepMatrix(
-              entries: placed,
-              across: say(context, 'form.effect'),
-              up: say(context, 'form.likelihood'),
-              acrossSteps: steps,
-              upSteps: steps,
-            ),
+        if (isDrawn)
+          StepMatrix(
+            entries: [...entries.keys],
+            across: say(context, 'form.effect'),
+            up: say(context, 'form.likelihood'),
+            acrossSteps: steps,
+            upSteps: steps,
+            row: (one) => _risk(context, entries[one]!),
           ),
-      ],
-    );
-  }
-
-  /// What the figure stood at when the line was written: a sum in its currency, or a number.
-  static String? _stood(Object? was) => switch (mapOf(was)['value']) {
-    {'money': final Object? money, 'currency': final Object? currency} => amountOf(money, {
-      'currency': currency,
-    }),
-    final Object? value => amountOf(value, const {}),
-  };
-
-  Widget _assumption(BuildContext context, Json version, Json one) {
-    final figure = sentence(context, one['figure']);
-    final expected = amountOf(one['expected'], countedIn(one));
-    final evidence = listOf(one['evidence_ids']);
-
-    return RowTile(
-      title: asSaid(one['text']) ?? '',
-      chips: [
-        StateChip(codeSaid(context, one['basis']), switch (codeOf(one['basis'])) {
-          'verified' => Signal.positive,
-          'quoted' || 'observed' => Signal.info,
-          'assumed' => Signal.warning,
-          _ => Signal.none,
-        }),
-      ],
-      lines: [
-        if (asSaid(one['source']) case final source?) _t(context, 'source', {'name': source}),
-        if (figure == null)
-          _t(context, 'notWatched')
-        else
-          _t(
-            context,
-            expected == null
-                ? 'watchedOnly'
-                : one['tolerance'] == null
-                ? 'watched'
-                : 'watchedWithin',
-            {
-              'figure': isolated(figure),
-              'expected': expected,
-              'span': say(context, 'form.spans.${one['over']}'),
-              'percent': shareIn(context, one['tolerance']),
-            },
-          ),
-        if (_stood(one['was']) case final was?) _t(context, 'was', {'was': was}),
-      ],
-      children: [
-        if (evidence.isNotEmpty)
-          LinkLine(
-            Strings.of(context)('strategy.parts.evidence.open'),
-            () => showEvidence(
-              context,
-              load: () => desk.repository.evidence(_idOf(plan), version['version'], one['key']),
-              what: '${one['text']}',
-            ),
-          ),
+        for (final one in risks)
+          if (!isDrawn || !entries.containsValue(one)) _risk(context, one),
       ],
     );
   }
@@ -152,24 +211,28 @@ class PlanDoubts extends StatelessWidget {
   Widget _risk(BuildContext context, Json one) {
     final answer = asSaid(one['answer']);
 
-    return RowTile(
-      title: asSaid(one['text']) ?? '',
-      lines: [
-        _t(context, 'riskIs', {
-          'likelihood': _level(context, one['likelihood']),
-          'effect': _level(context, one['effect']),
-        }),
-        if (answer != null) _t(context, 'answer', {'answer': answer}),
-        if (personOf(one['person']) case final name?) _t(context, 'person', {'name': name}),
-      ],
-      children: [
-        if (answer == null)
-          SaidLines(
-            _t(context, 'noAnswer'),
-            isInTheWay: const {'high', 'medium'}.contains(one['effect']),
-            isQuiet: true,
-          ),
-      ],
+    return EntryRow(
+      name: asSaid(one['text']) ?? '',
+      lead: PointLight(_hueOfRisk(one, context.hues)),
+      about: _doubt(context, 'riskIs', {
+        'likelihood': _level(context, one['likelihood']),
+        'effect': _level(context, one['effect']),
+      }),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (answer != null)
+            PageNote(_doubt(context, 'answer', {'answer': answer}))
+          else
+            SaidLines(
+              _doubt(context, 'noAnswer'),
+              isInTheWay: const {'high', 'medium'}.contains(one['effect']),
+              isQuiet: true,
+            ),
+          if (personOf(one['person']) case final name?)
+            PageNote(_doubt(context, 'person', {'name': name})),
+        ],
+      ),
     );
   }
 }
@@ -197,50 +260,55 @@ class PlanReviews extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          SectionCard(
-            title: _t(context, 'title'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                PageNote(_t(context, 'subtitle')),
-                if (reviews.isEmpty) ProseText(_t(context, isInForce ? 'none' : 'notYet')),
-                if (desk.mayPrepare && isInForce)
-                  ActBar(
-                    firm: false,
-                    first: pressAct(
-                      _t(context, 'look'),
-                      send: () => desk.repository.look(_idOf(plan)),
-                      done: _t(context, 'looks'),
-                    ),
-                  ),
-              ],
+          PageNote(_t(context, 'subtitle')),
+          if (reviews.isEmpty) ProseText(_t(context, isInForce ? 'none' : 'notYet')),
+          if (desk.mayPrepare && isInForce)
+            ActBar(
+              firm: false,
+              first: pressAct(
+                _t(context, 'look'),
+                send: () => desk.repository.look(_idOf(plan)),
+                done: _t(context, 'looks'),
+              ),
             ),
-          ),
-          for (final one in reviews) _review(context, one),
+          ShortList(first: 3, [
+            for (final one in reviews)
+              FoldRow(
+                key: ValueKey('review/${one['id']}'),
+                name: _t(context, 'of', {
+                  'day': isolated(dayOf(context, one['on']) ?? notKnown(context)),
+                  'n': isolated('${one['of_version']}'),
+                }),
+                lead: PointLight(_hueOfReview(codeOf(one['state']), context.hues)),
+                about: beside(Strings.of(context), [
+                  codeSaid(context, one['state']),
+                  if (one['needs_approval'] == true && codeOf(one['state']) == 'open')
+                    say(context, 'difference.needsApproval'),
+                ]),
+                figureText: isolated(countOf(context, rowsOf(one['found']).length)),
+                // The last look stands open. The ones before it say their day.
+                isOpen: identical(one, reviews.first),
+                within: (context) => _review(context, one),
+              ),
+          ]),
         ],
       );
     },
   );
 
+  static HueStep? _hueOfReview(Object? state, Spectrum hues) => switch (state) {
+    'open' => hues.amber,
+    'settled' => hues.teal,
+    _ => null,
+  };
+
   Widget _review(BuildContext context, Json one) {
     final isOpen = codeOf(one['state']) == 'open';
-    final day = isolated(dayOf(context, one['on']) ?? notKnown(context));
     final draft = one['draft_version'];
 
-    return RowsCard(
-      title: _t(context, 'of', {'day': day, 'n': isolated('${one['of_version']}')}),
-      most: 5,
-      head: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            StateChip(codeSaid(context, one['state']), signalOfReview(codeOf(one['state']))),
-            if (one['needs_approval'] == true && isOpen)
-              StateChip(say(context, 'difference.needsApproval'), Signal.warning),
-          ],
-        ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         if (asSaid(one['decided_by']) case final name?)
           PageNote(
             _t(context, 'decided', {
@@ -249,15 +317,16 @@ class PlanReviews extends StatelessWidget {
             }),
           ),
         if (one['decided_because'] case final String why when why.isNotEmpty) QuoteText(why),
-      ],
-      rows: [for (final found in rowsOf(one['found'])) _found(context, found)],
-      foot: [
+        ShortList([for (final found in rowsOf(one['found'])) _found(context, found)]),
         if (isWithheld(one['withheld']))
           PageNote(sayMany(context, 'reviews.withheld', one['withheld'])),
         if (isOpen && draft is num)
-          LinkLine(
-            _t(context, 'toDraft', {'n': isolated('$draft')}),
-            () => onShow(draft.toInt(), tab: 'versions'),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WordLink.on(
+              _t(context, 'toDraft', {'n': isolated('$draft')}),
+              onPressed: () => onShow(draft.toInt(), tab: 'versions'),
+            ),
           ),
         if (isOpen && desk.mayPrepare)
           ActBar(
@@ -296,17 +365,23 @@ class PlanReviews extends StatelessWidget {
     final (was, now) = (found['was'], found['now']);
     final ways = sentencesOf(Strings.of(context), found['ways']);
 
-    return RowTile(
-      title: sentence(context, found['said']) ?? '',
-      lines: [
-        if (was != null || now != null)
-          _t(context, was == null ? 'nowOnly' : (now == null ? 'wasOnly' : 'wasNow'), {
-            'was': _shown(context, was),
-            'now': _shown(context, now),
-          }),
-        sentence(context, found['effect']),
-      ],
-      children: [if (ways.isNotEmpty) SaidLines(ways, title: _t(context, 'ways'))],
+    return EntryRow(
+      name: words.asSaid(Strings.of(context), sentence(context, found['said']) ?? ''),
+      about: sentence(context, found['effect']),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (was != null || now != null)
+            ProseText(
+              _t(context, was == null ? 'nowOnly' : (now == null ? 'wasOnly' : 'wasNow'), {
+                'was': _shown(context, was),
+                'now': _shown(context, now),
+              }),
+            ),
+          if (ways.isNotEmpty) SaidLines(ways, title: _t(context, 'ways'), isQuiet: true),
+        ],
+      ),
     );
   }
 }
@@ -332,20 +407,18 @@ class PlanLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: Space.two,
+    spacing: Space.four,
     children: [
       AsyncSection<Json>(
         load: () => desk.repository.links(_idOf(plan)),
         builder: (context, answer) {
           final items = rowsOf(answer['items']);
 
-          return RowsCard(
-            title: _t(context, 'title'),
-            note: _t(context, 'subtitle'),
+          return _Belonging(
+            _t(context, 'title'),
             empty: _t(context, 'none'),
-            most: 10,
-            rows: [for (final link in rowsOf(answer['links'])) _link(context, link, items)],
-            foot: [if (desk.mayPrepare) PageNote(_t(context, 'linkedOnTheWeb'))],
+            foot: desk.mayPrepare ? _t(context, 'linkedOnTheWeb') : null,
+            [for (final link in rowsOf(answer['links'])) _link(context, link, items)],
           );
         },
       ),
@@ -355,25 +428,22 @@ class PlanLinks extends StatelessWidget {
           final rows = rowsOf(answer['data']);
           final total = shareOf(mapOf(answer['meta'])['total']) ?? rows.length;
 
-          return RowsCard(
-            title: _t(context, 'analyses'),
+          return _Belonging(
+            _t(context, 'analyses'),
             empty: _t(context, 'noAnalyses'),
-            most: 10,
-            rows: [
-              for (final one in rows)
-                RowTile(
-                  title: asSaid(one['name']) ?? '',
-                  lines: [codeSaid(context, one['kind'])],
-                  onTap: desk.tap(context, '/strategy/analyses/${one['id']}'),
-                ),
-            ],
-            foot: [
-              if (total > rows.length)
-                PageNote(
-                  _t(context, 'analysesMore', {
+            foot: total > rows.length
+                ? _t(context, 'analysesMore', {
                     'shown': countOf(context, rows.length),
                     'n': countOf(context, total),
-                  }),
+                  })
+                : null,
+            [
+              for (final one in rows)
+                EntryRow(
+                  name: asSaid(one['name']) ?? '',
+                  about: codeSaid(context, one['kind']),
+                  goesOn: true,
+                  onTap: desk.tap(context, '/strategy/analyses/${one['id']}'),
                 ),
             ],
           );
@@ -381,11 +451,10 @@ class PlanLinks extends StatelessWidget {
       ),
       AsyncSection<List<Json>>(
         load: () => desk.repository.tasks(_idOf(plan)),
-        builder: (context, tasks) => RowsCard(
-          title: _t(context, 'tasks'),
+        builder: (context, tasks) => _Belonging(
+          _t(context, 'tasks'),
           empty: _t(context, 'noTasks'),
-          most: 10,
-          rows: [for (final one in tasks) _task(context, one)],
+          [for (final one in tasks) _task(context, one)],
         ),
       ),
     ],
@@ -398,24 +467,8 @@ class PlanLinks extends StatelessWidget {
         .firstOrNull;
     final because = link['because'];
 
-    return RowTile(
-      title: asSaid(record?['title']) ?? _t(context, 'withheld'),
-      chips: [
-        StateChip(codeSaid(context, link['role']), switch (codeOf(link['role'])) {
-          'serves' => Signal.positive,
-          'threatens' => Signal.warning,
-          _ => Signal.info,
-        }),
-      ],
-      lines: [
-        '${say(context, 'items.${link['item']}')}: '
-            '${asSaid(item?['name']) ?? _t(context, 'goneItem')}',
-        sentence(context, record?['about']),
-      ],
-      onTap: desk.tap(context, record?['link'] as String?),
-      acts: [
-        if (desk.mayPrepare)
-          askAct(
+    final off = desk.mayPrepare
+        ? askAct(
             _t(context, 'takeOff'),
             body: _t(context, 'takeOffBody'),
             danger: true,
@@ -423,9 +476,31 @@ class PlanLinks extends StatelessWidget {
                 (_) => const <FormAsk>[],
             send: (_) => desk.repository.takeOff(_idOf(plan), link['id']),
             done: _t(context, 'takenOff'),
-          ),
-      ],
-      children: [if (because is String && because.isNotEmpty) QuoteText(because)],
+          )
+        : null;
+
+    return EntryRow(
+      name: asSaid(record?['title']) ?? _t(context, 'withheld'),
+      lead: PointLight(switch (codeOf(link['role'])) {
+        'serves' => context.hues.teal,
+        'threatens' => context.hues.amber,
+        _ => context.hues.sky,
+      }),
+      about: beside(Strings.of(context), [
+        codeSaid(context, link['role']),
+        '${say(context, 'items.${link['item']}')}: '
+            '${asSaid(item?['name']) ?? _t(context, 'goneItem')}',
+      ]),
+      goesOn: true,
+      onTap: desk.tap(context, record?['link'] as String?),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (sentence(context, record?['about']) case final said?) PageNote(said),
+          if (because is String && because.isNotEmpty) QuoteText(because),
+          if (off != null) ActBar(firm: false, others: [off]),
+        ],
+      ),
     );
   }
 
@@ -433,19 +508,35 @@ class PlanLinks extends StatelessWidget {
     final whose = task['assigned_to'];
     final name = asSaid(whose is Map ? whose['name'] : whose);
 
-    return RowTile(
-      title: asSaid(task['title']) ?? '',
-      chips: [
-        StateChip(
-          _t(context, 'taskStates.${task['state']}'),
-          task['state'] == 'done' ? Signal.positive : Signal.info,
-        ),
-      ],
-      lines: [
+    return EntryRow(
+      name: asSaid(task['title']) ?? '',
+      lead: PointLight(task['state'] == 'done' ? context.hues.teal : context.hues.sky),
+      about: beside(Strings.of(context), [
+        _t(context, 'taskStates.${task['state']}'),
         if (name == null) _t(context, 'taskForNobody') else _t(context, 'taskFor', {'name': name}),
         if (dayOf(context, task['target_on']) case final day?)
           _t(context, 'taskDue', {'day': isolated(day)}),
-      ],
+      ]),
     );
   }
+}
+
+/// What of one kind belongs to the plan, under its name. Where there is none it is one line.
+class _Belonging extends StatelessWidget {
+  const _Belonging(this.title, this.rows, {required this.empty, this.foot});
+
+  final String title;
+  final List<Widget> rows;
+  final String empty;
+  final String? foot;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(title, style: context.type.titleSmall),
+      if (rows.isEmpty) PageNote(empty) else ShortList(rows),
+      if (foot case final said?) PageNote(said),
+    ],
+  );
 }

@@ -17,7 +17,7 @@ import ResourceState from '../../ResourceState.vue';
 import StateBlock from '../../StateBlock.vue';
 import Tile from '../../layout/Tile.vue';
 import UiSelect from '../../UiSelect.vue';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useNarrow } from '../../../composables/useNarrow.js';
@@ -50,13 +50,13 @@ const others = computed(() => props.mine.all.value.map(({ entity, state_label: l
     value: entity.id,
     label: state === 'standing' ? name(entity) : `${name(entity)} (${name(label)})`,
 })));
-/** Beneath a list the entity is named beside the way back, so it is not said again here. */
-const subtitle = computed(() => {
-    if (!held.value) return null;
-    const field = name(held.value.discipline_label);
+/** Beneath a list the field and the house stand beside the way back, in one line as on an engagement; on the others they are told in a sentence. */
+const whose = computed(() => {
+    if (!held.value) return false;
 
-    return route.meta.within ? field : t('legal.portal.for', { field, entity: asWritten(name(held.value.entity)) });
+    return route.meta.within ? inOneLine([name(held.value.discipline_label), name(held.value.entity)], locale.value) : name(held.value.entity);
 });
+const subtitle = computed(() => (held.value && !route.meta.within ? t('legal.portal.for', { field: name(held.value.discipline_label), entity: asWritten(name(held.value.entity)) }) : null));
 
 const became = computed(() => {
     const { state, from, until, ended_at: at } = held.value;
@@ -81,7 +81,7 @@ const terms = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="subtitle" :whose="held ? name(held.entity) : false">
+  <LegalPage :title="title" :subtitle="subtitle" :whose="whose">
     <template #actions><slot v-if="mine.stands.value" name="actions" /></template>
     <template v-if="others.length > 1 || (others.length === 1 && !held)" #choices>
       <BarField :label="t('legal.portal.which')" :for-id="id">

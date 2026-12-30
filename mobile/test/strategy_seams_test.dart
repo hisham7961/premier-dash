@@ -7,12 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart';
-import 'package:premier_dashboard/ui/kit/signs.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow;
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart' show FinanceScreen;
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show FormSheet;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/former.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/hangs.dart';
+import 'package:premier_dashboard/ui/screens/strategy/plans/work_part.dart' show WorkRows;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -743,9 +744,18 @@ void main() {
       {
         '$_at/plans/1': centerAnswer('plans-1'),
         '$_at/plans/1/roadmap': _with('plans-one-roadmap', {'today': '2026-02-09'}),
+        '$_at/plans/1/scorecard': centerAnswer('plans-one-scorecard'),
       },
     );
-    await tester.tap(find.byIcon(Signs.moreDown).first);
+    // What is known of a piece of work stands under its row.
+    await tester.tap(
+      find
+          .descendant(
+            of: find.descendant(of: find.byType(WorkRows), matching: find.byType(FoldRow)),
+            matching: find.byType(InkWell),
+          )
+          .first,
+    );
     await screen.settle();
     await tester.tap(find.text('Say how far it is').first);
     await screen.settle();

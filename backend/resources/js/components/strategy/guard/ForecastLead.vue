@@ -8,7 +8,7 @@ import FigureText from '../../ui/FigureText.vue';
 import FigureValue from '../../FigureValue.vue';
 import Range from '../../charts/Range.vue';
 import Tile from '../../layout/Tile.vue';
-import { decimalsOf } from '../../../lib/money.js';
+import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { formatDate } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
@@ -28,9 +28,11 @@ const newest = computed(() => [...props.figure.said].sort((a, b) => b.made_on.lo
 /** The nearest that is still ahead, as it was said last; where all are over, the last of them. */
 const next = computed(() => newest.value.find(({ state }) => state === 'waiting') ?? newest.value[0]);
 const alike = computed(() => props.figure.said.filter((one) => lengthOf(one) === lengthOf(next.value)).sort((a, b) => a.days[0].localeCompare(b.days[0]) || a.made_on.localeCompare(b.made_on)).slice(-LAST));
+/** What came in is a dot in the drawing and a figure under it, so that nobody has to press for it. */
+const cameIn = (metric) => (metric?.value ? word('cameIn', { what: [formatDecimal(metric.value, { decimals: decimalsOf(metric.value), locale: locale.value }), metric.currency].filter(Boolean).join(' ') }) : null);
 const rows = computed(() => alike.value.map((one) => ({
     key: one.id, name: spanOf(one.days, locale.value), low: one.low?.value ?? null, middle: one.expected?.value ?? null, high: one.high?.value ?? null, actual: one.actual?.value ?? null,
-    note: one.was_within === null ? null : inOneLine([word(one.was_within ? 'inside' : 'outside'), one.off_percent === null ? null : word('offByOf', { percent: percentOf(one.off_percent, locale.value) })].filter(Boolean), locale.value),
+    note: one.was_within === null ? null : inOneLine([word(one.was_within ? 'inside' : 'outside'), cameIn(one.actual), one.off_percent === null ? null : word('offByOf', { percent: percentOf(one.off_percent, locale.value) })].filter(Boolean), locale.value),
 })));
 </script>
 

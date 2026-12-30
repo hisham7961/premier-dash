@@ -49,6 +49,8 @@ node docs/design/coverage.mjs --open sales                      # what each line
 node docs/design/coverage.mjs --borrowed=sales                  # every line, flow and heading of another direction, with its place
 ```
 
+What is folded where it stands (a row that opens in its place, the end of a list that shows its first few) is opened, all of it at once, in the browser as in the app, and is taken down as `folded` after the first sight of the page: the rows of a list are one line of code, and the press of one of them says nothing of what the others hold.
+
 A run that was stopped goes on with `--go-on`. It writes into `PROOF_HOME/sheets/<tree>/<center>`:
 
 - `index.html` and the sheets, before beside after, for the eye; `00-all` shows the whole center at once;

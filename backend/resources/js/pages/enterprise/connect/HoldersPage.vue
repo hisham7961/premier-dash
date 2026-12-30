@@ -93,7 +93,7 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
           <Tile v-if="everybody.length === 0" rank="lead" :title="word('owners')" :wide="12" :grips="grips">
             <p class="owners owners--lead">{{ names(owners) }}</p>
             <p v-if="owners.length > 0" class="owners__say">{{ word('ownersSay') }}</p>
-            <p class="count__of">{{ isolateFigures(tn('enterprise.center.holders.besideOwners', 0, { n: n(0) })) }}</p>
+            <p class="count__of">{{ word('nobody') }}</p>
           </Tile>
           <Tile v-else rank="lead" :title="word('peopleFact')" :wide="12" :grips="grips">
             <p class="count"><BigFigure class="big" :metric="{ state: 'ok', value: everybody.length }" kind="count" /> <span class="count__of">{{ isolateFigures(tn('enterprise.center.holders.besideOwners', everybody.length, { n: n(everybody.length) })) }}</span></p>

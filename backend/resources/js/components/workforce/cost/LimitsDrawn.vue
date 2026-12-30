@@ -82,7 +82,7 @@ const left = (one) => writtenLimit(one, one.left, locale.value, tn);
 .limits__bar { position: relative; display: grid; align-self: stretch; align-items: center; }
 .limits__track { display: flex; gap: var(--space-1); block-size: 28px; background: var(--up); border-radius: var(--corner-small); overflow: hidden; }
 .limits__track > * { flex: none; block-size: 100%; }
-.limits__now { position: absolute; inset-block: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--text); font-style: normal; }
+.limits__now { position: absolute; inset-block: 0; inline-size: 2px; background: var(--text); font-style: normal; }
 .limits__now b { position: absolute; inset-block-end: 100%; inset-inline-end: -1px; padding: 0 var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); font-weight: var(--weight-name); white-space: nowrap; color: var(--page); background: var(--text); border-radius: var(--corner-small); border-end-end-radius: 0; }
 .limits__left { display: grid; padding-block: var(--space-2); font-size: var(--type-2); font-variant-numeric: tabular-nums; }
 .limits__left b { font-weight: var(--weight-name); }

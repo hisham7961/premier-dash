@@ -10,7 +10,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'legal_page.dart';
@@ -85,6 +85,8 @@ class EachCompany extends StatefulWidget {
     this.title,
     this.instead,
     this.under,
+    this.drawn,
+    this.without,
   });
 
   /// What came with the list: `companies` and `turned_off_for`.
@@ -101,6 +103,13 @@ class EachCompany extends StatefulWidget {
 
   /// What else a company has, under its counts.
   final Widget Function(Json counts)? under;
+
+  /// The counts of a company as a drawing. The list then leads its page: those that have something stand first with what
+  /// they have, and the others are one line that opens.
+  final Widget Function(Json counts)? drawn;
+
+  /// The name of that line.
+  final String? without;
 
   @override
   State<EachCompany> createState() => _EachCompanyState();
@@ -140,6 +149,8 @@ class _EachCompanyState extends State<EachCompany> with Acts {
           );
     if (companies.isEmpty) return note!;
 
+    if (widget.drawn case final drawn?) return _lead(context, strings, companies, drawn, note);
+
     return Panel(
       title: widget.title ?? strings('legal.frame.eachCompany'),
       note: strings('legal.frame.eachCompanyNote'),
@@ -154,6 +165,63 @@ class _EachCompanyState extends State<EachCompany> with Acts {
           ),
       ],
       foot: note,
+    );
+  }
+
+  Widget _lead(
+    BuildContext context,
+    Strings strings,
+    List<Json> companies,
+    Widget Function(Json counts) drawn,
+    Widget? note,
+  ) {
+    int all(Json company) => widget.figures.fold(
+      0,
+      (sum, one) => sum + ((one.count(mapOf(company['counts'])) as num?)?.toInt() ?? 0),
+    );
+    final having = [
+      for (final company in companies)
+        if (all(company) > 0) company,
+    ]..sort((a, b) => all(b) - all(a));
+    final without = [
+      for (final company in companies)
+        if (all(company) == 0) company,
+    ];
+    String counted(Json company) => [
+      for (final figure in widget.figures)
+        if ((figure.count(mapOf(company['counts'])) as num?)?.toInt() case final n? when n > 0)
+          '${figure.label}: ${isolated(formatsOf(context).count(n))}',
+    ].join(strings.isArabic ? '، ' : ', ');
+    Widget row(Json company, {Widget? beneath}) => EntryRow(
+      name: isolated(companyOf(strings, company)),
+      about: beneath == null ? null : counted(company),
+      beneath: beneath,
+      goesOn: true,
+      onTap: busy ? null : () => _read(idOf(company['legal_entity_id'])),
+    );
+
+    return Tile(
+      title: widget.title ?? strings('legal.frame.eachCompany'),
+      about: strings('legal.frame.eachCompanyNote'),
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final company in having) row(company, beneath: drawn(mapOf(company['counts']))),
+            if (without.isNotEmpty)
+              FoldRow(
+                name: widget.without ?? strings('legal.frame.eachCompany'),
+                figureText: formatsOf(context).count(without.length),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final company in without) row(company)],
+                ),
+              ),
+            ?note,
+          ],
+        ),
+      ),
     );
   }
 

@@ -371,6 +371,7 @@ export default {
         notMeasured: 'ليس له رقم يُقاس به.',
     },
     remedies: {
+        waitsForYes: 'بانتظار الموافقة', alsoWait: 'وهذه تنتظر أيضاً', dayGone: 'مضى موعده {day}', askedBy: 'طلبه {name}', answer: 'قراءته والإجابة', read: 'فتح الحالة',
         goingOn: { zero: 'لا معالجة جارية', one: 'معالجة واحدة جارية', two: 'معالجتان جاريتان', few: '{n} معالجات جارية', many: '{n} معالجة جارية', other: '{n} معالجة جارية' },
         counted: { zero: 'لا معالجات', one: 'معالجة واحدة', two: 'معالجتان', few: '{n} معالجات', many: '{n} معالجة', other: '{n} معالجة' },
         subtitle: 'ما اختير لمعالجة الحالات: من يقوم به، ومتى، وما نتج عنه.',
@@ -411,7 +412,7 @@ export default {
         expected: 'المتوقع',
         range: 'النطاق',
         noRange: 'بلا نطاق: الأشهر أقل من أن تحدده',
-        actual: 'ما تحقق',
+        actual: 'ما تحقق', cameIn: 'ما تحقق {what}',
         offBy: 'الفارق',
         state: 'الحالة',
         inside: 'ضمن النطاق',
