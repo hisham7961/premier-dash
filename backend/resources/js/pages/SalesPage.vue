@@ -40,6 +40,7 @@ import { formatBucket, formatDate, formatNumber } from '../lib/format.js';
 import { formatPercent, moneyDecimals } from '../lib/money.js';
 import { periodSaid } from '../lib/periodSaid.js';
 import { useI18n } from '../i18n/index.js';
+import { inOneLine } from '../lib/bilingual.js';
 
 const WeekShares = defineAsyncComponent(() => import('../components/WeekShares.vue'));
 const CalendarHeatmap = defineAsyncComponent(() => import('../components/CalendarHeatmap.vue'));
@@ -75,7 +76,7 @@ const meta = computed(() => payload.value?.meta ?? null);
 const headlineKey = computed(() => (filters.taxBasis === 'including_tax' ? 'including_tax' : 'excluding_tax'));
 const headline = computed(() => totals.value[headlineKey.value] ?? null);
 const movement = computed(() => payload.value?.comparison?.confirmed_orders ?? null);
-const about = computed(() => [periodSaid(meta.value?.range, t, locale.value), t(`sales.${headlineKey.value}`)].filter(Boolean).join(' · '));
+const about = computed(() => inOneLine([periodSaid(meta.value?.range, t, locale.value), t(`sales.${headlineKey.value}`)], locale.value));
 
 /** What is quoted and not answered waits beside the lead; with nothing quoted it is said among the facts. */
 const quoted = computed(() => totals.value.open_quotations ?? null);

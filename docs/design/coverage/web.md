@@ -135,9 +135,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `web:outlook` | T2 Analysis | `/outlook` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:outlook` | T2 Analysis | `/outlook` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:OutlookAsk`* | filter | in it | |
-| r···· | `web:budgets` | T2 Analysis | `/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:budgets` | T2 Analysis | `/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:VarianceText`, `part:planning/PlanPeriods`* | part | in it | |
 | ····· | `web:what-if` | T8 Workbench | `/what-if` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:AskTheBusiness.choice.value` | tabs | in it | |
@@ -145,7 +145,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:enterprise.whatif.forget` | question | in it | |
 | | `filter:BusinessQuestions` | filter | in it | |
 | | `part:enterprise/whatif/AskTheBusiness`, `part:enterprise/whatif/KeptScenario`*, `part:enterprise/whatif/KeptScenarios`, `part:enterprise/whatif/LeverRows` | part | in it | |
-| ····· | `web:reorder` | T2 Analysis | `/reorder` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:reorder` | T2 Analysis | `/reorder` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:reorder.record.*`* | dialog | in it | |
 | | `part:planning/BuyingDecision`*, `part:planning/ReorderLimits`* | part | in it | |
 | ····· | `file:Reorder.export` | file | `/api/v1/analytics/reorder/export` |  |
@@ -230,14 +230,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `web:order` | T5 Record | `/orders/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:sales` | T2 Analysis | `/sales` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:order` | T5 Record | `/orders/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:sales` | T2 Analysis | `/sales` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:HeatCalendar.told`* | question | in it | |
 | | `filter:RankingPanel` | filter | in it | |
 | | `panel:RankingPanel` | panel | in it | |
 | | `part:CalendarHeatmap`, `part:RankingPanel` | drawing | in it | |
 | | `part:WeekShares`*, `part:charts/HeatCalendar` | part | in it | |
-| r···· | `web:orders` | T3 Register | `/orders` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:orders` | T3 Register | `/orders` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:OrdersPage`* | filter | in it | |
 | | `part:records/Horizon`* | part | in it | |
 
@@ -245,12 +245,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `web:customer` | T5 Record | `/customers/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:customer` | T5 Record | `/customers/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:CustomerDetailPage.tab` | tabs | in it | |
 | | `filter:CustomerProductsPanel` | filter | in it | |
 | | `panel:CustomerProductsPanel` | panel | in it | |
 | | `part:CustomerStanding` | part | in it | |
-| r···· | `web:customers` | T3 Register | `/customers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:customers` | T3 Register | `/customers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:CustomersPage.view@CustomersPage`, `tabs:CustomersPage.view@CustomersPage~2` | tabs | in it | |
 | | `filter:CustomersPage` | filter | in it | |
 | | `part:CustomerSegments`, `part:current/Shoal`* | part | in it | |
@@ -259,12 +259,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `web:product` | T5 Record | `/products/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:product` | T5 Record | `/products/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:legal/products/ProductMarketsCard` | part | in it | |
-| r···· | `web:inventory` | T2 Analysis | `/inventory` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:products` | T3 Register | `/products` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:inventory` | T2 Analysis | `/inventory` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:products` | T3 Register | `/products` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ProductsPage` | filter | in it | |
-| r···· | `web:stock` | T3 Register | `/stock` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:stock` | T3 Register | `/stock` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StockPage.tab` | tabs | in it | |
 | | `filter:StockPage` | filter | in it | |
 | | `part:inventory/ItemPlaces`, `part:inventory/StockItemRow` | part | in it | |
@@ -273,15 +273,15 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `web:purchase-order` | T5 Record | `/purchase-orders/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:supplier` | T5 Record | `/suppliers/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:purchase-order` | T5 Record | `/purchase-orders/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:supplier` | T5 Record | `/suppliers/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:SupplierDetailPage.tab` | tabs | in it | |
-| r···· | `web:delivery` | T5 Record | `/deliveries/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:purchase-orders` | T3 Register | `/purchase-orders` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:delivery` | T5 Record | `/deliveries/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:purchase-orders` | T3 Register | `/purchase-orders` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:PurchaseOrdersPage` | filter | in it | |
-| r···· | `web:suppliers` | T3 Register | `/suppliers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:suppliers` | T3 Register | `/suppliers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:SuppliersPage` | filter | in it | |
-| r···· | `web:deliveries` | T3 Register | `/deliveries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:deliveries` | T3 Register | `/deliveries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:DeliveriesPage` | filter | in it | |
 
 ## AI assistant and notices (7 lines, 12 surfaces within them)
@@ -1562,7 +1562,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
 | rs··j | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
 | ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
-| ·s··· | `filter:SortField` | filter | components/SortField.vue, on 5 pages |  |
+| rs··· | `filter:SortField` | filter | components/SortField.vue, on 5 pages |  |
 | ····· | `filter:TablePager` | filter | components/TablePager.vue, on 145 pages |  |
 | ····· | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |

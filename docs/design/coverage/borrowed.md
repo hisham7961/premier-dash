@@ -51,7 +51,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/plans/GoalLines.vue:149`: .goals__lines li has a line of its own (21 lines)
 - paper, `components/workforce/ops/DayAhead.vue:45`: .ahead__part + .ahead__part has a line of its own (21 lines)
 - paper, `components/workforce/people/StandingNow.vue:37`: .stand ul li + li has a line of its own (21 lines)
-- paper, `pages/workforce/work/ResultsPage.vue:79`: .day + .day has a line of its own (21 lines)
+- paper, `pages/workforce/work/ResultsPage.vue:80`: .day + .day has a line of its own (21 lines)
 - paper, `components/strategy/board/BoardTurns.vue:33`: .turn dd has a line of its own (20 lines)
 
 ## A flow, or a heading that states the finding
@@ -484,7 +484,7 @@ Built of the new parts, and not finished:
 - `web:workforce.employees`: paper ×3, flow ×1; first components/workforce/people/FellShort.vue:38
 - `web:workforce.people`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:workforce.skills`: finding ×1; first pages/workforce/skills/SkillsPage.vue:64
-- `web:workforce.results`: paper ×1; first pages/workforce/work/ResultsPage.vue:79
+- `web:workforce.results`: paper ×1; first pages/workforce/work/ResultsPage.vue:80
 - `web:workforce.day`: paper ×2; first components/workforce/ops/DayAhead.vue:45
 - `web:workforce.academy`: paper ×1; first components/layout/NeedsYou.vue:105
 - `web:workforce.lessons`: paper ×1; first components/layout/StoryPart.vue:35
@@ -582,7 +582,7 @@ Built of the new parts, and not finished:
 - `panel:PreviewPage`: paper ×1; first components/workforce/studio/ActReach.vue:70
 - `panel:TemplatePage`: paper ×1; first components/layout/StoryPart.vue:35
 - `panel:VersionPage`: paper ×1; first components/layout/StoryPart.vue:35
-- `filter:ResultsPage`: paper ×1; first pages/workforce/work/ResultsPage.vue:79
+- `filter:ResultsPage`: paper ×1; first pages/workforce/work/ResultsPage.vue:80
 - `part:charts/Bars`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Bullet`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/ChartFrame`: paper ×1; first components/charts/ChartFrame.vue:131

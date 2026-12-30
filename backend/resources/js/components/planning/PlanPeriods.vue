@@ -65,7 +65,7 @@ const notes = computed(() => [...new Set(props.entry.periods.flatMap((one) => [o
       <span class="told told--far"><VarianceText :metric="item.variance" :favourable="item.favourable" /></span>
     </template>
   </Bullet>
-  <NoteLine :notes="notes" marked>
+  <NoteLine class="note" :notes="notes" marked>
     <template #default="{ note }">
       <OpenableLink v-if="versions.has(note)" :to="versions.get(note)">{{ note }}</OpenableLink>
       <template v-else>{{ isolateFigures(String(note)) }}</template>
@@ -74,6 +74,8 @@ const notes = computed(() => [...new Set(props.entry.periods.flatMap((one) => [o
 </template>
 
 <style scoped>
+/* The sign that opens the numbers stands right above: the two are pressed apart. */
+.note { margin-block-start: var(--space-2); }
 .told { display: inline-block; margin-inline-end: var(--space-4); }
 .told--far { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--text-2); }
 .told--far :deep(.verdict) { display: inline; }

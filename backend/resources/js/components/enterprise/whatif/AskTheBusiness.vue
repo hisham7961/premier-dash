@@ -199,6 +199,7 @@ const keep = () => dialog.ask({
 .ask__areas label { display: flex; gap: var(--space-2); align-items: baseline; min-block-size: 28px; }
 .ask__acts { margin-block-start: var(--space-4); }
 .ask__refused { margin-block-start: var(--space-3); }
-.ask__result { display: grid; gap: var(--space-4); scroll-margin-block-start: var(--space-8); }
+/* A column and no grid: a block of a view asks for twelve columns, and would make them here, the head one of them. */
+.ask__result { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; scroll-margin-block-start: var(--space-8); }
 .ask__result--old { opacity: .55; }
 </style>
