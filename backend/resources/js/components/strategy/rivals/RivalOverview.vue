@@ -13,7 +13,7 @@ import RivalPages from './RivalPages.vue';
 import SidesSeen from './SidesSeen.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { changeAsMatter, labelOf } from '../../../lib/strategy/rivals.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
@@ -71,7 +71,7 @@ const news = useStrategyResource((ask) => ask('/rival-changes', { rival: props.r
 const lately = computed(() => (news.data.value?.data ?? []).slice(0, 1).map((one) => changeAsMatter(one, locale.value, word('lately'))));
 
 const sayKind = () => dialog.ask(() => ({
-    title: word('changeKind'), body: word('changeKindNote'), fields: fields.kind.value, held: props.rival.kind.is_said_by_a_person ? { kind: props.rival.kind.value, because: props.rival.kind.said_because } : {},
+    title: word('changeKind'), about: inLocale(props.rival, 'name', locale.value), body: word('changeKindNote'), fields: fields.kind.value, held: props.rival.kind.is_said_by_a_person ? { kind: props.rival.kind.value, because: props.rival.kind.said_because } : {},
     send: (body) => center.patch(`/rivals/${props.rival.id}`, { kind: body.kind ?? null, ...(body.kind ? { because: body.because } : {}) }),
 }));
 /** What two answers stand on is left open: whoever saves says which one holds. */
@@ -80,7 +80,7 @@ const sayTerms = () => dialog.ask(() => {
     const isOpen = (key) => (terms?.disputed ?? []).includes(key);
 
     return {
-        title: word('changeTerms'), body: word('changeTermsNote'),
+        title: word('changeTerms'), about: inLocale(props.rival, 'name', locale.value), body: word('changeTermsNote'),
         fields: fields.terms.value.map((field) => (isOpen(field.key) ? { ...field, hint: [word('twoToSettle', { said: answersOn(field.key) }), field.hint].filter(Boolean).join(' ') } : field)),
         held: Object.fromEntries(Object.entries({ tax, shipping, scope }).filter(([key]) => !isOpen(key))),
         send: (body) => center.patch(`/rivals/${props.rival.id}`, body),
