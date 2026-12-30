@@ -2,13 +2,13 @@
 /*
  * One item of the stock register, read as a line: what it is, how much of it there is, and — on opening — where.
  *
- * Four columns under one head that names them once: the item, its shelf, what the shelf is worth, and how much is on it
- * in the item's own unit. The shelf is a bar: all of it is what is on hand, and what orders already hold is cut out of
- * its end. Every bar is as long as the next, because a kilogram and a unit have no length in common; what the bar tells
- * is how much of this item is spoken for, and the figures under it say so in numbers. An item of which nothing is
- * promised has a whole bar and no words under it.
+ * Four columns under one head that names them once: the item, where it lies, what that is worth, and how much there is
+ * of it in the item's own unit. Where it lies is a bar cut by its places, each in the hue its shelf has in the drawing of
+ * the page, and at the end of each what orders hold there is hatched; the places stand by name under it with how much
+ * lies in them. So "where is it, and how much is left" is read down the list and no row has to be opened for it. Every
+ * bar is as long as the next, because a kilogram and a unit have no length in common.
  *
- * In a narrow window the columns stand under the name, and each figure says what it is.
+ * Opened, a row tells the shelves within each place. In a narrow window the columns stand under the name, and each figure says what it is.
  *
  * ## Why the row expands rather than linking away
  *
@@ -26,7 +26,7 @@ import FigureText from '../ui/FigureText.vue';
 import ItemPlaces from './ItemPlaces.vue';
 import { useI18n } from '../../i18n/index.js';
 import { moneyDecimals } from '../../lib/money.js';
-import { shareOf } from './places.js';
+import { isUnplaced, placeKey, placesOf, shareOf } from './places.js';
 
 const props = defineProps({
     item: { type: Object, required: true },
@@ -37,16 +37,23 @@ const props = defineProps({
     nameLabel: { type: String, default: null },
     /** The currency the head of the list already carries: a figure in it is not followed by its code again. */
     currency: { type: String, default: null },
+    /** The hue a place has on this page. */
+    hueOf: { type: Function, default: () => null },
 });
 
 const { t } = useI18n();
 
-/*
- * How many places to promise before the row is opened. Counted from the payload, including the one whose warehouse the
- * mirror could not name — a row that said "2 warehouses" and opened on three lines would be the breakdown
- * contradicting its own summary.
- */
-const placeCount = computed(() => (Array.isArray(props.item?.places) ? props.item.places.length : 0));
+const MOST_NAMED = 3;
+/** Each place with its part of the item, and how much of that part orders hold. */
+const places = computed(() => placesOf(props.item).map((place) => ({
+    key: placeKey(place),
+    name: isUnplaced(place) ? t('stock.unplaced') : place.warehouse.name,
+    held: place.on_hand,
+    share: shareOf(place.on_hand, props.item?.total?.on_hand),
+    promised: shareOf(place.reserved, place.on_hand),
+    hue: props.hueOf(place),
+})));
+const named = computed(() => (places.value.length > MOST_NAMED + 1 ? places.value.slice(0, MOST_NAMED) : places.value));
 
 /** The item's valuation, or the reason there is none. Absent entirely without the permission. */
 const value = computed(() => props.item?.value ?? null);
@@ -62,9 +69,6 @@ const held = computed(() => {
     return onHand === free || free === null || free === undefined ? null : free;
 });
 
-/** How much of the shelf is free, as a share of it. */
-const free = computed(() => shareOf(props.item?.total?.free_to_use, props.item?.total?.on_hand));
-
 /* What is not ordinary about the row. Stock the mirror could not place is the one thing that is. */
 const standing = computed(() => (props.item?.has_unplaced_stock ? [t('stock.someUnplaced')] : []));
 </script>
@@ -76,17 +80,17 @@ const standing = computed(() => (props.item?.has_unplaced_stock ? [t('stock.some
         <span class="item__called" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span>{{ item.product?.name ?? '—' }}</span>
         <span class="item__under">
           <bdi v-if="item.product?.sku" class="num">{{ item.product.sku }}</bdi>
-          <span>{{ t('stock.placesCount', { n: placeCount }) }}</span>
           <span v-for="word in standing" :key="word" class="item__standing">{{ word }}</span>
           <CompanyChip v-if="showCompany" :company-id="item.company_id" size="sm" />
         </span>
       </span>
 
       <span class="item__shelf">
-        <span class="item__bar" aria-hidden="true"><span v-if="held === null || free > 0" class="item__free" :style="{ inlineSize: held === null ? '100%' : `${free}%` }" /></span>
-        <span v-if="held !== null" class="item__under">
-          <span>{{ t('stock.freeToUse') }} <FigureText :value="held" kind="quantity" /></span>
-          <span v-if="item.total?.reserved">{{ t('stock.reserved') }} <FigureText :value="item.total.reserved" kind="quantity" /></span>
+        <span class="item__bar" aria-hidden="true"><i v-for="place in places.filter(({ share }) => share > 0)" :key="place.key" :class="place.hue ? `hue-${place.hue}` : null" :style="{ flexGrow: place.share }"><b :style="{ inlineSize: `${100 - place.promised}%` }" /></i></span>
+        <span class="item__under">
+          <span v-for="place in named" :key="place.key" class="item__place" :class="place.hue ? `hue-${place.hue}` : null"><i aria-hidden="true" /><bdi>{{ place.name }}</bdi> <FigureText :value="place.held" kind="quantity" /></span>
+          <span v-if="named.length < places.length">{{ t('stock.morePlaces', { n: places.length - named.length }) }}</span>
+          <span v-if="places.length === 0">{{ t('stock.noPlaces') }}</span>
         </span>
       </span>
 
@@ -109,10 +113,11 @@ const standing = computed(() => (props.item?.has_unplaced_stock ? [t('stock.some
         <span class="sr-only">{{ t('stock.onHand') }}</span>
         <FigureText :value="item.total?.on_hand" kind="quantity" />
         <span v-if="item.unit" class="item__unit" dir="auto">{{ item.unit }}</span>
+        <span v-if="held !== null" class="item__free"><span v-if="item.total?.reserved">{{ t('stock.reserved') }} <FigureText :value="item.total.reserved" kind="quantity" /></span> <span>{{ t('stock.freeToUse') }} <FigureText :value="held" kind="quantity" /></span></span>
       </span>
     </summary>
 
-    <ItemPlaces :item="item" :meta="meta" />
+    <ItemPlaces :item="item" :meta="meta" :hue-of="hueOf" />
   </details>
 </template>
 
@@ -142,10 +147,15 @@ const standing = computed(() => (props.item?.has_unplaced_stock ? [t('stock.some
 .item__standing { color: var(--text-2); }
 
 .item__shelf { display: grid; gap: var(--space-1); min-width: 0; }
-/* The whole shelf hatched is what is promised; what is free lies solid over its start. */
-.item__bar { display: block; block-size: 12px; overflow: hidden; border-radius: var(--corner-pill); background: repeating-linear-gradient(135deg, var(--amber-hue) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px var(--amber-hue); }
-.item__free { display: block; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--amber-hue), var(--amber-lit)); }
-[dir='rtl'] .item__free { background: linear-gradient(270deg, var(--amber-hue), var(--amber-lit)); }
+/* A piece for each place, its solid part free and the end of it hatched: what orders hold there. */
+.item__bar { display: flex; gap: 3px; block-size: 14px; }
+.item__bar i { flex: 1 1 0; min-inline-size: 6px; overflow: hidden; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--hue, var(--text-3)) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px var(--hue, var(--text-3)); }
+.item__bar i:first-child { border-start-start-radius: var(--corner-pill); border-end-start-radius: var(--corner-pill); }
+.item__bar i:last-child { border-start-end-radius: var(--corner-pill); border-end-end-radius: var(--corner-pill); }
+.item__bar b { display: block; block-size: 100%; background: var(--hue, var(--text-3)); }
+.item__place i { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: var(--space-1); border-radius: var(--corner-mark); background: var(--hue, var(--text-3)); }
+.item__place :deep(.fig) { color: var(--text-2); font-weight: var(--weight-name); }
+.item__free { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-3); font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-3); }
 
 .item__worth { text-align: var(--side-of-figures); font-size: var(--type-2); white-space: nowrap; }
 .item__why { color: var(--text-3); white-space: normal; }
@@ -160,12 +170,15 @@ const standing = computed(() => (props.item?.has_unplaced_stock ? [t('stock.some
 
 /* Narrow: the name and the quantity share the first line, and the shelf and its worth stand under them. */
 @media (max-width: 899px) {
-    .item__summary { grid-template-columns: 1.25rem minmax(0, 1fr) auto; }
+    .item__summary { grid-template-columns: 1.25rem minmax(0, 1fr) auto auto; column-gap: var(--space-2); }
     .item__summary::before { grid-row: 1; }
     .item__name { grid-area: 1 / 2; }
-    .item__amount { grid-area: 1 / 3; grid-template-columns: auto auto; align-self: start; }
+    .item__amount { display: contents; }
+    .item__amount > :not(.item__free) { grid-row: 1; align-self: start; }
+    .item__amount > .item__unit { padding-block-start: var(--space-1); }
     .item__shelf { grid-area: 2 / 2 / auto / -1; }
-    .item__worth { grid-area: 3 / 2 / auto / -1; display: flex; justify-content: space-between; gap: var(--space-3); }
+    .item__amount > .item__free { grid-area: 3 / 2 / auto / -1; justify-content: space-between; font-size: var(--type-1); }
+    .item__worth { grid-area: 4 / 2 / auto / -1; display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--type-1); }
     .item__label { display: inline; }
 }
 </style>
