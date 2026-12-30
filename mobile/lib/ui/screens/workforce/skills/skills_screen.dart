@@ -1,4 +1,5 @@
-/// The library of what an employee can do, and how each skill stands in this office for whoever reads.
+/// The library of skills on its shelves: who has them, and what is in the way of one. A shelf that is pressed is read
+/// alone.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -8,18 +9,16 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/searched_list.dart' show NarrowedBy, SearchField;
-import '../../strategy/parts/listing.dart' show CenterTabs;
-import '../../strategy/parts/words.dart' show beside;
-import '../parts/asking.dart' show QuietLine;
-import '../parts/states.dart';
+import '../academy/academy_words.dart' show Quiet;
+import '../academy/led_list.dart' show InFoot, LedPair;
+import '../parts/few_rows.dart';
 import '../studio/step_asks.dart' show ownWords, saysOf;
 import '../studio/studio_parts.dart' show wayTo;
 import '../workforce_page.dart';
+import 'skill_drawings.dart';
 import 'skill_parts.dart';
 import 'skill_words.dart';
 
@@ -38,11 +37,13 @@ class SkillsScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     regions: (context, subject) => [
-      QuietLine(skillSay(Strings.of(context), 'subtitle')),
       AsyncSection<Json>(
         load: SkillsRepository(subject.desk).here,
-        rows: 8,
-        panel: true,
+        shape: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [const LeadShape(), Shape.rows(4)],
+        ),
         builder: (context, answer) => _Library(
           answer,
           start: start,
@@ -53,6 +54,14 @@ class SkillsScreen extends StatelessWidget {
     ],
   );
 }
+
+int _heldBy(Json skill) => (skill['held_by'] as num? ?? 0).toInt();
+
+bool _isInWay(Json skill) => standingOf(skill) != 'ready';
+
+/// The name of a shelf. One this app does not know is called as the server calls it.
+String _nameOf(Strings strings, String shelf) =>
+    strings.or('workforce.skills.shelves.$shelf', shelf);
 
 class _Library extends StatefulWidget {
   const _Library(this.answer, {required this.start, required this.to, required this.office});
@@ -67,155 +76,448 @@ class _Library extends StatefulWidget {
 }
 
 class _LibraryState extends State<_Library> {
-  late Map<String, String> _by = {
+  late final Map<String, String> _by = {
     for (final name in const ['q', 'shelf', 'field', 'leaves', 'stands']) name: ?widget.start[name],
   };
 
-  void _narrow(String name, String? value) => setState(
-    () => _by = {
-      for (final MapEntry(:key, value: held) in _by.entries)
-        if (key != name) key: held,
-      if (value != null && value.isNotEmpty) name: value,
-    },
-  );
+  void _narrow(String name, String? value) =>
+      setState(() => value == null || value.isEmpty ? _by.remove(name) : _by[name] = value);
 
-  List<FormAsk> _asks(Strings strings) => [
-    FormAsk.choice('shelf', skillSay(strings, 'filters.shelf'), [
-      for (final one in skillShelves) (one, skillSay(strings, 'shelves.$one'), null),
-    ]),
-    FormAsk.choice('field', skillSay(strings, 'filters.field'), [
-      for (final one in rowsOf(widget.answer['departments']))
-        ('${one['key']}', ownWords(strings, one) ?? '', null),
-    ]),
-    FormAsk.choice('leaves', skillSay(strings, 'terms.leaves'), [
-      for (final one in skillEffects) (one, skillSay(strings, 'leaves.$one'), null),
-    ]),
-  ];
+  List<Json> get _all => rowsOf(widget.answer['skills']);
 
-  Future<void> _more(Strings strings) async {
-    final answers = await showSheet<Json>(
-      context,
-      FormSheet(
-        title: strings('filters.title'),
-        action: strings('filters.apply'),
-        held: _by,
-        asks: (_) => _asks(strings),
-        send: (answers) async => answers,
+  /// What everything that is chosen leaves, but for [without].
+  List<Json> _among({String? without}) {
+    String? by(String name) => name == without ? null : _by[name];
+
+    return [
+      for (final one in _all)
+        if ((by('shelf') == null || one['shelf'] == by('shelf')) &&
+            (by('field') == null || listOf(one['departments']).contains(by('field'))) &&
+            (by('leaves') == null || one['effect'] == by('leaves')) &&
+            standsAmong(one, by('stands')) &&
+            saysAll(by('q'), [one['name'], one['name_ar'], one['purpose'], one['purpose_ar']]))
+          one,
+    ];
+  }
+
+  /// One choice of the line over the rows: what it is called, and what can be chosen with how many each leaves.
+  Widget _pick(
+    Strings strings,
+    String name,
+    String called,
+    String every,
+    List<(String, String)> choices,
+    bool Function(Json one, String value) fits,
+  ) {
+    final chosen = choices.where((one) => one.$1 == _by[name]).firstOrNull;
+    final among = _among(without: name);
+
+    return ScopePick(
+      label: called,
+      value: chosen?.$2 ?? called,
+      onClear: chosen == null ? null : () => _narrow(name, null),
+      onTap: () => openSheet<void>(
+        context,
+        title: called,
+        builder: (sheet) => Choices<String>(
+          choices: [
+            ('', '$every (${among.length})', null),
+            for (final (value, words) in choices)
+              (value, '$words (${among.where((one) => fits(one, value)).length})', null),
+          ],
+          chosen: chosen?.$1 ?? '',
+          onChoose: (value) {
+            Navigator.of(sheet).pop();
+            _narrow(name, value);
+          },
+        ),
       ),
     );
-    if (answers == null || !mounted) return;
-    for (final name in const ['shelf', 'field', 'leaves']) {
-      _narrow(name, answers[name] as String?);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final all = rowsOf(widget.answer['skills']);
-    // What the filters leave, before whether it can be used is asked: the tabs count among these.
-    final among = [
+    String word(String key) => skillSay(strings, key);
+    final all = _all;
+    if (all.isEmpty) {
+      return Tile(
+        rank: Rank.lead,
+        child: Blank(title: word('list.none')),
+      );
+    }
+    final found = _among();
+    final waiting = [
       for (final one in all)
-        if ((_by['shelf'] == null || one['shelf'] == _by['shelf']) &&
-            (_by['field'] == null || listOf(one['departments']).contains(_by['field'])) &&
-            (_by['leaves'] == null || one['effect'] == _by['leaves']) &&
-            saysAll(_by['q'], [one['name'], one['name_ar'], one['purpose'], one['purpose_ar']]))
-          one,
+        if (const {'waiting', 'failed'}.contains(standingOf(one))) one,
     ];
-    final found = [
-      for (final one in among)
-        if (standsAmong(one, _by['stands'])) one,
+    final toReview = waiting.isEmpty ? null : widget.to('/workforce/skills/review');
+    final inWay = [
+      for (final one in all)
+        if (_isInWay(one)) one,
     ];
     final shelves = {
       ...skillShelves,
-      for (final one in found) '${one['shelf']}',
-    }.where((shelf) => found.any((one) => one['shelf'] == shelf));
-    final waiting = all
-        .where((one) => const {'waiting', 'failed'}.contains(standingOf(one)))
-        .length;
-    final toReview = widget.to('/workforce/skills/review');
-    final asks = _asks(strings);
+      for (final one in all) '${one['shelf']}',
+    }.where((shelf) => found.any((one) => one['shelf'] == shelf)).toList();
+    Widget lead(Cuts? grip) => _Shelves(
+      all,
+      grip: grip,
+      chosen: _by['shelf'],
+      onChoose: (shelf) => _narrow('shelf', shelf == _by['shelf'] ? null : shelf),
+    );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        SearchField(
-          label: skillSay(strings, 'filters.q'),
-          hint: '',
-          value: _by['q'] ?? '',
-          onChanged: (words) => _narrow('q', words),
-        ),
-        NarrowedBy(
-          said: {
-            for (final ask in asks)
-              if (_by[ask.name] case final value?)
-                ask.name: ask.choices.where((one) => one.$1 == value).firstOrNull?.$2 ?? value,
-          },
-          onDrop: (name) => _narrow(name, null),
-          onMore: () => _more(strings),
-        ),
-        CenterTabs(
-          tabs: [
-            for (final key in ['', ...skillStands.keys])
-              (
-                key,
-                '${skillSay(strings, 'stands.${key.isEmpty ? 'all' : key}')} '
-                    '(${among.where((one) => standsAmong(one, key.isEmpty ? null : key)).length})',
+    return Sides([
+      if (toReview != null)
+        LedPair(
+          above: lead,
+          below: (grip) => _ToRead(waiting, grip: grip, open: toReview),
+        )
+      else if (inWay.isNotEmpty)
+        LedPair(
+          above: lead,
+          below: (grip) => _InWay(inWay, grip: grip, open: _open),
+        )
+      else
+        lead(null),
+      Aside(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RegisterLine(
+              shown: found.length,
+              total: found.length,
+              counts: found.isEmpty ? null : strings.plural('list.count', found.length),
+              picks: [
+                FindPick(
+                  term: _by['q'] ?? '',
+                  says: word('filters.q'),
+                  onFind: (words) => _narrow('q', words),
+                ),
+                _pick(strings, 'stands', word('stands.label'), word('stands.all'), [
+                  for (final key in skillStands.keys) (key, word('stands.$key')),
+                ], standsAmong),
+                if (_by['shelf'] case final shelf?)
+                  ScopePick(
+                    label: word('filters.shelf'),
+                    value: _nameOf(strings, shelf),
+                    onClear: () => _narrow('shelf', null),
+                    onTap: () => _narrow('shelf', null),
+                  ),
+                _pick(strings, 'field', word('filters.field'), word('filters.any.field'), [
+                  for (final one in rowsOf(widget.answer['departments']))
+                    ('${one['key']}', ownWords(strings, one) ?? ''),
+                ], (one, value) => listOf(one['departments']).contains(value)),
+                _pick(strings, 'leaves', word('terms.leaves'), word('filters.any.leaves'), [
+                  for (final one in skillEffects) (one, word('leaves.$one')),
+                ], (one, value) => one['effect'] == value),
+              ],
+            ),
+            if (found.isEmpty)
+              Blank(title: word('list.noneFits'), sign: Signs.search)
+            else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 0, 6, Space.three),
+                child: Quiet(strings('workforce.phone.skills.usual')),
               ),
+              for (final (at, shelf) in shelves.indexed)
+                Padding(
+                  padding: EdgeInsets.only(top: at == 0 ? 0 : Space.two),
+                  child: PanelOfFew(
+                    key: ValueKey(shelf),
+                    title: _nameOf(strings, shelf),
+                    // A shelf that is read alone is read whole.
+                    few: shelves.length == 1 ? found.length : 4,
+                    rows: [for (final one in _ordered(found, shelf)) _row(context, strings, one)],
+                  ),
+                ),
+            ],
           ],
-          value: _by['stands'] ?? '',
-          onChanged: (key) => _narrow('stands', key),
         ),
-        if (waiting > 0 && toReview != null)
-          LinkLine(strings.plural('workforce.skills.list.toReview', waiting), toReview),
-        if (found.isEmpty)
-          StateBlock(
-            state: LoadState.empty,
-            title: skillSay(strings, all.isEmpty ? 'list.none' : 'list.noneFits'),
-          ),
-        for (final shelf in shelves)
-          RowsCard(
-            key: ValueKey(shelf),
-            title: strings.or('workforce.skills.shelves.$shelf', shelf),
-            rows: [
-              for (final one in found)
-                if (one['shelf'] == shelf) _row(context, strings, one),
+      ),
+    ]);
+  }
+
+  /// What is in the way of one first, then the ones most of the office have.
+  static List<Json> _ordered(List<Json> found, String shelf) {
+    final here = [
+      for (final one in found)
+        if (one['shelf'] == shelf) one,
+    ];
+    int before(Json one, Json other) {
+      if (_isInWay(one) != _isInWay(other)) return _isInWay(one) ? -1 : 1;
+      final held = _heldBy(other).compareTo(_heldBy(one));
+
+      return held != 0 ? held : here.indexOf(one).compareTo(here.indexOf(other));
+    }
+
+    return [...here]..sort(before);
+  }
+
+  VoidCallback? _open(Json one) =>
+      widget.to('/workforce/skills/${one['key']}?office=${widget.office}');
+
+  Widget _row(BuildContext context, Strings strings, Json one) {
+    final held = _heldBy(one);
+    final unusual = unusualOf(strings, one);
+    final isReady = !_isInWay(one);
+
+    return EntryRow(
+      name: ownWords(strings, one) ?? '',
+      about: ownWords(strings, one, 'purpose'),
+      beneath: isReady && unusual.isEmpty && held == 0
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!isReady) skillMark(strings, standingOf(one)),
+                if (_missingOf(strings, one) case final missing?) Quiet(missing),
+                if (unusual.isNotEmpty) Quiet(together(strings, unusual)),
+                if (held > 0)
+                  Text(
+                    strings.plural('workforce.skills.list.holders', held),
+                    style: context.type.titleSmall,
+                  ),
+              ],
+            ),
+      goesOn: true,
+      onTap: _open(one),
+    );
+  }
+}
+
+/// What is missing for it, in one line, or null.
+String? _missingOf(Strings strings, Json skill) {
+  final all = [for (final what in rowsOf(skill['missing'])) ?saysOf(strings, what['said'])];
+
+  return all.isEmpty ? null : all.join(strings.isArabic ? '، ' : ', ');
+}
+
+/// The whole library: how many of its skills can be used here, and each of them as a book on its shelf.
+class _Shelves extends StatelessWidget {
+  const _Shelves(this.all, {required this.chosen, required this.onChoose, this.grip});
+
+  final List<Json> all;
+  final String? chosen;
+  final ValueChanged<String> onChoose;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final most = all.fold(1, (most, one) => _heldBy(one) > most ? _heldBy(one) : most);
+    final ready = all.where((one) => !_isInWay(one)).length;
+    final shelves = {
+      ...skillShelves,
+      for (final one in all) '${one['shelf']}',
+    }.where((shelf) => all.any((one) => one['shelf'] == shelf)).toList();
+
+    return Tile(
+      title: skillSay(strings, 'pages.skills'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => InHue(
+          (hues) => hues.sky,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: Space.four,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('$ready', style: FigureSize.lead.style(context)),
+                        Quiet(strings('workforce.phone.skills.readyOf', {'n': all.length})),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: _key(context, strings, [
+                      if (all.any((one) => _heldBy(one) > 0)) (BookStands.held, 'taller'),
+                      if (all.any((one) => _heldBy(one) == 0 && !_isInWay(one)))
+                        (BookStands.free, 'free'),
+                    ]),
+                  ),
+                ],
+              ),
+              LayoutBuilder(
+                builder: (context, room) {
+                  final beside = room.maxWidth > 560 ? 3 : 2;
+                  final wide = (room.maxWidth - Space.three * (beside - 1)) / beside;
+
+                  return Wrap(
+                    spacing: Space.three,
+                    runSpacing: Space.one,
+                    children: [
+                      for (final shelf in shelves)
+                        SizedBox(width: wide, child: _shelf(context, strings, shelf, most)),
+                    ],
+                  );
+                },
+              ),
+              InFoot(
+                grip,
+                child: _key(context, strings, [
+                  if (ready < all.length) (BookStands.inWay, 'inWay'),
+                ]),
+              ),
             ],
           ),
-      ],
+        ),
+      ),
     );
   }
 
-  Widget _row(BuildContext context, Strings strings, Json one) {
-    final missing = [for (final what in rowsOf(one['missing'])) ?saysOf(strings, what['said'])];
-    final held = (one['held_by'] as num? ?? 0).toInt();
+  Widget _shelf(BuildContext context, Strings strings, String shelf, int most) {
+    final skills = _LibraryState._ordered(all, shelf);
+    final isChosen = shelf == chosen;
 
-    return RowTile(
-      title: ownWords(strings, one) ?? '',
-      lines: [
-        ownWords(strings, one, 'purpose'),
-        // What it costs and who looks at it, where that is more than nothing and the automatic checks.
-        [
-          '${skillSay(strings, 'terms.leaves')}: ${skillSay(strings, 'leaves.${one['effect']}')}',
-          if (one['cost'] != 'none')
-            skillSay(strings, 'list.costs', {'what': skillSay(strings, 'costs.${one['cost']}')}),
-          if (!const {'none', 'checks'}.contains(one['review']))
-            skillSay(strings, 'list.looks', {'who': skillSay(strings, 'looks.${one['review']}')}),
-        ].join('. '),
-        beside(strings, [
-          '${skillSay(strings, 'list.held')}: '
-              '${held == 0 ? skillSay(strings, 'list.nobody') : strings.plural('workforce.skills.list.holders', held)}',
-        ]),
-      ],
-      onTap: widget.to('/workforce/skills/${one['key']}?office=${widget.office}'),
-      children: [
-        StateMark(
-          StateOf.skill,
-          standingOf(one),
-          why: missing.isEmpty ? null : missing.join(strings.isArabic ? '، ' : ', '),
+    return Semantics(
+      button: true,
+      selected: isChosen,
+      child: InkWell(
+        onTap: () {
+          Feel.choose();
+          onChoose(shelf);
+        },
+        borderRadius: BorderRadius.circular(Corner.small),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Corner.small),
+            color: isChosen ? context.shades.text.withValues(alpha: 0.18) : null,
+          ),
+          padding: const EdgeInsets.symmetric(vertical: Space.two, horizontal: Space.one),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.one,
+            children: [
+              BookShelf([
+                for (final one in skills)
+                  (
+                    stands: _isInWay(one)
+                        ? BookStands.inWay
+                        : _heldBy(one) == 0
+                        ? BookStands.free
+                        : BookStands.held,
+                    tall: _heldBy(one) == 0 ? 0.24 : 0.36 + 0.64 * _heldBy(one) / most,
+                  ),
+              ], high: 46),
+              // Large letters put the count under the name, before a word of it is broken.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: Space.two,
+                children: [
+                  Text(_nameOf(strings, shelf), style: context.type.titleSmall),
+                  Text('${skills.length}', style: context.type.titleSmall),
+                ],
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
+    );
+  }
+
+  /// What the books say, for those there are.
+  Widget _key(BuildContext context, Strings strings, List<(BookStands, String)> kinds) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Space.one,
+    children: [
+      for (final (stands, key) in kinds)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Space.two,
+          children: [
+            SizedBox(width: 9, child: BookShelf([(stands: stands, tall: 1)], high: 16, most: 7)),
+            Flexible(child: Quiet(strings('workforce.phone.skills.$key'))),
+          ],
+        ),
+    ],
+  );
+}
+
+/// The skills that wait for this reader to read them, by their names, and the way to them.
+class _ToRead extends StatelessWidget {
+  const _ToRead(this.skills, {required this.open, this.grip});
+
+  final List<Json> skills;
+  final VoidCallback open;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final name = Headline(skillSay(strings, 'list.review'));
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              if (grip == null) name else BesideGrip(grip, child: name),
+              Text(
+                together(strings, [for (final one in skills.take(4)) ownWords(strings, one)]),
+                style: context.type.titleLarge,
+              ),
+              ActBar(
+                first: PageAct.taking(
+                  strings.plural('workforce.skills.list.toReview', skills.length),
+                  (_) async => open(),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The skills that cannot be used here, each with what is missing.
+class _InWay extends StatelessWidget {
+  const _InWay(this.skills, {required this.open, this.grip});
+
+  final List<Json> skills;
+  final VoidCallback? Function(Json one) open;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final name = Headline(skillSay(strings, 'list.inWay'));
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              if (grip == null) name else BesideGrip(grip, child: name),
+              for (final one in skills.take(3))
+                EntryRow(
+                  name: ownWords(strings, one) ?? '',
+                  about: _missingOf(strings, one) ?? saysOf(strings, one['said']),
+                  state: skillMark(strings, standingOf(one)),
+                  goesOn: true,
+                  onTap: open(one),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

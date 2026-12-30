@@ -12,6 +12,8 @@ const props = defineProps({
     label: { type: String, required: true },
     hint: { type: String, default: null },
     forId: { type: String, default: null },
+    /** What is chosen is not known yet: the choice has its place, as wide as it will be. */
+    coming: { type: Boolean, default: false },
 });
 defineOptions({ inheritAttrs: false });
 
@@ -19,10 +21,10 @@ const labelId = sayFieldLabel(props.forId !== null);
 </script>
 
 <template>
-  <InBar place="scope">
-    <span class="choice" :title="label"><label :id="labelId" class="sr-only" :for="forId">{{ label }}</label><slot /></span>
+  <InBar place="scope" :coming="coming">
+    <span class="choice" :class="{ 'choice--coming': coming }" :title="label"><label :id="labelId" class="sr-only" :for="forId">{{ label }}</label><slot /></span>
   </InBar>
-  <p v-if="hint" class="choice__hint">{{ hint }}</p>
+  <p v-if="hint && !coming" class="choice__hint">{{ hint }}</p>
 </template>
 
 <style scoped>
@@ -43,6 +45,8 @@ const labelId = sayFieldLabel(props.forId !== null);
 }
 @media (min-width: 1240px) { .choice :slotted(:is(select, button)) { max-width: 330px; min-height: 44px; } }
 .choice :slotted(:is(select, button):hover) { background-color: var(--up); }
+/* A company is called by its registered name, and most of those are this long. */
+.choice--coming :slotted(select) { inline-size: 312px; }
 .choice__hint { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 /* A long name takes two lines, and what stands after it shows at the edge. */
 @media (max-width: 899px) { .choice :slotted(:is(select, button)) { max-width: min(380px, calc(100vw - 84px)); min-height: 44px; } }

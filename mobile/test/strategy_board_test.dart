@@ -10,6 +10,7 @@ import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart';
 import 'package:premier_dashboard/ui/screens/strategy/board/board_words.dart';
 import 'package:premier_dashboard/ui/screens/strategy/board/decision_content.dart';
+import 'package:premier_dashboard/ui/screens/strategy/board/session_parts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
@@ -908,7 +909,7 @@ void main() {
       final screen = await _open(tester, 'warRoom');
 
       expect(
-        screen.lines.any((line) => line.startsWith('Called: ') && line.contains('Noura Al Salem')),
+        screen.lines.any((line) => line.contains('Called: ') && line.contains('Noura Al Salem')),
         isTrue,
       );
     });
@@ -922,6 +923,8 @@ void main() {
 
       expect(screen.says('It recommends: A shop in the north'), isTrue);
       expect(screen.says('68.5'), isTrue);
+      await screen.tap('In words');
+      await screen.tap('Was it useful?');
       expect(screen.says('Written by'), isTrue);
       // It is written in this language already.
       expect(screen.offers('Write it in English as well'), isFalse);
@@ -990,7 +993,8 @@ void main() {
         ) async {
           final screen = await _open(tester, 'boardSession', at: {'session': id, 'tab': tab});
 
-          expect(find.byType(CenterTabs), findsNothing);
+          expect(find.byType(VoicesPanel), findsNothing);
+          expect(find.byType(OpenPoints), findsNothing);
           expect(find.byType(DecisionContent), findsOneWidget);
           expect(screen.says('Nothing lay before it.'), isFalse);
           expect(screen.says('There is no answer.'), isFalse);
@@ -1012,8 +1016,8 @@ void main() {
       expect(screen.says('What lay before the board'), isFalse);
 
       await screen.readAgain();
-      expect(find.byType(CenterTabs), findsOneWidget);
-      expect(tester.widget<CenterTabs>(find.byType(CenterTabs)).value, 'facts');
+      expect(screen.says('What lay before the board'), isTrue);
+      expect(find.byType(StandingChip), findsWidgets);
       expect(find.byType(DecisionContent), findsNothing);
     });
 
@@ -1032,6 +1036,7 @@ void main() {
           'PUT $_at/board-sessions/1/mark': const {'data': <String, Object>{}},
         },
       );
+      await screen.tap('Was it useful?');
       await screen.tap('Change your mark');
       await screen.tap('It was');
       await screen.tap('Wrong');

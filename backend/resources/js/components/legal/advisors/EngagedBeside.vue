@@ -16,8 +16,8 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <Tile v-if="piece === 'cannot'" hue="amber" :title="t('legal.adviser.vouch.cannotSign')" :grips="grips" :wide="12">
-    <div class="lines"><p v-for="line in rows" :key="line">{{ line }}</p></div>
+  <Tile v-if="piece === 'cannot'" hue="amber" :title="t('legal.adviser.vouch.signature')" :grips="grips" :wide="12">
+    <div class="lines"><p class="lines__says">{{ t('legal.adviser.vouch.cannotSign') }}</p><p v-for="line in rows" :key="line">{{ line }}</p></div>
     <template #foot><OpenableName :to="{ name: 'legal.advisor', params: { advisor: adviser } }" class="lines__to">{{ t('legal.adviser.vouch.open') }}</OpenableName></template>
   </Tile>
   <Tile v-else hue="sky" :title="t('legal.adviser.theyOwe')" :grips="grips" :wide="12">
@@ -30,6 +30,7 @@ const { t } = useI18n();
 <style scoped>
 .lines { display: grid; align-content: start; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .lines p { margin: 0; max-inline-size: 46rem; }
+.lines .lines__says { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .lines li { display: grid; }
 .lines a { font-size: var(--type-2); font-weight: var(--weight-name); color: inherit; text-decoration: none; }
 .lines a:hover { text-decoration: underline; text-underline-offset: 3px; }

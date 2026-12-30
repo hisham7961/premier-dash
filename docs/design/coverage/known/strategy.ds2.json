@@ -9,7 +9,7 @@
     {
       "page": "strategy\\.expansion$",
       "what": "^(المعروف قليل جداً|Too little known)$",
-      "why": "Where a score is missing the share that is known stands large in its place, 35% of what counts, with the server's own sentence on why there is no score under it."
+      "why": "Where a score is missing the server's own sentence on why there is none stands large on the lime, with the share that is known and the least a score needs; the share of every market stands at the end of its row."
     },
     {
       "page": "strategy\\.expansion$",
@@ -75,7 +75,7 @@
     {
       "page": "strategy\\.expansion$",
       "what": "^\"ممَّ تتكون النتيجة\"",
-      "why": "What the score is made of stands once, under the law of the market that is pressed, and no longer once for each row that was opened."
+      "why": "What the score is made of stands once, beside how the order is made, for the market that is pressed, and no longer once for each row that was opened."
     },
     {
       "page": "strategy\\.expansion$",

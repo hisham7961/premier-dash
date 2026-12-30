@@ -20,6 +20,17 @@ test('each name leads to one drawing, out of the set or our own', () => {
     for (const [name, paths] of Object.entries(OWN)) assert.ok(paths.every((path) => path.startsWith('M')), `${name} does not begin with a move`);
 });
 
+test('no name is declared twice, because the later declaration would win in silence', () => {
+    const source = readFileSync(new URL('../lib/icons.js', import.meta.url), 'utf8');
+    for (const [list, marks] of [['ICONS', ICONS], ['OWN', OWN]]) {
+        const from = source.indexOf(`export const ${list} = {`);
+        const body = source.slice(from, source.indexOf('\n};', from)).replace(/\/\*[^]*?\*\/|\/\/[^\n]*|'[^'\n]*'/g, '');
+        const names = [...body.matchAll(/(?:^|[\s,{])([A-Za-z]\w*)\s*:/g)].map(([, name]) => name);
+        assert.deepEqual([...new Set(names)].sort(), Object.keys(marks).sort(), `${list} is read as it is written`);
+        assert.deepEqual(names.filter((name, at) => names.indexOf(name) !== at), []);
+    }
+});
+
 test('no two marks of the product are the same drawing', () => {
     const names = Object.keys(ICONS);
     assert.deepEqual(names.filter((name, at) => names.findIndex((one) => ICONS[one] === ICONS[name]) !== at), []);

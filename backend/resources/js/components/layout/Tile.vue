@@ -15,6 +15,7 @@ import Piece from './Piece.vue';
 import RoundWay from './RoundWay.vue';
 import UiIcon from '../UiIcon.vue';
 import { useFillsDown } from '../../composables/useFillsDown.js';
+import { useMayAct } from '../../composables/useMayAct.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 
 const props = defineProps({
@@ -43,7 +44,13 @@ const way = computed(() => openable(props.to));
 const heading = useId();
 /* A table that stands in it is called what it is called. */
 provide('table.named', { 'aria-labelledby': heading });
-const ground = computed(() => props.hue ?? ({ lead: 'ink', signal: 'lime', glass: 'glass', quiet: 'bare' })[props.rank] ?? null);
+const mayAct = useMayAct();
+/** What waits is on lime for whoever can take it on. To a reader who may only look the same words stand on graphite. */
+const ground = computed(() => {
+    const own = props.hue ?? ({ lead: 'ink', signal: 'lime', glass: 'glass', quiet: 'bare' })[props.rank] ?? null;
+
+    return own === 'lime' && !mayAct.value ? 'graphite' : own;
+});
 /** Where nobody knows how high it will stand, what stands under it waits for it. */
 const waits = ref(null);
 useFillsDown(computed(() => (props.loading === true ? waits.value : null)));

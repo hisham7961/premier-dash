@@ -153,3 +153,12 @@ Every line of `mine.mjs dw0` that is not of `dw2` (costs, quality, memory, proje
 **Not seen.** Two results that differ (`third_look`) and Set checks aside are not in the world.
 **Meetings** were looked at (Arabic dark 1440, English light 1440, Arabic light 390) and stand; nothing was changed.
 **Not come to:** `memory`, `publicKnowledge`, the build of before. Drafts. Memory: on ink the five layers by how far each reaches, from every office to the reader alone, as bands that grow narrower; the three the office keeps are filled, with a dot a thing and a ring for what waits, a press narrows the list; the two kept elsewhere are outlined ways. Beside it on lime what waits for a word (`?view=waiting`), with its words and the way to it. The rows: the sentence first, whose it is and its day at the end of the row; "A person said it" once under the list; the seven stands and the filters on one line of `Register opening="line"`. Look up and What an employee is told: the question on ink as in `ask`. Public knowledge: `ListAndReading`, the chosen one on ink as a paper with its source and the span it holds for; the first that waits on lime with both acts. The world has none, so it has to be put in by the browser.
+- Proof of `quality.item` with `results.item` as it stands now: 52777013936.
+
+## The last two lists and the review judged, 30 December, night
+
+**Passed:** `projects`, `projects.item`, `performance`, `performance.item`, `quality.item` with their parts; looked at again and passed: `employee`, `person`, `work.item`, `ask`, `results.item`, `approvals.one`, `office`. Not opened again: `tower`, `mine`, `meetings`, `employees`, `memory` (build of before, `dw2`).
+**What the judge changed, for the comparison.** The window Say what came of it tells what was expected under the name of the project (`note`), no longer at its foot without a label. That window wants another judge.
+**Reasons** are written for `projects`, `performance`, `projects.item`, `performance.item` and `office` (the plates of the executive office and of the meeting room were pressed by hand). `results.item` and `quality.item` wait for 52777013936; the reception of the office was not pressed.
+**Without a judge:** `MeasureTable` opened, the filter `PerformancePage`, `MonthsPart` (no month in the world), the windows Change the plan, Ask for approval, yes and no to an approval, an older version once it has come.
+**Seen on every page with a third choice at 390:** the star of the kept views lies over the next capsule of the row that is pushed sideways.

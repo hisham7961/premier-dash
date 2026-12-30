@@ -143,7 +143,7 @@ async function openForm() {
           </template>
           <template v-if="unfinished.length > 0" #beside="{ grips }">
             <!-- The one to take up first: what is left of it, or whose answer it waits for. -->
-            <Tile class="on-signal" hue="lime" :grips="grips" :title="t('legal.closing.unfinished')">
+            <Tile rank="signal" :grips="grips" :title="t('legal.closing.unfinished')">
               <p class="first"><router-link :to="open(unfinished[0])">{{ name(unfinished[0]) }}</router-link></p>
               <p v-for="line in about(unfinished[0])" :key="line" class="says"><bdi>{{ line }}</bdi></p>
               <p class="says">{{ leftOf(unfinished[0]) }}</p>

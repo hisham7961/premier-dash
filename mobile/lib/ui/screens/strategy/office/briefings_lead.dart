@@ -341,11 +341,7 @@ class _Ring extends StatelessWidget {
     width: size,
     height: size,
     alignment: Alignment.center,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: context.shades.tile,
-      border: Border.all(color: hue?.hue ?? context.shades.text3, width: 2),
-    ),
+    decoration: bead(context, null, edge: hue?.hue, width: 2).copyWith(color: context.shades.tile),
     child: count < 2 ? null : _Count(count, context.type.labelSmall),
   );
 }

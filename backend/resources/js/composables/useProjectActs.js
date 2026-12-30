@@ -32,6 +32,8 @@ export function useProjectActs(project, after) {
     const { busy, refusals, run, forget } = useAct();
     const word = (key, values) => t(`workforce.chief.acts.${key}`, values);
     const own = (one, key) => inLocale(one, key, locale.value);
+    /** What the outcome is held against: it is read before the question whether it came true. */
+    const expected = () => project.value.expected_outcome && `${t('workforce.chief.project.expected')}: ${asWritten(project.value.expected_outcome)}`;
 
     const read = useWhatWasRead(() => project.value?.seen, after);
 
@@ -121,7 +123,7 @@ export function useProjectActs(project, after) {
             }, changed);
         },
         outcome: () => ({
-            title: word('outcome'), body: project.value.expected_outcome, action: word('outcome'), said: word('outcomeDone'), held: { outcome: project.value.outcome?.key, note: project.value.outcome?.note },
+            title: word('outcome'), note: expected(), action: word('outcome'), said: word('outcomeDone'), held: { outcome: project.value.outcome?.key, note: project.value.outcome?.note },
             fields: [{ key: 'outcome', type: 'choice', label: word('outcomeWhat'), required: true, options: OUTCOMES.map((value) => ({ value, label: word(`outcomes.${value}`) })) }, { key: 'note', type: 'long', label: word('note') }],
             send: (body) => send('outcome', body),
         }),

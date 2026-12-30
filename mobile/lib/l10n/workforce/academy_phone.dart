@@ -26,6 +26,16 @@ const Map<String, String> academyPhoneEn = {
   'workforce.phone.academy.others': 'The other exercises',
   'workforce.phone.academy.allOf': 'Show all {n}',
   'workforce.phone.academy.fewer': 'Show fewer',
+  'workforce.phone.academy.papersUsed': 'in use now',
+  'workforce.phone.skills.readyOf': 'of {n} can be used here now',
+  'workforce.phone.skills.taller': 'the taller, the more have it',
+  'workforce.phone.skills.free': 'nobody yet',
+  'workforce.phone.skills.inWay': 'something is in the way',
+  'workforce.phone.skills.usual': 'A skill only reads and costs nothing unless it says so.',
+  'workforce.phone.skills.readOf': 'read of {n}',
+  'workforce.phone.skills.others': 'The other ones',
+  'workforce.phone.academy.allWords': 'Read all of it',
+  'workforce.phone.academy.lessWords': 'Only its beginning',
 };
 
 const Map<String, String> academyPhoneAr = {
@@ -51,4 +61,14 @@ const Map<String, String> academyPhoneAr = {
   'workforce.phone.academy.others': 'التمارين الأخرى',
   'workforce.phone.academy.allOf': 'عرض الكل ({n})',
   'workforce.phone.academy.fewer': 'عرض أقل',
+  'workforce.phone.academy.papersUsed': 'قيد الاستخدام الآن',
+  'workforce.phone.skills.readyOf': 'من {n} يمكن استخدامها هنا الآن',
+  'workforce.phone.skills.taller': 'كلما طالت زاد من يملكها',
+  'workforce.phone.skills.free': 'لا يملكها أحد بعد',
+  'workforce.phone.skills.inWay': 'ينقصها شيء',
+  'workforce.phone.skills.usual': 'المهارة تقرأ فقط ولا تكلف شيئاً ما لم يُذكر غير ذلك.',
+  'workforce.phone.skills.readOf': 'مقروءة من {n}',
+  'workforce.phone.skills.others': 'المهارات الأخرى',
+  'workforce.phone.academy.allWords': 'اقرأها كاملة',
+  'workforce.phone.academy.lessWords': 'أولها فقط',
 };
