@@ -84,7 +84,7 @@ gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=device          # or 
 And both releases are looked at for what they do not say (`tools/screens/looks`): what axe-core meets on every page (`access.md`), how quickly twelve pages come and how evenly they move beside the release before (`speed.md`), and one way through both on film, at a desk and in a telephone's width. `film.mjs --beside` lays two films beside each other.
 
 ```bash
-gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=look            # or look/access, look/speed, look/films, look/guide, look/room
+gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=look            # or look/access, look/speed, look/films, look/guide, look/room, look/rights
 ```
 
 What a person writes:
