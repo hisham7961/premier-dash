@@ -80,6 +80,8 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
     gap: var(--space-2);
     flex-wrap: wrap;
 }
+/* A link beside the acts has no ground that keeps it apart from the next. */
+.head__side > :deep(a:not(.btn)) { margin-inline-end: var(--space-3); }
 /* A page that says no more than its name has no head beneath the bar. */
 .head__side:not(:has(*)), .head:not(:has(.head__subtitle, .head__side *)) { display: none; }
 </style>
