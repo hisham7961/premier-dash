@@ -24,7 +24,7 @@ const told = computed(() => lines.value.map((line) => {
 <template>
   <ul class="says">
     <li v-for="one in told" :key="one.line">
-      <details v-if="one.many"><summary><strong>{{ one.asks }}</strong> <FigureText :value="one.many" kind="count" class="says__many" /></summary>{{ one.answer }}</details>
+      <details v-if="one.many"><summary><strong>{{ one.asks }}</strong> <FigureText :value="one.many" kind="count" class="says__many" /></summary><p>{{ one.answer }}</p></details>
       <template v-else><strong v-if="one.asks">{{ one.asks }}</strong> {{ one.answer }}</template>
     </li>
   </ul>
@@ -34,5 +34,6 @@ const told = computed(() => lines.value.map((line) => {
 .says { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); line-height: var(--leading-read); }
 strong { display: block; font-weight: var(--weight-name); }
 summary strong { display: inline; }
+.says p { margin: 0; }
 .says__many { margin-inline-start: auto; font-size: var(--type-3); font-weight: var(--weight-figure); }
 </style>

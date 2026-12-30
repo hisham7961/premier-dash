@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 167 | 805 | 302 |
+| Ruled paper (`paper`) | 168 | 808 | 304 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 53 | 102 | 55 |
-| Any of the three | 258 | 982 of 3343 | 383 |
+| Any of the three | 259 | 985 of 3343 | 385 |
 
 ## Where mending reaches furthest
 
@@ -39,6 +39,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/rivals/ResponseChoices.vue:57`: .choices li has a line of its own (22 lines)
 - paper, `components/workforce/arrange/ModesPart.vue:64`: li + li has a line of its own (22 lines)
 - paper, `components/workforce/office/FigurePanel.vue:201`: .part has a line of its own (22 lines)
+- paper, `components/workforce/studio/ActReach.vue:70`: .reach__run--yes::after lies on ruled paper (22 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
 - paper, `components/strategy/rivals/ChangeList.vue:162`: .days li + li has a line of its own (21 lines)
 - finding, `components/strategy/look/ResearchPlanned.vue:67`: "These words would be sent" (20 lines)
@@ -52,7 +53,6 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
-- finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -482,10 +482,11 @@ Built of the new parts, and not finished:
 
 And 128 that wait for their redesign.
 
-## AI workforce and virtual office (77 of 250 lines)
+## AI workforce and virtual office (78 of 250 lines)
 
 Built of the new parts, and not finished:
 
+- `web:workforce.studio.preview`: paper ×1; first components/workforce/studio/ActReach.vue:70
 - `web:workforce.academyEmployee`: finding ×1, flow ×1; first pages/workforce/academy/AcademyEmployeePage.vue:96
 - `web:workforce.trial`: finding ×1, flow ×1; first pages/workforce/academy/TrialPage.vue:71
 - `web:workforce.employees`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
@@ -549,7 +550,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (227 of 1289 lines)
+## Between the centers (229 of 1289 lines)
 
 Built of the new parts, and not finished:
 
@@ -584,6 +585,7 @@ Built of the new parts, and not finished:
 - `filter:ApprovalsPage`: paper ×1; first components/layout/NeedsYou.vue:103
 - `filter:EmployeesPage`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
 - `filter:SkillsPage`: finding ×1; first pages/workforce/skills/SkillsPage.vue:64
+- `panel:PreviewPage`: paper ×1; first components/workforce/studio/ActReach.vue:70
 - `part:charts/Bars`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Bullet`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/ChartFrame`: paper ×1; first components/charts/ChartFrame.vue:131
@@ -640,4 +642,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:495
 
-And 141 that wait for their redesign.
+And 142 that wait for their redesign.

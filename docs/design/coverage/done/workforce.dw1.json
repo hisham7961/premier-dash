@@ -49,7 +49,12 @@
       "by": "dw1",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Hala stands whole in her suit in the light of the office, fifteen faces and the colours of cloth and shirt beside her, each named as well as shown; what is chosen has a black ground. The line over the button says that everybody sees it from now on."
+    }
   },
   "web:workforce.exercises": {
     "rethought": {
@@ -157,7 +162,12 @@
       "by": "dw1",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Seen three times: as the owner, who is in no office and is told so in one line; as a colleague, with figure, faces and colours in one piece and no frame inside a frame; and as somebody without the right, who gets the sentence for that and nothing empty."
+    }
   },
   "web:workforce.material": {
     "rethought": {
@@ -221,6 +231,11 @@
       "dialog:workforce.arrange.sets.rename": "The name in both languages side by side",
       "dialog:workforce.arrange.sets.copyTitle": "The other office first, then the name it gets there",
       "dialog:workforce.arrange.sets.removeTitle": "One sentence says what stays, and the button is the red one"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Both floors stand one above the other with everybody's face at their desk, a large 20 on blue with who published it, and on lime the draft that waits with the button to go on. Below, who sits where and what is kept by hand; in dark the house is lit as in the evening."
     }
   },
   "web:workforce.rooms.arrange": {
@@ -246,6 +261,11 @@
       "dialog:workforce.arrange.workshop.removeTitle": "A question in the same dialog as the others",
       "dialog:workforce.arrange.hand.giveBackTitle@Workshop": "The same question as on the page of the rooms",
       "dialog:workforce.arrange.workshop.keepTitle": "The name in both languages, as where it is renamed"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Worked through on the built page: a room, a desk and a door chosen, floors, building, plan, evening and the view from outside. The model is what one sees, its tools lie on it, and the four tabs at the side stay whole however long the list of a room becomes."
     }
   },
   "web:workforce.rooms.versions": {
@@ -262,6 +282,11 @@
     },
     "with": {
       "tabs:VersionsPage.floor": "The floor whose two pictures are compared"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Version in force across the full width on blue, the others two to a row by large number with what made them. Two chosen lay both plans side by side under one choice of floor with what changed in words; on a phone both buttons of a version share one row."
     }
   },
   "web:workforce.skill": {
@@ -347,6 +372,11 @@
       "dialog:workforce.studio.proposals.backTitle": "One sentence and the button",
       "dialog:workforce.studio.change.title@StudioPage": "Only who it is, and that they go on as they are until the new version is approved",
       "dialog:workforce.studio.change.title@StudioPage~2": "Only who it is, and that they go on as they are until the new version is approved"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Seen at 1440 and 390 in both languages, dark and light: four stops with 4, 1, 2 and 1 on them, everybody by face under theirs, and only the one who is ready for my yes on lime. On a phone the count stands beside the name of the stop and the lime reaches out equally to both sides."
     }
   },
   "web:workforce.studio.compare": {
@@ -363,6 +393,11 @@
     },
     "with": {
       "filter:ComparePage@ComparePage~2": "The other version is chosen on the piece that says what follows from the difference"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "1 and 2 stand large with the face of Rana between them, and the amber says at once that tests and approval are due again. The two differences run across both versions as was and is, and all that stayed is one sentence. On a phone the face keeps clear of the words."
     }
   },
   "web:workforce.studio.new": {
@@ -382,6 +417,11 @@
       "filter:RoleChoice": "Search and department over the roles, each with a face",
       "dialog:workforce.studio.new.whose": "Asked once somebody shared was chosen",
       "dialog:workforce.studio.department.title": "Opened under the departments when the one that is needed is not there yet"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "All five ways pressed, a role and the office's own template taken on to questions two and three. The black piece keeps face, level and the three counts in sight and follows each answer; the button of the empty beginning no longer competes with the lime of the chosen way."
     }
   },
   "web:workforce.studio.preview": {
@@ -396,7 +436,12 @@
       "by": "dw1",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "13, 8 and 0 answer it before anything is read; under them three blocks of acts as wide as they reach, the hatched one saying after approval. The gap between two occasions is open now, so that nobody takes them for one bar. What never happens stands at the side on dark."
+    }
   },
   "web:workforce.studio.template": {
     "rethought": {
@@ -413,6 +458,11 @@
     "with": {
       "dialog:workforce.studio.templates.rename": "The title and what it is for in both languages side by side",
       "dialog:workforce.studio.templates.title": "Says that whoever began from it goes on"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The duties lead the paper, each part has its Change at the end of its row, and the black piece beside it says how far one would go and that nobody has begun from it. To begin is the one black button; renaming and closing are quieter and lie next to it."
     }
   },
   "web:workforce.studio.templates": {
@@ -430,6 +480,11 @@
     "with": {
       "tabs:TemplatesPage.which": "Offered and closed over the list; where nothing is closed it says so",
       "dialog:workforce.studio.templates.make": "What it begins from, then its title and what it is for in both languages"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "One template in the list and the same one read beside it on violet: its purpose, the button to begin, two of four bars of reach, 4 skills and 11 rights as points. At 390 it opens alone with the way back above it; with none closed the list says so."
     }
   },
   "web:workforce.studio.version": {
@@ -451,6 +506,11 @@
       "dialog:useStudioActs.version": "Each step of the way asks in one dialog and says what cannot be changed meanwhile",
       "dialog:workforce.studio.acts.discard.title": "One sentence says that the present version goes on",
       "dialog:workforce.studio.acts.next_version.title": "Says that the present version holds until the new one is approved"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Read as Joud, Hashem, Rana and Najla. What comes next is the first thing told, on lime where I can act and on white where I cannot; 'Settle it' opens the place and people of Hashem and goes there, on a phone too, even when pressed before the paper has come."
     }
   },
   "web:workforce.trial": {

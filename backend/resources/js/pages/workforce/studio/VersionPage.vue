@@ -79,6 +79,8 @@ const shown = computed(() => {
 });
 const terms = computed(() => ({ ...Object.assign({}, ...told.value.steps.map((one) => one.terms)), ...saying.value?.terms }));
 const notes = computed(() => [word('build.version', { n: told.value.version.number }), told.value.begun_from?.of ? word('new.from', { what: inLocale(told.value.begun_from.what, 'name', locale.value), name: inLocale(told.value.begun_from.of, 'name', locale.value) }) : null].filter(Boolean));
+/** The paper comes a moment after what is missing: a part that is asked for before it stands there waits for it in the address. */
+const settle = (key) => (board.value ? board.value.open(key) : router.push({ query: { ...route.query, step: key } }));
 const isWriting = computed(() => writes.value && steps.value.some(({ key }) => key === route.query.step));
 </script>
 
@@ -90,7 +92,7 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
     </template>
     <RecordState :resource="record" :title="word('build.notThere')" :body="word('build.notThereBody')">
       <div v-if="told" class="build" :class="{ 'build--writing': isWriting }">
-        <NextStage v-if="!isWriting" class="build__next" :told="told" :opening="dialog.opening.value" :writes="writes" @move="(next) => move(next, told)" @step="(key) => board.open(key)">
+        <NextStage v-if="!isWriting" class="build__next" :told="told" :opening="dialog.opening.value" :writes="writes" @move="(next) => move(next, told)" @step="settle">
           <UiButton v-if="told.version.may.includes('next_version')" variant="primary" :loading="dialog.opening.value === 'next_version'" @click="goOnFrom(told, (answer) => router.push(`/workforce/studio/versions/${answer.data.id}`))">{{ word('acts.next_version.act') }}</UiButton>
           <OpenableLink v-if="told.version.number > 1" class="way" :to="`/workforce/studio/versions/${id}/compare`">{{ word('build.compare') }}</OpenableLink>
         </NextStage>
