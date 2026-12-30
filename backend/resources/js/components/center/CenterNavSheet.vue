@@ -53,33 +53,34 @@ defineExpose({ look });
 
 <style scoped>
 .sheet__find { margin-block-end: var(--space-4); }
-.sheet {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-    gap: var(--space-4) var(--space-5);
-}
+/* Read down and then across, each group whole: no group leaves a hole beside a longer one, and the center is in sight at once. On a phone
+   two columns, so that no page of the center is more than a turn of the finger away. */
+.sheet { columns: 3 9rem; column-gap: var(--space-4); }
+.sheet section { break-inside: avoid; padding-block-end: var(--space-4); }
 .sheet__name {
     margin: 0 0 var(--space-1);
     padding-inline: var(--space-3);
-    color: var(--text-muted);
+    color: var(--text-3);
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
 }
-.sheet__rests { margin-inline-start: var(--space-2); font-size: var(--type-0); color: var(--text-muted); }
+.sheet__rests { margin-inline-start: var(--space-2); font-size: var(--type-0); color: var(--text-3); }
 .sheet__page {
     display: flex;
     align-items: center;
     min-height: 40px;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-sm);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--corner-inner);
     color: var(--text);
     font-size: var(--type-2);
+    line-height: var(--leading-head);
     text-decoration: none;
 }
+@media (pointer: fine) { .sheet__page { min-height: 32px; } }
 .sheet__page:not(.sheet__page--current):hover { background: var(--up); }
 .sheet__page--current {
     background: var(--bone);
     color: var(--on-bone);
-    font-weight: 500;
+    font-weight: var(--weight-word);
 }
 </style>

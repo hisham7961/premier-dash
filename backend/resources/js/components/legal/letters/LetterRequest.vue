@@ -34,7 +34,7 @@ const subjects = computed(() => ({ en: props.payload.subject, ar: props.payload.
     <dl class="request__head">
       <div v-if="to"><dt>{{ t('legal.letter.approval.to') }}</dt><dd><bdi>{{ to }}</bdi></dd></div>
       <div v-if="payload.authority_reference"><dt>{{ t('legal.letter.form.number') }}</dt><dd><bdi>{{ payload.authority_reference }}</bdi></dd></div>
-      <div v-for="side in sides" :key="side" class="request__subject"><dt>{{ t('legal.letter.form.subject') }}</dt><dd dir="auto">{{ subjects[side] }}</dd></div>
+      <div><dt>{{ t('legal.letter.form.subject') }}</dt><dd v-for="side in sides" :key="side"><bdi>{{ subjects[side] }}</bdi></dd></div>
     </dl>
 
     <h3>{{ t('legal.letter.approval.words') }}</h3>
@@ -61,10 +61,11 @@ const subjects = computed(() => ({ en: props.payload.subject, ar: props.payload.
 .request { display: grid; gap: var(--space-3); container-type: inline-size; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
 .request p { margin: 0; }
 .request h3 { margin: var(--space-3) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-3); }
-.request__head { display: grid; gap: var(--space-1); margin: 0; }
-.request__head > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
-.request__head dt { color: var(--text-3); }
-.request__head dd { margin: 0; font-weight: var(--weight-word); overflow-wrap: anywhere; }
+/* Who it goes to, their number and what it is about, each at one edge; the subject in both languages is one matter. */
+.request__head { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0; }
+.request__head > div { display: contents; }
+.request__head dt { font-size: var(--type-1); color: var(--text-3); }
+.request__head dd { grid-column: 2; margin: 0; font-weight: var(--weight-word); overflow-wrap: anywhere; }
 /* The two languages of one paragraph begin on one line, and room parts it from the next. */
 .pair { display: grid; gap: var(--space-2) var(--space-6); }
 .pair p { white-space: pre-line; overflow-wrap: anywhere; }

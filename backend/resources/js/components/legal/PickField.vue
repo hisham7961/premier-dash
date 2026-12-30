@@ -119,4 +119,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 .found__one:hover { background: var(--control); }
 .found__note { font-size: var(--type-0); color: var(--text-3); }
 .found__none { margin: 0; padding: var(--space-3); font-size: var(--type-1); color: var(--text-3); }
+/* A name of the other script begins at the edge every other name begins at. */
+.found__one bdi { text-align: -webkit-match-parent; text-align: match-parent; }
+@media (pointer: coarse) { .picked__name { font-size: var(--type-3); } }
 </style>

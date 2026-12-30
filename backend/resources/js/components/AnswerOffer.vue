@@ -118,18 +118,17 @@ async function make() {
     display: grid;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-sunken);
+    border-radius: var(--corner-inner);
+    background: var(--up);
     font-size: var(--type-1);
     line-height: var(--leading-body);
 }
-.offer__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; }
+.offer__head { display: grid; justify-items: start; margin: 0; }
 .offer__name { font-size: var(--type-2); font-weight: var(--weight-word); }
 .offer__line { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; }
 /* The way to what came of it is seen to be one. */
 .offer__line a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .offer__holds { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-5); list-style: disc; }
-.offer__act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.quiet { color: var(--text-muted); }
+.offer__act { margin-top: var(--space-1); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.quiet { color: var(--text-3); }
 </style>
