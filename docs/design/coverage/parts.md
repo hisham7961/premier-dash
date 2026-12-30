@@ -789,10 +789,10 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:enterprise/EnterprisePage` | part | components/enterprise/EnterprisePage.vue, on 66 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:enterprise/PlanAView` | part | components/enterprise/PlanAView.vue, on 9 pages |  |
 | rs··j | `part:enterprise/SplitList` | part | components/enterprise/SplitList.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
-| rs··· | `part:enterprise/SplitView` | part | components/enterprise/SplitView.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
+| rs··j | `part:enterprise/SplitView` | part | components/enterprise/SplitView.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:enterprise/StoppedWork` | part | components/enterprise/StoppedWork.vue, on 66 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:enterprise/ViewContents` | part | components/enterprise/ViewContents.vue, on 9 pages |  |
-| rs··· | `part:enterprise/ViewPage` | part | components/enterprise/ViewPage.vue, on 9 pages |  |
+| rs··j | `part:enterprise/ViewPage` | part | components/enterprise/ViewPage.vue, on 9 pages |  |
 | ····· | `part:enterprise/builder/PreviewResult` | part | components/enterprise/builder/PreviewResult.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/connect/DaysLine` | part | components/enterprise/connect/DaysLine.vue, on 3 pages |  |
 | ····· | `part:enterprise/connect/RefusedList` | part | components/enterprise/connect/RefusedList.vue, on 2 pages |  |
@@ -802,16 +802,16 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:enterprise/connect/WhatItAsks` | part | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
 | ····· | `part:enterprise/keep/FactsOf` | part | components/enterprise/keep/FactsOf.vue, on 6 pages |  |
 | ····· | `part:enterprise/links/EvidenceLines` | part | components/enterprise/links/EvidenceLines.vue, on 4 pages |  |
-| rs··· | `part:enterprise/opening/CurrenciesOpening` | part | components/enterprise/opening/CurrenciesOpening.vue, on 9 pages |  |
+| rs··j | `part:enterprise/opening/CurrenciesOpening` | part | components/enterprise/opening/CurrenciesOpening.vue, on 9 pages |  |
 | rs··j | `part:enterprise/opening/FactStrip` | part | components/enterprise/opening/FactStrip.vue, on 9 pages |  |
-| rs··· | `part:enterprise/opening/FigureTile` | part | components/enterprise/opening/FigureTile.vue, on 9 pages |  |
+| rs··j | `part:enterprise/opening/FigureTile` | part | components/enterprise/opening/FigureTile.vue, on 9 pages |  |
 | rs··j | `part:enterprise/opening/LongBars` | part | components/enterprise/opening/LongBars.vue, on 9 pages |  |
-| rs··· | `part:enterprise/opening/NoAnswer` | part | components/enterprise/opening/NoAnswer.vue, on 10 pages |  |
+| rs··j | `part:enterprise/opening/NoAnswer` | part | components/enterprise/opening/NoAnswer.vue, on 10 pages |  |
 | rs··j | `part:enterprise/opening/OpeningDrawing` | part | components/enterprise/opening/OpeningDrawing.vue, on 9 pages |  |
 | rs··j | `part:enterprise/opening/OpeningNeeds` | part | components/enterprise/opening/OpeningNeeds.vue, on 10 pages |  |
 | rs··j | `part:enterprise/opening/PartBands` | part | components/enterprise/opening/PartBands.vue, on 9 pages |  |
 | rs··j | `part:enterprise/opening/RegisterOpening` | part | components/enterprise/opening/RegisterOpening.vue, on 9 pages |  |
-| rs··· | `part:enterprise/opening/TurnBands` | part | components/enterprise/opening/TurnBands.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
+| rs··j | `part:enterprise/opening/TurnBands` | part | components/enterprise/opening/TurnBands.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:enterprise/opening/UnknownOpening` | part | components/enterprise/opening/UnknownOpening.vue, on 9 pages |  |
 | rs··j | `part:enterprise/opening/ViewOpening` | part | components/enterprise/opening/ViewOpening.vue, on 9 pages |  |
 | rs··j | `part:enterprise/opening/WaitingOpening` | part | components/enterprise/opening/WaitingOpening.vue, on 13 pages, not reached: its page has more to press than one visit presses |  |
@@ -960,10 +960,10 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:current/Laps` | part | components/current/Laps.vue, not reached: it is no part of a page |  |
 | rs··j | `part:current/Rose` | part | components/current/Rose.vue, on 15 pages |  |
 | ····· | `part:current/Streams` | part | components/current/Streams.vue, not reached: it is no part of a page |  |
-| rs··· | `part:current/Weave` | part | components/current/Weave.vue, on 11 pages |  |
+| rs··j | `part:current/Weave` | part | components/current/Weave.vue, on 11 pages |  |
 | rs··j | `part:enterprise/AsTable` | table | components/enterprise/AsTable.vue, on 13 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:enterprise/AxisUnit` | part | components/enterprise/AxisUnit.vue, on 12 pages |  |
-| rs··· | `part:enterprise/CourseChart` | drawing | components/enterprise/CourseChart.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |
+| rs··j | `part:enterprise/CourseChart` | drawing | components/enterprise/CourseChart.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:enterprise/EnterpriseNav` | part | components/enterprise/EnterpriseNav.vue, not reached: it is no part of a page |  |
 | ····· | `part:enterprise/SourcesCovered` | part | components/enterprise/SourcesCovered.vue, on 12 pages |  |
 | rs··j | `part:enterprise/ToneMark` | part | components/enterprise/ToneMark.vue, on 13 pages |  |
@@ -984,7 +984,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:enterprise/blocks/SaidBlock` | part | components/enterprise/blocks/SaidBlock.vue, on 12 pages |  |
 | ····· | `part:enterprise/blocks/SharesBlock` | part | components/enterprise/blocks/SharesBlock.vue, on 12 pages |  |
 | ····· | `part:enterprise/blocks/StepsBlock` | part | components/enterprise/blocks/StepsBlock.vue, on 12 pages |  |
-| rs··· | `part:enterprise/blocks/TableBlock` | table | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
+| rs··j | `part:enterprise/blocks/TableBlock` | table | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | rs··j | `part:enterprise/blocks/TimelineBlock` | part | components/enterprise/blocks/TimelineBlock.vue, on 12 pages |  |
 | ····· | `part:enterprise/blocks/TrustBlock` | part | components/enterprise/blocks/TrustBlock.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:enterprise/opening/BigFigure` | part | components/enterprise/opening/BigFigure.vue, on 14 pages |  |
