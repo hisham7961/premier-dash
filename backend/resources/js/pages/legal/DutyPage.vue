@@ -15,6 +15,7 @@ import DutyWork from '../../components/legal/duty/DutyWork.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import LifeSpan from '../../components/legal/LifeSpan.vue';
 import MissingPieces from '../../components/legal/duty/MissingPieces.vue';
 import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
 import RecordState from '../../components/legal/RecordState.vue';
@@ -71,6 +72,9 @@ const judged = computed(() => {
 const due = computed(() => duty.value.due_on);
 const settled = computed(() => ['compliant', 'not_applicable'].includes(duty.value.status.status));
 
+/** The days from the first of its period to its own day, while it is still to be met. */
+const spans = computed(() => Boolean(duty.value?.period_start && due.value && due.value > duty.value.period_start && !settled.value));
+
 /** Why there is no date: the first piece that stops one, in the words of that piece. */
 const undated = computed(() => (due.value ? null : said(duty.value.missing.find(({ stops }) => stops === 'date')?.why, locale.value)));
 
@@ -119,7 +123,8 @@ const about = computed(() => [
     :figure-label="duty ? t('legal.duty.due') : null"
     whose
   >
-    <template v-if="duty" #figure><DueDay :on="due" :over="settled">{{ t('legal.duty.noDate') }}</DueDay></template>
+    <template v-if="duty" #figure><DueDay v-if="due" :on="due" :over="settled" /><template v-else>{{ t('legal.duty.noDate') }}</template></template>
+    <template v-if="spans" #course><LifeSpan :from="duty.period_start" :to="due" :near="meta.due_soon_days ?? 30" :first-name="t('legal.duty.periodBegins')" :last-name="t('legal.duty.due')" /></template>
     <template v-if="duty" #standing>
       <div class="stands">
         <p class="stands__why">

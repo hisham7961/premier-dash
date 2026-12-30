@@ -41,6 +41,8 @@ const props = defineProps({
     none: { type: String, default: null },
     /** The word for the way the list opens, where that leaves something out. */
     opensWith: { type: String, default: null },
+    /** How its head is laid out, as `layout/Register` says it: `line` where another piece of the page leads. */
+    opening: { type: String, default: undefined },
     /** The register's own report, by the name the report centre has for it. */
     report: { type: String, default: null },
 });
@@ -60,7 +62,7 @@ function look(key) {
 </script>
 
 <template>
-  <Register :label="noun" :noun="noun" :held="held" :notes="notes" :exception="waits" :lenses="lenses" :on="on" @lens="look">
+  <Register :label="noun" :noun="noun" :opening="opening" :held="held" :notes="notes" :exception="waits" :lenses="lenses" :on="on" @lens="look">
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>
     <template v-if="$slots.bar" #bar><slot name="bar" /></template>
     <ResourceState :resource="list.resource">

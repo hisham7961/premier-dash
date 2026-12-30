@@ -36,7 +36,7 @@ const reads = (page, path) => page.asked.filter((request) => request.method === 
 test('what waits is listed by when, the late ones first, and says what is asked, for what and by whom', async () => {
     const text = await read(inbox([toDecide(), work(), toStepIn()]), { answers: TWO });
 
-    assert.match(text, /Waiting for you\n3\nOverdue\s*1\nAny time\nOverdue\nIn the next 7 days\s*1\nNo date\s*1\n/);
+    assert.match(text, /Waiting for you\n3\nIn the next 7 days\n1\n1\s*Work given to you\n1\s*Waits for your decision\n1\s*You were asked to step in\nEach bead is one of them\nOverdue\s*1\nAny time\nOverdue\nIn the next 7 days\nNo date\s*1\n/);
     assert.match(text, /\nOverdue\nSales tax return \(example\)\nYou were asked to step in, Q3 2026, First Trading\nNobody has started it\.\nFrom Example manager, Dec 20, 2026\nOct 30, 2026\n53 days ago/);
     assert.match(text, /\nIn the next 7 days\nPrepare the return\nPrepare a filing, for Sales tax return \(example\), Q4 2026, First Trading\nFrom Example manager, Dec 20, 2026\nDec 27, 2026\nIn 5 days\nThe law gives until Jan 30, 2027\nNot started/);
     assert.match(text, /\nNo date\nAccept evidence that a duty was met\nWaits for your decision, First Trading\nFrom/);
@@ -305,7 +305,7 @@ test('in Arabic one\'s own work is Arabic, with Western digits that stay where t
         look: (page) => assert.deepEqual(page.driftingFigures(), []),
     });
 
-    assert.match(text, /أعمالي[^]*بانتظارك\n3\n3 في شركات لم تخترها\nمتأخر\s*1\nأي موعد\nمتأخر\nخلال 7 أيام\s*1\nبلا تاريخ\s*1\n/);
+    assert.match(text, /أعمالي[^]*بانتظارك\n3\n3 في شركات لم تخترها\nخلال 7 أيام\n1\n1\s*عمل أُسند إليك\n1\s*بانتظار قرارك\n1\s*طُلب منك التدخل\nكل نقطة واحدة منها\nمتأخر\s*1\nأي موعد\nمتأخر\nخلال 7 أيام\nبلا تاريخ\s*1\n/);
     assert.match(text, /يوم 1 من كل شهر الساعة 09:00، لدى Example clerk/);
     assert.match(text, /يوم الأحد من كل أسبوع الساعة 09:00/);
     assert.match(text, /10 يناير من كل سنة الساعة 09:00/);
