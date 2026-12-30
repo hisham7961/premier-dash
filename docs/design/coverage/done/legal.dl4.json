@@ -2,19 +2,25 @@
   "dialog:legal.crossBorder.kinds.classifyTitle": {
     "rethought": {
       "by": "dl4",
-      "on": "2026-12-30"
+      "on": "2026-12-30",
+      "question": "Is this product goods, a service or something supplied over the net, and what says so?",
+      "leads": "the kind for tax and customs, under the name of the product",
+      "why": "The product is named under the title, its kind and the day come first, then what the choice rests on, then the law and the paper it was checked against."
     },
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "exceptions": []
   },
   "dialog:legal.crossBorder.supply.correct": {
     "rethought": {
       "by": "dl4",
       "on": "2026-12-30",
-      "why": "It names the invoice, the buyer, the day and the two countries under its title, begins with what moved and the two ends of its way, and holds what somebody said before."
+      "why": "It names the invoice, the buyer, the day and the two countries under its title, begins with what moved and the two ends of its way, and holds what somebody said before.",
+      "question": "What moved, from where to where, and whose was it?",
+      "leads": "what moved and the two ends of its way, under the name of the invoice"
     },
     "seen": {
       "by": "dl4",
@@ -25,7 +31,9 @@
     "rethought": {
       "by": "dl4",
       "on": "2026-12-30",
-      "why": "What moved and from where to where come first because they settle the direction; whose it was and where it is kept follow; a correction names the kind it is of."
+      "why": "What moved and from where to where come first because they settle the direction; whose it was and where it is kept follow; a correction names the kind it is of.",
+      "question": "What crosses the border again and again without a paper, and from where to where?",
+      "leads": "what it is and what it is called"
     },
     "seen": {
       "by": "dl4",
