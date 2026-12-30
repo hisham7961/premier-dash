@@ -476,7 +476,7 @@
     },
     {
       "page": "strategy\\.office",
-      "what": "^Growth$",
+      "what": "^(Growth|Operations)$",
       "why": "Who answers a question stands small under it, in the press that opens it."
     },
     {

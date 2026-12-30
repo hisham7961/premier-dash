@@ -51,7 +51,7 @@ const all = computed(() => (read.data.value?.data ?? []).map((one, at) => {
     return {
         ...one, isFirst: at === 0, name: word('of', { day: formatDate(one.on, locale.value), n: one.of_version }), says: sentenceOf(one.state.label, locale.value),
         differs: rows.filter((row) => !together.has(row)).sort((a, b) => Number(b.was !== null || b.now !== null) - Number(a.was !== null || a.now !== null)),
-        rest: alike.map(([effect, some]) => ({ effect, names: some.map(({ name }) => name).join('. ') + '.' })),
+        rest: alike.map(([effect, some]) => ({ effect, names: some.map(({ name }) => `${name.replace(/\.$/, '')}.`).join(' ') })),
     };
 }));
 

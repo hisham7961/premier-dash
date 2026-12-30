@@ -13,6 +13,7 @@ import OpenableLink from '../../legal/OpenableLink.vue';
 import SaidLines from '../SaidLines.vue';
 import StageBar from '../StageBar.vue';
 import Tile from '../../layout/Tile.vue';
+import UiButton from '../../UiButton.vue';
 import { asWritten, saidIn } from '../../../lib/bilingual.js';
 import { amountOf, isSettled, isUnderWay, LIFE, mayBeWritten, optionName, placeInLife, titleOf } from '../../../lib/strategy/board.js';
 import { formatDate } from '../../../lib/format.js';
@@ -65,6 +66,9 @@ const facts = computed(() => [
 /** What the reader came for: what was chosen, or why the question is asked at all. */
 const lead = computed(() => (chosen.value ? { label: t('strategy.board.options.chosen'), says: chosen.value } : props.one.why ? { label: word('why'), says: props.one.why } : { label: word('standing'), says: props.mayPrepare && !props.one.version ? word('writeFirst') : t('strategy.board.version.notChosen') }));
 
+/** What there is to choose from, while nothing is chosen. */
+const between = computed(() => (chosen.value ? [] : (props.one.version?.options ?? []).map(({ key, name }) => ({ key, name }))));
+
 const approval = computed(() => (props.one.state === 'awaiting_approval' && props.one.version?.approval_id ? { id: props.one.version.approval_id, status: 'pending' } : null));
 const acts = computed(() => {
     if (!props.mayPrepare) return [];
@@ -98,8 +102,9 @@ const act = (key, body) => props.forms.center.post(`/decisions/${props.one.id}/$
   <Gripping form="step" :rows="[180, 170]">
     <template #lead="{ grips }">
       <Tile rank="lead" :title="lead.label" :wide="8" :grips="grips">
-        <p :class="chosen ? 'stands__chosen' : 'stands__why'"><bdi>{{ lead.says }}</bdi></p>
+        <p :class="chosen ? 'stands__chosen' : ['stands__why', { 'is-alone': !one.why }]"><bdi>{{ lead.says }}</bdi></p>
         <p v-if="chosen && one.version?.because" class="stands__because"><bdi>{{ one.version.because }}</bdi></p>
+        <ul v-if="between.length > 0" class="stands__between" :aria-label="t('strategy.board.version.options')"><li v-for="option in between" :key="option.key"><bdi>{{ option.name }}</bdi></li></ul>
         <div v-if="came" class="came">
           <p class="came__is">{{ word('cameOut') }}: <strong>{{ sentenceOf(came.outcome_name, locale) }}</strong></p>
           <dl v-if="came.bars"><div v-for="bar in came.bars" :key="bar.key"><dt>{{ bar.label }}</dt><dd><i aria-hidden="true" :class="`is-${bar.key}`" :style="{ 'inline-size': bar.share }" /><strong>{{ bar.says }}</strong></dd></div></dl>
@@ -118,6 +123,7 @@ const act = (key, body) => props.forms.center.post(`/decisions/${props.one.id}/$
         <SaidLines v-if="mayPrepare && one.version" :title="word('lacks')" :said="lacks" />
         <p v-if="mayPrepare && mayBeWritten(one) && !one.version && one.why">{{ word('writeFirst') }}</p>
         <p v-if="sits">{{ word('sits') }}</p>
+        <UiButton v-if="mayPrepare && mayBeWritten(one) && !one.version" class="stands__first" size="sm" variant="primary" @click="emit('ask', 'option')">{{ t('strategy.board.form.optionAdd') }}</UiButton>
         <DecisionBar class="stands__acts" :acts="acts" :act="act" :approval="approval" :about="titleOf(one, locale)" @done="emit('done', $event)" />
       </Tile>
     </template>
@@ -137,6 +143,13 @@ const act = (key, body) => props.forms.center.post(`/decisions/${props.one.id}/$
 p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .stands__chosen { font-size: var(--type-6); line-height: var(--leading-head); font-weight: var(--weight-lead); overflow-wrap: anywhere; }
 .stands__why { max-width: 46rem; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-word); overflow-wrap: anywhere; }
+/* While nothing is chosen, that is what leads, and under it what there is to choose from. */
+.stands__why.is-alone { font-size: var(--type-5); }
+.stands__between { display: grid; gap: var(--space-2); margin: var(--space-5) 0 0; padding: 0; list-style: none; font-size: var(--type-4); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.stands__between li { padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--control); }
+.stands__first { align-self: flex-start; margin-block-start: var(--space-4); }
+@media (pointer: coarse) { .stands__first { min-block-size: 44px; } }
+.stands__first + .stands__acts { margin-block-start: 0; padding-block-start: var(--space-2); }
 .stands__because { margin-block-start: var(--space-2); max-width: 46rem; font-size: var(--type-3); color: var(--text-2); overflow-wrap: anywhere; }
 .stands__said { margin: var(--space-3) 0 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); }
 .stands__said p { color: var(--text-3); }
