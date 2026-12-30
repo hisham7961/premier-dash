@@ -32,7 +32,7 @@ const words = computed(() => valueWords(props.field, value.value, { t, locale: l
   <span v-else-if="none" class="quiet">{{ t('legal.compliance.notRecorded') }}</span>
   <MoneyText v-else-if="field.type === 'amount'" :value="value.amount" :currency="value.currency" />
   <a v-else-if="field.type === 'url'" :href="value" target="_blank" rel="noopener noreferrer" dir="ltr" class="link">{{ value }}</a>
-  <p v-else-if="field.type === 'note'" class="note" dir="auto">{{ value }}</p>
+  <p v-else-if="field.type === 'note'" class="note"><bdi>{{ value }}</bdi></p>
   <ul v-else-if="field.type === 'records'" class="list">
     <li v-for="one in value" :key="one.id">
       <router-link :to="recordPlace(place.workspace, one.module, one.id, place.entity)" class="link"><bdi>{{ said(one, locale) }}</bdi></router-link>
@@ -47,9 +47,8 @@ const words = computed(() => valueWords(props.field, value.value, { t, locale: l
 
 <style scoped>
 .quiet { color: var(--text-muted); }
+/* The words keep their own direction, and the block stands under its label whatever language they are in. */
 .note { margin: 0; white-space: pre-line; line-height: var(--leading-read); }
-/* It stands under the name of its field, whichever way its own words run. */
-html[dir='rtl'] .note { text-align: right; }
 .list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .link { color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
