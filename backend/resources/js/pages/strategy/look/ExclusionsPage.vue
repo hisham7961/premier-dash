@@ -9,6 +9,7 @@ import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import HeldOut from '../../../components/strategy/look/HeldOut.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -79,15 +80,15 @@ const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map
   <StrategyPage :title="t('strategy.look.pages.exclusions')" :subtitle="word('subtitle')">
     <RefusalNote :reasons="refusals" />
     <ResourceState :resource="left" :rows="6">
-      <Gripping form="step" :rows="[176, 150]" :wide="8">
+      <NothingYet v-if="rows.length === 0" shape="cards" :text="word('none')" :means="word('addNote')"><UiButton v-if="mayWatch" :disabled="answer === null" @click="add">{{ word('add') }}</UiButton></NothingYet>
+      <Gripping v-else form="step" :rows="[176, 150]" :wide="8">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('title')" :wide="12" :grips="grips">
-            <FirstFew v-if="rows.length > 0" v-slot="{ rows: some }" :rows="rows" :most="12">
+            <FirstFew v-slot="{ rows: some }" :rows="rows" :most="12">
               <HeldOut :kinds="kindsOf(some)">
                 <template v-if="mayWatch" #acts="{ row }"><UiButton v-if="row.own" size="sm" :disabled="busy" @click="lift(row)">{{ word('lift') }}</UiButton><OpenableLink v-else class="way" to="/strategy/knowledge">{{ word('toProfile') }}</OpenableLink></template>
               </HeldOut>
             </FirstFew>
-            <p v-else class="calm">{{ word('none') }}</p>
           </Tile>
         </template>
         <template #beside="{ grips }">
@@ -106,7 +107,6 @@ const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .note { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); }
-.calm { margin: auto 0; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .held { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-block-start: auto; }
 .held b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .held ul { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); text-align: end; }

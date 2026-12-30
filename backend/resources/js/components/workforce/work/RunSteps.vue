@@ -39,16 +39,23 @@ const about = (step) => [
       <WaysOut v-if="step.state === 'skipped'" :ways="step.ways" />
       <p v-if="gave(step)" class="steps__about">{{ isolateFigures(gave(step)) }}</p>
       <p v-if="step.is_closed_to_you" class="steps__about">{{ word('closed') }}</p>
-      <p v-if="about(step).length > 0" class="steps__about"><span v-for="one in about(step)" :key="one">{{ isolateFigures(one) }}</span></p>
+      <p v-if="about(step).length > 0" class="steps__about steps__when"><span v-for="one in about(step)" :key="one">{{ isolateFigures(one) }}</span></p>
     </li>
   </ol>
 </template>
 
 <style scoped>
-.steps { list-style: none; margin: 0; padding: 0; }
+.steps { container: steps / inline-size; list-style: none; margin: 0; padding: 0; }
 .steps li { padding: var(--space-3) 0; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .steps p { margin: 0; }
 .steps__title { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .steps--coming .steps__title { font-weight: 500; color: var(--text-muted); }
 .steps__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+/* When a step ended stands across from its name where there is room for both. */
+@container steps (min-width: 480px) {
+  .steps li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-5); align-items: baseline; }
+  .steps li > * { grid-column: 1 / -1; }
+  .steps li > .steps__title { grid-area: 1 / 1; }
+  .steps li > .steps__when { grid-area: 1 / 2; }
+}
 </style>

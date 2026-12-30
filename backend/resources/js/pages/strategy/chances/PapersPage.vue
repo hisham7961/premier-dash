@@ -13,18 +13,19 @@ import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const { t } = useI18n();
 const word = (key) => t(`strategy.chances.papers.${key}`);
-const { resource, rows, meta, filters, set, isNarrowed } = useStrategyList((ask, params) => ask('/opportunities/papers', params), ['state']);
+const { resource, rows, meta, filters, set, isNarrowed, isFirst } = useStrategyList((ask, params) => ask('/opportunities/papers', params), ['state']);
 const tabs = computed(() => ['', 'draft', 'waiting', 'approved'].map((value) => ({ value, label: word(`states.${value || 'all'}`) })));
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.chances.pages.papers')" :subtitle="word('subtitle')">
-    <div class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.state" :aria-label="word('state')" @update:model-value="set({ state: $event })" /></div>
+    <NothingYet v-if="isFirst" shape="paper" :text="word('none')"><OpenableLink class="way" to="/strategy/pipeline">{{ word('toPipeline') }}</OpenableLink></NothingYet>
+    <template v-else><div class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.state" :aria-label="word('state')" @update:model-value="set({ state: $event })" /></div>
     <CenterRegion framed quiet :title="word('title')" :resource="resource" :rows="6" :withheld="(answer) => answer.meta.withheld ?? false">
       <PaperList v-if="rows.length > 0" :papers="rows" />
       <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><OpenableLink v-if="!isNarrowed" class="way" to="/strategy/pipeline">{{ word('toPipeline') }}</OpenableLink></NothingYet>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
-    </CenterRegion>
+    </CenterRegion></template>
   </StrategyPage>
 </template>
 

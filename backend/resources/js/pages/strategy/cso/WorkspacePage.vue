@@ -81,6 +81,8 @@ const before = computed(() => (earlier.data.value?.data ?? []).map((one) => ({
     about: [one.last_message_at ? formatDateTime(one.last_message_at, locale.value) : null, tn('strategy.cso.workspace.turns', one.message_count, { n: formatNumber(one.message_count, { locale: locale.value }) })],
 })));
 /** What says something about the company without anybody being asked. */
+/** Nothing was asked before, so the one conversation there is has the width. */
+const hasBefore = computed(() => before.value.length > 0 || earlier.error.value !== null);
 const OPEN = { tower: '/strategy', briefings: '/strategy/briefings', plans: '/strategy/plans', decisions: '/strategy/decisions', officer: '/strategy/officer' };
 const NAMES = { tower: 'office.pages.tower', briefings: 'office.pages.briefings', plans: 'plans.pages.plans', decisions: 'board.pages.decisions', officer: 'cso.pages.officer' };
 </script>
@@ -89,7 +91,7 @@ const NAMES = { tower: 'office.pages.tower', briefings: 'office.pages.briefings'
   <StrategyPage :title="t('strategy.cso.pages.workspace')" :subtitle="word('subtitle')">
     <template #actions><OpenableLink class="way" to="/strategy/officer">{{ word('officer') }}</OpenableLink></template>
     <ResourceState :resource="read" :rows="8">
-      <div v-if="place" class="columns">
+      <div v-if="place" class="columns" :class="{ 'is-one': !hasBefore }">
         <div class="main">
           <div v-if="closed" class="shut">
             <AlertBanner tone="warning" :title="word('closed')" :body="said(place.why_not, locale)" />
@@ -113,7 +115,7 @@ const NAMES = { tower: 'office.pages.tower', briefings: 'office.pages.briefings'
             </p>
           </section>
         </div>
-        <CenterRegion :title="word('earlier')" :resource="earlier" :rows="3" :is-empty="() => before.length === 0" :empty="word('earlierNone')">
+        <CenterRegion v-if="hasBefore" :title="word('earlier')" :resource="earlier" :rows="3" :is-empty="() => before.length === 0" :empty="word('earlierNone')">
           <RowList :rows="before" />
         </CenterRegion>
       </div>
@@ -139,7 +141,7 @@ const NAMES = { tower: 'office.pages.tower', briefings: 'office.pages.briefings'
 .way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 @media (min-width: 1100px) {
     .talk__first { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .columns { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); }
+    .columns:not(.is-one) { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); }
 }
 @media (max-width: 640px) {
     .talk { padding: var(--space-4); }

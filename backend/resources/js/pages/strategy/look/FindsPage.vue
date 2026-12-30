@@ -12,6 +12,7 @@ import FitField from '../../../components/strategy/look/FitField.vue';
 import FoundPlaces from '../../../components/strategy/look/FoundPlaces.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
@@ -127,9 +128,10 @@ async function matchAgain() {
       <Tile :title="word('counted')" hue="teal" :wide="12" :loading="isWaiting"><p class="yes"><b class="num">{{ count(yes) }}</b><span>{{ isolateFigures(word('ofFound', { all: count(all.length) })) }}</span></p><DotCount :count="yes" :of="all.length" :lines="3" /></Tile>
     </Gripping>
 
-    <CenterRegion :title="word('title')" :resource="resource">
-      <div v-if="meta && !isBare" class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.strength" :aria-label="word('strength')" @update:model-value="set({ strength: $event })" /></div>
-      <FilterBar v-if="!isBare" class="filters" :hidden="[filters.kind, filters.closeness, filters.sort].filter(Boolean).length">
+    <NothingYet v-if="isBare" :text="word('none')" :means="word('noneMeans')"><OpenableLink class="way" to="/strategy/research">{{ word('toResearch') }}</OpenableLink></NothingYet>
+    <CenterRegion v-else :title="word('title')" :resource="resource">
+      <div v-if="meta" class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.strength" :aria-label="word('strength')" @update:model-value="set({ strength: $event })" /></div>
+      <FilterBar class="filters" :hidden="[filters.kind, filters.closeness, filters.sort].filter(Boolean).length">
         <SearchField id="finds-search" :label="word('search')" :model-value="filters.search" @update:model-value="set({ search: $event })" />
         <UiField :label="word('decision')" for-id="finds-decision"><UiSelect id="finds-decision" :options="choices('decisions')" :model-value="filters.decision" @update:model-value="set({ decision: $event })" /></UiField>
         <template #more>
@@ -143,7 +145,6 @@ async function matchAgain() {
       <div v-else class="nothing">
         <p class="note">{{ isNarrowed ? t('strategy.parts.region.narrowed') : word('none') }}</p>
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ word('ofAll') }}</UiButton>
-        <OpenableLink v-else class="way" to="/strategy/research">{{ word('toResearch') }}</OpenableLink>
       </div>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
     </CenterRegion>

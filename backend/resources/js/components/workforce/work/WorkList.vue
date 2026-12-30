@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import LineRows from '../shared/LineRows.vue';
 import SearchField from '../../legal/SearchField.vue';
+import StateMark from '../shared/StateMark.vue';
 import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
@@ -13,7 +14,8 @@ import NothingYet from '../../legal/NothingYet.vue';
 import Register from '../../layout/Register.vue';
 import ResourceState from '../../ResourceState.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { FROM, PARTS } from '../../../lib/workforce/work.js';
+import { FROM, PARTS, rowOf } from '../../../lib/workforce/work.js';
+import { theUsual } from '../../../lib/sameForAll.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ list: { type: Object, required: true } });
@@ -36,11 +38,21 @@ const who = computed(() => {
     ];
 });
 const isNarrowed = computed(() => ['part', 'from', 'who', 'q'].some((name) => filters.value[name] !== ''));
+/** What is counted is named by how it stands, for the list opens on what is not finished. */
+const counted = computed(() => (filters.value.part === 'all' ? word('title') : parts.value.find(({ value }) => value === filters.value.part)?.label ?? word('title')));
+/** How nearly all of them stand is said once under them. */
+const usual = computed(() => {
+    const stood = (row) => { const { of = 'order', stage } = rowOf(row, () => null); return `${of} ${stage}`; };
+    const key = theUsual(rows.value.map(stood));
+    const [of, stage] = (key ?? '').split(' ');
+
+    return key ? { is: (row) => stood(row) === key, of, stage, isAll: rows.value.every((row) => stood(row) === key) } : null;
+});
 const showAll = () => set({ part: null, from: null, who: null, q: null });
 </script>
 
 <template>
-  <Register opening="band" :label="word('title')" :noun="word('title')" :held="meta?.total ?? null">
+  <Register opening="band" :label="word('title')" :noun="counted" :held="meta?.total ?? null">
     <template #bar>
       <FilterBar :hidden="['from', 'sort'].filter((name) => filters[name] !== '').length">
         <SearchField id="work-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
@@ -54,8 +66,13 @@ const showAll = () => set({ part: null, from: null, who: null, q: null });
     </template>
     <ResourceState :resource="resource" :rows="8">
       <NothingYet v-if="rows.length === 0" :text="isNarrowed ? word('none') : t('workforce.work.board.nothingSays')"><UiButton v-if="isNarrowed" size="sm" @click="showAll">{{ word('showAll') }}</UiButton></NothingYet>
-      <LineRows v-else :label="word('title')"><WorkRow v-for="row in rows" :key="row.id" :row="row" /></LineRows>
+      <LineRows v-else :label="word('title')"><WorkRow v-for="row in rows" :key="row.id" :row="row" :usual="usual?.is(row) ? { stage: true } : null" /></LineRows>
+      <p v-if="usual" class="usual">{{ t(`workforce.ops.list.${usual.isAll ? 'eachIs' : 'mostAre'}`) }} <StateMark :of="usual.of" :state="usual.stage" /></p>
     </ResourceState>
     <template v-if="meta && meta.total > 25" #foot><TablePager :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" /></template>
   </Register>
 </template>
+
+<style scoped>
+.usual { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; padding: var(--space-2) var(--space-5) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+</style>

@@ -1,30 +1,25 @@
 <script setup>
 /*
- * Every provider that is known here: what it can tell, what it asks of the owner, how far its connection is proven, and
- * what can be brought by file instead.
+ * Can the system I work with be connected, and what would it tell me?
  *
- * The register answers before it lists. How far a connection is proven says the same thing on four rows out of five, and
- * what can come by file instead is empty on four out of five; said on every row, the two took a third of the width to
- * repeat themselves seventy times, and the rows that differ — the ones that cannot be connected at all — were the hardest
- * of all to find. So the usual reading is said once over the table and only a row that differs carries a word; what comes
- * by file instead and why a provider cannot be connected stand as the reading under its name; and the seven areas are
- * parts of one sheet rather than seven framed boxes. Nothing is dropped: every provider, every dataset, every state,
- * every cost and both ways out.
+ * The sockets lead: every provider that is known here stands in its area as one of them, read here, ready to be
+ * connected, or not yet, and an area that is pressed narrows the list under it. What is read already and the two ways
+ * for whoever is not in the list stand beside them. In the list a provider is a name, what it tells and what it asks;
+ * how far its connection is proven is said once for nearly all of them and only where it differs in a row.
  */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import DataTable from '../../../components/DataTable.vue';
+import BigFigure from '../../../components/enterprise/opening/BigFigure.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
-import LeadArea from '../../../components/layout/LeadArea.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import NoteLine from '../../../components/ui/NoteLine.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import Sheet from '../../../components/layout/Sheet.vue';
-import SheetPart from '../../../components/layout/SheetPart.vue';
 import StateBlock from '../../../components/StateBlock.vue';
-import StatusChip from '../../../components/StatusChip.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
@@ -86,52 +81,63 @@ const groups = computed(() => AREAS.filter((key) => area.value === '' || area.va
     .map((key) => ({ key, rows: shown.value.filter((one) => one.area === key) }))
     .filter(({ rows }) => rows.length > 0));
 
-/*
- * What the whole register says once, so that the rows which differ are the loud ones. How far a connection is proven is
- * the reading that repeats itself; it keeps its column, because the rows that differ are what a reader comes here for.
- */
-const COLUMNS = [{ key: 'name', label: word('provider') }, { key: 'proven', label: word('proven') }];
-const grid = computed(() => sameForAll(COLUMNS, shown.value, {
+/* What nearly every provider says about how far it is proven is said once over the list, and only a row that differs says it again. */
+const grid = computed(() => sameForAll([{ key: 'name', label: word('provider') }, { key: 'proven', label: word('proven') }], all.value, {
     of: (row, key) => row[key] ?? null,
     said: (column, value, isUsualOne) => t(isUsualOne ? 'enterprise.ground.usualRow' : 'enterprise.ground.everyRow', { label: column.label, value }),
 }));
-const isQuiet = (row) => isUsual(row.proven, grid.value.usual.proven);
+const isQuiet = (row) => !grid.value.columns.some(({ key }) => key === 'proven') || isUsual(row.proven, grid.value.usual.proven);
 const forAll = computed(() => grid.value.forAll.map((one) => isolateFigures(one)));
-const hasProven = computed(() => grid.value.columns.some(({ key }) => key === 'proven'));
 
-/** What the page answers before it lists: how much of what is known can be connected at all, and how much is read already. */
+/** The sockets of an area: what is read here first, then what can be, then what cannot yet. */
+const LOOKS = ['read', 'ready', 'not'];
+const lookOf = (one) => (one.accounts > 0 ? 'read' : one.can_be_connected ? 'ready' : 'not');
+const inOrder = (rows) => [...rows].sort((one, other) => LOOKS.indexOf(lookOf(one)) - LOOKS.indexOf(lookOf(other)));
+const sockets = computed(() => AREAS.map((key) => ({ key, rows: inOrder(all.value.filter((one) => one.area === key)) })).filter(({ rows }) => rows.length > 0));
+const written = (n) => formatNumber(n, { locale: locale.value });
+const key = computed(() => LOOKS.map((look) => ({ look, count: all.value.filter((one) => lookOf(one) === look).length })).filter(({ count }) => count > 0));
 const canBeConnected = computed(() => all.value.filter(({ can_be_connected: can }) => can).length);
-const finding = computed(() => (all.value.length === 0 ? null
-    : word('found', { can: formatNumber(canBeConnected.value, { locale: locale.value }), all: formatNumber(all.value.length, { locale: locale.value }) })));
-const facts = computed(() => [
-    { key: 'accounts', label: word('accountsFact'), metric: counted(live.value.length), kind: 'count' },
-    { key: 'cannot', label: word('cannot'), metric: counted(all.value.length - canBeConnected.value), kind: 'count' },
-    { key: 'file', label: word('byFile'), metric: counted(all.value.filter(({ file }) => file !== null).length), kind: 'count' },
-]);
+const byFile = computed(() => all.value.filter(({ file }) => file !== null).length);
+const at = (row) => ({ path: `/enterprise/integrations/catalogue/${row.key}`, query: route.query.entity ? { entity: route.query.entity } : {} });
 
-/*
- * A sentence is not a column, and nor is it a cell. What comes by file instead is empty on four rows of five; the reason
- * a provider cannot be connected runs to two hundred letters on the one row in five that has one; and what asking costs
- * at the provider is a sentence that made its row four times as tall as the rows above it. All three are the reading
- * under the provider's name, one line with the rest a press away, and none of them is shortened.
- */
+/* What asking costs at the provider and why it cannot be connected are sentences: they are read under its name, and none is shortened. */
 const notesOf = (row) => [
-    row.file === null ? null : `${word('byFile')}: ${row.file}`,
     row.costs ? isolateFigures(inLanguage(locale.value, row.costs.en, row.costs.ar)) : null,
     row.why,
 ].filter(Boolean);
-const columns = computed(() => [
-    { key: 'name', width: '24%', label: word('provider'), primary: true },
-    { key: 'tells', width: '38%', label: word('tells'), nothing: (row) => row.tells === null },
-    { key: 'asks', width: '20%', label: word('asks'), nothing: (row) => row.asks === null },
-    ...(hasProven.value ? [{ key: 'proven', width: '16%', label: word('proven'), nothing: (row) => isQuiet(row) }] : []),
-]);
 </script>
 
 <template>
   <EnterprisePage :title="t('enterprise.center.pages.catalogue')" :subtitle="word('subtitle')">
     <ResourceState :resource="known" :rows="10">
-      <LeadArea v-if="all.length > 0" :label="word('leadLabel')" :metric="counted(all.length)" kind="count" :facts="facts" :finding="finding" />
+      <Gripping v-if="all.length > 0" form="step" stacked :wide="8" :rows="[130, 190]">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="word('canNow')" :wide="12" :grips="grips">
+            <p class="count"><BigFigure class="big" :metric="counted(canBeConnected)" kind="count" /> <span class="count__of">{{ word('ofKnown', { all: written(all.length) }) }}</span></p>
+            <ul class="board">
+              <li v-for="one in sockets" :key="one.key">
+                <button type="button" class="area" :aria-pressed="area === one.key" @click="set({ area: area === one.key ? '' : one.key })">
+                  <span class="area__name">{{ word(`areas.${one.key}`) }}</span>
+                  <span class="area__sockets" aria-hidden="true"><i v-for="row in one.rows" :key="row.key" :class="`socket socket--${lookOf(row)}`" :title="named(row)" /></span>
+                  <b class="num">{{ written(one.rows.length) }}</b>
+                </button>
+              </li>
+            </ul>
+            <ul class="key">
+              <li v-for="one in key" :key="one.look"><i :class="`socket socket--${one.look}`" aria-hidden="true" />{{ word(`looks.${one.look}`) }} <b class="num">{{ written(one.count) }}</b></li>
+            </ul>
+          </Tile>
+        </template>
+        <template #beside="{ grips }">
+          <Tile hue="teal" :title="word('accountsFact')" to="/enterprise/integrations" :wide="12" :grips="grips"><p class="here"><BigFigure class="big" :metric="counted(live.length)" kind="count" /></p></Tile>
+        </template>
+        <Tile :title="word('elsewhere')" :wide="12">
+          <div class="else">
+            <p><OpenableLink to="/enterprise/integrations/files">{{ word('file') }}</OpenableLink> {{ word('fileSays') }} <span v-if="byFile > 0">{{ isolateFigures(tn('enterprise.center.catalogue.fileFor', byFile, { n: written(byFile) })) }}</span></p>
+            <p><OpenableLink to="/enterprise/connectors/written">{{ word('written') }}</OpenableLink> {{ word('writtenSays') }}</p>
+          </div>
+        </Tile>
+      </Gripping>
       <FilterBar>
         <SearchField id="catalogue-search" :model-value="search" :label="word('search')" :placeholder="word('searchHint')" @update:model-value="set({ search: $event })" />
         <UiField :label="word('area')" for-id="catalogue-area"><UiSelect id="catalogue-area" :model-value="area" :options="areas" @update:model-value="set({ area: $event })" /></UiField>
@@ -140,46 +146,69 @@ const columns = computed(() => [
         <UiButton size="sm" @click="set({ search: '', area: '' })">{{ word('showAll') }}</UiButton>
       </StateBlock>
       <Sheet v-else :title="word('everyProvider')" :notes="forAll">
-        <SheetPart v-for="group in groups" :key="group.key" :title="word(`areas.${group.key}`)" flush>
-          <DataTable :columns="columns" :rows="group.rows" row-key="key" :row-to="(row) => ({ path: `/enterprise/integrations/catalogue/${row.key}`, query: route.query.entity ? { entity: route.query.entity } : {} })">
-            <template #cell-name="{ row }">
-              <bdi class="name">{{ named(row) }}</bdi>
-              <span v-if="row.accounts > 0" class="line quiet">{{ isolateFigures(tn('enterprise.center.catalogue.connected', row.accounts, { n: formatNumber(row.accounts, { locale }) })) }}</span>
-              <NoteLine v-if="notesOf(row).length > 0" class="says" :notes="notesOf(row)" />
-            </template>
-            <template #cell-tells="{ row }"><span class="line">{{ row.tells }}</span></template>
-            <template #cell-asks="{ row }">{{ row.asks }}</template>
-            <!--
-                Where a row says no more than the line over the table, it is not printed again. It is still read out, so
-                that whoever hears the page hears every row whole and never an empty cell.
-            -->
-            <template #cell-proven="{ row }">
-              <span v-if="isQuiet(row)" class="asUsual">{{ row.proven }}</span>
-              <StatusChip v-else :tone="CONNECTOR[row.state] ?? 'neutral'" :label="row.proven" />
-            </template>
-          </DataTable>
-        </SheetPart>
-        <template #foot>
-          <div class="else">
-            <p><OpenableLink to="/enterprise/integrations/files">{{ word('file') }}</OpenableLink> {{ word('fileSays') }}</p>
-            <p><OpenableLink to="/enterprise/connectors/written">{{ word('written') }}</OpenableLink> {{ word('writtenSays') }}</p>
-          </div>
-        </template>
+        <section v-for="group in groups" :key="group.key" class="group" :aria-labelledby="`area-${group.key}`">
+          <h3 :id="`area-${group.key}`">{{ word(`areas.${group.key}`) }}</h3>
+          <ul class="providers">
+            <li v-for="row in inOrder(group.rows)" :key="row.key" class="one" :class="`one--${lookOf(row)}`">
+              <i :class="`socket socket--${lookOf(row)}`" aria-hidden="true" />
+              <div class="one__words">
+                <OpenableLink class="one__name" :to="at(row)"><bdi>{{ named(row) }}</bdi></OpenableLink>
+                <p v-if="row.accounts > 0" class="one__read">{{ isolateFigures(tn('enterprise.center.catalogue.connected', row.accounts, { n: written(row.accounts) })) }}</p>
+                <p v-if="row.tells">{{ row.tells }}</p>
+                <p v-if="row.asks" class="quiet">{{ word('asks') }}: {{ row.asks }}</p>
+                <!-- Where a row says no more than the line over the list it is read out and not printed. -->
+                <p :class="isQuiet(row) ? 'asUsual' : 'one__proven'">{{ row.proven }}</p>
+                <p v-if="row.file">{{ word('byFile') }}: {{ row.file }}</p>
+                <NoteLine v-if="notesOf(row).length > 0" class="says" :notes="notesOf(row)" />
+              </div>
+            </li>
+          </ul>
+        </section>
       </Sheet>
     </ResourceState>
   </EnterprisePage>
 </template>
 
 <style scoped>
-/* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
-.name { font-weight: 500; }
-.line { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
-.quiet { color: var(--text-muted); }
-/* A reading under a name keeps to the width a sentence wants, so that it cannot widen the table past its sheet. */
-.says { max-inline-size: 48ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
-/* Said once over the table, so here it is for the ear alone. */
-.asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
-.else { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.count, .here { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: 0; }
+.count :deep(.big), .here :deep(.big) { font-size: var(--type-7); }
+.count__of { font-size: var(--type-2); color: var(--text-muted); }
+/* A socket: filled is read here, open is ready, broken is not to be had yet. */
+.socket { display: inline-block; flex: none; inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); }
+.socket--read { background: var(--teal-hue); box-shadow: inset 0 0 0 5px var(--teal-hue), inset 0 0 0 9px var(--teal-on); }
+.socket--ready { background: var(--teal-hue); }
+.socket--not { border: 2px dashed var(--text-3); }
+.board { display: grid; margin: var(--space-3) calc(-1 * var(--space-3)); padding: 0; list-style: none; }
+.area { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 36px; padding: var(--space-1) var(--space-3); font: inherit; color: inherit; text-align: start; background: none; border: 0; border-radius: var(--corner-pill); cursor: pointer; }
+.area:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.area[aria-pressed='true'] { color: var(--surface); background: var(--text); }
+.area__name { font-size: var(--type-2); }
+.area__sockets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.area b { font-size: var(--type-2); font-weight: var(--weight-figure); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-muted); }
+.key li { display: flex; align-items: center; gap: var(--space-2); }
+.key b { font-weight: var(--weight-name); color: var(--text); }
+.else { display: grid; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .else p { margin: 0; }
-.else a { display: block; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.else :deep(a) { display: block; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; text-underline-offset: 4px; }
+/* The sheet gives no room at its sides to what it holds. */
+.group { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-4) var(--space-5); padding: var(--space-5); }
+.group + .group { border-block-start: 1px solid var(--border); }
+.group h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.providers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.one { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); }
+.one__words { display: grid; gap: var(--space-1); min-inline-size: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.one__words p { margin: 0; }
+.one__name { justify-self: start; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
+.one__name:hover { text-decoration-line: underline; }
+.one__words .quiet, .says { color: var(--text-muted); }
+.one__read { font-weight: var(--weight-name); color: var(--teal-ink); }
+.one__proven { font-weight: var(--weight-name); color: var(--text); }
+.says { font-size: var(--type-1); }
+.one__words .asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
+@media (max-width: 760px) {
+  .group { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-4); }
+  .area { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--corner-small); }
+  .area__sockets { grid-area: 2 / 1 / auto / span 2; }
+}
 </style>

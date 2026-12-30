@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import DataTable from '../../../components/DataTable.vue';
 import FigureStrip from '../../../components/FigureStrip.vue';
 import LeadFigure from '../../../components/LeadFigure.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import QualityTabs from '../../../components/workforce/quality/QualityTabs.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -34,6 +35,8 @@ const given = computed(() => [
     counted('accepted', now.value.given.accepted, { to: reviews('verdict=accepted') }), counted('returned', now.value.given.returned, { to: reviews('verdict=returned') }),
     counted('refused', now.value.given.refused, { tone: 'danger', to: reviews('verdict=refused') }), counted('cannotSay', now.value.given.cannot_say, { to: reviews('verdict=cannot_say') }),
 ]);
+/** Nothing waits, was judged, checked or found: no result has come yet. */
+const isBare = computed(() => now.value.waiting.all + now.value.given.all + now.value.checks.length + now.value.needs_a_look.length + issues.value.length === 0);
 const checks = computed(() => now.value.checks.map((one) => ({ ...one, id: one.key })));
 const failing = computed(() => checks.value.filter(({ failed }) => failed > 0).length);
 const checkColumns = computed(() => [{ key: 'name', label: word('check') }, { key: 'failed', label: word('failed'), numeric: true, align: 'end' }, { key: 'made', label: word('made'), numeric: true, align: 'end' }]);
@@ -46,7 +49,8 @@ const more = computed(() => now.value.waiting.all - now.value.needs_a_look.lengt
   <WorkforcePage :title="t('workforce.quality.pages.quality')" :subtitle="word('subtitle')">
     <QualityTabs />
     <ResourceState :resource="quality" :rows="8">
-      <div v-if="now" class="parts">
+      <NothingYet v-if="now && isBare" shape="columns" :text="word('noneGiven')" :means="`${word('noChecks')} ${word('nothingWaits')}. ${word('noPromise')}`"><OpenableLink to="/workforce/quality/rules">{{ t('workforce.quality.pages.rules') }}</OpenableLink></NothingYet>
+      <div v-else-if="now" class="parts">
         <section class="lead" :aria-label="word('waiting')">
           <LeadFigure :label="word('waiting')" kind="count" :metric="now.waiting.all > 0 ? { state: 'ok', value: String(now.waiting.all) } : null" :statement="now.waiting.all > 0 ? null : word('nothingWaits')">
             <template v-if="now.waiting.oldest_at" #answer><p class="note">{{ isolateFigures(word('oldest', { when: formatDateTime(now.waiting.oldest_at, locale) })) }}</p></template>
