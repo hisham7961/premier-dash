@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 171 | 737 | 247 |
+| Ruled paper (`paper`) | 172 | 741 | 250 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 56 | 104 | 57 |
-| Any of the three | 265 | 927 of 3352 | 341 |
+| Any of the three | 266 | 931 of 3353 | 344 |
 
 ## Where mending reaches furthest
 
@@ -16,9 +16,9 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (248 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (248 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
-- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (163 lines)
+- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (165 lines)
 - paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (99 lines)
-- paper, `components/layout/LeadArea.vue:143`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (92 lines)
+- paper, `components/layout/LeadArea.vue:143`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (96 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (46 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
@@ -118,7 +118,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
 - finding, `pages/legal/PricingFilesPage.vue:66`: "Files nobody has approved" (1 lines)
-- finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
+- finding, `pages/legal/RisksPage.vue:210`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:134`: "Cases it has to pass" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:160`: "{n} versions of it" (1 lines)
 - finding, `pages/legal/ScenarioPage.vue:226`: "This scenario cannot be worked out as it stands" (1 lines)
@@ -329,7 +329,7 @@ Built of the new parts, and not finished:
 
 And 29 that wait for their redesign.
 
-## Legal and compliance (254 of 795 lines)
+## Legal and compliance (258 of 795 lines)
 
 Built of the new parts, and not finished:
 
@@ -340,6 +340,8 @@ Built of the new parts, and not finished:
 - `web:legal.change`: paper ×1; first components/legal/source/ReadWords.vue:72
 - `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:177
+- `web:legal.review`: paper ×2; first components/layout/LeadArea.vue:143
+- `web:legal.officerRun`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.guardrail-policy`: paper ×1; first components/legal/guardrails/PolicyWords.vue:83
 - `web:legal.pricing-file`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.filing.report`: paper ×1; first components/layout/LeadArea.vue:143
@@ -351,6 +353,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxStanding`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.taxMatters`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.outside`: paper ×1; first components/layout/LeadArea.vue:143
+- `web:legal.reviews`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.industry-coverage`: finding ×1; first pages/legal/IndustryCoveragePage.vue:69
 - `web:legal.supply-kinds`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.by-country`: paper ×5; first pages/legal/DealingsPage.vue:241
@@ -387,7 +390,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxRegistrations`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.entities`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.onboarding`: paper ×1; first components/legal/entity/AlikeCompanies.vue:48
-- `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:211
+- `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:210
 - `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.guardrails`: paper ×1; first components/legal/guardrails/WaitingList.vue:78
 - `web:legal.correspondence`: paper ×1; first components/legal/letters/MailboxPanel.vue:84
@@ -412,7 +415,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 176 that wait for their redesign.
+And 177 that wait for their redesign.
 
 ## Strategy (152 of 286 lines)
 
@@ -505,7 +508,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (225 of 1294 lines)
+## Between the centers (225 of 1295 lines)
 
 Built of the new parts, and not finished:
 

@@ -586,7 +586,7 @@ watch(() => filters.query, () => {
 .found { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); flex: 1 !important; align-content: space-evenly; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .found :is(a, li > span) { display: flex; gap: var(--space-3); align-items: center; min-height: 56px; color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .found i { display: grid; place-items: center; flex: none; inline-size: 38px; block-size: 38px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--hue) 20%, transparent); color: var(--hue); }
-.found span > span { display: block; text-align: match-parent; }
+.found span > span { display: block; text-align: -webkit-match-parent; text-align: match-parent; }
 .found small { display: block; font-size: var(--type-0); color: var(--text-3); }
 .found a:hover span { text-decoration: underline; }
 
@@ -601,7 +601,7 @@ watch(() => filters.query, () => {
 .ranks { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .ranks li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-1); }
 .ranks__no { color: var(--text-3); }
-.ranks__name { text-align: match-parent !important; }
+.ranks__name { text-align: -webkit-match-parent !important; text-align: match-parent !important; }
 .ranks b { font-size: var(--type-2); font-weight: var(--weight-name); }
 .ranks__bar { grid-column: 2 / -1; block-size: 12px; border-radius: var(--corner-mark); background: var(--ring-rest); }
 .ranks__bar i { display: block; block-size: 100%; border-radius: var(--corner-mark); background: var(--violet-fill); opacity: calc(1 - var(--i) * 0.13); }

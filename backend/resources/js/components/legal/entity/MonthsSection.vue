@@ -57,7 +57,7 @@ const quietIn = (month) => meta.value.quiet.find(({ from, to }) => from.slice(0,
 const rows = computed(() => (months.data.value?.data ?? []).map((one) => ({
     key: one.month, month: one,
     name: named(one.month), about: came(one),
-    state: nameOf(one.state_name, locale.value), tone: TONES[one.state],
+    state: nameOf(one.state_name, locale.value), tone: TONES[one.state], mark: one.state === 'quiet' ? { look: 'rest', hue: 'graphite' } : undefined,
     quiet: one.state === 'quiet' ? quietIn(one.month) : null,
 })));
 
@@ -250,7 +250,7 @@ defineExpose({ change: (draft) => add(null, draft) });
 
 <style scoped>
 .months__closed { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.months__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); font-size: var(--type-1); color: var(--text-muted); justify-content: start; }
+.months__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: var(--space-2); margin-block-end: var(--space-3); font-size: var(--type-1); color: var(--text-muted); justify-content: start; }
 .months__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .months__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 .months__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }

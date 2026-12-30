@@ -10,11 +10,14 @@ import CaseChain from '../../components/legal/case/CaseChain.vue';
 import CaseForm from '../../components/legal/case/CaseForm.vue';
 import CaseMove from '../../components/legal/case/CaseMove.vue';
 import CasePapers from '../../components/legal/case/CasePapers.vue';
+import DaysAway from '../../components/legal/DaysAway.vue';
 import DueDay from '../../components/legal/DueDay.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FineList from '../../components/legal/risk/FineList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import OpenableName from '../../components/OpenableName.vue';
+import Stations from '../../components/marks/Stations.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RecordTrail from '../../components/legal/RecordTrail.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -82,8 +85,26 @@ const facts = computed(() => {
         { key: 'filed', label: t('legal.case.filed'), value: day(now.filed_on) },
         { key: 'hearing', label: t('legal.case.hearing'), value: day(now.hearing_on) },
         { key: 'document', label: t('legal.case.document'), value: now.decision_document },
-        { key: 'responsible', label: t('legal.risk.responsibleLabel'), value: now.responsible ?? t('legal.risk.unassigned') },
-    ];
+        // Where nothing follows the case, who answers for it stands beside its day instead.
+        after.value !== null && { key: 'responsible', label: t('legal.risk.responsibleLabel'), value: now.responsible ?? t('legal.risk.unassigned') },
+    ].filter(Boolean);
+});
+
+const dayOf = (step) => step.decision_on ?? (step.is_closed ? null : step.action_deadline ?? step.filed_on) ?? null;
+/** The steps of the matter as stations. The one on this page carries the wave, and one whose day has passed says so. */
+const way = computed(() => (one.value?.chain.whole ?? []).filter(({ step }) => step === 'case').map((step) => ({
+    key: step.id,
+    name: t(`legal.risk.caseType.${step.type}`),
+    when: dayOf(step) && formatDate(dayOf(step), locale.value),
+    state: step.is_overdue ? 'late' : step.is_this ? 'now' : step.is_closed ? 'done' : 'ahead',
+    stateName: t(`legal.risk.caseStage.${step.stage}`),
+    to: step.is_this ? null : { name: 'legal.case', params: { case: step.id } },
+})));
+/** What followed this one: for whoever opens a decided case that is where the matter went on. */
+const after = computed(() => {
+    const cases = (one.value?.chain.whole ?? []).filter(({ step }) => step === 'case');
+
+    return cases[cases.findIndex((step) => step.is_this) + 1] ?? null;
 });
 
 /* ── What can be done about it ─────────────────────────────────────────────────────────── */
@@ -153,12 +174,23 @@ const said = (field, value) => ({
     whose
   >
     <template v-if="lead" #figure><DueDay :on="lead.on" :over="lead.over">{{ lead.none }}</DueDay></template>
+    <!-- The whole matter as a way: what was decided, the step on this page, what is still to come. Each step opens under its own name below. -->
+    <template v-if="way.length > 1" #course><Stations :items="way" hue="teal" :label="t('legal.case.chain')" /></template>
     <template v-if="one" #standing>
       <span class="stands">
         <StatusChip :tone="stageTone(one)" :label="t(`legal.risk.caseStage.${one.stage}`)" />
         <StatusChip v-if="one.is_proposal" tone="brand" :label="t('legal.risk.proposed')" />
         <span v-if="!one.is_closed && !one.action_deadline" class="quiet">{{ t('legal.case.noDeadlineNote') }}</span>
       </span>
+      <p v-if="after" class="after">
+        <span class="quiet">{{ t(`legal.risk.caseType.${after.type}`) }}</span>
+        <OpenableName class="after__name" :to="{ name: 'legal.case', params: { case: after.id } }">{{ nameIn(named(after)) }}</OpenableName>
+        <DaysAway v-if="after.action_deadline && !after.is_closed" :on="after.action_deadline" />
+      </p>
+      <p v-else class="after">
+        <span class="quiet">{{ t('legal.risk.responsibleLabel') }}</span>
+        <span class="after__name"><bdi>{{ one.responsible ?? t('legal.risk.unassigned') }}</bdi></span>
+      </p>
     </template>
     <template v-if="mayWrite && (one?.may_move_to?.length > 0 || one?.stage === 'decided')" #actions>
       <template v-if="one.may_move_to.length > 0">
@@ -235,6 +267,8 @@ const said = (field, value) => ({
 </template>
 
 <style scoped>
+.after { display: grid; justify-items: start; margin: var(--space-2) 0 0; }
+.after__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--text); }
 .stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
 .reads { max-width: 68ch; margin: 0; font-size: var(--type-3); line-height: var(--leading-read); overflow-wrap: anywhere; }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
