@@ -59,23 +59,23 @@ export default {
         tabs: { answer: 'Answer', voices: 'Voices', facts: 'Facts', open: 'Open points', question: 'Question' },
     },
     answer: {
-        title: 'What the board came to', recommended: 'Recommended', notRecommended: 'No recommendation', noRecommendation: 'No option can be recommended yet', recommends: 'It recommends: {what}',
+        title: 'What the board came to', recommended: 'Recommended', notRecommended: 'No recommendation', noRecommendation: 'No option can be recommended yet', recommends: 'It recommends: {what}', next: 'What comes next',
         withheld: 'The answer rests on something you may not see.', none: 'There is no answer.',
-        nextChoose: 'Next: somebody chooses, says why and by what it will be judged, and sends it for approval. Nothing happens by itself.', nextSettle: 'Next: settle the open points, then call the board again.', nextAskAgain: 'Next: call the board again, because the question was changed.',
+        nextChoose: 'Somebody chooses, says why and by what it will be judged, and sends it for approval. Nothing happens by itself.', nextSettle: 'Settle the open points, then call the board again.', nextAskAgain: 'Call the board again, because the question was changed.',
         toDecision: 'Open the question', toOpen: 'See the open points', last: 'What the board came to', lastNote: 'From its last meeting.', open: 'Open the whole meeting', otherQuestion: 'The question was changed since. This is about the words of that day.',
     },
     matrix: {
-        title: 'The options side by side', subtitle: 'Points from 0 to 100 for each criterion. Leaving things as they are always has 50.', caption: 'Options and criteria', recommended: 'Recommended',
-        score: 'Points', scoreNote: 'Out of 100', known: 'Known of what counts', span: 'Could come to', spanNote: 'If all that is not known went against it, or for it', fixed: 'Nothing is open', between: '{low} to {high}',
-        blocked: 'Something stands in the way.', tooLittle: 'Too little is known.', blockers: 'In the way', noBlockers: 'Nothing', weighs: 'Weighs {share}', stands: 'It stands in the way.',
+        title: 'Where the options part', subtitle: 'Points from 0 to 100 for each criterion. Leaving things as they are always has 50.', recommended: 'Recommended',
+        scale: 'Points out of 100. The bar runs from all that is not known going against it to all of it going for it.', known: 'Known of what counts:', span: 'Could come to', sameOf: 'The same for every option: {of}', unknownOf: 'Not known of any option: {of}', fixed: 'Nothing is open', between: '{low} to {high}',
+        blocked: 'Something stands in the way.', tooLittle: 'Too little is known.', blockers: 'In the way', weighs: 'Weighs {share}', stands: 'It stands in the way.',
     },
     money: {
         title: 'What each may bring or cost', subtitle: 'Over the months of its own plan. The cases stand beside one another and are not averaged.', caption: 'Money of the options', base: 'Likely case', worst: 'Bad case', best: 'Good case', lowest_cash: 'Lowest cash on the way',
         change: 'Net profit under these levers', changeNote: 'Had they held over the last twelve months', noCase: 'Nobody worked this case out.', nobody: 'Nobody worked it out.', waits: 'The books of these months were not read yet.', work: 'The whole calculation: {what}',
     },
     turns: {
-        title: 'What would turn the order', subtitle: 'Who leads if one criterion weighs differently than it does.', nothing: 'No single criterion turns the order, whether it counts for nothing, for half or for twice as much.', some: 'The order turns with: {of}.',
-        criterion: 'If this', none: 'counted for nothing', half: 'counted for half', twice: 'counted twice', nobody: 'None', turned: 'Another leads',
+        title: 'What would turn the order', subtitle: 'Who leads if one criterion weighs differently than it does.', nothing: 'No single criterion turns the order, whether it counts for nothing, for half or for twice as much.',
+        none: 'counted for nothing', half: 'counted for half', twice: 'counted twice', nobody: 'None', turned: 'Another leads',
     },
     words: {
         title: 'In words', subtitle: 'Written by a model from what is shown on this page. It decides nothing, and an answer with a number it was not given is not kept.', ask: 'Put it into words', askHere: 'Write it in English as well', done: 'It is written.',
@@ -87,7 +87,7 @@ export default {
     },
     voices: {
         title: 'The voices', subtitle: 'Each looks at the same facts from its own side and is given only what it needs.', notHeard: 'The board has not been heard.', disagree: 'They do not agree', agree: 'None speaks against the option of another', cannotTell: 'Some of them are not open to you, so whether they agree cannot be told',
-        for: 'For: {what}', against: 'Against: {what}', abstains: 'Speaks for no option', failed: 'Could not be heard', withheld: 'It rests on something you may not see.', reasons: 'Why', challenges: 'What it holds against the others', alternatives: 'What it would do instead', rests: 'What it rests on', seat: 'Belongs to: {name}',
+        for: 'For: {what}', against: 'Against: {what}', abstains: 'Speaks for no option', failed: 'Could not be heard', withheld: 'It rests on something you may not see.', reasons: 'Why', challenges: 'What it holds against the others', alternatives: 'What it would do instead', rests: 'What it rests on', read: 'Read their reasons', moreOf: 'Why: {what}', seat: 'Belongs to: {name}',
     },
     facts: {
         title: 'What lay before the board', subtitle: 'Kept as it was on the day of the meeting.', what: 'What', says: 'Value', standing: 'Rests on', days: 'Days', likely: '{amount} in the likely case', asSaid: 'As it says', unknown: 'Not known', noDays: 'No day', none: 'Nothing lay before it.',
