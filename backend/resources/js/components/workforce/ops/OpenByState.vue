@@ -34,7 +34,7 @@ const parts = computed(() => [['hands', true], ['itself', false]].map(([key, wan
     <div v-for="part in parts" :key="part.key" :class="`open__${part.key}`">
       <details v-for="{ key, some, wants, faces } in part.groups" :key="key" class="open__state" :open="wants || groups.length === 1">
       <summary>
-        <h3><span v-if="key === 'late'" class="open__late"><UiIcon name="alert" :size="16" />{{ t('workforce.ops.counts.work.late') }}</span><StateMark v-else of="order" :state="key" /></h3>
+        <h3><span v-if="key === 'late'" class="open__late"><UiIcon name="alert" :size="16" />{{ t('workforce.people.load.late') }}</span><StateMark v-else of="order" :state="key" /></h3>
         <strong class="num"><FigureText :metric="{ value: some.length, state: 'ok' }" kind="count" /></strong>
         <span class="open__faces" aria-hidden="true"><WhoFace v-for="who in faces.slice(0, 8)" :key="who.id" :who="who" :size="28" /></span>
       </summary>

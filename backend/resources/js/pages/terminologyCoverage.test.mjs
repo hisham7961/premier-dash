@@ -155,9 +155,6 @@ const SUBSTITUTED = {
     'subscriptions.column.customer': ['customer', { 'pages/SubscriptionsPage.vue': 1 }],
     'legal.products.product': ['product', {
         'components/legal/products/SeeToFirst.vue': 1,
-        'pages/legal/ProductRecallPage.vue': 1,
-        'pages/legal/ProductRecallsPage.vue': 1,
-        'pages/legal/ProductReportPage.vue': 1,
         'pages/legal/ProductReportsPage.vue': 1,
         'pages/legal/ProductsPage.vue': 1,
         'pages/legal/SupplyKindsPage.vue': 1,

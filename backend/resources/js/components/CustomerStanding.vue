@@ -19,6 +19,7 @@ import MoneyText from './MoneyText.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
+import { inOneLine } from '../lib/bilingual.js';
 
 const props = defineProps({
     segment: { type: Object, default: null },
@@ -75,7 +76,7 @@ const facts = computed(() => {
 });
 
 /** Why it was given that score: the band the measurement falls in. */
-const noteOf = (fact) => `${t('segments.band', { score: fact.value })} · ${bandText(fact.band)}`;
+const noteOf = (fact) => inOneLine([t('segments.band', { score: fact.value }), bandText(fact.band)], locale.value);
 
 const buyingNotes = computed(() => [
     t('segments.windowNote', { start: formatDate(props.segment.window?.start, locale.value), end: formatDate(props.segment.window?.end, locale.value) }),

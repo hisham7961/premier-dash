@@ -21,13 +21,13 @@ const { t } = useI18n();
 
 <style>
 /* Five steps of the hue of the matter over the piece, and the other side in coral. The last is the brightest in the dark and the deepest on white. */
-.heat { --of: var(--b); --end: var(--a); --ink: var(--ink-b); background: color-mix(in oklab, var(--of) var(--much, 0%), var(--behind)); }
+.heat { --of: var(--b); --end: var(--a); --ink: var(--ink-b); background: color-mix(in srgb, var(--of) var(--much, 0%), var(--behind)); }
 .heat.is-under { --of: var(--coral-hue); --end: var(--coral-lit); --ink: var(--coral-on); }
 .heat[data-step='1'] { --much: 16%; }
 .heat[data-step='2'] { --much: 34%; }
 .heat[data-step='3'] { --much: 54%; }
 .heat[data-step='4'] { --much: 86%; }
-.heat[data-step='5'] { background: color-mix(in oklab, var(--of) 45%, var(--end)); }
+.heat[data-step='5'] { background: var(--end); }
 :root[data-theme='light'] .heat { --end: var(--c); }
 :root[data-theme='light'] .heat.is-under { --end: var(--coral-deep); }
 :root[data-theme='light'] .ink .heat { --end: var(--a); }

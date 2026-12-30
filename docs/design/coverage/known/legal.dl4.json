@@ -94,7 +94,7 @@
   },
   {
    "page": "^legal\\.product$",
-   "what": "\"(الاسترداد|Recall)\" is no column of the table \"(الدفعات|Batches)\"",
+   "what": "(الاسترداد|Recall).{0,3} is no column of the table \"(الدفعات|Batches)\"",
    "why": "The column of recalls stands only where a batch of this product is in one; for the others it was a column of blanks."
   },
   {
