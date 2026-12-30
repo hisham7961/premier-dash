@@ -147,4 +147,11 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `form.outcome`: seen on `/strategy/pipeline/87` with its stage read as abandoned in the browser.
 - Reasons for `market`, `entry`, `partners`, `partner`, `papers`, `paper`, `initiatives`, `forecasts`, `opportunity`, `opportunities`, `portfolioCompare` are in `known/strategy.ds2.json`. `N=400 still.mjs strategy '^strategy\.PAGE$'` says what none of them explains yet (without `N` it stops at 25 lines a page).
 - Left: a tie and a kept comparison on `portfolioCapital` (`/strategy/portfolio/capital`, the companies chosen in the bar; the server wants them named), the words of `fileTitle` and `orderTitle`, the filter of `ComparePage`, the parts named by `mine.mjs`.
-- RUN 52825491484 holds `forecasts`, `capitalOption`, `opportunity`, `entry`, `paper`; its words are still to be read.
+- RUN 52825491484 was asked for `forecasts`, `capitalOption`, `opportunity`, `entry`, `paper`; it had not ended when the piece was closed.
+
+## The close (30 December, evening)
+
+- Two real losses that the proofs named and nobody had seen: the press that ties two uses of capital had gone (`Tile` has the slot `acts`, not `actions`), and a way under way could not be ended while nobody had taken the incident. Both stand again, each held by a page test.
+- `incident`: a way that was dropped or refused leaves the choice open; `HangsOnPlans` is one low piece without a plan. `remedies`: the day in large on lime, the answer right under it.
+- `mine.mjs ds2` names nothing without words any more; the judge has the rest. `N=2000 still.mjs strategy PAGES` for all pages in one call takes one load of the files (a call a page takes a minute each).
+- Not explained yet: `opportunities`, `opportunity`, `paper`, `entry`, `capitalOption`, `portfolioCompare` (its "about X, most likely between" of `ReportsOfTheGroup` has to be looked for on the page), and part of `analysis`, `guardian`, `incident`.
