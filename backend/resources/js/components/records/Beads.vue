@@ -17,8 +17,6 @@ const props = defineProps({
     label: { type: String, required: true },
     groups: { type: Array, required: true },
     picks: { type: Boolean, default: false },
-    /** One of them is always chosen, as with views: the chosen keeps its colour and the others step back. */
-    always: { type: Boolean, default: false },
     /** How many beads there may be in all. */
     most: { type: Number, default: 320 },
     /** How many stand under each other. */
@@ -47,7 +45,7 @@ const pick = (one) => { chosen.value = chosen.value === one.key ? null : one.key
 </script>
 
 <template>
-  <div ref="host" class="beads" :style="sized.bead ? { '--bead': `${sized.bead}px` } : null" :class="{ 'beads--always': always, 'beads--few': all <= FEW }">
+  <div ref="host" class="beads" :style="sized.bead ? { '--bead': `${sized.bead}px` } : null" :class="{ 'beads--few': all <= FEW }">
     <ul class="beads__row" :aria-label="label" :style="{ '--deep': all > FEW ? sized.deep : all > 8 ? 2 : 1 }">
       <li v-for="one in drawn" :key="one.key" class="beads__group" :class="[`hue-${one.hue}`, { 'is-quiet': (near !== null && near !== one.key) || (near === null && chosen !== null && chosen !== one.key) }]" :style="{ '--c': `var(--${one.part?.hue ?? one.hue}-hue)`, '--d': `var(--${one.part?.hue ?? one.hue}-ink)` }" @pointerenter="near = one.key" @pointerleave="near = null">
         <component :is="picks ? 'button' : 'div'" :type="picks ? 'button' : null" class="beads__way" :class="{ 'is-lit': chosen === one.key }" :aria-pressed="picks ? chosen === one.key : null" @click="picks ? pick(one) : null">
@@ -79,8 +77,8 @@ button.beads__way { cursor: pointer; }
 .beads__field i { border-radius: var(--corner-pill); background: var(--hue); }
 .beads__field .is-open { background: none; box-shadow: inset 0 0 0 2.5px var(--hue); }
 .beads__field .is-marked { background: var(--c); box-shadow: none; }
-.beads:not(.beads--always) .is-lit .beads__field i:not(.is-marked) { background: var(--now); box-shadow: none; }
-.is-lit .beads__say span { font-weight: var(--weight-name); color: var(--text); }
+/* The chosen one keeps the hue of its matter: the signal of the window is the block that wants somebody, and there is one of it. */
+.is-lit .beads__say > span { font-weight: var(--weight-name); color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 @media (hover: hover) { button.beads__way:hover .beads__say > span { text-decoration: underline; text-underline-offset: 4px; } }
 .beads__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 @media (max-width: 640px) { .beads__field { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, 11px); grid-auto-rows: 11px; gap: var(--space-1); } .beads__group { flex: 1 1 100%; } .beads--few .beads__group { flex: 1 1 30%; } .beads--few .beads__field { grid-template-columns: repeat(auto-fill, 22px); grid-auto-rows: 22px; } .beads__way { inline-size: 100%; } }

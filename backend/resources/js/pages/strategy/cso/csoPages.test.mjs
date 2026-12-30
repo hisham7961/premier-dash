@@ -33,7 +33,7 @@ test('it says how it stands, what asks first, what was not possible and why, and
     const text = view.text();
 
     for (const words of [
-        /It is working/, /Asks before it goes on[\s\S]*Looking for companies and brands/, /The books of one company behind it have not been read/,
+        /It is working/, /Work for a yes[\s\S]*Looking for companies and brands/, /The books of one company behind it have not been read/,
         /Something went wrong\. It is tried again/, /Tried 3 times/, /rests on records that are not open to you/, /Pieces of work begun: 7/,
     ]) assert.match(text, words);
     view.close();
@@ -88,7 +88,7 @@ test('stopped it has no mandate, and the usual one is not said to hold', async (
 
 test('a mandate is approved by the fingerprint of what was read, and refused only with a reason', async () => {
     const view = await open(OFFICER, { [`POST ${AT}/mandates/5/approve`]: { data: {} }, [`POST ${AT}/mandates/5/refuse`]: { data: {} } });
-    assert.match(view.text(), /A new mandate waits for approval[\s\S]*Asks before each time: Public research, Tasks in this platform/);
+    assert.match(view.text(), /The mandate for approval[\s\S]*Asks before each time: Public research, Tasks in this platform/);
 
     await view.click('Refuse');
     await view.click('Refuse');
@@ -121,7 +121,7 @@ test('a new mandate opens on what holds now and names every duty and every limit
 
 test('a piece of work that asks first is answered with yes or no, by whoever may', async () => {
     const view = await open(OFFICER, { [`POST ${AT}/steps/18/answer`]: { data: {} } });
-    await view.click('Leave it out');
+    await view.click('Leave it out: Looking for companies and brands');
     assert.deepEqual(sent(view, '/steps/18/answer'), [{ yes: false }]);
     view.close();
 

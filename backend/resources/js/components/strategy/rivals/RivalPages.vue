@@ -8,6 +8,7 @@ import LegalDialog from '../../legal/LegalDialog.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import RowList from '../../legal/RowList.vue';
 import UiButton from '../../UiButton.vue';
+import { inLocale } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { labelOf } from '../../../lib/strategy/rivals.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -36,7 +37,7 @@ const rows = computed(() => props.rival.pages.map((page) => ({
         page.state && !isRead(page) ? { text: [labelOf(page.state, locale.value), sentenceOf(page.reason, locale.value)].filter(Boolean).join(': '), tone: 'danger' } : null,
     ],
 })));
-const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'), action: word('add'), fields: fields.page.value, send: (body) => center.post(`/rivals/${props.rival.id}/pages`, body) }));
+const add = () => dialog.ask(() => ({ title: word('add'), about: inLocale(props.rival, 'name', locale.value), body: word('addNote'), action: word('add'), fields: fields.page.value, send: (body) => center.post(`/rivals/${props.rival.id}/pages`, body) }));
 const leave = computed(() => [{ key: 'leave', label: word('leave'), title: word('leaveTitle'), body: word('leaveNote'), danger: true }]);
 </script>
 
@@ -45,7 +46,7 @@ const leave = computed(() => [{ key: 'leave', label: word('leave'), title: word(
     <template v-if="mayManage" #actions><UiButton size="sm" @click="add">{{ word('add') }}</UiButton></template>
     <FirstFew v-if="rows.length > 0" v-slot="{ rows: some }" :rows="rows" :most="8">
       <RowList :rows="some">
-        <template v-if="mayManage" #acts="{ row }"><DecisionBar :acts="leave" :act="() => center.delete(`/rivals/${rival.id}/pages/${row.page.id}`)" @done="emit('changed')" /></template>
+        <template v-if="mayManage" #acts="{ row }"><DecisionBar :acts="leave" :about="row.name" :act="() => center.delete(`/rivals/${rival.id}/pages/${row.page.id}`)" @done="emit('changed')" /></template>
       </RowList>
     </FirstFew>
     <NothingYet v-else :text="word('none')"><UiButton v-if="mayManage" size="sm" @click="add">{{ word('add') }}</UiButton></NothingYet>

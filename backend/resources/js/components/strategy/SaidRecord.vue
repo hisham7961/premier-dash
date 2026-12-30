@@ -10,6 +10,7 @@
 import { computed, useSlots } from 'vue';
 import Tile from '../layout/Tile.vue';
 import { isolateFigures, sentenceIn } from '../figureText.js';
+import { giveName } from '../../composables/useActedOn.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -23,6 +24,7 @@ const props = defineProps({
     open: { type: Boolean, default: false },
 });
 const slots = useSlots();
+giveName(() => props.said);
 const { locale } = useI18n();
 const quiet = computed(() => props.line.filter(Boolean).join('. '));
 </script>

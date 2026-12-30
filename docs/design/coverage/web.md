@@ -9,43 +9,43 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 711 | 0 | 338 | 1 |
 | Questions before an act | 153 | 9 | 82 | 0 |
 | Forms in a page | 57 | 21 | 36 | 0 |
-| Filters and searches | 140 | 47 | 105 | 0 |
-| Side panels | 41 | 0 | 35 | 0 |
-| Steps and wizards | 28 | 0 | 14 | 0 |
+| Filters and searches | 140 | 46 | 104 | 0 |
+| Side panels | 40 | 0 | 34 | 0 |
+| Steps and wizards | 29 | 0 | 14 | 0 |
 | Outside pages | 19 | 0 | 19 | 0 |
 | Pages of an error | 1 | 0 | 1 | 0 |
 | Files made by an act | 37 | 0 | 37 | 0 |
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
-| Phone screens | 0 | 455 | 455 | 0 |
-| Phone sheets | 0 | 193 | 103 | 0 |
-| Phone pickers | 0 | 2 | 1 | 0 |
-| Parts | 1418 | 853 | 1572 | 2 |
-| Tables | 33 | 0 | 22 | 0 |
+| Phone screens | 0 | 455 | 455 | 3 |
+| Phone sheets | 0 | 233 | 122 | 0 |
+| Phone pickers | 0 | 6 | 4 | 0 |
+| Parts | 1469 | 853 | 1619 | 2 |
+| Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3183 | 1620 | 3350 | 6 |
+| All | 3235 | 1663 | 3418 | 10 |
 
-15 that the release before had and this one has not.
+5 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
-| Entrance (`entrance`) | 33 | 16 | 18 | 52 |
-| Dashboard and analysis (`dashboard`) | 36 | 30 | 157 | 166 |
+| Entrance (`entrance`) | 33 | 18 | 18 | 52 |
+| Dashboard and analysis (`dashboard`) | 36 | 49 | 157 | 167 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
-| Finance (`finance`) | 56 | 21 | 51 | 76 |
-| Treasury (`treasury`) | 10 | 2 | 12 | 5 |
+| Finance (`finance`) | 56 | 21 | 51 | 74 |
+| Treasury (`treasury`) | 10 | 3 | 12 | 5 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
-| Customers (`customers`) | 8 | 2 | 4 | 4 |
-| Stock and products (`stock`) | 7 | 3 | 4 | 7 |
-| Supply (`supply`) | 10 | 5 | 3 | 13 |
-| AI assistant and notices (`assistant`) | 12 | 9 | 17 | 24 |
-| Legal: audit and closing (`closing`) | 43 | 31 | 81 | 84 |
-| Legal and compliance (`legal`) | 580 | 289 | 712 | 797 |
-| Strategy (`strategy`) | 77 | 124 | 130 | 286 |
-| AI workforce and virtual office (`workforce`) | 73 | 108 | 147 | 250 |
+| Customers (`customers`) | 8 | 4 | 4 | 6 |
+| Stock and products (`stock`) | 7 | 3 | 3 | 7 |
+| Supply (`supply`) | 10 | 9 | 3 | 17 |
+| AI assistant and notices (`assistant`) | 12 | 11 | 17 | 24 |
+| Legal: audit and closing (`closing`) | 43 | 32 | 81 | 84 |
+| Legal and compliance (`legal`) | 580 | 293 | 712 | 799 |
+| Strategy (`strategy`) | 77 | 125 | 130 | 287 |
+| AI workforce and virtual office (`workforce`) | 73 | 109 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 103 | 230 |
-| Settings and administration (`settings`) | 78 | 38 | 45 | 52 |
-| Between the centers (`shared`) | 461 | 1 | 830 | 1296 |
+| Settings and administration (`settings`) | 79 | 42 | 52 | 54 |
+| Between the centers (`shared`) | 460 | 3 | 876 | 1340 |
 
 ## Entrance (30 lines, 4 surfaces within them)
 
@@ -166,7 +166,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r·wkj | `web:consolidation.structure` | T13 Structure | `/finance/consolidation/:group/structures/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wkj | `web:consolidation.policy` | T9 Settings | `/finance/consolidation/:group/policies/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wkj | `web:consolidation.chart` | T13 Structure | `/finance/consolidation/:group/charts/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····j | `web:consolidation.reports` | T6 Paper | `/finance/consolidation/:group/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation.reports` | T6 Paper | `/finance/consolidation/:group/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:GroupReportsPage.filters.kind@GroupReportsPage`, `tabs:GroupReportsPage.filters.kind@GroupReportsPage~2` | tabs | in it | |
 | r···j | `web:consolidation.matches` | T3 Register | `/finance/consolidation/:group/matches` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:GroupMatchesPage.state` | tabs | in it | |
@@ -254,7 +254,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:CustomersPage` | filter | in it | |
 | | `part:CustomerSegments`, `part:current/Shoal`*, `part:marks/Bubbles`* | part | in it | |
 
-## Stock and products (4 lines, 7 surfaces within them)
+## Stock and products (4 lines, 6 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -266,7 +266,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:stock` | T3 Register | `/stock` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StockPage.tab` | tabs | in it | |
 | | `filter:StockPage` | filter | in it | |
-| | `part:inventory/ItemPlaces`, `part:inventory/StockItemRow`, `part:records/Shelves`* | part | in it | |
+| | `part:inventory/ItemPlaces`, `part:inventory/StockItemRow` | part | in it | |
 
 ## Supply (6 lines, 5 surfaces within them)
 
@@ -320,7 +320,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/closing/PartsOfPeople`* | part | in it | |
 | r···j | `web:legal.closing.period` | T5 Record | `/legal/closing/:period` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:ClosingPeriodPage.view` | tabs | in it | |
-| | `dialog:legal.closing.advice.add`, `dialog:legal.closing.checks.explainTitle`, `dialog:legal.closing.documents.attach`, `dialog:legal.closing.exceptions.ask`, `dialog:legal.closing.exceptions.accept`*, `dialog:legal.closing.exceptions.refuse`, `dialog:legal.closing.missing.ask`, `dialog:ClosingMissing.subject`*, `dialog:legal.closing.signing.nameOne`, `dialog:legal.closing.signing.reopen`*, `dialog:ClosingWork.complete`*, `dialog:useClosingActs.sign`*, `dialog:useClosingActs.turnDown`*, `dialog:legal.closing.signing.takeBack` | dialog | in it | |
+| | `dialog:legal.closing.advice.add`, `dialog:legal.closing.checks.explainTitle`, `dialog:legal.closing.documents.attach`, `dialog:legal.closing.exceptions.ask`, `dialog:legal.closing.exceptions.accept`*, `dialog:legal.closing.exceptions.refuse`, `dialog:legal.closing.missing.ask`, `dialog:ClosingMissing.subject`*, `dialog:legal.closing.signing.nameOne`, `dialog:legal.closing.signing.reopen`, `dialog:ClosingWork.complete`*, `dialog:useClosingActs.sign`*, `dialog:useClosingActs.turnDown`*, `dialog:legal.closing.signing.takeBack` | dialog | in it | |
 | | `dialog:ClosingAdvice.untie`*, `dialog:legal.closing.checks.withdrawTitle`*, `dialog:legal.closing.documents.removeTitle`, `dialog:legal.closing.versions.make`, `dialog:ClosingStanding.ask`*, `dialog:legal.closing.work.undoTitle`* | question | in it | |
 | | `part:legal/closing/ClosingAdvice`*, `part:legal/closing/ClosingChecks`, `part:legal/closing/ClosingDocuments`*, `part:legal/closing/ClosingExceptions`*, `part:legal/closing/ClosingFigures`, `part:legal/closing/ClosingMissing`*, `part:legal/closing/ClosingPackages`, `part:legal/closing/ClosingParts`*, `part:legal/closing/ClosingPast`, `part:legal/closing/ClosingSigning`*, `part:legal/closing/ClosingStanding`, `part:legal/closing/ClosingStatements`, `part:legal/closing/ClosingWork`, `part:legal/closing/SignedOn`, `part:legal/closing/TheWay`* | part | in it | |
 | r···j | `web:legal.audit` | T12 Calendar and timeline | `/legal/audit` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -350,7 +350,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:legal.guardrail-policy-write` | T7 Form and steps | `/legal/guardrails/policies/:policy(\d+\|new)/write` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `filter:GuardrailPolicyForm` | filter | in it | |
 | ····· | `web:legal.pack` | T5 Record | `/legal/rules/packs/:pack` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| | `dialog:legal.law.raisePair`, `dialog:legal.law.mergeThem`*, `dialog:legal.law.keepApart`*, `dialog:legal.law.takeBack`*, `dialog:legal.law.newVersion`, `dialog:legal.law.newFrom`, `dialog:legal.source.correctOf@PackPage`, `dialog:legal.law.withdrawOf` | dialog | in it | |
+| | `dialog:legal.law.raisePair`, `dialog:legal.law.mergeThem`*, `dialog:legal.law.keepApart`*, `dialog:legal.law.takeBack`, `dialog:legal.law.newVersion`, `dialog:legal.law.newFrom`, `dialog:legal.source.correctOf@PackPage`, `dialog:legal.law.withdrawOf` | dialog | in it | |
 | | `filter:PackChanges` | filter | in it | |
 | | `steps:PathSteps` | steps | in it | |
 | | `part:legal/law/PackEffect`, `part:legal/law/PackInForce`*, `part:legal/law/PackRules`, `part:legal/law/RulePairs`*, `part:legal/law/TriedOut`, `part:legal/law/VersionList` | part | in it | |
@@ -365,10 +365,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/source/ChangeReading`, `part:legal/source/WhatToDo`, `part:legal/source/WhomItConcerns` | part | in it | |
 | r···j | `web:legal.taxWorking` | T5 Record | `/legal/tax-position/workings/:working`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | r···j | `web:legal.scenarioCompare` | T8 Workbench | `/legal/simulator/compare/:scenarios([\d,]+)` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····· | `web:legal.review` | T5 Record | `/legal/workspace/reviews/:review` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.review` | T5 Record | `/legal/workspace/reviews/:review` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `steps:ReviewPage` | steps | in it | |
 | | `part:legal/workspace/ReviewStep` | part | in it | |
-| ···k· | `web:legal.officerRun` | T11 Conversation | `/legal/officer/runs/:run` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.officerRun` | T11 Conversation | `/legal/officer/runs/:run` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `steps:OfficerRunPage` | steps | in it | |
 | | `part:legal/officer/OfficerStep` | part | in it | |
 | r···j | `web:legal.guardrail-decision` | T5 Record | `/legal/guardrails/decisions/:decision` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -397,21 +397,21 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:legal.agreement` | T5 Record | `/legal/cross-border/agreements/:id` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/crossBorder/EvidenceTable` | table | in it | |
 | | `part:legal/crossBorder/ReliefHere`*, `part:legal/crossBorder/WithholdingAnswer` | part | in it | |
-| ····j | `web:legal.pricing-file` | T5 Record | `/legal/cross-border/transfer-pricing/:id` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.pricing-file` | T5 Record | `/legal/cross-border/transfer-pricing/:id` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/crossBorder/SoldAndBought`* | part | in it | |
 | ····· | `web:legal.portal.review` | T15 Gate | `/legal/portal/reviews/:review` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `form:PortalReviewPage` | form | in it | |
 | ····· | `web:legal.portal.room` | T15 Gate | `/legal/portal/rooms/:room` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····j | `web:legal.filing.report` | T6 Paper | `/legal/filings/reports/:report` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.filing.report` | T6 Paper | `/legal/filings/reports/:report` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.filing.reports.remove` | question | in it | |
-| ····j | `web:legal.filing.form` | T5 Record | `/legal/filings/forms/:form` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.filing.form` | T5 Record | `/legal/filings/forms/:form` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.filing.forms.add`, `dialog:legal.filing.forms.removeField` | dialog | in it | |
 | | `part:legal/filings/FormDescription`, `part:legal/filings/FormLayouts`*, `part:legal/filings/FormMap`* | part | in it | |
-| ····j | `web:legal.filing.layout` | T5 Record | `/legal/filings/layouts/:layout` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.filing.layout` | T5 Record | `/legal/filings/layouts/:layout` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.filing.layouts.file`, `dialog:legal.filing.layouts.addRecord`, `dialog:legal.filing.layouts.add` | dialog | in it | |
 | | `dialog:legal.filing.layouts.removeRecord`, `dialog:legal.filing.layouts.removePlace`* | question | in it | |
 | | `part:legal/filings/FileStrip`*, `part:legal/filings/LayoutFile`, `part:legal/filings/LayoutPlaces`*, `part:legal/filings/LayoutPreview` | part | in it | |
-| ····j | `web:legal.filing.taxonomy` | T5 Record | `/legal/filings/taxonomies/:taxonomy` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.filing.taxonomy` | T5 Record | `/legal/filings/taxonomies/:taxonomy` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.filing.taxonomies.changeName` | dialog | in it | |
 | | `dialog:legal.filing.taxonomies.removeName`* | question | in it | |
 | | `filter:ConceptPicker` | filter | in it | |
@@ -421,23 +421,23 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/duty/AnsweredDuties`, `part:legal/duty/DutyRuleLine`, `part:legal/duty/WhatWouldSettle`* | part | in it | |
 | r···· | `web:legal.inbox.everybody` | T4 Work queue | `/legal/inbox/everybody` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `filter:EverybodysWorkPage`* | filter | in it | |
-| ····j | `web:legal.taxReconciliation` | T6 Paper | `/legal/tax-position/reconciliation` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.taxReconciliation` | T6 Paper | `/legal/tax-position/reconciliation` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/tax/MeasureTile`*, `part:legal/tax/MeasuresBeside`* | part | in it | |
-| ····j | `web:legal.taxWorkings` | T6 Paper | `/legal/tax-position/workings` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.taxWorkings` | T6 Paper | `/legal/tax-position/workings` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.taxWork.working.keep`* | question | in it | |
 | | `part:legal/tax/KeptWorkings`*, `part:legal/tax/WorkingHeld`* | part | in it | |
-| ····j | `web:legal.taxAlternatives` | T8 Workbench | `/legal/tax-position/alternatives` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.taxAlternatives` | T8 Workbench | `/legal/tax-position/alternatives` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/tax/ReliefOffer`* | part | in it | |
 | r···j | `web:legal.withholding` | T3 Register | `/legal/other-taxes/withholding` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····j | `web:legal.taxStanding` | T2 Analysis | `/legal/tax-registrations/standing` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
+| r···j | `web:legal.taxStanding` | T2 Analysis | `/legal/tax-registrations/standing` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `part:legal/tax/QuestionsAsked`* | part | in it | |
-| ····j | `web:legal.taxMatters` | T3 Register | `/legal/tax-registrations/matters` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.taxMatters` | T3 Register | `/legal/tax-registrations/matters` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/tax/MatterStates`* | part | in it | |
-| ···k· | `web:legal.outside` | T3 Register | `/legal/approvals/outside` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.outside` | T3 Register | `/legal/approvals/outside` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.outside.ask`, `dialog:legal.outside.recordTitle`*, `dialog:legal.outside.doItTitle`* | dialog | in it | |
-| r··k· | `web:legal.reviews` | T3 Register | `/legal/workspace/reviews` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.reviews` | T3 Register | `/legal/workspace/reviews` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.workspace.reviews.askTitle` | dialog | in it | |
-| r··k· | `web:legal.legalHistory` | T12 Calendar and timeline | `/legal/workspace/history` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.legalHistory` | T12 Calendar and timeline | `/legal/workspace/history` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `filter:HistoryPage` | filter | in it | |
 | r···j | `web:legal.contractTexts` | T6 Paper | `/legal/documents/contracts` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/contracts/ContractRows`*, `part:legal/contracts/DraftLead`*, `part:legal/contracts/DraftWays`*, `part:legal/contracts/TextList`* | part | in it | |
@@ -447,12 +447,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.products.parties.add`, `dialog:legal.products.parties.addSite`, `dialog:legal.products.parties.addCertificate`, `dialog:legal.products.parties.withdrawTitle` | dialog | in it | |
 | r···j | `web:legal.industry-coverage` | T3 Register | `/legal/industries/coverage` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `part:legal/industries/CoverageBoard`* | part | in it | |
-| ····j | `web:legal.supply-kinds` | T3 Register | `/legal/cross-border/classifications` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.supply-kinds` | T3 Register | `/legal/cross-border/classifications` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/crossBorder/KindsSaid`* | part | in it | |
 | r···j | `web:legal.by-country` | T3 Register | `/legal/cross-border/by-country` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `filter:DealingsPage` | filter | in it | |
 | | `part:legal/crossBorder/AmountBar`*, `part:legal/crossBorder/CountryLanes`*, `part:legal/crossBorder/SoldTo`*, `part:legal/crossBorder/TradedLines`*, `part:legal/crossBorder/WhatIsTraded` | part | in it | |
-| r···j | `web:legal.presence` | T2 Analysis | `/legal/cross-border/presence` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
+| r···· | `web:legal.presence` | T2 Analysis | `/legal/cross-border/presence` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `dialog:legal.crossBorder.presence.correct`, `dialog:legal.crossBorder.presence.askConclusion@usePresenceActs`* | dialog | in it | |
 | | `dialog:legal.crossBorder.presence.conclude@usePresenceActs`* | question | in it | |
 | | `part:legal/crossBorder/PresenceRows`* | part | in it | |
@@ -463,7 +463,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:legal.transfer-pricing` | T3 Register | `/legal/cross-border/transfer-pricing` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | r···j | `web:legal.entities-compared` | T10 Comparison | `/legal/cross-border/entities` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/crossBorder/EntityColumns`, `part:legal/crossBorder/OpenByEntity`* | part | in it | |
-| ····j | `web:legal.treaties` | T3 Register | `/legal/cross-border/treaties` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.treaties` | T3 Register | `/legal/cross-border/treaties` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.crossBorder.treaty.record`, `dialog:legal.crossBorder.treaty.addVersion`, `dialog:legal.crossBorder.treaty.changeVersion`, `dialog:legal.crossBorder.treaty.withdraw` | dialog | in it | |
 | | `part:legal/crossBorder/TreatyVersions`, `part:legal/crossBorder/TreatyWays`* | part | in it | |
 | ····· | `web:legal.engagements` | T3 Register | `/legal/advisors/engagements` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -476,14 +476,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.portal.papers.bring` | dialog | in it | |
 | ····· | `web:legal.portal.reports` | T15 Gate | `/legal/portal/reports` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ····· | `web:legal.portal.log` | T15 Gate | `/legal/portal/log` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····j | `web:legal.filing.reports` | T6 Paper | `/legal/filings/reports` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.filing.reports` | T6 Paper | `/legal/filings/reports` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/filings/CustomReports`*, `part:legal/filings/PaperShelf`*, `part:legal/filings/ReportNames`* | part | in it | |
-| ····j | `web:legal.filing.adjustments` | T3 Register | `/legal/filings/adjustments` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.filing.adjustments` | T3 Register | `/legal/filings/adjustments` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.filing.adjustments.places.recordOf`*, `dialog:legal.filing.adjustments.places.correctOf`*, `dialog:legal.filing.adjustments.places.takeOutOf`*, `dialog:legal.filing.adjustments.*.record`*, `dialog:legal.filing.adjustments.takeOut`* | dialog | in it | |
 | | `part:legal/filings/EitherWay`*, `part:legal/filings/PlacesOfProfit`* | part | in it | |
 | r···j | `web:legal.filing.forms` | T3 Register | `/legal/filings/forms` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | r···j | `web:legal.filing.taxonomies` | T3 Register | `/legal/filings/taxonomies` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····j | `web:legal.filing.connections` | T3 Register | `/legal/filings/connections` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.filing.connections` | T3 Register | `/legal/filings/connections` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.filing.connections.add`, `dialog:legal.filing.connections.verify`* | dialog | in it | |
 | | `dialog:legal.filing.connections.allow`, `dialog:legal.filing.connections.remove` | question | in it | |
 | | `part:legal/filings/Sockets`* | part | in it | |
@@ -509,7 +509,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.onboarding.done`*, `dialog:legal.onboarding.finish` | question | in it | |
 | | `dialog:legal.onboarding.later` | dialog | in it | |
 | | `steps:OnboardingStepsPage` | steps | in it | |
-| ····· | `web:legal.duty` | T5 Record | `/legal/status/:duty` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.duty` | T5 Record | `/legal/status/:duty` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.duty.evidence.replace`, `dialog:DutyEvidence`, `dialog:legal.duty.judgement.ask`, `dialog:legal.duty.judgement.*`*, `dialog:legal.duty.work.*`* | dialog | in it | |
 | | `part:legal/duty/DutyEvidence`, `part:legal/duty/DutyHistory`, `part:legal/duty/DutyJudgement`*, `part:legal/duty/DutyRules`, `part:legal/duty/DutyWork`, `part:legal/duty/EvidencePiece` | part | in it | |
 | r···j | `web:legal.jurisdiction` | T5 Record | `/legal/jurisdictions/:place` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -517,17 +517,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.place.removeOf@Authorities`, `dialog:legal.place.on.of`, `dialog:legal.place.removeOf@JurisdictionPage` | question | in it | |
 | | `part:legal/law/Authorities`, `part:legal/law/DraftsFromTexts`, `part:legal/law/FormsOfPlace`*, `part:legal/law/LawAround`*, `part:legal/law/LawOfPlace`*, `part:legal/law/PublishedRates`, `part:legal/law/RuleLines`*, `part:legal/law/SourcesLookedFor`, `part:legal/law/UntouchedSubjects`, `part:legal/search/BesideTheLaw`*, `part:legal/search/PlaceWalks` | part | in it | |
 | r···j | `web:legal.source` | T5 Record | `/legal/sources/:source` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| | `dialog:legal.lawSearch.one.takeUp`*, `dialog:legal.lawSearch.one.setAside`*, `dialog:legal.source.nameReader`, `dialog:legal.source.review.*`*, `dialog:legal.source.recordText`, `dialog:legal.source.compareOf`, `dialog:legal.source.*Of`*, `dialog:legal.source.correctOf@SourcePage` | dialog | in it | |
+| | `dialog:legal.lawSearch.one.takeUp`*, `dialog:legal.lawSearch.one.setAside`, `dialog:legal.source.nameReader`, `dialog:legal.source.review.*`*, `dialog:legal.source.recordText`, `dialog:legal.source.compareOf`, `dialog:legal.source.*Of`*, `dialog:legal.source.correctOf@SourcePage` | dialog | in it | |
 | | `dialog:legal.source.*`* | question | in it | |
 | | `part:legal/search/FoundSource`*, `part:legal/source/Copies`, `part:legal/source/Looks`, `part:legal/source/ReadingLane`*, `part:legal/source/SourceCare`, `part:legal/source/TextsOnRecord` | part | in it | |
-| ····j | `web:legal.taxLedger.register` | T5 Record | `/legal/tax-ledger/:register(credits\|provisions\|results)` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.taxLedger.register` | T5 Record | `/legal/tax-ledger/:register(credits\|provisions\|results)` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.taxEntry.credits.abroad.putIn`*, `dialog:useEntryActs.because`*, `dialog:legal.taxEntry.propose`*, `dialog:legal.taxEntry.reviseTitle`* | dialog | in it | |
 | | `dialog:useEntryActs.carryOut`*, `dialog:legal.shared.askApproval@useEntryActs` | question | in it | |
 | | `part:legal/tax/CreditProof`*, `part:legal/tax/HeldBackAbroad`, `part:legal/tax/LossSchedule`* | part | in it | |
-| ····· | `web:legal.risk` | T5 Record | `/legal/risks/:risk` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.risk` | T5 Record | `/legal/risks/:risk` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.risk.work.add`, `dialog:legal.risk.work.change`, `dialog:legal.risk.closingWords.ask`, `dialog:legal.risk.closingWords.refuse`*, `dialog:legal.risk.estimate.title`*, `dialog:legal.risk.evidence.add`, `dialog:legal.risk.confirm.*`*, `dialog:legal.risk.rule.name`* | dialog | in it | |
 | | `part:legal/ConditionTree`*, `part:legal/risk/RiskActions`, `part:legal/risk/RiskClosing`, `part:legal/risk/RiskConditions`, `part:legal/risk/RiskEstimate`*, `part:legal/risk/RiskEvidence`, `part:legal/risk/RiskFine`*, `part:legal/risk/RiskRule`* | part | in it | |
-| ····· | `web:legal.case` | T5 Record | `/legal/cases/:case` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.case` | T5 Record | `/legal/cases/:case` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.case.move.title`, `dialog:legal.case.papers.mark`, `dialog:legal.case.papers.liftTitle`*, `dialog:legal.case.correct.title`*, `dialog:legal.case.link.title`, `dialog:legal.case.contest.title` | dialog | in it | |
 | | `steps:CaseChain` | steps | in it | |
 | | `part:legal/case/CaseMove`*, `part:legal/case/CasePapers` | part | in it | |
@@ -536,7 +536,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `steps:NextSteps`, `steps:PlaceAnswer` | steps | in it | |
 | | `part:legal/expansion/ComparisonTable` | table | in it | |
 | | `part:legal/expansion/FindingForm`*, `part:legal/expansion/RestsOn`, `part:legal/expansion/RulesOnFile`, `part:legal/expansion/WhatFollows` | part | in it | |
-| r···j | `web:legal.scenario` | T8 Workbench | `/legal/simulator/:scenario` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.scenario` | T8 Workbench | `/legal/simulator/:scenario` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.scenario.answer.form`, `dialog:legal.scenario.plan.remove` | dialog | in it | |
 | | `part:legal/scenario/AnswerForm`*, `part:legal/scenario/ClosedList`, `part:legal/scenario/CostsAndDates`, `part:legal/scenario/DutiesAsked`*, `part:legal/scenario/IfDifferent`, `part:legal/scenario/PlanStanding`, `part:legal/scenario/ReliefsAndFindings`, `part:legal/scenario/ScenarioAnswer`*, `part:legal/scenario/ScenarioPieces`*, `part:legal/scenario/ScenarioRuns`, `part:legal/scenario/WhatCouldGoWrong`, `part:legal/scenario/WhatDiffers`*, `part:legal/scenario/WhatItDoes`* | part | in it | |
 | r···j | `web:legal.decision` | T5 Record | `/legal/governance/:act` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
@@ -559,7 +559,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:DataRoomPage.release`*, `dialog:legal.room.link.takeBack`* | question | in it | |
 | | `form:RoomProof` | form | in it | |
 | | `part:legal/rooms/PutInDialog`*, `part:legal/rooms/RoomLog`, `part:legal/rooms/RoomPapers`*, `part:legal/rooms/WhoSaw`* | part | in it | |
-| ····j | `web:legal.filing` | T5 Record | `/legal/filings/:filing` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.filing` | T5 Record | `/legal/filings/:filing` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:FilingPage.view` | tabs | in it | |
 | | `dialog:legal.filing.versions.amend`, `dialog:legal.filing.lines.chooseForm`, `dialog:legal.filing.documents.make`, `dialog:PaperForm`, `dialog:legal.filing.lines.fill`, `dialog:legal.filing.signing.do`*, `dialog:legal.filing.signing.sendBack`, `dialog:legal.filing.authorityPart.handIn`*, `dialog:legal.filing.authorityPart.outcome.record`* | dialog | in it | |
 | | `dialog:legal.filing.signing.ask`*, `dialog:legal.filing.authorityPart.addReceipt` | question | in it | |
@@ -568,18 +568,18 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:legal.controls.requirement` | T5 Record | `/legal/controls/:module/requirements/:requirement` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | r···j | `web:legal.technology.record` | T5 Record | `/legal/technology/:module/records/:record` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | r···j | `web:legal.technology.requirement` | T5 Record | `/legal/technology/:module/requirements/:requirement` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| r···j | `web:legal.controls.module` | T5 Record | `/legal/controls/:module` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.controls.module` | T5 Record | `/legal/controls/:module` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | r···j | `web:legal.technology.module` | T5 Record | `/legal/technology/:module` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ···k· | `web:legal.status` | T3 Register | `/legal/status` | loading, error, forbidden, offline, old, empty, unknown, off, sending, done, refused, waiting |
+| r···· | `web:legal.status` | T3 Register | `/legal/status` | loading, error, forbidden, offline, old, empty, unknown, off, sending, done, refused, waiting |
 | | `filter:StatusPage` | filter | in it | |
 | | `part:legal/duty/DutiesOfEach`, `part:legal/duty/EarlierPeriods`, `part:legal/duty/RestsOn` | part | in it | |
 | r···j | `web:legal.discovery` | T3 Register | `/legal/discovery` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/duty/AnswerRows`*, `part:legal/duty/DutiesByActivity` | part | in it | |
-| ····· | `web:legal.calendar` | T12 Calendar and timeline | `/legal/calendar` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.calendar` | T12 Calendar and timeline | `/legal/calendar` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.calendar.weekendTitle`, `dialog:legal.calendar.holidaysTitle`, `dialog:WorkingDays` | dialog | in it | |
 | | `filter:CalendarPage` | filter | in it | |
 | | `part:legal/calendar/AgendaDays`, `part:legal/calendar/DatedItem`, `part:legal/calendar/MonthsAhead`, `part:legal/calendar/WorkingDays` | part | in it | |
-| ···k· | `web:legal.inbox` | T4 Work queue | `/legal/inbox` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.inbox` | T4 Work queue | `/legal/inbox` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.inbox.recurring.changeOf`, `dialog:legal.inbox.recurring.removeTitle`, `dialog:legal.inbox.stopTitle`* | dialog | in it | |
 | | `part:legal/work/CenterAlerts`, `part:legal/work/RecurringWork` | part | in it | |
 | r···j | `web:legal.monitoring` | T3 Register | `/legal/monitoring` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -600,39 +600,39 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:FoundPages`, `filter:SourceTable` | filter | in it | |
 | | `part:legal/search/CompanySearch`, `part:legal/search/SearchRules`, `part:legal/source/ChangeFeed`, `part:legal/source/DisagreeingRules`, `part:legal/source/PlacesSigned`, `part:legal/source/SettledEarlier`*, `part:legal/source/TextsAskedFor`*, `part:legal/source/UncomparedTexts`, `part:legal/source/WatchLanes`* | part | in it | |
 | | `part:legal/source/SourceTable` | table | in it | |
-| ····j | `web:legal.tax` | T3 Register | `/legal/tax` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.tax` | T3 Register | `/legal/tax` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:admin.tax.title`, `dialog:admin.tax.assignTitle` | dialog | in it | |
 | | `part:legal/tax/ReturnLines`* | part | in it | |
-| ····j | `web:legal.taxPosition` | T2 Analysis | `/legal/tax-position` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.taxPosition` | T2 Analysis | `/legal/tax-position` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:layout/Strip`*, `part:legal/tax/SalesByKind`*, `part:legal/tax/SalesTaxedAbroad`, `part:legal/tax/TaxAbroad`, `part:legal/tax/TaxReports`, `part:legal/tax/WhatIsMissing`* | part | in it | |
 | r···j | `web:legal.otherTaxes` | T2 Analysis | `/legal/other-taxes` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····j | `web:legal.taxLedger` | T3 Register | `/legal/tax-ledger` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.taxLedger` | T3 Register | `/legal/tax-ledger` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.taxLedger.pay.recordOf`, `dialog:legal.taxLedger.pay.takeBack`*, `dialog:legal.taxLedger.pay.addProof`, `dialog:legal.taxLedger.event.recordOf`, `dialog:legal.taxLedger.event.takeBack`, `dialog:legal.taxLedger.refund.record`, `dialog:legal.taxLedger.refund.step`, `dialog:legal.taxLedger.entry.name`*, `dialog:legal.taxLedger.entry.addPaper`*, `dialog:legal.taxLedger.entry.forget`* | dialog | in it | |
 | | `steps:TaxAskedBack`* | steps | in it | |
 | | `part:legal/tax/BalancesOfEvery`*, `part:legal/tax/LatenessList`*, `part:legal/tax/TaxEvents`*, `part:legal/tax/TaxInLedger`*, `part:legal/tax/TaxPaid`* | part | in it | |
-| ····j | `web:legal.taxRegistrations` | T3 Register | `/legal/tax-registrations` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.taxRegistrations` | T3 Register | `/legal/tax-registrations` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/tax/RegistrationPlates`* | part | in it | |
 | r···j | `web:legal.entities` | T3 Register | `/legal/entities` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/entity/CompanyPlates`*, `part:legal/entity/PlannedCompanies`* | part | in it | |
 | r···j | `web:legal.onboarding` | T7 Form and steps | `/legal/onboarding` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `part:legal/entity/AlikeCompanies`* | part | in it | |
-| ····· | `web:legal.risks` | T3 Register | `/legal/risks` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.risks` | T3 Register | `/legal/risks` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:PenaltyForecast.ahead` | tabs | in it | |
 | | `filter:RisksPage` | filter | in it | |
 | | `part:legal/risk/CriticalBreaches`, `part:legal/risk/PenaltyForecast` | part | in it | |
 | | `part:legal/risk/RiskGrid`, `part:legal/risk/RiskTable` | table | in it | |
-| r··k· | `web:legal.cases` | T4 Work queue | `/legal/cases` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.cases` | T4 Work queue | `/legal/cases` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `filter:CasesPage@CasesPage~2` | filter | in it | |
 | ····· | `web:legal.expansion` | T3 Register | `/legal/expansion` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | r···j | `web:legal.simulator` | T8 Workbench | `/legal/simulator` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/scenario/ScenarioRoads`* | part | in it | |
-| ····· | `web:legal.approvals` | T4 Work queue | `/legal/approvals` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.approvals` | T4 Work queue | `/legal/approvals` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/approvals/RequestList` | part | in it | |
-| r··k· | `web:legal.workspace` | T4 Work queue | `/legal/workspace` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ···k· | `web:legal.officer` | T11 Conversation | `/legal/officer` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.workspace` | T4 Work queue | `/legal/workspace` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.officer` | T11 Conversation | `/legal/officer` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.officer.leave.changeTitle`, `dialog:legal.officer.leave.nowTitle`, `dialog:legal.officer.leave.endTitle`, `dialog:legal.officer.suggestions.riskTitle`, `dialog:legal.officer.suggestions.declineTitle` | dialog | in it | |
 | | `part:legal/officer/OfficerLeave`, `part:legal/officer/OfficerMayDo`, `part:legal/officer/OfficerRuns`, `part:legal/officer/OfficerSuggestions` | part | in it | |
-| ····j | `web:legal.thresholds` | T9 Settings | `/legal/thresholds` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.thresholds` | T9 Settings | `/legal/thresholds` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/tax/LimitReach`*, `part:legal/tax/LimitsLeftOut`* | part | in it | |
 | r···j | `web:legal.governance` | T3 Register | `/legal/governance` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `part:legal/governance/DecisionsInTime`* | part | in it | |
@@ -658,16 +658,16 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.room.make.title` | dialog | in it | |
 | | `part:legal/rooms/RoomSpans`* | part | in it | |
 | ····· | `web:legal.portal` | T15 Gate | `/legal/portal` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····j | `web:legal.filings` | T3 Register | `/legal/filings` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.filings` | T3 Register | `/legal/filings` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.filing.open.title` | dialog | in it | |
 | | `filter:FilingsPage` | filter | in it | |
 | | `part:legal/filings/OpenFiling` | part | in it | |
-| ····· | `web:legal.overview` | T1 Command view | `/legal` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.overview` | T1 Command view | `/legal` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/tower/AmountParts`, `part:legal/tower/AmountRows`, `part:legal/tower/CompaniesOwing`, `part:legal/tower/CountedList`, `part:legal/tower/NeedsYou`, `part:legal/tower/PlacesInScope`, `part:legal/tower/ScoreLead`, `part:legal/tower/ShareRow`, `part:legal/tower/Waits`*, `part:legal/tower/WorkRows`, `part:marks/Abacus`* | part | in it | |
 | rs··· | `tabs:TryPolicy.days` | tabs | components/legal/guardrails/TryPolicy.vue, on 2 pages |  |
 | ····· | `tabs:CaseList.query.show` | tabs | components/legal/products/CaseList.vue, on 2 pages |  |
 | rs··j | `tabs:BringText.as` | tabs | components/legal/source/BringText.vue, on 2 pages |  |
-| ···k· | `dialog:legal.case.form.revise` | dialog | components/legal/case/CaseForm.vue, on 2 pages |  |
+| rs·kj | `dialog:legal.case.form.revise` | dialog | components/legal/case/CaseForm.vue, on 2 pages |  |
 | rs··j | `dialog:legal.crossBorder.agreement.record` | dialog | components/legal/crossBorder/useAgreementActs.js, on 2 pages |  |
 | rs··j | `dialog:legal.crossBorder.agreement.change` | dialog | components/legal/crossBorder/useAgreementActs.js, on 2 pages |  |
 | rs··j | `dialog:legal.crossBorder.agreement.enter` | dialog | components/legal/crossBorder/useAgreementActs.js, on 2 pages |  |
@@ -681,24 +681,24 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:legal.crossBorder.ledger.unpair` | question | components/legal/crossBorder/usePartyActs.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:legal.crossBorder.link.ask` | dialog | components/legal/crossBorder/usePartyActs.js, on 2 pages |  |
 | rs··j | `dialog:legal.crossBorder.link.approve` | question | components/legal/crossBorder/usePartyActs.js, on 2 pages, not reached: no press led to it |  |
-| rs··j | `dialog:legal.crossBorder.link.revoke` | dialog | components/legal/crossBorder/usePartyActs.js, on 2 pages, not reached: no press led to it |  |
-| ····j | `dialog:legal.crossBorder.pricing.draft` | dialog | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
-| ····j | `dialog:legal.crossBorder.pricing.change` | dialog | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
-| ····j | `dialog:legal.shared.askApproval@usePricingActs` | question | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
-| ····· | `dialog:legal.crossBorder.pricing.approve` | question | components/legal/crossBorder/usePricingActs.js, on 2 pages, not reached: no press led to it |  |
-| ····j | `dialog:legal.crossBorder.pricing.file` | dialog | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
+| rs··j | `dialog:legal.crossBorder.link.revoke` | dialog | components/legal/crossBorder/usePartyActs.js, on 2 pages |  |
+| rs··j | `dialog:legal.crossBorder.pricing.draft` | dialog | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
+| rs··j | `dialog:legal.crossBorder.pricing.change` | dialog | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
+| rs··j | `dialog:legal.shared.askApproval@usePricingActs` | question | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
+| rs··j | `dialog:legal.crossBorder.pricing.approve` | question | components/legal/crossBorder/usePricingActs.js, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:legal.crossBorder.pricing.file` | dialog | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
 | ····· | `dialog:legal.crossBorder.supply.correct` | dialog | components/legal/crossBorder/useSupplyActs.js, on 4 pages |  |
 | ····· | `dialog:legal.crossBorder.supply.describeClass` | dialog | components/legal/crossBorder/useSupplyActs.js, on 4 pages |  |
 | ····· | `dialog:legal.crossBorder.kinds.classifyTitle` | dialog | components/legal/crossBorder/useSupplyActs.js, on 4 pages, not reached: no press led to it |  |
 | rs··j | `dialog:legal.document.upload.newer` | dialog | components/legal/documents/UploadDialog.vue, on 2 pages |  |
-| ···k· | `dialog:legal.duty.add.open` | dialog | components/legal/duty/AddDuty.vue, on 2 pages |  |
+| rs·kj | `dialog:legal.duty.add.open` | dialog | components/legal/duty/AddDuty.vue, on 2 pages |  |
 | rs··j | `dialog:legal.record.companies.link` | dialog | components/legal/entity/CompaniesSection.vue, on 2 pages |  |
 | rs··j | `dialog:legal.record.companies.confirm` | question | components/legal/entity/CompaniesSection.vue, on 2 pages |  |
 | rs··j | `dialog:legal.record.companies.undo` | dialog | components/legal/entity/CompaniesSection.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:legal.expansion.form.change` | dialog | components/legal/expansion/StudyForm.vue, on 2 pages |  |
-| ····j | `dialog:legal.filing.reports.change` | dialog | components/legal/filings/CustomReportForm.vue, on 2 pages |  |
-| ····j | `dialog:legal.filing.published.removeFile` | question | components/legal/filings/PublishedFiles.vue, on 2 pages |  |
-| ····j | `dialog:legal.filing.published.addFiles` | dialog | components/legal/filings/PublishedFiles.vue, on 2 pages |  |
+| rs··j | `dialog:legal.filing.reports.change` | dialog | components/legal/filings/CustomReportForm.vue, on 2 pages |  |
+| rs··j | `dialog:legal.filing.published.removeFile` | question | components/legal/filings/PublishedFiles.vue, on 2 pages |  |
+| rs··j | `dialog:legal.filing.published.addFiles` | dialog | components/legal/filings/PublishedFiles.vue, on 2 pages |  |
 | rs··j | `dialog:legal.guardrail.answerTitle` | dialog | components/legal/guardrails/AnswerDialog.vue, on 2 pages |  |
 | ····· | `dialog:legal.portal.ask.title` | dialog | components/legal/portal/raising.js, on 3 pages |  |
 | ····· | `dialog:legal.products.reports.add` | dialog | components/legal/products/useCaseActs.js, on 6 pages |  |
@@ -708,18 +708,18 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:legal.products.one.recordVersion` | dialog | components/legal/products/useProductActs.js, on 2 pages |  |
 | ····· | `dialog:legal.products.one.recordClaim` | dialog | components/legal/products/useProductActs.js, on 2 pages |  |
 | ····· | `dialog:legal.products.one.retire` | question | components/legal/products/useProductActs.js, on 2 pages |  |
-| ···k· | `dialog:legal.risk.correct` | dialog | components/legal/risk/RiskForm.vue, on 2 pages |  |
-| ···k· | `dialog:legal.risk.fine.record` | dialog | components/legal/risk/useFineActs.js, on 2 pages |  |
-| ···k· | `dialog:legal.risk.fine.putOnTax` | dialog | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
-| ···k· | `dialog:legal.risk.fine.pay` | dialog | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
-| ···k· | `dialog:legal.risk.fine.loosen` | question | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
+| rs·kj | `dialog:legal.risk.correct` | dialog | components/legal/risk/RiskForm.vue, on 2 pages |  |
+| rs·kj | `dialog:legal.risk.fine.record` | dialog | components/legal/risk/useFineActs.js, on 2 pages |  |
+| rs·kj | `dialog:legal.risk.fine.putOnTax` | dialog | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
+| rs·kj | `dialog:legal.risk.fine.pay` | dialog | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
+| rs·kj | `dialog:legal.risk.fine.loosen` | question | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:legal.scenario.form.which` | dialog | components/legal/scenario/ScenarioForm.vue, on 2 pages |  |
 | rs··j | `dialog:legal.source.bringOf` | dialog | components/legal/source/BringText.vue, on 2 pages |  |
 | rs··· | `dialog:ReadWords` | dialog | components/legal/source/ReadWords.vue, on 2 pages |  |
-| ····j | `dialog:legal.taxRegister.standing.ask` | dialog | components/legal/tax/useStandingActs.js, on 2 pages |  |
-| ····j | `dialog:legal.taxWork.withholding.ask` | dialog | components/legal/tax/useStandingActs.js, on 2 pages |  |
-| ····j | `dialog:legal.crossBorder.presence.askConclusion@useStandingActs` | dialog | components/legal/tax/useStandingActs.js, on 2 pages, not reached: no press led to it |  |
-| ····j | `dialog:legal.crossBorder.presence.conclude@useStandingActs` | question | components/legal/tax/useStandingActs.js, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:legal.taxRegister.standing.ask` | dialog | components/legal/tax/useStandingActs.js, on 2 pages |  |
+| rs··j | `dialog:legal.taxWork.withholding.ask` | dialog | components/legal/tax/useStandingActs.js, on 2 pages |  |
+| rs··j | `dialog:legal.crossBorder.presence.askConclusion@useStandingActs` | dialog | components/legal/tax/useStandingActs.js, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:legal.crossBorder.presence.conclude@useStandingActs` | question | components/legal/tax/useStandingActs.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:legal.contractText.begin.template` | dialog | composables/useContractBeginning.js, on 5 pages |  |
 | rs··j | `dialog:legal.contractText.begin.draft` | dialog | composables/useContractBeginning.js, on 5 pages |  |
 | rs··j | `dialog:legal.shared.confirmTitle` | dialog | composables/useDatedRecordActs.js, on 8 pages |  |
@@ -737,13 +737,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:legal.decision.replaced.title` | dialog | composables/useDecisionActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:legal.decision.led.title` | dialog | composables/useDecisionActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:useDecisionActs.noticed` | question | composables/useDecisionActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····j | `dialog:legal.filing.published.another` | dialog | composables/usePublishedActs.js, on 5 pages |  |
-| ····j | `dialog:legal.filing.describe@usePublishedActs` | dialog | composables/usePublishedActs.js, on 5 pages, not reached: no press led to it |  |
-| ····j | `dialog:legal.filing.describe@usePublishedActs~2` | dialog | composables/usePublishedActs.js, on 5 pages, not reached: no press led to it |  |
-| ····j | `dialog:legal.filing.published.change` | dialog | composables/usePublishedActs.js, on 5 pages |  |
-| ····j | `dialog:legal.filing.published.ask` | question | composables/usePublishedActs.js, on 5 pages |  |
-| ····j | `dialog:legal.filing.published.withdraw` | question | composables/usePublishedActs.js, on 5 pages |  |
-| ····j | `dialog:legal.filing.published.discard` | question | composables/usePublishedActs.js, on 5 pages |  |
+| rs··j | `dialog:legal.filing.published.another` | dialog | composables/usePublishedActs.js, on 5 pages |  |
+| rs··j | `dialog:legal.filing.describe@usePublishedActs` | dialog | composables/usePublishedActs.js, on 5 pages, not reached: no press led to it |  |
+| rs··j | `dialog:legal.filing.describe@usePublishedActs~2` | dialog | composables/usePublishedActs.js, on 5 pages, not reached: no press led to it |  |
+| rs··j | `dialog:legal.filing.published.change` | dialog | composables/usePublishedActs.js, on 5 pages |  |
+| rs··j | `dialog:legal.filing.published.ask` | question | composables/usePublishedActs.js, on 5 pages |  |
+| rs··j | `dialog:legal.filing.published.withdraw` | question | composables/usePublishedActs.js, on 5 pages |  |
+| rs··j | `dialog:legal.filing.published.discard` | question | composables/usePublishedActs.js, on 5 pages |  |
 | rs··j | `dialog:useRecordActs.addFact` | dialog | composables/useRecordActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:useRecordActs.changeFact` | dialog | composables/useRecordActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:legal.record.end.title` | dialog | composables/useRecordActs.js, on 2 pages |  |
@@ -782,10 +782,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `panel:ScreeningPanel` | panel | components/legal/compliance/panels/ScreeningPanel.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `panel:WorkflowsPanel` | panel | components/legal/compliance/panels/WorkflowsPanel.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:DocumentFields` | filter | components/legal/documents/DocumentFields.vue, on 2 pages |  |
-| ····j | `filter:BookPicker` | filter | components/legal/filings/BookPicker.vue, on 8 pages, not reached: no press led to it |  |
+| rs··j | `filter:BookPicker` | filter | components/legal/filings/BookPicker.vue, on 8 pages, not reached: no press led to it |  |
 | rs··j | `filter:ActRegister` | filter | components/legal/governance/ActRegister.vue, on 2 pages |  |
 | ····· | `filter:PortalFrame` | filter | components/legal/portal/PortalFrame.vue, on 9 pages |  |
-| ····j | `steps:WorkingBody` | steps | components/legal/tax/WorkingBody.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `steps:WorkingBody` | steps | components/legal/tax/WorkingBody.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:ComplianceModulePage` | filter | pages/legal/ComplianceModulePage.vue, on 2 pages |  |
 | ····· | `file:ComplianceReport.exportAcross` | file | `/api/v1/legal/compliance-reports/exports` |  |
 | ····· | `file:CustomReport.export` | file | `/api/v1/legal/custom-reports/{report}/export` |  |
@@ -808,10 +808,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:strategy.site` | T5 Record | `/strategy/sources/sites/:host` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.readPage` | T5 Record | `/strategy/sources/pages/:page` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.run` | T5 Record | `/strategy/research/runs/:run` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.readPage` | T5 Record | `/strategy/sources/pages/:page` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.run` | T5 Record | `/strategy/research/runs/:run` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecord` | T5 Record | `/strategy/portfolio/records/:record` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r·wk· | `web:strategy.request` | T5 Record | `/strategy/decisions/requests/:request` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.request` | T5 Record | `/strategy/decisions/requests/:request` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioCompare` | T10 Comparison | `/strategy/portfolio/compare` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioCapital` | T3 Register | `/strategy/portfolio/capital` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecords` | T3 Register | `/strategy/portfolio/records` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -819,7 +819,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:strategy.find` | T5 Record | `/strategy/finds/:find` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.watchlist` | T5 Record | `/strategy/watchlists/:watchlist` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.watched` | T5 Record | `/strategy/watched/:item` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.presenceSite` | T5 Record | `/strategy/presence/:site` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.presenceSite` | T5 Record | `/strategy/presence/:site` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.rival` | T5 Record | `/strategy/competitors/:party` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.entry` | T5 Record | `/strategy/expansion/:entry` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.market` | T5 Record | `/strategy/markets/:market` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -828,32 +828,32 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:strategy.paper` | T6 Paper | `/strategy/papers/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.guardian` | T5 Record | `/strategy/guardians/:guardian([a-z]+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.incident` | T5 Record | `/strategy/incidents/:incident` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.plan` | T5 Record | `/strategy/plans/:plan` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs··· | `web:strategy.plan` | T5 Record | `/strategy/plans/:plan` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.analysis` | T5 Record | `/strategy/analyses/:analysis` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.capitalOption` | T5 Record | `/strategy/capital-options/:option` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.boardSession` | T5 Record | `/strategy/war-room/:session` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.decision` | T5 Record | `/strategy/decisions/:decision` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r··k· | `web:strategy.brief` | T6 Paper | `/strategy/briefings/:brief` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.settings` | T9 Settings | `/strategy/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs··· | `web:strategy.boardSession` | T5 Record | `/strategy/war-room/:session` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·k· | `web:strategy.decision` | T5 Record | `/strategy/decisions/:decision` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·k· | `web:strategy.brief` | T6 Paper | `/strategy/briefings/:brief` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.settings` | T9 Settings | `/strategy/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.sources` | T3 Register | `/strategy/sources` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.budget` | T3 Register | `/strategy/budget` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.knowledge` | T3 Register | `/strategy/knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.assets` | T3 Register | `/strategy/assets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.brands` | T3 Register | `/strategy/brands` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.coverage` | T3 Register | `/strategy/coverage` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:strategy.watchlists` | T3 Register | `/strategy/watchlists` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.presence` | T3 Register | `/strategy/presence` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.channels` | T3 Register | `/strategy/channels` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.reputation` | T2 Analysis | `/strategy/reputation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.brandScore` | T2 Analysis | `/strategy/brand-score` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r·w·· | `web:strategy.presenceAdvice` | T3 Register | `/strategy/presence-advice` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·w·j | `web:strategy.presenceAdvice` | T3 Register | `/strategy/presence-advice` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.rivals` | T3 Register | `/strategy/competitors` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.rivalsCompare` | T10 Comparison | `/strategy/comparisons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.rivalsChanges` | T3 Register | `/strategy/changes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.rivalsChanges` | T3 Register | `/strategy/changes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.expansion` | T3 Register | `/strategy/expansion` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.markets` | T3 Register | `/strategy/markets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.gaps` | T3 Register | `/strategy/gaps` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -864,25 +864,25 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:strategy.incidents` | T4 Work queue | `/strategy/incidents` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.forecasts` | T3 Register | `/strategy/forecasts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.remedies` | T3 Register | `/strategy/remediation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r··k· | `web:strategy.health` | T3 Register | `/strategy/health` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.plans` | T3 Register | `/strategy/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·k· | `web:strategy.health` | T3 Register | `/strategy/health` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| rs··· | `web:strategy.plans` | T3 Register | `/strategy/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··k· | `web:strategy.objectives` | T3 Register | `/strategy/objectives` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.initiatives` | T3 Register | `/strategy/initiatives` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.analyses` | T3 Register | `/strategy/analyses` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.capitalOptions` | T3 Register | `/strategy/capital-options` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolio` | T2 Analysis | `/strategy/portfolio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.briefings` | T6 Paper | `/strategy/briefings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r··k· | `web:strategy.workspace` | T4 Work queue | `/strategy/workspace` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.officer` | T11 Conversation | `/strategy/officer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.tower` | T1 Command view | `/strategy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·k· | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·k· | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·k· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.briefings` | T6 Paper | `/strategy/briefings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.workspace` | T4 Work queue | `/strategy/workspace` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·k· | `web:strategy.officer` | T11 Conversation | `/strategy/officer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·k· | `web:strategy.tower` | T1 Command view | `/strategy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `file:Paper.export` | file | `/api/v1/strategy/companies/{entity}/opportunities/papers/{paper}/versions/{version}/export` |  |
-| rs··· | `file:Channel.exports` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
-| rs··· | `file:Channel.bring` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
+| rs··j | `file:Channel.exports` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
+| rs··j | `file:Channel.bring` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
 | ····· | `file:Portfolio.export` | file | `/api/v1/strategy/group/export` |  |
 
 ## AI workforce and virtual office (73 lines, 0 surfaces within them)
@@ -912,39 +912,39 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:workforce.quality.rules` | T3 Register | `/workforce/quality/rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.performance.advice` | T3 Register | `/workforce/performance/advice` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.employee.look` | T3 Register | `/workforce/employees/:deployment/look` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.employee` | T5 Record | `/workforce/employees/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.person` | T5 Record | `/workforce/people/:person` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.employee` | T5 Record | `/workforce/employees/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.person` | T5 Record | `/workforce/people/:person` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.skill` | T5 Record | `/workforce/skills/:skill([a-z_]+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.work.item` | T5 Record | `/workforce/work/:order` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.work.item` | T5 Record | `/workforce/work/:order` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.results.item` | T5 Record | `/workforce/results/:result` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.tower.count` | T5 Record | `/workforce/tower/:count([a-z]+\.[a-z_]+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.tower.count` | T5 Record | `/workforce/tower/:count([a-z]+\.[a-z_]+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.schedules.item` | T12 Calendar and timeline | `/workforce/schedules/:schedule` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.meetings.one` | T11 Conversation | `/workforce/meetings/:meeting` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.messages.one` | T11 Conversation | `/workforce/messages/:message` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:workforce.meetings.one` | T11 Conversation | `/workforce/meetings/:meeting` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:workforce.messages.one` | T11 Conversation | `/workforce/messages/:message` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wkj | `web:workforce.lesson` | T5 Record | `/workforce/lessons/:lesson` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.memoryItem` | T5 Record | `/workforce/memory/:knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.projects.item` | T5 Record | `/workforce/projects/:project` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.approvals.one` | T5 Record | `/workforce/approvals/:approval` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.performance.item` | T5 Record | `/workforce/performance/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.settings` | T9 Settings | `/workforce/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.office` | T14 Virtual office | `/workforce/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.organisation` | T13 Structure | `/workforce/organisation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.employees` | T3 Register | `/workforce/employees` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.people` | T3 Register | `/workforce/people` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.mine` | T4 Work queue | `/workforce/my-work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.office` | T14 Virtual office | `/workforce/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.organisation` | T13 Structure | `/workforce/organisation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.employees` | T3 Register | `/workforce/employees` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.people` | T3 Register | `/workforce/people` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:workforce.mine` | T4 Work queue | `/workforce/my-work` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:workforce.studio` | T8 Workbench | `/workforce/studio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.skills` | T3 Register | `/workforce/skills` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.work` | T4 Work queue | `/workforce/work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.results` | T3 Register | `/workforce/results` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.tower` | T1 Command view | `/workforce/tower` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.day` | T4 Work queue | `/workforce/day` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.work` | T4 Work queue | `/workforce/work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.results` | T3 Register | `/workforce/results` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.tower` | T1 Command view | `/workforce/tower` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.day` | T4 Work queue | `/workforce/day` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | ····· | `web:workforce.schedules` | T12 Calendar and timeline | `/workforce/schedules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.health` | T3 Register | `/workforce/health` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.meetings` | T11 Conversation | `/workforce/meetings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:workforce.meetings` | T11 Conversation | `/workforce/meetings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.assistant` | T11 Conversation | `/workforce/assistant` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce.messages` | T11 Conversation | `/workforce/messages` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:workforce.messages` | T11 Conversation | `/workforce/messages` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.academy` | T3 Register | `/workforce/academy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.lessons` | T3 Register | `/workforce/lessons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·wkj | `web:workforce.lessons` | T3 Register | `/workforce/lessons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.memory` | T3 Register | `/workforce/memory` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.preferences` | T9 Settings | `/workforce/preferences` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.publicKnowledge` | T3 Register | `/workforce/public-knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -960,7 +960,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:workforce.quality` | T2 Analysis | `/workforce/quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.performance` | T2 Analysis | `/workforce/performance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `file:RoomSets.copy` | file | `/api/v1/workforce/offices/{office}/room-sets/{set}/copy` |  |
 
 ## Enterprise center (V7) (104 lines, 135 surfaces within them)
@@ -976,7 +976,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:enterprise.assure.acts.*`* | question | in it | |
 | | `part:enterprise/assure/WorthTable`* | table | in it | |
 | ····· | `web:enterprise.connector.writing` | T5 Record | `/enterprise/connectors/writing/:proposal`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:enterprise.builder.try.askTitle`*, `dialog:enterprise.builder.writing.describe`*, `dialog:enterprise.builder.writing.pages`*, `dialog:enterprise.builder.writing.handIn`* | dialog | in it | |
+| | `dialog:enterprise.builder.try.askTitle`*, `dialog:enterprise.builder.writing.describe`*, `dialog:enterprise.builder.writing.pages`*, `dialog:enterprise.builder.writing.handIn` | dialog | in it | |
 | | `dialog:enterprise.builder.writing.drop` | question | in it | |
 | | `filter:FieldRows`* | filter | in it | |
 | | `form:StepForm@StepForm`* | form | in it | |
@@ -988,7 +988,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.account` | T5 Record | `/enterprise/integrations/accounts/:account` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:AccountPage.part` | tabs | in it | |
 | | `dialog:StorageOfAnAccount.decide`*, `dialog:enterprise.center.account.resumeTitle`*, `dialog:enterprise.center.right.takeBackTitle`*, `dialog:enterprise.center.right.allowTitle`*, `dialog:enterprise.center.right.moveTitle`*, `dialog:enterprise.center.right.backTitle`*, `dialog:enterprise.center.account.act.find_sources`*, `dialog:enterprise.center.steps.on`* | question | in it | |
-| | `dialog:enterprise.center.words.meansTitle`*, `dialog:enterprise.center.right.*Title`*, `dialog:enterprise.center.account.changeTitle`*, `dialog:enterprise.center.account.pauseTitle`*, `dialog:enterprise.center.account.leaveTitle`*, `dialog:enterprise.center.account.retireTitle`*, `dialog:enterprise.center.right.budgetTitle`*, `dialog:enterprise.center.steps.tryIt`*, `dialog:enterprise.center.stops.stopTitle@useConnectedAccountActs` | dialog | in it | |
+| | `dialog:enterprise.center.words.meansTitle`*, `dialog:enterprise.center.right.*Title`*, `dialog:enterprise.center.account.changeTitle`*, `dialog:enterprise.center.account.pauseTitle`, `dialog:enterprise.center.account.leaveTitle`*, `dialog:enterprise.center.account.retireTitle`, `dialog:enterprise.center.right.budgetTitle`*, `dialog:enterprise.center.steps.tryIt`*, `dialog:enterprise.center.stops.stopTitle@useConnectedAccountActs` | dialog | in it | |
 | | `part:enterprise/connect/RightAndLimits`, `part:enterprise/connect/StorageOfAnAccount`*, `part:enterprise/connect/WordsNobodyKnows`* | part | in it | |
 | ····· | `web:enterprise.source` | T5 Record | `/enterprise/integrations/sources/:source` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.plan` | T5 Record | `/enterprise/excellence/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1007,7 +1007,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.conflict` | T5 Record | `/enterprise/questions/conflicts/:conflict`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:enterprise.trust.answerTitle`* | dialog | in it | |
 | ····· | `web:enterprise.file` | T5 Record | `/enterprise/integrations/files/:id`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:enterprise.files.file.undoTitle`* | dialog | in it | |
+| | `dialog:enterprise.files.file.undoTitle` | dialog | in it | |
 | | `form:FileShape`*, `form:FilePage`* | form | in it | |
 | | `filter:FileShape`* | filter | in it | |
 | ····· | `web:enterprise.connectors` | T3 Register | `/enterprise/connectors/written` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1076,14 +1076,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:AgreementPage.endTitle`*, `dialog:AgreementPage.creditTitle@AgreementPage`*, `dialog:AgreementPage.creditTitle@AgreementPage~2`* | dialog | in it | |
 | | `part:enterprise/terms/OnePeriod`*, `part:enterprise/terms/ThePassage`*, `part:enterprise/terms/WhatItSaysInNumbers`* | part | in it | |
 | r···j | `web:enterprise.integrations` | T2 Analysis | `/enterprise/integrations` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r···· | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r···· | `web:enterprise.marketing` | T2 Analysis | `/enterprise/marketing` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···j | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···j | `web:enterprise.marketing` | T2 Analysis | `/enterprise/marketing` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.commerce` | T2 Analysis | `/enterprise/commerce` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r···· | `web:enterprise.treasury` | T2 Analysis | `/enterprise/treasury` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r·w·j | `web:enterprise.treasury` | T2 Analysis | `/enterprise/treasury` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.supply` | T2 Analysis | `/enterprise/supply` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r·w·j | `web:enterprise.technology` | T2 Analysis | `/enterprise/technology` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r·w·· | `web:enterprise.excellence` | T2 Analysis | `/enterprise/excellence` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r···· | `web:enterprise.settings` | T9 Settings | `/enterprise/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.settings` | T9 Settings | `/enterprise/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.events` | T3 Register | `/enterprise/events` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/hub/HubHealth` | part | in it | |
 | ····· | `web:enterprise.messages` | T11 Conversation | `/enterprise/messages` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1106,7 +1106,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.authority` | T13 Structure | `/enterprise/authority` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.trust.changeTitle`, `dialog:enterprise.trust.askTitle`, `dialog:enterprise.trust.expect` | dialog | in it | |
 | | `part:enterprise/trust/BeforeAfter`* | part | in it | |
-| r···· | `web:enterprise` | T1 Command view | `/enterprise` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···j | `web:enterprise` | T1 Command view | `/enterprise` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | rs··j | `dialog:reports.scheduleTitle@PlanAView` | dialog | components/enterprise/PlanAView.vue, on 9 pages |  |
 | ····· | `dialog:enterprise.center.refused.play` | question | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.center.refused.leaveTitle` | dialog | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
@@ -1140,87 +1140,89 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:useBudgetForms.after` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `dialog:useBudgetForms.changeTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:ViewFile` | filter | components/enterprise/ViewFile.vue, on 9 pages |  |
-| rs··· | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
+| rs··j | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
 | ····· | `steps:StepsOf@StepsOf` | steps | components/enterprise/keep/StepsOf.vue, on 2 pages, not reached: its page was not opened |  |
 | ····· | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |
 | ····· | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
 | ····· | `file:View.file` | file | `/api/v1/enterprise/views/{view}/file` |  |
 
-## Settings and administration (22 lines, 90 surfaces within them)
+## Settings and administration (22 lines, 96 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ···k· | `web:admin.recovery` | T5 Record | `/admin/recoveries/:recovery` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:admin.recovery` | T5 Record | `/admin/recoveries/:recovery` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:RecoveryPage.agree@RecoveryPage`*, `dialog:RecoveryPage.agree@RecoveryPage~2`* | question | in it | |
 | | `dialog:RecoveryPage` | dialog | in it | |
-| ····· | `web:admin.users` | T3 Register | `/admin/users` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:admin.users` | T3 Register | `/admin/users` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:UsersPage.lens` | tabs | in it | |
 | | `dialog:app.edit@UsersPage`, `dialog:admin.users.setPasswordTitle`, `dialog:admin.users.remove`, `dialog:admin.users.restoredTitle`* | dialog | in it | |
 | | `form:UsersPage`, `form:UsersPage~2` | form | in it | |
 | | `part:access/PeopleByRole`*, `part:access/PersonRecord` | part | in it | |
-| ····· | `web:admin.permissions` | T9 Settings | `/admin/permissions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···· | `web:admin.permissions` | T9 Settings | `/admin/permissions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `tabs:PermissionCenterPage.filter` | tabs | in it | |
 | | `dialog:permissions.byCompany.give` | dialog | in it | |
 | | `filter:PermissionCenterPage` | filter | in it | |
 | | `panel:PermissionCenterPage` | panel | in it | |
 | | `part:access/CompanyGrants`, `part:access/PermissionDots`*, `part:access/WhoDecides`* | part | in it | |
-| ····· | `web:admin.recoveries` | T3 Register | `/admin/recoveries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:admin.recoveries` | T3 Register | `/admin/recoveries` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:recovery.open`*, `dialog:recovery.one.withdrawTitle`, `dialog:recovery.terms.change` | dialog | in it | |
 | | `part:recovery/OpenRecovery`*, `part:recovery/WaitGate`* | part | in it | |
-| ····· | `web:admin.files` | T3 Register | `/admin/files` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···· | `web:admin.files` | T3 Register | `/admin/files` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:filesAside.destroyTitle` | dialog | in it | |
 | | `part:access/Sieve`* | part | in it | |
-| ····· | `web:admin.roles` | T9 Settings | `/admin/roles` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···· | `web:admin.roles` | T9 Settings | `/admin/roles` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.edit@RolesPage`, `dialog:app.delete@RolesPage` | dialog | in it | |
 | | `form:RolesPage` | form | in it | |
 | | `part:access/RoleMatrix`* | table | in it | |
-| | `part:access/RoleRecord` | part | in it | |
-| ····· | `web:admin.companies` | T9 Settings | `/admin/companies` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `part:access/RoleRecord`, `part:access/RoleStrip`* | part | in it | |
+| r···· | `web:admin.companies` | T9 Settings | `/admin/companies` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:app.edit@CompaniesPage` | dialog | in it | |
-| ····· | `web:admin.odoo` | T9 Settings | `/admin/odoo` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:admin.odoo` | T9 Settings | `/admin/odoo` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:admin.odoo.addAccount`, `dialog:admin.odoo.keyEndTitle`, `dialog:admin.odoo.removeAccount`, `dialog:admin.odoo.clearKey`, `dialog:admin.odoo.setup.act.goLive`* | dialog | in it | |
 | | `form:AuthorizedHosts`, `form:KeyDialog`, `form:PrivateDestination`, `form:ProtocolCard`, `form:OdooPage`, `form:OdooPage~2` | form | in it | |
 | | `steps:PrivateDestination`, `steps:SetupGuide` | steps | in it | |
 | | `part:odoo/AddConnectionDialog`, `part:odoo/ConnectionCompanies`, `part:odoo/ReleaseDifferences`, `part:odoo/RemoveConnectionDialog` | part | in it | |
-| ····· | `web:admin.sync` | T9 Settings | `/admin/sync` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:admin.sync` | T9 Settings | `/admin/sync` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:SyncPage` | filter | in it | |
 | | `part:access/DataLoom`*, `part:odoo/FirstReading`, `part:odoo/InvoiceLines` | part | in it | |
-| ····· | `web:admin.brands` | T9 Settings | `/admin/brands` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···· | `web:admin.brands` | T9 Settings | `/admin/brands` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:app.edit@BrandsPage`, `dialog:admin.brands.addMapping` | dialog | in it | |
 | | `part:access/WhatBelongs`* | part | in it | |
-| ····· | `web:admin.thresholds` | T9 Settings | `/admin/thresholds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:admin.thresholds` | T9 Settings | `/admin/thresholds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.edit@ThresholdsPage` | dialog | in it | |
 | | `part:access/WhoIsAsked`* | part | in it | |
 | ····· | `web:admin.ai` | T9 Settings | `/admin/ai` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:AiPage@AiPage`*, `dialog:AiPage@AiPage~2`* | dialog | in it | |
 | | `form:ConversationsKept`, `form:AiPage` | form | in it | |
 | | `part:access/WayThrough`* | part | in it | |
-| ····· | `web:admin.benchmarks` | T10 Comparison | `/admin/benchmarks` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:admin.benchmarks` | T10 Comparison | `/admin/benchmarks` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:access/QuestionField`* | part | in it | |
-| ····· | `web:admin.dataQuality` | T3 Register | `/admin/data-quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:access/FoundHeaps`* | part | in it | |
-| ····· | `web:admin.reconciliation` | T6 Paper | `/admin/reconciliation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:admin.dataQuality` | T3 Register | `/admin/data-quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `part:access/FiguresTouched`*, `part:access/FoundHeaps`* | part | in it | |
+| r···· | `web:admin.reconciliation` | T6 Paper | `/admin/reconciliation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ReconciliationPage` | filter | in it | |
-| | `part:access/TwoBooks`* | part | in it | |
-| ····· | `web:admin.accounts` | T9 Settings | `/admin/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `part:access/MeasureField`*, `part:access/TwoBooks`* | part | in it | |
+| r···· | `web:admin.accounts` | T9 Settings | `/admin/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:AccountCategoriesPage.side` | tabs | in it | |
 | | `filter:AccountCategoriesPage` | filter | in it | |
-| | `part:AccountRoleSheet`, `part:access/AccountBricks`* | part | in it | |
-| ····· | `web:admin.audit` | T12 Calendar and timeline | `/admin/audit` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `part:AccountRoleSheet`, `part:access/MeaningDrawers`* | part | in it | |
+| r···· | `web:admin.audit` | T12 Calendar and timeline | `/admin/audit` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:AuditLogPage` | filter | in it | |
 | | `part:access/SealedRope`* | part | in it | |
 | ····· | `web:admin.errors` | T3 Register | `/admin/errors` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ErrorsPage` | filter | in it | |
 | | `part:legal/work/LegalWorkHealth` | part | in it | |
-| ····· | `web:admin.integrations` | T9 Settings | `/admin/integrations` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···· | `web:admin.integrations` | T9 Settings | `/admin/integrations` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:IntegrationsPage.label`* | dialog | in it | |
-| ····· | `web:settings` | T9 Settings | `/settings` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `steps:ServiceTracks`* | steps | in it | |
+| | `part:access/ServiceHeld`*, `part:access/ServiceNext`* | part | in it | |
+| r···· | `web:settings` | T9 Settings | `/settings` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:settings.enableTwoFactor`, `dialog:settings.regenerate`*, `dialog:settings.secondFactor.offTitle`*, `dialog:auth.changePassword`*, `dialog:settings.federated.removeOf`*, `dialog:settings.revokeOf`, `dialog:settings.revokeAll` | dialog | in it | |
 | | `part:access/AuthenticatorSetup`*, `part:access/QrPicture`*, `part:access/RecoveryCodes`*, `part:access/SecondFactor`, `part:access/SignedInDevices`, `part:access/TwoGates`*, `part:access/WordsAndTheme` | part | in it | |
 | ····· | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (461 lines, 0 surfaces within them)
+## Between the centers (460 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1228,7 +1230,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `tabs:ProofFields.modelValue.from` | tabs | components/legal/letters/ProofFields.vue, on 5 pages |  |
 | ····· | `tabs:PaperMoney.way.key` | tabs | components/strategy/chances/PaperMoney.vue, on 2 pages |  |
 | ····· | `tabs:LaidOptions.by` | tabs | components/strategy/group/LaidOptions.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `tabs:ImportRecord.state` | tabs | components/strategy/know/ImportRecord.vue, on 2 pages |  |
+| rs··j | `tabs:ImportRecord.state` | tabs | components/strategy/know/ImportRecord.vue, on 2 pages |  |
 | ····· | `tabs:OfficeBar.store.view` | tabs | components/workforce/OfficeBar.vue |  |
 | rs·kj | `tabs:CataloguePart.group` | tabs | components/workforce/arrange/CataloguePart.vue, on 3 pages |  |
 | rs·kj | `tabs:HousePlan.floor` | tabs | components/workforce/arrange/HousePlan.vue, on 4 pages |  |
@@ -1241,25 +1243,25 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `tabs:ComingPart.days` | tabs | components/workforce/ops/ComingPart.vue, on 3 pages |  |
 | ···k· | `tabs:ChooseWho.being` | tabs | components/workforce/shared/ChooseWho.vue, on 10 pages |  |
 | ···k· | `tabs:WritePoint.kind` | tabs | components/workforce/talk/WritePoint.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ··wk· | `tabs:DecisionPage.tab` | tabs | pages/strategy/board/DecisionPage.vue, on 2 pages |  |
-| ···k· | `tabs:DecisionsPage.view` | tabs | pages/strategy/board/DecisionsPage.vue, on 2 pages |  |
-| ···k· | `tabs:SessionPage.tab` | tabs | pages/strategy/board/SessionPage.vue, on 2 pages |  |
+| rs·k· | `tabs:DecisionPage.tab` | tabs | pages/strategy/board/DecisionPage.vue, on 2 pages |  |
+| rs·k· | `tabs:DecisionsPage.view` | tabs | pages/strategy/board/DecisionsPage.vue, on 2 pages |  |
+| rs··· | `tabs:SessionPage.tab` | tabs | pages/strategy/board/SessionPage.vue, on 2 pages |  |
 | ····· | `tabs:OpportunityPage.tab` | tabs | pages/strategy/chances/OpportunityPage.vue, on 2 pages |  |
 | ····· | `tabs:PapersPage.filters.state` | tabs | pages/strategy/chances/PapersPage.vue, on 2 pages |  |
 | ····· | `tabs:PipelinePage.view` | tabs | pages/strategy/chances/PipelinePage.vue, on 2 pages |  |
-| rs··· | `tabs:BrandsPage.tab` | tabs | pages/strategy/know/BrandsPage.vue, on 2 pages |  |
+| rs··j | `tabs:BrandsPage.tab` | tabs | pages/strategy/know/BrandsPage.vue, on 2 pages |  |
 | rs··j | `tabs:KnowledgePage.tab` | tabs | pages/strategy/know/KnowledgePage.vue, on 2 pages |  |
 | rs··j | `tabs:FindsPage.filters.strength` | tabs | pages/strategy/look/FindsPage.vue, on 2 pages |  |
-| ···k· | `tabs:BriefingPage.show` | tabs | pages/strategy/office/BriefingPage.vue, on 2 pages, not reached: no press led to it |  |
-| ··wk· | `tabs:TowerPage.days@TowerPage` | tabs | pages/strategy/office/TowerPage.vue, on 2 pages, not reached: no press led to it |  |
-| ··wk· | `tabs:TowerPage.days@TowerPage~2` | tabs | pages/strategy/office/TowerPage.vue, on 2 pages, not reached: no press led to it |  |
+| rs·k· | `tabs:BriefingPage.show` | tabs | pages/strategy/office/BriefingPage.vue, on 2 pages, not reached: no press led to it |  |
+| rs·kj | `tabs:TowerPage.days@TowerPage` | tabs | pages/strategy/office/TowerPage.vue, on 2 pages, not reached: no press led to it |  |
+| rs·k· | `tabs:TowerPage.days@TowerPage~2` | tabs | pages/strategy/office/TowerPage.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `tabs:InitiativesPage.which` | tabs | pages/strategy/plans/InitiativesPage.vue, on 2 pages |  |
-| ··wk· | `tabs:PlanPage.tab` | tabs | pages/strategy/plans/PlanPage.vue, on 2 pages, not reached: no press led to it |  |
-| rsw·· | `tabs:BrandScorePage.days` | tabs | pages/strategy/presence/BrandScorePage.vue, on 2 pages |  |
-| rs··· | `tabs:ChangesPage.view` | tabs | pages/strategy/rivals/ChangesPage.vue, on 2 pages |  |
-| rs··· | `tabs:ComparisonsPage.view` | tabs | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
-| rs··· | `tabs:ComparisonsPage.asked.price` | tabs | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
-| rs··· | `tabs:CompetitorPage.tab` | tabs | pages/strategy/rivals/CompetitorPage.vue, on 2 pages |  |
+| rs··· | `tabs:PlanPage.tab` | tabs | pages/strategy/plans/PlanPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `tabs:BrandScorePage.days` | tabs | pages/strategy/presence/BrandScorePage.vue, on 2 pages |  |
+| rs··j | `tabs:ChangesPage.view` | tabs | pages/strategy/rivals/ChangesPage.vue, on 2 pages |  |
+| rs··j | `tabs:ComparisonsPage.view` | tabs | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
+| rs··j | `tabs:ComparisonsPage.asked.price` | tabs | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
+| rs··j | `tabs:CompetitorPage.tab` | tabs | pages/strategy/rivals/CompetitorPage.vue, on 2 pages |  |
 | rs·kj | `tabs:VersionsPage.floor` | tabs | pages/workforce/arrange/VersionsPage.vue, on 3 pages |  |
 | ···k· | `tabs:ProjectsPage.isOver` | tabs | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
 | ···k· | `tabs:MemoryPage.part` | tabs | pages/workforce/memory/MemoryPage.vue, on 3 pages |  |
@@ -1268,17 +1270,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `tabs:SchedulesPage.tab` | tabs | pages/workforce/ops/SchedulesPage.vue, on 3 pages |  |
 | ···k· | `tabs:TowerPage.view` | tabs | pages/workforce/ops/TowerPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `tabs:EmployeePage.tab` | tabs | pages/workforce/people/EmployeePage.vue, on 3 pages |  |
-| ···k· | `tabs:MyWorkPage.group.what` | tabs | pages/workforce/people/MyWorkPage.vue, on 3 pages |  |
 | ···k· | `tabs:OrganisationPage.way` | tabs | pages/workforce/people/OrganisationPage.vue, on 3 pages |  |
 | ···k· | `tabs:ModelsPage.shown.id` | tabs | pages/workforce/quality/ModelsPage.vue, on 3 pages |  |
 | rs·kj | `tabs:SkillsPage.filters.stands` | tabs | pages/workforce/skills/SkillsPage.vue, on 3 pages |  |
 | rs··j | `tabs:TemplatesPage.which` | tabs | pages/workforce/studio/TemplatesPage.vue, on 3 pages |  |
-| ···k· | `tabs:MeetingsPage.part` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
-| ···k· | `tabs:MessagesPage.box` | tabs | pages/workforce/talk/MessagesPage.vue, on 3 pages |  |
+| ···k· | `tabs:MeetingsPage.part@MeetingsPage` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
+| ···k· | `tabs:MeetingsPage.part@MeetingsPage~2` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
+| ···k· | `tabs:MessagesPage.box` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
 | ···k· | `tabs:WorkPage.shown` | tabs | pages/workforce/work/WorkPage.vue, on 3 pages |  |
 | ····· | `dialog:reauth.title` | dialog | components/ReauthDialog.vue |  |
 | ····· | `dialog:CenterNavSheet` | dialog | components/center/CenterNavSheet.vue |  |
-| ···k· | `dialog:CenterSwitch` | dialog | components/center/CenterSwitch.vue, on 3 pages |  |
+| rs·kj | `dialog:CenterSwitch` | dialog | components/center/CenterSwitch.vue, on 3 pages |  |
 | ····· | `dialog:strategy.web.several.title` | dialog | components/center/SeveralCompanies.vue |  |
 | ····· | `dialog:strategy.web.view.shownFor` | dialog | components/center/ViewSheet.vue |  |
 | ····· | `dialog:Stacks.read@Stacks` | question | components/charts/Stacks.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
@@ -1288,18 +1290,18 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:legal.books.rights.close` | dialog | components/legal/entity/ClosedAccounts.vue, on 2 pages |  |
 | rs··j | `dialog:legal.books.rights.open` | question | components/legal/entity/ClosedAccounts.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:legal.handOver.title` | dialog | components/legal/work/HandOver.vue, on 21 pages |  |
-| ··w·· | `dialog:planning.refuse` | dialog | components/planning/WaitingRequest.vue, on 3 pages |  |
-| rs··· | `dialog:DecisionBar.press` | dialog | components/strategy/DecisionBar.vue, on 33 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·· | `dialog:planning.refuse` | dialog | components/planning/WaitingRequest.vue, on 3 pages |  |
+| rs··j | `dialog:DecisionBar.press` | dialog | components/strategy/DecisionBar.vue, on 33 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:strategy.parts.evidence.openOf@EvidenceDialog` | dialog | components/strategy/EvidenceDialog.vue, on 14 pages |  |
-| rs··· | `dialog:strategy.parts.lawLink.noteTitle` | dialog | components/strategy/LawLink.vue, on 4 pages |  |
-| rs··· | `dialog:strategy.parts.lawLink.away` | question | components/strategy/LawLink.vue, on 4 pages, not reached: no press led to it |  |
+| rs··j | `dialog:strategy.parts.lawLink.noteTitle` | dialog | components/strategy/LawLink.vue, on 4 pages |  |
+| rs··j | `dialog:strategy.parts.lawLink.away` | question | components/strategy/LawLink.vue, on 4 pages, not reached: no press led to it |  |
 | ····· | `dialog:strategy.web.saved.title` | dialog | components/strategy/SavedViews.vue |  |
-| ···k· | `dialog:strategy.board.inbox.putOff` | dialog | components/strategy/board/BoardInbox.vue, on 2 pages |  |
-| ···k· | `dialog:strategy.board.inbox.bring` | dialog | components/strategy/board/BoardInbox.vue, on 2 pages |  |
-| ···k· | `dialog:strategy.board.inbox.acts.*` | question | components/strategy/board/BoardInbox.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:BoardInbox.doIt` | question | components/strategy/board/BoardInbox.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| rs··· | `dialog:strategy.board.calibration.take` | dialog | components/strategy/board/CalibrationRows.vue, on 2 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:LessonRows.review` | dialog | components/strategy/board/LessonRows.vue, on 3 pages, not reached: it is called by a name the source does not say |  |
+| rs·k· | `dialog:strategy.board.inbox.putOff` | dialog | components/strategy/board/BoardInbox.vue, on 2 pages |  |
+| rs·k· | `dialog:strategy.board.inbox.bring` | dialog | components/strategy/board/BoardInbox.vue, on 2 pages |  |
+| rs·k· | `dialog:strategy.board.inbox.acts.*` | question | components/strategy/board/BoardInbox.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `dialog:BoardInbox.doIt` | question | components/strategy/board/BoardInbox.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
+| rs··j | `dialog:strategy.board.calibration.take` | dialog | components/strategy/board/CalibrationRows.vue, on 2 pages, not reached: no press led to it |  |
+| rs·k· | `dialog:LessonRows.review` | dialog | components/strategy/board/LessonRows.vue, on 3 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:strategy.board.report.title` | dialog | components/strategy/board/ResearchReport.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.fetch.lists.add` | dialog | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.fetch.lists.removeOne` | dialog | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
@@ -1308,31 +1310,31 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:strategy.guard.ways.chooseTitle` | dialog | components/strategy/guard/IncidentWays.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.know.papers.bringTitle` | dialog | components/strategy/know/BroughtPapers.vue, on 3 pages |  |
 | rs··j | `dialog:strategy.know.imports.bringTitle` | dialog | components/strategy/know/BroughtTables.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.parts.evidence.openOf@ConflictPairs` | dialog | components/strategy/know/ConflictPairs.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.parts.evidence.openOf@ConflictPairs` | dialog | components/strategy/know/ConflictPairs.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.know.fact.askTitle` | dialog | components/strategy/know/FactRecord.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.know.versions.makeTitle` | dialog | components/strategy/know/ProfileVersions.vue, on 2 pages |  |
 | ····· | `dialog:strategy.markets.entry.giveTitle` | dialog | components/strategy/markets/EntryAsks.vue, on 2 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:strategy.office.office.addReport` | dialog | components/strategy/office/MeetingReports.vue, on 2 pages, not reached: no press led to it |  |
-| ···k· | `dialog:strategy.office.write.title` | dialog | components/strategy/office/WriteBrief.vue, on 4 pages |  |
-| ···k· | `dialog:strategy.cso.officer.mandate.write` | dialog | components/strategy/officer/OfficerMandate.vue, on 2 pages, not reached: no press led to it |  |
-| rsw·· | `dialog:strategy.presence.advice.edit` | dialog | components/strategy/presence/AdviceDraft.vue, on 2 pages |  |
-| rsw·· | `dialog:strategy.presence.advice.word` | dialog | components/strategy/presence/AdviceDraft.vue, on 2 pages |  |
-| rsw·· | `dialog:strategy.presence.advice.giveTitle` | dialog | components/strategy/presence/AdviceRecord.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.presence.channels.bringTitle` | dialog | components/strategy/presence/ChannelStatistics.vue, on 2 pages |  |
-| rs··· | `dialog:ResponseChoices.actsOn@ResponseChoices` | dialog | components/strategy/rivals/ResponseChoices.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| rs··· | `dialog:ResponseChoices.actsOn@ResponseChoices~2` | dialog | components/strategy/rivals/ResponseChoices.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| rs··· | `dialog:strategy.rivals.item.enterPrice` | dialog | components/strategy/rivals/RivalItem.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.rivals.item.match` | dialog | components/strategy/rivals/RivalItem.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.rivals.items.add` | dialog | components/strategy/rivals/RivalItems.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.rivals.overview.changeKind` | dialog | components/strategy/rivals/RivalOverview.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.rivals.overview.changeTerms` | dialog | components/strategy/rivals/RivalOverview.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.rivals.read.add` | dialog | components/strategy/rivals/RivalPages.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.rivals.seen.add` | dialog | components/strategy/rivals/RivalSightings.vue, on 2 pages |  |
+| rs·k· | `dialog:strategy.office.office.addReport` | dialog | components/strategy/office/MeetingReports.vue, on 2 pages |  |
+| rs·kj | `dialog:strategy.office.write.title` | dialog | components/strategy/office/WriteBrief.vue, on 4 pages |  |
+| rs·k· | `dialog:strategy.cso.officer.mandate.write` | dialog | components/strategy/officer/OfficerMandate.vue, on 2 pages, not reached: no press led to it |  |
+| rsw·j | `dialog:strategy.presence.advice.edit` | dialog | components/strategy/presence/AdviceDraft.vue, on 2 pages |  |
+| rsw·j | `dialog:strategy.presence.advice.word` | dialog | components/strategy/presence/AdviceDraft.vue, on 2 pages |  |
+| rsw·j | `dialog:strategy.presence.advice.giveTitle` | dialog | components/strategy/presence/AdviceRecord.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.presence.channels.bringTitle` | dialog | components/strategy/presence/ChannelStatistics.vue, on 2 pages |  |
+| rs··j | `dialog:ResponseChoices.actsOn@ResponseChoices` | dialog | components/strategy/rivals/ResponseChoices.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
+| rs··j | `dialog:ResponseChoices.actsOn@ResponseChoices~2` | dialog | components/strategy/rivals/ResponseChoices.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
+| rs··j | `dialog:strategy.rivals.item.enterPrice` | dialog | components/strategy/rivals/RivalItem.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.rivals.item.match` | dialog | components/strategy/rivals/RivalItem.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.rivals.items.add` | dialog | components/strategy/rivals/RivalItems.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.rivals.overview.changeKind` | dialog | components/strategy/rivals/RivalOverview.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.rivals.overview.changeTerms` | dialog | components/strategy/rivals/RivalOverview.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.rivals.read.add` | dialog | components/strategy/rivals/RivalPages.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.rivals.seen.add` | dialog | components/strategy/rivals/RivalSightings.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.spend.everybody.limits` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.spend.still.pauseAll` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.spend.everybody.formTitle` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
 | rs··j | `dialog:EveryCompany` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages, not reached: it is called by a name the source does not say |  |
-| rs··· | `dialog:strategy.spend.advice.acceptTitle` | dialog | components/strategy/spend/ModelAdvice.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:strategy.spend.advice.acceptTitle` | dialog | components/strategy/spend/ModelAdvice.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:strategy.spend.budgets.*` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:strategy.spend.budgets.*Title` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:strategy.spend.still.pauseTitle` | dialog | components/strategy/spend/SpendSignal.vue, on 2 pages |  |
@@ -1350,7 +1352,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `dialog:workforce.arrange.workshop.dropTitle` | question | components/workforce/arrange/Workshop.vue, on 3 pages |  |
 | ···k· | `dialog:workforce.cost.division.change` | dialog | components/workforce/cost/DivisionPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.memory.terms.title` | dialog | components/workforce/memory/TermsPart.vue, on 3 pages |  |
-| ···k· | `dialog:workforce.office.legend.title` | dialog | components/workforce/office/CountsBar.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ···k· | `dialog:workforce.office.legend.title` | dialog | components/workforce/office/StandingLegend.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.chief.project.older` | dialog | components/workforce/plan/VersionsPart.vue, on 3 pages |  |
 | ···k· | `dialog:workforce.parts.rest.title.*` | dialog | components/workforce/shared/RestDialog.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:StopDialog` | dialog | components/workforce/shared/StopDialog.vue, on 4 pages |  |
@@ -1366,20 +1368,20 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:workforce.talk.call.inviteTitle` | dialog | components/workforce/talk/InviteMore.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:strategy.plans.points.form.openTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
 | ····· | `dialog:strategy.plans.points.form.changeTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
-| ···k· | `dialog:strategy.board.form.begin` | dialog | composables/useBoardForms.js, on 5 pages |  |
-| ···k· | `dialog:strategy.board.form.change` | dialog | composables/useBoardForms.js, on 5 pages |  |
-| ···k· | `dialog:strategy.board.form.wording` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:strategy.board.form.optionChange` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:strategy.board.form.money` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:strategy.board.form.drop` | question | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:strategy.board.form.assumptions` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:strategy.board.form.weights` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:strategy.board.form.choice` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:strategy.board.form.task` | dialog | composables/useBoardForms.js, on 5 pages |  |
-| ···k· | `dialog:strategy.board.form.outcome@useBoardForms` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:strategy.board.form.outcome@useBoardForms~2` | question | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:strategy.board.form.lesson` | dialog | composables/useBoardForms.js, on 5 pages |  |
-| ···k· | `dialog:strategy.office.acts.followUpTitle` | dialog | composables/useBriefWork.js, on 4 pages |  |
+| rs··j | `dialog:strategy.board.form.begin` | dialog | composables/useBoardForms.js, on 5 pages |  |
+| rs··· | `dialog:strategy.board.form.change` | dialog | composables/useBoardForms.js, on 5 pages |  |
+| rs··· | `dialog:strategy.board.form.wording` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.board.form.optionChange` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.board.form.money` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.board.form.drop` | question | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.board.form.assumptions` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.board.form.weights` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.board.form.choice` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.board.form.task` | dialog | composables/useBoardForms.js, on 5 pages |  |
+| rs··· | `dialog:strategy.board.form.outcome@useBoardForms` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.board.form.outcome@useBoardForms~2` | question | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.board.form.lesson` | dialog | composables/useBoardForms.js, on 5 pages |  |
+| rs·k· | `dialog:strategy.office.acts.followUpTitle` | dialog | composables/useBriefWork.js, on 4 pages |  |
 | ····· | `dialog:strategy.group.form.changeTitle` | dialog | composables/useCapitalForms.js, on 3 pages |  |
 | ····· | `dialog:strategy.chances.form.begin` | dialog | composables/useChanceForms.js, on 4 pages |  |
 | ····· | `dialog:strategy.chances.form.plan` | dialog | composables/useChanceForms.js, on 4 pages |  |
@@ -1389,7 +1391,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:strategy.chances.form.join` | dialog | composables/useChanceForms.js, on 4 pages |  |
 | ····· | `dialog:strategy.chances.form.countedNote` | dialog | composables/useChanceForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:strategy.chances.form.outcome` | dialog | composables/useChanceForms.js, on 4 pages |  |
-| ····· | `dialog:legal.closing.people.takeBack` | dialog | composables/useCompanyGrants.js, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:legal.closing.people.takeBack` | dialog | composables/useCompanyGrants.js, on 2 pages |  |
 | ···k· | `dialog:workforce.people.department.addTitle` | dialog | composables/useDepartmentForms.js, on 3 pages |  |
 | ···k· | `dialog:workforce.people.department.changeTitle` | dialog | composables/useDepartmentForms.js, on 3 pages |  |
 | ···k· | `dialog:workforce.people.department.closeTitle` | dialog | composables/useDepartmentForms.js, on 3 pages |  |
@@ -1452,21 +1454,21 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:workforce.people.person.leaveTitle` | dialog | composables/usePeopleActs.js, on 5 pages |  |
 | ···k· | `dialog:workforce.people.person.handTitle` | dialog | composables/usePeopleActs.js, on 5 pages |  |
 | ···k· | `dialog:workforce.people.person.leftOver` | question | composables/usePeopleActs.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| ··wk· | `dialog:strategy.plans.form.dropTitle` | question | composables/usePlanForms.js, on 3 pages |  |
-| ··wk· | `dialog:strategy.plans.form.beginTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
-| ··wk· | `dialog:strategy.plans.form.questionTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
-| ··wk· | `dialog:strategy.plans.form.frameTitle` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:strategy.plans.form.themesTitle` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:strategy.plans.form.objectiveChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:strategy.plans.form.resultChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:strategy.plans.form.workChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:strategy.plans.form.projectTitle` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:strategy.plans.form.assumptionChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:strategy.plans.form.riskChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
-| ··wk· | `dialog:strategy.plans.form.stepTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
-| ··wk· | `dialog:strategy.plans.form.countTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
-| ··wk· | `dialog:strategy.plans.form.taskTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
-| ··wk· | `dialog:strategy.plans.form.linkTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.dropTitle` | question | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.beginTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.questionTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.frameTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.themesTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.objectiveChange` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.resultChange` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.workChange` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.projectTitle` | dialog | composables/usePlanForms.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `dialog:strategy.plans.form.assumptionChange` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.riskChange` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.stepTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.countTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.taskTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.plans.form.linkTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
 | ···k· | `dialog:workforce.chief.acts.acceptTitle` | question | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.chief.acts.ask_for_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
 | ···k· | `dialog:workforce.chief.acts.refuse` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1476,14 +1478,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:workforce.chief.acts.decide_no` | dialog | composables/useProjectActs.js, on 3 pages |  |
 | ···k· | `dialog:workforce.chief.acts.outcome` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.chief.acts.cancel` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| rs··· | `dialog:useRegisterForms.changing` | dialog | composables/useRegisterForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| rs··· | `dialog:strategy.know.form.addBrand` | dialog | composables/useRegisterForms.js, on 5 pages |  |
-| rs··· | `dialog:strategy.know.form.addOffer` | dialog | composables/useRegisterForms.js, on 5 pages |  |
-| rs··· | `dialog:strategy.know.form.changePrice` | dialog | composables/useRegisterForms.js, on 5 pages |  |
-| rs··· | `dialog:strategy.know.form.addAsset` | dialog | composables/useRegisterForms.js, on 5 pages |  |
-| rs··· | `dialog:strategy.know.form.giveRole` | dialog | composables/useRegisterForms.js, on 5 pages |  |
-| rs··· | `dialog:strategy.know.form.changeRole` | dialog | composables/useRegisterForms.js, on 5 pages |  |
-| rs··· | `dialog:strategy.know.form.endRole` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| rs··j | `dialog:strategy.know.form.change` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| rs··j | `dialog:strategy.know.form.addBrand` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| rs··j | `dialog:strategy.know.form.addOffer` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| rs··j | `dialog:strategy.know.form.changePrice` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| rs··j | `dialog:strategy.know.form.addAsset` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| rs··j | `dialog:strategy.know.form.giveRole` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| rs··j | `dialog:strategy.know.form.changeRole` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| rs··j | `dialog:strategy.know.form.endRole` | dialog | composables/useRegisterForms.js, on 5 pages |  |
 | ···k· | `dialog:form.addTitle` | dialog | composables/useScheduleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:fits.takeTitle` | dialog | composables/useScheduleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:form.changeTitle` | dialog | composables/useScheduleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
@@ -1511,7 +1513,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:strategy.guard.guardian.settings` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
 | ····· | `dialog:strategy.guard.guardian.limits` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.look.exclusions.add` | dialog | pages/strategy/look/ExclusionsPage.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.look.find.sameTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:strategy.look.find.sameTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:strategy.look.find.correctTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.look.item.change` | dialog | pages/strategy/look/WatchedPage.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.look.watch.changeList` | dialog | pages/strategy/look/WatchlistPage.vue, on 2 pages |  |
@@ -1519,9 +1521,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:strategy.look.watch.newList` | dialog | pages/strategy/look/WatchlistsPage.vue, on 2 pages |  |
 | ····· | `dialog:strategy.markets.expansion.choose` | dialog | pages/strategy/markets/ExpansionPage.vue, on 2 pages |  |
 | ····· | `dialog:strategy.markets.market.setAsideTitle` | dialog | pages/strategy/markets/MarketsPage.vue, on 2 pages |  |
-| ··wk· | `dialog:strategy.plans.list.compareTitle` | dialog | pages/strategy/plans/PlansPage.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.presence.mentions.addTitle` | dialog | pages/strategy/presence/ReputationPage.vue, on 2 pages |  |
-| rs··· | `dialog:strategy.rivals.directory.name` | dialog | pages/strategy/rivals/CompetitorsPage.vue, on 2 pages |  |
+| rs·k· | `dialog:strategy.plans.list.compareTitle` | dialog | pages/strategy/plans/PlansPage.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.presence.mentions.addTitle` | dialog | pages/strategy/presence/ReputationPage.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.rivals.directory.name` | dialog | pages/strategy/rivals/CompetitorsPage.vue, on 2 pages |  |
 | rs·kj | `dialog:workforce.academy.remarks.act.title` | dialog | pages/workforce/academy/FeedbackPage.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.academy.exercises.add` | question | pages/workforce/academy/FeedbackPage.vue, on 3 pages |  |
 | rs·kj | `dialog:VersionsPage.backTitle` | dialog | pages/workforce/arrange/VersionsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1560,7 +1562,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
 | ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
 | ····· | `filter:SortField` | filter | components/SortField.vue, on 5 pages |  |
-| ····· | `filter:TablePager` | filter | components/TablePager.vue, on 144 pages |  |
+| ····· | `filter:TablePager` | filter | components/TablePager.vue, on 145 pages |  |
 | ····· | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
 | ····· | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
@@ -1569,45 +1571,45 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 268 pages |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 258 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
-| rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages, not reached: its page has more to press than one visit presses |  |
+| rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:PeriodPicker` | filter | components/legal/PeriodPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:PickField` | filter | components/legal/PickField.vue, on 265 pages |  |
 | ····· | `filter:PickSeveral` | filter | components/legal/PickSeveral.vue, on 271 pages |  |
 | ····· | `form:PlainForm` | form | components/legal/PlainForm.vue, on 20 pages |  |
-| ····· | `filter:SearchField` | filter | components/legal/SearchField.vue, on 61 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `filter:SearchField` | filter | components/legal/SearchField.vue, on 62 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:ViewChoices` | filter | components/legal/ViewChoices.vue, on 423 pages |  |
 | ····· | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
-| ···k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
-| ····· | `steps:Stations` | steps | components/marks/Stations.vue, on 15 pages |  |
+| rs·k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
+| ····· | `steps:Stations` | steps | components/marks/Stations.vue, on 16 pages |  |
 | ····· | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
 | ····· | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |
-| ···k· | `filter:DecisionList` | filter | components/strategy/board/DecisionList.vue, on 2 pages |  |
-| ··wk· | `filter:DecisionVersions` | filter | components/strategy/board/DecisionVersions.vue, on 2 pages |  |
-| ···k· | `filter:RequestList` | filter | components/strategy/board/RequestList.vue, on 2 pages |  |
+| rs·k· | `filter:DecisionList` | filter | components/strategy/board/DecisionList.vue, on 2 pages |  |
+| rs·k· | `filter:DecisionVersions` | filter | components/strategy/board/DecisionVersions.vue, on 2 pages |  |
+| rs·k· | `filter:RequestList` | filter | components/strategy/board/RequestList.vue, on 2 pages |  |
 | ····· | `filter:ChanceFilters` | filter | components/strategy/chances/ChanceFilters.vue, on 2 pages |  |
 | ····· | `filter:PerformanceBeside` | filter | components/strategy/group/PerformanceBeside.vue, on 2 pages |  |
-| rs··· | `filter:AssetList` | filter | components/strategy/know/AssetList.vue, on 2 pages |  |
-| rs··· | `filter:BrandList` | filter | components/strategy/know/BrandList.vue, on 2 pages |  |
+| rs··j | `filter:AssetList` | filter | components/strategy/know/AssetList.vue, on 2 pages |  |
+| rs··j | `filter:BrandList` | filter | components/strategy/know/BrandList.vue, on 2 pages |  |
 | rs··j | `filter:FactTable` | filter | components/strategy/know/FactTable.vue, on 2 pages |  |
 | rs··j | `form:ImportRecord` | form | components/strategy/know/ImportRecord.vue, on 2 pages |  |
-| rs··· | `filter:OfferList` | filter | components/strategy/know/OfferList.vue, on 2 pages |  |
-| ···k· | `steps:QuestionList` | steps | components/strategy/know/QuestionList.vue, on 2 pages |  |
-| ···k· | `panel:QuestionPanel` | panel | components/strategy/know/QuestionPanel.vue, on 2 pages |  |
-| rs··· | `filter:VersionRecord` | filter | components/strategy/know/VersionRecord.vue, on 2 pages |  |
+| rs··j | `filter:OfferList` | filter | components/strategy/know/OfferList.vue, on 2 pages |  |
+| rs·kj | `steps:QuestionList` | steps | components/strategy/know/QuestionList.vue, on 2 pages |  |
+| rs·kj | `panel:QuestionPanel` | panel | components/strategy/know/QuestionPanel.vue, on 2 pages |  |
+| rs··j | `filter:VersionRecord` | filter | components/strategy/know/VersionRecord.vue, on 2 pages |  |
 | ····· | `filter:MarketSeries` | filter | components/strategy/markets/MarketSeries.vue, on 2 pages |  |
 | ····· | `filter:MarketWords` | filter | components/strategy/markets/MarketWords.vue, on 2 pages |  |
-| ···k· | `filter:BriefRhythms` | filter | components/strategy/office/BriefRhythms.vue, on 2 pages |  |
-| rsw·· | `steps:AdviceRecord` | steps | components/strategy/presence/AdviceRecord.vue, on 2 pages |  |
-| rs··· | `filter:PresenceList` | filter | components/strategy/presence/PresenceList.vue, on 6 pages |  |
-| rs··· | `filter:SitePages` | filter | components/strategy/presence/SitePages.vue, on 2 pages |  |
-| rs··· | `filter:ChangeList` | filter | components/strategy/rivals/ChangeList.vue, on 3 pages |  |
-| rs··· | `filter:MatchList` | filter | components/strategy/rivals/MatchList.vue, on 2 pages |  |
-| rs··· | `filter:OutlookList` | filter | components/strategy/rivals/OutlookList.vue, on 3 pages |  |
-| rs··· | `filter:ResponseList` | filter | components/strategy/rivals/ResponseList.vue, on 2 pages |  |
+| rs·k· | `filter:BriefRhythms` | filter | components/strategy/office/BriefRhythms.vue, on 2 pages |  |
+| rsw·j | `steps:AdviceRecord` | steps | components/strategy/presence/AdviceRecord.vue, on 2 pages |  |
+| rs··j | `filter:PresenceList` | filter | components/strategy/presence/PresenceList.vue, on 6 pages |  |
+| rs··j | `filter:SitePages` | filter | components/strategy/presence/SitePages.vue, on 2 pages |  |
+| rs··j | `filter:ChangeList` | filter | components/strategy/rivals/ChangeList.vue, on 3 pages |  |
+| rs··j | `filter:MatchList` | filter | components/strategy/rivals/MatchList.vue, on 2 pages |  |
+| rs··j | `filter:OutlookList` | filter | components/strategy/rivals/OutlookList.vue, on 3 pages |  |
+| rs··j | `filter:ResponseList` | filter | components/strategy/rivals/ResponseList.vue, on 2 pages |  |
 | ····· | `steps:FormSteps` | steps | components/ui/FormSteps.vue, not reached: it is no part of a page |  |
 | ····· | `filter:MoneyInput` | filter | components/ui/MoneyInput.vue, on 265 pages |  |
 | ····· | `form:KeptViews` | form | components/workforce/KeptViews.vue |  |
@@ -1651,14 +1653,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:ComparePage@ComparePage` | filter | pages/strategy/group/ComparePage.vue, on 2 pages |  |
 | ····· | `filter:IncidentsPage` | filter | pages/strategy/guard/IncidentsPage.vue, on 2 pages |  |
 | ····· | `filter:RemediesPage` | filter | pages/strategy/guard/RemediesPage.vue, on 2 pages |  |
-| ···k· | `filter:OnboardingPage` | filter | pages/strategy/know/OnboardingPage.vue, on 2 pages |  |
+| rs·k· | `filter:OnboardingPage` | filter | pages/strategy/know/OnboardingPage.vue, on 2 pages |  |
 | rs··j | `filter:FindsPage` | filter | pages/strategy/look/FindsPage.vue, on 2 pages |  |
 | rs··j | `filter:ResearchPage` | filter | pages/strategy/look/ResearchPage.vue, on 2 pages |  |
-| ···k· | `filter:BriefingsPage` | filter | pages/strategy/office/BriefingsPage.vue, on 2 pages |  |
-| ··wk· | `form:OfficePage` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
+| rs·kj | `filter:BriefingsPage` | filter | pages/strategy/office/BriefingsPage.vue, on 2 pages |  |
+| rs·k· | `form:OfficePage` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
 | ···k· | `form:AskPage` | form | pages/workforce/chief/AskPage.vue, on 3 pages |  |
 | ···k· | `filter:ProjectsPage` | filter | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
-| ···k· | `panel:ApprovalPage` | panel | pages/workforce/gov/ApprovalPage.vue, on 3 pages |  |
 | ···k· | `filter:ApprovalsPage` | filter | pages/workforce/gov/ApprovalsPage.vue, on 3 pages |  |
 | ···k· | `filter:TrailPage` | filter | pages/workforce/gov/TrailPage.vue, on 3 pages |  |
 | ···k· | `panel:MemoryItemPage` | panel | pages/workforce/memory/MemoryItemPage.vue, on 3 pages |  |

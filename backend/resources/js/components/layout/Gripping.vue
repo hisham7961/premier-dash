@@ -29,6 +29,8 @@ const props = defineProps({
     besideFirst: Boolean,
     /** In a `bay`: the pieces under the lead are as wide as each other, where the first has no more to say than the next. */
     even: Boolean,
+    /** The pieces under the one beside stand over each other and not next to each other: for two that say a line or two each. */
+    stacked: Boolean,
     /** The least height of each row. */
     rows: { type: Array, default: () => [200, 208] },
 });
@@ -49,7 +51,7 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 </script>
 
 <template>
-  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
+  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even, 'gripping--stacked': stacked }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
     <div v-if="$slots.beside && besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
     <div class="gripping__lead"><slot name="lead" :grips="$slots.beside ? LEAD[form]() : {}" /></div>
     <div v-if="$slots.beside && !besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
@@ -83,6 +85,8 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
  * well, so the corner is cut from the box and not from the drawing alone, round where the drawing is round. Nothing else of it is cut, neither its shade nor what
  * opens out of it.
  */
+/* A menu that opens out of a piece lies over the pieces after it. */
+.gripping > div:has(.drop__panel) { position: relative; z-index: 2; }
 .is-gripping > .gripping__beside:has(+ .gripping__lead) { position: relative; z-index: 1; }
 .is-gripping.gripping--step > .gripping__beside:not(:has([aria-expanded='true'])) { --far: 2000px; --in: calc(var(--reach) - 5px); --under: 87px; clip-path: polygon(calc(-1 * var(--far)) calc(-1 * var(--far)), calc(100% + var(--far)) calc(-1 * var(--far)), calc(100% + var(--far)) calc(100% + var(--far)), calc(-1 * var(--far)) calc(100% + var(--far)), calc(-1 * var(--far)) 100%, calc(var(--in)) 100%, calc(var(--in)) calc(var(--under) + 28px), calc(var(--in) - 28px) var(--under), calc(-1 * var(--far)) var(--under)); }
 [dir='rtl'] .is-gripping.gripping--step > .gripping__beside:not(:has([aria-expanded='true'])) { clip-path: polygon(calc(100% - (-1 * var(--far))) calc(-1 * var(--far)), calc(100% - (100% + var(--far))) calc(-1 * var(--far)), calc(100% - (100% + var(--far))) calc(100% + var(--far)), calc(100% - (-1 * var(--far))) calc(100% + var(--far)), calc(100% - (-1 * var(--far))) 100%, calc(100% - (var(--in))) 100%, calc(100% - (var(--in))) calc(var(--under) + 28px), calc(100% - (var(--in) - 28px)) var(--under), calc(100% - (-1 * var(--far))) var(--under)); }
@@ -95,6 +99,8 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 .is-gripping.gripping--step > .gripping__others { grid-column: calc(var(--lead-wide) + 1) / -1; grid-row: 2; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
 .is-gripping.gripping--step > .gripping__others > :deep(:first-child:nth-last-child(2)) { grid-column: span 3 !important; }
 .is-gripping.gripping--step > .gripping__others > :deep(:last-child:nth-child(2)) { grid-column: span 2 !important; }
+.is-gripping.gripping--step.gripping--stacked > .gripping__others { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
+.is-gripping.gripping--step.gripping--stacked > .gripping__others > :deep(:nth-child(n):nth-last-child(n)) { grid-column: 1 / -1 !important; }
 
 .is-gripping.gripping--step:not(:has(> .gripping__beside)) > .gripping__others { grid-column: 1 / -1; }
 

@@ -53,6 +53,18 @@ test('a tower without a card, a line or a matter says which of them is missing, 
     view.close();
 });
 
+test('what waits for somebody else is not called a matter of this reader, and does not stand on the signal', async () => {
+    const { data } = read('office-tower');
+    const first = data.waiting.first.map((one) => ({ ...one, is_theirs: false }));
+    const view = await open('/strategy?entity=7', { [`${AT}/tower`]: { data: { ...data, waiting: { ...data.waiting, first } } } });
+
+    assert.match(view.text(), /waits for somebody else/i);
+    assert.doesNotMatch(view.text(), /What waits for you/);
+    assert.equal(view.all('.on-signal').length, 0);
+    assert.ok(view.all('a').some((one) => String(one.props.href).startsWith('/strategy/decisions') && one.text().includes('All that waits')));
+    view.close();
+});
+
 test('a list that does not hold all that waits says so, also where no more than it holds were counted', async () => {
     const { data } = read('office-tower');
     const tower = (waiting) => ({ [`${AT}/tower`]: { data: { ...data, waiting: { ...data.waiting, ...waiting } } } });
@@ -92,6 +104,7 @@ test('taking a brief on is one press, and a point becomes a task or a question t
     assert.equal(sent(view, '/acknowledge').length, 1);
 
     const point = 'Follow up: Dar Al Noor lowered the price of its gift boxes from 18.500 KWD to 14.900 KWD.';
+    await view.click(point.replace('Follow up', 'More about'));
     await view.click(point);
     await view.fill('What should come of it?', 'task');
     await view.fill('What has to be done', 'Look at our own price');
@@ -127,11 +140,11 @@ test('a brief that is not this company\'s is not here', async () => {
     view.close();
 });
 
-test('the page of the day puts what is critical first, and taking it on is asked for that one alone', async () => {
+test('the page of the day leads with what the day came to, then what is critical, and taking it on is asked for that one alone', async () => {
     const view = await open('/strategy/briefing?entity=7', { [`POST ${AT}/briefs/12/acknowledge`]: { data: {} } });
     const text = view.text();
 
-    assert.ok(text.indexOf('Critical in the last two days') < text.indexOf('Points in this brief'));
+    assert.ok(text.indexOf('Points in this brief') >= 0 && text.indexOf('Points in this brief') < text.indexOf('Critical in the last two days'));
     assert.match(text, /Hamad Al-Mutairi took it on/);
     await view.click('Take it on: Sales of the shop fell three weeks in a row, 22% below the weeks before.');
     assert.equal(view.asked.filter(({ path, method }) => method === 'POST' && path === `${AT}/briefs/12/acknowledge`).length, 1);
@@ -170,6 +183,7 @@ test('a brief says how many points of a part it leaves out, and the meeting whic
     const name = (text) => ({ key: 'x', text, text_ar: text });
     Object.assign(meeting.data.answers.find(({ key }) => key === 'missing').not_known, { lines_with_gaps: [name('Net sales')], sources: [{ source: 'invoices', state: 'failed', last_read: null, name: name('Invoices'), state_said: name('reading fails') }] });
     const office = await open('/strategy/office?entity=7&meeting=3', { [`${AT}/meetings/3`]: meeting });
+    await office.click(office.all('button').map((one) => one.text().trim()).find((said) => said.startsWith('Which evidence is missing?')));
     assert.match(office.text(), /not known in the line of: Net sales[\s\S]*Invoices: reading fails/);
     office.close();
 });
@@ -220,10 +234,15 @@ test('the list narrows, opens and tells what was sent and by which way it did no
     const view = await open('/strategy/briefings?entity=7');
     assert.match(view.text(), /Phone: not set up here/);
     assert.match(view.text(), /E-mail: failed/);
-    // Two grave ones of neighbouring days are told apart by what they are about.
-    assert.match(view.text(), /Critical event, 21 December 2026\s*The site with our price list stopped answering\./);
+    // Two grave ones of neighbouring days are told apart by what they are about, which leads the row.
+    assert.match(view.text(), /The site with our price list stopped answering\.\s*Critical event, 21 December 2026/);
     await view.click('Weekly');
-    assert.equal(view.asked.filter(({ path }) => path === `${AT}/briefs`).at(-1).query.get('kind'), 'weekly');
+    const lists = () => view.asked.filter(({ path, query }) => path === `${AT}/briefs` && query.get('per_page') !== '1');
+    assert.equal(lists().at(-1).query.get('kind'), 'weekly');
+    // The block of those nobody took on counts within the same kind, and a press on it lists them.
+    assert.deepEqual(['kind', 'answered'].map((key) => view.asked.filter(({ path, query }) => path === `${AT}/briefs` && query.get('per_page') === '1').at(-1).query.get(key)), ['weekly', 'no']);
+    await view.fire(view.all('button').find((one) => String(one.props.class).includes('reg__wait')), 'click');
+    assert.deepEqual(['kind', 'answered'].map((key) => lists().at(-1).query.get(key)), ['weekly', 'no']);
     view.close();
 
     const narrowed = await open('/strategy/briefings?entity=7&kind=annual', { [`${AT}/briefs`]: none, [`${AT}/sent`]: none });

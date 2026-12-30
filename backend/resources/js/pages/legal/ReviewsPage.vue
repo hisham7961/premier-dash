@@ -3,6 +3,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import ActForm from '../../components/legal/ActForm.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import DataTable from '../../components/DataTable.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LegalRegister from '../../components/legal/LegalRegister.vue';
@@ -16,6 +17,7 @@ import { reviewPage, STATE_TONES } from '../../lib/executiveReviews.js';
 import { formatDateRange, formatDateTime, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { said } from '../../lib/legalDuty.js';
+import { counted } from '../../lib/legalRisk.js';
 import { useFollowing } from '../../composables/useBooks.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
@@ -41,6 +43,11 @@ const columns = computed(() => [
     ...(rows.value.some((row) => isSaid(stateOf(row))) ? [{ key: 'state', label: words('state') }] : []),
 ]);
 
+/** The latest that came to an end leads: what it concludes, and how much it found open and could not find out. Of a conclusion that is withheld neither is known here. */
+const latest = computed(() => (meta.value?.current_page > 1 ? null : rows.value.find(({ conclusion }) => conclusion) ?? null));
+const about = (key) => t(`legal.workspace.review.${key}`);
+const found = computed(() => (latest.value.conclusion.withheld ? [] : ['open', 'because'].map((key) => ({ key, label: about(key), kind: 'count', metric: counted(latest.value.conclusion[key]?.length) }))));
+
 const asking = ref(false);
 const fields = computed(() => {
     const { usual, least, most } = meta.value.days_ahead;
@@ -60,7 +67,8 @@ const open = ({ data }) => router.push(reviewPage(data));
 <template>
   <LegalPage :title="t('legal.workspace.title')" :subtitle="t('legal.workspace.subtitle')" entity>
     <WorkspaceTabs />
-    <LegalRegister :list="list" :noun="words('title')" :notes="[words('body')]" :none="words('none')" :nothing="words('noneBody')">
+    <LeadArea v-if="latest" :label="about('label')" :period="formatDateTime(latest.asked_at, locale)" :statement="said(latest.conclusion, locale)" :finding="said(latest.conclusion.about, locale)" :facts="found" :to="reviewPage(latest)" />
+    <LegalRegister :list="list" :opening="latest ? 'line' : 'band'" :noun="words('title')" :notes="latest ? [] : [words('body')]" :none="words('none')" :nothing="words('noneBody')">
       <template v-if="meta" #acts><UiButton variant="primary" @click="asking = true">{{ words('ask') }}</UiButton></template>
       <template #default>
         <DataTable :columns="columns" :rows="rows" :row-to="reviewPage">
@@ -71,7 +79,7 @@ const open = ({ data }) => router.push(reviewPage(data));
           <template #cell-period="{ row }">{{ isolateFigures(formatDateRange(row.period.from, row.period.to, locale)) }}</template>
           <template #cell-state="{ row }"><StatusChip v-if="isSaid(stateOf(row))" :tone="STATE_TONES[row.state.code]" :label="said(row.state, locale)" /><span v-else class="sr-only">{{ said(row.state, locale) }}</span></template>
         </DataTable>
-        <ListNotes :notes="usual" />
+        <ListNotes :notes="latest ? [...usual, words('body')] : usual" class="under" />
       </template>
     </LegalRegister>
 
@@ -89,3 +97,7 @@ const open = ({ data }) => router.push(reviewPage(data));
     />
   </LegalPage>
 </template>
+
+<style scoped>
+.under { padding-block-end: var(--space-4); }
+</style>

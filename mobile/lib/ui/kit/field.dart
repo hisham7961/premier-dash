@@ -137,16 +137,22 @@ class NamedField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(name, style: context.type.labelLarge?.copyWith(color: shades.text2)),
+        // Heard once, as the name of what it stands over.
+        ExcludeSemantics(
+          child: Text(name, style: context.type.labelLarge?.copyWith(color: shades.text2)),
+        ),
         const SizedBox(height: Space.two),
-        child,
+        Semantics(label: name, explicitChildNodes: child is! TextField, child: child),
         if (wrong ?? help case final words?)
           Padding(
             padding: const EdgeInsets.only(top: Space.one),
-            child: Text(
-              words,
-              style: context.type.bodySmall?.copyWith(
-                color: wrong == null ? shades.text3 : shades.critical,
+            child: Semantics(
+              liveRegion: wrong != null,
+              child: Text(
+                words,
+                style: context.type.bodySmall?.copyWith(
+                  color: wrong == null ? shades.text3 : shades.critical,
+                ),
               ),
             ),
           ),

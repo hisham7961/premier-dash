@@ -47,7 +47,7 @@ const placeOf = (cell) => { const need = wideAs(cell.say, 8.2) + 20; return part
 </template>
 
 <style scoped>
-.caps { container-type: inline-size; overflow-x: auto; border-radius: 16px; }
+.caps { container-type: inline-size; overflow-x: auto; border-radius: var(--corner-small); }
 .caps table { inline-size: 100%; border-collapse: separate; border-spacing: 8px; }
 .caps thead :is(th, td) { padding: 0; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-head); color: var(--text-2); text-align: start; vertical-align: bottom; }
 .caps tbody th { position: sticky; inset-inline-start: 0; z-index: 1; inline-size: 30%; min-inline-size: 104px; padding: 0; background: linear-gradient(var(--fill-a), var(--fill-b)); background-attachment: fixed; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); text-align: start; }

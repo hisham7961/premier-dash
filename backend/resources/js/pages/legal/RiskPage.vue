@@ -5,7 +5,8 @@
  */
 import { computed, ref } from 'vue';
 import DataTable from '../../components/DataTable.vue';
-import DueDay from '../../components/legal/DueDay.vue';
+import DaysAway from '../../components/legal/DaysAway.vue';
+import LifeSpan from '../../components/legal/LifeSpan.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
@@ -135,6 +136,8 @@ const plan = computed(() => [{ key: 'plan', label: t('legal.risk.form.plan'), va
 /** The cases that turn on it, each a way to its own record. */
 const cases = computed(() => risk.value.cases.map((one) => ({ key: one.id, name: `${t(`legal.risk.caseType.${one.type}`)}: ${t(`legal.risk.caseStage.${one.stage}`)}`, to: { name: 'legal.case', params: { case: one.id } } })));
 
+const closedOn = computed(() => (risk.value.is_closed ? risk.value.closed_at?.slice(0, 10) ?? null : null));
+
 const facts = computed(() => {
     const one = risk.value;
     const confidence = one.confidence === null ? null : `${formatNumber(Math.round(Number(one.confidence) * 100), { locale: locale.value })}%`;
@@ -177,15 +180,25 @@ const said = (field, value) => ({
   <LegalPage
     :title="isolateFigures(title)"
     :record="t('legal.risk.risk')"
-    :under="risk ? isolateFigures(found) : null"
+    :under="risk ? (risk.statutory_deadline ? place : isolateFigures(found)) : null"
     :figure-label="risk ? penaltyLabel : null"
     whose
   >
     <template v-if="risk" #figure><PenaltyAmount :risk="risk" :says-basis="!risk.penalty?.is_imposed" /></template>
+    <!-- From the day it was found to its legal day, and how far past it stands today. -->
+    <template v-if="risk?.statutory_deadline" #course>
+      <LifeSpan :from="risk.detected_on" :to="risk.statutory_deadline" :near="30" :first-name="t('legal.risk.found')" :last-name="t('legal.risk.deadline')" :over="closedOn" />
+    </template>
     <template v-if="risk" #standing>
       <div class="stands">
-        <p class="stands__day"><span class="quiet">{{ t('legal.risk.deadline') }}</span> <DueDay :on="risk.statutory_deadline" :over="risk.is_closed">{{ t('legal.risk.noDeadline') }}</DueDay></p>
+        <p v-if="!risk.is_closed || !risk.statutory_deadline" class="stands__day"><span class="quiet">{{ t('legal.risk.deadline') }}</span> <DaysAway v-if="risk.statutory_deadline" :on="risk.statutory_deadline" /><template v-else>{{ t('legal.risk.noDeadline') }}</template></p>
         <RiskMarks :risk="risk" />
+        <div v-if="mayHandle" class="stands__handling">
+          <UiField :label="t('legal.risk.handling')" for-id="risk-handling">
+            <UiSelect id="risk-handling" :model-value="risk.remediation_state" :options="handling" :disabled="movingNow" @update:model-value="handle" />
+          </UiField>
+          <RefusalNote :reasons="moveRefusals" />
+        </div>
         <p v-if="why" class="quiet">{{ why }}</p>
       </div>
     </template>
@@ -235,12 +248,6 @@ const said = (field, value) => ({
 
         <template #margin>
           <div class="margin">
-            <div v-if="mayHandle">
-              <UiField :label="t('legal.risk.handling')" for-id="risk-handling">
-                <UiSelect id="risk-handling" :model-value="risk.remediation_state" :options="handling" :disabled="movingNow" @update:model-value="handle" />
-              </UiField>
-              <RefusalNote :reasons="moveRefusals" />
-            </div>
             <dl v-if="risk.financial_impact" class="cost"><dt>{{ t('legal.risk.otherCost') }}</dt><dd><FigureValue :metric="risk.financial_impact.figure" /></dd></dl>
             <div v-if="cases.length > 0"><p class="quiet">{{ t('legal.risk.cases') }}</p><RowList :rows="cases" bare /></div>
             <FactList :facts="facts" />
@@ -257,6 +264,7 @@ const said = (field, value) => ({
 </template>
 
 <style scoped>
+.stands__handling { flex: 1 1 100%; display: grid; max-inline-size: 22rem; }
 .stands { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-6); }
 .stands__day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; }
 .reads { max-width: 68ch; margin: 0; font-size: var(--type-3); line-height: var(--leading-read); overflow-wrap: anywhere; }

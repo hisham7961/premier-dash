@@ -1,0 +1,14 @@
+{
+    "reasons": [
+        {
+            "page": "^workforce\\.results$",
+            "what": "^\"?(النوع|أُعدت من|أُعدت حتى|Kind|Made from|Made until)\"? \\((choice|date)",
+            "why": "On a phone the filters open from one button, and these stand in the same sheet behind More filters, one press further"
+        },
+        {
+            "page": "^workforce\\.work$",
+            "what": "^\"?(مصدره|الترتيب حسب|Where it comes from|In the order of)\"? \\((choice|date)",
+            "why": "On a phone the filters open from one button, and these stand in the same sheet behind More filters, one press further"
+        }
+    ]
+}

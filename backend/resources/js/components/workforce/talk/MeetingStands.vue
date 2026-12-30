@@ -1,11 +1,11 @@
 <script setup>
-/* Where a meeting stands and since when, what it is for, and what its reader may do now: those acts and no others. */
+/* A meeting as its table: how it stands and since when on it, whoever was asked in round it, what it is for, and what its reader may do now: those acts and no others. */
 import { computed } from 'vue';
-import LeadTile from '../shared/LeadTile.vue';
+import MeetingTable from './MeetingTable.vue';
 import OpenableName from '../../OpenableName.vue';
 import StateMark from '../shared/StateMark.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import WhoLine from '../shared/WhoLine.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -15,6 +15,7 @@ const props = defineProps({
     meeting: { type: Object, required: true },
     /** What `useMeetingActs` gave. */
     acts: { type: Object, required: true },
+    grips: { type: Object, default: () => ({}) },
 });
 
 const { t, locale } = useI18n();
@@ -34,26 +35,33 @@ const confirmed = computed(() => (minutes.value.confirmed === null ? null : word
 </script>
 
 <template>
-  <LeadTile :over="t(`workforce.talk.meetingKinds.${meeting.kind}`)">
-    <template #state><StateMark of="meeting" :state="meeting.state" /></template>
-    <p v-for="one in times" :key="one">{{ isolateFigures(one) }}</p>
+  <Tile rank="lead" class="stands" :title="t(`workforce.talk.meetingKinds.${meeting.kind}`)" :grips="grips">
     <p class="stands__aim"><bdi>{{ meeting.aim }}</bdi></p>
-    <p v-if="meeting.outcome === 'went_quiet'">{{ word('wentQuiet') }}</p>
-    <p v-if="confirmed">{{ isolateFigures(confirmed) }}</p>
-    <p v-else-if="meeting.state === 'ended'">{{ word('notConfirmed') }}</p>
-    <p v-if="meeting.why"><span>{{ word('because') }}</span>{{ ' ' }}<bdi>{{ meeting.why }}</bdi></p>
-    <p v-if="about"><span>{{ word('isAbout') }}</span>{{ ' ' }}<OpenableName :to="about.to ?? null"><bdi>{{ inLocale(about, 'title', locale) ?? t(`workforce.talk.refs.${about.kind}`) }}</bdi></OpenableName></p>
-    <template v-if="buttons.length > 0" #acts><UiButton v-for="act in buttons" :key="act" :variant="LOOKS[act]" :loading="acts.doing.value === act" @click="acts.does(act)">{{ word(`acts.${act}`) }}</UiButton></template>
-    <template #figure>
-      <div class="stands__who"><p>{{ word(meeting.asked_by ? 'askedBy' : 'calledBy') }}</p><WhoLine :who="meeting.asked_by ?? meeting.called_by" :size="40" /></div>
-      <div v-if="meeting.asked_by && meeting.called_by" class="stands__who"><p>{{ word('answersFor') }}</p><WhoLine :who="meeting.called_by" :size="40" /></div>
-    </template>
-  </LeadTile>
+    <MeetingTable :people="[...minutes.people, ...minutes.employees]" :is-on="meeting.state === 'open'">
+      <div class="stands__state"><StateMark of="meeting" :state="meeting.state" /></div>
+      <p v-for="one in times" :key="one" class="stands__when">{{ isolateFigures(one) }}</p>
+    </MeetingTable>
+    <div class="stands__says">
+      <p>{{ word(meeting.asked_by ? 'askedBy' : 'calledBy') }} <OpenableName :to="(meeting.asked_by ?? meeting.called_by)?.to ?? null"><bdi>{{ inLocale(meeting.asked_by ?? meeting.called_by, 'name', locale) }}</bdi></OpenableName></p>
+      <p v-if="meeting.asked_by && meeting.called_by">{{ word('answersFor') }} <OpenableName :to="meeting.called_by.to ?? null"><bdi>{{ inLocale(meeting.called_by, 'name', locale) }}</bdi></OpenableName></p>
+      <p v-if="about"><span>{{ word('isAbout') }}</span>{{ ' ' }}<OpenableName :to="about.to ?? null"><bdi>{{ inLocale(about, 'title', locale) ?? t(`workforce.talk.refs.${about.kind}`) }}</bdi></OpenableName></p>
+      <p v-if="meeting.outcome === 'went_quiet'">{{ word('wentQuiet') }}</p>
+      <p v-if="confirmed">{{ isolateFigures(confirmed) }}</p>
+      <p v-else-if="meeting.state === 'ended'">{{ word('notConfirmed') }}</p>
+      <p v-if="meeting.why"><span>{{ word('because') }}</span>{{ ' ' }}<bdi>{{ meeting.why }}</bdi></p>
+    </div>
+    <div v-if="buttons.length > 0" class="stands__acts"><UiButton v-for="act in buttons" :key="act" :variant="LOOKS[act]" :loading="acts.doing.value === act" @click="acts.does(act)">{{ word(`acts.${act}`) }}</UiButton></div>
+  </Tile>
 </template>
 
 <style scoped>
-.stands__aim { font-size: var(--type-3); line-height: var(--leading-read); color: var(--text); white-space: pre-line; }
-.stands__who { display: grid; gap: var(--space-2); justify-items: start; }
-.stands__who + .stands__who { margin-block-start: var(--space-4); }
-.stands__who p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.stands :deep(.tile__body) { gap: var(--space-5); }
+.stands__aim { max-width: 34ch; margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); white-space: pre-line; overflow-wrap: anywhere; }
+.stands__state { font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); }
+.stands__state :deep(.chip) { padding: 0; min-height: 0; border: 0; background: none; color: inherit; font: inherit; }
+.stands__when { font-size: var(--type-1); line-height: var(--leading-body); }
+.stands__says { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.stands__says p { margin: 0; }
+.stands__says a { color: var(--text); font-weight: var(--weight-name); }
+.stands__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

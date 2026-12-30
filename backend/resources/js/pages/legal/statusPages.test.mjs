@@ -302,7 +302,7 @@ test('a refusal is said in words and what was typed stays', async () => {
     const waiting = evidence({ review_state: 'awaiting', reviewed_by: null, standing: worded('awaiting_a_decision', 'Waiting for somebody to accept or refuse it.') });
 
     await duty(wholeDuty({ evidence: [waiting] }), { permissions: WRITER }, async (page) => {
-        await page.click('Accept');
+        await page.click('Accept: EXAMPLE-RECEIPT-1');
         await page.fill('Note', 'Read against the receipt.');
         await page.fire(page.all('button').filter((one) => one.text().trim() === 'Accept').at(-1), 'click');
         assert.match(page.text(), /Somebody else has to accept it\./);

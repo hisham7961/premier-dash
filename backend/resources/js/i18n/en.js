@@ -1195,6 +1195,9 @@ export default {
             },
             control: {
                 working: 'Controls that worked when last tested',
+                failedLast: 'Controls that failed when last tested',
+                testedOnce: 'Controls tested at least once',
+                ofAll: 'of {n}',
                 defined: { one: '1 control is defined.', other: '{n} controls are defined.' },
                 unfinished: {
                     one: '1 is not fully described, and counts neither as working nor as failing.',
@@ -5111,6 +5114,7 @@ export default {
                     on_record: 'On record',
                     nothing_recorded: 'Nothing recorded',
                 },
+                missing: 'Missing records',
                 rules: { one: '1 approved rule', other: '{n} approved rules' },
                 rule: '{title}, {place}',
                 contested: 'two versions are in force',
@@ -5142,6 +5146,8 @@ export default {
             },
             partial: 'Some companies behind this entity are outside your access, so their books are not here.',
             noBooks: 'No verified Odoo company stands behind this entity and it has no books of its own yet, so there are none to read.',
+            fromBooks: 'From the books of {name}',
+            itsBooks: '{who}, from the books of {name}',
             openLedger: 'Open what is owed and paid',
             compare: {
                 lead: 'Worked out, less what the books recorded',
@@ -5316,6 +5322,7 @@ export default {
                 refused: 'Turned down',
                 taken_back: 'Taken back',
             },
+            waited: { title: 'How long they have waited', day: 'Less than a day', week: '1 to 7 days', month: '8 to 30 days', older: 'More than 30 days' },
             // What the list of requests says of each one.
             forYou: 'For you to decide',
             forOthers: 'For somebody else to decide',
@@ -7492,6 +7499,7 @@ export default {
             duty: 'Duty',
             due: 'Due',
             statusLabel: 'Status',
+            periodBegins: 'Its period begins',
             restsOn: 'Rests on',
             heldBy: 'Held by',
             givenBy: 'Given by {name} on {date}',
@@ -8858,6 +8866,7 @@ export default {
         everybody: {
             title: 'Everybody’s work',
             subtitle: 'Who has each piece of work and by when, and what nobody has yet.',
+            eachBox: { one: 'Each box is one piece of work', other: 'Each box stands for {n} pieces of work' },
             stillToDo: 'Still to do',
             count: {
                 unassigned: { one: '1 is with nobody', other: '{n} are with nobody' },
@@ -8988,6 +8997,7 @@ export default {
             finding: '{what}: {n}',
             findingNew: '{what}: {n}, {new} of them new',
             findingAllNew: '{what}: {n}, all new',
+            allNew: 'All of it is new',
             nothing: 'Nothing found',
             notYet: 'Not looked at yet',
             withheld: { one: '1 finding is withheld from you', other: '{n} findings are withheld from you' },
@@ -9434,7 +9444,7 @@ export default {
             saving: 'Changes to save',
         },
         tower: {
-            standsOf: 'How each duty stands', dutyNo: 'Duty {n}', late: 'Past its day', soon: 'Waits or comes soon',
+            standsOf: 'How each duty stands', dutyNo: 'Duty {n}', late: 'Past its day', soon: 'Waiting and coming up',
             applies: 'Apply',
             scoreLabel: 'Compliance',
             scoreUnknown: 'Unknown',
@@ -11821,6 +11831,7 @@ export default {
             runs: {
                 title: 'When it was worked out',
                 once: '{date}, under the rules of {rules}',
+                notHere: 'This working is not on record',
                 several: '{times}, last on {date}, under the rules of {rules}',
                 times: { one: 'Once', other: '{n} times' },
                 shown: 'Shown now',
@@ -14992,6 +15003,7 @@ export default {
         foundOn: 'Found {at}',
     },
     recovery: {
+        worksFrom: 'The link opens from',
         gate: {
             usual: 'One person opens it',
             longer: 'A second person has to agree',
@@ -15059,6 +15071,7 @@ export default {
             number: 'Six digits to tell them by voice',
         },
         one: {
+            nextStep: 'The next step',
             title: 'Recovery of {name}',
             back: 'All recoveries',
             notHere: 'This recovery is not here',
@@ -15108,7 +15121,7 @@ export default {
     admin: {
         title: 'Administration',
         users: {
-            inviteSays: 'You choose what they may do and which companies they read.',
+            usualRole: 'Role: {role}, unless another stands beside the name.',
             showThem: 'Show them',
             title: 'Users',
             name: 'Name',
@@ -15207,7 +15220,6 @@ export default {
         companies: {
             warehouses: { one: 'one warehouse', other: '{n} warehouses' },
             currencies: 'The money of the books',
-            fromOdoo: 'They come from Odoo, and nothing is written back to it.',
             lastRead: 'Last read',
             title: 'Companies',
             name: 'Name from Odoo',
@@ -15235,7 +15247,7 @@ export default {
             },
         },
         odoo: {
-            readsOnly: 'Reading only',
+            modelsOf: 'of {total} tables can be read',
             goLiveNeedsKey: 'The live connection waits for the key of this account.',
             theAccount: 'The account itself',
             whatIsRead: 'What is read',
@@ -15388,7 +15400,11 @@ export default {
             removeBody: 'The account {name}, its key and its settings are deleted from here for good. Nothing changes in Odoo.',
             keyKept: 'The key is kept encrypted, and only its last four characters are shown from now on.',
             keyReplaces: 'It takes the place of the key installed now. It is kept encrypted, and only its last four characters are shown from now on.',
-            modelsReadable: '{n} of {total} can be read',
+            companiesAndTables: 'Companies and tables',
+            modelsClosed: {
+                one: '{n} is closed to this user',
+                other: '{n} are closed to this user',
+            },
             models: {
                 readable: 'Read today',
                 closed: 'In your Odoo, but the integration user cannot read them',
@@ -15485,6 +15501,7 @@ export default {
             testPassed: 'The account answered and may be read.',
             setup: {
                 title: 'What is left to do for {name}',
+                everyStep: 'Every step of the setup',
                 progress: '{done} of {total} steps are done.',
                 nextStep: 'What to do next',
                 goBackBody: '{name} is no longer read from its Odoo, and everybody who sees it is shown demo figures, marked as demo, until you go live again. Everything is then read from the beginning.',
@@ -15622,6 +15639,10 @@ export default {
             testConfirmFor: 'Send a live, read-only test request to the account {name} now?',
         },
         sync: {
+            allArrived: 'All of them arrived {age}.',
+            arrives: 'What comes in from Odoo',
+            barsAre: 'The figure is how many records of it are held here.',
+            lookedUp: 'Runs and checks',
             matters: {
                 money: 'Money and books',
                 sales: 'Sales',
@@ -15961,6 +15982,9 @@ export default {
             none: 'Neither',
         },
         thresholds: {
+            elsewhere: 'Where nothing narrower is set',
+            unmonitored: 'A product that none of these reaches is not monitored.',
+            daysSay: 'days before it expires a batch is told of.',
             expirySays: 'So long before it expires a batch is told of.',
             lowSays: 'Fewer than this in stock counts as low.',
             whatItSays: 'What a threshold says',
@@ -16072,6 +16096,11 @@ export default {
             },
         },
         integrations: {
+            for: { reports: 'Error reports', signIn: 'For whoever has an account here' },
+            since: 'since {day}',
+            steps: { stored: 'Set up', on: 'Turned on', proven: 'Proven to answer', yes: 'Yes', next: 'Comes next', notYet: 'Not yet', bySigningIn: 'Only a real sign-in proves it' },
+            held: 'What is stored',
+            asks: 'What it asks for',
             howItGoes: 'Before you set one up',
             nothing: 'Nothing',
             leaving: 'What may leave with a fault',
@@ -16143,6 +16172,7 @@ export default {
             },
         },
         audit: {
+            times: { one: 'Once', other: '{n} times in a row' },
             title: 'Audit log',
             isWhole: 'Is the log whole',
             entries: 'Entries',
@@ -18052,6 +18082,12 @@ export default {
     },
 
     quality: {
+        readIt: 'Read it in full',
+        touches: {
+            one: 'spoil one figure',
+            other: 'spoil {n} figures',
+        },
+        touchesNone: 'and no figure rests on them',
         together: {
             stale_records: { one: '1 set of data', other: '{n} sets of data' },
             missing_optional_fields: { one: '1 model does not expose every optional field', other: '{n} models do not expose every optional field' },
@@ -18447,6 +18483,10 @@ export default {
     },
 
     accounts: {
+        haveOne: { expenses: 'of {n} expense accounts have a category', revenues: 'of {n} revenue accounts have a category' },
+        into: 'Where does it belong?',
+        nextOne: 'Take another first',
+        put: 'Put it there',
         whoseItIs: 'Where this is kept',
         moreOfThem: 'and {n} more',
         title: 'Account categories',
@@ -18481,6 +18521,7 @@ export default {
         },
         emptyBody: 'Nothing has been mirrored from this company\u2019s chart of accounts yet.',
         roles: {
+            accounts: 'Accounts and their role',
             named: 'Accounts with a role: {n} of {total}. The checks that need a role leave the others out.',
             none: 'No role',
             of: 'Role of {account}',
@@ -18718,6 +18759,7 @@ export default {
     },
 
     benchmarks: {
+        lookUp: 'What the scores rest on',
         madeWithSays: 'Fingerprints of the questions, the tools and the prompts',
         madeWith: 'Made with',
         chooseModels: 'Choose the models',

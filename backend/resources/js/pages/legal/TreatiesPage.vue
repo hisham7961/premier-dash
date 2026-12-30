@@ -27,6 +27,7 @@ import { crossBorder as api, legalChoices } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useCompanyResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useTreatyActs } from '../../components/legal/crossBorder/useTreatyActs.js';
+import { onSignal } from '../../lib/signal.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
 import { useNamedRow } from '../../composables/useNamedRow.js';
@@ -116,15 +117,15 @@ const recorded = computed(() => treaties.value.map((treaty) => {
       <LeadArea form="step" :label="t('legal.crossBorder.treaty.lead')" :metric="counted(counts.in_force)" kind="count" :finding="tn('legal.crossBorder.treaty.outOf', ways.length)">
         <TreatyWays v-if="ways.length > 0" :home="homeName" :countries="ways" />
         <template #beside="{ grips }">
-          <Tile v-if="waits" rank="signal" :title="t(`legal.crossBorder.treaty.versionState.${waits.version.state}`)" :grips="grips">
+          <Tile v-if="waits" v-bind="onSignal(mayWrite || mayApprove)" :title="t(`legal.crossBorder.treaty.versionState.${waits.version.state}`)" :grips="grips">
             <p class="large"><bdi>{{ waits.version.version_label }}</bdi></p>
             <p class="says"><bdi>{{ title(waits.treaty) }}</bdi></p>
             <div class="acts">
-              <ApprovalStep v-if="waits.version.state === 'verified'" :approval="waits.version.approval" :may="waits.version.approval ? mayApprove : mayWrite" :action="t('legal.crossBorder.treaty.activate')" @ask="acts.ask(waits.treaty, waits.version)" @carry-out="acts.activate(waits.treaty, waits.version)" />
+              <ApprovalStep leads v-if="waits.version.state === 'verified'" :approval="waits.version.approval" :may="waits.version.approval ? mayApprove : mayWrite" :action="t('legal.crossBorder.treaty.activate')" @ask="acts.ask(waits.treaty, waits.version)" @carry-out="acts.activate(waits.treaty, waits.version)" />
               <UiButton v-else-if="mayWrite" size="sm" variant="primary" @click="acts.verify(waits.treaty, waits.version)">{{ t('legal.crossBorder.treaty.verify') }}</UiButton>
             </div>
           </Tile>
-          <Tile v-else :rank="counts.none_on_record > 0 && mayWrite ? 'signal' : null" :hue="counts.none_on_record > 0 && mayWrite ? null : 'graphite'" :title="t('legal.crossBorder.treaty.state.none_on_record')" :grips="grips">
+          <Tile v-else v-bind="onSignal(counts.none_on_record > 0 && mayWrite)" :title="t('legal.crossBorder.treaty.state.none_on_record')" :grips="grips">
             <p class="count num">{{ formatNumber(counts.none_on_record, { locale }) }}</p>
             <p class="says">{{ inLocale(coverage.data.value.meta, 'note', locale) }}</p>
           </Tile>

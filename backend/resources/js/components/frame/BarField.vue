@@ -44,5 +44,6 @@ const labelId = sayFieldLabel(props.forId !== null);
 @media (min-width: 1240px) { .choice :slotted(:is(select, button)) { max-width: 330px; min-height: 44px; } }
 .choice :slotted(:is(select, button):hover) { background-color: var(--up); }
 .choice__hint { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-@media (max-width: 899px) { .choice :slotted(:is(select, button)) { min-height: 44px; } }
+/* A long name takes two lines, and what stands after it shows at the edge. */
+@media (max-width: 899px) { .choice :slotted(:is(select, button)) { max-width: min(380px, calc(100vw - 84px)); min-height: 44px; } }
 </style>

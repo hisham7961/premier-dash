@@ -45,8 +45,9 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { decimalSign } from '../../lib/money.js';
 import { paidAbroad } from '../../lib/taxCredits.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
+import { onSignal } from '../../lib/signal.js';
 import { useAuthStore } from '../../stores/auth.js';
-import { basisText, isAvailable, unavailableText } from '../../lib/metric.js';
+import { basisText, isAvailable, isEstimate, unavailableText } from '../../lib/metric.js';
 import { useI18n } from '../../i18n/index.js';
 
 const LISTS = { credits: 'credits', provisions: 'provisions', results: 'results' };
@@ -180,6 +181,8 @@ const lead = computed(() => {
         finding: schedule.value.closing_as_at ? isolateFigures(t('legal.taxLoss.asAt', { on: formatDate(schedule.value.closing_as_at, locale.value) })) : null,
     };
 });
+/** What the sum that leads is a sum of, and what it leaves out, unless it is said beside it already. */
+const restsOn = computed(() => (rows.value.length > 0 && isEstimate(lead.value?.metric) && lead.value.metric.basis ? basisText(lead.value.metric, t, locale.value) : null));
 const notes = computed(() => [
     inLocale(meta.value, 'estimate_note', locale.value), inLocale(meta.value, 'eligibility_note', locale.value), inLocale(meta.value, 'result_note', locale.value),
     inLocale(schedule.value, 'methodology', locale.value),
@@ -187,7 +190,7 @@ const notes = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="t('legal.taxLedger.title')" :subtitle="t('legal.taxLedger.subtitle')" entity>
+  <LegalPage :title="t('legal.taxLedger.title')" :purpose="t('legal.taxLedger.subtitle')" entity>
     <template v-if="register === 'results' && kept.length > 1" #choices>
       <BarField :label="t('legal.taxLoss.which')" for-id="which-losses"><UiSelect id="which-losses" :model-value="which.value" :options="kept" @update:model-value="chosen = $event" /></BarField>
     </template>
@@ -198,13 +201,13 @@ const notes = computed(() => [
       <ResourceState :resource="register === 'results' ? losses : list" :rows="3">
         <LeadArea v-if="lead" :form="sizes.length > 0 ? 'step' : null" v-bind="lead">
           <SizeOfEach v-if="sizes.length > 0" :rows="sizes" />
-          <Waterfall v-else-if="steps.length > 0" :steps="steps" :label="t('legal.taxLoss.title')" :currency="schedule.currency" :decimals="schedule.periods[0].result.decimals" :height="240" />
+          <Waterfall v-else-if="steps.length > 0" time :steps="steps" :label="t('legal.taxLoss.title')" :currency="schedule.currency" :decimals="schedule.periods[0].result.decimals" :height="240" />
           <UiButton v-else-if="rows.length === 0 && mayRecord" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton>
           <template v-if="next || sizes.length > 0" #beside="{ grips }">
-            <Tile v-if="next" rank="signal" :title="t('legal.taxEntry.waiting')" :grips="grips">
+            <Tile v-if="next" v-bind="onSignal(next.row.approval ? mayDecide : mayRecord)" :title="t('legal.taxEntry.waiting')" :grips="grips">
               <p class="large"><FigureText :metric="next.metric" /></p>
               <p class="says">{{ next.name }}. {{ next.days }}</p>
-              <p class="act"><ApprovalStep :approval="next.row.approval" :may="next.row.approval ? mayDecide : mayRecord" :action="t('legal.taxEntry.approve')" @ask="acts.askApproval(next.row)" @carry-out="acts.approve(next.row)" /></p>
+              <p class="act"><ApprovalStep leads :approval="next.row.approval" :may="next.row.approval ? mayDecide : mayRecord" :action="t('legal.taxEntry.approve')" @ask="acts.askApproval(next.row)" @carry-out="acts.approve(next.row)" /></p>
             </Tile>
             <Tile v-else :title="t('legal.taxEntry.inForce')" hue="graphite" :grips="grips">
               <p class="large num">{{ count('carried') }}</p>
@@ -223,9 +226,9 @@ const notes = computed(() => [
         <NothingYet v-else :text="t('legal.taxLoss.none')"><UiButton v-if="mayRecord && rows.length === 0" size="sm" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton></NothingYet>
         <Sheet v-if="register === 'results' && schedule?.periods.length > 0" :title="t('legal.taxLoss.title')" :notes="[t('legal.taxLoss.notApproved', { currency: schedule.currency })]"><SheetPart flush><LossSchedule :periods="schedule.periods" /></SheetPart></Sheet>
       </ResourceState>
-      <NoteLine marked :notes="[waiting.length > 0 && t('legal.taxEntry.waitingNote'), inForce.length > 0 && t('legal.taxEntry.inForceNote')].filter(Boolean)" />
+      <NoteLine marked :notes="[restsOn, waiting.length > 0 && t('legal.taxEntry.waitingNote'), inForce.length > 0 && t('legal.taxEntry.inForceNote')].filter(Boolean)" />
 
-      <ListAndReading v-if="rows.length > 0" v-model:chosen="chosenRow" :items="rows" :key-of="(row) => row.key" :label="register === 'results' ? word('recorded') : word('lead')" :name-of="(row) => `${row.name} ${row.days}`">
+      <ListAndReading v-if="rows.length > 0" v-model:chosen="chosenRow" :items="rows" :told="[next?.key]" :key-of="(row) => row.key" :label="register === 'results' ? word('recorded') : word('lead')" :name-of="(row) => `${row.name} ${row.days}`">
         <template #item="{ item: row }">
           <RowLine :name="row.name" :when="row.days" :standing="row.standing === 'carried' ? [] : [{ word: row.state, rests: row.standing !== 'proposed' }]" :class="{ gone: !['carried', 'proposed'].includes(row.standing) }"><FigureText :metric="row.metric" /></RowLine>
         </template>

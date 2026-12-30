@@ -2,6 +2,8 @@
 export default {
     pages: { tower: 'Control tower', count: 'What is counted', day: 'The day', schedules: 'Schedules', schedule: 'Schedule', health: 'Health' },
     tower: {
+        work: 'Open work now', openWork: 'All open work', way: 'Where the work stands', standing: 'Who stands here now',
+        station: { work: { queued: 'Queued', waiting: 'Waits for other work', running: 'Under way', needs_answer: 'Waits for an answer', needs_approval: 'Waits for approval', in_review: 'In review', stuck: 'Stuck', done_today: 'Finished today' } },
         fleet: 'The fleet now', open: 'Open the list', subtitle: 'What is so in this office at this moment.', counted: 'Counted {when}. Each number opens the list it was counted from.',
         wrong: 'Is anything wrong?', nothingWrong: 'Nothing is stuck, late or missed.', yours: 'Waits for you', nothingYours: 'Nothing waits for you.', others: 'Waits for somebody',
         done: 'Finished today', nothingDone: 'Nothing was finished yet today.', withResult: { one: '{n} of them with a result that passed its checks', other: '{n} of them with a result that passed their checks' }, toDay: 'The whole day',
@@ -70,8 +72,10 @@ export default {
         quality: { waiting: 'Results that wait for a review.', for_you: 'Results you were asked to review.', waiting_long: 'Reviews asked for more than a day ago.', given_today: 'Reviews given since midnight.', sent_back_today: 'Results sent back or refused since midnight.' },
         approvals: { for_you: 'Requests of this office you may answer.' },
     },
-    list: { notThere: 'Nothing is counted by this name.', total: { one: '{n} at the moment', other: '{n} at the moment' }, none: 'Nothing is in it any more.', closed: 'Work you may not see', closedLook: 'A review you may not see', others: 'Also has the skills for it: {names}.', since: 'Since {when}', more: { one: 'and {n} more', other: 'and {n} more' }, all: 'See all' },
+    list: { now: 'At the moment', withWhom: 'With whom', byDepartment: 'By department', eachIs: 'All of them:', mostAre: 'Unless it says otherwise:', notThere: 'Nothing is counted by this name.', total: { one: '{n} at the moment', other: '{n} at the moment' }, none: 'Nothing is in it any more.', closed: 'Work you may not see', closedLook: 'A review you may not see', others: 'Also has the skills for it: {names}.', since: 'Since {when}', more: { one: 'and {n} more', other: 'and {n} more' }, all: 'See all' },
     day: {
+        byDue: 'Open work by the day it is due', noDay: { one: 'And {n} without a day', other: 'And {n} without a day' },
+       
         subtitle: 'What was finished, what failed, what is open and what tomorrow brings.', which: 'Day', before: 'The day before', after: 'The day after', today: 'Today', soFar: 'Until now', over: 'The whole day',
         finished: 'Finished', failed: 'Failed', open: 'Open now', openNote: 'As it is now, not as it was on that day.', tomorrow: 'Tomorrow', next: 'The day after it', comes: 'By schedule', due: 'Due',
         noFinished: 'Nothing was finished.', noFailed: 'Nothing failed.', noOpen: 'Nothing is open.', noTomorrow: 'Nothing is planned.', result: 'Result', noResult: 'Closed by a person, without a result',

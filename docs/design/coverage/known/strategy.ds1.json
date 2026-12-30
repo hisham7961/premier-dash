@@ -178,7 +178,7 @@
     },
     {
       "page": "strategy\\.rival$",
-      "what": "^(من Halvenda Stores|Of Halvenda Stores|لا نطاق|لم يُشاهد)$|, \\d+ times before and \\d+ now$",
+      "what": "^(من Halvenda Stores|Of Halvenda Stores|لا نطاق|لم يُشاهد)$",
       "why": "Whose item it is stands over the page and is not said again in each row."
     },
     {
@@ -484,7 +484,7 @@
     },
     {
       "page": "strategy\\.assets",
-      "what": "\"(أرشفة|إلغاء)\", \\d times before",
+      "what": "\"(أرشفة|إلغاء)\"$",
       "why": "Archive stands once in the record of a place, and the form that asks for the reason has the one button that leaves it."
     },
     {
@@ -684,7 +684,7 @@
     },
     {
       "page": "strategy\\.budget",
-      "what": "\"(حالات فشل|الحد الأقصى في التشغيل الواحد|من|Failures|At most in one run|Of|MB من GB|MB of GB|هذا الشهر|المتبقي هذا الشهر|This month|Left this month|اليوم|Today)\", \\d+ times before and \\d+ now",
+      "what": "\"(حالات فشل|الحد الأقصى في التشغيل الواحد|من|Failures|At most in one run|Of|MB من GB|MB of GB|هذا الشهر|المتبقي هذا الشهر|This month|Left this month|اليوم|Today)\"$",
       "why": "The limits of a month stood in two tables and stand in one block now; the day and one run are said once, folded under the budgets."
     },
     {
@@ -724,7 +724,7 @@
     },
     {
       "page": "strategy\\.assets",
-      "what": "^لمن هو$|\"قُرئ ولا جديد\", 4 times before",
+      "what": "^لمن هو$|\"قُرئ ولا جديد\"$",
       "why": "Whose an address is stands in its record beside the word 'official' or the seller it belongs to, and in the form that changes it; how each reading went is the row of visits under it, each day once."
     },
     {
@@ -802,12 +802,12 @@
     },
     {
       "page": "strategy\\.rivalsChanges",
-      "what": "يحتاج التوقع إلى قراءات|\"(تحويله إلى مهمة|إغلاق)\", \\d times before",
+      "what": "يحتاج التوقع إلى قراءات|\"(تحويله إلى مهمة|إغلاق)\"$",
       "why": "Why there is no forecast yet is said once where it is the same for several of them, and beside one alone only where it is its own; each can be made a task from its row and from its record."
     },
     {
       "page": "strategy\\.rival$",
-      "what": "\"(الدولة|البائع)\" \\((choice|text)\\)|^(حيث يسري هذا السعر|إن كان يبيعه طرف آخر)\\.$|\"(الضريبة|التوصيل) \\*\", 2 times",
+      "what": "\"(الدولة|البائع)\" \\((choice|text)\\)|^(حيث يسري هذا السعر|إن كان يبيعه طرف آخر)\\.$|\"(الضريبة|التوصيل) \\*\"$",
       "why": "The form asks for the day, the kind and the price first; country, seller, tax, delivery and the page it stood on are folded in the same form and named on the fold."
     },
     {
@@ -817,7 +817,7 @@
     },
     {
       "page": "strategy\\.rival$",
-      "what": "^(act|field)?:? ?\"(إدخال عرض لهم|يوم المشاهدة \\*|الصفحة التي ورد فيها|خيارات أخرى|الاسم|النوع)\", \\d times before",
+      "what": "^(act|field)?:? ?\"(إدخال عرض لهم|يوم المشاهدة \\*|الصفحة التي ورد فيها|خيارات أخرى|الاسم|النوع)\"$",
       "why": "Each act stands once, at the head of the list it adds to; the forms and their fields are the same and are open one at a time."
     },
     {
@@ -927,12 +927,12 @@
     },
     {
       "page": "strategy\\.budget",
-      "what": "\"(حالات فشل|الحد الأقصى|من|التكلفة|الطلبات المدفوعة|وحدات النص|USD في الشهر|ما استُخدم حتى الآن|عمليات البحث|Failures|Most in|At most|Most|Of|Cost|Paid calls|Paid requests|Units of text|Text units|USD a month|What was used|Used so far|Searches)[^\"]*\", \\d+ times before",
+      "what": "\"(حالات فشل|الحد الأقصى|من|التكلفة|الطلبات المدفوعة|وحدات النص|USD في الشهر|ما استُخدم حتى الآن|عمليات البحث|Failures|Most in|At most|Most|Of|Cost|Paid calls|Paid requests|Units of text|Text units|USD a month|What was used|Used so far|Searches)[^\"]*\"$",
       "why": "Each limit stands once on its scale with what was used, what is left and what is expected; a nought of paid calls is not said for each kind of work, and the ceilings over several companies have a region of their own."
     },
     {
       "page": "strategy\\.find$",
-      "what": "100 \"(من|Of|Out of)\"|\"(عُثر عليه في|Found on)\", 1 times",
+      "what": "100 \"(من|Of|Out of)\"|\"(عُثر عليه في|Found on)\"$",
       "why": "How well it fits is said once in the middle of the rose, and the day it was found in the line about it."
     },
     {
@@ -952,7 +952,7 @@
     },
     {
       "page": "strategy\\.knowledge",
-      "what": "^(act|)[^\"]*\"(إلغاء|رفض|إنشاء الإصدار|Cancel|Refuse|Make the version)\", \\d+ times",
+      "what": "^\"(إلغاء|رفض|تأكيد|السبب \\*|إنشاء الإصدار|Cancel|Refuse|Make the version)\"$",
       "why": "Each act stands once, at what it changes; one form is open at a time."
     },
     {
@@ -988,7 +988,7 @@
     },
     {
       "page": "strategy\\.budget",
-      "what": "\"(Tokens|Calls or pages)\", \\d+ times before",
+      "what": "\"(Tokens|Calls or pages)\"$",
       "why": "Each limit stands once on its scale with what was used and what is left; a nought is not said for each kind of work."
     },
     {
@@ -1050,9 +1050,14 @@
     },
     {
       "page": "strategy\\.brands$",
-      "what": ".",
-      "after": "^إضافة منتج أو خدمة$",
+      "what": "\"(العائلة|الفئة|رمز الصنف|الوحدة|العبوة|ملاحظة|يجوز استخدامه في البحث العام|رفض|إضافة علامة|إلغاء)\"$|^(field: )?\"السبب \\*\"",
       "why": "The form that adds a product or service asks for what is needed first and names on its fold what can be added: brand, family, category, code, barcode, unit, pack, note, use in public search. The same fields stand behind the fold."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "من مبيعات|^غير متاح$|مقام هذه النسبة|^تفاصيله$|Crescent Antigen Kit|\"عن\"|\"حتى\"|\"أُدخل\"|^(تعديل|رفض|من سجلات الشركة|رقم من أرقام الشركة|الإيراد \\(حسب أوامر البيع\\)|حتى #|سجل التغييرات|سبب الاقتراح|بيع خلال آخر اثني عشر شهرا|ما نطلبه|لا سعر مسجل لنا\\.|متوسط ما قبضناه|Units|في الدفاتر|مرتبط بمنتجات في الدفاتر\\.|لا يُذكر فيه\\.|ما يستند إليه|ما يؤيده|أُدخل)$|^ما تطلبه الشركة وما قبضته|\"(تعديل|تأكيد|رفض)\" \\(button\\)",
+      "after": "^a row$",
+      "why": "A row of the table opened the record of a product. It stands at its own address with what is asked, what was paid, where it stands in the books, what it rests on, its history and its three acts (OfferRecord), and is compared there by itself."
     },
     {
       "page": "strategy\\.brands$",
@@ -1061,13 +1066,121 @@
     },
     {
       "page": "strategy\\.brands$",
-      "what": "^\"رفض\", 2 times|^\"إضافة علامة\", 2 times|^\"(ملاحظة|يجوز استخدامه في البحث العام)\", 2 times",
+      "what": "^\"رفض\"$|^\"إضافة علامة\"$|^\"(ملاحظة|يجوز استخدامه في البحث العام)\"$",
       "why": "Each act stands once, at what it changes or in the head of the list it adds to, and the optional fields of a form stand behind its fold."
     },
     {
       "page": "strategy\\.brands$",
       "what": "^\"a row\" to /strategy/brands/\\d+",
       "why": "The name of a brand on its lane leads to the same page of the brand."
+    },
+    {
+      "page": "strategy\\.presenceSite$",
+      "what": "^(الدولة|Country)( |$)|\"(الدولة|Country)\"|^(موقع|A site|Our site)",
+      "why": "The sentence about the site, its address and its country stand at the foot of the leading piece, under the days it answered; the acts stand on the row of the pages."
+    },
+    {
+      "page": "strategy\\.(presenceSite|presenceAdvice|channels|reputation)$",
+      "what": "^(شوهدت? على|شوهد على|Seen on|حتى|As of) |^\\d+ \"(ما يؤيده|ما يدعمه|For|What speaks for it)\"",
+      "why": "What a finding or a page of others rests on shows its first two or three readings, for each day repeats the same one; the others stand behind 'Show all' with their number in the same list."
+    },
+    {
+      "page": "strategy\\.readPage$",
+      "what": "^(ما (قرأناه|قُرئ) في|What was read)|^(القراءة الأولى|First reading)$",
+      "why": "What the page of a site is for is said at the foot of the leading piece, and that it was read for the first time at 'says this since'; where little is said on it, its course stands in the same piece."
+    },
+    {
+      "page": "strategy\\.(rivals|rivalsChanges|rival|rivalsCompare)$",
+      "what": "[-−]?\\d+\\.\\d0%",
+      "why": "A share is written without the trailing nought: 18.6% and not 18.60%. It is the same figure."
+    },
+    {
+      "page": "strategy\\.channels$",
+      "what": "^لم يُحضَر أي جدول لهذه القناة\\.$|^No table was brought for this channel\\.$|^(كل الجداول التي أُحضرت|Every table that was brought)$",
+      "why": "Where no table was brought, 'No statistics were brought yet' says it once beside the button that brings one, and no empty fold is offered; with the first table the fold is there."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^(جديد|يخالف المسجل|مسجل من قبل|لا يمكن قراءته|يوجد هنا ما لا يتاح لك الاطلاع عليه|New|Differs from the record|On record already|Cannot be read|Withheld)$",
+      "why": "The tabs over the rows of a table that waits carry their numbers, and 'withheld' is offered where there is such a row."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^\\d+ \"statements\"$",
+      "why": "How many statements a part holds stands once, in the block of that part; the same number was written over the list and again in it."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "^\"(العلامة|العائلة|الفئة|رمز الصنف|الباركود|الوحدة|العبوة|ملاحظة|Brand|Family|Category|Item code|Barcode|Unit|Pack|Note)\" \\(|^(الأرقام المكتوبة تحت الخطوط\\.|The digits under the bars\\.)$",
+      "after": "^(إضافة منتج أو خدمة|Add a product or service)$",
+      "why": "What may be left empty in the form of a new product stands folded under one line that names every one of those fields; one press opens them all, with the same names, hints and answers."
+    },
+    {
+      "page": "strategy\\.assets$",
+      "what": "^\"(حفظ|Save)\" \\(button\\)$",
+      "after": "^(تعديل|Edit)$",
+      "why": "An address opens as a record, and its window of changes has the same fields and the same act. It was opened by hand and seen."
+    },
+    {
+      "page": "strategy\\.assets$",
+      "what": "^\"(إضافة عنوان أو اسم|Add an address or a name)\"$",
+      "why": "The act stands once, at the end of the row of the pages."
+    },
+    {
+      "page": "strategy\\.finds$",
+      "what": "^\"(خيارات أخرى|More filters)\" \\(button\\)$|^\"(قرارك|Your decision)\" \\(choice\\)$",
+      "why": "In a hand the choices of the list open behind one mark beside the search, and the decision is among them. It was opened by hand and seen."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^\"Add\" is \"Add to: .+\" now$",
+      "why": "The act says which part it adds to."
+    },
+    {
+      "page": "strategy\\.rivals$",
+      "what": "^\\S+ \"(آخر قراءة|Last read)\"$",
+      "why": "Every row still says when its pages were last read. The same day also stood beside a change under the word Seen, and stands in the lead now, where the change itself is its name."
+    },
+    {
+      "page": "strategy\\.rivals$",
+      "what": "^100 \"(من والمعروف|of known)\"$",
+      "why": "That the points are out of a hundred is said once, under the drawing of who is nearest; every row said it again beside its own."
+    },
+    {
+      "page": "strategy\\.(brands|assets)$",
+      "what": "^\"(مسح الكل|Clear all)\" cannot be pressed now$",
+      "why": "Nothing is chosen where the window opens, so there is nothing to clear; it can be pressed as soon as one is."
+    },
+    {
+      "page": "strategy\\.research",
+      "what": "^\\S+ \"(عدد النتائج|الوقت|Results|Number of results|When)\"$",
+      "why": "The words that were sent stand under the search they belong to: how many finds and which day are said once for the search, and no more beside each of its words."
+    }
+  ],
+  "faults": [
+    {
+      "page": "strategy\\.rivalsChanges$",
+      "kind": "language",
+      "what": "\"راقب عن قرب\"",
+      "why": "The answer to a change was written down in Arabic by whoever proposed it, and is shown as it was written."
+    },
+    {
+      "page": "strategy\\.presence",
+      "kind": "language",
+      "what": "\"cedarline\\.example/[^\" ]+\"",
+      "why": "It is the address of a page, which is in no language."
+    },
+    {
+      "page": "strategy\\.sources$",
+      "kind": "blank",
+      "what": "\\{words\\}",
+      "why": "The hint names the sign that is typed into an address where the words of a search belong, as the release before did."
+    },
+    {
+      "page": "strategy\\.sources$",
+      "kind": "code",
+      "what": "\"gov\\.uk\"",
+      "why": "It is the name of a site that is read."
     }
   ]
 }

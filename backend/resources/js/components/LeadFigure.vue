@@ -35,7 +35,7 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
 </script>
 
 <template>
-  <section class="lead">
+  <section class="lead-figure">
     <div class="lead__answer">
       <h2 class="lead__label">{{ label }}</h2>
       <p class="lead__value" :class="{ 'lead__value--none': !known }">
@@ -50,7 +50,7 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
 </template>
 
 <style scoped>
-.lead {
+.lead-figure {
     container-type: inline-size;
     display: grid;
     gap: var(--space-4) var(--space-6);
@@ -85,7 +85,7 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
     color: var(--text-2);
 }
 @media (min-width: 820px) {
-    .lead:has(.lead__scope) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .lead-figure:has(.lead__scope) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
     .lead__scope {
         padding-block-start: 0;
         padding-inline-start: var(--space-6);

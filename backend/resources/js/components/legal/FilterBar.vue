@@ -53,7 +53,8 @@ const room = foldAtWidth();
 const folds = (one) => !one.querySelector?.("[type='search']") && one.matches?.('.field, .switch, .select, details');
 function measure() {
     const el = bar.value;
-    if (!el?.clientWidth || isOpen.value) return;
+    // What the reader has opened stands under the line on a phone, and is no reason to fold it away again.
+    if (!el?.clientWidth || isOpen.value || more.value?.open) return;
     if (isFolded.value) { if (room.hasRoom(el.clientWidth)) isFolded.value = false; return; }
     const all = [...el.children].filter((one) => one.offsetHeight > 0 && !one.matches('.filters__chosen, .filters__clear, .filters__fold'));
     if (all.filter(folds).length === 0 || all.length < 2) return;
@@ -119,7 +120,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
     border-radius: var(--corner-tile);
 }
 .filters > :deep(.field) > .field__label { flex: none; font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
-.filters > :deep(.field) > :is(.select, .input) { flex: 1 1 auto; width: auto; min-width: 0; border: 0; padding-inline: var(--space-1) var(--space-3); border-radius: var(--corner-pill); }
+.filters > :deep(.field) > :is(.select, .input) { flex: 1 1 auto; width: auto; min-width: 0; border: 0; background-color: transparent; box-shadow: none; padding-inline: var(--space-1) var(--space-3); border-radius: var(--corner-pill); }
 /* The letters that go under the line are Arabic ones for the most part, and a field cuts off at its line. */
 .filters :deep(.input) { line-height: var(--leading-read); }
 /* The mark at the end of a list keeps its own room beside the words. */

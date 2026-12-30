@@ -63,8 +63,7 @@ const setExercise = (one) => forASkill({
 
 <template>
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="word('subtitle')">
-    <AcademyTabs />
-    <NarrowBy :by="by" :list="list" />
+    <AcademyTabs><NarrowBy :by="by" :list="list" /></AcademyTabs>
     <WorkforceRegion :title="t('workforce.academy.pages.feedback')" :subtitle="list.meta.value?.may?.teach === false ? word('mine') : null" plain :quiet="list.meta.value?.may?.teach !== false" :resource="list.resource" :is-empty="(answered) => answered.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')" :rows="5">
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>
       <ListAndReading v-model:chosen="open" :items="list.rows.value" :label="t('workforce.academy.pages.feedback')" :name-of="(one) => one.verdict[locale]">

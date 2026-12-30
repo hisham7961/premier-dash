@@ -7,6 +7,7 @@
  *     <LegalRegister :list="register" :noun="t('legal.case.title')" :nothing="…" :exception="{ key, label, held, shows: { passed: '1' } }"
  *                    :lenses="[{ key: 'open', label, shows: {} }, { key: 'all', label, shows: { show: 'all' } }]" report="legal_cases">
  *       <template #acts>…</template>
+ *       <template #drawing>…</template>      what the list is made of, where `opening` has a place for it
  *       <template #bar><FilterBar>…</FilterBar></template>
  *       <template #default="{ rows }"><DataTable … /></template>
  *     </LegalRegister>
@@ -41,6 +42,8 @@ const props = defineProps({
     none: { type: String, default: null },
     /** The word for the way the list opens, where that leaves something out. */
     opensWith: { type: String, default: null },
+    /** How its head is laid out, as `layout/Register` says it: `line` where another piece of the page leads. */
+    opening: { type: String, default: 'band' },
     /** The register's own report, by the name the report centre has for it. */
     report: { type: String, default: null },
 });
@@ -60,9 +63,10 @@ function look(key) {
 </script>
 
 <template>
-  <Register :label="noun" :noun="noun" :held="held" :notes="notes" :exception="waits" :lenses="lenses" :on="on" @lens="look">
+  <Register :label="noun" :noun="noun" :opening="opening" :held="held" :notes="notes" :exception="waits" :lenses="lenses" :on="on" @lens="look">
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>
     <template v-if="$slots.bar" #bar><slot name="bar" /></template>
+    <template v-if="$slots.drawing" #drawing><slot name="drawing" /></template>
     <ResourceState :resource="list.resource">
       <div v-if="rows.length === 0" class="none">
         <HiddenByOpening v-if="hidden > 0 && opensWith" :list="list" :opens-with="opensWith" />

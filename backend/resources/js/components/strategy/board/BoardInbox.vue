@@ -1,24 +1,28 @@
 <script setup>
 /*
- * What waits for somebody in the center, the gravest first, one entry for one thing: the list, and beside it the matter in
- * full with what can be done from here. Each is answered where the thing itself is read; from here it is opened,
+ * What waits for somebody in the center: how many of each gravity on black, where a row narrows the list, the first past its day beside it, then
+ * one line for one thing, the gravest first, with how long it has waited; the matter in full opens under its line with what can be done from here. Each is answered where the thing itself is read; from here it is opened,
  * acknowledged, put off or made a question for the board.
  */
 import { computed } from 'vue';
 import CenterRegister from '../CenterRegister.vue';
 import FactList from '../../legal/FactList.vue';
 import FilterBar from '../../legal/FilterBar.vue';
+import FirstToAnswer from './FirstToAnswer.vue';
+import GravityField from '../office/GravityField.vue';
+import GravityMark from '../office/GravityMark.vue';
+import Gripping from '../../layout/Gripping.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import ListAndReading from '../../layout/ListAndReading.vue';
 import NothingHere from '../NothingHere.vue';
 import OpenableName from '../../OpenableName.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
-import RowLine from '../../layout/RowLine.vue';
-import SeverityChip from '../SeverityChip.vue';
+import OpensUnder from '../../motion/OpensUnder.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
+import UiIcon from '../../UiIcon.vue';
 import UiSelect from '../../UiSelect.vue';
-import { AT_ONCE, behindTheDoor, decisionAt, SEVERITIES } from '../../../lib/strategy/board.js';
+import { AT_ONCE, behindTheDoor, decisionAt } from '../../../lib/strategy/board.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -37,7 +41,7 @@ const props = defineProps({
     mayPrepare: { type: Boolean, default: false },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const router = useRouter();
 const center = useStrategyApi();
 const word = (key, values) => t(`strategy.board.inbox.${key}`, values);
@@ -52,7 +56,6 @@ const every = { value: '', label: t('strategy.board.all') };
 const whose = computed(() => [{ value: '', label: word('whoseAll') }, ...['mine', 'others'].map((value) => ({ value, label: word(value) }))]);
 const shown = computed(() => [{ value: '', label: word('now') }, ...['put_off', 'all'].map((value) => ({ value, label: word(value) }))]);
 const kinds = computed(() => [every, ...[...kindNames.value].map(([value, { name, count }]) => ({ value, label: `${name} (${count})` }))]);
-const lenses = computed(() => [{ key: 'all', label: t('strategy.board.all'), held: null }, ...SEVERITIES.map((key) => ({ key, label: t(`strategy.parts.severity.${key}`), held: meta.value?.counts.by_severity[key] ?? 0 }))]);
 
 const dialog = useDialog((answer) => { if (answer?.data?.state) router.push(decisionAt(answer.data.id)); else resource.load(); });
 const named = ({ kind, record_id: id }) => ({ kind, record_id: id });
@@ -80,12 +83,18 @@ async function mark(one, said) {
     }
 }
 
+const waited = ({ since }) => Math.max(0, Date.now() - Date.parse(since));
+const longest = computed(() => Math.max(1, ...entries.value.map(waited)));
 const rows = computed(() => entries.value.map((one) => ({
     id: `${one.kind}/${one.record_id}`, one, name: sentenceOf(one.title, locale.value), kind: kindNames.value.get(one.kind)?.name ?? null,
     when: one.due_on ? word(one.is_overdue ? 'wasDue' : 'due', { day: day(one.due_on) }) : word('since', { day: day(one.since) }),
     marked: one.put_off_until ? word('putOffUntil', { day: day(one.put_off_until) }) : one.seen_at ? word('seenOn', { day: day(one.seen_at) }) : null,
+    // How long it has waited, against what has waited longest among these.
+    share: Math.max(2, (waited(one) / longest.value) * 100),
     also: one.also.map((other) => word('also', { what: sentenceOf(other.title, locale.value) })),
 })));
+/** What is past its day comes before what is only grave. */
+const first = computed(() => rows.value.find(({ one }) => one.is_overdue) ?? rows.value[0] ?? null);
 const factsOf = (row) => [
     { key: 'kind', label: word('kind'), value: row.kind, sentence: true },
     { key: 'note', label: word('note'), value: row.one.note },
@@ -94,11 +103,15 @@ const factsOf = (row) => [
 
 <template>
   <div class="inbox">
-    <CenterRegister
-      :label="word('title')" :list="list" :lenses="lenses" :on="filters.severity || 'all'" :per-page="[10, 25, 50]"
-      :exception="{ label: word('late'), held: meta?.counts.overdue ?? null }" :lacks="[meta?.could_not_say, meta?.more].filter(Boolean)"
-      @lens="set({ severity: $event === 'all' ? '' : $event })"
-    >
+    <Gripping v-if="meta?.counts && Object.values(meta.counts.by_severity).some((count) => count > 0)" form="step" :rows="[250]" beside-first>
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="word('byGravity')" :wide="8" :grips="first ? grips : {}"><GravityField :counts="meta.counts.by_severity" :model-value="filters.severity || null" @update:model-value="set({ severity: $event ?? '' })" /></Tile>
+      </template>
+      <template v-if="first" #beside="{ grips }">
+        <FirstToAnswer :title="first.one.is_overdue ? word('late') : word('gravest')" :name="first.name" :says="first.when" :more="meta.counts.overdue > 0 ? tn('strategy.board.inbox.overdue', meta.counts.overdue) : ''" :to="first.one.link" :way="word('openIt')" :is-yours="first.one.is_yours" :grips="grips" />
+      </template>
+    </Gripping>
+    <CenterRegister opening="line" :label="word('title')" :list="list" :per-page="[10, 25, 50]" :lacks="[meta?.could_not_say, meta?.more].filter(Boolean)">
       <template #bar>
         <FilterBar>
           <UiField :label="word('whose')" for-id="inbox-whose"><UiSelect id="inbox-whose" :options="whose" :model-value="filters.whose" @update:model-value="set({ whose: $event })" /></UiField>
@@ -107,47 +120,61 @@ const factsOf = (row) => [
         </FilterBar>
       </template>
       <NothingHere v-if="rows.length === 0" :list="list" :none="word(meta?.could_not_say ? 'noneKnown' : meta?.more ? 'noneSoFar' : 'none')" :opens-with="word('now')" />
-      <ListAndReading v-else v-model:chosen="open" :items="rows" :label="word('title')" :name-of="(row) => row.name">
-        <template #item="{ item }">
-          <RowLine :name="isolateFigures(item.name)" :when="isolateFigures(item.when)" :class="{ 'is-late': item.one.is_overdue }">
-            <SeverityChip :severity="item.one.severity" />
-            <template v-if="item.marked" #under><span>{{ isolateFigures(item.marked) }}</span></template>
-          </RowLine>
-        </template>
-        <template #reading="{ item }">
-          <div class="matter">
-            <SeverityChip :severity="item.one.severity" />
-            <h2><bdi>{{ isolateFigures(item.name) }}</bdi></h2>
-            <p class="matter__when" :class="{ 'is-late': item.one.is_overdue }">{{ isolateFigures(item.when) }}<template v-if="item.marked">{{ ' ' }}{{ isolateFigures(item.marked) }}</template></p>
-            <p v-if="!item.one.is_yours">{{ word('notYours') }}</p>
-            <p v-for="line in item.also" :key="line">{{ isolateFigures(line) }}</p>
-            <FactList :facts="factsOf(item)" />
-            <div class="matter__acts">
-              <OpenableName class="matter__way" :to="item.one.link">{{ word('openIt') }}</OpenableName>
-              <UiButton v-for="act in atOnce(item.one)" :key="act.act" @click="doIt(item.one, act)">{{ word(`acts.${act.act}`) }}</UiButton>
-              <UiButton v-if="item.one.put_off_until" :aria-label="word('of', { act: word('takeUp'), what: item.name })" :disabled="busy" @click="mark(item.one, 'isTakenUp')">{{ word('takeUp') }}</UiButton>
-              <template v-else>
-                <UiButton v-if="!item.one.seen_at" :aria-label="word('of', { act: word('seen'), what: item.name })" :disabled="busy" @click="mark(item.one, 'isSeen')">{{ word('seen') }}</UiButton>
-                <UiButton :aria-label="word('of', { act: word('putOff'), what: item.name })" @click="putOff(item.one)">{{ word('putOff') }}</UiButton>
-              </template>
-              <UiButton v-if="mayPrepare && !item.one.kind.startsWith('board.')" :aria-label="word('of', { act: word('bring'), what: item.name })" @click="bring(item.one)">{{ word('bring') }}</UiButton>
+      <ul v-else class="matters">
+        <li v-for="item in rows" :key="item.id">
+          <button type="button" data-row :aria-expanded="open === item.id" :aria-controls="`matter-${item.id}`" @click="open = open === item.id ? null : item.id">
+            <GravityMark :severity="item.one.severity" />
+            <span class="matters__name"><bdi>{{ isolateFigures(item.name) }}</bdi><small v-if="item.marked">{{ isolateFigures(item.marked) }}</small></span>
+            <span class="matters__wait"><span class="matters__track" aria-hidden="true"><i :class="{ 'is-late': item.one.is_overdue }" :style="{ 'inline-size': `${item.share}%` }" /></span><span :class="{ 'is-late': item.one.is_overdue }">{{ isolateFigures(item.when) }}</span></span>
+            <UiIcon name="chevron" :size="16" />
+          </button>
+          <OpensUnder :id="`matter-${item.id}`" :open="open === item.id">
+            <div class="matter">
+              <p v-if="!item.one.is_yours">{{ word('notYours') }}</p>
+              <p v-for="line in item.also" :key="line">{{ isolateFigures(line) }}</p>
+              <FactList :facts="factsOf(item)" />
+              <div class="matter__acts">
+                <OpenableName class="matter__way" :to="item.one.link">{{ word('openIt') }}</OpenableName>
+                <UiButton v-for="act in atOnce(item.one)" :key="act.act" @click="doIt(item.one, act)">{{ word(`acts.${act.act}`) }}</UiButton>
+                <UiButton v-if="item.one.put_off_until" :aria-label="word('of', { act: word('takeUp'), what: item.name })" :disabled="busy" @click="mark(item.one, 'isTakenUp')">{{ word('takeUp') }}</UiButton>
+                <template v-else>
+                  <UiButton v-if="!item.one.seen_at" :aria-label="word('of', { act: word('seen'), what: item.name })" :disabled="busy" @click="mark(item.one, 'isSeen')">{{ word('seen') }}</UiButton>
+                  <UiButton :aria-label="word('of', { act: word('putOff'), what: item.name })" @click="putOff(item.one)">{{ word('putOff') }}</UiButton>
+                </template>
+                <UiButton v-if="mayPrepare && !item.one.kind.startsWith('board.')" :aria-label="word('of', { act: word('bring'), what: item.name })" @click="bring(item.one)">{{ word('bring') }}</UiButton>
+              </div>
+              <RefusalNote :reasons="refusals" />
             </div>
-            <RefusalNote :reasons="refusals" />
-          </div>
-        </template>
-      </ListAndReading>
+          </OpensUnder>
+        </li>
+      </ul>
     </CenterRegister>
     <LegalDialog :dialog="dialog" />
   </div>
 </template>
 
 <style scoped>
-.inbox { min-width: 0; }
-.is-late :deep(.line__when), .matter .is-late { color: var(--critical); }
-.matter { display: grid; justify-items: start; gap: var(--space-2); }
-.matter h2 { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; overflow-wrap: anywhere; }
+.inbox { display: grid; gap: var(--space-2); min-width: 0; }
+.matters { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
+.matters button[data-row] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); inline-size: 100%; min-block-size: 60px; padding: var(--space-3) var(--table-inset); border: 0; background: transparent; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.matters button[data-row]:hover, .matters button[aria-expanded='true'] { background: var(--control); }
+.matters__name { font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-word); overflow-wrap: anywhere; }
+.matters__name small { display: block; margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.matters__wait { grid-column: 2; grid-row: 2; display: grid; gap: var(--space-1); font-size: var(--type-1); color: var(--text-3); }
+.matters__track { block-size: 8px; border-radius: var(--corner-mark); background: var(--control); overflow: hidden; }
+.matters__track i { display: block; block-size: 100%; border-radius: inherit; background: var(--text-3); }
+.matters__track i.is-late { background: var(--coral-hue); }
+.matters__wait .is-late { color: var(--critical); }
+.matters button[data-row] > :last-child { grid-column: 3; grid-row: 1; rotate: 90deg; }
+.matters button[aria-expanded='true'] > :last-child { rotate: -90deg; }
+.matter { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--table-inset) var(--space-5); }
 .matter p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.matter > :deep(.facts) { justify-self: stretch; margin-block-start: var(--space-4); }
-.matter__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-5); }
-.matter__way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
+.matter > :deep(.facts) { justify-self: stretch; }
+.matter__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-3); }
+.matter__way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: var(--weight-word); text-decoration: none; }
+@container (min-width: 44rem) {
+    .matters button[data-row] { grid-template-columns: auto minmax(0, 3fr) minmax(0, 2fr) auto; }
+    .matters__wait { grid-column: 3; grid-row: 1; }
+    .matters button[data-row] > :last-child { grid-column: 4; }
+}
 </style>

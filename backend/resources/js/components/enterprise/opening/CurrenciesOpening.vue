@@ -6,6 +6,7 @@
  */
 import { computed, useId } from 'vue';
 import BigFigure from './BigFigure.vue';
+import Gripping from '../../layout/Gripping.vue';
 import OpeningNeeds from './OpeningNeeds.vue';
 import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
@@ -26,29 +27,36 @@ const all = computed(() => props.opening.currencies.map(({ currency, title = nul
     return { currency, title: title === null ? null : sentenceOf(title, locale.value), first, part, long: part ? lengthOf(part.value, placeOf(first.value)) : null, longest: Math.max(placeOf(first.value) ?? 0, placeOf(part?.value) ?? 0) };
 }));
 const isPaired = computed(() => all.value.some(({ part }) => part !== null));
+/** Two or three figures with nothing to be drawn between them leave half the page free: what waits grips into them. */
+const isBeside = computed(() => !isPaired.value && all.value.length < 4 && props.opening.needs !== null);
 </script>
 
 <template>
   <section class="currencies" :aria-labelledby="heading">
     <h2 :id="heading" class="sr-only">{{ sentenceOf(opening.figures.title, locale) }}</h2>
-    <Tile :rank="isPaired ? 'lead' : null" :hue="isPaired ? null : 'azure'" :title="t('enterprise.ground.eachCurrency')" :wide="12">
-      <div class="currencies__all" :class="{ 'currencies__all--many': all.length > 3 }">
-        <dl v-for="one in all" :key="one.currency" class="currencies__one">
-          <dt v-if="one.title" class="big currencies__name">{{ one.title }}</dt>
-          <dt><OpenableName :to="one.first.link">{{ one.first.label }}</OpenableName></dt>
-          <dd class="big currencies__figure"><BigFigure :metric="one.first.value" /></dd>
-          <dd v-if="one.first.note" class="currencies__note">{{ isolateFigures(one.first.note) }}</dd>
-          <template v-if="one.part">
-            <dd v-if="one.title" class="currencies__two" aria-hidden="true"><i class="hue-azure" :style="{ inlineSize: `${lengthOf(one.first.value, one.longest)}%` }" /><i class="hue-coral" :style="{ inlineSize: `${lengthOf(one.part.value, one.longest)}%` }" /></dd>
-            <dd v-else class="currencies__band" aria-hidden="true"><i :style="{ inlineSize: `${Math.min(100, one.long ?? 0)}%` }" /></dd>
-            <dt class="hue-coral currencies__part"><i aria-hidden="true" /><OpenableName :to="one.part.link">{{ one.part.label }}</OpenableName></dt>
-            <dd class="big currencies__second"><BigFigure :metric="one.part.value" /></dd>
-            <dd v-if="one.part.note" class="currencies__note">{{ isolateFigures(one.part.note) }}</dd>
-          </template>
-        </dl>
-      </div>
-    </Tile>
-    <OpeningNeeds v-if="opening.needs" :block="opening.needs" />
+    <Gripping :form="isBeside ? 'step' : 'plain'" :wide="7" :rows="[220]">
+      <template #lead="{ grips }">
+        <Tile :rank="isPaired ? 'lead' : null" :hue="isPaired ? null : 'azure'" :title="t('enterprise.ground.eachCurrency')" :wide="12" :grips="grips">
+          <div class="currencies__all" :class="{ 'currencies__all--many': all.length > 3 }">
+            <dl v-for="one in all" :key="one.currency" class="currencies__one">
+              <dt v-if="one.title" class="big currencies__name">{{ one.title }}</dt>
+              <dt><OpenableName :to="one.first.link">{{ one.first.label }}</OpenableName></dt>
+              <dd class="big currencies__figure"><BigFigure :metric="one.first.value" /></dd>
+              <dd v-if="one.first.note" class="currencies__note">{{ isolateFigures(one.first.note) }}</dd>
+              <template v-if="one.part">
+                <dd v-if="one.title" class="currencies__two" aria-hidden="true"><i class="hue-azure" :style="{ inlineSize: `${lengthOf(one.first.value, one.longest)}%` }" /><i class="hue-coral" :style="{ inlineSize: `${lengthOf(one.part.value, one.longest)}%` }" /></dd>
+                <dd v-else class="currencies__band" aria-hidden="true"><i :style="{ inlineSize: `${Math.min(100, one.long ?? 0)}%` }" /></dd>
+                <dt class="hue-coral currencies__part"><i aria-hidden="true" /><OpenableName :to="one.part.link">{{ one.part.label }}</OpenableName></dt>
+                <dd class="big currencies__second"><BigFigure :metric="one.part.value" /></dd>
+                <dd v-if="one.part.note" class="currencies__note">{{ isolateFigures(one.part.note) }}</dd>
+              </template>
+            </dl>
+          </div>
+        </Tile>
+      </template>
+      <template v-if="isBeside" #beside="{ grips }"><OpeningNeeds :block="opening.needs" :grips="grips" /></template>
+    </Gripping>
+    <OpeningNeeds v-if="opening.needs && !isBeside" :block="opening.needs" />
     <WhyMissing :figures="opening.figures.tiles.map(read).map(({ label, value }) => ({ label, metric: value }))" />
   </section>
 </template>

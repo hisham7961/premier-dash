@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
 .card__body { position: relative; min-height: 0; padding: var(--space-1) var(--space-5) var(--space-4); overflow-y: auto; scrollbar-width: thin; }
 .card--glass .card__body { padding: var(--space-1) var(--space-2) var(--space-2); }
 /* What is done last stands beneath the rest, whole, whatever is being read above it. */
-.card__foot { flex: none; padding: var(--space-3) var(--space-5) var(--space-4); border-block-start: 1px solid var(--hq-line); }
+.card__foot { flex: none; padding: var(--space-3) var(--space-5) var(--space-4); }
 @media (min-width: 1000px) and (max-width: 1239px) { .card__head { padding-inline: var(--space-4); } .card__body { padding-inline: var(--space-4); } }
 /* In a small window what was chosen comes up from below, over the picture and not after it. */
 @media (max-width: 999px) {

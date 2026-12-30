@@ -1,7 +1,7 @@
 <script setup>
 /*
- * One recovery: whose it is and where it stands, what the reader may do about it now, and then what somebody has to read
- * before they do: how the person was checked, who asked, and every step of it.
+ * One recovery: whose it is and where it stands on its hours, beside it the next step with its act, and then what somebody has to read
+ * before they do it: how the person was checked, who asked, and every step of it. The step stands on lime where this reader takes it.
  *
  * What somebody agrees to is what is on this page. The digest of it goes back with the answer, and the
  * server refuses where it has changed since.
@@ -9,11 +9,14 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ActDialog from '../../components/legal/ActDialog.vue';
-import AskedOfYou from '../../components/recovery/AskedOfYou.vue';
 import FactList from '../../components/legal/FactList.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import RecordHead from '../../components/layout/RecordHead.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import UiIcon from '../../components/UiIcon.vue';
+import WayBack from '../../components/recovery/WayBack.vue';
+import { onSignal } from '../../lib/signal.js';
 import RecoveryLink from '../../components/recovery/RecoveryLink.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -71,16 +74,17 @@ const next = computed(() => {
     }
 });
 
+/** A step this reader can take now, and not only end the matter. */
+const isMine = computed(() => Boolean(recovery.value?.may.make_link || recovery.value?.may.agree));
+
+/** Who, and why; the hours stand on the drawing. */
 const facts = computed(() => {
     const one = recovery.value;
 
     return [
         { key: 'password', label: t('recovery.one.password'), value: said(one.password_mode), sentence: true },
         { key: 'opened_by', label: t('recovery.openedBy'), value: one.opened_by },
-        { key: 'opened_at', label: t('recovery.openedAt'), value: at(one.opened_at) },
         { key: 'told', label: t('recovery.one.told'), value: formatFacts([said(one.person_told), at(one.person_told?.at)], locale.value), sentence: true },
-        { key: 'until', label: t(one.state.code === 'waiting' ? 'recovery.one.agreeBy' : 'recovery.one.standsUntil'), value: one.is_open ? at(one.stands_until) : null },
-        { key: 'ended_at', label: t('recovery.ended'), value: at(one.ended_at) },
         { key: 'ended_by', label: t('recovery.one.endedBy'), value: one.ended_by },
         { key: 'because', label: t('recovery.one.because'), value: one.second_person_because.map(said).join(' ') || null, sentence: true },
     ];
@@ -149,35 +153,49 @@ async function end() {
 
 <template>
   <PageBody>
-    <PageHeader :title="recovery ? t('recovery.one.title', { name }) : t('recovery.title')" />
+    <PageHeader :title="recovery ? t('recovery.one.title', { name }) : t('recovery.title')">
+      <template #way><router-link class="way" to="/admin/recoveries"><UiIcon name="chevron" class="way__mark" :size="16" />{{ t('recovery.one.back') }}</router-link></template>
+      <template v-if="recovery?.is_open" #actions><UiButton size="sm" variant="ghost" :loading="resource.isLoading.value" @click="resource.load()">{{ t('app.refresh') }}</UiButton></template>
+    </PageHeader>
 
     <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('recovery.one.notHere')" :body="t('recovery.one.notHereBody')" :retryable="false">
       <router-link to="/admin/recoveries">{{ t('recovery.one.back') }}</router-link>
     </StateBlock>
     <ResourceState v-else :resource="resource" :rows="6">
-      <section class="now">
-        <RecordHead :level="2" :kind="t('recovery.title')" :name="recovery.account.name" :under="recovery.account.signs_in_as" back-to="/admin/recoveries" :back-label="t('recovery.one.back')">
-          <template #standing><StatusChip :tone="toneOf(recovery.state)" :label="said(recovery.state)" /></template>
-          <template v-if="recovery.is_open" #acts><UiButton variant="ghost" :loading="resource.isLoading.value" @click="resource.load()">{{ t('app.refresh') }}</UiButton></template>
-        </RecordHead>
-        <div class="now__next"><p v-for="line in next.filter(Boolean)" :key="line">{{ isolateFigures(line) }}</p></div>
-        <AskedOfYou v-if="recovery.person_told?.ask" :title="t('recovery.one.tellThem')" :lines="[said(recovery.person_told.ask)]" />
-
-        <div v-if="recovery.may.make_link || recovery.may.answer || recovery.may.withdraw" class="now__acts">
-          <UiButton v-if="recovery.may.make_link" :variant="recovery.state.code === 'issued' ? 'secondary' : 'primary'" :loading="busy && doing === 'link'" @click="makeLink">
-            {{ t(recovery.link.made > 0 ? 'recovery.one.makeAnother' : 'recovery.one.make') }}
-          </UiButton>
-          <template v-if="recovery.may.answer">
-            <UiButton v-if="recovery.may.agree" variant="primary" :loading="busy && doing === 'agree'" @click="agree">{{ t('recovery.one.agree') }}</UiButton>
-            <UiButton @click="askToEnd('decline')">{{ t('recovery.one.decline') }}</UiButton>
-          </template>
-          <UiButton v-if="recovery.may.withdraw" variant="ghost" @click="askToEnd('withdraw')">{{ t('recovery.one.withdraw') }}</UiButton>
-        </div>
-        <p v-if="recovery.may.make_link" class="now__quiet">
-          {{ recovery.link.made > 0 ? isolateFigures(t('recovery.one.made', { n: recovery.link.made, most: recovery.link.at_most })) : t('recovery.one.makeBody') }}
-        </p>
-        <RefusalNote v-if="ending === null" :reasons="refusals" />
-      </section>
+      <Gripping form="step" :rows="[recovery.person_told?.ask ? 230 : 320, 130]" stacked>
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="t('recovery.title')" :wide="12" :grips="grips">
+            <div class="whose">
+              <div>
+                <p class="whose__name"><bdi>{{ recovery.account.name }}</bdi></p>
+                <p class="whose__as"><bdi>{{ recovery.account.signs_in_as }}</bdi></p>
+              </div>
+              <StatusChip :tone="toneOf(recovery.state)" :label="said(recovery.state)" />
+              <WayBack class="whose__way" :recovery="recovery" :gone="Boolean(recovery.no_longer_good_because)" />
+            </div>
+          </Tile>
+        </template>
+        <template #beside="{ grips }">
+          <Tile v-bind="onSignal(isMine)" :title="t('recovery.one.nextStep')" :wide="12" :grips="grips">
+            <div class="now__next"><p v-for="line in next.filter(Boolean)" :key="line">{{ isolateFigures(line) }}</p></div>
+            <div v-if="recovery.may.make_link || recovery.may.answer || recovery.may.withdraw" class="now__acts">
+              <UiButton v-if="recovery.may.make_link" :variant="recovery.state.code === 'issued' ? 'secondary' : 'primary'" :loading="busy && doing === 'link'" @click="makeLink">
+                {{ t(recovery.link.made > 0 ? 'recovery.one.makeAnother' : 'recovery.one.make') }}
+              </UiButton>
+              <template v-if="recovery.may.answer">
+                <UiButton v-if="recovery.may.agree" variant="primary" :loading="busy && doing === 'agree'" @click="agree">{{ t('recovery.one.agree') }}</UiButton>
+                <UiButton @click="askToEnd('decline')">{{ t('recovery.one.decline') }}</UiButton>
+              </template>
+              <UiButton v-if="recovery.may.withdraw" variant="ghost" @click="askToEnd('withdraw')">{{ t('recovery.one.withdraw') }}</UiButton>
+            </div>
+            <p v-if="recovery.may.make_link" class="now__quiet">
+              {{ recovery.link.made > 0 ? isolateFigures(t('recovery.one.made', { n: recovery.link.made, most: recovery.link.at_most })) : t('recovery.one.makeBody') }}
+            </p>
+            <RefusalNote v-if="ending === null" :reasons="refusals" />
+          </Tile>
+        </template>
+        <Tile v-if="recovery.person_told?.ask" hue="amber" :title="t('recovery.one.tellThem')" :wide="12"><p class="tell">{{ isolateFigures(said(recovery.person_told.ask)) }}</p></Tile>
+      </Gripping>
 
       <Sheet>
         <SheetPart beside :title="t('recovery.one.checked')"><FactList :facts="check" /></SheetPart>
@@ -204,11 +222,18 @@ async function end() {
 </template>
 
 <style scoped>
-.now { display: grid; gap: var(--space-4); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
-.now p { margin: 0; max-width: 52rem; overflow-wrap: anywhere; }
+.way { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 36px; color: var(--text-2); font-size: var(--type-1); text-decoration: none; }
+.way:hover { color: var(--text); }
+html:not([dir='rtl']) .way__mark { transform: scaleX(-1); }
+.whose { display: grid; gap: var(--space-4); justify-items: start; align-content: space-between; flex: 1; }
+.whose p { margin: 0; overflow-wrap: anywhere; }
+.whose__name { max-inline-size: calc(100% - var(--reach, 0px)); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.whose__as { color: var(--text-2); }
+.whose__way { inline-size: 100%; margin-block-start: var(--space-5); }
 .now__next { display: grid; gap: var(--space-2); }
-.now__next p { font-size: var(--type-2); line-height: var(--leading-read); }
-.now__next p + p { color: var(--text-2); }
-.now .now__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.now__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.now__next p { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); }
+.now__next p:first-child { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.now__quiet { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.now__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
+.tell { margin: 0; line-height: var(--leading-body); }
 </style>

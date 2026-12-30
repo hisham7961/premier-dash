@@ -1,9 +1,10 @@
 <script setup>
 /*
  * The head of a page: its name, whose figures and which days in the command bar, and what the page is for behind a mark at the end of the
- * row of its pages. Under the bar stands one line at most, what is told of a record with what can be done on it. A page that tells
+ * row of its pages. Under the bar stands one line at most: the way back (`way`), what is told of a record and what can be done on it. A page that tells
  * nothing there has what can be done at the end of the row of its pages, in the same place on every page and in reach all the way down.
  */
+import { eachItsWay } from '../lib/bilingual.js';
 import NoteLine from './ui/NoteLine.vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -48,8 +49,10 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
             as ".AlNahda Trading Co". The words take their direction from themselves, and the
             line stays on the side the page begins on.
         -->
-        <InBar place="name"><h1 class="t-h1 head__title" :title="title"><bdi>{{ title }}</bdi></h1></InBar>
+        <InBar place="name"><h1 class="t-h1 head__title" :title="title"><bdi>{{ eachItsWay(title) }}</bdi></h1></InBar>
         <PageAbout v-if="about" :says="about" />
+        <!-- The way back to where a record belongs, on the line of what is told of it. -->
+        <slot name="way" />
         <NoteLine v-if="subtitle && stays" class="head__subtitle" :notes="[subtitle].flat()"><template #default="{ note }"><bdi>{{ note }}</bdi></template></NoteLine>
         <div class="head__side">
             <!--
@@ -86,5 +89,5 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
 /* A link beside the acts has no ground that keeps it apart from the next. */
 .head__side > :deep(a:not(.btn)) { margin-inline-end: var(--space-3); }
 /* A page that says no more than its name has no head beneath the bar. */
-.head__side:not(:has(*)), .head:not(:has(.head__subtitle, .head__side *)) { display: none; }
+.head__side:not(:has(*)), .head:not(:has(.trail, .head__subtitle, .head__side *)) { display: none; }
 </style>

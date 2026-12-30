@@ -124,7 +124,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       <TileGrid>
         <Tile v-if="cards.length === 0" :title="t('current.calls')" :wide="12"><NothingYet :text="word('nothing')" /></Tile>
         <Tile v-if="acts.length" :title="t('current.calls')" :wide="12">
-          <div class="matters"><TowerCard v-for="one in acts" :key="one.card.key" :card="one.card" :asks="one.asks" /></div>
+          <div class="matters matters--five"><TowerCard v-for="one in acts" :key="one.card.key" :card="one.card" :asks="one.asks" told /></div>
         </Tile>
       </TileGrid>
 
@@ -238,6 +238,8 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .decide .is-dated { color: var(--watch); font-weight: var(--weight-name); }
 @media (min-width: 1100px) { .wait { grid-column: span 3; } }
 .matters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-5) var(--space-6); }
+/* Five of them stand in one line of a desk. */
+@media (min-width: 1240px) { .matters--five { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); } }
 .matters--lines { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4) var(--space-5); }
 .unknown h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
 .unknown ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }

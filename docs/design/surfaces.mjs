@@ -410,12 +410,14 @@ export function phone(root) {
         const holder = (at) => classes.filter(({ index }) => index < at).at(-1)?.[1]?.replace(/^_/, '') ?? basename(file, '.dart');
         const mine = screens.filter((one) => one.file === short(file));
         const own = { file: short(file), center, on: mine.map(({ name }) => name), ...(mine.length === 1 ? { within: mine[0].id } : {}) };
-        for (const { 1: how, index } of source.matchAll(/\b(showSheet|showModalBottomSheet|showDialog|showGeneralDialog|showDatePicker|showDateRangePicker|showMenu)(?:<[^>()]*(?:<[^>]*>)?[^>()]*>)?\(/g)) {
+        for (const { 1: how, index } of source.matchAll(/\b(showSheet|showModalBottomSheet|showDialog|showGeneralDialog|showDatePicker|showDateRangePicker|showMenu|openSheet|openBareSheet|showDoings|askSure|pickDay)(?:<[^>()]*(?:<[^>]*>)?[^>()]*>)?\(/g)) {
             if (/Future<[^=;]*$/.test(source.slice(Math.max(0, index - 40), index))) continue;
+            // What the kit opens for whoever asks it is told at the one who asks.
+            if (/^(openSheet|openBareSheet|showDoings|askSure|pickDay)$/.test(how) && /ui\/kit\//.test(file)) continue;
             const call = source.slice(index, closes(source, source.indexOf('(', index)) + 1);
             const key = /title:\s*(?:Text\()?\s*\w+(?:\.\w+)*\(\s*'([\w.]+)'/.exec(call)?.[1] ?? /'((?:[a-z]\w*\.)+\w+)'/.exec(call)?.[1] ?? null;
             const name = key ?? [holder(index), around(index)].filter(Boolean).join('.');
-            opens.push({ id: `phonesheet:${name}`, kind: how === 'showDialog' || how === 'showGeneralDialog' ? 'question' : /Picker/.test(how) ? 'picker' : 'sheet', name, ...own });
+            opens.push({ id: `phonesheet:${name}`, kind: /^(showDialog|showGeneralDialog|askSure)$/.test(how) ? 'question' : /Picker|pickDay/.test(how) ? 'picker' : 'sheet', name, ...own });
         }
         for (const { 1: how, index } of source.matchAll(/\b(SegmentedButton|TabBar|ChoiceMenu|SectionedPage)(?:<[^>]*>)?\(/g)) {
             if (new RegExp(`(?:class|const) ${how}`).test(source.slice(Math.max(0, index - 14), index + how.length))) continue;

@@ -152,6 +152,17 @@ onBeforeUnmount(() => stopSessionWatch?.());
 /* What the page is asked for stands in one row, which runs on sideways: the first figure is what a small window is for. */
 .shell__scope { position: relative; display: flex; gap: var(--space-2); overflow-x: auto; padding: var(--space-1) var(--space-3) var(--space-2); scrollbar-width: none; overscroll-behavior-x: contain; }
 .shell__scope > * > :deep(*) { flex: none; }
+/* A name of several lines keeps inside the corners of its pill. */
+.shell__scope :deep(:is(.choice > *, .pill)) { border-radius: var(--corner-tile); }
+/* Two of them share the row, with the mark of the kept views at its end, and a long name goes on in a second line. From three on the row is moved along. */
+.shell__scope:has(> * > :is(:last-child:nth-child(2), .kept:last-child:nth-child(3))) :deep(:is(.choice, .scope > .pill, .btn)) { flex: 0 1 auto; min-inline-size: 0; }
+.shell__scope:has(> * > .kept:last-child:nth-child(3)) :deep(.choice ~ :is(.choice, .btn)) { flex-shrink: .5; }
+.shell__scope:has(> * > .kept:last-child:nth-child(3)) :deep(:is(.choice > *, .btn)) { padding-inline-start: var(--space-3); }
+.shell__scope:has(> * > .kept:last-child:nth-child(3)) :deep(:is(.choice > button, .btn)) { padding-inline-end: var(--space-3); }
+.shell__scope:has(> * > .kept:last-child:nth-child(3)) :deep(.choice > select) { padding-inline-end: calc(var(--space-5) + var(--space-1)); }
+.shell__scope:has(> * > :is(:last-child:nth-child(2), .kept:last-child:nth-child(3))) :deep(.scope > .pill) { padding-block: var(--space-1); }
+.shell__scope:has(> * > :is(:last-child:nth-child(2), .kept:last-child:nth-child(3))) :deep(:is(.scope > .pill .company, .choice > button > span, .btn)) { line-height: var(--leading-head); text-align: start; white-space: normal; }
+.shell__scope:has(> * > :is(:last-child:nth-child(2), .kept:last-child:nth-child(3))) :deep(.choice > select) { inline-size: 100%; padding-block: var(--space-1); line-height: var(--leading-head); white-space: normal; }
 .shell__scope:not(:has(> * > *)) { display: none; }
 .shell__scope > * { display: contents; }
 .shell__skip {

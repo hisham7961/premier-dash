@@ -41,7 +41,7 @@ test('the sheet opens on the company the reader came from, and each account is o
         'PATCH /admin/account-roles/1': ({ body }) => { given = body.role; return { data: { account_id: 1, code: '2310', role: given } }; },
     }, {}, async (page) => {
         assert.equal(page.asked.find((request) => request.path === '/admin/account-roles').query.get('company_id'), '7');
-        assert.match(page.text(), /Second Trading\nAccounts with a role: 1 of 2\./);
+        assert.match(page.text(), /Second Trading\n1\s*Accounts with a role: 1 of 2\./);
 
         const [loan, capital] = page.all('select');
         assert.deepEqual(loan.all('option').map((one) => one.text()), ['No role', 'Loan received']);
@@ -81,6 +81,7 @@ test('the accounts of books kept here are marked on the same page, and a role sa
     }];
 
     await open('/admin/accounts?side=roles', { '/admin/account-roles': answer, 'POST /legal/entities/4/books/closed-accounts': { data: {} } }, {}, async (page) => {
+        await page.fire(page.all('button').find((one) => one.text().includes('Loan received')), 'click');
         assert.match(page.text(), /Their entries take “See owners and loans”\./);
         assert.match(page.text(), /Kept By Hand/);
         assert.match(page.text(), /Salaries/);

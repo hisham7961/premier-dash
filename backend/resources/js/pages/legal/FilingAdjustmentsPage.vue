@@ -33,9 +33,10 @@ import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useResting } from '../../composables/useResting.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { asWritten, inLocale, inOneLine } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
 import { decimalsOf, formatPercent } from '../../lib/money.js';
+import { onSignal } from '../../lib/signal.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -156,6 +157,7 @@ function record(direction, rule = null) {
 
     dialog.ask({
         title: t(`legal.filing.adjustments.${direction}.record`),
+        about: inOneLine([asWritten(book.value.name), inLocale(found.value.period, 'name', locale.value)], locale.value),
         action: t('legal.filing.adjustments.record'),
         body: rules.length === 0 ? t('legal.filing.adjustments.noRulesYet') : null,
         fields: [
@@ -178,6 +180,7 @@ function record(direction, rule = null) {
 }
 
 const takeOut = (row) => dialog.ask({
+    about: row.name,
     title: t('legal.filing.adjustments.takeOut'),
     action: t('legal.filing.adjustments.takeOut'),
     body: t('legal.filing.adjustments.takeOutBody'),
@@ -202,11 +205,11 @@ const takeOut = (row) => dialog.ask({
             <template v-if="mayRecord" #act="{ side }"><UiButton size="sm" @click="record(side.direction)">{{ t(`legal.filing.adjustments.${side.direction}.record`) }}</UiButton></template>
           </EitherWay>
           <template v-if="first || elsewhere.length > 0" #beside="{ grips }">
-            <Tile :rank="first ? 'signal' : null" :hue="first ? null : 'graphite'" :title="first ? t('legal.filing.adjustments.places.open') : t('legal.filing.books')" :grips="grips">
+            <Tile v-bind="onSignal(first && mayRecord)" :title="first ? t('legal.filing.adjustments.places.open') : t('legal.filing.books')" :grips="grips">
               <template v-if="first">
                 <p class="large"><bdi>{{ first.name }}</bdi></p>
                 <p class="says">{{ isolateFigures(first.why) }}</p>
-                <UiButton v-if="mayRecord && first.rule" class="act" size="sm" @click="record(first.direction, first.rule)">{{ t('legal.filing.adjustments.record') }}</UiButton>
+                <UiButton v-if="mayRecord && first.rule" class="act" variant="primary" size="sm" @click="record(first.direction, first.rule)">{{ t('legal.filing.adjustments.record') }}</UiButton>
               </template>
               <p v-else class="large"><bdi>{{ book.name }}</bdi></p>
             </Tile>

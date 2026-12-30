@@ -3,8 +3,8 @@
  * it is about and, when it is the next thing to do, at the top of the page.
  */
 import { filings as api } from '../api/endpoints.js';
-import { answered } from '../lib/filings.js';
-import { inLocale, inOneLine } from '../lib/bilingual.js';
+import { answered, filingName } from '../lib/filings.js';
+import { inLocale } from '../lib/bilingual.js';
 import { useI18n } from '../i18n/index.js';
 
 /** A field of a form, as the box that takes its answer. */
@@ -16,7 +16,7 @@ export function useFilingActs(one) {
     const word = (stage, act) => t(`legal.filing.signing.${act}${stage === 'review' ? 'Review' : 'Approval'}`);
 
     /** Which filing it is done to, under the name of the act: a signature says what it is under. */
-    const its = () => inOneLine(['obligation', 'legal_entity', 'period'].map((key) => inLocale(one(), key, locale.value)), locale.value);
+    const its = () => filingName(one(), locale.value);
 
     return {
         word,
@@ -26,6 +26,7 @@ export function useFilingActs(one) {
 
             return {
                 title: t('legal.filing.lines.fill'),
+                about: its(),
                 action: t('app.save'),
                 body: t('legal.filing.lines.fillBody'),
                 fields: lines.map((line) => ({

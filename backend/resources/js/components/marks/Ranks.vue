@@ -72,7 +72,7 @@ const written = computed(() => thinned(props.periods.map((one) => one.short ?? o
 .ranks__way.is-quiet { opacity: 0.2; }
 .ranks__name { position: absolute; right: 0; display: grid; translate: 0 -50%; color: var(--text); font-size: var(--type-0); line-height: var(--leading-head); text-decoration: none; }
 .ranks__name b { font-weight: var(--weight-name); }
-.ranks__name :is(b, small) { text-align: match-parent; }
+.ranks__name :is(b, small) { text-align: -webkit-match-parent; text-align: match-parent; }
 .ranks__name small { display: flex; gap: var(--space-2); font-size: var(--type-0); color: var(--text-2); }
 /* The way steps back, its name stays to be read. */
 .ranks__name.is-quiet, .ranks__name.is-quiet :is(small, small *) { color: var(--text-3); }

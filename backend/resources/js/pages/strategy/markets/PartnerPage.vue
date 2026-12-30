@@ -50,7 +50,7 @@ const roles = computed(() => one.value.roles.filter(({ value }) => value !== 'co
 const written = (list) => (list.length > 0 ? formatList(list.map(asWritten), locale.value) : null);
 
 const facts = computed(() => [
-    { key: 'other', label: word('otherName'), value: locale.value === 'ar' ? (one.value.name_ar ? one.value.name : null) : one.value.name_ar },
+    { key: 'other', label: word('otherName'), lang: locale.value === 'ar' ? 'en' : 'ar', value: locale.value === 'ar' ? (one.value.name_ar ? one.value.name : null) : one.value.name_ar },
     { key: 'places', label: t('strategy.markets.form.worksIn'), value: one.value.markets.length > 0 ? formatList(one.value.markets.map((place) => inLocale(place, 'name', locale.value)), locale.value) : t('strategy.parts.notKnown'), sentence: true },
     { key: 'handles', label: t('strategy.markets.form.handles'), value: written(one.value.handles) ?? t('strategy.parts.notKnown'), sentence: true },
     { key: 'channels', label: t('strategy.markets.form.channels'), value: written(one.value.channels), sentence: true },

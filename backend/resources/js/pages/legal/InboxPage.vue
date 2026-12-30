@@ -9,6 +9,7 @@
  */
 import WorkBehind from '../../components/workforce/shared/WorkBehind.vue';
 import { computed, ref, watch } from 'vue';
+import Beads from '../../components/records/Beads.vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import DueGroups from '../../components/legal/work/DueGroups.vue';
 import CenterAlerts from '../../components/legal/work/CenterAlerts.vue';
@@ -16,9 +17,11 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FinishWork from '../../components/legal/work/FinishWork.vue';
 import HandOver from '../../components/legal/work/HandOver.vue';
+import HeadFigure from '../../components/records/HeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import RecurringWork from '../../components/legal/work/RecurringWork.vue';
 import Register from '../../components/layout/Register.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiField from '../../components/UiField.vue';
@@ -52,12 +55,19 @@ watch(meta, () => auth.heardWaiting(meta.value?.waiting));
 const whose = computed(() => filters.value.entity === '' && list.entities.value.length > 0);
 
 const total = computed(() => meta.value?.counts.total ?? 0);
+const SOON = 'next_7_days';
 /** The day it is due in is the narrowing worth a press: each time that holds something, with how much. */
 const lenses = computed(() => [
     { key: 'any', label: t('legal.inbox.anyTime') },
     ...DUE_STATES.filter((code) => meta.value?.counts[code] > 0 || filters.value.due === code)
-        .map((code) => ({ key: code, label: said(meta.value?.due_states?.find((one) => one.code === code) ?? { en: code, ar: code }, locale.value), held: code === 'overdue' ? undefined : meta.value?.counts[code] })),
+        .map((code) => ({ key: code, label: said(meta.value?.due_states?.find((one) => one.code === code) ?? { en: code, ar: code }, locale.value), held: code === 'overdue' || (code === SOON && soon.value) ? undefined : meta.value?.counts[code] })),
 ]);
+/** What is asked of the reader, a bead for each: whether it is decisions or work that waits. One kind alone needs no drawing. */
+const HUES = { decision: 'violet', task: 'sky', step_in: 'coral' };
+const asked = computed(() => (meta.value?.kinds ?? []).map((one) => ({ key: one.code, name: said(one, locale.value), held: meta.value.counts[one.code] ?? 0, hue: HUES[one.code] ?? 'graphite' })).filter(({ held }) => held > 0));
+const kind = computed({ get: () => filters.value.kind || null, set: (code) => list.set({ kind: code ?? '' }) });
+/** What comes this week stands in the head under its own name. */
+const soon = computed(() => (asked.value.length > 1 && meta.value?.counts[SOON] !== undefined ? { label: said(meta.value.due_states?.find(({ code }) => code === SOON) ?? {}, locale.value), metric: { state: 'ok', value: meta.value.counts[SOON] } } : null));
 const late = computed(() => ({ key: 'overdue', lens: 'overdue', label: lenses.value.find(({ key }) => key === 'overdue')?.label ?? '', held: meta.value?.counts.overdue }));
 /** Of what belongs to companies that are not chosen, only how much there is. */
 const elsewhere = computed(() => (meta.value?.elsewhere > 0 ? isolateFigures(tn('legal.inbox.elsewhere', meta.value.elsewhere)) : null));
@@ -137,6 +147,10 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
       :on="filters.due || 'any'"
       @lens="list.set({ due: $event === 'any' ? '' : $event })"
     >
+      <template v-if="asked.length > 1" #drawing>
+        <Beads v-model="kind" :label="t('legal.inbox.kind')" :groups="asked" picks :each="(n) => tn('records.eachBead', n)" />
+      </template>
+      <template v-if="soon" #second><HeadFigure :label="soon.label" :metric="soon.metric" kind="count" /></template>
       <template #bar>
         <FilterBar :clear="list.narrowed.value > 0 ? () => list.clear() : null" :hidden="tuckedAway">
           <UiField v-if="list.entities.value.length > 0" :label="t('legal.frame.entity')" for-id="inbox-entity">
@@ -167,7 +181,8 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
         </DueGroups>
       </ResourceState>
     </Register>
-    <ResourceState v-else :resource="list.resource" :rows="5">
+    <ResourceState v-else :resource="list.resource">
+      <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 240px" :state="state" :told="closed" form="step" :rows="[160, 120]" @retry="again" /></template>
       <StateBlock state="empty" :title="t(elsewhere ? 'legal.inbox.noneHere' : 'legal.inbox.none')" :body="elsewhere ?? t('legal.inbox.noneBody')" :retryable="false" />
     </ResourceState>
     <WorkBehind v-if="items.length > 0" :tasks="items.filter((item) => String(item.key).startsWith('task:')).map(({ id, title }) => ({ id, title: saidIn(title, locale) }))" />
@@ -181,6 +196,7 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
     <ActForm
       :open="asking('stop')"
       :title="t('legal.inbox.stopTitle')"
+      :about="asWritten(said(doing?.item.title, locale) ?? t('legal.calendar.withheld'))"
       :action="t('legal.inbox.step.stop')"
       :body="t('legal.inbox.stopBody')"
       :fields="[{ key: 'reason', type: 'long', label: t('legal.inbox.reason'), required: true }]"

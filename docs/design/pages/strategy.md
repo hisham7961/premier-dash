@@ -90,23 +90,23 @@ Nearly everything here is an estimate or was read somewhere, and a mark on every
 
 | Page | Asks | Leads now | What moved where |
 |---|---|---|---|
-| `strategy.tower` | What wants me today, and how does each company stand? | The matter that waits, on the signal; then the questions as tiles, the first of them twice as wide | The cards nothing is known of are one sentence at the end; the lines over time stand beside each other |
-| `strategy.officer` | What is the adviser doing, and on whose authority? | How it stands, large, with the mandate in force beside it | The three lists (alone, prepares, never) are three tiles beside each other; a heading over the steps says how they stand, and the rows say it no more |
+| `strategy.tower` | What is happening, and what comes next? | The matter that presses most; with several companies, the lanes of all of them | One company is read by its questions with its net sales beside them; what nothing is known of is one sentence at the end |
+| `strategy.officer` | Is the adviser at work, and what does it want of me? | That it works, over its last days with a light for each piece of work | What asks first stands on lime with its two answers; a new mandate tells only what it changes; the table of days is folded; what it may do stands as three lists beside each other |
 | `strategy.workspace` | What can I ask about this company? | The box and the first questions as tiles | Earlier conversations stand beside it |
-| `strategy.briefing` | What came of yesterday? | What the brief came to, with what is critical now beside it | What waits stands under what it came to; the points are read in two columns, after the figures over time |
+| `strategy.briefing` | What came of yesterday, and what is critical now? | The figures of the last finished day over their course | What was critical and what waits stand beside it; the points follow, a line each |
 | `strategy.briefings` | Which briefs are there, and which did nobody take on? | How many, and those not taken on | The choice of kind is a row of presses with counts; what was sent is a list whose ways are words |
-| `strategy.brief` | What did it find? | What it came to, at the size of a head | The chart comes before the points; the points stand in two columns; not known and unchanged at the end |
-| `strategy.office` | What do I ask this morning? | The six answers, each larger than its question | Asking on and the reports stand beside them |
+| `strategy.brief` | What did this brief find? | Its gravest finding, or the figures of its days | How many points of each gravity is a field of dots that narrows them; what could not be said is a block at the end |
+| `strategy.office` | What does the week come to, and what do I have to answer? | The answer to the open one of six questions | What waits stands on lime with its first matters, asking on under it, the reports at the end |
 | `strategy.warRoom` | Which question is before the board? | How many are open | The state is a row of presses; a room nobody closed is on the signal |
-| `strategy.boardSession` | What do the voices say, and where do they part? | What the hearing came to | The options beside each other, their cases on one scale, the recommended one on its own ground; the voices stand under the option they speak for; a fact names its kind once |
-| `strategy.decisions` | What waits for a yes, and what was decided? | What waits, past its day first | A matter is read beside its list and answered there; the state is a row of presses |
-| `strategy.decision` | What was chosen, and on what? | The chosen option, or why it is asked | The options come first, then what it reaches, what it takes for granted, and the weights beside each other |
-| `strategy.request` | May this be done? | What is asked, in full | Who asks, until when, and the answer stand beside it; what changed since is over both |
-| `strategy.plans` | Which plans are off their way? | How many, and those that are late | A row carries a bar of its key results; the kind is a row of presses |
-| `strategy.plan` | Does it get there? | What it is for, with days, owner and money beside it | Each key result shows its way from the start to the target; a piece of work says who has it and what holds it up, with what it serves and costs beside its steps |
-| `strategy.objectives` | Where do the goals stand? | How each key result stands now | The same line as in a plan |
-| `strategy.health` | How healthy is the company, and which way does it go? | The score, with its course beside it | How it is reckoned stands beneath both |
-| `strategy.settings` | Is the centre on, and what may I do in it? | Whether it is on, for whom | The rights that can do harm have a heading of their own instead of a mark each; the other settings are a row of ways |
+| `strategy.boardSession` | What did the board come to, and how sure is it? | The option that leads, or that none can be, over the options on one scale | The voices stand by the option they speak for; then only the criteria that part the options, what turns the order, and the cases |
+| `strategy.decisions` | What waits for me, and what is past its day? | How many wait of each gravity, as a field that narrows the list | The first past its day stands beside it; all three lists are lines along their days, and a matter opens in its own line |
+| `strategy.decision` | What was chosen, why, and what is left to do? | The choice and why, with the way it has come | What it lacks and what can be done stand beside it; the options are drawn by money and risk before they are told; what nobody wrote is one short list |
+| `strategy.request` | May this be done? | What the yes is about, by name on the black piece, the answer on the signal beside it | That nothing moved since stands beside the acts; what happened to it lies under the answer, the fingerprint is folded |
+| `strategy.plans` | Which plan holds, and does one wait? | The plan in force with how its key results stand | What waits stands beside it; all plans lie along the same time |
+| `strategy.plan` | Do we get where we wanted to be? | What it is for, with all its key results on one way | The version that waits stands beside it with what it does to the targets; the last look is led by what moved, the older ones are folded |
+| `strategy.objectives` | Which objective is farthest behind? | The key result farthest from where it should be today | All of them run on one way; a line opens where it began, where it should be and where it is heading |
+| `strategy.health` | How does the company stand as a whole, and out of what? | The score with a petal for each part | What each part counts for and adds stands beside it; its course lies next to it; how a part is worked out opens under its name |
+| `strategy.settings` | Is the centre on, and for whom? | The word that says whether it is on, the companies counted beside it | The rights are folded under one line, those that can do harm under a heading of their own; the other settings are a row of ways |
 | `strategy.onboarding` | What is still to be said about this company? | One question, large, with what was found for it | How far one is, what it is needed for, and the questions to come stand beside it; what is settled is folded |
 
 ### Brands, rivals, presence and what we know

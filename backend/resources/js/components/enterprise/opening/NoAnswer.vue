@@ -30,7 +30,7 @@ defineEmits(['again']);
 </template>
 
 <style scoped>
-.no-answer__lead { display: grid; align-items: center; min-block-size: 340px; padding: var(--space-5); }
+.no-answer__lead { display: grid; align-items: center; min-block-size: 260px; padding: var(--space-5); }
 .no-answer :deep(.state__title) { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .no-answer :deep(.state__body) { font-size: var(--type-2); line-height: var(--leading-body); }
 @media (max-width: 640px) { .no-answer__lead { min-block-size: 0; padding: var(--space-3); } .no-answer :deep(.state__title) { font-size: var(--type-4); } }

@@ -21,12 +21,12 @@ import LeadArea from '../../components/layout/LeadArea.vue';
 import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LegalRegister from '../../components/legal/LegalRegister.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RiskForm from '../../components/legal/risk/RiskForm.vue';
 import RiskGrid from '../../components/legal/risk/RiskGrid.vue';
 import RiskTable from '../../components/legal/risk/RiskTable.vue';
 import Tile from '../../components/layout/Tile.vue';
-import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
@@ -85,6 +85,8 @@ const money = computed(() => exposure.data.value?.data ?? {});
 const mayReadMoney = computed(() => money.value.may_read_financial_exposure !== false);
 const cells = computed(() => grid.data.value?.data ?? null);
 const openRisks = computed(() => counted(cells.value?.counted));
+/** Without an open risk there is nothing to lay out: the register under it says so once. */
+const hasGrid = computed(() => (cells.value?.cells.length ?? 0) > 0);
 
 const facts = computed(() => [
     ...(mayReadMoney.value
@@ -106,7 +108,7 @@ const scope = computed(() => {
         notRecorded > 0 && tn('legal.risk.noAmountRecorded', notRecorded),
         out.unverified > 0 && tn('legal.risk.leftOutProposed', out.unverified),
         out.closed > 0 && tn('legal.risk.leftOutClosed', out.closed),
-    ].filter(Boolean).map(isolateFigures);
+    ].filter(Boolean).map((said) => `${isolateFigures(said)}.`).join(' ');
 });
 
 /* Both are about how the amounts come together, and say nothing to a reader who may not see one. */
@@ -169,6 +171,10 @@ function recorded() {
     recording.value = false;
     [register.resource, exposure, grid].forEach((resource) => resource.load());
 }
+/** Neither the head nor the list has an answer: that is said once, over the place of both, and asked again for both. */
+const hasNone = (...all) => all.every((one) => one.data.value === null && !['idle', 'loading'].includes(one.state.value));
+const isWithout = computed(() => hasNone(exposure, register.resource));
+const askAgain = () => { exposure.load(); grid.load(); register.resource.load(); };
 </script>
 
 <template>
@@ -187,50 +193,52 @@ function recorded() {
     </ResourceState>
     <template v-else-if="together">
       <ResourceState :resource="exposure">
+        <template #coming="{ state, closed }"><PageComing style="--coming-lead: 380px" :state="state" :told="closed" form="plain" @retry="askAgain" /></template>
         <LeadArea
+          class="cost"
+          :class="{ 'cost--drawn': hasGrid }"
           :label="t(mayReadMoney ? 'legal.risk.potential' : 'legal.risk.openRisks')"
           :metric="mayReadMoney ? money.potential : openRisks"
           :kind="mayReadMoney ? 'money' : 'count'"
           :finding="mayReadMoney ? null : t('legal.risk.moneyWithheld')"
           :facts="facts"
+          beside-first
         >
-          <template v-if="mayReadMoney" #change>
-            <ul class="scope figures"><li v-for="line in scope" :key="line">{{ line }}</li></ul>
+          <template v-if="mayReadMoney && scope" #change><p class="scope figures">{{ scope }}</p></template>
+          <template v-if="hasGrid || grid.state.value === 'error'" #default>
+            <ResourceState :resource="grid">
+              <h3 class="heat">{{ t('legal.risk.heat') }}</h3>
+              <RiskGrid :grid="cells" @open="openCell" />
+            </ResourceState>
           </template>
           <template v-if="breached" #beside><CriticalBreaches :risks="alwaysShown" :elsewhere="elsewhere" /></template>
+          <template v-if="places.length > 1 || alternatives.length > 0" #others>
+            <Tile :title="t(alternatives.length > 0 ? 'legal.risk.onlyOne' : 'legal.risk.byPlace')">
+              <div v-for="group in alternatives" :key="group.group" class="group">
+                <p class="none">{{ t(`legal.risk.${group.because === 'undecided' ? 'undecided' : 'governed'}`) }}</p>
+                <ul class="readings">
+                  <li v-for="reading in group.alternatives" :key="reading.risk_id">
+                    <OpenableName :to="{ name: 'legal.risk', params: { risk: reading.risk_id } }">{{ nameIn(titleOf(reading, locale) ?? t('legal.risk.titleWithheld')) }}</OpenableName>
+                    <FigureValue v-if="reading.penalty" :metric="reading.penalty" />
+                    <span v-else class="none">{{ t('legal.risk.withheld') }}</span>
+                  </li>
+                </ul>
+              </div>
+              <template v-if="places.length > 1">
+                <h3 v-if="alternatives.length > 0" class="second">{{ t('legal.risk.byPlace') }}</h3>
+                <DataTable :columns="placeColumns" :rows="places">
+                  <template #cell-potential="{ value }"><FigureValue :metric="value" /></template>
+                  <template #cell-imposed="{ value }"><FigureValue :metric="value" /></template>
+                </DataTable>
+              </template>
+            </Tile>
+          </template>
         </LeadArea>
       </ResourceState>
-
-      <TileGrid>
-        <Tile :title="t('legal.risk.heat')" :wide="places.length > 1 || alternatives.length > 0 ? 8 : 12">
-          <ResourceState :resource="grid">
-            <p v-if="cells.cells.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : 'legal.risk.noneRecorded') }}</p>
-            <RiskGrid v-else :grid="cells" @open="openCell" />
-          </ResourceState>
-        </Tile>
-        <Tile v-if="places.length > 1 || alternatives.length > 0" :title="t(alternatives.length > 0 ? 'legal.risk.onlyOne' : 'legal.risk.byPlace')" :wide="4" class="beside-grid">
-          <div v-for="group in alternatives" :key="group.group" class="group">
-            <p class="none">{{ t(`legal.risk.${group.because === 'undecided' ? 'undecided' : 'governed'}`) }}</p>
-            <ul class="readings">
-              <li v-for="reading in group.alternatives" :key="reading.risk_id">
-                <OpenableName :to="{ name: 'legal.risk', params: { risk: reading.risk_id } }">{{ nameIn(titleOf(reading, locale) ?? t('legal.risk.titleWithheld')) }}</OpenableName>
-                <FigureValue v-if="reading.penalty" :metric="reading.penalty" />
-                <span v-else class="none">{{ t('legal.risk.withheld') }}</span>
-              </li>
-            </ul>
-          </div>
-          <template v-if="places.length > 1">
-            <h3 v-if="alternatives.length > 0" class="second">{{ t('legal.risk.byPlace') }}</h3>
-            <DataTable :columns="placeColumns" :rows="places">
-              <template #cell-potential="{ value }"><FigureValue :metric="value" /></template>
-              <template #cell-imposed="{ value }"><FigureValue :metric="value" /></template>
-            </DataTable>
-          </template>
-        </Tile>
-      </TileGrid>
     </template>
 
     <LegalRegister
+      v-if="!isWithout"
       ref="list"
       :list="register"
       :noun="t('legal.risk.register')"
@@ -239,6 +247,7 @@ function recorded() {
       :lenses="lenses"
       :nothing="nothing"
       :opens-with="t('legal.risk.show.open')"
+      opening="line"
     >
       <template v-if="mayRecord && !every" #acts>
         <UiButton variant="secondary" @click="recording = true">{{ t('legal.risk.record') }}</UiButton>
@@ -258,7 +267,7 @@ function recorded() {
       <template #default="{ rows }"><RiskTable :rows="rows" :every="every" /></template>
     </LegalRegister>
 
-    <ForecastTile v-if="mayReadMoney && !every && together" />
+    <ForecastTile v-if="mayReadMoney && !every && together && !isWithout" />
 
     <ExplainNotes :notes="[inLanguage(locale, meta?.note, meta?.note_ar), inLanguage(locale, money.caveat, money.caveat_ar), t('legal.risk.independentJudgements')]" />
 
@@ -268,13 +277,25 @@ function recorded() {
 
 <style scoped>
 .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.scope { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.group { display: grid; gap: var(--space-2); }
-.group { margin-block-start: var(--space-5); }
+.scope { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.heat { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
+.group { display: grid; gap: var(--space-3); }
 .second { margin: var(--space-6) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-2); }
 .readings { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.readings li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-5); font-size: var(--type-2); line-height: var(--leading-body); }
-.readings a { flex: 1 1 14rem; min-width: 0; color: var(--text); }
-/* Under the grid, which has a row to itself in a window of this width, it has the whole row as well. */
-@media (min-width: 720px) and (max-width: 1099px) { .beside-grid { grid-column: 1 / -1; } }
+.readings li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
+.readings a { min-width: 0; color: var(--text); }
+/* What cannot all fall at once stands under the breach, beside the lead. */
+@media (min-width: 1100px) {
+    .cost:not(.area--alone):has(> .gripping__others) :deep(> .gripping__lead) { grid-row: 1 / span 2; }
+    .cost:not(.area--alone) :deep(> .gripping__others) { grid-column: 2; }
+}
+/* The figure and what it stands on down one side, where the risks lie by how bad and how likely down the other: one piece, one question. */
+@media (min-width: 1240px) {
+    .cost--drawn :deep(.area__lead > .tile__body) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-7); }
+    .cost--drawn :deep(.area__top) { flex-direction: column; flex-wrap: nowrap; justify-content: space-between; }
+    .cost--drawn :deep(.area__answer) { flex: 0 1 auto; }
+    .cost--drawn :deep(.area__figure:not(.area__figure--words)) { font-size: var(--type-5); line-height: var(--leading-tight); }
+    .cost--drawn :deep(.area__facts) { display: grid; grid-template-columns: repeat(2, auto); }
+    .cost--drawn :deep(.area__drawing) { margin: 0; padding: 0; }
+}
 </style>

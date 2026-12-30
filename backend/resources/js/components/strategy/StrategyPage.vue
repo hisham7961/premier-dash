@@ -3,11 +3,13 @@
  * A page of the strategic center: the way back from a record, its title, and its content. Whom it is
  * about and what it is narrowed to stands above it in the frame, and is not drawn here again.
  */
+import { useRoute } from 'vue-router';
 import LegalTrail from '../legal/LegalTrail.vue';
 import PageBody from '../PageBody.vue';
 import PageHeader from '../PageHeader.vue';
+import { giveName } from '../../composables/useActedOn.js';
 
-defineProps({
+const props = defineProps({
     title: { type: String, required: true },
     subtitle: { type: String, default: null },
     /** Whose record is open, beside the way back from it. */
@@ -15,12 +17,15 @@ defineProps({
     /** What only the record knows of the list it belongs to, as `LegalTrail` takes it. */
     within: { type: Object, default: null },
 });
+const route = useRoute();
+/** The page of one record is called like it. */
+giveName(() => (route.meta.page?.within ? props.title : null));
 </script>
 
 <template>
   <PageBody>
-    <LegalTrail :whose="whose" :within="within" />
     <PageHeader :title="title" :subtitle="subtitle">
+      <template #way><LegalTrail :whose="whose" :within="within" /></template>
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <slot />

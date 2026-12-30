@@ -35,6 +35,7 @@ import { companyOf, underItsCompany, withCompany } from '../../lib/everyCompany.
 import { stepsOf } from '../../lib/filings.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { refusalsOf } from '../../lib/refusals.js';
+import { onSignal } from '../../lib/signal.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -137,7 +138,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
       <LeadArea v-if="next" form="step" :class="{ 'next--day': dated(next) }" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')" :finding="dated(next) ? null : t('legal.filing.noDate')">
         <FilingStairs :steps="stepsOf(next.status)" />
         <template #beside="{ grips }">
-          <Tile rank="signal" :title="said(next, 'obligation')" :grips="grips">
+          <Tile v-bind="onSignal(auth.can('tax.prepare_returns') || auth.can('tax.approve_returns'))" :title="said(next, 'obligation')" :grips="grips">
             <p v-if="dated(next)" class="large"><DaysAway :on="next.due_on" /></p>
             <p v-for="one in about" :key="one" class="says"><bdi>{{ one }}</bdi></p>
             <p class="says"><b>{{ said(next, 'status_label') }}</b></p>
@@ -176,7 +177,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
           <template #cell-due="{ row }">
             <span v-if="dated(row)" class="cell">
               <bdi>{{ formatDate(row.due_on, locale) }}</bdi>
-              <DaysAway v-if="open(row)" class="away" :on="row.due_on" />
+              <DaysAway v-if="open(row)" class="days" :on="row.due_on" />
             </span>
             <span v-else class="quiet">{{ t(row.version > 1 ? 'legal.filing.amendmentUndated' : 'legal.filing.noDate') }}</span>
           </template>
@@ -187,7 +188,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
       <ListNotes :notes="notes" />
       <ReportLink v-if="!none" report="legal_filings" :of="every ? 'every' : 'company'" />
 
-      <p class="note">{{ meta?.disclaimer?.[locale] ?? meta?.disclaimer?.en }}</p>
+      <p class="disclaimer">{{ meta?.disclaimer?.[locale] ?? meta?.disclaimer?.en }}</p>
     </ResourceState>
 
     <OpenFiling v-if="options" :open="asking" :options="options" @close="asking = false" @done="opened" />
@@ -202,23 +203,26 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
 .says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .act { margin: auto 0 0; padding-block-start: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); }
 .act :deep(a) { color: inherit; }
-.counts { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
+.counts { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
 .counts dd { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.counts > :first-child { grid-row: 1 / span 2; align-self: start; }
 .counts .total { font-size: var(--figure-large); }
 .stage { flex: 0 1 15rem; }
 .what { font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 .what:hover { text-decoration: underline; }
-.under, .away { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); }
+.under, .days { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); }
 .under { font-weight: var(--weight-text); color: var(--text-2); }
 .cell { display: inline-block; }
 .stands { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 .stands--no { font-weight: var(--weight-name); color: var(--critical); }
 .stands :deep(.is-bad) { background: var(--critical); }
 .quiet { color: var(--text-2); }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.disclaimer { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (max-width: 640px) {
     .cell { text-align: end; }
     .stands { justify-content: flex-end; }
     .stage { flex-basis: 100%; }
+    .counts { grid-template-columns: auto repeat(2, minmax(0, 1fr)); }
+    .counts > :first-child { grid-row-end: span 3; }
 }
 </style>

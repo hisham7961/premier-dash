@@ -73,7 +73,7 @@ const drop = (line) => props.dialog.ask({
       <FormSheet :lines="lines" :numbered="false" :caption="t('legal.filing.taxonomies.names')" :heads="[t('legal.filing.taxonomies.figure'), t('legal.filing.taxonomies.name')]">
         <template #value="{ line }">
           <bdi class="name">{{ line.mapping.concept_name }}</bdi>
-          <bdi v-if="line.mapping.members.length > 0" class="part">{{ partOf(line.mapping) }}</bdi>
+          <bdi v-if="line.mapping.members.length > 0" class="members">{{ partOf(line.mapping) }}</bdi>
           <span class="how">{{ how(line.mapping) }}</span>
           <span v-if="ways.length > 1" class="how">{{ identified(line.mapping) }}</span>
         </template>
@@ -93,6 +93,6 @@ const drop = (line) => props.dialog.ask({
 
 <style scoped>
 .name { font-weight: var(--weight-name); }
-.part { display: block; }
+.members { display: block; }
 .how { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 </style>

@@ -70,7 +70,9 @@ const asHeld = (typed) => (props.numeric || ['numeric', 'decimal'].includes(prop
 .input--invalid { border-color: var(--critical); background: color-mix(in srgb, var(--critical) 7%, transparent); }
 .input--invalid:focus { outline-color: var(--critical); border-color: var(--critical); box-shadow: 0 0 0 4px color-mix(in srgb, var(--critical) 22%, transparent); }
 .input[type='date'] { display: inline-flex; align-items: center; column-gap: var(--space-2); }
-.input[type='date']:not(:focus)::before { content: attr(data-day); flex: 1; margin-inline: var(--space-1); unicode-bidi: plaintext; text-align: start; }
+.input[type='date']:not(:focus)::before { content: attr(data-day); flex: 1; margin-inline: var(--space-1); unicode-bidi: plaintext; text-align: start; white-space: nowrap; }
+/* A day stays on one line in half a phone too. */
+@media (pointer: coarse) { .input[type='date'] { padding-inline: var(--space-3); } .input[type='date']:not(:focus)::before { margin-inline: 0; } }
 html[dir='rtl'] .input[type='date'] { direction: rtl; }
 .input[type='date']:not(:focus)::-webkit-datetime-edit { flex: 0 0 0; inline-size: 0; overflow: hidden; opacity: 0; }
 .input::-webkit-calendar-picker-indicator {

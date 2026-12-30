@@ -10,6 +10,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Opened from brands, products, places, advice and competitors: the name of the act, now the thing it is about under it, one line of consequence and the button in the same words. A refusal is coral, all else is not."
     }
   },
   "dialog:EveryCompany": {
@@ -34,13 +39,18 @@
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "The choice that was pressed is the title; why, who and the day it is looked at again are asked, and that no price moves is said at the button.",
-      "question": "Why this answer, and when do I look again?",
-      "leads": "The answer that was chosen."
+      "why": "The choice that was pressed is the title, the change it answers stands under it; why, how one would see that it worked, by which figure and the day to look again are asked, and that no price moves is said at the button.",
+      "question": "Why this answer, and how will I see that it worked?",
+      "leads": "The answer that was chosen, over the change it answers."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The answer as title, the change under it, then why, the sign that it worked, the figure and the day. That no price moves by it stands at the button. On the phone all of it fits one sheet."
     }
   },
   "dialog:ResponseChoices.actsOn@ResponseChoices~2": {
@@ -54,19 +64,29 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Opened from an outlook it names what may come and not a change, so nobody answers the wrong thing; the day to look again is filled in and can be moved."
     }
   },
   "dialog:strategy.board.calibration.take": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "The window asks for the password alone and says what being less sure means for the next recommendations of this kind.",
+      "why": "The kind stands under the title and what being less sure means at the button; a note is asked, since a colleague will want to know why.",
       "question": "Should this kind be told as less sure from now on?",
-      "leads": "What changes for the next recommendations."
+      "leads": "The kind of recommendation it is about."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "No such proposal lives in the invented world, so I gave the page one. The window did not say which kind it was about; it does now, over the note, with the consequence at the button."
     }
   },
   "dialog:strategy.board.report.title": {
@@ -188,6 +208,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Choosing account, page or name decides which fields come under it, and the rest waits on a fold that says what it holds."
     }
   },
   "dialog:strategy.know.form.addBrand": {
@@ -201,6 +226,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two names and a question about public search, whose hint says what would leave the house. Nothing to scroll at 390."
     }
   },
   "dialog:strategy.know.form.addOffer": {
@@ -214,6 +244,29 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A product is in after its kind and one name; the fold lists brand, code, barcode, unit and pack by name, and the keys of the fields are those of the release before."
+    }
+  },
+  "dialog:strategy.know.form.change": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "question": "What is wrong in this row?",
+      "leads": "The name of the row, then its fields as they stand.",
+      "why": "A row of the register opens with everything it holds, less used fields folded; under the title stands the name of what is changed."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "All that the row holds is filled in, and the long form says at its head which brand, product or address is being changed. On a desk its buttons stay in sight."
     }
   },
   "dialog:strategy.know.form.changePrice": {
@@ -227,6 +280,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The product under the title, its price of now in the box with KWD beside it, and at the foot that this is what we ask and not what we were paid."
     }
   },
   "dialog:strategy.know.form.changeRole": {
@@ -240,6 +298,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Role and brand and country stand under the title now; the two things that may change are the only fields."
     }
   },
   "dialog:strategy.know.form.endRole": {
@@ -253,6 +316,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "It says whose role in which country ends, asks one reason, and tells right above the coral button that the history keeps it."
     }
   },
   "dialog:strategy.know.form.giveRole": {
@@ -266,6 +334,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The brand is named, and the hint of the empty country says everywhere, which is the one thing I would have got wrong."
     }
   },
   "dialog:strategy.know.imports.bringTitle": {
@@ -362,13 +435,18 @@
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "The record it is laid to is chosen by name with why it may be the same, for the two are one afterwards.",
-      "question": "Which record of ours is this the same as?",
-      "leads": "The records it may be, by name."
+      "why": "The record it is laid to is pressed in the list of those it may be, with why. The window names it and asks for the reason, for the two are one afterwards.",
+      "question": "Are these two really the same?",
+      "leads": "The name of the other one."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seen with an invented twin: its name stands bold under the question now, with a reason to give and the sentence that the two are one afterwards."
     }
   },
   "dialog:strategy.look.item.change": {
@@ -454,6 +532,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Opened on Bahrain from the pair of statements: one source, its words in Arabic read from their own side, whose it is and its day. Close, and the other side is one press away."
     }
   },
   "dialog:strategy.parts.evidence.openOf@EvidenceDialog": {
@@ -478,13 +561,18 @@
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "Taking the link away is asked once and says that the task over there stays as it is.",
-      "question": "Should the way to the task go?",
-      "leads": "The sentence that the task over there stays."
+      "why": "Taking the link away is asked once, over the address it leads to; that nothing about the law is decided here stands at the button.",
+      "question": "Should the way to the compliance centre go?",
+      "leads": "The address the link leads to."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "With a link given to a page about us, the window shows the address it would remove and says that nothing of the law is decided here."
     }
   },
   "dialog:strategy.parts.lawLink.noteTitle": {
@@ -498,6 +586,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One field for an address, with a hint of its shape, and no advice on law anywhere in it. The phone shows it above the keyboard."
     }
   },
   "dialog:strategy.presence.advice.edit": {
@@ -511,6 +604,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The draft fills a large sheet and is written from the side of its own language; the advice it belongs to is named over it."
     }
   },
   "dialog:strategy.presence.advice.giveTitle": {
@@ -524,6 +622,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Who and until when under the name of the advice; both may stay empty and the hint says what an empty one means."
     }
   },
   "dialog:strategy.presence.advice.word": {
@@ -537,45 +640,65 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A single choice of language, and at the button the promise that only what is public is used."
     }
   },
   "dialog:strategy.presence.channels.bringTitle": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "The export of the account, the days it covers and the file; without the days a figure could not be placed.",
+      "why": "What is in the table, where it is from and the file; the days are read from its lines, and a line whose day is not certain is named afterwards.",
       "question": "Which figures of the account do I bring?",
-      "leads": "The days the export covers."
+      "leads": "Whether it holds figures or what people wrote."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Figures or comments, where from, the file. The name of the channel is under the title, so a table does not land on the wrong one."
     }
   },
   "dialog:strategy.presence.mentions.addTitle": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "An address and what the page is about: whoever stumbles on a page about us hands it over in two boxes.",
+      "why": "One box for the address: what the page says of us is read and not asked of whoever stumbled on it.",
       "question": "Which page speaks about us?",
       "leads": "The address of the page."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One box, one button, one sentence on what happens next. Quicker than writing a note about the page."
     }
   },
   "dialog:strategy.rivals.directory.name": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "A name or a site is enough to begin; all else is found by reading and is not asked of a person.",
+      "why": "A name is enough to begin; site, countries and kind can be added, and all else is found by reading.",
       "question": "Whom do we compete with?",
-      "leads": "The name."
+      "leads": "The name in the two languages."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The name marked as needed and nothing else; a site, countries and the kind are there for whoever knows them."
     }
   },
   "dialog:strategy.rivals.item.enterPrice": {
@@ -589,6 +712,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The day is today and the kind is the list price, so only the amount in KWD is left to write. Under the title their product, in the language of the reader."
     }
   },
   "dialog:strategy.rivals.item.match": {
@@ -602,6 +730,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Our offer and the verdict side by side under the name of theirs, with the sentence that what a person says goes first."
     }
   },
   "dialog:strategy.rivals.items.add": {
@@ -615,6 +748,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Day, kind and a name; the hint says one language is enough. It carries the name of the competitor now."
     }
   },
   "dialog:strategy.rivals.overview.changeKind": {
@@ -628,6 +766,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The kind of now is chosen when it opens, the competitor stands under the title, and leaving it empty gives the word back to the reckoning."
     }
   },
   "dialog:strategy.rivals.overview.changeTerms": {
@@ -641,6 +784,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two choices, tax and delivery, for the whole house of that competitor, and a hint on where each still counts."
     }
   },
   "dialog:strategy.rivals.read.add": {
@@ -654,6 +802,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The address of their page and what stands on it. How often it is read is said and not asked."
     }
   },
   "dialog:strategy.rivals.seen.add": {
@@ -667,19 +820,29 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Kind and day first, the fields that fit the kind after them. Whose campaign it is stands under the title."
     }
   },
   "dialog:strategy.spend.advice.acceptTitle": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "Which model steps back and which goes first is said in the question with both shares, and only then the button.",
+      "why": "The question names the model that would be asked first; how right each was stands in the row behind it, and that the others stay behind it in their order is said at the button.",
       "question": "Should the better model be asked first?",
-      "leads": "The two models with their shares."
+      "leads": "The name of the model."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seen with an invented proposal: 'Ask Model B first?', the order of the others at the button, and both shares on their scales in the row behind it. No field that is not needed."
     }
   },
   "dialog:strategy.spend.budgets.*": {
@@ -790,30 +953,22 @@
       "on": "2026-12-30"
     }
   },
-  "dialog:useRegisterForms.changing": {
-    "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
-      "why": "A row of the register opens with everything it holds, less used fields folded; the title is the name of what is changed.",
-      "question": "What is wrong in this row?",
-      "leads": "The name as it stands."
-    },
-    "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
-    }
-  },
   "file:Channel.bring": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "A file is chosen or dropped, and its name and size are said before it is sent; which days it covers is asked beside it.",
+      "why": "A file is chosen or dropped, and its name and size are said before it is sent. That two tables are never added together stands over the button.",
       "question": "How do our own figures of this channel come in?",
       "leads": "The field for the file."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The box for the file takes a drop or a press, and the chosen name with its size stands in it before anything is sent."
     }
   },
   "file:Channel.exports": {
@@ -827,6 +982,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two tables with who, when, which days and how many lines of how many; line 22 with its unreadable day is said word for word. With no table there is no empty fold any more."
     }
   },
   "filter:AssetList": {
@@ -840,6 +1000,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The search and two choices on one line, the others with their number behind one press. At 390 the search keeps the line for itself."
     }
   },
   "filter:BrandList": {
@@ -853,19 +1018,29 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "I typed nonsense: one quiet line says no brand fits, with 'Show all' beside it, and the field above shrinks to nothing."
     }
   },
   "filter:ChangeList": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "Whom it is about and how much it weighs lie open, since these two make a list of changes short; days are under More.",
-      "question": "Whose changes, and only the weighty ones?",
-      "leads": "The competitor, then the weight."
+      "why": "How much it weighs and whose move it was lie open, since these two make a list of changes short; the days are behind one press.",
+      "question": "Only the weighty changes, theirs or ours?",
+      "leads": "The weight, then the side."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Weighty ones and whose move, both open and both in the address. The days stay folded, and the line of what moved stands over them unchanged."
     }
   },
   "filter:FactTable": {
@@ -915,6 +1090,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two choices, what has been checked and what was found; the pairs that wait lie first without touching either."
     }
   },
   "filter:OfferList": {
@@ -928,6 +1108,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One box for name, code and barcode, which is how one asks with a thing in the hand, and two choices beside it."
     }
   },
   "filter:OutlookList": {
@@ -941,6 +1126,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Kind and state over groups that already stand by kind; what is closed comes back with one choice."
     }
   },
   "filter:PresenceList": {
@@ -954,6 +1144,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Gravity and kind of finding with their numbers, and the settled ones out of the way until they are asked for."
     }
   },
   "filter:ResearchPage": {
@@ -985,19 +1180,29 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One choice of where an answer stands. The list is short, and more would be a panel for nothing."
     }
   },
   "filter:SitePages": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "The pages of a site by how they answered, so that the ones that did not are one press away.",
-      "question": "Which pages of the site did not answer well?",
-      "leads": "How a page answered."
+      "why": "The pages of a site by their kind, with how many there are of each: a shop has hundreds of products and one page of delivery, and nobody looks for both at once.",
+      "question": "Which kind of page of the site do I want to see?",
+      "leads": "The kind of page, all at first."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Home, products, information and the rest as kinds over the pages. It leaves the drawing above it as it is, so the site stays in sight."
     }
   },
   "filter:VersionRecord": {
@@ -1011,6 +1216,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "It comes with a third version, which I had to invent: a small choice at the corner of the list of changes, set to the version before."
     }
   },
   "form:ImportRecord": {
@@ -1040,6 +1250,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Us at the foot, the nearest just over us, the ones not worked out in a hatched strip. I understood it before I found the key."
     }
   },
   "part:marks/StandMark": {
@@ -1067,6 +1282,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Steps and not a slope, since a price jumps; the last stretch is hatched up to today and says nobody has looked."
     }
   },
   "part:marks/VisitMark": {
@@ -1078,6 +1298,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A few shapes for a visit, the same on addresses, sites and followed things, told apart by form as well as by hue."
     }
   },
   "part:strategy/BesideLanes": {
@@ -1089,6 +1314,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "With two invented competitors on a network, our heavy mark is found at once on every scale; who did not answer has a hatched lane and the reason instead of a nought."
     }
   },
   "part:strategy/DecisionBar": {
@@ -1132,6 +1362,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "For and against with source, day and the way to the page. Where one page said the same price for seven days, three are shown and the others behind 'Show all'."
     }
   },
   "part:strategy/FormerAnswers": {
@@ -1143,6 +1378,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Given two older answers, a small part under the new one: set aside by whom, when and why, over the sentence that it no longer covers the question."
     }
   },
   "part:strategy/GapsNote": {
@@ -1154,17 +1394,27 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What planning lacks is a sentence or two with the name of the missing thing, on the page and not in a hint."
     }
   },
   "part:strategy/LawLink": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "A single line leads to the compliance centre and back. No sentence of ours stands beside it, for the answer is theirs."
+      "why": "One small piece: that compliance answers and nothing of the law is decided here, the way over there, and a button that notes where it was taken up."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Its own small tile: compliance answers, the way there, and where it was taken up. It keeps the words of the law out of a page about marketing."
     }
   },
   "part:strategy/NothingHere": {
@@ -1176,6 +1426,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "'No brand fits what is chosen' with the way out at its side, and 'It was removed, or belongs to another company' for a wrong address: two kinds of nothing, two sentences."
     }
   },
   "part:strategy/RowsByKind": {
@@ -1187,6 +1442,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The kind once with its mark, then rows that carry only their own words. The advice no longer repeats its priority on every piece."
     }
   },
   "part:strategy/SaidRecord": {
@@ -1198,6 +1458,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One sentence as large as a headline, Arabic from the right and English from the left even on a page of the other language, with where it is from in grey."
     }
   },
   "part:strategy/ScoreRose": {
@@ -1241,6 +1506,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A name, a way back and at most one quiet line; the first figure begins right under it on a laptop."
     }
   },
   "part:strategy/TheRest": {
@@ -1252,6 +1522,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "'2 of 64 are listed here' and a button for the next ones, seen with an invented count under what is left out. On the phone it stays one line."
     }
   },
   "part:strategy/WaysOut": {
@@ -1263,17 +1538,27 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What does not work stands with the reason, and every way with how it stands lies behind a fold."
     }
   },
   "part:strategy/board/CalibrationRows": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "A kind that was often wrong stands with how often, and the act beside it; it changes how sure it is told and no figure."
+      "why": "A kind that was often wrong stands with how its marks fell, what being less sure does and who decided it; the act beside it changes how sure it is told and no figure."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seen with two invented kinds: how the marks fell, what being less sure does, who took it and in which words, and 'End' at its side. No figure moves by it."
     }
   },
   "part:strategy/board/CameOf": {
@@ -1285,6 +1570,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Expected as a ring, come as a ball, the allowed room hatched round it. One decision alone fills the piece and does not look like a table with one row."
     }
   },
   "part:strategy/board/CarriedOut": {
@@ -1376,6 +1666,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "5.500 KWD as large as a price deserves, over the very words it was read from in guillemets, so a wrong reading is caught by eye."
     }
   },
   "part:strategy/fetch/WaysToTheWeb": {
@@ -1419,6 +1714,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "All places as doors, lit, dark or shut, and a shut one is found without reading. Each opens its own record."
     }
   },
   "part:strategy/know/AssetRecord": {
@@ -1430,6 +1730,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Whose it is and on whose word first, then the row of visits. 'Archive' names the address it would put away."
     }
   },
   "part:strategy/know/BrandField": {
@@ -1441,6 +1746,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The width is what we sell under a brand and the hatched foot the role nobody has proven: the large risky one draws the eye by itself."
     }
   },
   "part:strategy/know/BrandLands": {
@@ -1452,6 +1762,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A field for each country with role, proof and days, and its two acts inside it, so that no menu asks which row was meant."
     }
   },
   "part:strategy/know/BroughtPapers": {
@@ -1495,6 +1810,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Who, when, why, one line each and the latest first. It takes four lines of the page and no more."
     }
   },
   "part:strategy/know/ConflictPairs": {
@@ -1602,6 +1922,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Asked and paid beside each other, each under its word, and where nothing was paid it says why there is no figure."
     }
   },
   "part:strategy/know/OpenedRecord": {
@@ -1613,6 +1938,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The same way back over a version, a table and a paper, and the same calm answer for a number that is not there."
     }
   },
   "part:strategy/know/PaperRecord": {
@@ -1624,6 +1954,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The world holds no such paper, so it was given one: barcodes with their line and our product, then the words of the paper from its own side."
     }
   },
   "part:strategy/know/ProfileStanding": {
@@ -1667,6 +2002,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Name and acts in the dark piece, and the usual standing as a plain word. Only what is out of the ordinary has a colour."
     }
   },
   "part:strategy/know/RecordSides": {
@@ -1678,6 +2018,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Facts on the wide side, sources and history at the narrow one; brands, products and addresses are read with the same movement of the eye."
     }
   },
   "part:strategy/know/RowCounts": {
@@ -1721,6 +2066,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Products as names on shelves by kind, and a whole shelf is ticked in one press. As a table the same names took several screens."
     }
   },
   "part:strategy/know/VersionLine": {
@@ -1796,6 +2146,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Fit in large, reasons beneath, and the times it was found in a column at the side, or under it on a phone at full width. What speaks against all is said once above them."
     }
   },
   "part:strategy/look/HeldOut": {
@@ -1951,6 +2306,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Words, searches, pages, finds as four groups of beads on common lines. What came to nothing is a step without beads."
     }
   },
   "part:strategy/look/RunsByKind": {
@@ -2058,6 +2418,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "On a thing followed since its first visit it shows price and stock large with the name of the product; that nothing moved is one sentence and no table of equal halves."
     }
   },
   "part:strategy/look/WatchedRows": {
@@ -2069,6 +2434,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Name, last seen, next look. What is true of all of them is said once under the rows."
     }
   },
   "part:strategy/markets/CouldOffer": {
@@ -2080,6 +2450,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Ways to answer with the count of gaps each would close; the longest bar is the talk to have with a supplier."
     }
   },
   "part:strategy/markets/GapNames": {
@@ -2091,6 +2466,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Names in columns under what they have in common, instead of the hundred and eighty equal sentences of the table before."
     }
   },
   "part:strategy/markets/GapRecord": {
@@ -2102,6 +2482,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The empty place over its days, the answer, and right beneath it what speaks against it, in the same size."
     }
   },
   "part:strategy/markets/GapShelves": {
@@ -2113,6 +2498,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Taller means missing for longer, and a place without a day is hatched. The old ones stand out from across the desk."
     }
   },
   "part:strategy/markets/OpenPlace": {
@@ -2124,6 +2514,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Hollow for as long as somebody saw it, hatched since. It claims no more than was seen."
     }
   },
   "part:strategy/presence/AdviceDraft": {
@@ -2135,6 +2530,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The words as a reader would meet them, a button that copies, and one line that nothing is sent from here."
     }
   },
   "part:strategy/presence/AdviceField": {
@@ -2146,6 +2546,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Worth up, work across. The key had the shapes without their meaning; it names proposed and taken up now, and a ring is hollow in the dark as well."
     }
   },
   "part:strategy/presence/AdviceList": {
@@ -2157,6 +2562,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two beside each other under their priority, with what is supposed to come of each in the same breath as the advice."
     }
   },
   "part:strategy/presence/ChannelBeside": {
@@ -2168,6 +2578,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "No competitor of the invented world is on a network of ours, so it was given two. Same form of post only, and where theirs shows too few it says so in the place of the figure."
     }
   },
   "part:strategy/presence/ChannelLanes": {
@@ -2179,6 +2594,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Weeks lit or dark for each channel, and a long silence is seen as a dark run without a figure."
     }
   },
   "part:strategy/presence/ChannelPosts": {
@@ -2190,28 +2610,43 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Post, day, topic, figures. That the form of none is known is one line at the foot and not a column of dashes."
     }
   },
   "part:strategy/presence/ChannelRecord": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "How often we publish leads; what comes back, the others and the voices follow in the order one asks for them."
+      "why": "How often we publish leads, and the last post with the button that looks again stands on the lit piece. What comes back, the others and the voices follow in the order one asks for them."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The week in seven columns with 0.2 posts beside it. The lit piece only told a date; now it holds 'Look now', and the row over the page is gone where it stood."
     }
   },
   "part:strategy/presence/ChannelStatistics": {
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "Our own figures large with their days and where they came from, and what stays unknown as long as nobody brings them."
+      "why": "Our own figures large with their days and where they came from, and what stays unknown as long as nobody brings them. The tables brought are behind a fold once there is one."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "980, 32,060 and 35.000 KWD with the number of days under each and the source over them. Without a table it names what stays unknown and has no empty fold."
     }
   },
   "part:strategy/presence/ChannelVoices": {
@@ -2223,6 +2658,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One bar for each language with five comments each, topics under it, and low confidence written beside so few. No name, no quote."
     }
   },
   "part:strategy/presence/FindingList": {
@@ -2234,6 +2674,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Graver first, and fact, doubt or question as the first word of the line, which changes how one reads the rest."
     }
   },
   "part:strategy/presence/FindingRecord": {
@@ -2245,6 +2690,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The finding as a sentence, the decision at its side. Its evidence repeated one reading for each day; two are shown and the padding on the phone is back."
     }
   },
   "part:strategy/presence/LookNow": {
@@ -2256,6 +2706,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Says that a look was asked for, not that one was done. It can be the main act of a page now, and it is absent for whoever may not send one."
     }
   },
   "part:strategy/presence/MentionList": {
@@ -2267,6 +2722,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Those that ask something over those that only name us, each with where and when in one line."
     }
   },
   "part:strategy/presence/MentionMonths": {
@@ -2278,6 +2738,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Balls on their months, amber for a question; a month without one is a bare place on the line and not left out."
     }
   },
   "part:strategy/presence/MentionRecord": {
@@ -2289,6 +2754,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Halvenda Stores by name, weak signs said beside it, then what one may do. Seven equal readings are three and a fold."
     }
   },
   "part:strategy/presence/ScoreCourse": {
@@ -2300,6 +2770,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The line breaks where the method changed and says so on that day, so no rise is claimed that was only another way of counting."
     }
   },
   "part:strategy/presence/SeenChannels": {
@@ -2311,6 +2786,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Hatched with the reason for the channel we could not open, so our silence and our blindness are not taken for each other."
     }
   },
   "part:strategy/presence/SiteAnswers": {
@@ -2322,6 +2802,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The share of answers beside a block for each visit; the address and the sentence on the site rest at its foot since this round, where they are read second."
     }
   },
   "part:strategy/presence/SiteBeside": {
@@ -2333,6 +2818,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Scales on which we are the heavy mark. Whom nothing is known of is one line under them, which leads to their page."
     }
   },
   "part:strategy/presence/SiteLights": {
@@ -2344,6 +2834,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A lamp for each visit under the name of the site; one that fails now and then is seen without opening it."
     }
   },
   "part:strategy/presence/SiteSpeed": {
@@ -2355,6 +2850,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Middle and slowest page on one scale of seconds, and the honest sentence that a person's telephone waits longer."
     }
   },
   "part:strategy/presence/VisitDays": {
@@ -2366,6 +2866,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The days in words behind a fold under the drawing, for whoever cannot read the blocks."
     }
   },
   "part:strategy/presence/WebLink": {
@@ -2377,6 +2882,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "An address runs from the left also inside an Arabic line, underlined finely, and opens beside us."
     }
   },
   "part:strategy/presence/WorstFinding": {
@@ -2388,6 +2898,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One name, how grave, since when, on the only lime of the page. A site without a finding shows no lime there."
     }
   },
   "part:strategy/rivals/BesideOurs": {
@@ -2399,6 +2914,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Our price is the post in the middle, cheaper to one side and dearer to the other. The figure over it reads −27.2% now."
     }
   },
   "part:strategy/rivals/ClosenessTile": {
@@ -2410,6 +2930,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The number with its parts beneath in the order of their weight, and what was not known is named and not counted as nought."
     }
   },
   "part:strategy/rivals/CompareCell": {
@@ -2421,6 +2946,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "27.2% below ours, then 5.750 KWD and its day in grey; no comparison is a sentence with its cause in the same place."
     }
   },
   "part:strategy/rivals/EffectFigures": {
@@ -2432,6 +2962,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Cases with what each assumes. Without a figure of ours it says which one is missing and invents none."
     }
   },
   "part:strategy/rivals/EffectRecord": {
@@ -2443,6 +2978,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Sentence, course, and what it may come to beside them. Setting one aside names it in the window."
     }
   },
   "part:strategy/rivals/MatchRows": {
@@ -2454,6 +2994,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two names with the sign between them, reasons and three verdicts in one row. 'Do these two not match?' tells now whose each of the two is, for they are often called alike."
     }
   },
   "part:strategy/rivals/MoveLine": {
@@ -2465,6 +3010,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Down hangs and up stands, each by its length over its day, and the large cuts are the first thing one sees on the page."
     }
   },
   "part:strategy/rivals/OfferBeside": {
@@ -2476,6 +3026,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Size, features and price line by line, differences alone in full ink, and the course over months on a common basis."
     }
   },
   "part:strategy/rivals/OursCell": {
@@ -2487,6 +3042,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What we publish, what we were paid and our place among them, in three lines that stay apart."
     }
   },
   "part:strategy/rivals/PriceLines": {
@@ -2498,6 +3058,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A gap in the line for a month without a reading, and the table under it for whoever wants each day."
     }
   },
   "part:strategy/rivals/PriceMove": {
@@ -2509,6 +3074,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Grey before, full ink after, joined by a mark that turns with the language. Bars only at the one that leads."
     }
   },
   "part:strategy/rivals/PriceStep": {
@@ -2520,6 +3090,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "All bars on the longest: the largest cut is found without reading a figure."
     }
   },
   "part:strategy/rivals/PriceTrack": {
@@ -2531,6 +3106,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Their products on one scale of dinars, offers hollow and list prices full, so their cheap corner is seen as a cluster."
     }
   },
   "part:strategy/rivals/ResponseChoices": {
@@ -2542,6 +3122,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Doing nothing leads the list, objections and signs of success run down two columns, and each window carries the change it answers."
     }
   },
   "part:strategy/rivals/ResponseRecord": {
@@ -2553,6 +3138,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What was expected is kept from that day, and the place for what came of it waits under its date and says until when."
     }
   },
   "part:strategy/rivals/RivalItem": {
@@ -2564,6 +3154,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The course with its facts beside it, ours under it and all readings at the end; tax and delivery that nobody knows are said once over the table."
     }
   },
   "part:strategy/rivals/RivalItems": {
@@ -2575,6 +3170,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Names, sizes and a mark each on a shared scale. What has no price is listed and not put at nought."
     }
   },
   "part:strategy/rivals/RivalOverview": {
@@ -2586,6 +3186,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "How near, what moved last, how much we have seen; who they are comes after that. Its windows name the competitor."
     }
   },
   "part:strategy/rivals/RivalPages": {
@@ -2597,6 +3202,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Address, what it is, how it answered last. 'Stop reading' names the page it stops."
     }
   },
   "part:strategy/rivals/RivalPrice": {
@@ -2608,6 +3218,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "As written on their page, then in our money at the rate of that day; an offer has its last day in the same line."
     }
   },
   "part:strategy/rivals/RivalSightings": {
@@ -2619,6 +3234,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Campaigns, places and words under their kinds with days, and their own praise is headed as what they claim."
     }
   },
   "part:strategy/rivals/RivalStanding": {
@@ -2630,6 +3250,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Whether they count and are followed, why, and the acts that remain, at the head. A confirmed one has no lime left asking."
     }
   },
   "part:strategy/rivals/SidesSeen": {
@@ -2641,6 +3266,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Marks for each side of what we know: whoever we know only by prices looks one-sided, as our knowledge is."
     }
   },
   "part:strategy/rivals/WatchOutlook": {
@@ -2652,6 +3282,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "It says how many readings are missing for a forecast and offers a task to look. No line is drawn into the future for show."
     }
   },
   "part:strategy/spend/BudgetRow": {
@@ -2841,6 +3476,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Numbered steps beside the advice, the numbers large enough to be named on the telephone, and what is supposed to come of it under them."
     }
   },
   "tabs:BrandScorePage.days": {
@@ -2854,6 +3494,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The lengths stand over the line that they stretch; the days the score was worked out otherwise keep their marks."
     }
   },
   "tabs:BrandsPage.tab": {
@@ -2867,6 +3512,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Brands or products, the word and the address change together, and the way back returns to the one I came from."
     }
   },
   "tabs:ChangesPage.view": {
@@ -2880,6 +3530,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Three words in the order of time. Each has its own address, and what may come and our answers were opened by it."
     }
   },
   "tabs:ComparisonsPage.asked.price": {
@@ -2893,6 +3548,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "List prices and offers never share a scale: one is chosen, and the page says beside the drawing on what basis it compares."
     }
   },
   "tabs:ComparisonsPage.view": {
@@ -2906,6 +3566,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Prices first, and behind the second word the pairs they rest on, with what nobody has checked on ground of its own."
     }
   },
   "tabs:CompetitorPage.tab": {
@@ -2919,6 +3584,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A word for each question, overview, what they offer, their offers and what was seen among them, in one strip under the name."
     }
   },
   "tabs:FindsPage.filters.strength": {
@@ -2943,13 +3613,18 @@
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "The rows of a brought table are read by what is to be done with them: new, different, known, wrong. The tabs carry the counts, so the ones that need a person are opened first.",
+      "why": "The rows of a brought table are read by what is to be done with them: new, different, known, unreadable. Each tab carries its number, so whoever sees two that differ opens those first.",
       "question": "What do the rows of this table ask of me?",
-      "leads": "The tab of the rows that differ, with its count."
+      "leads": "All rows, with the number of each kind beside its name."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seen with an invented table that waits. The tabs had no numbers though their words claimed it; now New (7) and Differs (2) say where to go, and withheld shows only when there is one."
     }
   },
   "tabs:KnowledgePage.tab": {

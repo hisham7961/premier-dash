@@ -102,7 +102,12 @@
         "what": "works",
         "why": "It is opened by a line of a report of a group. Its presses are held by its own test, for the walk that presses does not come here."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Cash at banks and in hand, 9,152,325 on black, with what the companies hold and what the group entered as two bars on one scale; under it the five parts by account and company, each with the sign of whether it opens here or on a page."
+    }
   },
   "phone:GroupMatchesScreen": {
     "rethought": {
@@ -157,7 +162,7 @@
       "on": "2026-12-30",
       "question": "Which entries of Odoo stand behind this part",
       "leads": "the part and its amount in the currency of its company, up to the last day of the report",
-      "why": "The posted entries as rows by their day, each with what it was for; where the report worked the amount out by itself, that is said as an answer and not as an error. Seen in its source and in its test; the walk reaches it by no press, so no picture of it was made here."
+      "why": "Each posted entry is called by whom it was with or what it was for, with its day and its number under it and its side beside the amount. An amount the report worked out by itself says so as an answer and not as an error. The rate and the share it was taken at stand on the black piece."
     },
     "seen": {
       "by": "ma0",
@@ -197,7 +202,12 @@
         "what": "works",
         "why": "It is opened by a part of a line of a report of a group. Its presses are held by its own test, for the walk that presses does not come here."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The bank account with 4,490,856 on black and the share it was taken at, then 443 entries. They were called by their numbers; now each is called by the customer or by what it was for, and the number is under it. Read by day and night and at 360 with large letters."
+    }
   },
   "phone:GroupReportScreen": {
     "rethought": {

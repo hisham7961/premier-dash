@@ -28,26 +28,26 @@ these four and in this order.
 
 | Page | It answers | What leads |
 |---|---|---|
-| `settings` | Is my way in safe, and where am I signed in? | The second factor and its one act, beside the devices signed in now |
-| `admin.users` | Who can come in, and who should not or cannot any more? | The number of accounts, and on the signal those kept out |
-| `admin.roles` | What does each role open, and who holds it? | Who holds the role being read, then its sensitive rights |
-| `admin.permissions` | What may this person do, where, and why? | How many of all rights they hold, and the companies they reach |
-| `admin.companies` | Which companies are read into the reports? | The number shown, with how many are held back |
+| `settings` | Is my way in safe, and where am I signed in? | Whether the second step is on, over two gates, with the act that puts it on |
+| `admin.users` | Who can come in, and who should not or cannot any more? | Everybody as a bead, heaped by role; on lime those without a company or kept out, by name |
+| `admin.roles` | What does each role open, and who holds it? | Every role across every part of the house; the column that is pressed is read under it |
+| `admin.permissions` | What may this person do, where, and why? | How much opens for the person, and on coral the sensitive permissions they hold, by name |
+| `admin.companies` | Which companies are read into the reports? | The accounts of Odoo and the companies that come from each |
 | `admin.odoo` | What is connected, does it answer, what waits for me? | The accounts, and on the signal the keys that end or were refused |
 | `admin.sync` | Does everything arrive on time, and what stops the rest? | How many data sets are on time, and the one cause that stops the others |
-| `admin.integrations` | What leaves for somebody else's service, and was it proven? | The services in use; one never tried is on the signal |
+| `admin.integrations` | What leaves for somebody else's service, and was it proven? | How far each service has come: set up, turned on, proven; the next step of the one that needs somebody is on the signal |
 | `admin.ai` | Can the assistant answer, what does it cost, what may leave? | Whether it answers, what is in the way, what was spent of the limit |
-| `admin.benchmarks` | Which model answers how well? | What is asked, by kind; then the runs, with the scores of one beside them |
+| `admin.benchmarks` | Which model answers how well? | How many questions a model answered right, over a field for each kind; the runs under it, the start beside it |
 | `admin.dataQuality` | What is wrong in the data, and which figures does it spoil? | The conditions that need somebody, on the signal |
 | `admin.reconciliation` | Where does Premier say something else than Odoo? | The comparisons that disagree, beside whose books and which days |
-| `admin.accounts` | Which account has nobody classified? | Those accounts, with what they distort |
-| `admin.brands` | Which products belong to no brand? | Those products, beside the number of brands |
-| `admin.thresholds` | When does stock count as low, and for what? | The order they are asked in, and how many stand on each level |
-| `admin.audit` | Who did what, and is this log still whole? | Whether the last reading found it unchanged |
+| `admin.accounts` | Which account has nobody classified? | How many have a category, over a drawer for each category; the next account waits beside it on the signal |
+| `admin.brands` | Which products belong to no brand? | A shelf for each brand, and one for the products of none |
+| `admin.thresholds` | When does stock count as low, and for what? | The order they are asked in, and beside it what holds where nothing narrower is set |
+| `admin.audit` | Who did what, and is this log still whole? | What the last reading of the whole log found, in its own sentence |
 | `admin.errors` | What is broken, and what came back? | The faults open now, and on the signal those that came back |
-| `admin.files` | Which file was set aside, and must somebody decide? | The files nobody has decided about |
-| `admin.recoveries` | Is somebody locked out and waiting? | The recoveries still open |
-| `admin.recovery` | How far is it, and whose step is next? | The person, the state and the next step with its act |
+| `admin.files` | Which file was set aside, and must somebody decide? | Whether anything looks at the files, and on lime the one that has waited longest for a decision |
+| `admin.recoveries` | Is somebody locked out and waiting? | Whoever waits, by name, with the hours of their recovery |
+| `admin.recovery` | How far is it, and whose step is next? | The person, the state and its hours, beside the next step with its acts |
 
 ## The drawing of each
 
@@ -57,19 +57,20 @@ A page of the centre leads with one drawing of its own, on the piece that stays 
 |---|---|---|
 | `settings` | Two gates, the second hatched until it is there | `access/TwoGates.vue` |
 | `admin.users` | A bead for each person, heaped by role | `access/PeopleByRole.vue` |
-| `admin.roles` | Roles across, parts of the product down, and how much of each part a role opens | `access/RoleMatrix.vue` |
+| `admin.roles` | Roles across, parts of the product down, and how much of each part a role opens; in a narrow window a line of marks for each role | `access/RoleMatrix.vue`, `access/RoleStrip.vue` |
 | `admin.permissions` | A bead for every right there is: held, held for some companies, held in vain, not held, sensitive | `access/PermissionDots.vue` |
-| `admin.companies` | A piece for each company in its own colour | the page |
-| `admin.odoo`, `admin.integrations` | A stream to every account or service, which is chosen by pressing its end: whole, held back, torn, or hatched where nothing is known | `access/Outlets.vue` |
+| `admin.companies` | A stream from each account of Odoo to its companies, each in its own colour | `access/Outlets.vue` |
+| `admin.integrations` | A track for each service through three steps, whole as far as it has come; on a phone a row that says what it is for, how it stands and since when, and opens | `access/ServiceTracks.vue` |
+| `admin.odoo` | A stream to every account, which is chosen by pressing its end: whole, held back, torn, or hatched where nothing is known | `access/Outlets.vue` |
 | `admin.sync` | A broad band for each of five matters, as wide as it has data sets, with a bead for each of them | `access/DataLoom.vue` |
-| `admin.brands` | A bead for each product by the brand it belongs to, open where it belongs to none | `access/WhatBelongs.vue` |
+| `admin.brands` | A shelf for each brand with a point for each product, and an open shelf for those of none | `access/WhatBelongs.vue` |
 | `admin.thresholds` | The levels in the order they are asked in, the narrowest on top, hatched where none is set | `access/WhoIsAsked.vue` |
 | `admin.reconciliation` | Two streams, Odoo and Premier, into one ring, which is hatched until somebody has compared | `access/TwoBooks.vue` |
-| `admin.benchmarks` | A field for each kind of question, as wide as there are questions of it | `access/QuestionField.vue` |
+| `admin.benchmarks` | A field for each kind of question, as wide as there are questions of it, filled as far as they were answered right | `access/QuestionField.vue` |
 | `admin.dataQuality` | A bead for each finding, heaped by what it came to; the heap that is pressed is the one read below | `access/FoundHeaps.vue` |
-| `admin.accounts` | A brick with its number for each account, on the category it was put into | `access/AccountBricks.vue` |
+| `admin.accounts` | A drawer for each category or role with its accounts in it, hatched while it is empty | `access/MeaningDrawers.vue` |
 | `admin.errors` | A bar for each kind of legal work against its limit | `legal/work/LegalWorkHealth.vue` |
-| `admin.recoveries` | A gate for each person who waits, by how much of the waiting is over | `recovery/WaitGate.vue` |
+| `admin.recoveries`, `admin.recovery` | The hours of a recovery: hatched until the link opens, and now upon it. While nobody waits, the two waits against each other | `recovery/WayBack.vue`, `recovery/WaitGate.vue` |
 | `admin.ai` | A gate for each thing that has to be true before a question can be answered; the stream stops at the first that is shut | `access/WayThrough.vue` |
 | `admin.files` | The files on their way in, the scanner as a ring they pass, and beneath it a bead for each that was set aside; hatched where nothing scans | `access/Sieve.vue` |
 | `admin.audit` | A rope with a seal at every turn: whole, open where nobody has read it through, parted where something was changed | `access/SealedRope.vue` |
@@ -97,17 +98,27 @@ The words beside a drawing say what it says; it is not read aloud.
 | `admin.integrations` | The fields of a service | Open on the page | A dialog behind Set up or Edit |
 | `admin.ai` | Address, key, waiting times | The first card | The last part, folded once it is set up |
 | `admin.ai` | The order models are asked in | A list to be marked anew at each change | The order on record, to be moved, added to and taken from |
-| `admin.benchmarks` | Runs, models, questions | Three tabs | The runs, the start and the questions under one another |
+| `admin.benchmarks` | Runs, models, questions | Three tabs | The answer and the start beside each other, the runs under them |
 | `admin.dataQuality` | What a finding means, what it touches, what to do | On every card | The reading beside the list |
 | `admin.reconciliation` | The periods of a measure | A second table | The reading beside the measures |
-| `admin.accounts` | What a category means | On every account, and a list at the end | Over the accounts it holds; those without an account are folded |
-| `admin.brands` | The number of products of no brand | Under the title | On the signal |
+| `admin.accounts` | What a category means | On every account, and a list at the end | Under the drawers, for the one that is pressed, and over the accounts it holds |
+| `admin.brands` | The number of products of no brand | Under the title | The last shelf, open |
 | `admin.thresholds` | The order of precedence | A paragraph | The order of the rows |
 | `admin.audit` | Subject, address, what changed | Columns | The reading of the entry |
 | `admin.errors` | What can be done with a fault, and the reason | In each row, and under the table | The reading of the fault |
 | `admin.files` | Who, when, why | Columns | The reading of the file |
 | `admin.files` | The scanner: whether it answers, since when, what waits | The last part | The leading piece, since it decides what the list is worth |
 | `admin.recoveries` | What to do when one's own phone is lost | Over the table | A part of the sheet |
+| `admin.recoveries` | The rule about waiting | The leading piece | A small piece; it leads only while nobody waits |
+| `admin.recovery` | Opened, opens from, has to be agreed by | The facts | The drawing of its hours |
+| `admin.users` | Adding somebody | A coloured piece | The row of the pages |
+| `admin.users` | The role nearly all of them have | On each row | Once under the list |
+| `admin.permissions` | The sensitive permissions somebody holds | A number | By name on coral |
+| `admin.audit` | The number of entries, and the latest | A coloured piece | The opening line of the list, and its first row |
+| `admin.audit` | The same act several times on end | A row each | One row with how often; the reading holds each of them |
+| `admin.files` | What the page is for | A piece | The mark in the head |
+| `admin.files` | The file that waits longest | On lime and in the list | On lime |
+| `settings` | Linked accounts of Google and Apple | A piece | With the password |
 
 ## Left out on purpose
 

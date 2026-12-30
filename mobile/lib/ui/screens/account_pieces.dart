@@ -9,8 +9,7 @@ import '../../models/json.dart';
 import '../../models/odoo_admin.dart';
 import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/metrics.dart' show Notice;
 import '../widgets/primitives.dart';
@@ -44,19 +43,23 @@ class AccountChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return ChoiceMenu<int>(
+    final names = {
+      for (final account in accounts)
+        idOf(account['id']): account['is_active'] == true
+            ? named(account['name'])
+            : strings('odoo.switchedOff', {'name': named(account['name'])}),
+    };
+
+    return NamedPick(
       label: strings('odoo.which'),
-      value: chosen,
-      choices: [
-        for (final account in accounts)
-          (
-            idOf(account['id']),
-            account['is_active'] == true
-                ? named(account['name'])
-                : strings('odoo.switchedOff', {'name': named(account['name'])}),
-          ),
-      ],
-      onChanged: (id) {
+      value: names[chosen] ?? '',
+      onTap: () async {
+        final id = await showChoiceSheet<int>(
+          context,
+          title: strings('odoo.which'),
+          value: chosen,
+          choices: [for (final MapEntry(:key, :value) in names.entries) (key, value, null)],
+        );
         if (id != null && id != chosen) onChosen(id);
       },
     );
@@ -73,17 +76,17 @@ class AccountHealthChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
 
-    return StatusChip(
+    return NewsMark(
       // A state this build has no word for reads as the state, not as a key.
       strings.or('odoo.states.${state ?? 'unknown'}', state ?? ''),
-      tone: switch (state) {
-        'healthy' => colors.positive,
-        'degraded' => colors.warning,
-        'failing' => colors.negative,
-        _ => colors.muted,
+      news: switch (state) {
+        'healthy' => News.good,
+        'degraded' => News.watch,
+        'failing' => News.critical,
+        _ => News.calm,
       },
+      isQuiet: state == 'healthy',
     );
   }
 }

@@ -2,7 +2,7 @@
 /*
  * The same things asked several questions: a thing a column, a question a row, and a bead where the answer is yes. A thing can be late and
  * at risk at once, so no row is a part of another and nothing is added up; the figure at the end of a row is how many beads are on it.
- * A row whose answer nobody knows has rings and no beads. Pointing at a column lights it over all of the rows, and pressing it opens the thing.
+ * A row whose answer nobody knows has rings and no beads. Pointing at a column lights it over all of the rows, and pressing it opens the thing where a column is as wide as a finger.
  *
  *     <Abacus :label :things="[{ key, to }]" :rows="[{ key, name, say, hue, has: [key, …], isUnsure }]" :name-of="(n) => 'Duty 7'" />
  */
@@ -24,6 +24,8 @@ const slim = computed(() => width.value < 620);
 const start = computed(() => (slim.value ? 0 : Math.min(210, width.value * 0.2)));
 const end = 44;
 const pitch = computed(() => Math.min(46, Math.max(4, width.value - start.value - end) / Math.max(1, props.things.length)));
+/** A column narrower than a finger is read and not pressed: the wrong one would open. */
+const isWithinReach = computed(() => !slim.value || pitch.value >= 24);
 const size = computed(() => Math.min(props.row * 0.36, pitch.value * 0.4));
 const tall = computed(() => (slim.value ? props.row + 12 : props.row));
 const yOf = (n) => n * tall.value + (slim.value ? tall.value - 13 : tall.value / 2);
@@ -54,7 +56,7 @@ const thread = (one) => { const at = props.rows.map(({ key }, n) => (one.on.has(
       </g>
     </svg>
     <template v-for="thing in laid" :key="thing.key">
-      <router-link v-if="opens(thing.to)" class="abacus__opens" :to="opens(thing.to)" :aria-label="`${nameOf?.(thing) ?? thing.key}: ${rows.filter(({ key }) => thing.on.has(key)).map(({ name }) => name).join('، ')}`" :style="{ insetInlineStart: `${thing.x - pitch / 2}px`, inlineSize: `${pitch}px` }" @pointerenter="near = thing.key" @focus="near = thing.key" @blur="near = null" />
+      <router-link v-if="isWithinReach && opens(thing.to)" class="abacus__opens" :to="opens(thing.to)" :aria-label="`${nameOf?.(thing) ?? thing.key}: ${rows.filter(({ key }) => thing.on.has(key)).map(({ name }) => name).join('، ')}`" :style="{ insetInlineStart: `${thing.x - pitch / 2}px`, inlineSize: `${pitch}px` }" @pointerenter="near = thing.key" @focus="near = thing.key" @blur="near = null" />
     </template>
     <p v-for="(one, n) in rows" :key="one.key" class="abacus__name" :style="{ insetBlockStart: slim ? `${n * tall}px` : `${yOf(n)}px`, inlineSize: slim ? '100%' : `${start - 12}px` }"><span>{{ one.name }}</span></p>
     <b v-for="(one, n) in rows" :key="`s${one.key}`" class="abacus__say" :style="{ insetBlockStart: `${yOf(n)}px` }"><span class="num">{{ one.say }}</span></b>

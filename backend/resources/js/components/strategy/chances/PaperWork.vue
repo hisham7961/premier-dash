@@ -72,7 +72,7 @@ const law = computed(() => props.shown.law);
 
 <style scoped>
 .inside { padding: var(--space-4) var(--space-5); }
-@media (max-width: 640px) { .inside { padding: 0; } }
+@media (max-width: 640px) { .inside { padding: var(--space-1) var(--space-4) var(--space-2); } }
 .tax { display: grid; justify-items: start; gap: var(--space-2); margin-block-start: var(--space-4); }
 .tax h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .tax p, .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }

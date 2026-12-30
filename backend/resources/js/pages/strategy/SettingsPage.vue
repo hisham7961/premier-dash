@@ -8,6 +8,7 @@
 import { computed } from 'vue';
 import CenterSwitch from '../../components/center/CenterSwitch.vue';
 import CenterRegion from '../../components/strategy/CenterRegion.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StrategyPage from '../../components/strategy/StrategyPage.vue';
@@ -49,14 +50,17 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
       <CenterSwitch :now="now" :turn="turn" :reread="reread" />
     </ResourceState>
 
-    <CenterRegion :title="t('strategy.web.settings.permissions')" :subtitle="t('strategy.web.settings.permissionsNote')" :resource="rights">
-      <template v-for="group in groups" :key="group.key">
-        <h3 v-if="group.name" class="rights__of">{{ group.name }}</h3>
-        <dl class="rights">
-          <div v-for="one in group.rights" :key="one.key" class="rights__one"><dt>{{ one.name }}</dt><dd>{{ one.does }}</dd></div>
-        </dl>
-      </template>
-    </CenterRegion>
+    <!-- Looked up when a role is made, and else in nobody's way. -->
+    <ResourceState :resource="rights" :rows="1">
+      <FoldedPart :label="t('strategy.web.settings.permissions')" :says="t('strategy.web.settings.permissionsNote')">
+        <template v-for="group in groups" :key="group.key">
+          <h3 v-if="group.name" class="rights__of">{{ group.name }}</h3>
+          <dl class="rights">
+            <div v-for="one in group.rights" :key="one.key" class="rights__one"><dt>{{ one.name }}</dt><dd>{{ one.does }}</dd></div>
+          </dl>
+        </template>
+      </FoldedPart>
+    </ResourceState>
 
     <CenterRegion v-if="links.length > 0" :title="t('strategy.web.settings.elsewhere')">
       <ul class="links"><li v-for="[key, to] in links" :key="key"><OpenableLink :to="to">{{ t(`strategy.web.settings.links.${key}`) }}</OpenableLink></li></ul>

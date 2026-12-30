@@ -1,28 +1,34 @@
 <script setup>
 /*
- * The questions of a company with where each stands, the gravest and the soonest first: how grave is a press, the others are
+ * The questions of a company: what is not settled along its days, what waits for a yes beside it, then all of them with where each stands, the gravest and the soonest first: how grave is a press, the others are
  * in the bar, and what holds of every one of them is said once over the rows.
  */
 import { computed } from 'vue';
+import AlongDays from './AlongDays.vue';
 import CenterRegister from '../CenterRegister.vue';
 import DataTable from '../../DataTable.vue';
 import FilterBar from '../../legal/FilterBar.vue';
+import FirstToAnswer from './FirstToAnswer.vue';
+import Gripping from '../../layout/Gripping.vue';
 import NothingHere from '../NothingHere.vue';
 import SeverityChip from '../SeverityChip.vue';
 import StatusChip from '../../StatusChip.vue';
+import Tile from '../../layout/Tile.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
-import { decisionAt, DECISION_STATES, DECISION_TONES, SEVERITIES, titleOf } from '../../../lib/strategy/board.js';
+import { decisionAt, DECISION_STATES, isSettled, DECISION_TONES, SEVERITIES, titleOf } from '../../../lib/strategy/board.js';
 import { asWritten } from '../../../lib/bilingual.js';
-import { formatDate } from '../../../lib/format.js';
+import { formatDate, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useTellApart } from '../../../composables/useTellApart.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 defineProps({ kinds: { type: Array, default: () => [] } });
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 const word = (key) => t(`strategy.board.list.${key}`);
 const list = useStrategyList((ask, params) => ask('/decisions', params), ['state', 'kind', 'severity', 'whose'], { opens: { state: 'all' } });
 const { rows: found, meta, filters, set } = list;
@@ -37,11 +43,21 @@ const rows = computed(() => found.value.map((one) => ({
     holder: asWritten(one.holder?.name) || word('nobody'), by: one.deferred_until ? t('strategy.board.list.until', { day: formatDate(one.deferred_until, locale.value) }) : one.decide_by ? formatDate(one.decide_by, locale.value) : word('noDay'),
     severity: t(`strategy.parts.severity.${one.severity}`),
 })));
+/** What is not settled, by its day: five of them, what has none last. */
+const live = computed(() => rows.value.filter(({ one }) => !isSettled(one)).sort((a, b) => (a.one.decide_by ?? '9999').localeCompare(b.one.decide_by ?? '9999')).slice(0, 5).map(({ id, one, title, by, holder }) => ({ key: id, name: title, to: decisionAt(id), from: one.opened_at, by: one.decide_by, says: formatFacts([by, holder], locale.value) })));
+/** What waits for a yes comes first, then what has the nearest day. */
+const first = computed(() => { const open = rows.value.filter(({ one }) => !isSettled(one)); return open.find(({ one }) => one.state === 'awaiting_approval') ?? open.find(({ one }) => one.id === live.value[0]?.key) ?? null; });
+const canMove = (one) => auth.can(one.state === 'awaiting_approval' ? 'strategy.approve' : 'strategy.prepare');
 const grid = useTellApart(columns, rows, { keep: ['title'] });
 </script>
 
 <template>
-  <CenterRegister :label="word('heading')" :list="list" :notes="[word('subtitle'), ...grid.notes]" :lenses="lenses" :on="filters.severity || 'all'" :withheld="meta?.some_are_withheld === true" @lens="set({ severity: $event === 'all' ? '' : $event })">
+  <div class="questions">
+  <Gripping v-if="live.length > 0" form="step" :rows="[250]" beside-first>
+    <template #lead="{ grips }"><Tile rank="lead" :title="word('along')" :wide="8" :grips="first ? grips : {}"><AlongDays :items="live" /></Tile></template>
+    <template v-if="first" #beside="{ grips }"><FirstToAnswer :title="first.state" :name="first.title" :says="first.one.decide_by ? `${word('by')} ${first.by}` : word('noDay')" :to="decisionAt(first.id)" :way="word('openIt')" :is-yours="canMove(first.one)" :grips="grips" /></template>
+  </Gripping>
+  <CenterRegister opening="line" :label="word('heading')" :list="list" :notes="[word('subtitle'), ...grid.notes]" :lenses="lenses" :on="filters.severity || 'all'" :withheld="meta?.some_are_withheld === true" @lens="set({ severity: $event === 'all' ? '' : $event })">
     <template #bar>
       <FilterBar>
         <UiField :label="word('state')" for-id="list-state"><UiSelect id="list-state" :options="states" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
@@ -58,9 +74,11 @@ const grid = useTellApart(columns, rows, { keep: ['title'] });
       <template #cell-by="{ row }"><span :class="{ 'sr-only': grid.isQuiet(row, 'by') }">{{ isolateFigures(row.by) }}</span></template>
     </DataTable>
   </CenterRegister>
+  </div>
 </template>
 
 <style scoped>
+.questions { display: grid; gap: var(--space-2); min-width: 0; }
 .what { display: flex; flex-direction: column; gap: var(--space-1); }
 .what strong { font-weight: 500; }
 .what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

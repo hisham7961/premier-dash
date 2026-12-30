@@ -34,7 +34,7 @@ import { holdsNothing } from '../../lib/enterprise/blocks.js';
 import { sentenceOf, sentencesOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useRoomFor } from '../../composables/useRoomFor.js';
 import { useViewQuestion } from '../../composables/useViewQuestion.js';
 
@@ -50,6 +50,7 @@ const props = defineProps({
 });
 const { t, tn, locale } = useI18n();
 const router = useRouter();
+const route = useRoute();
 const opens = useOpenable();
 const CONNECT = '/enterprise/integrations/catalogue';
 const question = useViewQuestion(() => props.view, () => props.companies);
@@ -84,6 +85,7 @@ provide('enterprise.view', props.view);
 /** The orders this view can be put in, as the server lists them: a column is offered as an order only where it is one of them. */
 provide('enterprise.sorts', computed(() => known.value?.view?.sorts?.map(({ key }) => key) ?? null));
 provide('enterprise.tight', isTight);
+provide('enterprise.isOfDays', computed(() => told.value?.view?.is_of_days ?? true));
 const SPLIT = 'tower.today';
 const split = computed(() => {
     const part = (key, kind) => blocks.value.find((block) => block.key === key && block.kind === kind && (block.rows ?? block.sentences).length > 0) ?? null;
@@ -100,9 +102,9 @@ const rows = computed(() => inRows(set.value.rest));
 /** The figures the opening tells, for the parts under it; and whose view it is, where it is one company's. */
 provide('enterprise.above', computed(() => set.value.opening?.figures?.tiles ?? []));
 provide('enterprise.whose', computed(() => (told.value?.asked.companies?.length === 1 ? told.value.asked.companies[0] : null)));
-/** Where no opening stands over the parts, the first of them leads. */
+/** Where no opening stands over the parts, the first of them leads; and so does a list one thing is chosen from, however long. */
 const LEADS_AT_MOST = 8;
-const isFirst = (block) => split.value === null && !isSilent.value && set.value.opening === null && block === rows.value[0]?.[0] && (block.rows?.length ?? 0) <= LEADS_AT_MOST;
+const isFirst = (block) => split.value === null && !isSilent.value && set.value.opening === null && block === rows.value[0]?.[0] && ((block.rows?.length ?? 0) <= LEADS_AT_MOST || OPENINGS[props.view]?.isChosenFrom === true);
 /** Where there is no answer, the ways on stand beside why, and not under it. */
 const full = computed(() => blocks.value.filter((block) => !holdsNothing(block)));
 const isBare = computed(() => split.value === null && full.value.every(({ kind }) => kind === 'leads'));
@@ -120,9 +122,13 @@ const ways = computed(() => (isSilent.value ? blocks.value.find(({ kind, leads }
  * Where a page is of no days, others cannot help: it says what is not there yet in the server's words, and what it is there for.
  * A page whose things are made somewhere else names the place (`BEGINS`) and leads there whoever may go.
  */
-const BEGINS = { 'data.report_made': { says: 'enterprise.ground.reportsBegin', to: '/reports', act: 'enterprise.ground.toReports' } };
+const BEGINS = { 'data.report_made': { says: 'enterprise.ground.reportsBegin', to: '/reports', act: 'enterprise.ground.toReports' }, 'excellence.learned': { to: '/enterprise/excellence', view: 'excellence.improvements', act: 'enterprise.ground.toImprovements' } };
 const begins = computed(() => BEGINS[props.view] ?? null);
+const toBegin = () => router.push(begins.value.view ? { path: begins.value.to, query: { ...route.query, view: begins.value.view } } : begins.value.to);
+/** Days change nothing where no goal is in force: the page says that, and not that these days are empty. */
+const noGoal = computed(() => told.value.gaps.find(({ key }) => /\.no_target$/.test(key ?? '')) ?? null);
 const nothing = computed(() => {
+    if (noGoal.value) return { title: said(noGoal.value).replace(/\.+$/, ''), body: said(told.value.view.about) };
     if (told.value.view.is_of_days) return { title: t('enterprise.ground.nothingThere'), body: t('enterprise.ground.nothingThereBody') };
     const none = told.value.gaps.find(({ key }) => /\.none$/.test(key ?? ''));
 
@@ -155,7 +161,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <InBar place="state"><CoverageLine :told="told" /></InBar>
         <NoAnswer v-if="told.state === 'empty'" state="empty" :ways="ways" :title="question.isNarrowed.value ? t('enterprise.ground.nothingFits') : nothing.title" :body="question.isNarrowed.value ? t('enterprise.ground.nothingFitsBody') : nothing.body">
           <UiButton v-if="question.isNarrowed.value" size="sm" variant="primary" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
-          <UiButton v-else-if="begins && opens(begins.to)" size="sm" variant="primary" @click="router.push(begins.to)">{{ t(begins.act) }}</UiButton>
+          <UiButton v-else-if="begins && opens(begins.to)" size="sm" variant="primary" @click="toBegin()">{{ t(begins.act) }}</UiButton>
         </NoAnswer>
         <NoAnswer v-else-if="told.state === 'withheld'" state="forbidden" :ways="ways" :title="t('enterprise.ground.allWithheld')" :body="t('enterprise.ground.allWithheldBody')" />
         <NoAnswer v-else-if="told.state === 'unavailable' && question.isNarrowed.value" state="unknown" :ways="ways" :title="t('enterprise.ground.nothingCame')" :body="isolateFigures(missing.join(' '))">
@@ -164,8 +170,8 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <NoAnswer v-else-if="told.state === 'unavailable'" state="unknown" :ways="ways" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')">
           <UiButton v-if="opens(CONNECT)" size="sm" variant="primary" @click="router.push(CONNECT)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
         </NoAnswer>
-        <NoAnswer v-else-if="isBare" :state="ways ? 'unknown' : 'empty'" :ways="ways" :title="ways && told.view.is_of_days ? t('enterprise.ground.noneYet') : nothing.title" :body="isolateFigures(missing.join(' ')) || nothing.body" />
-        <NoAnswer v-else-if="only" state="unknown" :ways="ways" :title="sentenceOf(only.title, locale)" :body="said(only.says) ?? ''"><SaidBlock :block="only" /></NoAnswer>
+        <NoAnswer v-else-if="isBare" :state="ways ? 'unknown' : 'empty'" :ways="ways" :title="ways && told.view.is_of_days ? t('enterprise.ground.noneYet') : nothing.title" :body="(noGoal ? '' : isolateFigures(missing.join(' '))) || nothing.body" />
+        <NoAnswer v-else-if="only" state="unknown" :ways="ways" :title="sentenceOf(only.title, locale)" :body="said(only.says) ?? (begins ? said(told.method) : null) ?? ''"><SaidBlock :block="only" /><UiButton v-if="begins && opens(begins.to)" size="sm" variant="primary" @click="toBegin()">{{ t(begins.act) }}</UiButton></NoAnswer>
         <SplitView v-if="split" v-bind="split" :tight="isTight" />
         <UnknownOpening v-if="set.opening?.isUnknown" :quiet="isSilent" :opening="set.opening" />
         <CurrenciesOpening v-else-if="set.opening?.currencies" :opening="set.opening" />

@@ -17,10 +17,12 @@ const props = defineProps({
     brief: { type: Boolean, default: false },
     /** Each finding leads to where it is seen to. */
     linked: { type: Boolean, default: false },
+    /** The page says of all that was found that it is new. */
+    freshSaid: { type: Boolean, default: false },
 });
 
 const { t, tn, locale } = useI18n();
-const words = computed(() => ({ t, tn, locale: locale.value }));
+const words = computed(() => ({ t, tn, locale: locale.value, freshSaid: props.freshSaid }));
 
 const findings = computed(() => (props.brief ? [] : props.look?.findings ?? []));
 const gaps = computed(() => (props.look === null ? 0 : gapsOf(props.look).length));

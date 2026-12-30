@@ -53,7 +53,7 @@ const MARKS = { success: 'done', warning: 'watch', danger: 'alert' };
     border-radius: var(--corner-tile);
     background: var(--float);
     color: var(--text);
-    box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), var(--e3);
+    box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), var(--sheet-shade);
 }
 html[dir='rtl'] .toast { padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); }
 /* Over an open sheet it stands at the top of a phone, so that it covers no button at the foot of the sheet. */

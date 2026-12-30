@@ -44,7 +44,7 @@ defineExpose({ review });
     <li v-for="row in rows" :key="row.key" :class="{ 'is-waiting': row.one.state === 'proposed' }">
       <q><bdi dir="auto">{{ row.quote }}</bdi></q>
       <p class="lessons__of"><OpenableName v-if="row.to" :to="row.to">{{ row.name }}</OpenableName><StatusChip :tone="row.tone" :label="row.state" /></p>
-      <p v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</p>
+      <p class="lessons__about"><span v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</span></p>
       <div v-if="auth.can('strategy.approve') && row.one.state !== 'retired'" class="lessons__acts">
         <UiButton v-if="row.one.state === 'proposed'" size="sm" variant="primary" @click="review(row.one, 'approved')">{{ word('approved') }}</UiButton>
         <UiButton size="sm" variant="ghost" @click="review(row.one, 'retired')">{{ word('retired') }}</UiButton>
@@ -62,5 +62,8 @@ defineExpose({ review });
 .lessons q { quotes: none; margin-block-end: var(--space-1); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .lessons p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .lessons .lessons__of { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-2); color: var(--text); }
+.lessons .lessons__about { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .lessons__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-1); }
+/* A quiet act has no ground, so its words and not its edge stand under the lines over it. */
+.lessons__acts > :first-child:last-child { margin-inline-start: calc(-1 * var(--space-4)); }
 </style>
