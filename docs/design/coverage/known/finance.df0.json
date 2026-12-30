@@ -24,7 +24,7 @@
     {
       "page": "consolidation\\.report",
       "what": "This report is incomplete|هذا التقرير غير مكتمل|Open a line to see|افتح سطراً|Set by version|حددها الإصدار|Result of other owners|نتيجة ملاك آخرين|(Companies|Total|Line|الشركات|الإجمالي|البند|السطر)\\\"|Dealings taken out",
-      "why": "The report is a paper with the fall of the result over it. That it is incomplete stands as a chip beside its period with every reason under it, a total stands once in its row, the lines are opened by the mark before them, and what belongs to other owners is a fall of its own with its name."
+      "why": "The report is a paper with the fall of the result over it. That it is incomplete is the lime piece beside the fall, with how many things are not settled and the pages that settle them, and every reason stands with its company in the part it opens; a total stands once in its row, the lines are opened by the mark before them, and what belongs to other owners is a fall of its own with its name."
     },
     {
       "page": "consolidation\\.group",
@@ -49,7 +49,7 @@
     {
       "page": "consolidation\\.part",
       "what": "^(Entries of|Rate|Share taken|قيود|السعر|الحصة المأخوذة)|\\\"(Rate|السعر)\\\"",
-      "why": "How the amount went into the report stands in a piece of its own beside the sum. A rate of one, where the books are in the currency of the report, changes nothing and is not said; the company the entries are of stands under the sum."
+      "why": "Where a rate or a share changed the amount, the step from the books to the report stands in a piece of its own beside the sum. A rate of one, where the books are in the currency of the report, changes nothing and is not said; an amount that goes in whole has one line under it that says so with its hundred percent. The company the entries are of stands under the sum."
     },
     {
       "page": "account-kinds",
@@ -185,6 +185,16 @@
       "page": "^finance$",
       "what": "^(1|31|61) \"(يوماً|days)\", 2 times before and 1 now$",
       "why": "The ages of what is owed stood in a chart and again in the rows beneath it. They are one drawing now, and each band is named once with its amount and its share."
+    },
+    {
+      "page": "consolidation\\.part",
+      "what": "^(In the report|في التقرير)$|\"(In the report|في التقرير)\"",
+      "why": "An account in the currency of the report that is taken whole goes in as the books have it: its amount is the one that leads the page, and the line under it says that a hundred percent of it goes into the report. The two amounts stand beside each other only where they differ."
+    },
+    {
+      "page": "consolidation\\.structures",
+      "what": "^POST /finance/consolidation/groups/\\d+/structures\\?\\S* with \\{\"effective_from\":\"\\d{4}-\\d\\d-\\d\\d\",\"members\":",
+      "why": "A new version is begun by the act at the head of the page: its form asks for the day and a note, and sends the companies as the version in force has them. While a draft stands there is one already, and the lime piece is the way to it."
     }
   ]
 }

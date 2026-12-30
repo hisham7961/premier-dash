@@ -49,7 +49,7 @@ const rows = computed(() => [...missing.value, ...stated.value].map((member) => 
     share: member.ownership ?? null,
     out: member.method?.code === 'excluded' || Boolean(member.left_on),
     says: member.isMissing ? [] : [
-        formatFacts([member.company.id === group.value.head?.id ? null : asCell(member.control, locale.value), asCell(member.method, locale.value)], locale.value),
+        member.company.id === group.value.head?.id || !member.control ? asCell(member.method, locale.value) : formatFacts([asCell(member.control, locale.value), said(member.method, locale.value)], locale.value),
         since(member), member.investment ? said(member.investment, locale.value) : null,
     ],
 })));
