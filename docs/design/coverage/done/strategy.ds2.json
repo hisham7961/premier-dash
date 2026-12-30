@@ -244,6 +244,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Days and the source of income stand as two pills at the end of the row that holds the four views, and name what they are set to. With two companies chosen every piece under them follows; on a phone they lie side by side and break their words inside."
     }
   },
   "filter:MarketWords": {
@@ -385,6 +390,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Twenty-one opportunities as rows of names, each with score and stage; the share known that most have is said once under the last. An Arabic and an English name begin at the same edge."
     }
   },
   "part:strategy/chances/ChanceLook": {
@@ -748,6 +758,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on an order kept for this look: what it comes to leads, how far the record came stands on lime with 'propose', ties and reasons under it. In a hand the state follows the order directly."
     }
   },
   "part:strategy/group/FactCell": {
@@ -882,6 +897,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "A tie is one sentence with both names and the reason somebody wrote in marks under it, the act that takes it off at the end of its line. Read with none, with one, and with the option it needs left out of the order."
     }
   },
   "part:strategy/group/RecordStanding": {
@@ -941,6 +961,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Assets, debts, equity and result of a finished report as lengths of one scale in the colour of their kind; what was taken out between the companies stands small under a sum only where there was any."
     }
   },
   "part:strategy/group/ReportsOfTheGroup": {
@@ -952,6 +977,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The newest finished report is open with its standard, days and the companies it holds, the two before it are folded lines with name and days. The foot says that only such a report adds companies up."
     }
   },
   "part:strategy/group/ScenarioRecord": {
@@ -1516,7 +1546,12 @@
       "by": "ds2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "What waits for an answer is on lime: five suggestions from the figures, the analysis they belong to, its shape and 'decide on them'. Every other analysis is a row with the shape of its kind and a dot for each point, and seven kinds with a line each say which answers what. Read wide and in a hand."
+    }
   },
   "web:strategy.analysis": {
     "rethought": {
@@ -1529,6 +1564,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Each kind is drawn as what it is: strengths and threats on a stem sized by weight, forces as bars over it, capital as sums from nought against its ceiling, growth and share as a field. Read whole, with nothing in it, with the field of points in a hand, and when the server answers with a failure."
     }
   },
   "web:strategy.capitalOption": {
@@ -1634,6 +1674,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "66 open incidents stand largest, split by how grave they are; under it a lane for each guardian from its last look over now to its next, the five late ones amber and counted in one sentence. The incident to begin with is on lime with the act that opens it. Arabic light and English dark, 1440 and 390."
     }
   },
   "web:strategy.guardian": {
@@ -1653,7 +1698,12 @@
         "what": "old clothes",
         "why": "It is led by what came of its questions, a word for each, and a guardian has no figure that would answer for it"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "What it asks leads, each question with a mark and a word of its own (found something, cannot be answered yet, nothing found) and its limits as beads; its looks so far are columns of dots. The next look stands on lime with 'look now'. A reader without the figures is told so in one line and keeps the limits."
+    }
   },
   "web:strategy.incident": {
     "rethought": {
@@ -1672,7 +1722,12 @@
         "what": "old clothes",
         "why": "The page is led by a sentence and a drawing of days: its answer is what broke, and no single figure says it"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The sentence of what happened leads over the course of its own figure and a thread of its days; the step it is at and the one act that is due stand on lime, a day gone by on a line of its own. Reasons for and against share one line in the middle. Read open, waiting, measured, failed and withheld, 1440 and 390."
+    }
   },
   "web:strategy.incidents": {
     "rethought": {
@@ -2007,6 +2062,11 @@
     },
     "with": {
       "filter:RemediesPage": "Both choices, the state and whose they are, are pills of the bar and leave the page to the ways"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Three remedies going on as tracks of five steps, what is over black and what comes hatched, and beside them on lime the one that waits for a yes with its day in large and that it went by. The list is short and says so without filling the room."
     }
   },
   "web:strategy.site": {
@@ -2026,6 +2086,11 @@
         "what": "old clothes",
         "why": "Its answer is the word read or paused, which stands large; the count of visits comes after it"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The one word 'read' stands largest, for that is the question; ten visits as a strip tell which were not asked, which failed and which brought pages. Its two rules of its own are named and the seven that hold everywhere wait in a fold."
+    }
   }
 }
