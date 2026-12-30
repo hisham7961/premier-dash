@@ -144,7 +144,7 @@ speaks larger where it has room. "Waiting for the business" is not said again on
 
 ## Judged once more
 
-- Every line of the piece that was asked for again has a judge who saw it as it stands. RUN 52826882616 is worked through: three lines, each looked at by hand, none lost, no fault.
+- Every line of the piece that was asked for again has a judge who saw it as it stands. RUN 52826882616 is worked through: each line looked at by hand, none lost, no fault. RUN 52832684967 holds portal.reports, portal.log, product-recalls, crossing-document, crossing-class and engagement as they were mended; its words are not read.
 - `LoggedDays`: a page of the log that holds one day lays its lines along the day. `PortalReportsPage`: a report shows the days it may be read on (`AskedDays` in the slot `days` of `PaperSheets`).
 - `useRoomInRow` measures up to the next whole pixel, so a company beside an act keeps its last letters. A document of a border says its house in the bar alone.
 - `EngagementPage` gives field and house to `whose`: its acts stand in the bar, and on a phone the row of its own is gone. `RowList` and `WorkOn`: an act without a ground begins where the words over it begin.
