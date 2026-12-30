@@ -266,15 +266,15 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/FindingRows` | part | components/legal/FindingRows.vue, on 8 pages |  |
 | ····· | `part:legal/LeftOut` | part | components/legal/LeftOut.vue, on 4 pages, not reached: no press led to it |  |
 | ···k· | `part:legal/LegalRegister` | part | components/legal/LegalRegister.vue, on 5 pages |  |
-| ····· | `part:legal/LifeSpan` | part | components/legal/LifeSpan.vue, on 5 pages, not reached: no press led to it |  |
+| ····j | `part:legal/LifeSpan` | part | components/legal/LifeSpan.vue, on 5 pages, not reached: no press led to it |  |
 | ···k· | `part:legal/NameCell` | part | components/legal/NameCell.vue, on 8 pages |  |
 | ···k· | `part:legal/NoneIn` | part | components/legal/NoneIn.vue, on 16 pages |  |
 | ····· | `part:legal/OptionalSection` | part | components/legal/OptionalSection.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:legal/Paper` | part | components/legal/Paper.vue, on 22 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `part:legal/QuoteText` | part | components/legal/QuoteText.vue, on 5 pages |  |
+| ····j | `part:legal/QuoteText` | part | components/legal/QuoteText.vue, on 5 pages |  |
 | ····· | `part:legal/ReadList` | part | components/legal/ReadList.vue, on 4 pages |  |
-| ····· | `part:legal/ReadRow` | part | components/legal/ReadRow.vue, on 4 pages |  |
-| ····· | `part:legal/RecordLead` | part | components/legal/RecordLead.vue, on 7 pages, not reached: no press led to it |  |
+| ····j | `part:legal/ReadRow` | part | components/legal/ReadRow.vue, on 4 pages |  |
+| ····j | `part:legal/RecordLead` | part | components/legal/RecordLead.vue, on 7 pages, not reached: no press led to it |  |
 | ···k· | `part:legal/ReportLink` | part | components/legal/ReportLink.vue, on 8 pages |  |
 | ···k· | `part:legal/StandingLead` | part | components/legal/StandingLead.vue, on 18 pages |  |
 | ····· | `part:legal/WaitingChanges` | part | components/legal/WaitingChanges.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
@@ -316,9 +316,9 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/crossBorder/CrossBorderTabs` | part | components/legal/crossBorder/CrossBorderTabs.vue, on 14 pages, not reached: no press led to it |  |
 | ····· | `part:legal/crossBorder/DutyList` | part | components/legal/crossBorder/DutyList.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `part:legal/crossBorder/ResultInRange` | part | components/legal/crossBorder/ResultInRange.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/documents/DayDialog` | part | components/legal/documents/DayDialog.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/documents/DocumentRows` | part | components/legal/documents/DocumentRows.vue, on 2 pages |  |
-| ····· | `part:legal/documents/UploadDialog` | part | components/legal/documents/UploadDialog.vue, on 2 pages |  |
+| ····j | `part:legal/documents/DayDialog` | part | components/legal/documents/DayDialog.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/documents/DocumentRows` | part | components/legal/documents/DocumentRows.vue, on 2 pages |  |
+| ····j | `part:legal/documents/UploadDialog` | part | components/legal/documents/UploadDialog.vue, on 2 pages |  |
 | ···k· | `part:legal/duty/AddDuty` | part | components/legal/duty/AddDuty.vue, on 2 pages |  |
 | ···k· | `part:legal/duty/ConfirmedFindings` | part | components/legal/duty/ConfirmedFindings.vue, on 2 pages |  |
 | ····· | `part:legal/duty/DiscoveryTabs` | part | components/legal/duty/DiscoveryTabs.vue, on 2 pages, not reached: no press led to it |  |
@@ -982,7 +982,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:frame/InBar` | part | components/frame/InBar.vue, on 423 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:frame/PageMap` | part | components/frame/PageMap.vue |  |
 | ····· | `part:frame/PagesRow` | part | components/frame/PagesRow.vue, on 107 pages |  |
-| ····· | `part:layout/DotCount` | part | components/layout/DotCount.vue, on 34 pages |  |
+| ····· | `part:layout/DotCount` | part | components/layout/DotCount.vue, on 35 pages |  |
 | ····· | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 189 pages |  |
 | ····· | `part:layout/LeadArea` | part | components/layout/LeadArea.vue, on 63 pages |  |
 | ····· | `part:layout/ListAndReading` | part | components/layout/ListAndReading.vue, on 43 pages |  |

@@ -387,7 +387,7 @@ Built of the new parts, and not finished:
 - `web:legal.filing.adjustments`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.connections`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.entity-day`: paper ×1; first pages/legal/EntityDayPage.vue:272
-- `web:legal.redacted-copy`: paper ×1; first pages/legal/RedactedCopyPage.vue:214
+- `web:legal.redacted-copy`: paper ×1; first pages/legal/RedactedCopyPage.vue:215
 - `web:legal.onboarding.steps`: paper ×1; first components/legal/WaitingChanges.vue:62
 - `web:legal.duty`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.jurisdiction`: paper ×2; first components/legal/law/RuleLines.vue:61
