@@ -24,6 +24,8 @@ const props = defineProps({
     marks: { type: Array, default: () => [] },
     /** `[{ low, high }]` for every step, either of them null where nothing was expected. */
     band: { type: Array, default: null },
+    /** `{ name, value }`: what every line starts from, before its first step. */
+    begins: { type: Object, default: null },
     label: { type: String, required: true },
     height: { type: Number, default: 260 },
 });
@@ -31,9 +33,12 @@ const { t, tn, locale } = useI18n();
 const reader = computed(() => ({ t, tn, locale: locale.value }));
 /** Any figure of them says the unit of the band. */
 const unit = computed(() => props.lines.flatMap(({ values }) => values).find((value) => placeOf(value) !== null) ?? null);
-const steps = computed(() => props.steps.map((step) => ({ key: step, short: formatBucket(step, props.every, locale.value), name: formatBucket(step, props.every, locale.value, { long: true }) })));
-const lines = computed(() => props.lines.map(({ key, name, values }) => ({ key, name, metrics: values, values: values.map(placeOf), unsure: values.flatMap((value, at) => (isEstimate(value) ? [at] : [])) })));
-const expected = (at) => { const { low, high } = props.band[at]; return t('metric.rangeSpan', { low: valueIn(low, unit.value, reader.value), high: valueIn(high, unit.value, reader.value) }); };
+const steps = computed(() => [...(props.begins ? [{ key: 'begins', short: props.begins.name, name: props.begins.name }] : []), ...props.steps.map((step) => ({ key: step, short: formatBucket(step, props.every, locale.value), name: formatBucket(step, props.every, locale.value, { long: true }) }))]);
+const first = computed(() => (props.begins ? 1 : 0));
+const lines = computed(() => props.lines.map(({ key, name, values: told }) => ({ key, name, values: props.begins ? [props.begins.value, ...told] : told })).map(({ key, name, values }) => ({ key, name, metrics: values, values: values.map(placeOf), unsure: values.flatMap((value, at) => (isEstimate(value) ? [at] : [])) })));
+const marks = computed(() => props.marks.map((mark) => ({ ...mark, at: mark.at + first.value })));
+const band = computed(() => (props.band && props.begins ? [{ low: null, high: null }, ...props.band] : props.band));
+const expected = (at) => { const { low, high } = band.value[at]; return t('metric.rangeSpan', { low: valueIn(low, unit.value, reader.value), high: valueIn(high, unit.value, reader.value) }); };
 </script>
 
 <template>

@@ -138,12 +138,12 @@
     },
     {
       "page": "legal.(controls|technology).record",
-      "what": "^figure: \\d{4}-\\d\\d-\\d\\d \"[^\"]+\" stands under another name: \"",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"[^\"]+\" stands under another name: \"",
       "why": "The day of an entry left the line under its title for the length of its time and the blocks of its days, each with what falls on it and how far off it is; the same day stands in both places by its name."
     },
     {
       "page": "legal.controls.record",
-      "what": "word: (عُلم به في|Known since)|(2026-12-26|08:05) \"(عُلم به في|Known since)\"",
+      "what": "^(عُلم به في|Known since)$|(2026-12-26|08:05) \"(عُلم به في|Known since)\"",
       "why": "When a loss became known is a field of the entry, by name, with its day and its hour, and the day a notice is due says from when it is counted."
     },
     {
@@ -158,12 +158,12 @@
     },
     {
       "page": "legal.controls.record",
-      "what": "word: (الفئات أو الموضوع|التجديد قبل|لا تنتهي مدته), under \"ما يذكره\"",
+      "what": "^(الفئات أو الموضوع|التجديد قبل|لا تنتهي مدته)$",
       "why": "What an entry does not hold is one line at the foot of its facts that names every such field, in place of a row with a dash for each. Read by hand as the same reader."
     },
     {
       "page": "legal.technology.record",
-      "what": "word: (مزوّد التوقيع|السبب ومَن صنّفها|المراجعة التالية|سجل النقل|سجل موقع البيانات|ما تقرر بشأنه|السبب), under \"ما يذكره\"|word: (مزوّد التوقيع|السبب ومَن صنّفها|المراجعة التالية|سجل النقل|سجل موقع البيانات|ما تقرر بشأنه|السبب)$",
+      "what": "^(مزوّد التوقيع|السبب ومَن صنّفها|المراجعة التالية|سجل النقل|سجل موقع البيانات|ما تقرر بشأنه|السبب)$",
       "why": "The fields nobody filled are named together in the line «not recorded» under the facts; each of these was read there by hand on the entry it belongs to."
     },
     {
@@ -173,7 +173,7 @@
     },
     {
       "page": "legal.(controls|technology).requirement",
-      "what": "word: (التقييمات|Assessments), under \"(أين هو مكتوب|Where it is written)\"",
+      "what": "^(التقييمات|Assessments)$",
       "why": "The earlier looks have a part of their own on the sheet once there is one; where nobody has looked yet the lead says so, and no empty part repeats it."
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "page": "legal.governance",
-      "what": "word: (ما يمكن أن يتغير في وضعها|Changes of standing it could make)",
+      "what": "^(ما يمكن أن يتغير في وضعها|Changes of standing it could make)$",
       "why": "The part of the standing that lists what may change has the shorter name «changes of standing»; what it lists, and why a change is held, is said under it as before."
     },
     {
@@ -385,6 +385,144 @@
       "page": "legal.guardrails",
       "what": "(\"(النتيجة|السياسة|Outcome|Policy)\" is no column of the table \"(ما تقرّر من قبل|What was decided)\"|(ما وُجد|What was found)\" \\(choice\\)|note: Anything)",
       "why": "What is the same on every line of the history is said once under it. What was found is asked for among the further filters, a press away."
+    },
+    {
+      "page": "^legal\\.rule\\.write$",
+      "what": "كما سيذكرها الناس|إن تُرك فارغاً بقيت سارية|\"(اسم النسخة|يسري من|يسري حتى|نُشر في|عمّ تتحدث \\(ب(العربية|الإنجليزية)\\))|\"نسخة جديدة\", 2 times|\"إلغاء\" \\(button\\)|/legal/packs/14[67]/versions",
+      "after": "",
+      "why": "Whoever may not write a rule is shown the pack here, before as now, and its dialog of a new version opens from the button in the head. Opened by hand as one of them, in Arabic: the same six fields with the same words under them, and the button that sends. Asking for the file, correcting and trying stand on the version, by the same names."
+    },
+    {
+      "page": "^legal\\.source$",
+      "what": "على من يسري ومتى|من لا يسري عليه وما لا يشمله|للقراءة\\. وتستند القاعدة|قراءة للنص تُحفظ منفصلة|ما زال مطلوباً: لغة الترجمة|\"(يسري من|يسري حتى|نُشر في|المادة|المقارنة بالنص الرسمي|الشروط|الاستثناءات|الترجمة|ما يعنيه)\"",
+      "after": "",
+      "why": "The dialog that records a text folds what need not be filled under one line that names each of them: the days, the article, the comparison, conditions, exceptions, the translation and what it means. Opened by hand in Arabic; the press opens them, with the same words under each."
+    },
+    {
+      "page": "^legal\\.source$",
+      "what": "/legal/sources/113/(texts/3|review|readings|reader)|/legal/tasks/people\\?.*source_review|GET /legal/authorities\\?",
+      "after": "",
+      "why": "Reading a text, retiring the source, reading it now, naming its reader and correcting it stand in the part each belongs to. The words of a text, the dialog of its reader and the one that corrects were opened by hand on this source; reading it now and ending its use are buttons at the foot of the page, by the same names."
+    },
+    {
+      "page": "^legal\\.sources$",
+      "what": "2027-04-07 \"يسري من\"|^عُدّل النص$|عُدّل النص|اعتمده Second approver|/legal/sources/changes/2|/legal/changes(/forthcoming)?\\?",
+      "after": "",
+      "why": "What was decided and what is announced are the other two choices over the block of changed texts. Pressed by hand: the text of the ministry, that it was amended, the day it applies from and who approved it stand there, with the link to the change."
+    },
+    {
+      "page": "^legal\\.sources$",
+      "what": "\"الحد الأقصى\"|الحد الأقصى #|\"(الحد الأقصى)\" stands",
+      "after": "",
+      "why": "How much is searched in a day stands as what was used of how much there may be, '0 of 300 today', with a bar under it, in place of a line that says the most apart from it."
+    },
+    {
+      "page": "^legal\\.sources$",
+      "what": "الاسم وحده، مثل law\\.example\\.org|صفحة في الموقع نفسه تسرد نصوصه|يُعامل من جديد كأي موقع آخر|وضمن حدودها وميزانيتها|إن لم يُختر شيء شمل الكل|\"(سمِّ موقعاً|ابحث في مكان)\", 2 times",
+      "after": "",
+      "why": "Naming a site, taking one off, searching in a place and what a company wants searched open from the part that says where is searched. Each was opened by hand, with the words under its fields; each act stands there once."
+    },
+    {
+      "page": "^legal\\.sources$",
+      "what": "الكويت، جريدة رسمية|\"Fixture authority publication\" to /legal/sources/|the table \"(المصادر|Sources)\" had \\d+ rows and has 10",
+      "after": "",
+      "why": "The list of sources shows its first ten and the button under it shows every one; the search and the choices over it find each by its name."
+    },
+    {
+      "page": "^legal\\.discovery(\\.duties)?$",
+      "what": "أعفاها استثناء معتمد|Let go by an exemption",
+      "after": "",
+      "why": "What an exemption lets go has the same count under the bar, as the part in teal that is called Exempt there."
+    },
+    {
+      "page": "^legal\\.discovery\\.duties$",
+      "what": "في # ?حرف على الأكثر|في حرف على الأكثر|لالتزام لم تعثر عليه القواعد|^اختر$|\"(أضفه)\" \\(button\\)|\"(الالتزام|لماذا ينطبق) \\*\"|/obligations/choices",
+      "after": "",
+      "why": "The dialog that adds a duty was opened by hand in Arabic from the button over the page: the choice of the duty, the reason with how long it may be and who reads it, and the button that sends."
+    },
+    {
+      "page": "^legal\\.discovery\\.duties$",
+      "what": "لا يوجد التزام يطابق هذه الاختيارات|\"مسح الاختيارات\"|يستحق في #|/legal/discovery/1\\?activity_code=import_export",
+      "after": "",
+      "why": "Choices that no duty answers were set by hand: the list says that none matches them, with the way to clear them in its head. The day a duty is due stands at the beginning of its line, without the words before it."
+    },
+    {
+      "page": "^legal\\.discovery$",
+      "what": "لا قاعدة معتمدة في مكان واحد من أماكنها|No approved rule in # of its places",
+      "after": "",
+      "why": "The place without an approved rule stands by name in the block of what nothing is known about, and first among the places with the words that it has none."
+    },
+    {
+      "page": "^legal\\.discovery$",
+      "what": "the table \"(بحسب النشاط|By activity)\" had 12 rows and has 7",
+      "after": "",
+      "why": "The activities nobody has researched stand together by name under one word below the table, so that a row is one that has something to say."
+    },
+    {
+      "page": "^legal\\.discovery$",
+      "what": "فلا يُعرف ما يترتب عليها|so nothing is known about what (they owe|is owed there)",
+      "after": "",
+      "why": "Which companies nobody has gone through and which places have no approved rule are named in a block of their own beside the bar, under Nothing known yet."
+    },
+    {
+      "page": "^legal\\.(rules|sources)$",
+      "what": "\"(القواعد معتمدة|Rules approved|لا يُراقَب|لم يُقرأ قط|لا أحد)\", \\d+ times",
+      "after": "",
+      "why": "A value that nearly every row holds is said once under the list, and only a row that differs writes its own; it is still read out in each row."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "^(أنشطة تنتظر التأكيد|بلا ترخيص مسجَّل|Activities to confirm|No licence on record)$|^0 \"(أنشطة تنتظر التأكيد|بلا ترخيص مسجَّل|Activities to confirm|No licence on record)\" stands under another name",
+      "after": "",
+      "why": "Activities to confirm and those without a licence lead the lime piece where there are any. This company has no activity on record: the piece says so and offers to record one, in place of two noughts."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "^(بسبب نشاطها|Because of what it does)$",
+      "after": "",
+      "why": "Where no activity is recorded nothing can follow from one; the first piece says that in a sentence, so the empty heading is not drawn. A company with activities has the heading in each country."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "^(الدول التي تخضع لها|Countries it answers to)$|^the column \"[^\"]+\" of the table \"(الدول التي تخضع لها|Countries it answers to)\"",
+      "after": "",
+      "why": "Each country the company answers to has a piece of its own: its name with why it counts beside it, its rules for every business, and how many of its activities have rules. The table is gone."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "^\"[^\"]*(\\(مثال\\)|\\(example\\)) (الكويت|Kuwait) [^\"]*\" is \"[^\"]*\" now, without \"(الكويت|kuwait)\"$",
+      "after": "",
+      "why": "A requirement stands in the piece of its country, whose name heads it, so the row does not repeat the country."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "^0 \"(مطلوبة أياً كان نشاطها|لم تُحسم)\"$",
+      "after": "",
+      "why": "The three counts stand in one piece, What is asked of it, and a nought is written there like any other count."
+    },
+    {
+      "page": "^legal\\.industry-coverage$",
+      "what": "^(ما بُحث منها|What has been researched)$",
+      "after": "",
+      "why": "The heading over the old list is gone with the list: the board of countries and activities is the first piece, with its key above it, and the sentence on what is not researched stands under the amber list."
+    },
+    {
+      "page": "^legal\\.by-country$",
+      "what": "^(غير متاح|Not available)$",
+      "after": "",
+      "why": "The books of this company do not say where a customer is. The first piece gives that sentence at once, without the words «not available» above it."
+    },
+    {
+      "page": "^legal\\.by-country$",
+      "what": "^(السلع|المشتريات المطلوبة من الموردين|Goods)$|^the (column \"[^\"]+\" of the )?table \"(ما باعه الكيان|ما اشتراه وما أنفقه|What it sold|What it bought and spent)\"",
+      "after": "",
+      "why": "Lines without a figure stand together by their reason, each by its name, five of what was sold and eight of what was bought; counted by hand beside the release before. A line with a figure has its bar."
+    },
+    {
+      "page": "^legal\\.by-country-records$",
+      "what": "^(لا يوجد شيء هنا بعد|Nothing here yet)$",
+      "after": "",
+      "why": "Why nothing is listed is said in one sentence: the books do not name whom a sale was made to. The general words above it are gone."
     }
   ]
 }

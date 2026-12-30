@@ -76,8 +76,9 @@ const isRare = computed(() => props.beside && !props.view.is_of_days && first.va
 /** Everything that is set besides the days, wherever it stands. */
 const set = computed(() => FILTERS.filter((name) => props.view.filters.includes(name) && asked.value[name]).length
     + Number(props.view.is_of_days && Boolean(asked.value.against)) + Number(Boolean(asked.value.currency)) + Number(asked.value.tax_basis === 'including_tax'));
+const inDays = computed(() => (props.view.is_of_days ? (asked.value.range === 'custom' ? daysOf({ start: asked.value.start, end: asked.value.end }, locale.value) : t(`range.${asked.value.range}`)) : null));
 const line = computed(() => [
-    props.view.is_of_days ? (asked.value.range === 'custom' ? daysOf({ start: asked.value.start, end: asked.value.end }, locale.value) : t(`range.${asked.value.range}`)) : null,
+    inDays.value,
     set.value > 0 || !props.view.is_of_days ? tn('enterprise.ground.filtersSet', set.value, { n: formatNumber(set.value, { locale: locale.value }) }) : null,
 ].filter(Boolean).join(t('enterprise.ground.apart')));
 </script>
@@ -88,8 +89,9 @@ const line = computed(() => [
   </Teleport>
   <!-- On a phone the days stand in the row of the views, and pressed open what else there is to choose: the answer begins one line higher. -->
   <Teleport v-else-if="folded && beside" defer to="#view-acts">
-    <button type="button" class="filters__days" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">
-      <UiIcon name="sliders" :size="16" /><span class="sr-only">{{ t('enterprise.ground.filters') }}</span><span class="filters__short figures" :title="line" :class="{ 'sr-only': !view.is_of_days && set === 0 }">{{ isolateFigures(line) }}</span>
+    <button type="button" class="filters__days" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" :title="line" @click="isOpen = !isOpen">
+      <UiIcon name="sliders" :size="16" /><span class="sr-only">{{ t('enterprise.ground.filters') }} {{ isolateFigures(line) }}</span>
+      <span v-if="view.is_of_days" class="filters__short figures" aria-hidden="true">{{ isolateFigures(inDays) }}</span><span v-if="set > 0" class="filters__set num" aria-hidden="true">{{ formatNumber(set, { locale }) }}</span>
     </button>
   </Teleport>
   <UiButton v-else-if="folded" variant="secondary" class="filters__line" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">
@@ -126,8 +128,10 @@ const line = computed(() => [
 .filters__line { justify-content: space-between; width: 100%; height: auto; min-height: 44px; padding-block: var(--space-2); line-height: var(--leading-body); white-space: normal; text-align: start; }
 .filters__way { position: relative; display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); cursor: pointer; }
 .filters__way:hover, .filters__way[aria-expanded='true'] { background: var(--up); color: var(--text); }
-.filters__count { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; min-inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: var(--leading-tight); }
-.filters__days { display: flex; align-items: center; gap: var(--space-2); min-block-size: 44px; max-inline-size: 132px; padding: 0 var(--space-2); border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
+.filters__set { flex: none; }
+.filters__count { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.filters__set, .filters__count { display: grid; place-items: center; min-inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: var(--leading-tight); }
+.filters__days { display: flex; align-items: center; gap: var(--space-2); min-block-size: 44px; max-inline-size: 148px; padding: 0 var(--space-2); border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
 .filters__days[aria-expanded='true'] { color: var(--text); font-weight: var(--weight-name); }
 .filters__days > svg { flex: none; }
 .filters__short { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

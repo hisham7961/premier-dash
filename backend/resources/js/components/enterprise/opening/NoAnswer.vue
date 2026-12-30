@@ -10,17 +10,20 @@ import StateBlock from '../../StateBlock.vue';
 
 defineProps({
     state: { type: String, required: true },
-    title: { type: String, required: true },
+    title: { type: String, default: null },
     body: { type: String, default: null },
+    /** It can be asked for again. */
+    again: Boolean,
     /** A part of ways out of the page, as the server gives it. */
     ways: { type: Object, default: null },
 });
+defineEmits(['again']);
 </script>
 
 <template>
   <Gripping :form="ways ? 'step' : 'plain'" :wide="7" :rows="[220, 120]" class="no-answer">
     <template #lead="{ grips }">
-      <Piece hue="ink" class="no-answer__lead" :grips="grips"><StateBlock :state="state" :title="title" :body="body" :retryable="false"><slot /></StateBlock></Piece>
+      <Piece hue="ink" class="no-answer__lead" :grips="grips"><StateBlock :state="state" :title="title" :body="body" :retryable="again" @retry="$emit('again')"><slot /></StateBlock></Piece>
     </template>
     <template v-if="ways" #beside="{ grips }"><OpeningNeeds :block="ways" :grips="grips" /></template>
   </Gripping>

@@ -26,7 +26,7 @@ const rows = computed(() => props.changes.map(({ section, what, key, before, aft
 
     return {
         key: `${section}|${key}|${market ?? ''}`, name: know.wordsOf({ ...(after ?? before), section }).title, state: word(`what.${what}`),
-        what, note: isSame ? word('restsOtherwise', { says: said(after), before: know.nameOf('standings', before.standing), after: know.nameOf('standings', after.standing) }) : null,
+        what, note: isSame ? word('restsOtherwise', { says: said(after).replace(/[.](?=[\u2066-\u2069]*$)/, ''), before: know.nameOf('standings', before.standing), after: know.nameOf('standings', after.standing) }) : null,
         was: !isSame && before ? said(before) : null, is: !isSame && after ? said(after) : null,
     };
 }));

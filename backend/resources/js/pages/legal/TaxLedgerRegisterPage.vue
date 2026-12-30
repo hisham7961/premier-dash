@@ -46,6 +46,7 @@ import { decimalSign } from '../../lib/money.js';
 import { paidAbroad } from '../../lib/taxCredits.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { basisText, isAvailable, unavailableText } from '../../lib/metric.js';
 import { useI18n } from '../../i18n/index.js';
 
 const LISTS = { credits: 'credits', provisions: 'provisions', results: 'results' };
@@ -165,7 +166,14 @@ const standing = computed(() => {
 });
 const lead = computed(() => {
     if (register.value === 'credits') return { label: word('lead'), statement: standing.value.word, finding: standing.value.why };
-    if (register.value === 'provisions') return { label: word('lead'), metric: found.value.carried_total };
+    if (register.value === 'provisions') {
+        const total = found.value.carried_total;
+
+        // With nothing on the register, what the sum is a sum of is the answer, and it is said beside it or in its place.
+        return isAvailable(total)
+            ? { label: word('lead'), metric: total, finding: rows.value.length === 0 ? basisText(total, t, locale.value) : null }
+            : { label: word('lead'), statement: unavailableText(total, t, locale.value) };
+    }
 
     return schedule.value && {
         label: word('lead'), metric: schedule.value.closing_balance, period: which.value?.label,

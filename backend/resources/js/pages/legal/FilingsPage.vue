@@ -134,7 +134,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
     <RegisterAtRest v-if="!every" register="filings" still="filed" />
 
     <template v-if="meta">
-      <LeadArea v-if="next" form="step" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')" :finding="dated(next) ? null : t('legal.filing.noDate')">
+      <LeadArea v-if="next" form="step" :class="{ 'next--day': dated(next) }" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')" :finding="dated(next) ? null : t('legal.filing.noDate')">
         <FilingStairs :steps="stepsOf(next.status)" />
         <template #beside="{ grips }">
           <Tile rank="signal" :title="said(next, 'obligation')" :grips="grips">
@@ -195,6 +195,8 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
 </template>
 
 <style scoped>
+/* The day is the figure of this page. */
+.next--day :deep(.area__figure--words) { font-size: var(--figure-large); font-weight: var(--weight-lead); }
 .large { margin: 0 0 var(--space-2); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .large :deep(span) { font: inherit; color: inherit; }
 .says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }

@@ -142,9 +142,10 @@ const primaryKey = computed(() => {
 const isSmall = useNarrow('row');
 const across = computed(() => props.columns.filter((column) => isSmall.value || !column.under));
 const beneath = computed(() => (isSmall.value ? [] : props.columns.filter(({ under }) => under)));
+const tells = (row, key) => ![null, undefined, ''].includes(row[key]);
 /** The remarks of one row, each over its part of the columns. One that says nothing leaves its room to the others. */
 function remarksOf(row) {
-    const said = beneath.value.filter(({ key }) => ![null, undefined, ''].includes(row[key]));
+    const said = beneath.value.filter(({ key }) => tells(row, key));
     const [each, over] = [Math.max(1, Math.floor(across.value.length / said.length)), across.value.length % said.length];
 
     return said.map((column, at) => ({ column, span: each + (at < over ? 1 : 0) }));
@@ -160,6 +161,15 @@ const places = computed(() => {
 
     return { [primaryKey.value]: 'name', [figure?.key]: 'figure', [state?.key]: 'state', [second?.key]: 'second' };
 });
+/** What names a row on a phone. A row that only says there is nothing has no name of its own: it goes by the first word it has, and its remark stands under that. */
+function placesOf(row) {
+    if (!isFolded.value || tells(row, primaryKey.value) || props.addsUp?.(row)) return places.value;
+    const name = props.columns.find(({ key, numeric, under }) => !numeric && !under && tells(row, key));
+    const remark = props.columns.find(({ key, under }) => under && tells(row, key));
+
+    return name ? { [name.key]: 'name', [remark?.key]: 'second' } : places.value;
+}
+const nameOf = (row) => Object.entries(placesOf(row)).find(([, place]) => place === 'name')?.[0] ?? primaryKey.value;
 const opened = reactive(new Set());
 const turn = (key) => (opened.has(key) ? opened.delete(key) : opened.add(key));
 
@@ -254,11 +264,11 @@ function ariaSort(column) {
                                 figures: column.numeric && column.sentence,
                                 'td--nowrap': column.nowrap || column.numeric,
                                 'td--prose': column.prose,
-                                'td--primary': column.key === primaryKey,
+                                'td--primary': column.key === nameOf(row),
                                 'td--pick': column.pick,
                                 'td--nothing': (addsUp?.(row) && row[column.key] == null) || column.nothing?.(row),
                             },
-                            places[column.key] ? `td--${places[column.key]}` : null,
+                            placesOf(row)[column.key] ? `td--${placesOf(row)[column.key]}` : null,
                         ]"
                     >
                         <component :is="column.share && !addsUp?.(row) ? Share : Plain" v-bind="column.share && !addsUp?.(row) ? { of: column.share(row), hue: column.hue ?? 'violet' } : {}"><slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
@@ -272,7 +282,7 @@ function ariaSort(column) {
                             <bdi v-if="row[column.key] !== null && row[column.key] !== undefined">{{ row[column.key] }}</bdi>
                         </slot></component>
                         <button
-                            v-if="isFolded && column.key === primaryKey"
+                            v-if="isFolded && column.key === nameOf(row)"
                             type="button"
                             class="td__open"
                             :aria-expanded="opened.has(row[rowKey]) ? 'true' : 'false'"
@@ -451,7 +461,7 @@ function ariaSort(column) {
     .table thead th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--ground); }
     .table thead th:first-child { border-start-start-radius: var(--corner-tile); }
     .table thead th:last-child { border-start-end-radius: var(--corner-tile); }
-    .table-wrap--runs .table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--ground); }
+    .table-wrap--runs .table tr:not(.tr--under) > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--ground); }
     .table-wrap--runs .table thead tr > :first-child { z-index: 3; }
     .table tbody tr:hover > td, .table tbody tr:hover + .tr--under > td, .table tbody tr:has(+ .tr--under:hover) > td { background: var(--up); }
     .table tbody tr:hover > :first-child { border-start-start-radius: var(--corner-inner); border-end-start-radius: var(--corner-inner); }

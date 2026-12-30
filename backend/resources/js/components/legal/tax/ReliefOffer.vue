@@ -28,7 +28,7 @@ const { t } = useI18n();
         <template v-if="offer.worth">
           <p class="offer__label">{{ offer.worthLabel }}</p>
           <p class="offer__figure" :class="{ 'offer__figure--none': offer.why }"><FigureText :metric="offer.worth" /></p>
-          <Stretch class="offer__bar" :look="offer.isSure && offer.share !== null ? 'full' : 'open'" :style="{ inlineSize: offer.share === null ? '72px' : `max(8px, ${offer.share}%)` }" />
+          <Stretch v-if="offer.share !== null" class="offer__bar" :look="offer.isSure ? 'full' : 'open'" :style="{ inlineSize: `max(8px, ${offer.share}%)` }" />
           <p v-if="offer.why" class="offer__why">{{ isolateFigures(offer.why) }}</p>
         </template>
         <div class="offer__about"><p v-for="line in offer.about" :key="line">{{ isolateFigures(line) }}</p></div>

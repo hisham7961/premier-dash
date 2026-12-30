@@ -1,24 +1,20 @@
 <script setup>
 /*
- * Where the connectivity center works: its switch and that of each company, and the way to what is set elsewhere. It is
- * read while the center is off.
+ * Where the connectivity center works: its switch and that of each company, and what is set for each of them. It is read
+ * while the center is off.
  *
- * What is set on pages of its own and what is set elsewhere were two boxes of the same size under the switch, which made
- * three things of equal weight on a page whose one answer is whether the center is on. The switch leads, and what is set on other
- * pages stands under it as names.
+ * The switch leads, and what is set on pages of its own stands under it with what each is for. What is set outside of the center stands
+ * in the row of the head and not here a second time.
  */
 import { computed } from 'vue';
 import CenterSwitch from '../../components/center/CenterSwitch.vue';
 import EnterprisePage from '../../components/enterprise/EnterprisePage.vue';
-import OpenableLink from '../../components/legal/OpenableLink.vue';
 import RowList from '../../components/legal/RowList.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import Tile from '../../components/layout/Tile.vue';
-import TileGrid from '../../components/layout/TileGrid.vue';
 import WaitingOpening from '../../components/enterprise/opening/WaitingOpening.vue';
 import { enterprise } from '../../api/enterprise.js';
 import { pagesWithin } from '../../lib/enterprise/center.js';
-import { LEADS_TO } from '../../lib/enterprise/sitemap.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
 import { useEnterpriseStore } from '../../stores/enterprise.js';
@@ -39,7 +35,6 @@ const turn = (company, body) => (company === null ? enterprise.turnCenter(body) 
 const reread = () => Promise.all([center.load(), store.reload()]);
 /** What is set on pages of its own, each with what it is for. */
 const own = computed(() => pagesWithin('enterprise.settings').filter(({ to }) => opens(to) !== null).map(({ id, to, name, key }) => ({ key: id, to, name: t(name), about: [t(`enterprise.center.settings.${key}`)] })));
-const links = computed(() => LEADS_TO.filter(({ to }) => opens(to) !== null));
 </script>
 
 <template>
@@ -48,16 +43,11 @@ const links = computed(() => LEADS_TO.filter(({ to }) => opens(to) !== null));
     <ResourceState v-else :resource="center">
       <CenterSwitch :now="switches" :turn="turn" :reread="reread" :own="OWN" />
     </ResourceState>
-    <TileGrid v-if="own.length > 0 || links.length > 0">
-      <Tile v-if="own.length > 0" :title="t('enterprise.center.settings.title')" :wide="links.length > 0 ? 8 : 12"><RowList :rows="own" bare /></Tile>
-      <Tile v-if="links.length > 0" :title="t('enterprise.base.settings.elsewhere')" :wide="own.length > 0 ? 4 : 12">
-        <ul class="links"><li v-for="{ to, name } in links" :key="to"><OpenableLink :to="to">{{ t(name) }}</OpenableLink></li></ul>
-      </Tile>
-    </TileGrid>
+    <Tile v-if="own.length > 0" class="own" :title="t('enterprise.center.settings.title')"><RowList :rows="own" bare /></Tile>
   </EnterprisePage>
 </template>
 
 <style scoped>
-.links { display: grid; margin: 0; padding: 0; list-style: none; }
-.links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: var(--weight-name); text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
+/* Two or three of them stand beside each other where there is room, each whole. */
+@media (min-width: 900px) { .own :deep(ul) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--space-5); } }
 </style>

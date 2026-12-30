@@ -5,13 +5,18 @@
  * The order is the server's, from what the books sell and have to buy. A reader who may not see that
  * gets the list in its plain order, and which permission it takes. Two Odoo accounts are two lists:
  * a place among the sales of both would be a figure of neither.
+ *
+ * A product is one line: how much of the sales hangs on it as a length under its name, against the largest of its account, why it
+ * stands there in words, and at the end of the line what is missing, market by market. What has no file at all wants no such
+ * column and stands two beside each other.
  */
 import { computed, ref } from 'vue';
-import DataTable from '../../DataTable.vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import OpenableName from '../../OpenableName.vue';
 import ResourceState from '../../ResourceState.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { productFiles as api } from '../../../api/endpoints.js';
@@ -67,12 +72,9 @@ function showMore() {
     first.load();
 }
 
-const known = (account) => account.sales.withheld === null || account.purchases.withheld === null;
-const columns = (account, list) => [
-    { key: 'name', label: terminology.term('product', t('legal.products.product')), primary: true },
-    ...(known(account) ? [{ key: 'why', label: t('legal.products.first.why'), prose: true }] : []),
-    ...(list.key === 'open' ? [{ key: 'open', label: t('legal.products.first.lacks'), prose: true }] : []),
-];
+/** How long the line of a product is beside the one that sells most of those in sight. */
+const shareOf = (row) => Number(row.sales?.share ?? 0);
+const lengthOf = (row, account) => (shareOf(row) / Math.max(...listsOf(account).flatMap(({ rows }) => rows.map(shareOf)))) * 100;
 
 /** What the order rests on, and what of it this reader is not shown. */
 const notes = (account) => {
@@ -94,80 +96,74 @@ const leftOut = ({ rows, total }) => (rows.length >= most.value && total > rows.
 </script>
 
 <template>
-  <PageSection v-if="first.state.value !== 'off'" :title="t('legal.products.first.title')" :subtitle="t('legal.products.first.note')">
-    <template v-if="$slots.actions" #actions><slot name="actions" /></template>
+  <Sheet v-if="first.state.value !== 'off'" :title="t('legal.products.first.title')" :notes="[t('legal.products.first.note')]">
+    <template v-if="$slots.actions" #acts><slot name="actions" /></template>
     <ResourceState :resource="first" :rows="5">
-      <NothingYet v-if="accounts.length === 0" :text="t('legal.products.first.noBooks')" />
+      <SheetPart v-if="accounts.length === 0"><NothingYet :text="t('legal.products.first.noBooks')" /></SheetPart>
 
-      <div v-else class="accounts">
-        <div v-for="account in accounts" :key="account.id">
-          <h3 v-if="accounts.length > 1" class="account"><bdi>{{ account.name }}</bdi> <span class="quiet"><bdi>{{ formatList(account.companies, locale) }}</bdi></span></h3>
-          <p class="order">{{ t(orderOf(account)) }}</p>
-
-          <section v-for="list in listsOf(account)" :key="list.key" class="list">
-            <component :is="accounts.length > 1 ? 'h4' : 'h3'">{{ list.title }}</component>
-            <p v-if="list.note" class="order">{{ list.note }}</p>
-            <div v-if="list.rows.length > 0" class="framed">
-              <DataTable :columns="columns(account, list)" :rows="list.rows" :row-to="(row) => `/legal/products/${row.id}`">
-                <template #cell-name="{ row }">
-                  <router-link :to="`/legal/products/${row.id}`" class="record" @click.stop><bdi>{{ row.name }}</bdi></router-link>
-                  <span v-if="row.reference" class="code"><bdi>{{ row.reference }}</bdi></span>
+      <template v-for="account in accounts" :key="account.id">
+        <h3 v-if="accounts.length > 1" class="account"><bdi>{{ account.name }}</bdi> <span class="quiet"><bdi>{{ formatList(account.companies, locale) }}</bdi></span></h3>
+        <SheetPart v-for="list in listsOf(account)" :key="list.key" :title="list.title" :note="list.note ?? t(orderOf(account))" :level="accounts.length > 1 ? 4 : 3">
+          <ul v-if="list.rows.length > 0" class="firsts" :class="`firsts--${list.key}`" :aria-label="terminology.term('product', t('legal.products.product'))">
+            <li v-for="row in list.rows" :key="row.id">
+              <div class="what">
+                <p class="what__name"><OpenableName :to="`/legal/products/${row.id}`" class="record"><bdi>{{ row.name }}</bdi></OpenableName><span v-if="row.reference" class="code"><bdi>{{ row.reference }}</bdi></span></p>
+                <i v-if="shareOf(row) > 0" class="what__long hue-violet" :style="{ inlineSize: `${lengthOf(row, account)}%` }" aria-hidden="true" />
+                <template v-for="(part, place) in standsFor(row, account, { t, locale })" :key="place">
+                  <p v-if="part.company" class="code"><bdi>{{ part.company }}</bdi></p>
+                  <p v-for="line in part.lines" :key="line" class="line">{{ isolateFigures(line) }}</p>
                 </template>
-                <template #cell-why="{ row }">
-                  <div>
-                    <template v-for="(part, place) in standsFor(row, account, { t, locale })" :key="place">
-                      <p v-if="part.company" class="code"><bdi>{{ part.company }}</bdi></p>
-                      <p v-for="line in part.lines" :key="line" class="line">{{ isolateFigures(line) }}</p>
-                    </template>
-                  </div>
-                </template>
-                <template #cell-open="{ row }">
-                  <div class="lacks">
-                    <div v-for="lack in row.lacks" :key="`${lack.file_id ?? lack.market.code}-${lack.what}`" class="lack">
-                      <router-link :to="lack.file_id ? `/legal/products/files/${lack.file_id}` : `/legal/products/${row.id}`" class="record" @click.stop>{{ soldTo(lack.market, locale) }}</router-link>
-                      <span>{{ lackedPaper(lack, t) }}</span>
-                      <StatusChip v-bind="lackState(lack, t)" />
-                      <span v-if="lack.expires_on" class="quiet">{{ isolateFigures(t('legal.products.first.until', { on: formatDate(lack.expires_on, locale) })) }}</span>
-                      <span v-if="lack.rule" class="code">{{ inLocale(lack.rule, 'title', locale) }}</span>
-                    </div>
-                  </div>
-                </template>
-              </DataTable>
-            </div>
-            <NothingYet v-else :text="viewed ? t('legal.view.nothing') : list.none" />
-            <p v-if="leftOut(list)" class="more">{{ isolateFigures(leftOut(list)) }}</p>
-          </section>
-
-          <ListNotes :notes="notes(account)" />
-        </div>
-        <div v-if="thereIsMore"><UiButton size="sm" :loading="first.isLoading.value" @click="showMore">{{ t('legal.products.first.more') }}</UiButton></div>
+              </div>
+              <ul v-if="list.key === 'open'" class="lacks" :aria-label="t('legal.products.first.lacks')">
+                <li v-for="lack in row.lacks" :key="`${lack.file_id ?? lack.market.code}-${lack.what}`" class="lack">
+                  <OpenableName :to="lack.file_id ? `/legal/products/files/${lack.file_id}` : `/legal/products/${row.id}`" class="record lack__where">{{ soldTo(lack.market, locale) }}</OpenableName>
+                  <span class="lack__what">{{ lackedPaper(lack, t) }}</span>
+                  <span class="lack__state"><StatusChip v-bind="lackState(lack, t)" /><span v-if="lack.expires_on" class="quiet">{{ isolateFigures(t('legal.products.first.until', { on: formatDate(lack.expires_on, locale) })) }}</span></span>
+                  <span v-if="lack.rule" class="code lack__rule">{{ inLocale(lack.rule, 'title', locale) }}</span>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <NothingYet v-else :text="viewed ? t('legal.view.nothing') : list.none" />
+          <p v-if="leftOut(list)" class="more">{{ isolateFigures(leftOut(list)) }}</p>
+        </SheetPart>
+        <ListNotes class="told" :notes="notes(account)" />
+      </template>
+    </ResourceState>
+    <template v-if="thereIsMore || workedOut" #foot>
+      <div class="foot">
+        <UiButton v-if="thereIsMore" size="sm" :loading="first.isLoading.value" @click="showMore">{{ t('legal.products.first.more') }}</UiButton>
         <p v-if="workedOut" class="more">{{ workedOut }}</p>
       </div>
-    </ResourceState>
-  </PageSection>
+    </template>
+  </Sheet>
 </template>
 
 <style scoped>
-.accounts { display: grid; gap: var(--space-5); }
-.account { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.list { margin-block-start: var(--space-3); }
-.list h3, .list h4 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.order, .more { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.list .order { margin-block-end: var(--space-2); }
-.more { margin-block-start: var(--space-2); }
-.record { color: var(--text); font-weight: 500; text-decoration: none; }
-.record:hover { color: var(--brand-ink); text-decoration: underline; }
-.code { display: block; margin: 0; font-size: var(--type-0); color: var(--text-muted); }
-.quiet { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
-.line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.lacks { display: grid; gap: var(--space-2); }
-.lack { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.lack .code { flex-basis: 100%; }
-@media (min-width: 641px) {
-    .framed {
-        overflow: hidden;
-        background: var(--surface);
-        border-radius: var(--radius-lg);
-    }
+.account { margin: 0; padding: var(--space-5) var(--table-inset) 0; font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
+.told { margin: 0; padding: 0 var(--table-inset) var(--space-4); }
+.firsts, .lacks { display: grid; margin: 0; padding: 0; list-style: none; }
+.firsts { gap: var(--space-5); }
+.firsts > li { display: grid; gap: var(--space-3) var(--space-7); min-inline-size: 0; }
+.what { min-inline-size: 0; }
+.what p { margin: 0; }
+.what__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+.what__long { display: block; min-inline-size: var(--space-2); block-size: var(--space-2); margin-block: var(--space-2); border-radius: var(--corner-mark); background: var(--hue); }
+.record { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.record:hover { text-decoration: underline; }
+.code { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
+.line, .quiet, .more { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.more { margin: 0; }
+.quiet { font-weight: var(--weight-text); }
+.lacks { gap: var(--space-3); align-content: start; }
+.lack { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
+.lack__where { font-size: var(--type-1); }
+.lack__what { grid-column: 1; color: var(--text-2); }
+.lack__rule { grid-column: 1; }
+.lack__state { grid-area: 1 / 2 / span 3; display: grid; justify-items: end; align-content: start; gap: var(--space-1); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+@media (min-width: 900px) {
+    .firsts--open > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .firsts--unopened { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-7); }
 }
 </style>

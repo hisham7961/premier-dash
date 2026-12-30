@@ -472,8 +472,8 @@
       "why": "Confirm and follow stand on the page under the same conditions as before and send the same address with the same body (FindPage, act); that line of the page is as it was."
     },
     {
-      "page": "strategy\\.(coverage|reputation|rivals|brands|budget|rivalsCompare|presenceAdvice|finds|exclusions)$",
-      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)|^\"(الشركة|Company)\" \\(choice\\)",
+      "page": "strategy\\.(coverage|reputation|rivals|brands|budget|rivalsCompare|presenceAdvice|finds|exclusions|presence|assets)$",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)|^\"(الشركة|Company)\" \\(choice\\)|^\"(نطاق العرض|What is in view|What is shown)\" \\(button\\)",
       "why": "The company in view and the saved views stand in the bar over every page of the centre, at the same place on this one as on the page they were found on."
     },
     {
@@ -990,6 +990,41 @@
       "page": "strategy\\.budget",
       "what": "\"(Tokens|Calls or pages)\", \\d+ times before",
       "why": "Each limit stands once on its scale with what was used and what is left; a nought is not said for each kind of work."
+    },
+    {
+      "page": "strategy\\.accountability",
+      "what": "^(تقييم الناس لما أوصى به المجلس|Marks of people on what the board recommended)",
+      "why": "Where nobody has marked a recommendation, that is one line under the lessons; the heading and its sentence come back with the first mark."
+    },
+    {
+      "page": "strategy\\.research",
+      "what": "(طرق البحث العاملة الآن|ways to search work now)",
+      "why": "How many of the ways to search work now stands large on a tile of its own beside the drawing, and leads to each way and how it stands."
+    },
+    {
+      "page": "strategy\\.sources",
+      "what": "\\{words\\}",
+      "why": "How an open search marks the place of the words is said in words: words in curly brackets."
+    },
+    {
+      "page": "strategy\\.brand$",
+      "what": "(PATCH|POST) /strategy/companies/1/brands/\\d+",
+      "why": "The forms of a brand and of its roles stand as before and send the same; the tour stopped at its number of presses before it sent them."
+    },
+    {
+      "page": "strategy\\.channels",
+      "what": "^(الإعجابات|Likes)$|^(إلى جانب المنافسين|Beside competitors|ما يكتبه الناس|What people write|مجاميع فقط|Only sums)",
+      "why": "Each reaction is a figure with its name and the form of the post. Where no competitor is known on a network and no comments were brought, one line says both, and no empty heading."
+    },
+    {
+      "page": "strategy\\.rivalsCompare",
+      "what": "^(No person has checked that the two match|It could stand instead of yours)",
+      "why": "How a thing of theirs stands to ours is said in its row: 'Could stand instead. Nobody has checked it'."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^(هل تريد إيقاف|لن تُقرأ|يُحفظ مع القرار|المنتجات والخدمات والباقات كما|لم يُشاهد|الكل$|إدخال (عرض لهم|ما رأيته)$|لما رأيته|اليوم الذي رأيته|تكفي لغة|اختر$|لا يوجد ما يطابق|العروض السارية|سعر لمدة|لم يكن هناك عرض|الحملات والقنوات|ما يعرضونه|لم تُشاهد|ما هو عام فقط|ما هو مكتوب|ما زال مطلوباً|قراءتان مختلفتان|ما قد يلي|محسوب من قراءات|لا يمكن قول|قائم الآن|مع يوم المشاهدة|استبعاده|اترك النوع|إن تُرك فارغاً)|^\"(إلغاء|إدخال عرض لهم|عرض الكل|إدخال ما رأيته|حفظ)\" \\(button\\)|^\"(السبب \\*|الاسم|النوع|يوم المشاهدة \\*|ما هو \\*|الاسم \\(بالعربية\\)|الاسم \\(بالإنجليزية\\)|الصفحة التي ورد فيها|ما الذي شوهد \\*|بكلمات قليلة \\*|التوفر \\*|الأهمية|الجانب|الحالة|ما لم يعد يُشاهد|نوع المنافس|سبب هذا النوع \\*)\" \\((long text|search|choice|date|text)\\)|the column \"الجانب\"",
+      "why": "What they offer, their offers, the changes and what was seen stand behind the same tabs of the same page with the same forms, also where nothing was seen yet (Dalvika); there the presses of the tour went to the doors of the frame first."
     }
   ]
 }

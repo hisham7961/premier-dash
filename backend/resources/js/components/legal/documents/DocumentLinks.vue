@@ -11,6 +11,7 @@ import UiInput from '../../UiInput.vue';
 import UiSelect from '../../UiSelect.vue';
 import UiSwitch from '../../UiSwitch.vue';
 import { legal as api } from '../../../api/endpoints.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { useDocumentActs } from './useDocumentActs.js';
@@ -38,7 +39,7 @@ const targets = useResource((signal) => api.documentLinkTargets(props.document.l
 const kinds = computed(() => (words.read('documents')?.link_kinds ?? []).map((kind) => ({ value: kind, label: t(`legal.document.linkKind.${kind}`) })));
 const records = computed(() => (targets.data.value?.data ?? []).map((record) => ({
     value: record.record_id,
-    label: [nameOf(record), besides(record)].filter(Boolean).join(', '),
+    label: inOneLine([nameOf(record), besides(record)], locale.value),
 })));
 
 function open() {

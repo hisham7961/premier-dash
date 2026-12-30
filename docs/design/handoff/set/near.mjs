@@ -2,13 +2,15 @@
 //   cd /tmp/premier-v4/wt/KEY; node /tmp/premier-v4/tools/near.mjs            what this tree has changed since it last took in the design branch, committed or not
 //   node …/near.mjs FILE…                                                     what takes in these files (components/marks/GateLine.vue, pages/legal/RisksPage.vue)
 //   … --list                                                                  only says which they are
-// A part that stands on half of all pages (a tile, the table, the words of both languages) is in too many tests: what of them holds its own test is run
-// here, and all others on GitHub's machines over every joined head (what fails there is told to whoever wrote it).
+// A part that stands on many pages (a tile, the table, the words of both languages) is in too many tests: its own and the eight that take in the fewest
+// other things are run here, and all others on GitHub's machines over every joined head (what fails there is told to whoever wrote it).
 import { execFileSync, spawnSync } from 'node:child_process'; import { existsSync, readFileSync, readdirSync } from 'node:fs'; import { basename, resolve } from 'node:path';
-const args = process.argv.slice(2), S = '/tmp/premier-v4', READ = `${S}/tmp/machine/tests/read`, MANY = 40;
+const args = process.argv.slice(2), S = '/tmp/premier-v4', READ = `${S}/tmp/machine/tests/read`, NEAREST = 8, EVERYTHING = 1000;
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim(), git = (...a) => execFileSync('git', ['-C', root, '-c', 'core.quotepath=off', ...a], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const guards = new Set(readFileSync(`${S}/tmp/guards.txt`, 'utf8').split(/\s+/).filter(Boolean).map((one) => `backend/${one}`));
 const read = readdirSync(READ).map((name) => JSON.parse(readFileSync(`${READ}/${name}`, 'utf8'))).filter(({ test }) => existsSync(`${root}/${test}`) && !guards.has(test));
+/** A test that takes in half of the program is about something else than the part that was changed. */
+const wide = new Map(read.map(({ test, files }) => [test, files.length]));
 const named = args.filter((one) => !one.startsWith('--'));
 const all = git('ls-files', 'backend/resources/js', 'backend/lang');
 const changed = named.length ? named.flatMap((one) => { const at = resolve(one).startsWith(`${root}/`) && existsSync(one) ? [resolve(one).slice(root.length + 1)] : all.filter((file) => file.endsWith(one.replace(/^.*resources\/js\//, '/').replace(/^(?!\/)/, '/'))); if (!at.length) console.log(`there is no ${one}`); return at; })
@@ -17,9 +19,12 @@ const web = changed.filter((file) => file.startsWith('backend/') && !/\.(php|md|
 const mine = new Map(), why = (test, file) => mine.set(test, [...(mine.get(test) ?? []), file]);
 for (const file of web) {
     if (file.endsWith('.test.mjs')) { if (existsSync(`${root}/${file}`) && !guards.has(file)) why(file, 'itself'); continue; }
-    const holds = read.filter(({ files }) => files.includes(file)).map(({ test }) => test);
-    if (holds.length <= MANY) { for (const test of holds) why(test, file); if (!holds.length && /\.(vue|m?js)$/.test(file)) console.log(`no test takes in ${file.replace('backend/resources/js/', '')}`); }
-    else { const own = holds.filter((test) => basename(test).toLowerCase().startsWith(basename(file).replace(/\.\w+$/, '').toLowerCase()) || test.startsWith(file.replace(/[^/]+$/, '')) && readFileSync(`${root}/${test}`, 'utf8').includes(basename(file).replace(/\.\w+$/, ''))); for (const test of own) why(test, file); console.log(`${file.replace('backend/resources/js/', '')} is in ${holds.length} tests: ${own.length} of its own are run here, the others on GitHub`); }
+    const holds = read.filter(({ files }) => files.includes(file)).sort((one, other) => one.files.length - other.files.length).map(({ test }) => test), name = basename(file).replace(/\.\w+$/, '');
+    if (!holds.length && /\.(vue|m?js)$/.test(file)) console.log(`no test takes in ${file.replace('backend/resources/js/', '')}`);
+    const own = holds.filter((test) => basename(test).toLowerCase().startsWith(name.toLowerCase()) || test.startsWith(file.replace(/[^/]+$/, '')) && readFileSync(`${root}/${test}`, 'utf8').includes(name));
+    const near = new Set([...own, ...holds.slice(0, NEAREST).filter((test) => wide.get(test) <= EVERYTHING)]);
+    for (const test of near) why(test, file);
+    if (near.size < holds.length) console.log(`${file.replace('backend/resources/js/', '')} is in ${holds.length} tests: the nearest ${near.size} are run here, the others on GitHub`);
 }
 // Words that are no longer said as they were: a test that asks for the old ones is named.
 if (!named.length) {
@@ -33,4 +38,4 @@ if (!tests.length) process.exit(0);
 const run = spawnSync(process.execPath, ['--test', '--test-concurrency=2', '--test-reporter=tap', '--import', `${S}/tools/near-read.mjs`, ...tests.map((one) => `${root}/${one}`)], { cwd: `${root}/backend`, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 540_000 });
 const lines = run.stdout.split('\n'); let on = 0;
 for (const line of lines) { if (/^\s*not ok/.test(line)) on = 34; if (/^\s*(ok \d|# Subtest)/.test(line)) on = 0; if (on > 0 && !/^\s*(---|type:|failureType|code:|name:|duration_ms|stack:|\.\.\.$|at |async )|node:internal/.test(line)) { console.log(line.slice(0, 200)); on -= 1; } }
-console.log(lines.filter((line) => /^# (pass|fail)/.test(line)).join('  ') || run.stderr.slice(-600)); process.exit(run.status ?? 1);
+console.log(lines.filter((line) => /^# (pass|fail|cancelled [1-9])/.test(line)).join('  ') || run.stderr.slice(-600)); if (run.status) console.log('Not all of it passed. A test that was cancelled never ran to its end: its file waits for something that does not come.'); process.exit(run.status ?? 1);

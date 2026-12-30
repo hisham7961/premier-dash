@@ -20,7 +20,7 @@ import { useAct } from '../../../composables/useAct.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatDateRange, formatNumber, toApiDate } from '../../../lib/format.js';
-import { inLanguage, recordName, saidByAll } from '../../../lib/legalAudit.js';
+import { inLanguage, knownByNumber, recordName, saidByAll } from '../../../lib/legalAudit.js';
 
 const props = defineProps({
     check: { type: String, required: true },
@@ -57,8 +57,7 @@ const saidOnce = computed(() => (evidence.value.every((row) => recordName(row, l
     : null));
 
 /** What a row says beside its record: what was found, unless that is said over all of them, and the day. */
-const beside = (row) => [saidOnce.value === null && words(row, 'note'), row.date && formatDate(row.date, locale.value)]
-    .filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
+const beside = (row) => [saidOnce.value === null && words(row, 'note'), row.date && formatDate(row.date, locale.value)].filter(Boolean);
 
 const verdict = computed(() => {
     if (result.value === null) return null;
@@ -95,8 +94,8 @@ const verdict = computed(() => {
       <FigureRows v-if="table" :table="table" />
       <ul v-if="listed.length > 0" class="records">
         <li v-for="(row, index) in listed" :key="index">
-          <RecordLink v-if="recordName(row, locale)" :reference="recordName(row, locale)" :kind="row.kind" :link="row.link" :company-id="companyId" />
-          <span>{{ isolateFigures(beside(row)) }}</span>
+          <RecordLink v-if="recordName(row, locale)" :reference="recordName(row, locale)" :kind="knownByNumber(row) ? row.kind : 'account'" :link="row.link" :company-id="companyId" />
+          <span v-for="one in beside(row)" :key="one">{{ isolateFigures(one) }}</span>
         </li>
       </ul>
       <LeftOut v-if="result?.unjudged?.length > 0" class="answer__left" :title="t('legal.audit.check.leftOut')" :notes="result.unjudged" />

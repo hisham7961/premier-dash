@@ -4,7 +4,7 @@
  *
  * They are two lines because they are two things: a decision stands on the upper one, whole where it is on record here and hatched
  * while it is not, and reaches the lower one only when an authority registered it. A bead opens its decision. The one that is
- * pointed at is named over the lines; until one is, that is the latest.
+ * pointed at is named over the lines; until one is, that is the latest of those that wait for nothing: what waits is named beside it.
  */
 import { computed, ref } from 'vue';
 import OpenableName from '../../OpenableName.vue';
@@ -25,7 +25,7 @@ const width = useWidth(host, 640);
 const near = ref(null);
 const line = computed(() => laidInTime(props.rows.map(({ act }) => act), (40 / Math.max(width.value, 200)) * 100));
 const rowOf = (id) => props.rows.find((row) => row.id === id);
-const named = computed(() => rowOf(near.value) ?? props.rows[0]);
+const named = computed(() => rowOf(near.value) ?? props.rows.find(({ waits }) => !waits) ?? props.rows[0]);
 const HUES = { done: 'teal', awaited: 'amber', refused: 'coral' };
 </script>
 

@@ -10,6 +10,7 @@ import SearchField from '../SearchField.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { legal as api } from '../../../api/endpoints.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { titleOf } from '../../../lib/legalWords.js';
 import { formatDate } from '../../../lib/format.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
@@ -43,7 +44,7 @@ function named(row) {
     const kind = row.classification ? words.label('documents', 'category_labels', row.classification) : '';
     const day = row.issued_on ? formatDate(row.issued_on, locale.value) : null;
 
-    return [title, kind, day].filter(Boolean).join(', ');
+    return inOneLine([title, kind, day], locale.value);
 }
 
 const options = computed(() => {

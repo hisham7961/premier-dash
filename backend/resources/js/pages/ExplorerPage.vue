@@ -575,7 +575,7 @@ watch(viewOptions, (options) => {
 /* The question is read as a line: figures in the hue of what is earned, what they are split by in the hue of what is in order. */
 .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .line__says { display: flex; flex: 1 1 420px; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-block-size: 60px; min-inline-size: 0; padding: var(--space-2) var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
-.line__word { min-block-size: 40px; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--hue, var(--control)); color: var(--violet-on); font: inherit; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); cursor: pointer; }
+.line__word { min-block-size: 40px; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--hue-deep, var(--control)); color: var(--violet-on); font: inherit; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); cursor: pointer; }
 button.line__word:hover { box-shadow: 0 0 0 2px var(--text-2); }
 .line__word--when { background: var(--control); color: var(--text); }
 .line__word--small { display: inline-flex; align-items: center; min-block-size: 30px; font-size: var(--type-1); cursor: default; }
@@ -605,12 +605,12 @@ button.line__word:hover { box-shadow: 0 0 0 2px var(--text-2); }
 .choices__group { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
 .choices__group:hover { color: var(--text); background: var(--up); }
 .choices__group[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
-.choices__group b { display: grid; place-items: center; min-inline-size: 20px; block-size: 20px; border-radius: var(--corner-pill); background: var(--violet-hue); color: var(--violet-on); font-size: var(--type-0); }
+.choices__group b { display: grid; place-items: center; min-inline-size: 20px; block-size: 20px; border-radius: var(--corner-pill); background: var(--violet-deep); color: var(--violet-on); font-size: var(--type-0); }
 .choices__of { display: flex; flex-wrap: wrap; align-content: start; gap: var(--space-2); }
 .choice { min-block-size: 40px; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--up); color: var(--text); font: inherit; font-size: var(--type-1); font-weight: var(--weight-word); text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
-.choice:hover:not(:disabled) { background: var(--body); }
-.line__word.hue-teal { color: var(--teal-on); }
-.choice[aria-pressed='true'] { background: var(--hue, var(--control)); color: var(--violet-on); }
+.choice:hover:not(:disabled, [aria-pressed='true']) { background: var(--body); }
+.line__word.hue-teal, .choice.hue-teal[aria-pressed='true'] { background: var(--hue); color: var(--teal-on); }
+.choice[aria-pressed='true'] { background: var(--hue-deep); color: var(--violet-on); }
 .choice--more { background: none; color: var(--text-2); text-decoration: underline; text-underline-offset: 4px; }
 .choice:disabled { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-3); cursor: not-allowed; }
 .views { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); border-radius: var(--corner-pill); background: var(--up); }

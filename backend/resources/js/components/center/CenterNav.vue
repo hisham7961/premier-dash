@@ -66,7 +66,6 @@ watch(() => route.path, () => { open.value = false; });
 </template>
 
 <style scoped>
-.cnav { padding: 0 0 var(--space-2); }
 .cnav__all, .cnav__look {
     display: inline-flex;
     align-items: center;
@@ -88,7 +87,7 @@ watch(() => route.path, () => { open.value = false; });
 .cnav__all:hover, .cnav__look:hover { background: var(--up); }
 .cnav__all { flex: 0 1 auto; min-width: 0; }
 .cnav__all > span { overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 899px) { .cnav__all { min-width: min-content; padding-inline: var(--space-3); white-space: normal; text-align: start; } .cnav__all > span { line-height: var(--leading-head); overflow-wrap: break-word; text-wrap: balance; } }
+@media (max-width: 899px) { .cnav { padding-block-end: var(--space-2); } .cnav__all { min-width: min-content; padding-inline: var(--space-3); white-space: normal; text-align: start; } .cnav__all > span { line-height: var(--leading-head); overflow-wrap: break-word; text-wrap: balance; } }
 .cnav__caret { color: var(--text-3); }
 .cnav__look { width: 40px; margin-inline-start: auto; padding: 0; }
 </style>
