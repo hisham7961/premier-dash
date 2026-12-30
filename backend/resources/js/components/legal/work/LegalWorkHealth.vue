@@ -66,6 +66,7 @@ const sentences = (said) => said.map((one) => (/[.؟?!]$/.test(one) ? one : `${o
           <li v-for="row in unknown" :key="row.key" class="is-unknown"><span>{{ said(row.name, locale) }}</span><small>{{ words(row.none_because === 'withheld' ? 'withheld' : 'cannotBeCounted') }}</small></li>
         </ul>
         <FoldedPart v-if="all.length" :label="words('who')">
+          <p class="about__all">{{ words('subtitle') }}</p>
           <dl class="about">
             <div v-for="row in all" :key="row.key"><dt>{{ said(row.name, locale) }}</dt><dd>{{ sentences(about(row)) }}</dd></div>
           </dl>
@@ -100,6 +101,7 @@ const sentences = (said) => said.map((one) => (/[.؟?!]$/.test(one) ? one : `${o
 .rest small, .gave { color: var(--text-3); font-size: var(--type-1); }
 .rest .is-unknown { padding-inline: var(--space-3); border-radius: var(--corner-pill); background: var(--hatched); }
 .rest .is-unknown small { color: var(--text-2); }
+.watch .about__all { margin-block-end: var(--space-4); color: var(--text-2); font-size: var(--type-1); }
 .about { gap: var(--space-3) var(--space-6); }
 .about dt { font-weight: var(--weight-name); }
 .about dd { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }

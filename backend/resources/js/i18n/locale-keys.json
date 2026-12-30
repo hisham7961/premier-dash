@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36774,
-    "web_count": 33861,
+    "count": 36776,
+    "web_count": 33863,
     "handset_count": 22793,
     "keys": [
         "abc.bandCount",
@@ -2885,6 +2885,7 @@
         "app.dropFile",
         "app.edit",
         "app.failed",
+        "app.fileNeeded",
         "app.heardLast",
         "app.inCurrency",
         "app.justNow",
@@ -34094,6 +34095,7 @@
         "workforce.parts.choose.find",
         "workforce.parts.choose.human",
         "workforce.parts.choose.kind",
+        "workforce.parts.choose.needed",
         "workforce.parts.choose.nobody",
         "workforce.parts.choose.noneFound",
         "workforce.parts.events.advised",

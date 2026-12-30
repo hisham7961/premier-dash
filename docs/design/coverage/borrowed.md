@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 197 | 896 | 470 |
+| Ruled paper (`paper`) | 197 | 896 | 471 |
 | A flow in bands (`flow`) | 46 | 1388 | 785 |
-| A heading that states the finding (`finding`) | 72 | 129 | 84 |
-| Any of the three | 315 | 1674 of 3610 | 880 |
+| A heading that states the finding (`finding`) | 73 | 129 | 84 |
+| Any of the three | 316 | 1674 of 3610 | 881 |
 
 ## Where mending reaches furthest
 
@@ -126,7 +126,8 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:463`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
 - finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
-- finding, `pages/enterprise/ties/CasePage.vue:83`: "It could be one of these" (1 lines)
+- finding, `pages/enterprise/ties/CasePage.vue:85`: "It could be one of these" (1 lines)
+- finding, `pages/enterprise/ties/CasePage.vue:98`: "It could be one of these" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
@@ -804,6 +805,7 @@ Built of the new parts, and not finished:
 - `phonesheet:legal.view.everything@led_list`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:WentStrip`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:AddedByOffice`: paper ×1; first kit/rows.dart:147
+- `phonepart:ExerciseForm`: paper ×1; first kit/rows.dart:147
 - `phonepart:workforce/academy/LedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:LessonFigures`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:BooksCard`: paper ×1; first kit/rows.dart:147
@@ -814,7 +816,7 @@ Built of the new parts, and not finished:
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:StepsCard`: paper ×1; first kit/rows.dart:147
 
-And 67 that wait for their redesign.
+And 66 that wait for their redesign.
 
 ## Enterprise center (V7) (107 of 238 lines)
 
@@ -850,7 +852,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.event`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.match`: paper ×1, flow ×1; first components/enterprise/links/BothSides.vue:73
 - `web:enterprise.thing`: paper ×1, flow ×1; first components/enterprise/links/DecisionsMade.vue:37
-- `web:enterprise.case`: finding ×1, flow ×1; first pages/enterprise/ties/CasePage.vue:83
+- `web:enterprise.case`: finding ×2, flow ×1; first pages/enterprise/ties/CasePage.vue:85
 - `web:enterprise.settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.events`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.messages`: flow ×1; first components/ui/FirstShape.vue:43

@@ -83,7 +83,7 @@ async function send() {
 </script>
 
 <template>
-  <ActDialog :open="spec !== null" :title="spec?.title ?? ''" :about="spec?.about" :action="spec?.action ?? ''" :body="spec?.body" :disabled="(needed && !has) || (bare && !conceded)" :busy="busy" :refusals="refusals" @close="emit('close')" @done="send">
+  <ActDialog :open="spec !== null" :title="spec?.title ?? ''" :about="spec?.about" :action="spec?.action ?? ''" :body="spec?.body" :missing="(needed && !has) || (bare && !conceded)" :busy="busy" :refusals="refusals" @close="emit('close')" @done="send">
     <template v-if="spec">
       <FormFields v-if="spec.fields.length > 0" v-model="values" :fields="spec.fields" />
       <template v-if="asked">
@@ -92,7 +92,7 @@ async function send() {
         </UiField>
         <div v-if="mayAdd && chosen === ''" class="paper">
           <p v-if="papers.length === 0 || file !== null" class="paper__label">{{ spec.paper.label }}</p>
-          <FileChoice v-model:file="file" />
+          <FileChoice v-model:file="file" :required="needed" />
           <FormFields v-if="file" v-model="names" :fields="NAMED" />
         </div>
         <p v-else-if="!mayAdd && papers.length === 0" class="paper__note">{{ t('legal.filing.paper.mayNotAdd') }}</p>

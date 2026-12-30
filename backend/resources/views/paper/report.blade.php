@@ -39,6 +39,7 @@ h1 bdi, .days bdi { white-space: nowrap; }
 .notes { flex: 0 0 100%; column-gap: 12mm; color: var(--ink-2); }
 .notes.in-two { columns: 2; }
 .note { max-width: 190mm; font-size: 7.5pt; color: var(--ink-2); break-inside: avoid; }
+.note[dir] { text-align: -webkit-match-parent; text-align: match-parent; }
 .note + .note { margin-block-start: 1mm; }
 section { margin-block-end: 9mm; }
 /* What rises over its first line is room of its own, or it is printed at the foot of the sheet before. */

@@ -156,7 +156,7 @@ async function send() {
 </script>
 
 <template>
-  <ActDialog open size="lg" :title="title" :about="partOf" :action="word(step === 'who' ? 'next' : 'send')" :busy="busy" :refusals="refusals" :disabled="state !== 'ready' || (step === 'who' && (!chosen || Boolean(chosen.held)))" @close="emit('close')" @done="send">
+  <ActDialog open size="lg" :title="title" :about="partOf" :action="word(step === 'who' ? 'next' : 'send')" :busy="busy" :refusals="refusals" :missing="step === 'who' && (!chosen || Boolean(chosen.held))" :disabled="state !== 'ready'" @close="emit('close')" @done="send">
     <StateBlock v-if="state !== 'ready'" :state="state" :rows="4" @retry="open" />
     <template v-else-if="step === 'who'">
       <ChooseWho v-model="who" :legend="word('whoLegend')" :people="people" />

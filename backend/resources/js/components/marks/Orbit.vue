@@ -132,7 +132,6 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
 .orbit__named li b { font-weight: 500; }
 .orbit__named li em { margin-inline-start: var(--space-2); font-style: normal; font-size: var(--type-0); color: var(--text-2); }
 .orbit__named li small { display: block; font-size: var(--type-0); color: var(--text-3); }
-.orbit__named li :is(b, small) { text-align: start; }
 @media (prefers-reduced-motion: no-preference) { .orbit__body { animation: orbit-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) backwards; } }
 @keyframes orbit-in { from { opacity: 0; transform: scale(0.3); } }
 </style>

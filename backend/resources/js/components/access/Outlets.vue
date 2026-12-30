@@ -139,6 +139,7 @@ path.outlets__own { stroke: var(--own); }
 .outlets__press { padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: start; cursor: pointer; }
 /* The whole end is the press; what else can be pressed on it lies above that. */
 .outlets__end { position: relative; }
+.outlets__press { position: static; }
 .outlets__press::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-tile); }
 .outlets__press:focus-visible { outline: none; }
 .outlets__press:focus-visible::after { outline: 2px solid var(--text); outline-offset: -2px; }

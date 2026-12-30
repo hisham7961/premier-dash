@@ -151,7 +151,7 @@ class _OfficeState extends State<_Office> {
           if (_all.isEmpty && waits.isNotEmpty) _waiting(strings, waits),
           if (tested.isNotEmpty) _tested(context, strings, tested),
           if (never.isNotEmpty) Aside(_Faces(never, tap: widget.tap)),
-          _shelves(context, strings),
+          Aside(_shelves(context, strings)),
         ]),
       ],
     );

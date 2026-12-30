@@ -2,12 +2,13 @@
 /*
  * Choosing one file. What was chosen goes to `picked()`, whichever way it arrived.
  */
-import { computed, useId } from 'vue';
+import { computed, ref, useId } from 'vue';
 import { acceptedKinds, sizeOf } from '../../../lib/documentUpload.js';
 import { formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useAskedFor } from '../../../composables/useAskedFor.js';
 
 const props = defineProps({
     file: { type: Object, default: null },
@@ -19,6 +20,9 @@ const { t, locale } = useI18n();
 const words = useLegalVocabulary();
 const id = useId();
 
+const box = ref(null);
+/** Asked for by the dialog around it (`ActDialog missing`), until a file is there. */
+const { isAsked } = useAskedFor(box, () => true, () => props.file === null);
 const vocabulary = computed(() => words.read('documents'));
 const limit = computed(() => formatNumber(Math.floor((vocabulary.value?.max_bytes ?? 0) / (1024 * 1024)), { locale: locale.value }));
 const size = computed(() => {
@@ -35,11 +39,11 @@ function picked(event) {
 </script>
 
 <template>
-  <div class="picker">
+  <div ref="box" class="picker">
     <input :id="id" type="file" class="picker__input" :accept="acceptedKinds(vocabulary)" :aria-describedby="`${id}-hint`" @change="picked" />
     <label :for="id" class="picker__choose">{{ file ? t('legal.document.upload.change') : t('legal.document.upload.choose') }}</label>
     <p v-if="file" class="picker__name"><bdi>{{ file.name }}</bdi> <span class="picker__size">{{ size }}</span></p>
-    <p v-if="error" class="picker__hint picker__hint--bad" role="alert">{{ error }}</p>
+    <p v-if="error || (isAsked && file === null)" class="picker__hint picker__hint--bad" role="alert">{{ error ?? t('app.fileNeeded') }}</p>
     <p v-else :id="`${id}-hint`" class="picker__hint">{{ isolateFigures(t('legal.document.upload.hint', { size: limit })) }}</p>
   </div>
 </template>

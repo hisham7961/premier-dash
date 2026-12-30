@@ -704,21 +704,21 @@ Counts of everything are in `web.md`.
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `phone:PaperSheet` | sheet | screens/workforce/academy/academy_drawings.dart, not reached: its screen was not opened | empty |
-| r···· | `phone:AcademyScreen` | screen | screens/workforce/academy/academy_screen.dart | empty, waiting |
+| r···j | `phone:AcademyScreen` | screen | screens/workforce/academy/academy_screen.dart | empty, waiting |
 | | `phonepart:SkillTowers`* | part | in it | |
-| r···· | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty |
-| ····· | `phone:ExercisesScreen` | screen | screens/workforce/academy/exercises_screen.dart | empty |
+| r···j | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty |
+| r···j | `phone:ExercisesScreen` | screen | screens/workforce/academy/exercises_screen.dart | empty |
 | | `phonepart:CurriculumForm`, `phonepart:PracticeBooks` | part | in it | |
-| r···· | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty |
-| r···· | `phone:LearnerScreen` | screen | screens/workforce/academy/learner_screen.dart | empty |
+| r···j | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty |
+| r···j | `phone:LearnerScreen` | screen | screens/workforce/academy/learner_screen.dart | empty |
 | | `phonepart:ExerciseRing`*, `phonepart:TrialRow`* | part | in it | |
-| r···· | `phone:LessonScreen` | screen | screens/workforce/academy/lesson_screen.dart | empty |
-| r···· | `phone:LessonsScreen` | screen | screens/workforce/academy/lessons_screen.dart | empty, refused |
+| r···j | `phone:LessonScreen` | screen | screens/workforce/academy/lesson_screen.dart | empty |
+| r···j | `phone:LessonsScreen` | screen | screens/workforce/academy/lessons_screen.dart | empty, refused |
 | | `phonepart:LessonForm`* | part | in it | |
-| r···· | `phone:workforce/academy/PaperScreen` | screen | screens/workforce/academy/paper_screen.dart | empty |
-| r···· | `phone:workforce/academy/PapersScreen` | screen | screens/workforce/academy/papers_screen.dart | empty |
+| r···j | `phone:workforce/academy/PaperScreen` | screen | screens/workforce/academy/paper_screen.dart | empty |
+| r···j | `phone:workforce/academy/PapersScreen` | screen | screens/workforce/academy/papers_screen.dart | empty |
 | | `phonepart:PapersLaid`* | part | in it | |
-| r···· | `phone:TrialScreen` | screen | screens/workforce/academy/trial_screen.dart | empty |
+| r···j | `phone:TrialScreen` | screen | screens/workforce/academy/trial_screen.dart | empty |
 | ····· | `phone:workforce/cost/BudgetsScreen` | screen | screens/workforce/cost/budgets_screen.dart | empty, refused, waiting |
 | | `phonepart:BudgetRow` | part | in it | |
 | ····· | `phone:CostScreen` | screen | screens/workforce/cost/cost_screen.dart | empty, waiting |
@@ -791,9 +791,9 @@ Counts of everything are in `web.md`.
 | ····· | `phone:ReviewsScreen` | screen | screens/workforce/quality/reviews_screen.dart | empty |
 | ····· | `phone:QualityRulesScreen` | screen | screens/workforce/quality/rules_screen.dart | empty |
 | ····· | `phone:OfficeSettingsScreen` | screen | screens/workforce/shell/settings_screen.dart | empty |
-| r···· | `phone:SkillReviewsScreen` | screen | screens/workforce/skills/reviews_screen.dart | empty, waiting |
-| r···· | `phone:SkillScreen` | screen | screens/workforce/skills/skill_screen.dart | empty |
-| r···· | `phone:SkillsScreen` | screen | screens/workforce/skills/skills_screen.dart | empty, waiting |
+| r···j | `phone:SkillReviewsScreen` | screen | screens/workforce/skills/reviews_screen.dart | empty, waiting |
+| r···j | `phone:SkillScreen` | screen | screens/workforce/skills/skill_screen.dart | empty |
+| r···j | `phone:SkillsScreen` | screen | screens/workforce/skills/skills_screen.dart | empty, waiting |
 | | `phonesheet:Library.ScopePick` | sheet | in it | |
 | r···· | `phone:workforce/studio/CompareScreen` | screen | screens/workforce/studio/compare_screen.dart, not reached: no address and no press led to it | empty |
 | | `phonesheet:compare.beside`* | sheet | in it | |

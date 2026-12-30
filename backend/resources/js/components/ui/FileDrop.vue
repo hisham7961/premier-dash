@@ -12,6 +12,7 @@ import UiIcon from '../UiIcon.vue';
 import { fileSize } from '../../lib/closing.js';
 import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
+import { useAskedFor } from '../../composables/useAskedFor.js';
 
 const props = defineProps({
     id: { type: String, required: true },
@@ -23,10 +24,14 @@ const props = defineProps({
     /** What the button says while nothing is chosen, and after. */
     choose: { type: String, required: true },
     again: { type: String, required: true },
+    /** The dialog cannot go on without one, and says so here (`ActDialog missing`). */
+    required: { type: Boolean, default: false },
 });
 const emit = defineEmits(['chosen']);
 const { t, locale } = useI18n();
 const over = ref(false);
+const box = ref(null);
+const { isAsked } = useAskedFor(box, () => props.required, () => props.files.length === 0);
 const kind = (name) => (/\.([a-z0-9]{1,4})$/i.exec(name)?.[1] ?? '').toLowerCase();
 /** The last Latin run of a name is one word: « عقد التوريد 2026.pdf » is not read as « pdf.2026 ». */
 const parted = (name) => { const [, before, word] = /^(.*?)([\w().-]*\.\w+)?$/su.exec(name); return { before, word }; };
@@ -44,7 +49,7 @@ function fell(event) {
 </script>
 
 <template>
-  <div class="fall" :class="{ 'fall--over': over, 'fall--full': files.length > 0 }" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="fell">
+  <div ref="box" class="fall" :class="{ 'fall--over': over, 'fall--full': files.length > 0, 'fall--asked': isAsked && files.length === 0 }" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="fell">
     <input :id="id" type="file" class="fall__input" :accept="accept ?? undefined" :multiple="several" @change="take($event.target.files)" />
     <ul v-if="files.length > 0" class="fall__files">
       <li v-for="one in files" :key="one.name" class="slip">
@@ -58,6 +63,7 @@ function fell(event) {
       <label :for="id" class="fall__choose"><UiIcon name="attach" :size="16" />{{ files.length > 0 ? again : choose }}</label>
       <span v-if="files.length === 0" class="fall__or">{{ t('app.dropFile') }}</span>
     </span>
+    <p v-if="isAsked && files.length === 0" class="fall__asked" role="alert">{{ t('app.fileNeeded') }}</p>
     <p v-if="hint" class="fall__hint">{{ isolateFigures(hint) }}</p>
   </div>
 </template>
@@ -66,6 +72,8 @@ function fell(event) {
 .fall { position: relative; display: grid; gap: var(--space-3); padding: var(--space-4); border: 1.5px dashed var(--edge); border-radius: var(--corner-inner); background: var(--well); transition: background-color var(--time-quick) var(--spring), border-color var(--time-quick) var(--spring); }
 .fall--full { border-style: solid; border-color: color-mix(in srgb, var(--edge) 45%, transparent); }
 .fall--over { border-color: var(--reached); background: color-mix(in srgb, var(--reached) 14%, transparent); }
+.fall--asked { border-color: var(--danger-text); }
+.fall__asked { margin: 0; color: var(--danger-text); font-size: var(--type-1); line-height: var(--leading-body); }
 .fall__input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
 .fall__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .fall__choose { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border-radius: var(--corner-pill); background: var(--control-lit); color: var(--text); font-size: var(--type-1); font-weight: var(--weight-word); cursor: pointer; }
