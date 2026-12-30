@@ -105,7 +105,6 @@ Proofs RUN 52646936644 and RUN 52648727519 have come (parts strategy-a5a41189 an
 - Changed so much while judging that somebody else looks once more: `readPage` (facts lead, `fetch/SaidOnPage`, not judged by its maker), `research` (register of searches folded, open when narrowed), `run`, `exclusions`.
 - A company with nothing yet: watchlists, finds and research show no filter, no register and no words sent; the profile says what falls short once, on the mark that opens it.
 - `EveryCompany`: ceilings first, the free limits folded, open while everything rests. A budget that is decided on stands before the note. `MovedField`: each price at the end of its own bar.
-- Not seen, so not judged: the form that takes a calibration, accepting a model, "the same as" of a find, the tabs of an import, the version chosen to compare with, `ValueBeside`, `TheRest`, `CalibrationRows`: the invented world does not lead there.
 - `strategy.spend` still says "for the 1 days left" in the basis of a figure (written by the server), and the phone says "1 day" with its plural in the budget.
 - Of the proof strategy-a5a41189 the reasons for budget and knowledge are written; the lists of statements were read beside the release before and hold the same (35 waiting; 50 and 29 of all). What it still names is replaced by the proof of this hand.
 
@@ -117,3 +116,10 @@ Proofs RUN 52646936644 and RUN 52648727519 have come (parts strategy-a5a41189 an
 - Every dialog, tab, filter and part of the centre that this piece holds has its words in `done/shared.ds1.json`; the changed ones wait for a judge.
 - The hint for a public list says in words how the place of the words is marked in the address of an open search. The marks round Arabic words are those of the house (`app.css`).
 - Reasons for what the proofs name are in `known/strategy.ds1.json`.
+
+## Judged again (30 December, judge-ds1)
+
+- Every line of the piece has its judgement. A window names under its title what it asks about: `useDialog().ask({ about })`, and `DecisionBar` takes `about` for all its acts.
+- What the invented world does not lead to was looked at with an invented answer of the server (a calibration, a better model, a twin of a find, a table that waits, a third version, a paper, earlier answers, competitors on a network of ours).
+- `ChannelRecord`: "Look now" stands on the lit piece; `LookNow` takes `main`. `ImportRecord`: the tabs carry their numbers, the columns are folded where none is missing. A share is written without a trailing nought (`FigureText`, `decimals`).
+- `known/strategy.ds1.json`: a thing that is there fewer times is named to a reason by its name alone (`^"…"$`), and the reason for the form of a product no longer covers the record behind it, which has its own.

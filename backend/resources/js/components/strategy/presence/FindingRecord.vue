@@ -49,8 +49,8 @@ const act = (decision, { reason }) => center.post(`/presence/findings/${props.id
       <p v-if="one.because" class="said"><bdi>{{ one.because }}</bdi></p>
       <FormerAnswers :answers="one.answered_before" />
       <ConfidenceNote :confidence="one.confidence" />
-      <template v-if="acts.length > 0" #acts><DecisionBar :acts="acts" :act="act" @done="finding.load()" /></template>
-      <template #beside><CenterRegion framed :title="word('evidence')" :resource="evidence"><template #default="{ answer }"><EvidenceList class="inside" :evidence="answer.data" /></template></CenterRegion></template>
+      <template v-if="acts.length > 0" #acts><DecisionBar :acts="acts" :act="act" :about="sentenceOf(one.said, locale)" @done="finding.load()" /></template>
+      <template #beside><CenterRegion framed :title="word('evidence')" :resource="evidence"><template #default="{ answer }"><EvidenceList class="inside" :evidence="answer.data" :most="2" /></template></CenterRegion></template>
       <template v-if="one.asks_the_law || one.law_link" #under>
         <LawLink v-if="one.asks_the_law || one.law_link" :link="one.law_link" :may="may" :keep="(link) => center.put(`/presence/findings/${id}/law-link`, { link })" @done="finding.load()" />
       </template>
@@ -61,5 +61,5 @@ const act = (decision, { reason }) => center.post(`/presence/findings/${props.id
 <style scoped>
 .said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .inside { padding: var(--space-4) var(--space-5); }
-@media (max-width: 640px) { .inside { padding: 0; } }
+@media (max-width: 640px) { .inside { padding: var(--space-1) var(--space-4) var(--space-2); } }
 </style>

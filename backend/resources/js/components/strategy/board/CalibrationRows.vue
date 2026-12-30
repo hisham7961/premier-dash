@@ -28,7 +28,7 @@ const rows = computed(() => props.calibrations.map((one) => ({
     ],
 })));
 const decide = (one, isTaken) => dialog.ask({
-    title: word(isTaken ? 'take' : 'leave'), body: sentenceOf(one.does, locale.value), action: word(isTaken ? 'take' : 'leave'), said: word(isTaken ? 'taken' : 'left'), fields: [{ key: 'note', type: 'long', label: t('strategy.board.form.note'), required: true }],
+    title: word(isTaken ? 'take' : 'leave'), about: sentenceOf(one.kind_name, locale.value), body: sentenceOf(one.does, locale.value), action: word(isTaken ? 'take' : 'leave'), said: word(isTaken ? 'taken' : 'left'), fields: [{ key: 'note', type: 'long', label: t('strategy.board.form.note'), required: true }],
     send: (body) => center.put(`/calibrations/${one.id}`, { ...body, is_taken: isTaken }),
 });
 /** A page that shows one of them elsewhere asks about it here. */

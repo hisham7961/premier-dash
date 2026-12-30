@@ -28,9 +28,16 @@ export function summed(rows) {
     };
 }
 
-/** "Confirmed orders with no invoice: 145, 3 of them new". */
-export function findingLine({ what, how_many: n, how_many_new: fresh }, { t, locale }) {
-    const words = fresh === 0 ? 'finding' : fresh === n ? 'findingAllNew' : 'findingNew';
+/** Whether every finding of these looks was found for the first time: it is said once then, and not at the end of each line. */
+export function allFresh(rows) {
+    const findings = rows.flatMap(({ last }) => last?.findings ?? []);
+
+    return findings.length > 2 && findings.every(({ how_many: n, how_many_new: fresh }) => n > 0 && fresh === n);
+}
+
+/** "Confirmed orders with no invoice: 145, 3 of them new". `freshSaid` where the page says of all of them that they are new. */
+export function findingLine({ what, how_many: n, how_many_new: fresh }, { t, locale, freshSaid = false }) {
+    const words = fresh === 0 || freshSaid ? 'finding' : fresh === n ? 'findingAllNew' : 'findingNew';
 
     return t(`legal.monitoring.${words}`, { what: said(what, locale), n: formatNumber(n, { locale }), new: formatNumber(fresh, { locale }) });
 }

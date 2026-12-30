@@ -263,6 +263,8 @@ const title = computed(() => (sheet.value
 .reading { display: grid; gap: var(--space-4); }
 .foot { display: grid; gap: var(--space-2); justify-items: start; padding-inline: var(--space-3); }
 .foot p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* Two boxes a line at most, so that they fill a wide sheet and stay under each other. */
+.writing :deep(.fields) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(220px, 40%)), 1fr)); }
 /* It stands under the bar of the frame, which stays. */
 @media (min-width: 1100px) {
     .writing { grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem); }

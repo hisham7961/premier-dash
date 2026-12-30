@@ -106,7 +106,7 @@ const wideOf = (value) => {
           <div class="acts">
             <UiButton v-if="know.may.value.profile" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeOffer(one))">{{ t('strategy.know.record.change') }}</UiButton>
             <UiButton v-if="know.may.value.profile && one.state === 'confirmed'" size="sm" @click="dialog.ask(forms.price(one))">{{ t('strategy.know.form.addPrice') }}</UiButton>
-            <DecisionBar :acts="acts" :act="act" @done="offer.load()" />
+            <DecisionBar :acts="acts" :act="act" :about="inLocale(one, 'name', locale)" @done="offer.load()" />
           </div>
         </RecordHead>
         <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>

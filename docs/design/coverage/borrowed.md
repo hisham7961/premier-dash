@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 171 | 737 | 247 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
-| A heading that states the finding (`finding`) | 57 | 105 | 58 |
-| Any of the three | 266 | 927 of 3352 | 341 |
+| A heading that states the finding (`finding`) | 56 | 104 | 57 |
+| Any of the three | 265 | 927 of 3352 | 341 |
 
 ## Where mending reaches furthest
 
@@ -30,7 +30,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (30 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
-- paper, `components/strategy/rivals/MatchRows.vue:66`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
+- paper, `components/strategy/rivals/MatchRows.vue:68`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
 - paper, `components/strategy/look/SeenLanes.vue:68`: .lanes__track .is-late lies on ruled paper (23 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (23 lines)
@@ -49,7 +49,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
 - paper, `kit/rows.dart:147`: a line between one row and the next (17 lines)
-- finding, `pages/strategy/fetch/ReadPage.vue:97`: "The last {n} versions" (17 lines)
+- finding, `pages/strategy/fetch/ReadPage.vue:100`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
 - paper, `components/enterprise/opening/OpeningDrawing.vue:283`: .drawn__way section + section has a line of its own (13 lines)
@@ -121,14 +121,13 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:134`: "Cases it has to pass" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:160`: "{n} versions of it" (1 lines)
-- finding, `pages/legal/ScenarioPage.vue:225`: "This scenario cannot be worked out as it stands" (1 lines)
+- finding, `pages/legal/ScenarioPage.vue:226`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `pages/legal/SourcePage.vue:128`: "{n} changes waiting" (1 lines)
-- finding, `pages/legal/TaxMattersPage.vue:104`: "A record is missing" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:157`: "Tax on purchases, by what it was declared to be" (1 lines)
 - finding, `pages/legal/TaxWithholdingPage.vue:135`: "Tax to hold back" (1 lines)
 - finding, `pages/legal/WhatAppliesPage.vue:109`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/WriteRulePage.vue:233`: "Cases it has to pass" (1 lines)
-- finding, `pages/strategy/fetch/ReadPage.vue:97`: "The last {n} versions" (17 lines)
+- finding, `pages/strategy/fetch/ReadPage.vue:100`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - finding, `pages/SubscriptionsPage.vue:382`: "No movement can be measured yet" (1 lines)
@@ -350,7 +349,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxAlternatives`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:135
 - `web:legal.taxStanding`: paper ×1; first components/layout/LeadArea.vue:143
-- `web:legal.taxMatters`: finding ×1, paper ×1; first pages/legal/TaxMattersPage.vue:104
+- `web:legal.taxMatters`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.outside`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.industry-coverage`: finding ×1; first pages/legal/IndustryCoveragePage.vue:69
 - `web:legal.supply-kinds`: paper ×1; first components/layout/LeadArea.vue:143
@@ -367,7 +366,7 @@ Built of the new parts, and not finished:
 - `web:legal.jurisdiction`: paper ×1; first components/legal/law/RuleLines.vue:61
 - `web:legal.source`: finding ×1, paper ×2; first pages/legal/SourcePage.vue:128
 - `web:legal.taxLedger.register`: paper ×2; first components/layout/LeadArea.vue:143
-- `web:legal.scenario`: finding ×1; first pages/legal/ScenarioPage.vue:225
+- `web:legal.scenario`: finding ×1; first pages/legal/ScenarioPage.vue:226
 - `web:legal.document`: paper ×4; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.controls.record`: paper ×2; first components/legal/compliance/NoticeList.vue:123
 - `web:legal.controls.requirement`: paper ×2; first pages/legal/ComplianceRequirementPage.vue:245
@@ -395,7 +394,7 @@ Built of the new parts, and not finished:
 - `web:legal.filings`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.overview`: paper ×2; first components/legal/tower/Waits.vue:57
 - `panel:ChangesPanel`: finding ×1, paper ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
-- `panel:ControlsPanel`: paper ×1; first components/legal/compliance/panels/ControlsPanel.vue:227
+- `panel:ControlsPanel`: paper ×1; first components/legal/compliance/panels/ControlsPanel.vue:252
 - `panel:WorkflowsPanel`: paper ×2; first components/legal/compliance/panels/WorkflowsPanel.vue:171
 - `filter:ComplianceModulePage`: finding ×1, paper ×5; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `part:legal/compliance/NoticeList`: paper ×1; first components/legal/compliance/NoticeList.vue:123
@@ -419,7 +418,7 @@ And 176 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:strategy.readPage`: finding ×1, paper ×1; first pages/strategy/fetch/ReadPage.vue:97
+- `web:strategy.readPage`: finding ×1, paper ×1; first pages/strategy/fetch/ReadPage.vue:100
 - `web:strategy.find`: flow ×1; first components/current/Rose.vue:28
 - `web:strategy.watchlist`: paper ×2; first components/layout/NeedsYou.vue:105
 - `web:strategy.watched`: paper ×1; first components/strategy/look/SeenLanes.vue:68

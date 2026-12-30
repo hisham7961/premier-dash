@@ -67,6 +67,6 @@ defineProps({ strengths: { type: Array, required: true }, outOf: { type: String,
     .places__fit b { font-size: var(--type-4); }
     .places__as { grid-column: 2; margin-block-start: var(--space-1); }
     .places__as a { grid-template-columns: 14px minmax(0, 1fr) auto; min-block-size: 44px; align-content: center; }
-    .places__as span { grid-column: 2 / -1; grid-row: 2; }
+    .places__as span { grid-column: 1 / -1; grid-row: 2; }
 }
 </style>

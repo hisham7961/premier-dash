@@ -66,7 +66,7 @@ const give = () => dialog.ask(async () => {
     const people = (await center.get(`${at.value}/people`)).data;
 
     return {
-        title: word('giveTitle'), action: word('give'), said: word('given'),
+        title: word('giveTitle'), about: sentenceOf(one.value.said, locale.value), action: word('give'), said: word('given'),
         fields: [{ key: 'assigned_to', type: 'choice', label: word('givenTo'), placeholder: word('nobody'), options: people.map((person) => ({ value: person.id, label: calledApart(person) })) }, { key: 'until', type: 'date', label: word('until') }],
         send: (body) => center.post(`${at.value}/task`, body),
     };
@@ -81,7 +81,7 @@ const give = () => dialog.ask(async () => {
       <FormerAnswers :answers="one.answered_before" />
       <SaidLines :said="one.why" :title="word('why')" />
       <ConfidenceNote :confidence="one.confidence" />
-      <template v-if="acts.length > 0" #acts><DecisionBar :acts="acts" :act="act" @done="advice.load()" /></template>
+      <template v-if="acts.length > 0" #acts><DecisionBar :acts="acts" :act="act" :about="sentenceOf(one.said, locale)" @done="advice.load()" /></template>
       <template #beside>
         <CenterRegion :title="word('steps')">
           <ol class="steps"><li v-for="(step, at) in sentencesOf(one.steps, locale)" :key="step"><b class="num">{{ formatNumber(at + 1, { locale }) }}</b><span>{{ isolateFigures(step) }}</span></li></ol>
