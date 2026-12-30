@@ -60,7 +60,7 @@ watch(said, measure, { flush: 'post' });
 </script>
 
 <template>
-  <div v-if="said.length > 0" class="note" :class="{ 'note--open': isOpen }">
+  <div v-if="said.length > 0" class="note-line" :class="{ 'note-line--open': isOpen }">
     <UiIcon v-if="marked" name="info" :size="16" class="note__mark" />
     <div ref="lines" class="note__lines">
       <p v-for="({ note, goesOn }, at) in said" :key="at" :class="{ 'note__later': !isOpen && at >= room, 'note__goesOn': goesOn, 'note__apart': !goesOn && isBare(said[at - 1]) }"><template v-if="goesOn">{{ ' ' }}</template><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
@@ -72,7 +72,7 @@ watch(said, measure, { flush: 'post' });
 </template>
 
 <style scoped>
-.note { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.note-line { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .note__mark { flex: none; align-self: flex-start; margin-block-start: var(--space-1); color: var(--text-3); }
 .note__lines { position: relative; flex: 0 1 auto; min-width: 0; max-inline-size: 110ch; overflow-wrap: anywhere; }
 .note__lines p { display: inline; margin: 0; }
@@ -81,11 +81,11 @@ watch(said, measure, { flush: 'post' });
 .note__lines p + p.note__goesOn { margin-inline-start: 0; }
 .note__lines p + p.note__apart { margin-inline-start: var(--space-4); }
 .note__lines:not(.note__lines--all) > .note__later { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.note--open .note__lines { max-inline-size: 70ch; }
+.note-line--open .note__lines { max-inline-size: 70ch; }
 /* Opened, each note begins a line of its own, and the sentences of one note stay together. */
-.note--open .note__lines p + p:not(.note__goesOn)::before { content: ''; display: block; block-size: var(--space-2); }
+.note-line--open .note__lines p + p:not(.note__goesOn)::before { content: ''; display: block; block-size: var(--space-2); }
 .note__more { margin-inline-start: var(--space-2); padding: var(--space-1) 0; border: 0; background: none; font: inherit; line-height: var(--leading-tight); color: var(--text-3); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; cursor: pointer; }
-.note--open .note__more { margin-inline-start: 0; }
+.note-line--open .note__more { margin-inline-start: 0; }
 .note__more:hover { color: var(--text); text-decoration-color: currentColor; }
 /* What a finger meets is larger than what is seen. */
 @media (pointer: coarse) { .note__more { position: relative; } .note__more::after { content: ''; position: absolute; inset: calc(-1 * var(--space-3)); } }
