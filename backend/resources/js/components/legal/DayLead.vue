@@ -43,7 +43,7 @@ const { locale } = useI18n();
 <template>
   <Tile :title="label" rank="lead" :wide="wide" :grips="grips">
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>
-    <div class="day">
+    <div class="day" :class="{ 'day--words': !on }">
       <div class="day__when">
         <p class="day__date big" :class="{ 'day__date--words': !on }"><bdi>{{ on ? formatDay(on, locale) : statement }}</bdi></p>
         <p v-if="on" class="day__away"><DaysAway :on="on" :left="left" /></p>
@@ -67,6 +67,8 @@ const { locale } = useI18n();
 <style scoped>
 .day { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-7); }
 .day p { margin: 0; }
+/* Words alone stand low, so they keep clear of what rises into the lead (`Gripping`, `bay`). */
+.day--words { padding-inline-end: var(--clear, 0); }
 .day__date { font-size: var(--type-6); }
 .day__date--words { max-width: 24ch; font-size: var(--type-4); font-weight: var(--weight-name); }
 [dir='rtl'] .day__date { line-height: var(--leading-head); }

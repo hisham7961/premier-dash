@@ -768,7 +768,7 @@ html[dir='rtl'] .composer { padding: var(--space-4) var(--space-5) var(--space-3
 .open__back:hover { background: var(--control); color: var(--text); }
 .open__turned { transform: rotate(180deg); }
 html[dir='rtl'] .open__turned { transform: none; }
-.open__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: match-parent; text-wrap: balance; overflow-wrap: anywhere; }
+.open__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: -webkit-match-parent; text-align: match-parent; text-wrap: balance; overflow-wrap: anywhere; }
 .open__acts { display: flex; gap: var(--space-2); }
 .read { min-width: 0; padding: var(--space-6); border-radius: var(--corner-tile); background: var(--tile); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
 .thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }

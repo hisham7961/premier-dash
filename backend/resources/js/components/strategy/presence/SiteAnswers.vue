@@ -39,7 +39,8 @@ const saysOf = (day) => inOneLine([`${dayOf(day.on, locale.value)}: ${word('dayW
       <SaidLines :said="answers.said" />
       <FactList :facts="standing" />
     </div>
-    <template v-if="failures.length > 0 || answers.days?.length > 0" #foot>
+    <template #foot>
+      <slot />
       <ul v-if="failures.length > 0" class="answers__failed" :aria-label="word('failures')"><li v-for="one in failures" :key="one.key"><b>{{ isolateFigures(one.on) }}</b> {{ isolateFigures(one.why) }}</li></ul>
       <FoldedPart v-if="answers.days?.length > 0" :label="word('days')"><ul class="answers__days"><li v-for="day in [...answers.days].reverse()" :key="day.on">{{ isolateFigures(saysOf(day)) }}</li></ul></FoldedPart>
     </template>

@@ -106,7 +106,8 @@ const uncovered = computed(() => formatList(duties.value.places_without_rules.ma
 <template>
   <ResourceState :resource="twin" :rows="8">
     <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" @retry="again" /></template>
-    <Gripping form="step" :rows="[232, 236]">
+    <!-- Where nothing has a last day there is nothing to draw, so what leads lies low over the whole width. -->
+    <Gripping v-bind="ending.length > 0 ? { form: 'step', rows: [232, 236] } : { form: 'bay', wide: 7, reach: 96, rows: [176, 200] }">
       <template #lead="{ grips }"><EndsFirst :things="ending" :grips="grips" /></template>
       <template #beside="{ grips }">
         <Tile :title="t(missing > 0 ? 'legal.folder.gap' : 'legal.twin.lead')" :rank="missing > 0 ? 'signal' : null" :hue="missing > 0 ? null : 'graphite'" :wide="12" :grips="grips">

@@ -101,7 +101,7 @@ const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.
       <LeadArea :label="word('lead')" :period="formatDate(meta.as_of, locale)" :statement="word('some', { n: count(covered), all: count(found.domains.length) })" :finding="inLocale(meta, 'coverage_note', locale)">
         <MatterStates v-model="kept" :states="states" :label="word('lead')" />
         <template v-if="lacking.length > 0 || meta.asks_us_classification" #beside>
-          <Tile v-if="lacking.length > 0" class="fills" v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="word('state.no_source')">
+          <Tile v-if="lacking.length > 0" class="fills" v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="word('missing')">
             <p class="large">{{ inLocale(lacking[0], 'label', locale) }}</p>
             <p v-if="lacking[0].why" class="says">{{ inLocale(lacking[0], 'why', locale) }}</p>
             <p v-if="lacking.length > 1" class="also">{{ formatList(lacking.slice(1).map((matter) => inLocale(matter, 'label', locale)), locale) }}</p>

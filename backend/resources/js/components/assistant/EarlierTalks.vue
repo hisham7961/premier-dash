@@ -78,7 +78,7 @@ function endOf(item) {
 .talks { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0 calc(var(--table-inset) - var(--space-3)) var(--space-4); list-style: none; }
 .talk { display: grid; gap: var(--space-1); min-height: 56px; align-content: center; padding: var(--space-2) var(--space-3); border-radius: var(--corner-inner); color: inherit; text-decoration: none; }
 .talk:hover { background: var(--up); }
-.talk__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-block-end: var(--space-1); margin-block-end: calc(-1 * var(--space-1)); font-size: var(--type-2); line-height: var(--leading-body); text-align: match-parent; overflow-wrap: anywhere; }
+.talk__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-block-end: var(--space-1); margin-block-end: calc(-1 * var(--space-1)); font-size: var(--type-2); line-height: var(--leading-body); text-align: -webkit-match-parent; text-align: match-parent; overflow-wrap: anywhere; }
 .talk__name--kept { color: var(--text-3); }
 .talk__under { color: var(--text-3); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
 .talk__end { color: var(--watch); font-size: var(--type-0); }

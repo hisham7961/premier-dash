@@ -54,6 +54,7 @@ export default {
     since: 'Since {day}',
     noLeads: 'Nothing can be done from here with your access.',
     nothingHere: 'There is nothing to show here for these days.',
+    nothingIn: 'There is nothing to show here.',
     unknownKind: 'This part needs a newer version of the application. Load the page again.',
     andMore: { one: '{names} and one more', other: '{names} and {count} more' },
     moreFound: { one: 'One more is open.', other: '{n} more are open.' },

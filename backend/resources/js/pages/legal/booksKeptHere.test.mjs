@@ -20,10 +20,10 @@ const entry = (id, over) => ({
 const march = {
     month: '2026-03', state: 'partial', state_name: named('Partial'), reasons: [{ code: 'not_there', ...named('Rent is expected here and is not there.') }], approved_by: null, approved_at: null,
 };
-const books = ({ rights = ALL, hand = {}, may = {}, ...over } = {}) => recordOf({
+const books = ({ rights = ALL, hand = {}, may = {}, months = [march], ...over } = {}) => recordOf({
     company: { source: 'standalone', company_links: [], own_books: { are_read: true, have_entries: false } },
     '/books/records': { data: { mine: [], of_others: [], to_review: [], to_approve: [], ...hand } },
-    '/books/completeness': { data: [march], meta: {
+    '/books/completeness': { data: months, meta: {
         year: 2026, years: [2026], currency: 'KWD', rights, accounts: [{ code: '1000', name: 'Bank' }],
         expected: [{ id: 5, kind: 'balance', code: '1000', name: 'Bank', every_months: 1, from: '2026-01', until: null, said_by: 'Second clerk', said_at: '2026-04-01T09:00:00Z' }],
         proposed: [{ kind: 'entry', code: null, name: 'Rent', every_months: 1, from: '2026-04', in_months: 3 }],
@@ -63,6 +63,23 @@ test('a month that is not complete says why, and a reader is offered nothing to 
     await visit('/legal/entities/1/money', books({ rights: none }), {}, async (page) => {
         inOrder(page.text(), 'How complete the books are', 'March 2026', 'Partial', 'Rent is expected here and is not there.', 'What to expect', 'A paper that shows its balance, every month', 'Seen in earlier months', 'Seen in 3 months of the last year');
         for (const act of ['Expect this', 'Say what to expect', 'Stop expecting this', 'Approve as complete']) assert.ok(!buttons(page).includes(act), act);
+    });
+});
+
+test('a year of the books is twelve months in the order of time, each called by its name and state, and what the marks mean is told once with how many', async () => {
+    const months = Array.from({ length: 12 }, (_, n) => ({
+        ...march, month: `2026-${String(n + 1).padStart(2, '0')}`, ...(n === 2 ? {} : { state: 'no_data', state_name: named('Nothing on record'), reasons: [] }),
+    })).reverse();
+
+    const empty = { data: { ...months[0], digest: 'digest-of-december', items: [], balances: [], gaps: [], may: { put: false, approve: false, take_back: false } } };
+
+    await visit('/legal/entities/1/money', books({ months, '/books/completeness/2026-12': empty }), {}, async (page) => {
+        inOrder(page.text(), 'How complete the books are', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Nothing on record', '11', 'Partial', '1');
+        // The latest month that is not in order stands open; another is opened by what it is called.
+        inOrder(page.text(), 'Partial', 'December 2026', 'Nothing on record');
+        await page.click('March 2026, Partial');
+        inOrder(page.text(), 'Dec', 'March 2026', 'Partial', 'Rent is expected here and is not there.');
+        assert.doesNotMatch(page.text(), /December 2026/);
     });
 });
 

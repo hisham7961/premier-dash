@@ -23,12 +23,12 @@
     },
     {
       "page": "legal.risks",
-      "what": "^اليوم الذي يحدّده القانون|^يمكن أيضاً حسابه لاحقاً|^ما قد تكلّفه فوق|^المستندات اللازمة لإغلاقها|\\(checkbox\\)|\\((date|text|long text)\\)|هل الغرامة معروفة",
+      "what": "^اليوم الذي يحدّده القانون|^يمكن أيضاً حسابه لاحقاً|^ما قد تكلّفه فوق|^المستندات اللازمة لإغلاقها|^\\\\?\"?(الثقة في الوقائع|Certainty of the facts|الدولة|Country|من سيتولّاها|Who will deal with it|الموعد القانوني|Legal deadline|هل الغرامة معروفة؟|Is the penalty known\\?|تكلفة أخرى|Other cost|ما ننوي فعله|What we intend to do|المستندات اللازمة لإغلاقها|Documents needed to close it|مستند|Document|حركة|Transaction|إيصال تقديم|Filing receipt|مراسلة|Correspondence|احتساب|Calculation|مرجع خارجي|External reference)\\\\?\"?( \\(|$)",
       "why": "The box nobody has to fill waits under one line of the form, More details, which names what is in it. Nothing about the box or what it sends is different."
     },
     {
       "page": "legal.cases",
-      "what": "\\((date|text|long text|choice)\\)|^\\\"?(الطرف الآخر|الرقم المرجعي|آخر يوم للرد|الدولة|من سيتولّاها)",
+      "what": "^\\\\?\"?(الطرف الآخر|The other side|الرقم المرجعي|Reference|آخر يوم للرد|Last day to answer|الدولة|Country|من سيتولّاها|Who will deal with it)\\\\?\"?( \\(|$)",
       "why": "The box nobody has to fill waits under one line of the form, More details, which names what is in it. Nothing about the box or what it sends is different."
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "page": "legal.officer",
-      "what": "the column \\\"ما أطلقها\\\"",
+      "what": "the column \\\"(ما أطلقها|Set off)\\\"",
       "why": "What set a run going is in the quiet line under its day, and said once under the list where every run shares it."
     },
     {

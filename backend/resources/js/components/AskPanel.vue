@@ -224,7 +224,7 @@ function onKeydown(event) {
 .ask__eyebrow { margin: 0; color: var(--text-3); font-size: var(--type-1); }
 /* A long product name wraps; it does not widen the panel or get an ellipsis, because the part that identifies one variant
    from another is usually at the end. */
-.ask__subject { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); text-align: match-parent; overflow-wrap: anywhere; }
+.ask__subject { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); text-align: -webkit-match-parent; text-align: match-parent; overflow-wrap: anywhere; }
 .ask__close { display: grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: var(--control); color: var(--text); cursor: pointer; }
 .ask__close:hover { background: var(--control-lit); }
 

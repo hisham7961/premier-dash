@@ -1195,6 +1195,9 @@ export default {
             },
             control: {
                 working: 'Controls that worked when last tested',
+                failedLast: 'Controls that failed when last tested',
+                testedOnce: 'Controls tested at least once',
+                ofAll: 'of {n}',
                 defined: { one: '1 control is defined.', other: '{n} controls are defined.' },
                 unfinished: {
                     one: '1 is not fully described, and counts neither as working nor as failing.',
@@ -5111,6 +5114,7 @@ export default {
                     on_record: 'On record',
                     nothing_recorded: 'Nothing recorded',
                 },
+                missing: 'Missing records',
                 rules: { one: '1 approved rule', other: '{n} approved rules' },
                 rule: '{title}, {place}',
                 contested: 'two versions are in force',
@@ -8991,6 +8995,7 @@ export default {
             finding: '{what}: {n}',
             findingNew: '{what}: {n}, {new} of them new',
             findingAllNew: '{what}: {n}, all new',
+            allNew: 'All of it is new',
             nothing: 'Nothing found',
             notYet: 'Not looked at yet',
             withheld: { one: '1 finding is withheld from you', other: '{n} findings are withheld from you' },
@@ -11824,6 +11829,7 @@ export default {
             runs: {
                 title: 'When it was worked out',
                 once: '{date}, under the rules of {rules}',
+                notHere: 'This working is not on record',
                 several: '{times}, last on {date}, under the rules of {rules}',
                 times: { one: 'Once', other: '{n} times' },
                 shown: 'Shown now',

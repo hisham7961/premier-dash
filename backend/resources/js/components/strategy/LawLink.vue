@@ -29,7 +29,7 @@ const note = () => dialog.ask({
     fields: [{ key: 'link', type: 'text', label: word('link'), hint: word('linkHint'), required: true, wide: true }],
     send: ({ link }) => props.keep(lawPath(link)),
 });
-const away = () => dialog.ask({ title: word('away'), action: word('away'), body: word('asks'), said: word('isAway'), send: () => props.keep(null) });
+const away = () => dialog.ask({ title: word('away'), about: props.link, action: word('away'), body: word('asks'), said: word('isAway'), send: () => props.keep(null) });
 </script>
 
 <template>

@@ -8,7 +8,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
 import { useUiStore } from '../../../stores/ui.js';
 
-const props = defineProps({ place: { type: Number, required: true } });
+const props = defineProps({ place: { type: Number, required: true }, /** The one act of the page, on the piece that is lit. */ main: { type: Boolean, default: false } });
 const { t } = useI18n();
 const auth = useAuthStore();
 const center = useStrategyApi();
@@ -17,6 +17,6 @@ const look = async () => { if (await run(() => center.post(`/presence/places/${p
 </script>
 
 <template>
-  <UiButton v-if="auth.can('strategy.manage_watchlists')" :loading="busy" @click="look">{{ t('strategy.presence.look.now') }}</UiButton>
+  <UiButton v-if="auth.can('strategy.manage_watchlists')" :variant="main ? 'primary' : 'secondary'" :loading="busy" @click="look">{{ t('strategy.presence.look.now') }}</UiButton>
   <RefusalNote :reasons="refusals" />
 </template>

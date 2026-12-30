@@ -54,6 +54,7 @@ export default {
     since: 'منذ {day}',
     noLeads: 'لا إجراء متاحاً من هنا ضمن صلاحياتك.',
     nothingHere: 'لا يوجد ما يُعرض هنا لهذه الأيام.',
+    nothingIn: 'لا يوجد ما يُعرض هنا.',
     unknownKind: 'يحتاج هذا الجزء إلى إصدار أحدث من التطبيق. أعد تحميل الصفحة.',
     andMore: { zero: '{names}', one: '{names} وواحد آخر', two: '{names} واثنان آخران', few: '{names} و{count} أخرى', many: '{names} و{count} أخرى', other: '{names} و{count} أخرى' },
     moreFound: { zero: 'لا ملاحظات أخرى.', one: 'ملاحظة أخرى مفتوحة.', two: 'ملاحظتان أخريان مفتوحتان.', few: '{n} ملاحظات أخرى مفتوحة.', many: '{n} ملاحظة أخرى مفتوحة.', other: '{n} ملاحظة أخرى مفتوحة.' },

@@ -104,7 +104,7 @@ const lands = computed(() => [...one.value.rights].sort((first, second) => Boole
             <div class="acts">
               <UiButton v-if="may && one.state === 'confirmed'" size="sm" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.giveRole(one))">{{ t('strategy.know.form.giveRole') }}</UiButton>
               <UiButton v-if="may" size="sm" class="acts__first" @click="dialog.ask(forms.changeBrand(one))">{{ t('strategy.know.record.change') }}</UiButton>
-              <DecisionBar :acts="acts" :act="act" @done="brand.load()" />
+              <DecisionBar :acts="acts" :act="act" :about="name" @done="brand.load()" />
             </div>
           </RecordHead>
           <PageSection :title="word('offers')">

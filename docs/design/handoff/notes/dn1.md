@@ -45,7 +45,11 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). The front page, integrations, data,
 - The dialog that closes a matter was opened on `guard.incident-38`: only what the guardians found alone can be closed here.
 - The phone asks for files and what-if runs with the companies in the address; the design branch had the same mend, and that one stands.
 - In bands (`PartBands.vue`) what steps back when a colour is pressed hides its figure and keeps its name readable.
-- Reasons are written against 52664863436, 52676547704 and the parts of 52680241499 that had come (front page, data, technology); every one was looked up on the page first. What the walk found behind "a row" stands under the address the row leads to.
+- 52676547704 and 52680241499 (all thirteen pages) are worked through: compared again with the reasons, nothing is open in any of them. Every reason was looked up on the page first; what the walk found behind "a row" stands under the address the row leads to.
+- A block of a view of no days says "There is nothing to show here", not "for these days" (`ViewBlock.vue`, `enterprise.isOfDays`).
+- `marks/Split.vue`: a part that steps back pales and keeps its share readable.
+- Faults left are the server's words (plurals such as "1 days late", names of invented systems) and tower.health and commerce.audit with a state for the reader of marketing.
+- Not this piece: on a phone /admin/odoo is 17 px wider than its window with "Go back to demo data" open.
 
 ## Weak still
 - English plurals of the server ("1 days late", "0 of 1 orders") are written in `backend/lang/en`.

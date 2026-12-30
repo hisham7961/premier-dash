@@ -17,7 +17,7 @@ import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { counted, said } from '../../../lib/legalDuty.js';
-import { PASSES, findingLine, gapsOf, isUnfinished, summed } from '../../../lib/legalMonitoring.js';
+import { PASSES, allFresh, findingLine, gapsOf, isUnfinished, summed } from '../../../lib/legalMonitoring.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -33,11 +33,13 @@ const near = ref(null);
 const day = (at) => formatDate(at, locale.value);
 
 const sums = computed(() => summed(props.rows));
+const fresh = computed(() => allFresh(props.rows));
 const lines = computed(() => [
     t('legal.monitoring.ofAll', { n: formatNumber(props.rows.length, { locale: locale.value }) }),
+    fresh.value && t('legal.monitoring.allNew'),
     ...['unfinished', 'blind', 'never'].filter((key) => sums.value[key] > 0).map((key) => tn(`legal.monitoring.${key}`, sums.value[key])),
     t(props.meta.paid_research ? 'legal.monitoring.researchOn' : 'legal.monitoring.researchOff'),
-].map(isolateFigures));
+].filter(Boolean).map(isolateFigures));
 
 function lookOf({ last }) {
     if (last === null) return 'never';
@@ -71,7 +73,7 @@ const says = (row) => {
     if (row.look === 'never') return t('legal.monitoring.notYet');
     if (row.look === 'stopped' || row.look === 'running') return said(row.last.state, locale.value);
 
-    const found = row.last.findings.map((one) => findingLine(one, { t, locale: locale.value }));
+    const found = row.last.findings.map((one) => findingLine(one, { t, locale: locale.value, freshSaid: fresh.value }));
 
     return [
         ...(found.length > 0 || row.last.findings_withheld > 0 ? found : [t('legal.monitoring.nothing')]),
@@ -99,7 +101,7 @@ const next = computed(() => Object.entries(Object.groupBy(all.value.filter(({ ne
         <ul v-if="toRead.length > 0" class="found" :aria-label="t('legal.monitoring.result')">
           <li v-for="row in toRead" :key="row.key" :class="{ 'is-near': near === row.key }" @pointerenter="near = row.key" @pointerleave="near = null">
             <p><router-link :to="row.to" class="name">{{ row.name }}</router-link><span>{{ row.cadenceName }}<template v-if="looked.length > 1">{{ locale === 'ar' ? '، ' : ', ' }}<bdi>{{ day(row.last.started_at) }}</bdi></template></span></p>
-            <LookResult :look="row.last" linked />
+            <LookResult :look="row.last" linked :fresh-said="fresh" />
           </li>
         </ul>
         <HoldsLine :word="t('legal.monitoring.nothing')" :items="inOrder" />

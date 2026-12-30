@@ -6,15 +6,16 @@
 import { computed, ref } from 'vue';
 import ActDialog from '../ActDialog.vue';
 import ActForm from '../ActForm.vue';
-import StandingLead from '../StandingLead.vue';
-import StatusChip from '../../StatusChip.vue';
+import FigureText from '../../ui/FigureText.vue';
+import LeadArea from '../../layout/LeadArea.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { legalOfficer as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
-import { heldLeave, isAlone, leaveFields, RUN_TONES } from '../../../lib/legalOfficer.js';
+import { heldLeave, isAlone, leaveFields } from '../../../lib/legalOfficer.js';
 import { turnOf } from '../../../lib/legalWork.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -33,6 +34,8 @@ const { t, locale } = useI18n();
 const leave = computed(() => props.standing.leave);
 const stands = computed(() => leave.value?.stands === true);
 const last = computed(() => props.standing.last_run);
+/** What that run read, made and moved on, as far as it did. */
+const sums = computed(() => ['read', 'made', 'moved'].map((key) => ({ key, label: t(`legal.officer.runs.${key}`), n: last.value[key] })).filter(({ n }) => n > 0));
 const day = (at) => formatDate(at, locale.value);
 
 const headline = computed(() => {
@@ -85,9 +88,10 @@ async function tell(act, words) {
 </script>
 
 <template>
-  <StandingLead :label="t('legal.officer.leave.label')" :standing="headline" :tone="leave !== null && !stands ? 'warning' : 'neutral'" :why="why" :notes="notes">
-    <template #answer>
-      <div v-if="meta.may_give_leave" class="acts">
+  <LeadArea :label="t('legal.officer.leave.label')" :statement="headline" :finding="why">
+    <template v-if="notes.length > 0" #change><ul class="notes"><li v-for="note in notes" :key="note">{{ isolateFigures(note) }}</li></ul></template>
+    <template v-if="meta.may_give_leave" #foot>
+      <div class="acts">
         <template v-if="stands">
           <UiButton variant="secondary" @click="ask('now')">{{ t('legal.officer.leave.now') }}</UiButton>
           <UiButton variant="ghost" @click="ask('leave')">{{ t('legal.officer.leave.change') }}</UiButton>
@@ -97,18 +101,19 @@ async function tell(act, words) {
       </div>
     </template>
 
-    <template v-if="leave !== null" #default>
-      <h3 class="last__name">{{ t('legal.officer.last.label') }}</h3>
-      <p v-if="last === null" class="last__none">{{ t('legal.officer.last.none') }}</p>
-      <template v-else>
-        <p class="last__when"><bdi>{{ formatDateTime(last.started_at, locale) }}</bdi></p>
-        <p v-if="last.late_since" class="last__why">{{ isolateFigures(t('legal.officer.runs.late', { date: formatDate(last.late_since, locale) })) }}</p>
-        <StatusChip :tone="RUN_TONES[last.state.code]" :label="said(last.state, locale)" />
-        <p v-if="last.why" class="last__why">{{ isolateFigures(said(last.why, locale)) }}</p>
-        <p><router-link :to="last.to">{{ t('legal.officer.last.open') }}</router-link></p>
-      </template>
+    <template v-if="leave !== null" #beside>
+      <Tile :title="t('legal.officer.last.label')" :to="last?.to ?? null" hue="sky">
+        <p v-if="last === null" class="last__none">{{ t('legal.officer.last.none') }}</p>
+        <div v-else class="last">
+          <p class="last__when big"><bdi>{{ formatDateTime(last.started_at, locale) }}</bdi></p>
+          <p class="last__state">{{ said(last.state, locale) }}</p>
+          <p v-if="last.late_since">{{ isolateFigures(t('legal.officer.runs.late', { date: formatDate(last.late_since, locale) })) }}</p>
+          <p v-if="last.why">{{ isolateFigures(said(last.why, locale)) }}</p>
+          <dl v-if="sums.length > 0" class="last__sums"><div v-for="one in sums" :key="one.key"><dt>{{ one.label }}</dt><dd class="big"><FigureText :value="one.n" kind="count" /></dd></div></dl>
+        </div>
+      </Tile>
     </template>
-  </StandingLead>
+  </LeadArea>
 
   <ActForm
     :open="asking === 'leave'"
@@ -150,9 +155,12 @@ async function tell(act, words) {
 
 <style scoped>
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
-.last__name { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-2); }
-.last__when { font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
-.last__none, .last__why { line-height: var(--leading-body); color: var(--text-3); }
-p { margin: 0; }
-p a { color: var(--text-2); }
+.area--plain :deep(> .gripping__beside > .tile) { flex: 1 1 auto; }
+.notes { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; line-height: var(--leading-body); }
+.last { display: grid; align-content: space-between; gap: var(--space-2); block-size: 100%; font-size: var(--type-1); line-height: var(--leading-body); }
+.last p, .last__none { margin: 0; }
+.last__when { font-size: var(--type-4); line-height: var(--leading-head); }
+.last__state { font-weight: var(--weight-name); }
+.last__sums { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; }
+.last__sums dd { margin: 0; font-size: var(--figure-middle); }
 </style>

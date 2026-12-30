@@ -27,6 +27,7 @@ import FigureText from '../ui/FigureText.vue';
 import RoundWay from './RoundWay.vue';
 import UiIcon from '../UiIcon.vue';
 import { formatNumber } from '../../lib/format.js';
+import { giveName } from '../../composables/useActedOn.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useGripping } from '../../composables/useGripping.js';
@@ -58,6 +59,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+giveName(() => props.name);
 const openable = useOpenable();
 const turns = useTurns();
 const back = computed(() => (props.backTo ? openable(props.backTo) : null));
