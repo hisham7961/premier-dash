@@ -2,6 +2,7 @@
  * What the page of one's own work says and offers, from what the server sends.
  */
 import { calledApart } from './bilingual.js';
+import { daysIn } from './intl.js';
 import { weekdayName } from './legalCalendar.js';
 
 /** What is late first, and what has no date last. */
@@ -59,7 +60,7 @@ const BY_THE_MONTH = ['monthly', 'quarterly', 'annual'];
 export const clockTime = (hour) => `${String(hour).padStart(2, '0')}:00`;
 
 /** "January", or with a day "January 10". Neither belongs to a year. */
-const inTheYear = (month, day, locale) => new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC', ...(day ? { day: 'numeric' } : {}) })
+const inTheYear = (month, day, locale) => daysIn(locale, { month: 'long', timeZone: 'UTC', ...(day ? { day: 'numeric' } : {}) })
     .format(new Date(Date.UTC(2024, month - 1, day ?? 1)));
 
 /** "Every Sunday at 09:00". A weekday is 0 for Sunday here, as the server numbers these. */
