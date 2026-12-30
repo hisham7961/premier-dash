@@ -8,7 +8,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Rows of tabs | 90 | 30 | 65 | 0 |
 | Dialogs and forms over a page | 712 | 0 | 339 | 1 |
 | Questions before an act | 153 | 9 | 82 | 0 |
-| Forms in a page | 57 | 21 | 36 | 4 |
+| Forms in a page | 57 | 22 | 36 | 4 |
 | Filters and searches | 141 | 46 | 105 | 0 |
 | Side panels | 40 | 0 | 33 | 0 |
 | Steps and wizards | 32 | 0 | 17 | 0 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 233 | 122 | 0 |
 | Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1591 | 870 | 1700 | 5 |
+| Parts | 1591 | 873 | 1701 | 5 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3365 | 1680 | 3504 | 41 |
+| All | 3365 | 1684 | 3505 | 41 |
 
 6 that the release before had and this one has not.
 
@@ -41,7 +41,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
 | Legal and compliance (`legal`) | 579 | 293 | 755 | 808 |
-| Strategy (`strategy`) | 77 | 125 | 135 | 290 |
+| Strategy (`strategy`) | 77 | 126 | 138 | 291 |
 | AI workforce and virtual office (`workforce`) | 73 | 109 | 151 | 252 |
 | Enterprise center (V7) (`enterprise`) | 216 | 72 | 120 | 232 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
