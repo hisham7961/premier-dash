@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 4 |
 | Phone sheets | 0 | 193 | 103 | 0 |
 | Phone pickers | 0 | 2 | 1 | 0 |
-| Parts | 1420 | 853 | 1575 | 4 |
+| Parts | 1422 | 853 | 1576 | 4 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3185 | 1618 | 3351 | 14 |
+| All | 3187 | 1618 | 3352 | 14 |
 
 15 that the release before had and this one has not.
 
@@ -44,7 +44,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Strategy (`strategy`) | 77 | 124 | 130 | 286 |
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 103 | 230 |
-| Settings and administration (`settings`) | 78 | 38 | 45 | 52 |
+| Settings and administration (`settings`) | 78 | 38 | 47 | 53 |
 | Between the centers (`shared`) | 461 | 1 | 833 | 1296 |
 
 ## Entrance (30 lines, 4 surfaces within them)
@@ -1146,11 +1146,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
 | ····· | `file:View.file` | file | `/api/v1/enterprise/views/{view}/file` |  |
 
-## Settings and administration (22 lines, 90 surfaces within them)
+## Settings and administration (22 lines, 91 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ···k· | `web:admin.recovery` | T5 Record | `/admin/recoveries/:recovery` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:admin.recovery` | T5 Record | `/admin/recoveries/:recovery` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:RecoveryPage.agree@RecoveryPage`*, `dialog:RecoveryPage.agree@RecoveryPage~2`* | question | in it | |
 | | `dialog:RecoveryPage` | dialog | in it | |
 | ····· | `web:admin.users` | T3 Register | `/admin/users` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1164,17 +1164,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:PermissionCenterPage` | filter | in it | |
 | | `panel:PermissionCenterPage` | panel | in it | |
 | | `part:access/CompanyGrants`, `part:access/PermissionDots`*, `part:access/WhoDecides`* | part | in it | |
-| ····· | `web:admin.recoveries` | T3 Register | `/admin/recoveries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:admin.recoveries` | T3 Register | `/admin/recoveries` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:recovery.open`*, `dialog:recovery.one.withdrawTitle`, `dialog:recovery.terms.change` | dialog | in it | |
 | | `part:recovery/OpenRecovery`*, `part:recovery/WaitGate`* | part | in it | |
 | ····· | `web:admin.files` | T3 Register | `/admin/files` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:filesAside.destroyTitle` | dialog | in it | |
 | | `part:access/Sieve`* | part | in it | |
-| ····· | `web:admin.roles` | T9 Settings | `/admin/roles` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| ····· | `web:admin.roles` | T9 Settings | `/admin/roles` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.edit@RolesPage`, `dialog:app.delete@RolesPage` | dialog | in it | |
 | | `form:RolesPage` | form | in it | |
 | | `part:access/RoleMatrix`* | table | in it | |
-| | `part:access/RoleRecord` | part | in it | |
+| | `part:access/RoleRecord`, `part:access/RoleStrip`* | part | in it | |
 | ····· | `web:admin.companies` | T9 Settings | `/admin/companies` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:app.edit@CompaniesPage` | dialog | in it | |
 | ····· | `web:admin.odoo` | T9 Settings | `/admin/odoo` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1569,7 +1569,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 267 pages |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 265 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
@@ -1577,7 +1577,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:PickField` | filter | components/legal/PickField.vue, on 265 pages |  |
 | ····· | `filter:PickSeveral` | filter | components/legal/PickSeveral.vue, on 271 pages |  |
 | ····· | `form:PlainForm` | form | components/legal/PlainForm.vue, on 20 pages |  |
-| ····· | `filter:SearchField` | filter | components/legal/SearchField.vue, on 61 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `filter:SearchField` | filter | components/legal/SearchField.vue, on 62 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:ViewChoices` | filter | components/legal/ViewChoices.vue, on 423 pages |  |
 | ····· | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |

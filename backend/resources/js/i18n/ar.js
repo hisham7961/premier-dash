@@ -15669,7 +15669,7 @@ export default {
         foundOn: 'وُجد في {at}',
     },
     recovery: {
-        worksFrom: 'يفتح من',
+        worksFrom: 'يفتح الرابط من',
         gate: {
             usual: 'يكفي أن يفتحها شخص واحد',
             longer: 'يلزم أن يوافق شخص ثانٍ',
@@ -16829,6 +16829,7 @@ export default {
             },
         },
         audit: {
+            times: { zero: 'ولا مرة', one: 'مرة واحدة', two: 'مرتان متتاليتان', few: '{n} مرات متتالية', many: '{n} مرة متتالية', other: '{n} مرة متتالية' },
             title: 'سجل التدقيق',
             isWhole: 'سلامة السجل',
             entries: 'القيود',

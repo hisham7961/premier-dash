@@ -372,12 +372,12 @@ async function save() {
                     </p>
                     <div v-for="set in sets" :key="set.key" class="parts" :class="`parts--${set.key}`">
                     <!-- Closed with their count while everything is asked for. What was changed here and not saved stays open. -->
-                    <details v-for="block in set.of" :key="`${filter}:${words !== ''}:${block.group}`" class="part" :class="{ 'part--shut': block.shut }" :open="filter !== ALL || words !== '' || block.items.some(changed)">
+                    <details v-for="block in set.of" :key="`${filter}:${words !== ''}:${block.group}`" class="matter" :class="{ 'matter--shut': block.shut }" :open="filter !== ALL || words !== '' || block.items.some(changed)">
                         <summary>
-                            <h3 class="part__title">{{ groupLabel(block.group) }}</h3>
-                            <PermissionDots v-if="!block.shut" class="part__dots" :items="beads(block.items)" />
-                            <span v-if="decidedIn(block.items) > 0" class="part__decided">{{ tn('permissions.decidedHere', decidedIn(block.items)) }}</span>
-                            <span class="part__held">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
+                            <h3 class="matter__title">{{ groupLabel(block.group) }}</h3>
+                            <PermissionDots v-if="!block.shut" class="matter__dots" :items="beads(block.items)" />
+                            <span v-if="decidedIn(block.items) > 0" class="matter__decided">{{ tn('permissions.decidedHere', decidedIn(block.items)) }}</span>
+                            <span class="matter__held">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
                         </summary>
 
                         <ul class="perms">
@@ -454,17 +454,17 @@ async function save() {
 .parts + .parts { margin-block-start: var(--space-2); }
 @media (min-width: 1100px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .parts--shut { grid-template-columns: repeat(3, minmax(0, 1fr)); } .parts > [open] { grid-column: 1 / -1; } }
 /* What is shut to them has no beads to show: a name, and how many permissions lie behind it. */
-.part.part--shut:not([open]) { background: none; box-shadow: inset 0 0 0 1px var(--line); }
-.part--shut summary { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 44px; }
-.part--shut .part__title { color: var(--text-2); font-weight: var(--weight-word); }
-.part--shut .part__held { grid-column: 3; }
+.matter.matter--shut:not([open]) { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.matter--shut summary { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 44px; }
+.matter--shut .matter__title { color: var(--text-2); font-weight: var(--weight-word); }
+.matter--shut .matter__held { grid-column: 3; }
 .find { margin-block-end: var(--space-3); }
-.part { padding-inline: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 5%, transparent); }
-.part summary { display: grid; grid-template-columns: auto minmax(7rem, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--space-1) var(--space-3); min-height: 60px; padding-block: var(--space-2); cursor: pointer; }
-.part__title { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.part__decided { grid-column: 2 / span 2; grid-row: 2; font-size: var(--type-0); color: var(--text-2); }
-.part__held { grid-column: 4; grid-row: 1; font-size: var(--type-1); color: var(--text-2); text-align: end; }
-@media (max-width: 640px) { .part summary { grid-template-columns: auto minmax(0, 1fr) auto; } .part__dots { grid-column: 2 / -1; } .part__held { grid-column: 3; } .part__decided { grid-row: auto; } }
+.matter { padding-inline: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.matter summary { display: grid; grid-template-columns: auto minmax(7rem, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--space-1) var(--space-3); min-height: 60px; padding-block: var(--space-2); cursor: pointer; }
+.matter__title { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.matter__decided { grid-column: 2 / span 2; grid-row: 2; font-size: var(--type-0); color: var(--text-2); }
+.matter__held { grid-column: 4; grid-row: 1; font-size: var(--type-1); color: var(--text-2); text-align: end; }
+@media (max-width: 640px) { .matter summary { grid-template-columns: auto minmax(0, 1fr) auto; } .matter__dots { grid-column: 2 / -1; } .matter__held { grid-column: 3; } .matter__decided { grid-row: auto; } }
 
 .perms { display: grid; gap: var(--space-1); margin: 0; padding: 0 0 var(--space-5); list-style: none; }
 .perm { display: grid; gap: var(--space-2) var(--space-4); grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding-block: var(--space-3); }

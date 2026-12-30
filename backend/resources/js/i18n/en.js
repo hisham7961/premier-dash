@@ -15001,7 +15001,7 @@ export default {
         foundOn: 'Found {at}',
     },
     recovery: {
-        worksFrom: 'Opens from',
+        worksFrom: 'The link opens from',
         gate: {
             usual: 'One person opens it',
             longer: 'A second person has to agree',
@@ -16153,6 +16153,7 @@ export default {
             },
         },
         audit: {
+            times: { one: 'Once', other: '{n} times in a row' },
             title: 'Audit log',
             isWhole: 'Is the log whole',
             entries: 'Entries',

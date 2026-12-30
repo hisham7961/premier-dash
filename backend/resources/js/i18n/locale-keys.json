@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35546,
-    "web_count": 32744,
+    "count": 35548,
+    "web_count": 32746,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -1603,6 +1603,8 @@
         "admin.audit.subjects.SavedAnalysis",
         "admin.audit.subjects.TaxTreatyVersion",
         "admin.audit.subjects.User",
+        "admin.audit.times.one",
+        "admin.audit.times.other",
         "admin.audit.title",
         "admin.audit.unreadable.one",
         "admin.audit.unreadable.other",
