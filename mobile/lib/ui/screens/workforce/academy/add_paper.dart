@@ -15,6 +15,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, sayDone;
 import '../../legal/form_asks.dart' show pickAsk, picked;
 import '../parts/questions.dart';
+import 'academy_drawings.dart';
 import 'academy_words.dart';
 import 'whose.dart';
 
@@ -192,8 +193,9 @@ class _PaperSoFar extends StatelessWidget {
       child: Row(
         spacing: Space.four,
         children: [
-          CustomPaint(
-            painter: _Sheet(context, isThere: isThere, isWords: words.isNotEmpty),
+          PaperSheet(
+            stands: isThere ? PaperStands.added : PaperStands.empty,
+            hasLines: words.isNotEmpty,
             child: SizedBox(
               width: 72,
               height: 92,
@@ -230,55 +232,5 @@ class _PaperSoFar extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// A sheet with its corner turned: whole once there is something on it, an outline before.
-class _Sheet extends Painted {
-  _Sheet(super.context, {required this.isThere, required this.isWords})
-    : isRight = Directionality.of(context) == TextDirection.rtl;
-
-  final bool isThere;
-
-  /// Its words were typed: they are the lines on it.
-  final bool isWords;
-  final bool isRight;
-
-  @override
-  List<Object?> get drawn => [isThere, isWords, isRight];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const fold = 20.0;
-    const round = Radius.circular(Corner.small);
-    final sheet = Path()
-      ..moveTo(Corner.small, 0)
-      ..lineTo(size.width - fold, 0)
-      ..lineTo(size.width, fold)
-      ..lineTo(size.width, size.height - Corner.small)
-      ..arcToPoint(Offset(size.width - Corner.small, size.height), radius: round)
-      ..lineTo(Corner.small, size.height)
-      ..arcToPoint(Offset(0, size.height - Corner.small), radius: round)
-      ..lineTo(0, Corner.small)
-      ..arcToPoint(const Offset(Corner.small, 0), radius: round)
-      ..close();
-    final turned = Path()
-      ..moveTo(size.width - fold, 0)
-      ..lineTo(size.width - fold, fold)
-      ..lineTo(size.width, fold);
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = isThere ? own.hue : shades.text.withValues(alpha: 0.42);
-    if (isThere) canvas.drawPath(sheet, Paint()..color = own.hue.withValues(alpha: 0.24));
-    canvas
-      ..drawPath(sheet, line)
-      ..drawPath(turned, line);
-    if (!isWords) return;
-    for (final (at, wide) in const [(0, 36.0), (1, 44.0), (2, 40.0), (3, 24.0)]) {
-      final y = 34.0 + at * 13;
-      final from = isRight ? size.width - 14 : 14.0;
-      canvas.drawLine(Offset(from, y), Offset(isRight ? from - wide : from + wide, y), line);
-    }
   }
 }

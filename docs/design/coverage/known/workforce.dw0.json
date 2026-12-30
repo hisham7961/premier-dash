@@ -521,6 +521,164 @@
             "what": "(\"(المصاريف التي ارتفعت|Which expenses grew)\" to /workforce/work/|^the link to /workforce/results/\\d+\\?office=1 was called)",
             "after": "محادثة",
             "why": "Beside the talk a result opens from its own title, which was a line of its own before, and the work it came from is named on that result"
+        },
+        {
+            "page": "^workforce\\.(performance)$",
+            "what": "^\"[^\"]+\" to /workforce/employees/\\d+\\?office=\\d+$",
+            "why": "The name of an employee opens how good their work is, in every row; at the foot of the measures there Open this employee's page leads on to this address"
+        },
+        {
+            "page": "^workforce\\.(performance)$",
+            "what": "^(موظف ذكاء اصطناعي|AI employee)$",
+            "why": "The square portrait with its mark says it to the eye and is read aloud beside the name, and the tab over the table is called AI employees"
+        },
+        {
+            "page": "^workforce\\.(performance)$",
+            "what": "^(لا مهام مفتوحة|No open tasks)$",
+            "why": "On their tables now names those who have open tasks, with a bead for each; whoever is not in it has none, and their own page says so in the first row of the work"
+        },
+        {
+            "page": "^workforce\\.(projects)$",
+            "what": "^\"(هدى النخيل|طارق السحابي)\" to /workforce/people/3[45]$",
+            "why": "Who answers for a project stands under its title with the face at the side; the row opens the project, where Asked by and Answers for it are the links to this colleague"
+        },
+        {
+            "page": "^workforce\\.(projects)$",
+            "what": "^(زميل|Colleague)$",
+            "why": "The round face with initials is a colleague and is read aloud as one beside the name"
+        },
+        {
+            "page": "^workforce\\.(projects)$",
+            "what": "^(سبب ترتيبه: |Why here: )",
+            "why": "Why a project stands where it does is said for the first of them, large on the piece beside the road; the others keep the reason in their row, a raised priority or risk under the title and that a person is waited for as the amber mark with its word"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "^(نتيجة واحدة|One result|Executive office)$",
+            "why": "The result leads the page under The joined result, with its maker, and the maker's title and department stand in one line under the name"
+        },
+        {
+            "page": "^workforce\\.(performance\\.item)$",
+            "what": "^(جنباً إلى جنب|على أنواع العمل التي أنجزها الاثنان فقط\\.|لا تمكن المقارنة بينهما|لم ينجزا عملاً من النوع نفسه في هذه المدة\\.)$",
+            "after": "بجانب",
+            "why": "Beside is the third choice on the line of the way back; the piece Side by side with these words stands under the lead as soon as somebody or a version is chosen there, seen with two versions of Noura"
+        },
+        {
+            "page": "^workforce\\.(performance\\.item)$",
+            "what": "^GET /workforce/offices/\\d+/performance/4\\?companies\\[\\]=1&(with_)?version=4, by a press$",
+            "why": "Version and Beside stand in the same line and ask the same of the server; this employee has one version, which the tour chose in one window less"
+        },
+        {
+            "page": "^workforce\\.(performance\\.item)$",
+            "what": "^the table \"(الإصدارات|Versions)\" had 1 rows and has 0$",
+            "why": "A single version is a row of the piece of the work with its number and state; a table of one row is no comparison"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "(هلا|يوسف|جابر|طارق السحابي|المدير العام|مساعدة شخصية|لم يحدد حالته بعد|رُوجعت النتيجة|نظرة ثانية على الأرقام|Entries that do not fit|غرفة اجتماعات|عرض الكل|منذ|يعملون|متاح)",
+            "after": "الطابق 1, 0 من 8 يعملون الآن",
+            "why": "Pressed by hand on this floor: the plate of a room opens the room with everybody who has a desk in it, their state and words, and a person pressed there opens with title, history, work and the way to their page"
+        },
+        {
+            "page": "^workforce\\.(performance)$",
+            "what": "^the link to /workforce/performance/\\d+ was called \"(فتح التفاصيل|Open the details)\"",
+            "why": "The name of the employee is this link on a desk, so no row needs a second word for the same way; at 390 the opened row keeps Open the details"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "\"(مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة|Money customers owe KWD as of and KWD the period before|Cash at the beginning KWD as of|Result)\"$",
+            "why": "The sentence repeated a known figure of the result: the first leads with its day and what it was before, the others are the first lines behind What stands behind the result"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "^\"(يوسف|Yousef)\" to /workforce/employees/3\\?office=1$",
+            "why": "The name of the maker over the joined result is this link; the plan under it named him a second time and says there only that he puts the parts together"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^(\"(مجسم|مخطط|يعملون \\d+|يراجعون \\d+|متوقفون \\d+|غير معروف \\d+|خارج العمل \\d+|بانتظار أحد \\d+|لديهم عمل لم يبدأ \\d+|متاحون \\d+|مفتاح العلامات|محادثة|إسناد عمل|إيقاف مؤقت)\"|09:00 \"ما حدث\")$",
+            "why": "The same presses stand under the plan and in the panel of a person on every floor, looked at on the first floor with a room and with a person open; the tour stood before them fewer times in this one window"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^GET /workforce/offices/1/figures/(d14|d4|d9|d10|u34)\\?companies\\[\\]=1, by a press$",
+            "why": "A press on a person on the plan asks this of the server as before, with another person each time; the tour pressed others in this one window"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^رُوجعت النتيجة\\.$",
+            "after": "عرض الإدارة",
+            "why": "It is told in the panel of Tarek, whose row stands behind Show all 25 of the management view"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "(الاستقبال|لا مكتب لأحد هنا|, 0 من \\d يعملون الآن\"|/workforce/people/3[567]\\?|سارة موظف ذكاء اصطناعي|(هدى النخيل|ناصر الواحة|Dalal Al-Marsa) زميل|(وفاء|ريم|نورة|غادة|رنا|سعد) موظف ذكاء اصطناعي قيد المراجعة)",
+            "after": "الطابق الأرضي, 0 من 17 يعملون الآن",
+            "why": "Pressed by hand on the ground floor, all seven plates: the reception says that nobody has a desk there, every other room lists who has one with state and words, and Huda, Nasser and Dalal open there with the way to their page"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "(غرفة اجتماعات|لا اجتماع هنا الآن|, 0 من \\d يعملون الآن\"|(هلا|لمى|وليد) موظف ذكاء اصطناعي متاح|فرح موظف ذكاء اصطناعي موقوف|طارق السحابي زميل|جابر موظف ذكاء اصطناعي)",
+            "after": "يوسف، في الانتظار، المراجعة المالية للشهر الماضي",
+            "why": "Pressed by hand on the first floor, all seven plates: the meeting room says that there is no meeting now, and each other room lists the same people with their state and words"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^\"(غادة|ريم|نورة|سعد|رنا|وفاء)، قيد المراجعة، ",
+            "why": "The six whose work is in review stand on the plan under this name as before; the tour met them once less, because one press on a floor no longer draws a second list"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^\"(فهد|ليان|خالد|سلطان|عمر|سمر|لينا|طارق|يوسف) موظف ذكاء اصطناعي (ينتظر (اعتماداً|إجابة)|ليس في المكتب|في الانتظار)",
+            "why": "They stand in the list of those who wait beside the plan, all eight behind Show all, and in the panel of their room; pressed by hand in both places"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^((8|17) \"عرض الكل\"|[012] \"الشؤون القانونية والامتثال من\"|1 \"متوقفون\"|0 \"يعملون\"|2026-12-18 \"ما حدث\"|\"إغلاق\"$)",
+            "why": "The counts of a room are on its plate and those of a state under the plan, once each; the panel closes with the same press, and what happened stands in it with its days"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^\"(The whole house 0 of 25|Floor 1 (0 of 8|Executive office)|Ground floor (0 of 17|Finance)|الطابق (1|الأرضي) (المكتب التنفيذي|المالية))",
+            "why": "A floor is called by its name and how many of its people work; its rooms are the plates on its plan"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "(غرفة اجتماعات, لا مكتب لأحد هنا|, 0 من \\d يعملون الآن\" is )",
+            "after": "يوسفموظف ذكاء اصطناعيفي الانتظار",
+            "why": "The plates of the rooms stay on the plan while the panel of a person is open, and each still opens its room: pressed by hand on both floors with somebody open beside it"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^GET /workforce/offices/1/figures/(u3[567]\\?|d3\\?companies\\[\\]=1&department=1)",
+            "why": "A press on Huda, Nasser or Dalal in their room, or on the head of a department, asks this of the server as before; the tour pressed others in this one window"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^GET /workforce/(offices/1/(layout(/choices|/draft)?|room-sets|departments)|mine/look)\\?companies\\[\\]=1, by a press$",
+            "why": "Asked by the page of the rooms with the one where they are arranged behind it, and by My appearance; the ways to both stand on this page as before (Set out the rooms, and the row of its pages); the tour did not press them in this one window"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^GET /workforce/offices/1/search\\?companies\\[\\]=1&per_group=5&q=ar, by a press$",
+            "why": "The search of the center is the round press at the end of the row of its pages on every page of the office; the tour did not type into it in this one window"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^POST /workforce/offices/1/orders\\?companies\\[\\]=1 sends .*\"method\":\"sales_review\"",
+            "why": "Sent by hand from the panel of the same person in both releases: the same words, person, urgency and result go along, and only the key of the request is new with every press"
+        },
+        {
+            "page": "^workforce\\.(performance)$",
+            "what": "(^\"فتح التفاصيل\" to /workforce/performance/\\d+\\?days=365|^the link to /workforce/performance/\\d+\\?days=365 was called)",
+            "after": "الأيام",
+            "why": "Looked at with a year chosen: on a desk the name of each of the 23 employees is the way to the details with the days that were chosen, and at 390 the way is called Open the details in the opened row"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "\"Dalal Al-Marsa\" is \"Dalal Al-Marsa المستشارة القانونية\" now",
+            "after": "كتابة رسالة",
+            "why": "In the list of whom a message may go to, a colleague stands with the title of the work beside the name"
         }
     ],
     "faults": [

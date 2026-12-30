@@ -10,6 +10,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The question as it was asked is in its boxes, four places as chips and Iraq marked as one without rules; the button says a new version is kept, and the line beside it that the old one stays."
     }
   },
   "form:NoteForm": {
@@ -24,7 +29,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "One field, one box for what is confidential with the sentence on who will not see it, one button that rests until something is written. On lime it leads the notes of the adviser, in a plain piece it is quiet beside the talk."
+    }
   },
   "part:legal/LegalCenter": {
     "rethought": {
@@ -35,6 +45,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Every one of these pages has the whole width from the first row on, for the owner and for a reader with fewer groups, and a record that is not of the chosen company says so in the place of the page."
     }
   },
   "part:legal/LegalNav": {
@@ -46,6 +61,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The group that is open is a pill, its pages follow as words and the search is one round mark, the same over all thirteen of these pages; at 390 two short pills hold it all, and no column stands beside the page any more."
     }
   },
   "part:legal/advisors/BetweenUs": {
@@ -58,7 +78,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Requests above, questions below, the engagement a bar between them: open ones are whole to today and hatched to the day they are wanted. In a narrow piece the name of each side begins after the stem of today, in both languages."
+    }
   },
   "part:legal/advisors/NoteTalk": {
     "rethought": {
@@ -70,7 +95,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Orchid at the start for the adviser, sky at the end for the business, each bubble with one square corner on its writer's side. Name, hour and the word confidential stand under the sentence and never before it."
+    }
   },
   "part:legal/expansion/StudyForm": {
     "rethought": {
@@ -81,6 +111,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "A new question and a changed one are one form in the order somebody thinks it: name, places, what the company would do, whose it is, then its size; twelve boxes in one run are long at 390, but the needed ones come first and the foot says what is kept."
     }
   },
   "part:legal/portal/AskedDays": {
@@ -93,7 +128,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Seven squares for seven days: gone ones whole, coming ones hatched, a ring round today, so what is left is counted and not worked out. On lime they are black, in the plain piece sky; the first and last are dated below."
+    }
   },
   "part:legal/portal/Facing": {
     "rethought": {
@@ -105,7 +145,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Question and reply are two halves of one row, and the reply still missing is a dashed frame of the same height. Where the piece leads, the reply is a whole block of colour; under 720 px they stand below each other in that order."
+    }
   },
   "part:legal/portal/WantsAnswer": {
     "rethought": {
@@ -117,7 +162,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "In 2 days is the largest thing on the lime, then the matter and the question in its own words, then the way to the answer. Whether it will be a signature or an opinion is said before the page is opened."
+    }
   },
   "part:legal/products/ProductQuantity": {
     "rethought": {
@@ -128,6 +178,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "79 with its unknown unit in brackets and 2,143 Units keep on one line in the row of a country, on amber at the size of a lead and on the phone, in whichever ink they stand in."
     }
   }
 }

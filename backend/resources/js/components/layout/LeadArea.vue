@@ -64,6 +64,8 @@ const whyNone = computed(() => {
 
     return why === t('metric.unavailable') ? null : why;
 });
+/** A count or a share of five figures at most has room for the largest step in a hand as well, where an amount has not. */
+const isShort = computed(() => props.statement === null && ['count', 'percent'].includes(props.kind) && isAvailable(props.metric) && Math.abs(Number(props.metric.value)) < 100000);
 </script>
 
 <template>
@@ -74,7 +76,7 @@ const whyNone = computed(() => {
       <template v-if="$slots.acts" #acts><slot name="acts" /></template>
       <div class="area__top">
         <div class="area__answer">
-          <p class="area__figure big" :class="{ 'area__figure--words': !isKnown }">
+          <p class="area__figure big" :class="{ 'area__figure--words': !isKnown, 'area__figure--short': isShort }">
             <template v-if="statement !== null">{{ statement }}</template>
             <FigureText v-else :metric="metric" :kind="kind" :reason="isClosed" />
           </p>
@@ -131,7 +133,8 @@ const whyNone = computed(() => {
 .area__facts .area__moved { display: flex; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-text); }
 .area__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 .area__foot { margin-block-start: var(--space-3); }
-@container (min-width: 480px) { .area__figure:not(.area__figure--words) { font-size: var(--type-6); } }
+.area__figure--short { font-size: var(--figure-lead); }
+@container (min-width: 480px) { .area__figure:not(.area__figure--words, .area__figure--short) { font-size: var(--type-6); } }
 @container (min-width: 700px) { .area__figure:not(.area__figure--words) { font-size: var(--type-7); } }
 
 /*

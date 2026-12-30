@@ -83,7 +83,7 @@ const closed = computed(() => props.modules.filter((module) => !module.permitted
   <div class="areas">
     <section v-for="group in groups" :key="group.state" class="areas__group" :class="`is-${group.state}`">
       <header class="areas__head">
-        <h4><i aria-hidden="true" :class="{ hatched: group.state === 'unknown' }" />{{ group.word }}</h4>
+        <h3><i aria-hidden="true" :class="{ hatched: group.state === 'unknown' }" />{{ group.word }}</h3>
         <p v-for="reason in group.reasons" :key="reason">{{ reason }}</p>
       </header>
       <ul v-if="group.rows.length > 0" class="areas__rows">
@@ -114,7 +114,7 @@ const closed = computed(() => props.modules.filter((module) => !module.permitted
 <style scoped>
 .areas { display: grid; gap: var(--space-6); min-inline-size: 0; }
 .areas__group { display: grid; gap: var(--space-3); min-inline-size: 0; }
-.areas__head h4 { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
+.areas__head h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
 .areas__head i { inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--corner-mark); }
 .is-applicable .areas__head i { background: var(--sky); }
 .is-not_applicable .areas__head i { box-shadow: inset 0 0 0 2px var(--text-3); }

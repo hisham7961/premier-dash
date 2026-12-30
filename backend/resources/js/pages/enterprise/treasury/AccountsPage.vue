@@ -24,7 +24,7 @@ import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { onSignal } from '../../../lib/signal.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAccountActs } from '../../../composables/useAccountActs.js';
@@ -66,7 +66,7 @@ const heldRow = (account) => (one) => ({
     about: [
         one.about, accounts.value.length > 1 && account.name,
         inOneLine([word('since', { day: day(one.from_day) }), one.until_day ? word('until', { day: day(one.until_day) }) : word('noEnd')], locale.value),
-        one.paper && word('paper', { paper: one.paper }), one.is_left_out && word('leftOut'), word('recordedBy', { name: one.by ?? word('somebody') }),
+        one.paper && word('paper', { paper: asWritten(one.paper) }), one.is_left_out && word('leftOut'), word('recordedBy', { name: one.by ?? word('somebody') }),
         one.state === 'ended' && word('ended', { day: day(one.ended_at), name: one.ended_by ?? word('somebody'), why: one.ended_why }),
     ].filter(Boolean),
 });
@@ -111,7 +111,7 @@ const nothing = computed(() => {
           </template>
           <Tile v-if="first" v-bind="onSignal(mayDecide)" :title="word('movements')" :period="formatNumber(first.count, { locale })" :wide="12">
             <p class="first"><bdi>{{ first.one.words || kindOf(first.one) }}</bdi> <ViewFigure :metric="first.one.amount" signed /></p>
-            <p class="note">{{ word('at', { account: first.one.account.name, day: day(first.one.day) }) }}</p>
+            <p class="note">{{ word('at', { account: asWritten(first.one.account.name), day: day(first.one.day) }) }}</p>
             <template v-if="mayDecide" #foot><UiButton variant="primary" @click="say(first.one)">{{ word('say.act') }}</UiButton></template>
           </Tile>
         </Gripping>

@@ -51,8 +51,7 @@ const sides = computed(() => sidesOf(props.match, t, locale.value));
 </template>
 
 <style scoped>
-.match { display: grid; grid-template-columns: 40px 48px minmax(0, 5fr) minmax(0, 3fr) minmax(120px, auto); gap: var(--space-1) var(--space-3); align-items: start; padding-block: var(--space-4); padding-inline: var(--space-2) var(--space-4); border-block-start: 1px solid var(--line); }
-.match:first-child, .match.is-again { border-block-start: 0; }
+.match { display: grid; grid-template-columns: 40px 48px minmax(0, 5fr) minmax(0, 3fr) minmax(120px, auto); gap: var(--space-1) var(--space-3); align-items: start; padding-block: var(--space-4); padding-inline: var(--space-2) var(--space-4); }
 .match.is-again { padding-block-start: 0; }
 .match.is-ticked { background: var(--up); border-radius: var(--corner-inner); }
 .match__tick { display: grid; place-items: center; inline-size: 40px; min-block-size: 40px; margin-block-start: calc(var(--space-2) * -1); cursor: pointer; }

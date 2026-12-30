@@ -50,7 +50,7 @@ const beside = (part) => part.values.filter(({ value }) => String(value).trim().
   <EnterprisePage :title="thing ? say(thing.name) : word('pages.thing')" :subtitle="thing ? word('number', { number: thing.id }) : null">
     <template v-if="thing && mayDecide" #actions><UiButton size="sm" @click="join(thing)">{{ word('joinWith') }}</UiButton></template>
     <ResourceState :resource="answer" :rows="8" page>
-      <Gripping form="step" beside-first :wide="8" :rows="[320]">
+      <Gripping form="step" :beside-first="first !== null" :wide="8" :rows="[320]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('parts')" :wide="12" :grips="grips">
             <p class="count"><FigureText :value="thing.parts.length" kind="count" /><span>{{ tn('enterprise.links.madeOfOne', thing.parts.length) }}</span></p>
@@ -100,7 +100,7 @@ const beside = (part) => part.values.filter(({ value }) => String(value).trim().
 .note, .split p { margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .note a { color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; text-underline-offset: 3px; }
 .parts, .asked { margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.parts li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); padding-block: var(--space-4); border-block-start: 1px solid var(--line); }
+.parts li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); padding-block: var(--space-4); }
 .parts li.is-ticked { background: var(--up); border-radius: var(--corner-inner); }
 .parts__tick { display: grid; place-items: center; inline-size: 40px; min-block-size: 40px; cursor: pointer; }
 .parts__tick input { inline-size: 18px; block-size: 18px; accent-color: var(--lime-hue); }
@@ -115,8 +115,7 @@ const beside = (part) => part.values.filter(({ value }) => String(value).trim().
 .split { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-block-size: 40px; }
 .split p { margin: 0; font-size: var(--type-1); }
 .below { margin-block-start: var(--space-4); }
-.asked li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
-.asked li:first-child { border-block-start: 0; }
+.asked li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); }
 .asked a { flex: 1 1 200px; color: inherit; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .asked span { color: var(--text-2); }
 </style>

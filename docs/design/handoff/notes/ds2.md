@@ -87,3 +87,28 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - Not seen: the act that takes an incident was not pressed; the filters open in a hand; the pages failing, forbidden, on the first day; a late or measured remedy (the invented world has none; the page test holds the late one).
 - **Next: `incident`.** Thought: the black piece holds what was found and the figure behind it (`IncidentCourse`) on the days from the first sign to today, with what was done as marks on the same line; beside it on lime the one next step by state (take it; choose a way; begin; done; waits for approval), the other acts quiet. A chosen way takes the place of the comparison and folds it; else the ways lie beside each other, what decides first (brings, takes, risk, approval), the rest folded. The clues stand for and against on two sides of one line (`IncidentWhy`), usual ones without a chip. Findings, history and who else sees it are folded with their count. `/33` has nobody and ten findings of the past, `/6` is taken, `/94` has two chosen ways, `/57` put off, `/66` muted, `/14` settled.
 - Then `site`, `guard` (`OpenCounts` belongs to it), `guardian`, `analyses`.
+- RUN 52777595121 holds `incidents`, `remedies` and `analysis`; its words are still to be read. The seven older runs named above were not worked through either.
+
+## Judged on 30 December (judge-ds2): markets, partners, chances, papers, initiatives, forecasts
+
+- Twelve pages and what belongs to them passed. Back: `analyses` (not thought anew yet), `analysis` (a third of its lead is empty beside five suggestions, and where nothing is written every place says so in a sentence of its own), `ChanceList` (seventy rows and more repeat 35% known).
+- Mended: `PaperWaits next` puts the second open paper under the first; `MarketRanking` says why there is no score in large and holds how the order is made in a piece of its own; names in `WorkMonths` are whole; a folded row of `DataTable` without a state gives its second line the whole row; the amount of a line of a paper stands in the row in a hand.
+- No failed, forbidden or first-day state was opened by the judge. `chances.form.outcome`, `markets.form.enterGap`, `paper.leaveOut`, `points.form.*`, `OfferStock` and the kinds of analyses drawn by `MarketFields`, `PlaceMap`, `ScenarioCases`, `CapitalOptions`, `LaidAmounts`, `PointRows` were not judged.
+- 52747068502 (`opportunity`) ended in failure and told nothing: it is to be asked anew.
+- RUN 52785887844 holds `papers`, `paper`, `expansion`, `initiatives`, `forecasts` as mended, and `opportunity` anew; its words are still to be read.
+
+## Judged on 30 December, second round (judge-ds2): several companies, uses of capital, incidents, remedies
+
+- Passed: the five `portfolio…`, `capitalOptions`, `capitalOption`, `incidents`, with their parts and `RemedyTracks`. Back: `site`, `guard`, `guardian`, `incident` (not thought anew yet, no words), `remedies` (what waits for a yes has no lime and a due day that has passed is not told apart).
+- Mended: `CompareTable` gives its first column a ground only where it can scroll; the sentence of an incident is whole; what a bead of `WhoTheyAre` means is said in the key alone; `AskedFor` puts what is asked for before drafts; the pair of `capitalOptions` is as tall as its rows; laying an order no longer says "saved".
+- Reasons for 52752750979, 52777595121 and 52757300831 are in `known/strategy.ds2.json`. Left without one, and to be looked at: `portfolioCompare` (whole), the figures -10%, 10%, 20% "If this changes" of `capitalOption`, `incidents` with all rows on one page (65 rows before, 37 told now), `portfolioRecord` (the saved views).
+- Not opened: tying and untying two uses, changing a record or a use, a kept comparison, `OptionTies` with a tie in it, any failed, forbidden or first-day state.
+
+## Judged on 30 December, third round (judge-ds2): what was left of markets, papers and analyses
+
+- Passed: `MarketSeries`, `OfferStock`, `PaperWriting`, the tabs of `PaperMoney`, `leaveOut`, `answerCheck`, `openTitle`, `changeTitle`, and the six drawings of an analysis. The judge changed most of these far beyond a touch (all but `MarketSeries`, `leaveOut` and the tabs), so a second pair of eyes on them is worth more than usual.
+- Back for the maker's own words (`why`; the dialogs also `question` and `leads`): the six drawings of `plans/`, `openTitle`, `changeTitle`, `answerCheck`, `leaveOut`. Nothing else is asked of them; write with `line.mjs shared ds2 --same` so that the judgement stays.
+- Seen only with answers put in through the browser: `MarketFields` (the server fails, see above), `MarketSeries`, `OfferStock`, the second way of `PaperMoney`.
+- Written into `pd_ds2` by the API: three options on analysis 7, and one case of 6 replaced.
+- Meant to be gone: the list of options and of cases under their drawing (each opens under its bar, `LaidAmounts` `opens`), the table under the map, the seven "Change" of a paper being written (rows now), "Estimate" in every cell of the cases and of the options (once a column).
+- The empty growth-share analysis is still a large black piece with one sentence in it.

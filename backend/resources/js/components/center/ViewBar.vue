@@ -15,6 +15,7 @@ import { countryName } from '../../lib/countries.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import UiIcon from '../UiIcon.vue';
@@ -28,21 +29,25 @@ const props = defineProps({
     severalTakes: { type: Array, default: () => ['reports.view_combined'] },
     /** `(company, signal)`: what the filters of a company can be narrowed to, or null where the page has none of those. */
     askChoices: { type: Function, default: null },
+    /** Which companies there are is still on its way: each choice has its place, as wide as those the reader has by their own rights. */
+    coming: { type: Boolean, default: false },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const filters = useFilterStore();
 const [companyId, viewId] = [useId(), useId()];
 
 const SEVERAL = 'several';
+/** In a small window several companies are counted here, and named by the page that sets them side by side. */
+const narrow = useNarrow();
 const naming = ref(false);
 const narrowing = ref(false);
 
 const nameOf = (one) => inLocale(one, 'name', locale.value);
 const isSeveral = computed(() => props.page.of !== 'company' && props.store.group !== null);
 const mayCompare = computed(() => props.page.of !== 'company' && props.severalTakes.every((right) => auth.can(right))
-    && props.store.companies.filter(props.store.isOpenFor).length > 1);
+    && (props.coming ? auth.companies : props.store.companies.filter(props.store.isOpenFor)).length > 1);
 
 const told = (one) => {
     const company = nameOf(one);
@@ -50,13 +55,13 @@ const told = (one) => {
 
     return one.is_on ? company : t('strategy.web.view.companyOff', { company });
 };
-const options = computed(() => [
+const options = computed(() => (props.coming ? auth.companies.map((one) => ({ value: one.id, label: nameOf(one) })) : [
     ...(props.page.of === 'group' ? [] : props.store.companies.map((one) => ({ value: one.id, label: told(one) }))),
     ...(isSeveral.value ? [{
         value: SEVERAL,
-        label: t('strategy.web.view.severalNow', { companies: formatList(props.store.group.map((id) => nameOf(props.store.companies.find((one) => one.id === id))), locale.value) }),
+        label: t('strategy.web.view.severalNow', { companies: narrow.value ? tn('filters.nCompanies', props.store.group.length) : formatList(props.store.group.map((id) => nameOf(props.store.companies.find((one) => one.id === id))), locale.value) }),
     }] : []),
-]);
+]));
 
 function choose(chosen) {
     if (chosen === SEVERAL) return;
@@ -109,16 +114,16 @@ const words = computed(() => {
 
 <template>
   <section class="view" :aria-label="t('strategy.web.view.label')">
-    <BarField v-if="options.length > 0" :label="t('strategy.web.view.company')" :hint="hint" :for-id="companyId">
-      <UiSelect :id="companyId" :model-value="isSeveral ? SEVERAL : store.company?.id ?? ''" :options="options" @update:model-value="choose" />
+    <BarField v-if="options.length > 0" :label="t('strategy.web.view.company')" :hint="hint" :for-id="companyId" :coming="coming">
+      <UiSelect :id="companyId" :disabled="coming" :model-value="isSeveral ? SEVERAL : store.company?.id ?? ''" :options="options" @update:model-value="choose" />
     </BarField>
-    <BarField v-if="takes.length > 0" :label="t('strategy.web.view.shownFor')" :for-id="viewId">
+    <BarField v-if="takes.length > 0" :label="t('strategy.web.view.shownFor')" :for-id="viewId" :coming="coming">
       <button :id="viewId" type="button" class="view__open" aria-haspopup="dialog" @click="narrowing = true">
         <span class="view__words"><template v-for="(word, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ word }}</bdi></template></span>
         <UiIcon class="view__caret" name="down" :size="14" />
       </button>
     </BarField>
-    <InBar v-if="mayCompare" place="scope">
+    <InBar v-if="mayCompare" place="scope" :coming="coming">
       <UiButton class="view__beside" variant="ghost" :title="t('strategy.web.several.choose')" @click="naming = true"><UiIcon class="view__mark" name="beside" /><span>{{ t('strategy.web.several.choose') }}</span></UiButton>
     </InBar>
     <slot name="saved" :several="isSeveral" />

@@ -12,7 +12,12 @@
       "on": "2026-12-30",
       "words": "opened from the folded acts at the end of a line where rows are kept"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Two days side by side, and the line that the provider is not asked: only what was kept is taken in by the rules of today."
+    }
   },
   "dialog:enterprise.center.reading.chooseTitle@StreamList": {
     "rethought": {
@@ -27,7 +32,12 @@
       "on": "2026-12-30",
       "words": "Change was pressed at the end of the orders of a store"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Whether it is read, how often and from which day, filled with what stands; rhythm and day are there only while it is read, and the oldest day the provider gives is said under the field."
+    }
   },
   "dialog:enterprise.center.reading.chooseTitle@StreamList~2": {
     "rethought": {
@@ -42,7 +52,12 @@
       "on": "2026-12-30",
       "words": "read in the test that turns one off; on the invented shop the act stands at the end of each line"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "For what the connector no longer tells: no field, only that it is not read any more and that what came stays. Read by its words on an account whose connector is gone."
+    }
   },
   "dialog:enterprise.center.reading.compareTitle": {
     "rethought": {
@@ -57,7 +72,12 @@
       "on": "2026-12-30",
       "words": "opened from the folded acts at the end of a line, in the tests as well"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Says that the days are read once more in full and that what is no longer there is marked as gone, and asks whether that holds even where it is a great deal."
+    }
   },
   "dialog:enterprise.center.reading.daysTitle@StreamList": {
     "rethought": {
@@ -72,7 +92,12 @@
       "on": "2026-12-30",
       "words": "opened from the folded acts at the end of a line"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "First and last day of what is to be read stand empty side by side, for days somebody wants once more; the title names the kind of data and the press says what happens."
+    }
   },
   "dialog:enterprise.center.reading.daysTitle@StreamList~2": {
     "rethought": {
@@ -87,7 +112,12 @@
       "on": "2026-12-30",
       "words": "Read what is missing was pressed, dark, 1440"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "The same two days, filled with the gap from 2 to 5 December, so that reading what is missing is one press."
+    }
   },
   "dialog:enterprise.center.reading.now": {
     "rethought": {
@@ -102,7 +132,12 @@
       "on": "2026-12-30",
       "words": "Read now was pressed on the account of the tests, light"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Names the kind of data and the source it is read from, with one press. Nothing to fill in, and the answer says that the reading was asked for."
+    }
   },
   "dialog:enterprise.center.refused.leaveTitle": {
     "rethought": {
@@ -117,7 +152,12 @@
       "on": "2026-12-30",
       "words": "Leave out was pressed at 390, dark"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Names the row and why it was refused, asks for a reason and says that it stays out of every figure and that the reason stays with it. On a phone it is a sheet from below with field and presses in sight."
+    }
   },
   "dialog:enterprise.center.refused.play": {
     "rethought": {
@@ -132,7 +172,12 @@
       "on": "2026-12-30",
       "words": "Try again was pressed on the part of rows that were not taken in"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Names the row, or all of one reason together, and why it was refused; one press takes it in again and nothing is asked. For several the names stand in one line."
+    }
   },
   "dialog:enterprise.center.runs.goOn": {
     "rethought": {
@@ -147,7 +192,12 @@
       "on": "2026-12-30",
       "words": "seen on a halted reading added to the answers of the tests"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Two words and the kind of data: a halted reading goes on where it stopped. Small, because nothing is chosen and nothing is lost."
+    }
   },
   "dialog:enterprise.center.runs.stopTitle": {
     "rethought": {
@@ -162,7 +212,12 @@
       "on": "2026-12-30",
       "words": "seen on a reading under way added to the answers of the tests"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Names the kind of data of the reading and says that what it brought stays and that it can go on later from where it stood."
+    }
   },
   "dialog:enterprise.center.steps.takeBackTitle": {
     "rethought": {
@@ -175,6 +230,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "The press is coral and the company that loses the source is named; what was read for it stays and is said to stay."
     }
   },
   "dialog:enterprise.center.steps.whoseTitle": {
@@ -190,7 +250,12 @@
       "on": "2026-12-30",
       "words": "opened from the head of a source on its account, light, 1440"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "The company, the time zone and the currency of one source under its name; where an ended one stood by the same number it asks in the same form whether this goes on from it, so that nothing is counted twice."
+    }
   },
   "dialog:useMoneyActs.ask": {
     "rethought": {
@@ -203,6 +268,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "The two records are named by kind and number under the title, the reason is the only field, and that the money counts as one way from now on stands beside the button."
     }
   },
   "dialog:usePlayAgain.play": {
@@ -217,7 +287,12 @@
       "by": "dn2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "It asks the server first: where everybody has heard already it says so and offers only to close, with the event named under its title."
+    }
   },
   "dialog:useThingActs.ask": {
     "rethought": {
@@ -231,7 +306,26 @@
       "by": "dn2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "It repeats the question with both names, takes one sentence that stays with the decision, and says before the button that nothing changes in Odoo and that it can be taken back."
+    }
+  },
+  "part:enterprise/EnterprisePage": {
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Seen on every page judged here: the name in the bar, the way back with what is told of a record beside it, its acts at the end of that row. A state under it is a sentence and no second heading of the page."
+    }
+  },
+  "part:enterprise/StoppedWork": {
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Seen with the work of one company stopped (answer of the centre changed on its way) on matches and conflict, 1440 and 390, Arabic light and English dark, beside the release before: one low line under the way back, amber only on its mark, the company by name, that what was recorded stays readable and nothing new comes; it hides nothing, and at 390 the lime question still begins in the first window. A name ending in W.L.L. now closes its sentence once."
+    }
   },
   "part:enterprise/connect/DaysLine": {
     "rethought": {
@@ -242,6 +336,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "One length from the first day to today, with a dashed amber gap at the days that are missing and their dates under it. The gap from 2 to 5 December could be read without the words."
     }
   },
   "part:enterprise/connect/RefusedList": {
@@ -253,6 +352,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Rows that were not taken in are grouped by their reason with the count, so two rows with one fault are one thing to settle. Taking in again and leaving out stand at the row."
     }
   },
   "part:enterprise/connect/RunList": {
@@ -264,6 +368,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Each reading is a bar of what it saw with new and changed in words, its day at the end and End it or Go on only where that is possible. Amber where it broke off."
     }
   },
   "part:enterprise/connect/SourcesFound": {
@@ -276,7 +385,12 @@
       "by": "dn2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "What the provider showed after connecting stands as rows, each with whose it is and its press: the black one where nobody was named yet, a quiet one to change it, and Take back beside it."
+    }
   },
   "part:enterprise/connect/StreamList": {
     "rethought": {
@@ -287,6 +401,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Every kind of data has its length of days, its rhythm and the acts that fit it: reading what is missing comes forward only where a gap is, comparing and taking in again are folded under More."
     }
   },
   "part:enterprise/links/EvidenceLines": {
@@ -298,6 +417,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "A tick or a warning, the reason, and what both say: one value on the same line, two that differ under it. In the queue the values are for the ear, since both sides stand beside them."
     }
   },
   "part:enterprise/links/InHand": {
@@ -309,6 +433,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "The question in hand with its two names, the reason, the money and what a yes does not change, before the two answers. Without its acts while rows are ticked, so that there is one lime step."
     }
   },
   "part:enterprise/links/SaidValue": {
@@ -320,6 +449,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "A day, an amount and a word that two records say of themselves are each written as the page writes them, and hold their place at both ends of the thread at 390."
     }
   },
   "part:enterprise/links/SideNames": {
@@ -331,6 +465,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "One name shared by both sides is written once with both origins under it; two names stand in two columns. A second candidate for the same record is lighter by weight and colour and no longer by paling the whole."
     }
   },
   "part:enterprise/ties/SideLine": {
@@ -342,6 +481,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Kind, number as the way in, amount at the end, place and day under it: what the search found reads in one line on lime and on graphite."
     }
   },
   "part:enterprise/ties/TieList": {
@@ -353,6 +497,18 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Two records joined by a short thread with their amount and what speaks for it, and taking it apart under each; five stand and the rest open with a press, which keeps a payout of sixteen orders short."
+    }
+  },
+  "part:marks/Abacus": {
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Beads on a wire a consequence, those of one kind joined from wire to wire: sixteen, six, three and four of twenty read without counting, in the hue the ticks of the rows carry, and at 390 with the name over the wire."
     }
   },
   "part:marks/Twins": {
@@ -364,6 +520,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "How far one circle lies over the other is how sure it is; one circle after a yes, a broken ring where something speaks against it, an outline where no money is known. It reads at 22 in a row and at 56 on a lane, on black and on white."
     }
   },
   "steps:WhatItAsks": {
@@ -377,6 +538,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Numbered lines say where at the provider the right is given, and the rights themselves are chips that can be copied one by one; what must never be granted stands beside them."
     }
   },
   "web:enterprise.account": {
@@ -469,6 +635,17 @@
       "part:enterprise/connect/KeyOfAnAccount": "The right that ends first leads with its last day; it turns coral in its last week and carries the act that renews it.",
       "part:enterprise/connect/WhatPasses": "A thread for each kind of data from the provider through the ring of the account to the company: whole, late, with gaps, broken, stopped or never come.",
       "part:marks/Passing": "A thread for each kind of data through one gate: whole, late in dots, in pieces, cut before it, or an outline that never came."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is the state in one large word; its figures are the days under it, and the threads are as thick as the kinds they stand for."
+      }
+    ],
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Threads run from the provider through the account to the company and turn amber where days are missing or it stands still; the state is the largest word. The next step is on lime with its press, and on graphite for a reader who cannot take it. Seen healthy, with gaps, stopped, failing, disconnected and with its right ended."
     }
   },
   "web:enterprise.accounts": {
@@ -485,6 +662,17 @@
     },
     "with": {
       "part:enterprise/treasury/AccountCard": "It was a framed box with a table of one row and is a line of the leading piece: the free amount, its bar, then booked, restricted and the day."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The names of the bank and of the account stand over the first figure, which is lost without them."
+      }
+    ],
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "What is free in each bank account is the largest figure, over a bar in which the held part is amber and the estimate hatched. The next movement without an explanation is on lime with its act. Seen with several currencies, in both languages and sizes, and with no account at all."
     }
   },
   "web:enterprise.catalogue": {
@@ -501,6 +689,11 @@
     },
     "with": {
       "filter:CataloguePage": "The search and the area stand in one row between the board and the names, and the board itself sets the area too."
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "53 of 68 systems can be connected, and the dots of each area say where those are that cannot yet. Nineteen accounts read here stand on teal with the first names. Below, each provider says in three short lines what it tells and what it asks for; seen also with nothing connected."
     }
   },
   "web:enterprise.connect": {
@@ -520,6 +713,11 @@
         "words": "The way is one list beside the step in hand; its first step was opened again from it and corrected in the same place.",
         "looked": "dn2, by the button Change of the first step of account 30, Arabic, dark, 1440"
       }
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "The step in hand is a wide piece with its fields and one press, and the eight steps of the way stand beside it with what was given at each. Seen at steps two to eight: the fields of a key, the consent at the provider, the sources found, a page read for trying, and the end that leads to the account."
     }
   },
   "web:enterprise.connector.version": {
@@ -543,6 +741,11 @@
         "words": "The place by its name and the value beside it, under the kind of data it belongs to, so that a hundred lines are read as two short columns",
         "looked": "dn2 on version 5 of company 1 and with bver.mjs, both languages and grounds"
       }
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "A fan from the server to its five questions says whom this version asks, and the state beside it who wrote it and who agreed. The 164 new lines are one band by kind with a key, and server, questions and rights stand first in the list."
     }
   },
   "web:enterprise.connector.writing": {
@@ -604,6 +807,11 @@
         "words": "How much differs as a part of what was looked at, and the months as columns from left to right, where both were a list of figures in brackets",
         "looked": "dn2 with lk.mjs and the invented comparison in bw.mjs"
       }
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "The kinds of data being described are on one side and the fields of the one in hand on the other, with proposed lines marked and waiting for a yes. What still stops it from being handed in is told as a short list with the way to each place."
     }
   },
   "web:enterprise.connectors": {
@@ -621,6 +829,11 @@
     "with": {
       "dialog:enterprise.builder.list.begin": "The two names first, then the short name and the contract to begin with, which may stay empty; that no system is asked yet stands beside the button",
       "part:enterprise/builder/BeingWritten": "The papers in hand with where they came from and how many proposed lines wait; it takes the lead of the page while nothing is in force"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Connectors in force are plugs with a fan of the kinds they read; the one that waits for approval is on lime with its press. What is being written stands beside it with the lines that wait, and earlier versions are folded under. Seen full and with nothing written."
     }
   },
   "web:enterprise.consent": {
@@ -640,7 +853,12 @@
         "what": "old clothes",
         "why": "The answer of this page is a word and has no figure to lift."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "One sentence says what became of the consent, the drawing beside it shows threads that meet or are cut, and the one button goes on. Seen with an address that is not whole, in Arabic dark at 1440 and English light at 390; the page has one heading."
+    }
   },
   "web:enterprise.event": {
     "rethought": {
@@ -660,6 +878,11 @@
         "looked": "seen by a message, by a reading and with neither"
       },
       "part:enterprise/hub/TurnLines": "Done is a tick and a sentence; only what waits or was set aside says its state, why, and when it is tried again"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "The amount and the case lead, the two stations of its way run from left to right in both languages, and who heard stands beside with the one act. Its window says beforehand that nothing would come of playing it again and then asks nothing."
     }
   },
   "web:enterprise.events": {
@@ -684,6 +907,11 @@
         "words": "How many of the events reached the guardians, the employees or nobody, as bars",
         "looked": "it stands under the block of health on every filled list"
       }
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Thirty-six events are dots on the lanes of their sources and the days they came: the overdue payouts of one provider on the last day are seen as a crowd of amber before a row is read. Lane, cell and day narrow the rows. On a phone the lanes stand under their names, the month has its room, and the four choices lie behind one button."
     }
   },
   "web:enterprise.file": {
@@ -731,7 +959,16 @@
       "part:marks/Strokes": {
         "words": "A new drawing in place of the row of counts: one stroke is one line of the paper, so that how much of it is new, there already or left out is seen before a figure is read",
         "looked": "dn2 on files 1 and 5 of company 1 and with changed answers, up to 184,250 lines"
+      },
+      "dialog:enterprise.files.file.letGoTitle": {
+        "words": "Letting a file go deletes it, so it is asked once, with its name in the question and what happens to it beside the button.",
+        "looked": "judge-dn2 opened it at 1440 and 390 in both languages on 2026-12-30 and sent it with the answer held back"
       }
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "What a file holds is its own lines as strokes, new, there already and left out, with a statement as a thread that breaks where the balances do not join. What must be settled or confirmed stands on lime with its reason. Letting it go is asked once by name. Explaining the columns is a page of threads with what is still open beside it."
     }
   },
   "web:enterprise.files": {
@@ -768,7 +1005,12 @@
         "what": "old clothes",
         "why": "It is led by the name of the file that waits and by the lanes of days, not by a count; on a phone the count stands under that file"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Six sources on common days show what is taken in and up to when; the file that waits is lime in its lane and on the piece beside it, what is to be brought next stands under that. The rows carry kind and source under the name in a quiet weight, and with no file at all one act begins the page."
+    }
   },
   "web:enterprise.follows": {
     "rethought": {
@@ -785,6 +1027,11 @@
     "with": {
       "dialog:enterprise.hub.rules.title@FollowsPage": "Names the kind in its title and how grave it usually is under it, then what follows and from which severity on",
       "dialog:enterprise.hub.rules.title@FollowsPage~2": "Going back to the usual says that the choice of this company goes; it is opened beside the lead where the changed kinds are named"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Twenty kinds on three wires: that sixteen wake a guardian, six reach the brief and four are only written down is one look. Under it a tick per act instead of a sentence per row, and the window of a kind asks three ticks and a severity."
     }
   },
   "web:enterprise.holders": {
@@ -798,6 +1045,14 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "with": {
+      "part:enterprise/connect/SensitiveRights": "The count of sensitive rights is one length within all rights, and its press shows them alone; where nobody but the owners holds a right it stands beside the lead, else under the owners."
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "A line of 26 dots for each person shows at once who holds everything and who holds three rights, amber where one is sensitive. Pressing a person narrows the list below. Where only the owners hold rights they lead instead of a zero."
     }
   },
   "web:enterprise.hosts": {
@@ -822,6 +1077,17 @@
         "looked": "dn2, by Decline on the lime block, Arabic dark 1440"
       },
       "dialog:enterprise.center.hosts.dropTitle": "Names the server in its title and what it was for under it before it is taken away"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Where a server waits for this reader it leads on a phone, and its days are the first figure; how many may be asked follows under it."
+      }
+    ],
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Each server is a way with a gate in it, and the line is broken where the second person has not agreed. The one that waits stands on lime with 52 days as 52 dots and its three answers; for a reader who cannot decide the same piece is graphite."
     }
   },
   "web:enterprise.keeping": {
@@ -839,6 +1105,11 @@
     "with": {
       "dialog:enterprise.center.keeping.changeTitle": "Names the kind in its title, asks days and reason, and says beside the button that older data is deleted the next night",
       "dialog:enterprise.center.keeping.forgetTitle": "Opens with the way the person is known chosen by the row that was pressed; what goes, what stays and that it is final stand beside the act"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "How long data stays is one large answer, and 32 lengths under it show the shortened ones in amber. Forgetting a person stands apart on orchid with what it cannot undo and what stays by law. Seen for a company with three shortened lengths and one with none."
     }
   },
   "web:enterprise.match": {
@@ -866,7 +1137,12 @@
         "what": "old clothes",
         "why": "The page answers whether two are one; its lead is the pair of names and circles, and amounts are lines of the comparison."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Two suppliers face each other over a thread that is broken where they differ and whole where they agree, the difference first. Beside it what a yes would move, 90,052.950 in four rows, and the three answers; one that was answered says so and how it is taken back."
+    }
   },
   "web:enterprise.matches": {
     "rethought": {
@@ -896,7 +1172,12 @@
         "what": "old clothes",
         "why": "At 390 the question in hand leads with two names, and the money on it follows under why it is asked."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Every question is a pair of circles as large as the money on it and the closer the surer, so where an answer is worth most is seen at once; that one is on lime with yes, no and comparing. A lane that is not chosen steps back with its name readable, and the rows stand apart by room and not by rules."
+    }
   },
   "web:enterprise.messages": {
     "rethought": {
@@ -940,6 +1221,11 @@
         "words": "A secret that is missing, messages set aside, turned away, a provider gone quiet, an address that could be made: the first with its step, the rest as lines",
         "looked": "web-designer, in five states with answers of the tests"
       }
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "With four sources each is a lane with its address, its days and what it was turned away for; the secret that is missing leads on lime, and on amber without a button for a reader who may not enter it. With none that can tell, one sentence has the window and leads to the event page."
     }
   },
   "web:enterprise.money": {
@@ -962,7 +1248,12 @@
         "what": "old clothes",
         "why": "At 390 the search stands first, for whoever opens Follow the money on a phone has a number in hand; the count of tied records comes under it at 487 of 844."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Four lengths from the shop to the bank, one row a currency, hatched where a record is not tied yet: the 265 orders without a payment are seen as the gap they are. The number in hand is followed on lime and finds its order in place; a reader without the right to the sums keeps that search."
+    }
   },
   "web:enterprise.money.way": {
     "rethought": {
@@ -975,6 +1266,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Order, payment, parcel and payout on one thread that breaks before the bank movement that is only asked, with yes and no on lime and the difference on coral. The way stands in the middle of its piece beside those two; under it the three amounts of the sale as lengths and why each tie was made."
     }
   },
   "web:enterprise.provider": {
@@ -988,6 +1284,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "What a provider tells is five lengths of the days it goes back, with the form to connect it on lime beside them. A reader without the right has the lengths over the whole width and one line on who connects. Seen for a shop, for one not built yet and for a bank without an interface."
     }
   },
   "web:enterprise.source": {
@@ -1010,6 +1311,11 @@
     ],
     "with": {
       "tabs:SourcePage.part": "Readings, or the rows that were not taken in with their count; the address keeps which one is open"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Shows where one source read through another company stands: up to when it is whole, what is not read, and the account whose right it uses. The days are one length for each kind of data; acts that belong to the other company are named and not offered."
     }
   },
   "web:enterprise.stops": {
@@ -1044,7 +1350,12 @@
         "what": "old clothes",
         "why": "On a phone what is stopped stands first and is led by its name and not by a figure; the count of accounts read follows it"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "What is stopped is on amber with its reason in quotes, who stopped it, since when and until when, each with its own press. Sockets beside it show which accounts are read. Earlier stops are short bars on one line of time. Seen with two stops, none, and no account."
+    }
   },
   "web:enterprise.thing": {
     "rethought": {
@@ -1063,6 +1374,11 @@
         "words": "The decisions with who, when and why, the way back beside each that still allows it",
         "looked": "seen with a joining by a person and a link by a rule"
       }
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "The records a thing is made of lead, each with where it is from and how it came to belong, at 390 too where nothing is asked; an open question takes the first place there and on lime beside them on a desk. That nobody has decided anything is one sentence."
     }
   }
 }

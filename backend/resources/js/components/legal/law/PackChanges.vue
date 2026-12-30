@@ -57,6 +57,9 @@ const rows = computed(() => moved.value.map((row) => ({
 
 <style scoped>
 .flat { --table-ground: transparent; --table-inset: 0px; }
+/* Rules that say one line each stand beside each other where there is room, and a long one takes its column alone. */
+.flat :deep(.rows) { columns: 3 22rem; column-gap: var(--space-6); }
+.flat :deep(.rows__row) { break-inside: avoid; }
 .against { min-width: 12rem; }
 .same { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

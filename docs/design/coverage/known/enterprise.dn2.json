@@ -1,0 +1,242 @@
+{
+  "reasons": [
+    {
+      "page": "^enterprise\\.(connect|consent|catalogue|provider|account|accounts|source|holders|hosts|keeping|stops|events|event|messages|follows|files|file|matches|match|thing|cases|case|money|money\\.way|tolerances|authority|conflict|questions)$",
+      "what": "^\"(الشركات المعروضة: .*|اليوم|أمس|آخر (7 أيام|(14|30|60|90|180|365) يوماً)|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات|Cedarline (Medical Supplies|Trading FZ|Laboratories)|تطبيق|إلغاء)\" \\(button\\)|^\"(غير )?شامل الضريبة\" \\(tab\\)|^\"عملة التقارير\" \\(choice\\)|^(7 \"آخر أيام\"|(14|30|60|90|180|365) \"آخر يوماً\")|^الفترة$|^الافتراضية — |^تغيير الشركات التي تشملها الأرقام$|^\"إلغاء\"|^\"(اليوم|إلغاء|كل الشركات|الشركات المعروضة: [^\"]*)\" is \"|^(14|30|60|90|180|365) figures? called|^\\d+ figures called \"آخر يوماً\"|^PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
+      "why": "Nothing on this page follows the days, the currency or the tax, so the bar does not ask for them. Whose page it is stands in the command bar, by the name the center knows, and goes with every question; no choice of companies is stored first."
+    },
+    {
+      "page": "enterprise.catalogue",
+      "what": "^\"a row\" to /enterprise/integrations/catalogue/|connectors/amazon_seller",
+      "why": "A provider is a name in its area and the name is the link to its page: pressed on 2026-12-30, it opens the same address and asks the same."
+    },
+    {
+      "page": "enterprise.catalogue",
+      "what": "^the column \"(المزود|يقدم|Provider|Tells)\" of the table ",
+      "why": "The seven tables became one board and the names under it. A provider stands by its name in its area, and what it tells stands under the name without a heading for it."
+    },
+    {
+      "page": "enterprise.catalogue",
+      "what": "^(طلبات المتجر|الإعلانات حسب اليوم|دفعات العملاء|الاشتراكات|باقات الاشتراك|Orders of a store|Advertising by day|Payments of customers|Subscriptions|Subscription plans)[،,] ",
+      "why": "Of what a provider tells the first two are named and the rest counted; all of them stand on its own page with how far back each goes, one press away by its name."
+    },
+    {
+      "page": "enterprise.provider",
+      "what": "^(في Seller Central|In Seller Central)|^inventory_and_order_tracking, ",
+      "why": "The same words, step by step: what was one long sentence is a numbered way under \"Where the right is given\", and each right to give is a pill of its own to be compared with the page of the provider."
+    },
+    {
+      "page": "enterprise.provider",
+      "what": "^the column \"(نوع البيانات|الجديد|Kind of data|New)\" of the table ",
+      "why": "The table became bars: the kind of data is the name over its bar, how far back it goes its length and its figure, and how what is new comes stands under it."
+    },
+    {
+      "page": "enterprise.consent",
+      "what": "^(هذا العنوان غير مكتمل\\. اذهب|This address is not whole\\. Go)",
+      "why": "The same words in two parts: that the address is not whole is the large sentence, and what to do now stands under it over the button."
+    },
+    {
+      "page": "enterprise.accounts",
+      "what": "treasury/movements\\?|^بطاقة$",
+      "why": "The account, the state and the pages are chosen under \"What was it?\" as before and ask the same address; pressed on 2026-12-30. How a movement came stands beside its account and its day, in the row the page holds it in."
+    },
+    {
+      "page": "enterprise.holders",
+      "what": "^الصلاحية$|^the column \"الصلاحية\"|^the table \"(الصلاحية|Right)\" had 26 rows",
+      "why": "The twenty-six rights stand in two groups, what may be seen and what may be done, ten and sixteen, each with its name, what it allows and who differs from the usual; the matrix over them holds all twenty-six for each person."
+    },
+    {
+      "page": "enterprise.keeping",
+      "what": "^the table \"(ماذا|What)\" had 32 rows|^\"اليوم\" is \"غيّر",
+      "why": "The thirty-two kinds stand in six groups, each with its line and its press that changes it; the first group alone is counted here. On a phone a group opens with a press and says how many it holds."
+    },
+    {
+      "page": "enterprise.stops",
+      "what": "^(لا شيء موقوف\\. كل شيء|Nothing is stopped\\. Everything)",
+      "why": "Two stops stand in the world that was opened, so the page tells them. With none it leads with how many accounts are read and what can be stopped."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(كل يوم|every day)|^\\d{4}-\\d\\d-\\d\\d \"(المرتجعات والإلغاءات|التحويلات والتسويات|كل يوم)|^\"لا تقرأه بعد الآن\", |^\\d\\d:\\d\\d \"|^\\d{4}-\\d\\d-\\d\\d \"[^\"]*\", \\d+ times",
+      "why": "The kinds of a source stand on the same days: how often, up to when and the first day are said once over them or at the end of the axis, where each kind repeated them. Each kind keeps its own act."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(ما فيه|What stands in it|يُقرأ لشركته|المزود|Provider)$",
+      "why": "The part is called \"What is read\". That a source is read for its company is the usual state and is not said; the provider is named at the beginning of the threads, over the end that is its own."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^the column \"(ماذا|ما وصل|متى|What|What came|When)\" of the table \"(القراءات|Readings)\"|\"(متى|When)\" stands under another name|\"الإصدار\" stands under another name",
+      "why": "A reading is a line with a bar of what it brought: its kind by name, what was seen, new and changed under the bar, and the day at the end of the line."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(ما يُقرأ: |لمن |استرداد )|^لم يعد الموصل يقدّم هذا|^(التوقيت الذي تبدأ|فقط حيث لا يذكرها)|^لا يُقرأ منه شيء بعد الآن|^اختر$|^\"حدد لمن هو\"|^\"(التوقيت \\*|العملة)\" \\(text\\)|^\"الشركة \\*\" does not offer|^\"(غيّر|استرده)\" is \"",
+      "why": "The three windows of a source are opened by the act that names it, \"Change: NAME\", \"Take back: NAME\" and \"Do not read it any more\": each was pressed on 2026-12-30 and holds the same title, words, fields and companies."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(هذه الصفوف وصلت|أُدخلت كل الصفوف)|^\"الحالة\" does not offer|(refused-rows|runs)\\?account=",
+      "why": "The part \"Not taken in\" and the part of readings were opened on 2026-12-30: the same words, the same states to choose from, and the same address is asked."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(أسئلة اليوم|لا يحدد المزود حداً لليوم\\.|التكلفة|السؤال لا يكلف شيئاً لدى المزود\\.|الموصل|الإصدار #|ثبت على إجابات حقيقية|لم يقل أحد بعد إن صفحة منه صحيحة\\.)$",
+      "why": "All of it stands in the part \"Right and limits\", opened on 2026-12-30: the questions of the day, what asking costs, the version of the connector and what is proven of it."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(أُسند مصدر إلى شركة|نُظر في محتوى الحساب|أُعطيت صلاحية|بُدئ)$",
+      "why": "What was changed on an account is a part of its own, \"What was changed\", with each step, who took it and when."
+    },
+    {
+      "page": "enterprise.accounts",
+      "what": "^POST /enterprise/companies/\\d+/treasury/(accounts/\\d+/(restrictions|journal)|restrictions/\\d+/end|movements/\\d+/said)",
+      "why": "All four were pressed and filled in by hand on 2026-12-30: restricting an amount, connecting a journal, ending a restriction and saying what a movement was send the same addresses with the same fields. The company goes in the address of the question; the choice of companies for all pages does not."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^\"(Change|Take back)\" is \"(Change|Take back): |^\"استرده\", ",
+      "why": "The act of a source is called by its word and the name of the source for whoever hears the page; the word on the button is the same."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(آخر قراءة ناقصة|Last reading incomplete|Returns and cancellations|Payouts and settlements|every dayComplete up to|Example head of connections)\"",
+      "why": "Up to when a source is complete and its first day are said once over and under the lines of its kinds, where each kind said them again; who asked for the readings is said once over the list and the day of each stands at its end."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^\"(لا تقرأه بعد الآن|استرده)\"",
+      "why": "Each act of a source and of a kind of data is called by its word and the name of what it is for, so the bare word is counted once less; all of them stand on the account whose connector is gone, and each was opened there by hand on 2026-12-30."
+    },
+    {
+      "page": "^enterprise\\.event$",
+      "what": "^(المعروف عنه|What is known of it)$",
+      "why": "What the event is about is the first thing of the lead: its case or record by name, with its amount as the large figure under it."
+    },
+    {
+      "page": "^enterprise\\.event$",
+      "what": "^(عُلم به في |Learned of at )",
+      "why": "The moment it was learned of stands under the second station of its way, \"Told as an event\", without a sentence of its own."
+    },
+    {
+      "page": "^enterprise\\.event$",
+      "what": "^(المبلغ|Amount)$|\"(المبلغ|Amount)\" stands under another name: \"(فرق|Case)\"|^\\d+ \"(فرق|Case)\"",
+      "why": "The amount is the large figure of the lead and carries its currency, so it has no label; the number of the case is its name directly over it."
+    },
+    {
+      "page": "^enterprise\\.events$",
+      "what": "^(ما يُقرأ|السبب|طريقة الدفع|النوع|What is read|Reason|Way of paying|Kind): ",
+      "why": "The same value stands under the name of the event without the word before it: \"Case 27, Payout and bank, It cannot be told yet\"."
+    },
+    {
+      "page": "^enterprise\\.events$",
+      "what": "^(المبلغ|Amount): |^the column \"(مضمونه|What it says)\" of the table |^Case #",
+      "why": "The amount is a column of its own, set as a figure, and the rest of what an event says stands under its name."
+    },
+    {
+      "page": "^enterprise\\.events$",
+      "what": "^\"(ما يترتب|What follows)\" \\((button|link)\\)",
+      "why": "The way to what follows is the round button of \"Who heard\" in the first window; pressed on 2026-12-30, it opens the same address."
+    },
+    {
+      "page": "^enterprise\\.follows$",
+      "what": "^(كالمعتاد|As usual)$",
+      "why": "That a kind follows the usual rule was said on every row. \"Whose choice\" beside the lead says it once for all of them and counts those that were changed."
+    },
+    {
+      "page": "^enterprise\\.follows$",
+      "what": "^\"(ابتداءً من|يترتب عليه|From|Sets off)\" is no column of the table \"(ما يترتب|What follows)\"",
+      "why": "What an event sets off is a tick under each of the three things it can set off, and from which severity is said once over the rows where they agree."
+    },
+    {
+      "page": "^enterprise\\.follows$",
+      "what": "^PUT /enterprise/companies/\\d+/event-follows/",
+      "why": "Pressed on 2026-12-30: the same address with the same fields. The company goes in the address and is named once; the choice of companies for all pages no longer does."
+    },
+    {
+      "page": "^enterprise\\.match$",
+      "what": "^the column \"(الآخر|هذا|The other one|This one)",
+      "why": "The table of both sides became the two circles with a side at each end: the name, where it stands and its number under each, and what they say over one thread a line."
+    },
+    {
+      "page": "^enterprise\\.match$",
+      "what": "^POST /enterprise/companies/\\d+/matches/\\d+/confirm",
+      "why": "The way of saying yes was gone through on 2026-12-30: the same address with the version and the reason. The world of the later proof offers another question under this number."
+    },
+    {
+      "page": "^enterprise\\.matches$",
+      "what": "^GET /enterprise/companies/\\d+/matches\\?",
+      "why": "Each of the three choices over the rows was made on 2026-12-30 and asks the same address with the same word; the company is named once instead of the choice for all pages."
+    },
+    {
+      "page": "^enterprise\\.messages$",
+      "what": "^(العناوين|ما وصل|لم تصل أي رسالة بعد\\.|Addresses|What came|No message came yet\\.|Everything|لا شيء يطابق هذا الاختيار\\.)$|^\"(الحالة|State)\" \\(choice\\)|^\"عرض الكل\" \\(button\\)|/messages\\?.*state=dropped",
+      "why": "No source of the invented world can tell by itself, so one sentence speaks for the whole page. As soon as one can, the addresses, the messages and the choice of their state stand there; looked at with four sources on 2026-12-30."
+    },
+    {
+      "page": "^enterprise\\.file$",
+      "what": "^(يحتوي|Holds|الأيام|Days)$|\"(الأيام|Days)\" stands under another name: \"(أسطر مقروءة|Lines read)\"",
+      "why": "What the file holds is the title of the lead, and its days stand under the count of lines without a label."
+    },
+    {
+      "page": "^enterprise\\.file$",
+      "what": "^(السبب|Why)$",
+      "why": "Why it was taken back stands as a sentence at that step of its course."
+    },
+    {
+      "page": "^enterprise\\.thing$",
+      "what": "^(مرجّح|Likely|The same name)$",
+      "why": "How sure a record is, is its two circles, and said for whoever hears the page; the word stands where a record differs from the usual. Why a question is asked stands on the piece in hand and on its own page."
+    },
+    {
+      "page": "^enterprise\\.money$",
+      "what": "^(كم من المال مرتبط|How much of the money is tied)$|^(من # إلى # ?\\. المبالغ|From # to # ?\\. Amounts)|^the column \"(البيان|الكل|المرتبط|لا يمكن ربطه|What|All|Tied|Cannot be tied)\" of the table ",
+      "why": "The table became the way from the shop to the bank: each kind a length, filled as far as it is tied, with the whole and the count of records under it; the days stand beside the title."
+    },
+    {
+      "page": "^enterprise\\.money$",
+      "what": "\"(من إلى المبالغ وتحتها عدد السجلات|الكل|المرتبط|لا يمكن ربطه|From to Amounts.*|All|Tied|Cannot be tied)\" stands under another name",
+      "why": "The same figure under the length of its kind: \"of\" the whole, \"of … tied\" for the records, or \"all records tied\" where nothing is missing."
+    },
+    {
+      "page": "^enterprise\\.events$",
+      "what": "^GET /enterprise/companies/\\d+/events(\\?|/\\d+\\?)|^\"a row\" to /enterprise/events/\\d+",
+      "why": "Every choice over the rows was made on 2026-12-30, at 1440 and at 390, and the first event opened by its name: the same addresses are asked with the same words, the company named once instead of the choice for all pages."
+    },
+    {
+      "page": "^enterprise\\.events$",
+      "what": "^تمّ$",
+      "why": "What nearly every row repeats, that it is done, is said once beside the count over the rows."
+    },
+    {
+      "page": "^enterprise\\.events$",
+      "what": "^\"(المصدر|Source)\" \\(choice\\)",
+      "why": "On a phone the source is chosen in the sheet the button of the filters opens, with the other choices; opened and chosen there on 2026-12-30."
+    },
+    {
+      "page": "^enterprise\\.money$",
+      "what": "^(How much hangs together|None|لا شيء)$|^the table \"(كم من المال مرتبط|How much hangs together)\" had 12 rows",
+      "why": "The twelve rows are twelve lengths: five stand beside the way, the others on it by currency. A kind that lacks nothing says \"all records tied\" and has no \"None\"."
+    },
+    {
+      "page": "^enterprise\\.money$",
+      "what": "^\\d+(\\.\\d+)? \"Tied\"$",
+      "why": "Where all of a kind is tied, the whole and the tied part were one figure said twice; it stands once with \"all records tied\" under it."
+    },
+    {
+      "page": "^enterprise\\.money$",
+      "what": "^GET /enterprise/companies/\\d+/money/find\\?",
+      "why": "A number was looked for on 2026-12-30 by the owner and by a reader who may not see how much is tied: the same address with the number, and the record it belongs to."
+    }
+  ],
+  "faults": [
+    {
+      "page": "^enterprise\\.account$",
+      "kind": "code",
+      "what": "\"invented_[a-z]+\"",
+      "why": "The provider of this account is not in the list of known ones, so the server knows it by its key alone and sends that as its name. One that is known is called by its name."
+    }
+  ]
+}

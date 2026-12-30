@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useSlidingMark } from '../composables/useSlidingMark.js';
 
 const props = defineProps({
-    modelValue: { type: [String, Number], required: true },
+    modelValue: { type: [String, Number, Boolean], required: true },
     options: { type: Array, required: true }, // [{ value, label }]
     ariaLabel: { type: String, default: null },
 });

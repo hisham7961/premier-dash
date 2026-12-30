@@ -127,7 +127,7 @@ watch(() => marks.value.map(({ mark }) => mark), (now, was) => {
 <template>
   <ChartFrame v-bind="frameOf(props)" v-model:compare="compare" :quiet="quiet" :legend="legend" :notes="notes" :table="table" :can-compare="hasBefore" :height="height" :state="state === 'ready' && items.length === 0 ? 'empty' : state">
     <div ref="host" :style="toneOf(hue)">
-      <Plot v-model:at="here" :count="drawn.length" :height="height" :scale="scale" :tick="axis && !quiet ? (value) => say.tick(hasUnder ? Math.abs(value) : value) : null" :names="drawn.map((one) => one.short ?? one.name)" :read="read" :to="(index) => drawn[index]?.to ?? null" :label="label || title || ''" :is-time="isTime" :rests="at === null" :head="quiet ? 34 : 44" :top="quiet ? () => 0 : top" stays>
+      <Plot v-model:at="here" :count="drawn.length" :height="height" :scale="scale" :tick="axis && !quiet ? (value) => say.tick(hasUnder ? Math.abs(value) : value) : null" :names="drawn.map((one) => one.short ?? one.name)" :read="read" :to="(index) => drawn[index]?.to ?? null" :label="label || title || ''" :is-time="isTime" :rests="at === null" :head="quiet ? 34 : 44" :top="top" stays>
         <template #default="{ found, width, asked }">
           <div class="cols" :class="{ 'is-asked': asked }" :style="{ '--round': `${roundness(drawn.length, width)}px`, '--thick': `${thickness(drawn.length, width)}px` }">
             <span v-for="(one, index) in marks" :key="index" class="col" :class="{ 'is-at': index === found, 'is-found': index === found && asked }" :style="{ '--n': drawn.length > 40 ? index / 6 : index, ...(one.colour ? toneOf(one.colour) : {}) }">

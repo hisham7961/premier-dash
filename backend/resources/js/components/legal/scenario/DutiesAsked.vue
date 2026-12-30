@@ -67,14 +67,14 @@ const silences = computed(() => [...new Set(unwritten.value.map((entry) => words
   <SheetPart v-if="ruled.length > 0 || ruledOut.length > 0" :title="t('legal.scenario.duties')">
     <div v-if="ruled.length > 0" class="duties" :class="{ 'duties--both': subjects.length > 0 && unsettled.length > 0 }">
       <div v-if="subjects.length > 0" class="duties__yes">
-        <h4 class="duties__stands">{{ t('legal.scenario.applies.yes') }}</h4>
+        <h3 class="duties__stands">{{ t('legal.scenario.applies.yes') }}</h3>
         <section v-for="subject in subjects" :key="subject.key">
           <h5 v-if="subject.name">{{ subject.name }}</h5>
           <ul><li v-for="row in subject.rows" :key="row.key"><b>{{ isolateFigures(nameIn(row.name)) }}</b><span v-for="line in row.says" :key="line">{{ isolateFigures(line) }}</span></li></ul>
         </section>
       </div>
       <div v-if="unsettled.length > 0" class="duties__open hue-amber">
-        <h4 class="duties__stands">{{ t('legal.scenario.applies.unknown') }}</h4>
+        <h3 class="duties__stands">{{ t('legal.scenario.applies.unknown') }}</h3>
         <ul><li v-for="row in unsettled" :key="row.key"><b>{{ isolateFigures(nameIn(row.name)) }}</b><span v-for="line in [...row.says, row.about].filter(Boolean)" :key="line">{{ isolateFigures(line) }}</span></li></ul>
       </div>
     </div>

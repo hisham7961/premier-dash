@@ -607,7 +607,8 @@ final class FilingRegisterTest extends TestCase
         self::assertCount(1, $sheets);
 
         foreach ($sheets as $rows) {
-            self::assertSame(ArtifactClass::describe(ArtifactClass::DRAFT)['en'], $rows[0][0]);
+            // Its name, and nothing between that and what it is not.
+            self::assertSame(ArtifactClass::describe(ArtifactClass::DRAFT)['en'], $rows[1][0]);
             // A line without its figure is a cell that says so. It is not an empty one, and it is not nought.
             $blank = array_values(array_filter($rows, static fn (array $row): bool => ($row[0] ?? '') === 'D1'))[0];
             self::assertStringContainsString('Not filled in', implode(' ', $blank));

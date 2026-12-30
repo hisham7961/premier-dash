@@ -204,7 +204,7 @@ async function readAgain() {
 .question .question__words { max-inline-size: 30ch; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: pretty; }
 .question .question__when { margin-block-end: var(--space-2); }
 .question__when :deep(*) { font-size: var(--type-3); }
-.question .question__over { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.question .question__over { margin-block-start: var(--space-3); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .question .question__because { margin-block-start: var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .question__over ~ .question__words { margin-block-start: var(--space-5); font-size: var(--type-4); font-weight: var(--weight-name); }
 .question__days { margin-block: var(--space-6) var(--space-5); }

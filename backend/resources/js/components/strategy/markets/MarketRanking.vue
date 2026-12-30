@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Markets by how they stand to each other, and why: what is known of each lies beside the others, and the one that is pressed is read next
- * to it on the signal, with what would have to turn out true and what the compliance center holds under both. One whose score cannot be
+ * to it on the signal, with what would have to turn out true. How the order is made stands under that, and what the compliance center holds under both. One whose score cannot be
  * worked out stays, with the reason, and has no place in the order.
  */
 import { computed, ref } from 'vue';
@@ -41,27 +41,27 @@ const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
 
 <template>
   <div v-if="open" class="ranking">
-    <Gripping form="step" :wide="8" :rows="[230, 120]">
+    <Gripping form="step" stacked :wide="8" :rows="[230, 120]">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="t('strategy.markets.expansion.ranking')" :wide="12" :grips="grips">
           <MarketWeave :markets="markets" :chosen="open.market.id" @choose="chosen = $event" />
-          <template #foot><p class="note">{{ notes.join(' ') }}</p></template>
         </Tile>
       </template>
       <template #beside="{ grips }">
         <Tile rank="signal" class="why" :title="nameOf(open.market)" :to="`/strategy/markets/${open.market.id}`" :wide="12" :grips="grips" aria-live="polite">
-          <p class="why__figure"><template v-if="points !== null"><bdi class="why__points">{{ isolateFigures(t('strategy.parts.score.of', { value: points })) }}</bdi></template><template v-else><b class="big num">{{ isolateFigures(shareOf(open.score.coverage, locale)) }}</b><span>{{ word('isKnown') }}</span></template></p>
-          <p v-if="points === null">{{ isolateFigures(sentenceOf(open.score.why_none, locale) ?? word('noScore')) }}</p>
-          <template v-else><p v-if="spanOf(open)">{{ isolateFigures(spanOf(open)) }}</p><p>{{ isolateFigures(word('knownIs', { share: shareOf(open.score.coverage, locale) })) }}</p></template>
+          <p v-if="points === null" class="why__none">{{ isolateFigures(sentenceOf(open.score.why_none, locale) ?? word('noScore')) }}</p>
+          <p v-else class="why__figure"><bdi class="why__points">{{ isolateFigures(t('strategy.parts.score.of', { value: points })) }}</bdi></p>
+          <template v-if="points !== null"><p v-if="spanOf(open)">{{ isolateFigures(spanOf(open)) }}</p><p>{{ isolateFigures(word('knownIs', { share: shareOf(open.score.coverage, locale) })) }}</p></template>
           <p v-if="open.assumed_parts.length > 0">{{ word('assumed', { parts: formatList(open.assumed_parts.map(partName), locale) }) }}</p>
           <SaidLines class="why__holds" :said="open.has_to_hold" :title="open.has_to_hold.length > 0 ? t('strategy.markets.market.hasToHold') : null" />
         </Tile>
       </template>
+      <Tile :title="word('order')" :wide="12">
+        <p class="note">{{ notes.join(' ') }}</p>
+        <ScoreCard :key="open.market.id" class="parts" parts-only :title="nameOf(open.market)" :score="open.score" :name-of="partName" />
+      </Tile>
     </Gripping>
-    <CenterRegion :title="t('strategy.markets.market.law')" :subtitle="formatFacts([nameOf(open.market), day ? formatDate(day, locale) : null], locale)">
-      <LawCard :standing="open.law" />
-      <ScoreCard :key="open.market.id" class="parts" parts-only :title="nameOf(open.market)" :score="open.score" :name-of="partName" />
-    </CenterRegion>
+    <CenterRegion :title="t('strategy.markets.market.law')" :subtitle="formatFacts([nameOf(open.market), day ? formatDate(day, locale) : null], locale)"><LawCard :standing="open.law" /></CenterRegion>
   </div>
 </template>
 
@@ -70,7 +70,7 @@ const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .why p { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .why .why__figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
-.why__figure b { font-size: var(--type-7); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.why .why__none { margin-block-end: var(--space-3); font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .why__points { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .parts { margin-block-start: var(--space-4); }
 .why .why__holds { margin-block-start: var(--space-4); }

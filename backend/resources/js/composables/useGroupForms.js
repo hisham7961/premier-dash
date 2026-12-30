@@ -66,7 +66,7 @@ export function useGroupForms(scope, done) {
 
     /** Laid in an order on the page. It asks and writes nothing. */
     const order = (held, weights, go) => dialog.ask({
-        title: word('orderTitle'), body: word('orderBody'), action: word('orderAct'), after: () => {},
+        title: word('orderTitle'), body: word('orderBody'), action: word('orderAct'), said: t('strategy.group.capital.laid'), after: () => {},
         held: { ...held, ...weightsHeld(held?.weights ?? weights) },
         fields: [...orderFields(), ...weightFields()],
         send: async (body) => { await go({ currency: body.currency.toUpperCase(), available: body.available, weights: weightsOf(body) }); return {}; },

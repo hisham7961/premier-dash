@@ -46,8 +46,8 @@ onMounted(async () => {
 <template>
   <EnterprisePage :title="word('title')">
     <!-- What is under way has the shape of the page it leads to; what went wrong says first that nothing was lost. -->
-    <div v-if="refused === null" role="status"><StateBlock state="loading" :title="word('works')" shape="links" page /></div>
-    <StateBlock v-else state="error" :retryable="false" :title="refused.title" :body="refused.body" shape="links" page>
+    <div v-if="refused === null" role="status"><StateBlock state="loading" :title="word('works')" shape="links" /></div>
+    <StateBlock v-else state="error" :retryable="false" :title="refused.title" :body="refused.body" shape="links">
       <UiButton v-if="onward" variant="primary" :to="onward">{{ word('again') }}</UiButton>
       <OpenableLink v-else to="/enterprise/integrations">{{ word('home') }}</OpenableLink>
     </StateBlock>

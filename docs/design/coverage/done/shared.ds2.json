@@ -10,6 +10,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Name, kind, what it is about and why: five boxes, the rest named on its fold, and that it begins at the first stage beside the press."
     }
   },
   "dialog:strategy.chances.form.countedNote": {
@@ -24,7 +29,12 @@
       "by": "ds2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "It carries the name of the measure, Pharmacies that ordered, asks for day, figure and way of counting, and warns that it cannot be changed."
+    }
   },
   "dialog:strategy.chances.form.evidence": {
     "rethought": {
@@ -38,7 +48,12 @@
       "by": "ds2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Two answers only, what was seen and whether it speaks for or against; that name and day are kept is said beside the press."
+    }
   },
   "dialog:strategy.chances.form.join": {
     "rethought": {
@@ -52,7 +67,12 @@
       "by": "ds2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The chance that would close is named under the title, and the foot says where it points afterwards and that its evidence stays."
+    }
   },
   "dialog:strategy.chances.form.outcome": {
     "rethought": {
@@ -77,7 +97,12 @@
       "by": "ds2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Owner, step and two days, filled with what holds now, wide as four boxes need; at 390 a sheet from below with both presses in reach."
+    }
   },
   "dialog:strategy.chances.form.sayMoney": {
     "rethought": {
@@ -91,7 +116,12 @@
       "by": "ds2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Least and most stand on the first line with 30,000 and 52,000 in them, and the foot says that a range is more honest than one amount."
+    }
   },
   "dialog:strategy.chances.form.task": {
     "rethought": {
@@ -105,7 +135,19 @@
       "by": "ds2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "What, more, who and by when in four boxes over the tasks it adds to, with the words that a task approves nothing."
+    }
+  },
+  "dialog:strategy.chances.paper.leaveOut": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "With a partner is named in the question, that it goes from the draft alone and kept versions stay is said in one line, and the red act says what it does. A small window on the desk, a sheet from below at 390."
+    }
   },
   "dialog:strategy.chances.write.first": {
     "rethought": {
@@ -119,7 +161,33 @@
       "by": "ds2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The name of the chance is already the name of the paper, and what happens if nothing is done is asked in the same window as the way."
+    }
+  },
+  "dialog:strategy.plans.points.form.changeTitle": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "A bad year opened with both changes filled in, -15% of volume and 4% of cost, the day, and what it rests on unfolded because something is held there. What becomes of the old point is said left of the button."
+    }
+  },
+  "dialog:strategy.plans.points.form.openTitle": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Seven kinds in two columns with what each is for, name and plan under them, all in one window of 900 in both languages; at 390 they stand in one column and the button stays in reach."
+    }
+  },
+  "dialog:useMarketForms.answerCheck": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Registered company, Tirazel Care: three answers side by side with Not known held, a note, and at the button that yes needs a paper. At 390 the third answer stands on a second line."
+    }
   },
   "filter:InitiativesPage": {
     "rethought": {
@@ -132,6 +200,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "All work is one word in the bar where four tabs had a row, and the months begin directly beneath it."
     }
   },
   "filter:PapersPage": {
@@ -145,6 +218,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "One pill in the bar beside the company says All, so the first sheet begins right under the frame at 1440 and at 390."
     }
   },
   "part:strategy/chances/ChanceBasis": {
@@ -156,6 +234,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Two for and one against as large figures over a bar of teal and coral, then the three sentences under the side they speak for."
     }
   },
   "part:strategy/chances/ChanceNext": {
@@ -167,6 +250,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The step in large, its day and owner, and for one only found the two things the next stage lacks with a ring or a dot."
     }
   },
   "part:strategy/chances/ChancePapers": {
@@ -178,6 +266,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "9,000 KWD needed at once and that what was asked is met stand side by side on black, low as two facts need."
     }
   },
   "part:strategy/chances/ChancePicture": {
@@ -189,6 +282,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The rose stands beside its ten sides with weight and points, the stages run over it, and the lime grips into its corner."
     }
   },
   "part:strategy/chances/ChanceSide": {
@@ -200,6 +298,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The name is the press, the judgement the large word, and three strokes show high against medium before either is read."
     }
   },
   "part:strategy/chances/ChanceSides": {
@@ -211,6 +314,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Demand, competition, ability and effort in one row, risks and other ways under a line, and what nobody judged as two presses."
     }
   },
   "part:strategy/chances/ChanceSign": {
@@ -222,6 +330,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The category grows by 91.3% and is still small, said as large as a headline, with the sums it rests on and its days at the foot."
     }
   },
   "part:strategy/chances/ChanceTasks": {
@@ -233,6 +346,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "One task with its box, that nobody has it and when it is due, and the press for another; as low as that is."
     }
   },
   "part:strategy/chances/ChanceWaits": {
@@ -244,6 +362,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "12,000 KWD large on lime, seven facts of the request under it, then approve, reject and withdraw in that order."
     }
   },
   "part:strategy/chances/ChanceWork": {
@@ -255,6 +378,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "40 pharmacies expected lie within 30 to 50 on a hatched reach with their mark, and the sales under them on a scale of their own."
     }
   },
   "part:strategy/chances/ChanceWorth": {
@@ -266,6 +394,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Violet from 30,000 to 52,000 over coral of 14,000 on one measure: that it brings more than it costs is seen, and cash is said to be unknown."
     }
   },
   "part:strategy/group/OptionStanding": {
@@ -277,6 +410,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Asked for, in the largest word of the page after the sum; went ahead is the black press, turned down an outline, withdrawn a tint, and in a hand the last two go to the foot."
     }
   },
   "part:strategy/group/OptionWaits": {
@@ -288,6 +426,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "What would be left leads instead of what it takes, which the drawing beside it says already; begin and months to earn back are the two reasons to hurry."
     }
   },
   "part:strategy/guard/ForecastLead": {
@@ -299,6 +442,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The figure for December and its range over October, November and December on one scale from below nought to two million."
     }
   },
   "part:strategy/guard/ForecastTrust": {
@@ -310,6 +458,53 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Full dots for periods within the range and rings for those outside, two for each figure, the chosen one on lime."
+    }
+  },
+  "part:strategy/plans/CapitalOptions": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Six options in KWD against a ceiling of 60,000, Oman beyond it in coral, one in AED under a heading of its own without a bar. The two that were worked out stand beside each other below with the worse case under each sum."
+    }
+  },
+  "part:strategy/plans/LaidAmounts": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "At 1440 the names, bars and sums make three straight columns and all bars share one scale; at 390 the bar goes under name and sum. A name that opens has its mark right behind it in both directions."
+    }
+  },
+  "part:strategy/plans/MarketFields": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Four products on the field with stars and dogs told in words, one at -3% inside it where it used to fall out under the axis. Without shares the black piece says large that it cannot be drawn and our own sales follow. Seen with invented answers, for the server fails here."
+    }
+  },
+  "part:strategy/plans/PlaceMap": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Cheap to dear and a week to the next morning at the ends, our violet body high in the middle, Tirazel Care and Gulf Medical named beside theirs. In a hand the axes name both opposites and run the right way in Arabic."
+    }
+  },
+  "part:strategy/plans/PointRows": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Three places with Price and Delivery under their names, and the replaced case Prices up by five open with who replaced it and when. Latin names begin at the right in Arabic, where they stood at the wrong end before."
+    }
+  },
+  "part:strategy/plans/ScenarioCases": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "A bad year ends 929,275 short, drawn coral up to the white line of the year as it was; Prices up by six goes past it. Opened, a case is read under its bar on the black. The table says Estimate once a column and kept every figure."
     }
   },
   "part:strategy/plans/WorkInFull": {
@@ -321,6 +516,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Held up because the boxes come late, due on 8 February and done by nobody yet: the three things to act on stand before the cost."
     }
   },
   "part:strategy/plans/WorkMonths": {
@@ -332,6 +532,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Four works on six months, whole up to today and hatched after it, with diamonds for milestones and each name written to its end."
     }
   },
   "steps:ChanceHistory": {
@@ -346,7 +551,12 @@
       "by": "ds2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Seven steps on one thread, the approval large with its 12,000 KWD and who answered, the others a line each and the day once."
+    }
   },
   "tabs:LaidOptions.by": {
     "rethought": {
@@ -359,6 +569,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Company, country and act are three presses over the one bar they divide again; with one use laid it is a single full bar."
     }
   },
   "tabs:PipelinePage.view": {
@@ -372,6 +587,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "By stage, list and what was learned are three presses at the head of the row, and each brings a page of another shape."
     }
   }
 }

@@ -24,6 +24,8 @@ const props = defineProps({
     label: { type: String, required: true },
     /** Of all of them, where an item has none of its own. */
     hue: { type: String, default: 'orchid' },
+    /** The names are a year or a number: they need less room beside the days. */
+    brief: Boolean,
 });
 const near = defineModel('near', { type: [String, Number], default: null });
 const { t, tn, locale } = useI18n();
@@ -45,7 +47,8 @@ const months = computed(() => {
     while (day.setUTCMonth(day.getUTCMonth() + 1) / 86_400_000 < last.value) all.push(day.toISOString().slice(0, 10));
     const step = Math.ceil(all.length / 6);
 
-    return all.filter((_, n) => n % step === 0).map((on) => ({ on, x: at(dayOf(on)), name: formatMonthOfYear(on, locale.value) })).filter(({ x }) => Math.abs(x - stem.value) > 9 && x < 94);
+    return all.filter((_, n) => n % step === 0).map((on) => ({ on, x: at(dayOf(on)), name: formatMonthOfYear(on, locale.value) })).filter(({ x }) => Math.abs(x - stem.value) > 10 && x < 94)
+        .map((month) => ({ ...month, isNear: Math.abs(month.x - stem.value) < 17 }));
 });
 
 const rows = computed(() => props.items.map((one, n) => {
@@ -66,11 +69,11 @@ const rows = computed(() => props.items.map((one, n) => {
 </script>
 
 <template>
-  <div class="holds" :class="[`hue-${hue}`, { 'holds--acts': $slots.act }]">
+  <div class="holds" :class="[`hue-${hue}`, { 'holds--acts': $slots.act, 'holds--brief': brief }]">
     <p class="holds__measure" aria-hidden="true">
       <span class="holds__days" dir="ltr">
         <b :style="{ insetInlineStart: `${stem}%` }"><bdi>{{ t('legal.shared.today') }}</bdi></b>
-        <i v-for="month in months" :key="month.on" :style="{ insetInlineStart: `${month.x}%` }"><bdi>{{ month.name }}</bdi></i>
+        <i v-for="month in months" :key="month.on" :class="{ 'is-near': month.isNear }" :style="{ insetInlineStart: `${month.x}%` }"><bdi>{{ month.name }}</bdi></i>
       </span>
     </p>
     <ol :aria-label="label">
@@ -129,8 +132,11 @@ const rows = computed(() => props.items.map((one, n) => {
 .holds__days > * { position: absolute; transform: translateX(-50%); font-style: normal; white-space: nowrap; }
 .holds__days b { font-weight: var(--weight-name); color: var(--text); }
 .holds__act { grid-column: 1 / -1; justify-self: start; margin-block-start: var(--space-1); }
+/* Where the days have little room, the month beside today gives way to the word over the stem. */
+@container (max-width: 899px) { .holds__days .is-near { display: none; } }
 @container (min-width: 600px) {
     .holds li, .holds__measure { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 9rem; }
+    .holds--brief li, .holds--brief .holds__measure { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 9rem; }
     .holds li { padding-block: var(--space-2); }
     .holds__name:has(.holds__under--to) { gap: 0; }
     .holds__days { grid-column: 2; }

@@ -109,6 +109,129 @@
       "phonepart:LessonForm": "Three steps under one black piece that grows: the name first, and from the third step on the figures are drawn against each other while they are typed"
     }
   },
+  "phone:SkillReviewsScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "Which skill do I read next, and how many have I read?",
+      "leads": "A book for each that waits, the open one standing out and every one that was read coloured in, with the count; the open skill grips into it in full, down to its tick",
+      "why": "Each skill unfolded inside the list and pushed the others out of sight, and the press for all of them stood at the foot. One is read at a time now: its tick brings the next one and the reader back to the top, and what was read lies together on the signal with the press that puts it on"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "phone:SkillScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What does this skill do with what it is given, and can we use it here?",
+      "leads": "Threads from what it takes into the book it is, and out of it to what it gives, broken where a thing is only asked for at times; whether it can be used here grips into them, on the signal where this reader can put it on",
+      "why": "What it takes and gives were two of twelve rows of facts, and the press that puts it on stood at the foot, far from what was missing. What is missing, where that is given and what serves instead lie over that press now, who has it comes before the terms, and its versions are one row that opens"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "phone:SkillsScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What can the employees of this office do, and what is in the way?",
+      "leads": "The library itself: six shelves with a book for each skill, taller the more employees have it, an empty cover where nobody has it, amber where something is missing, under how many can be used here now",
+      "why": "Seventy-three skills stood under each other with four lines each that nearly all said the same. A shelf that is pressed is read alone, each shows its first four and the rest one press further, what is usual is said once over them, and what waits to be read is on the signal by name; five tabs, a field and a sheet of filters are one line of picks"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:Library.ScopePick": "One choice at a time, each with how many skills it leaves under what else is chosen"
+    }
+  },
+  "phone:StudioScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "Who is on the way to work, and whom can I move on now?",
+      "leads": "The road from draft to approved with the faces standing at each stop",
+      "why": "Four tabs became one road whose stops are pressed; whoever this reader can move on stands on the lime with the step under the thumb and leaves the rows; the templates are one row, the proposals and those who approve open under their names"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:StageRoad": {
+        "words": "It takes the place of the tabs: a face for each up to four over the stop, the count of all under it",
+        "looked": "a press on the third stop, Arabic and light"
+      },
+      "phonepart:ProposalsPart": "Each proposal is a face and what it would bring; why, cost and acts open under it, and the day all were counted on is said once",
+      "phonepart:ApproversPart": "A field with the name of whoever approves it, or that nobody is named; the reason, the end and the naming open under it"
+    }
+  },
+  "phone:TrialScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What may it use after this test, and what went wrong in it?",
+      "leads": "How many were right, over every exercise as a column of what was compared in it: what was right stands on the line in teal, what was wrong hangs under it in coral; the wrong one grips into it whole",
+      "why": "Three small counts in a paragraph stood over sixteen boxes of one weight. The one mistake falls under the line where the eye finds it and is opened on coral with expected beside came; a thing that came as expected is said once and not as three rows; the right ones are lines with their count, the first six in sight; what it may use follows with the day it holds until"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "phone:workforce/academy/PaperScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What does this paper tell our employees, and what has to happen before it is used?",
+      "leads": "The sheet itself with its corner turned and its own words written on it; the next step grips into it on the signal, with what it means and its button",
+      "why": "The words lay in the second of three grey boxes and the buttons at the foot of the window. The paper is a paper now, nine lines of it in sight and the rest one press further; who added, confirmed and approved it were three rows among nine facts and are its way on a line that is broken where nobody took the step yet"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "phone:workforce/academy/PapersScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What are our employees taught from, and which paper waits for me?",
+      "leads": "The papers laid beside each other like sheets on a desk, each coloured in as far as it is, under how many of them are in use; on the signal the one that waits, by its name, with the press that moves it on",
+      "why": "Each paper was four lines of small words with its state on one of them, and had to be opened to be moved on. How far a paper is is its sheet now, as the lead and before its name in the row; confirming and approving are pressed in the list; two picks stand where a heading, two filters and a count stood, and adding one is the foot of the list"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:PapersLaid": {
+        "words": "The sheets over each other as far as they have no room, the one under the thumb lifted out of them",
+        "looked": "the first page of the papers in both languages, the thumb on the approved one"
+      }
+    }
+  },
+  "phonepart:BookShelf": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: skills as books on their board. The library, its key and the reviews are drawn with it, so that a skill is the same thing on each of them"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:BooksCard": {
     "rethought": {
       "by": "mw1",
@@ -131,11 +254,44 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:InFoot": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: the foot of the leading piece keeps to the half that the next piece leaves it, so that no word runs under it"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:LedPair": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: what leads and what waits grip into each other in one call, and stand under each other where the letters are large"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:NamesHeld": {
     "rethought": {
       "by": "mw1",
       "on": "2026-12-30",
       "why": "New: names that belong together stand as pieces beside each other, whole where they hold and an outline where they do not yet"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:PanelOfFew": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: a panel shows its first rows and says how many there are; the test, the shelves and who used a skill are read this way"
     },
     "seen": {
       "by": "mw1",
@@ -169,6 +325,83 @@
       "by": "mw1",
       "on": "2026-12-30",
       "why": "What has to come is written as the figure it is, large, with the reckoning under it, where it was a list of names and values"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:SkillTerms": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "The rest of the terms, two beside each other where both are short. What it takes and gives went into the drawing, and what it leaves behind stands here only where that is nothing"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:SkillVersions": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "Its versions lie on a line in time with who looked at them and what they wrote; whether it holds to its contract stands over them as a mark"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:SkillWay": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: what the server says of a skill's input and output, with what it leaves behind, handed to the drawing of the threads"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:TakesAndGives": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: threads from what a skill takes into it and out to what it gives, instead of two facts among twelve; a line is as high as the longest name, so nothing is cut with large letters"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:WayOn": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: a way on whose first letter stands under the words it follows, where the button alone would stand further in"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:WentStrip": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: a test as columns over and under one line, a piece for each thing that was compared, so that one mistake among sixteen exercises is seen before a word is read"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:WhatCame": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "Expected beside what came was two rows of figures; it is two bars on one scale with the difference as the figure, in four lengths for a page, a head, a row and a form"
     },
     "seen": {
       "by": "mw1",

@@ -11,21 +11,25 @@ Every section but the first is one piece of the last round; its designer reads t
 - A class of a page falls on the root of a part that has the same: `node set/leak.mjs . | grep -v nowhere`. The page's class gets another name (`DashboardPage` `.figures` first).
 - Corners and spaces that are not of the scale, page by page: `node set/marks.mjs PORT PATH`. Known: `legal/tax/WorkingBody`, `charts/Course`, `ui/MoneyInput`, `strategy/board/CameOf`, `strategy/spend/{CompaniesBeside,ModelAdvice}`, `strategy/look/{SeenLanes,FitField,UseScales}`, `strategy/rivals/{BesideOurs,MoveLine,PriceMove,PriceTrack}`, `strategy/presence/SiteLights`, `charts/{Range,ChartFrame,Dots}`, `marks/{Reaches,Bubbles}`, `strategy/CompareTable`, `current/Weave`.
 - A company's colour in the drawing of outlets on `/admin/companies` is not of the tokens.
-- Pieces more than half empty (`look/room`, 30 December; ask it anew when all pieces stand). Of the closed ones, at 1440: `/legal/documents` 56 % (its black lead, 62 % at 1920), `/legal/settings` 59 % (sky), `/legal/officer` 53 %, `/legal/workspace/history` 51 %, `/strategy/channels` 52 %, `/strategy/exclusions` 50 % (lime), `/strategy/coverage` 50 %, `/workforce/lessons` 53 %, `/workforce/academy/feedback` 50 %; at 1920 alone: `/finance/account-kinds`, `/strategy/budget`, a material and a lesson of the academy. A lime block with one short entry beside a tall lead is one of them.
+- Pieces more than half empty (`look/room`, 30 December; ask it anew when all pieces stand). Where such a piece wants a drawing, those of the kit no page has yet are looked at first: `current/{Laps,Streams}`, `marks/{Capsules,Climb,Ranks}`, `charts/{Radar,Timeline,Treemap,Flow}`. Of the closed ones, at 1440: `/legal/documents` 56 % (its black lead, 62 % at 1920), `/legal/settings` 59 % (sky), `/legal/officer` 53 %, `/legal/workspace/history` 51 %, `/strategy/channels` 52 %, `/strategy/exclusions` 50 % (lime), `/strategy/coverage` 50 %, `/workforce/lessons` 53 %, `/workforce/academy/feedback` 50 %; at 1920 alone: `/finance/account-kinds`, `/strategy/budget`, a material and a lesson of the academy. A lime block with one short entry beside a tall lead is one of them.
 - Pages whose first figure begins under 200 px: `/legal/audit` (its dates go to the end of the row of tabs), `/strategy/brands` (its search as well), then those of the pieces that were not begun.
 - Reasons in `coverage/known/` that match nothing, or match everything (`"what": "."`): `strategy.ds1` eight, `strategy.ds0` those of the decisions, `legal.dl2` several with the words of the kind in front, the phone's `CashFlowScreen`, `ReportsScreen`, `TargetsScreen`, `PaperScreen`.
 - The one act on a lime block is black (`variant="primary"`, `ApprovalStep` with `leads`). A walk over 269 addresses on 30 December names two that are not: `/admin/files` (what is destroyed) and `/workforce/my-work` (adding evidence, handing on).
 - A share the server sends without its unit is named in `SHARES` (`components/enterprise/asSaid.js`), or it stands there as a bare number. `marks/Hundred` grows with a tall block.
 - A lead beside a long list stands as tall as what it says (`LeadArea`), not as tall as the list. In a hand no more than two rows stand before the first figure.
-- The short and the long name of a company together take most of the bar at 390.
+- What a page is asked for stands in one row at 390: two choices share it, from three on it is moved along and shows where it goes on, and the mark of the kept views stays at its end (`App.vue`, `#row-scope`, `#row-kept`).
 - Exceptions for `late` and for a box in a box in a hand (`div.field` in `section__frame` at 390): one word of the scale's, or one exception, for all.
 - Five short names in `Stations` stand as a tall column at 390. Facts beside each other with nothing but a gap between them go through `inOneLine`.
 - The first day of every page (`set/first-day.sh`, `set/first-day.mjs`; the rule is in `SYSTEM.md`, "All there is on a page"): the shared state and the pages of the workforce are settled (`dp0`). A page that is still one line at the top of an empty window is mended with its centre: `isFirst` of its list leaves out head, count, filters and noughts, the page says in its slot what fills it, with the first act.
-- An address with a part that is not there (`/workforce/meetings?part=held`) shows the bare key of a word and an error of the server; a page with parts falls back to its first one.
+- A name that is a link in a row of a phone is 16 to 21 px high where the row itself is no press: the row is one, or the name has 24 px and room above and below.
+- A row that says the same state in every line (`/enterprise/questions`, the list of `/strategy/opportunities`): what most share is said once under the list (`useUsual`).
+- A piece on lime asks whether its reader can take the step on the page it leads to, and not only whether that page opens for them.
+- A form that only reads, tries or compares gives `said: null`: nothing was kept, and nothing says so (`LegalDialog`).
+- A form that stands in a page or has steps says at each box what it still needs (`composables/useNeeded.js`); so do all windows (`useForm`).
 - A `NeedsYou` that grips shows its first matter alone: a page that hands it several says the others itself (`#first`, a tile beside it, or `more`). All pages were read for it on 30 December; new ones look for themselves.
 - A `ViewBlock` in a grid of one column makes twelve of its own and leaves its neighbours a letter: the box round it is a flex column.
 - A page with much under its first window lays that window out first (`layout/Later`), and the first question it asks the server is the one its lead waits for (`useResource(…, { immediate: true })`, `after` of `usePanel`, `useQuestion`, `useRiver`). So do `/` and `/finance`; the front rooms of the other centres follow.
-- Nothing moves while a page opens (`SYSTEM.md`, "What a page costs"): `node set/shift.mjs PORT ar-dark-1440 PATH` names what moved, `node set/fills.mjs PORT ar-dark-1440 PATH` shows the page fill, `node set/sweep.mjs PORT ar-dark-1440 OUT FILE` walks a list of addresses. On 30 December, of 270 pages at 1440: `/legal/workspace` 0.108 (its ready questions come after the box) and `/legal/documents/contracts` 0.09 (the paper grows under its head); the others stay under 0.06.
+- Nothing moves while a page opens (`SYSTEM.md`, "What a page costs"): `node set/shift.mjs PORT ar-dark-1440 PATH` names what moved, `node set/fills.mjs PORT ar-dark-1440 PATH` shows the page fill, `node set/sweep.mjs PORT ar-dark-1440 OUT FILE` walks a list of addresses. On 30 December, of 270 pages at 1440 and at 390, `/legal/workspace` alone moves more than 0.05 (its ready questions come after the box). What will stand in the bar has its place while it is on its way, as wide as it will be (`InBar`, `BarField`, `ViewBar`, `OfficeBar` with `coming`); a whole walk in both widths ends the round.
 
 ## Home, finance, trade and settings (`rh0`)
 
@@ -87,6 +91,8 @@ Every section but the first is one piece of the last round; its designer reads t
 ## Register
 
 - Parts that want a judge: `dialog:planning.refuse`, `part:planning/{WaitingRequest,DueRows}`, `part:marks/Dial`, `part:records/{PartsBand,Way,Beads}`, `part:ui/Untold`, `filter:FilePicker`, `part:legal/{FactGrid,OptionalSection}`, `part:PageCertainty`.
+- Drawings judged whose maker has not said why they are as they are: `steps:{Funnel,Waterfall,Stations}` (written with `line.mjs … --same`, so that the judgement stays); and some ninety of the parts the pages share.
+- `charts/HeatGrid` at 375 cuts a long name of a row with three dots: a name goes on in a second line.
 - Shared parts without a word of their builder: SourcesCovered, FoundBlock, PathsBlock, PointsBlock, SharesBlock, StepsBlock, TrustBlock, BigFigure, Posts, WaitedFile, CurrenciesOpening, TurnBands.
 
 ## For the closing
@@ -96,5 +102,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - `look/speed`, `look/access`, `look/films`, `look/room`, `device` and `everything` over the last head.
 - All 71 reports by their address in both releases once more (`node set/reports-like.mjs OUT`).
 - `legal.risks` alone takes 170 minutes of one machine: it has a part of its own.
+- `components/BarList` and `components/Sparkline` stand on no page and only hand on to `charts/Bars` and `charts/Spark`: they go, and what `covers.test.mjs` holds of them moves to those two.
 - The parts no page uses (`FormAndEffect`, `FormSteps`, `RangeInput`, `current/{Laps,Streams}`, `marks/{Capsules,Climb,Ranks}`, `charts/{Radar,Timeline,Treemap,Flow}`): a page that wants them takes them, or they go with their pictures in the gallery.
 - Words no page says any more (`who`, `engagedFor`, `untilDay`, `howItEnded` of the advisers, and what else `unused` names) leave the dictionaries.

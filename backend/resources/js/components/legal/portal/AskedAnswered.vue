@@ -20,6 +20,10 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     requests: { type: Array, required: true },
     entity: { type: Number, required: true },
+    /** They are what the page is about. */
+    leads: Boolean,
+    /** The piece they stand in is called after their state. */
+    named: Boolean,
 });
 const { t, locale } = useI18n();
 const day = (value) => formatDate(value, locale.value);
@@ -51,7 +55,7 @@ const rows = computed(() => props.requests.map((one) => {
 </script>
 
 <template>
-  <Facing :rows="rows">
+  <Facing :rows="rows" :leads="leads">
     <template #ask="{ row: one }">
       <h3><bdi>{{ one.title }}</bdi></h3>
       <p v-if="one.detail" class="detail"><bdi>{{ one.detail }}</bdi></p>
@@ -69,13 +73,14 @@ const rows = computed(() => props.requests.map((one) => {
         <p>{{ isolateFigures(t('legal.adviser.answeredBy', { who: asWritten(one.answered_by), date: day(one.answered_at) })) }}</p>
       </template>
       <template v-else-if="one.state === 'open'">
-        <p class="waits">{{ inLocale(one.state_label, 'name', locale) }}</p>
+        <p v-if="named && one.needed_on" class="waits waits--days"><DaysAway :on="one.needed_on" :soon="3" /></p>
+        <p v-else class="waits">{{ inLocale(one.state_label, 'name', locale) }}</p>
         <template v-if="one.needed_on">
           <span class="days" aria-hidden="true">
             <Stretch look="full" :hue="one.isLate ? 'coral' : 'amber'" :round="5" :style="{ inlineSize: `${one.gone}%` }" />
             <Stretch v-if="one.gone < 100" look="open" hue="amber" :round="5" :style="{ inlineSize: `${100 - one.gone}%` }" />
           </span>
-          <p>{{ isolateFigures(t('legal.adviser.neededOn', { date: day(one.needed_on) })) }} <DaysAway :on="one.needed_on" :soon="3" /></p>
+          <p>{{ isolateFigures(t('legal.adviser.neededOn', { date: day(one.needed_on) })) }} <DaysAway v-if="!named" :on="one.needed_on" :soon="3" /></p>
         </template>
       </template>
       <p v-else-if="one.taken_back_because">{{ inLocale(one.taken_back_because, 'text', locale) }}</p>
@@ -88,7 +93,11 @@ const rows = computed(() => props.requests.map((one) => {
 <style scoped>
 p.detail { max-width: 46rem; color: var(--text); }
 p.said { font-size: var(--type-2); color: var(--text); white-space: pre-line; }
+:global(.pairs--lead p.said) { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 p.waits { font-weight: var(--weight-name); color: var(--text); }
+p.waits--days { font-size: var(--type-4); line-height: var(--leading-head); }
+p.waits--days :deep(.away) { font-size: inherit; font-weight: inherit; }
+p.waits--days :deep(.away:not(.away--past, .away--soon)) { color: inherit; }
 .days { display: flex; block-size: 10px; direction: ltr; }
 .days > * { block-size: 100%; }
 .acts { margin-block-end: calc(var(--space-2) * -1); margin-inline-start: calc(var(--space-3) * -1); }
