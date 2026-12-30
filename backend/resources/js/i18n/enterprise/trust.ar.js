@@ -12,6 +12,7 @@ export default {
     settled: 'تمت تسويته',
     what: 'النوع',
     everything: 'الكل',
+    seeSettled: 'عرض ما سُوّي',
     noConflicts: 'لا يوجد أي تناقض.',
     noDrifts: 'لم يتغيّر ما ترسله المصادر.',
     noneFits: 'لا يوجد ما يطابق هذا الاختيار.',
