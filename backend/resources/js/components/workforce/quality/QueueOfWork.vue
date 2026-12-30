@@ -31,7 +31,7 @@ const places = computed(() => Math.max(0, Math.min(MOST, props.all) - props.revi
 
 <style scoped>
 .queue { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-3); }
-.queue__one { display: grid; border-radius: var(--corner-in); }
+.queue__one { display: grid; border-radius: var(--corner-small); }
 .queue__one i { inline-size: 56px; block-size: 56px; border: 2px dashed var(--text-3); border-radius: 28%; }
 @media (max-width: 640px) { .queue { gap: var(--space-3); } .queue__one i { inline-size: 40px; block-size: 40px; } }
 .is-mine > * { outline: 3px solid var(--signal); outline-offset: 2px; }
