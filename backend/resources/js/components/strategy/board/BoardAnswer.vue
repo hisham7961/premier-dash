@@ -69,11 +69,11 @@ const next = computed(() => {
       </Tile>
     </Gripping>
     <TileGrid>
-      <Tile :title="t('strategy.board.matrix.title')" :wide="8"><p class="aside">{{ t('strategy.board.matrix.subtitle') }}</p><BoardMatrix :result="result" /></Tile>
+      <Tile :title="t('strategy.board.matrix.title')" :wide="8" :tall="2"><p class="aside">{{ t('strategy.board.matrix.subtitle') }}</p><BoardMatrix :result="result" /></Tile>
       <Tile :title="t('strategy.board.turns.title')" :wide="4"><p class="aside">{{ t('strategy.board.turns.subtitle') }}</p><BoardTurns :turns="turns" /></Tile>
-      <Tile v-if="hasMoney" :title="t('strategy.board.money.title')" :wide="7" :tall="2"><p class="aside">{{ t('strategy.board.money.subtitle') }}</p><MoneyOfOptions whole :leads="result.recommended" :facts="session.facts" :options="session.version.options" /></Tile>
-      <Tile :title="t('strategy.board.words.title')" :wide="hasMoney ? 5 : 6"><p class="aside">{{ t('strategy.board.words.subtitle') }}</p><BoardWords :session="session" :voice="null" @done="emit('done')" /></Tile>
-      <BoardMarks v-if="session.state === 'heard' && !session.result_withheld" :session="session" :wide="hasMoney ? 5 : 6" @done="emit('done')" />
+      <BoardMarks v-if="session.state === 'heard' && !session.result_withheld" :session="session" :wide="4" @done="emit('done')" />
+      <Tile v-if="hasMoney" :title="t('strategy.board.money.title')" :wide="12"><p class="aside">{{ t('strategy.board.money.subtitle') }}</p><MoneyOfOptions whole :leads="result.recommended" :facts="session.facts" :options="session.version.options" /></Tile>
+      <Tile :title="t('strategy.board.words.title')" :wide="12"><p class="aside">{{ t('strategy.board.words.subtitle') }}</p><BoardWords :session="session" :voice="null" @done="emit('done')" /></Tile>
       <Tile v-if="next" :title="t('strategy.board.session.about')" :wide="12"><slot name="about" /></Tile>
     </TileGrid>
   </template>

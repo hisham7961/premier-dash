@@ -30,7 +30,7 @@ const figures = computed(() => [
 
 <style scoped>
 .far { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
-dl { flex: 1 1 auto; display: grid; align-content: space-evenly; gap: var(--space-3); margin: var(--space-3) 0 0; }
+.far ~ dl { flex: 1 1 auto; display: grid; align-content: space-evenly; gap: var(--space-3); margin: var(--space-3) 0 0; }
 dt, small { display: block; font-size: var(--type-1); font-weight: var(--weight-text); }
 dd { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 div:first-child > dd { font-size: var(--type-5); font-weight: var(--weight-lead); }

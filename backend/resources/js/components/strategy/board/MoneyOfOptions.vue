@@ -46,7 +46,7 @@ const projects = computed(() => (props.whole ? worked.value.filter(({ more }) =>
 </script>
 
 <template>
-  <div v-if="worked.length > 0 && lines.length > 0" class="money">
+  <div v-if="worked.length > 0 && lines.length > 0" class="money" :class="{ 'money--whole': whole }">
     <CasesRange v-if="drawn.length > 0" :cases="drawn" :currency="worked.find(({ more }) => more)?.more.currency ?? null" :label="word('caption')" />
     <CompareTable :things="worked" :lines="lines" :caption="word('caption')" />
     <FoldedPart v-for="one in projects" :key="one.key" :label="word('work', { what: `\u2068${one.name}\u2069` })"><ProjectFigures :figures="one.more.figures" :name="one.name" /></FoldedPart>
@@ -55,4 +55,6 @@ const projects = computed(() => (props.whole ? worked.value.filter(({ more }) =>
 
 <style scoped>
 .money { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+/* The drawing and its table stand beside each other where the calculation has a wide piece to itself. */
+@media (min-width: 1100px) { .money--whole { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
 </style>

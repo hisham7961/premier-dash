@@ -67,7 +67,7 @@ const dictation = useDictation(question, { mayListen, maxSeconds: () => capabili
 </script>
 
 <template>
-  <Tile :title="word('title')" :wide="5">
+  <Tile :title="word('title')" :wide="7" :tall="3">
     <p v-if="mayAsk" class="talk__note">{{ word('note') }}</p>
     <p v-if="!mayAsk" class="talk__note">{{ word('closed') }}</p>
     <div v-else class="talk">

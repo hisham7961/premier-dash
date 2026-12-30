@@ -38,9 +38,9 @@ const waits = computed(() => ['draft', 'waiting'].includes(version.value.state.v
   <Gripping v-if="leads" form="step" :rows="waits ? [190, 200] : [300]">
     <template #lead="{ grips }">
       <Tile rank="lead" :title="word('planIs', { state: sentenceOf(plan.state.label, locale) })" :wide="8" :grips="grips">
-        <p v-if="version.summary" class="top__for"><bdi>{{ version.summary }}</bdi></p>
+        <p v-if="version.summary" class="top__for" :class="{ 'is-alone': lines.length === 0 }"><bdi>{{ version.summary }}</bdi></p>
         <ResultsRun v-if="lines.length > 0" class="top__run" :lines="lines" />
-        <p v-else-if="version.objectives.length === 0" class="top__note">{{ t('strategy.plans.goals.none') }}</p>
+        <p v-else-if="version.objectives.length === 0" class="top__note top__last">{{ t('strategy.plans.goals.none') }}</p>
         <p v-if="version.decided_by" class="top__note top__last">{{ isolateFigures(word('decided', { name: asWritten(version.decided_by), at: formatDateTime(version.decided_at, locale) })) }}<template v-if="version.decision_note">: <bdi>{{ version.decision_note }}</bdi></template></p>
         <p v-if="plan.ended" class="top__note">{{ isolateFigures(word('endedBy', { name: asWritten(plan.ended.by), at: formatDateTime(plan.ended.at, locale) })) }}: <bdi>{{ plan.ended.because }}</bdi></p>
       </Tile>
@@ -56,8 +56,10 @@ const waits = computed(() => ['draft', 'waiting'].includes(version.value.state.v
 
 <style scoped>
 .top__for { margin: 0; max-width: 48ch; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-word); overflow-wrap: anywhere; }
+/* With no goal to draw yet, what the plan is for has the piece. */
+.top__for.is-alone { font-size: var(--type-5); }
 .top__run { margin-block-start: var(--space-5); }
 .top__note { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .top__last { margin-block-start: auto; padding-block-start: var(--space-4); }
-@media (max-width: 640px) { .top__for { font-size: var(--type-3); } }
+@media (max-width: 640px) { .top__for { font-size: var(--type-3); } .top__for.is-alone { font-size: var(--type-4); } }
 </style>

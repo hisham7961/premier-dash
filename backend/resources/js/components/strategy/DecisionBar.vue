@@ -104,6 +104,6 @@ async function press(one) {
 <style scoped>
 .decide { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .decide__waits, .decide__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.decide__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.decide__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration: underline; text-underline-offset: 0.3em; }
 @media (pointer: coarse) { .decide__acts > .btn, .decide__waits > .btn { min-height: 44px; } }
 </style>
