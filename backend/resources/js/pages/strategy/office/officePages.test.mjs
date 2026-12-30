@@ -104,6 +104,7 @@ test('taking a brief on is one press, and a point becomes a task or a question t
     assert.equal(sent(view, '/acknowledge').length, 1);
 
     const point = 'Follow up: Dar Al Noor lowered the price of its gift boxes from 18.500 KWD to 14.900 KWD.';
+    await view.click(point.replace('Follow up', 'More about'));
     await view.click(point);
     await view.fill('What should come of it?', 'task');
     await view.fill('What has to be done', 'Look at our own price');
@@ -139,11 +140,11 @@ test('a brief that is not this company\'s is not here', async () => {
     view.close();
 });
 
-test('the page of the day puts what is critical first, and taking it on is asked for that one alone', async () => {
+test('the page of the day leads with what the day came to, then what is critical, and taking it on is asked for that one alone', async () => {
     const view = await open('/strategy/briefing?entity=7', { [`POST ${AT}/briefs/12/acknowledge`]: { data: {} } });
     const text = view.text();
 
-    assert.ok(text.indexOf('Critical in the last two days') < text.indexOf('Points in this brief'));
+    assert.ok(text.indexOf('Points in this brief') >= 0 && text.indexOf('Points in this brief') < text.indexOf('Critical in the last two days'));
     assert.match(text, /Hamad Al-Mutairi took it on/);
     await view.click('Take it on: Sales of the shop fell three weeks in a row, 22% below the weeks before.');
     assert.equal(view.asked.filter(({ path, method }) => method === 'POST' && path === `${AT}/briefs/12/acknowledge`).length, 1);
@@ -182,6 +183,7 @@ test('a brief says how many points of a part it leaves out, and the meeting whic
     const name = (text) => ({ key: 'x', text, text_ar: text });
     Object.assign(meeting.data.answers.find(({ key }) => key === 'missing').not_known, { lines_with_gaps: [name('Net sales')], sources: [{ source: 'invoices', state: 'failed', last_read: null, name: name('Invoices'), state_said: name('reading fails') }] });
     const office = await open('/strategy/office?entity=7&meeting=3', { [`${AT}/meetings/3`]: meeting });
+    await office.click(office.all('button').map((one) => one.text().trim()).find((said) => said.startsWith('Which evidence is missing?')));
     assert.match(office.text(), /not known in the line of: Net sales[\s\S]*Invoices: reading fails/);
     office.close();
 });

@@ -221,8 +221,31 @@ test('in the management view the keyboard goes into what is opened, and back to 
     page.close();
 });
 
-test('from the list beside the office the keyboard comes back to that list, whose row went with it', async () => {
+test('beside the roll call whoever needs somebody stays there while one of them is open, and the keyboard comes back to the row', async () => {
     const page = await open('/workforce/office?office=21&view=management');
+    const row = page.all('button').find((piece) => /^Huda.*Failed/.test(nameOf(piece)) || /^Omar.*approval/.test(nameOf(piece)));
+    row.focus();
+    await page.fire(row, 'click');
+    assert.equal(row.props['aria-pressed'], true);
+    const card = page.all('section').find((piece) => piece.contains(document.activeElement));
+    await page.fire(card.all('button').find((piece) => nameOf(piece) === 'Close'), 'click');
+    assert.equal(nameOf(document.activeElement), nameOf(row));
+    page.close();
+});
+
+test('the roll call narrows the list to those of one standing, and gives it back whole', async () => {
+    const page = await open('/workforce/office?office=21&view=management');
+    const rows = () => page.all('tr').length;
+    const whole = rows();
+    await press(page, /^Working ?1$/);
+    assert.equal(rows(), 2);
+    await press(page, /^Working ?1$/);
+    assert.equal(rows(), whole);
+    page.close();
+});
+
+test('from the list beside the office the keyboard comes back to that list, whose row went with it', async () => {
+    const page = await open('/workforce/office?office=21');
     const beside = () => page.all('section').find((piece) => piece.props['aria-label'] === 'Needs somebody');
     // A browser puts the focus on the page itself when the row it was on is taken away with its list.
     document.activeElement = document.body;

@@ -58,7 +58,8 @@ const address = (item) => ({
 .found { flex: 1 1 auto; padding: var(--space-5); border-radius: var(--corner-tile); }
 .found > div { display: flex; flex-direction: column; gap: var(--space-4); block-size: 100%; }
 .found__title { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); font-weight: 500; }
-.found__list { display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+/* Beside a taller piece the findings share its height, and none of it stands empty under them. */
+.found__list { flex: 1 1 auto; align-content: space-evenly; display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin: 0; padding: 0; list-style: none; }
 .found__item { min-width: 0; }
 .found__name { margin: 0; font-size: var(--type-3); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .found__line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

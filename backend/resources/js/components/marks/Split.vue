@@ -55,8 +55,10 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 <style scoped>
 .split { min-width: 0; }
 .split > svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); }
-.split__part { transition: opacity var(--time-quick); animation: lay var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 70ms); }
-.split__part.quiet { opacity: 0.4; }
+.split__part { animation: lay var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 70ms); }
+/* What steps back keeps its share readable: the colour pales, and the plate with the figure on it does not. */
+.split__part > path { transition: opacity var(--time-quick); }
+.split__part.quiet > path { opacity: 0.4; }
 /* The pieces are laid down, and are never without their colour: a share is written on its piece from the first moment. */
 @keyframes lay { from { transform: translateY(14px); } }
 .split__ground { fill: color-mix(in srgb, var(--hue) 20%, transparent); }

@@ -5376,6 +5376,7 @@ export default {
                     on_record: 'مسجَّلة',
                     nothing_recorded: 'لا شيء مسجَّلاً',
                 },
+                missing: 'السجلات الناقصة',
                 rules: { one: 'قاعدة معتمدة واحدة', two: 'قاعدتان معتمدتان', few: '{n} قواعد معتمدة', many: '{n} قاعدة معتمدة', other: '{n} قاعدة معتمدة' },
                 rule: '{title}، {place}',
                 contested: 'نسختان ساريتان',
@@ -9942,7 +9943,7 @@ export default {
             saving: 'تغييرات بانتظار الحفظ',
         },
         tower: {
-            standsOf: 'كيف يقف كل التزام', dutyNo: 'الالتزام {n}', late: 'فات موعده', soon: 'ينتظر أو يحين قريباً',
+            standsOf: 'كيف يقف كل التزام', dutyNo: 'الالتزام {n}', late: 'فات موعده', soon: 'المنتظَر والقريب',
             applies: 'منطبقة',
             scoreLabel: 'الامتثال',
             scoreUnknown: 'غير معلوم',
@@ -15668,6 +15669,7 @@ export default {
         foundOn: 'وُجد في {at}',
     },
     recovery: {
+        worksFrom: 'يفتح الرابط من',
         gate: {
             usual: 'يكفي أن يفتحها شخص واحد',
             longer: 'يلزم أن يوافق شخص ثانٍ',
@@ -15735,6 +15737,7 @@ export default {
             number: 'ستة أرقام تقولها له شفهياً',
         },
         one: {
+            nextStep: 'الخطوة التالية',
             title: 'استعادة حساب {name}',
             back: 'كل الاستعادات',
             notHere: 'هذه الاستعادة غير موجودة',
@@ -15784,7 +15787,7 @@ export default {
     admin: {
         title: 'الإدارة',
         users: {
-            inviteSays: 'تختار ما يُسمح له به والشركات التي يقرأها.',
+            usualRole: 'الدور: {role}، إلا ما كُتب بجانبه غيره.',
             showThem: 'اعرضهم',
             title: 'المستخدمون',
             name: 'الاسم',
@@ -15883,7 +15886,6 @@ export default {
         companies: {
             warehouses: { zero: 'بلا مستودع', one: 'مستودع واحد', two: 'مستودعان', few: '{n} مستودعات', many: '{n} مستودعاً', other: '{n} مستودع' },
             currencies: 'عملة الدفاتر',
-            fromOdoo: 'تأتي من أودو، ولا يُكتب إليه شيء.',
             lastRead: 'آخر قراءة',
             title: 'الشركات',
             name: 'الاسم من أودو',
@@ -16827,6 +16829,7 @@ export default {
             },
         },
         audit: {
+            times: { zero: 'ولا مرة', one: 'مرة واحدة', two: 'مرتان متتاليتان', few: '{n} مرات متتالية', many: '{n} مرة متتالية', other: '{n} مرة متتالية' },
             title: 'سجل التدقيق',
             isWhole: 'سلامة السجل',
             entries: 'القيود',

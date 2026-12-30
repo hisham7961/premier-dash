@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import CaseForm from '../../components/legal/case/CaseForm.vue';
 import DataTable from '../../components/DataTable.vue';
+import DayLine from '../../components/DayLine.vue';
 import DayLead from '../../components/legal/DayLead.vue';
 import DueDay from '../../components/legal/DueDay.vue';
 import EachCompany from '../../components/legal/EachCompany.vue';
@@ -14,6 +15,7 @@ import FilterBar from '../../components/legal/FilterBar.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LegalRegister from '../../components/legal/LegalRegister.vue';
 import NameCell from '../../components/legal/NameCell.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -24,13 +26,14 @@ import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { companyOf, underItsCompany, withCompany } from '../../lib/everyCompany.js';
+import { daysTo } from '../../lib/entityWords.js';
 import { formatDate } from '../../lib/format.js';
 import { CASE_TYPES, FORUMS, SIDES, STAGES, stageTone } from '../../lib/legalCase.js';
-import { choices, counted, inLanguage, nameIn, titleOf } from '../../lib/legalRisk.js';
+import { choices, counted, inLanguage, nameIn, titleOf, today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const router = useRouter();
 const auth = useAuthStore();
 const mayWrite = computed(() => auth.can('legal.manage_obligations'));
@@ -57,6 +60,11 @@ const count = computed(() => waiting.data.value?.meta ?? {});
 const nothingOpen = computed(() => (every.value ? (count.value.companies ?? []).every(({ counts }) => counts.open === 0) : count.value.open === 0));
 /** The server lists open cases by the day each has to be answered. */
 const first = computed(() => waiting.data.value?.data.find(({ action_deadline: day }) => day !== null) ?? null);
+
+/** Every day a case has to be answered by, along one line: the first of them is the day over it. */
+const dated = computed(() => (waiting.data.value?.data ?? []).filter(({ action_deadline: day }) => day !== null));
+const days = computed(() => dated.value.map((one) => ({ key: one.id, name: nameIn(titled(one)), days: daysTo(one.action_deadline, today()) })));
+const far = (n) => (n === 0 ? t('legal.frame.dueToday') : tn(n > 0 ? 'legal.frame.dueIn' : 'legal.frame.dueAgo', Math.abs(n)));
 
 const facts = computed(() => (every.value ? [] : [
     { key: 'undated', label: t('legal.case.withoutDeadline'), metric: counted(count.value.no_deadline) },
@@ -112,11 +120,16 @@ const on = (key, date) => isolateFigures(t(`legal.case.${key}`, { date: formatDa
 
 const opening = ref(false);
 const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id } });
+/** Neither the head nor the list has an answer: that is said once, over the place of both, and asked again for both. */
+const hasNone = (...all) => all.every((one) => one.data.value === null && !['idle', 'loading'].includes(one.state.value));
+const isWithout = computed(() => hasNone(waiting, list.resource));
+const askAgain = () => { waiting.load(); list.resource.load(); };
 </script>
 
 <template>
   <LegalPage :title="t('legal.case.title')" :subtitle="t('legal.case.subtitle')" entity several :follows="['place', 'form']">
     <ResourceState :resource="waiting">
+      <template #coming="{ state, closed }"><PageComing style="--coming-lead: 300px" :state="state" :told="closed" form="plain" @retry="askAgain" /></template>
       <DayLead
         :label="t(first?.is_overdue ? 'legal.case.passedDeadline' : 'legal.case.nextDeadline')"
         :on="first?.action_deadline ?? null"
@@ -125,11 +138,14 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
         :to="first ? page(first) : null"
         :lines="about"
         :facts="facts"
-      />
+      >
+        <template v-if="days.length > 1" #drawing><DayLine :items="days" :label="t('legal.case.nextDate')" :today="t('legal.when.today')" :write="far" :height="146" @choose="(key) => router.push(page(dated.find(({ id }) => id === key)))" /></template>
+      </DayLead>
       <EachCompany v-if="every" :meta="count" :address="list.address" :figures="each" />
     </ResourceState>
 
     <LegalRegister
+      v-if="!isWithout"
       :list="list"
       :noun="t('legal.case.list')"
       :notes="[meta?.may_read_parties === false && t('legal.risk.partiesWithheld')]"
@@ -137,6 +153,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
       :lenses="lenses"
       :nothing="nothing"
       :opens-with="t('legal.risk.show.open')"
+      opening="line"
       report="legal_cases"
     >
       <template v-if="mayWrite && !every" #acts>

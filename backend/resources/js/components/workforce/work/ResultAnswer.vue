@@ -55,7 +55,7 @@ const bySeverity = (rows) => ['urgent', 'notable', ...new Set(rows.map((one) => 
 .says :is(h2, h3) { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .says p, .says ul { margin: 0; padding: 0; }
 .says ul { list-style: none; display: grid; gap: var(--space-2); }
-.says li { max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-read); text-align: match-parent; color: var(--text); overflow-wrap: anywhere; }
+.says li { max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-read); text-align: -webkit-match-parent; text-align: match-parent; color: var(--text); overflow-wrap: anywhere; }
 .says__line { max-width: 72ch; font-size: var(--type-3); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
 .says__note { margin-block-end: var(--space-2) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .says--dispute { padding: var(--space-3) var(--space-4); background: var(--warning-tint); border-radius: var(--radius-md); }

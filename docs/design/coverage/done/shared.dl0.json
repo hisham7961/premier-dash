@@ -1,4 +1,26 @@
 {
+  "part:layout/PageComing": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "why": "What a page says before its answer is there, or when it cannot be had: one piece of the height of the lead that is coming, so that nothing moves when it comes, and the reason said once over the whole page with the way to ask again."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/RecordHead": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "why": "The name of a record, how it stands and its figure in one black piece with its acts; on a phone the figure and its days come before the acts, because they are what the page is opened for."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    }
+  },
   "part:legal/RecordTrail": {
     "rethought": {
       "by": "dl0",
@@ -8,6 +30,11 @@
     "seen": {
       "by": "dl0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Time in front, what happened in one line, who under it; seen on a risk of seven entries and on a case of five, where the stage before stands in brackets."
     }
   },
   "part:legal/duty/MissingPieces": {
@@ -46,16 +73,11 @@
     "rethought": {
       "by": "dl0",
       "on": "2026-12-30",
-      "why": "Kinds of a list as countable beads that are pressed to narrow it; hollow ones are still to come."
+      "why": "Kinds of a list as countable beads that are pressed to narrow it; hollow ones are still to come. The chosen kind keeps its hue and its name is bold and underlined, so that the lime of a page stays with what is late."
     },
     "seen": {
       "by": "dl0",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "Large where there are sixteen, small where there are eighty-three, with names that stay legible; pressed, the others step back and keep their words."
     }
   },
   "part:records/Shelves": {

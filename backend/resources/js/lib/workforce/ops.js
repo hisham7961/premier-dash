@@ -18,12 +18,12 @@ const WRONG = [
 const FOR_YOU = ['approvals.for_you', 'quality.for_you'];
 const FOR_SOMEBODY = ['work.needs_answer', 'work.needs_approval', 'projects.to_decide', 'schedules.proposed'];
 
-/** What stands beside it, by whom or what it is of. A number that is nought is left out, but for the first. */
+/** What else is so, by whom or what it is of, once the way of the work and the employees have said theirs. A number that is nought is left out, but for the first. */
 export const NOW = {
-    employees: ['at_work', 'busy', 'free', 'suspended', 'being_prepared'],
-    work: ['open', 'running', 'queued', 'waiting', 'in_review', 'critical', 'high'],
-    projects: ['open'],
-    schedules: ['today', 'paused'],
+    employees: ['busy', 'free'],
+    work: ['critical', 'high'],
+    projects: ['open', 'to_decide', 'finished_today'],
+    schedules: ['today', 'proposed', 'paused'],
     quality: ['waiting', 'given_today', 'sent_back_today'],
 };
 
@@ -37,12 +37,12 @@ export const wrongIn = (counts) => those(counts, WRONG);
 export const clockStands = (clock, t, locale) => (clock.late ? t(`workforce.ops.health.look.${clock.last ? 'late' : 'never'}`, { when: formatDateTime(clock.last, locale) }) : null);
 export const waitsForYou = (counts) => those(counts, FOR_YOU.map((key) => [key, 'plain']));
 export const waitsForSomebody = (counts) => those(counts, FOR_SOMEBODY.map((key) => [key, 'plain']));
-export const nowIn = (counts) => Object.entries(NOW).filter(([group]) => counts[group]).map(([group, keys]) => ({
+export const elseNow = (counts) => Object.entries(NOW).filter(([group]) => counts[group]).map(([group, keys]) => ({
     group, counts: keys.map((key, at) => ({ key: `${group}.${key}`, count: counts[group][key], isFirst: at === 0 })).filter(({ count, isFirst }) => count !== undefined && (count > 0 || isFirst)),
 }));
 
-/** What stands small beside an office among others. Here a nought is told, quietly: beside other offices one that is left out reads as not known. */
-const BESIDE = ['employees.at_work', 'employees.busy', 'work.open', 'work.in_review', 'work.done_today'];
+/** What stands small beside an office among others. Its work stands along its way. Here a nought is told: beside other offices one that is left out reads as not known. */
+const BESIDE = ['employees.at_work', 'employees.busy'];
 export const besideIn = (counts) => BESIDE.map((key) => ({ key, count: countOf(counts, key) }));
 
 /* ── A schedule as a sentence ─────────────────────────────────────────────────────────── */

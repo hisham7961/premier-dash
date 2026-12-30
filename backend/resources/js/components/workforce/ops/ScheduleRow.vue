@@ -18,6 +18,8 @@ const props = defineProps({
     /** The name of the act that is being opened, as `useDialog` has it. Null where nothing is offered here. */
     opening: { type: String, default: null },
     offers: { type: Boolean, default: false },
+    /** What came of the last time is the same in the whole list, and said once under it. */
+    lastIsUsual: { type: Boolean, default: false },
 });
 const emit = defineEmits(['act']);
 
@@ -44,7 +46,7 @@ const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => [
         </div>
         <div>
           <dt>{{ word('last') }}</dt>
-          <dd v-if="schedule.last">{{ isolateFigures(formatDate(schedule.last.slot, locale)) }} <LastTime :last="schedule.last" /><WaysOut :ways="schedule.last.ways" /></dd>
+          <dd v-if="schedule.last">{{ isolateFigures(formatDate(schedule.last.slot, locale)) }} <LastTime :last="schedule.last" :class="{ 'sr-only': lastIsUsual }" /><WaysOut :ways="schedule.last.ways" /></dd>
           <dd v-else>{{ word('never') }}</dd>
           <dd v-if="schedule.missed_in_a_row > 1" class="missed">{{ isolateFigures(tn('workforce.ops.schedules.missedInARow', schedule.missed_in_a_row)) }}</dd>
         </div>

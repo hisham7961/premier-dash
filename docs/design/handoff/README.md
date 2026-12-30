@@ -49,7 +49,7 @@ it is there.
    `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`
 3. "After the pieces" below. The owner looks and approves before anything goes into `main`; deploying needs the owner's own word.
 
-**Known and open.** `EachCompany` on a phone and the two columns on tablets are written into the pieces they belong to (`ml0`, `ms0`, `mw0`, `mn0`), `/admin/integrations` on the phone into `dt0`. The app is walked through on Android's emulator and on Apple's simulator (`only=proof`, `pages=device`); a telephone in the hand is the owner's last step. The blocks that stand half empty are told to each piece by name (`set/rooms.mjs`). `foundation/asks/` holds what the foundation asked for.
+**Known and open.** What is left for the last round stands in `LEFT.md`. `EachCompany` on a phone and the two columns on tablets are written into the pieces they belong to (`ml0`, `ms0`, `mw0`, `mn0`), `/admin/integrations` on the phone into `dt0`. The app is walked through on Android's emulator and on Apple's simulator (`only=proof`, `pages=device`); a telephone in the hand is the owner's last step. The blocks that stand half empty are told to each piece by name (`set/rooms.mjs`). `foundation/asks/` holds what the foundation asked for.
 
 **What looks at the whole.** Each is asked on GitHub with `-f 'inputs[only]=proof' -f 'inputs[pages]=…'` and brings its pictures and tables back with `set/told.sh RUN`:
 

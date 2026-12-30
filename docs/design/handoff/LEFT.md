@@ -1,0 +1,38 @@
+# What is left for the last round
+
+What builders and judges named and no piece takes up any more, because it is of every page or its piece is closed. Whoever does a line takes it out. Kept by the lead; `README.md` says where the whole stands.
+
+## Of every page
+
+- Windows that end or remove something name it: `python3 set/unnamed.py` lists those that say neither a name nor `about` (25 on 30 December; pieces at work mend their own). `composables/useActedOn.js` gives a window the name of the record it stands under.
+- Lime is for what the reader can do. A walk as `viewer` and as `reader` over the pages that name `signal` (some 100 places): where nothing is left for them to do, `NeedsYou hue="graphite"`.
+- A class of a page falls on the root of a part that has the same: `node set/leak.mjs . | grep -v nowhere`. The page's class gets another name (`DashboardPage` `.figures` first).
+- Corners and spaces that are not of the scale, page by page: `node set/marks.mjs PORT PATH`. Known: `legal/tax/WorkingBody`, `charts/Course`, `ui/MoneyInput`, `strategy/board/CameOf`, `strategy/spend/{CompaniesBeside,ModelAdvice}`, `strategy/look/{SeenLanes,FitField,UseScales}`, `strategy/rivals/{BesideOurs,MoveLine,PriceMove,PriceTrack}`, `strategy/presence/SiteLights`, `charts/{Range,ChartFrame,Dots}`, `marks/{Reaches,Bubbles}`, `strategy/CompareTable`, `current/Weave`.
+- A company's colour in the drawing of outlets on `/admin/companies` is not of the tokens.
+- Pieces more than half empty at 1440 or 1920: ask `look/room` anew when the first wave has ended, and go through `room.tsv`. A lime block with one short entry beside a tall lead is one of them.
+- Pages whose first figure begins under 200 px: `/legal/audit` (its dates go to the end of the row of tabs), `/strategy/brands` (its search as well), then those of the pieces that were not begun.
+- Reasons in `coverage/known/` that match nothing, or match everything (`"what": "."`): `strategy.ds1` eight, `strategy.ds0` those of the decisions, `legal.dl2` several with the words of the kind in front, the phone's `CashFlowScreen`, `ReportsScreen`, `TargetsScreen`, `PaperScreen`.
+- Exceptions for `late` and for a box in a box in a hand (`div.field` in `section__frame` at 390): one word of the scale's, or one exception, for all.
+- Five short names in `Stations` stand as a tall column at 390. Facts beside each other with nothing but a gap between them go through `inOneLine`.
+- The app: a comma of the language by `strings.isArabic` in `ui/kit/draw/{balance,gauge}`, `enterprise/connect/{connect_parts,connect_screen,account_screen,account_acts}`, `enterprise/terms/{agreement_screen,term_form}`, `legal/risk_grid`, `private_odoo_card`, `strategy/parts/standing_dots`; `Gauge`, `Dots`, `Spark`, `FlowDown`, `Reach` and `MatterRow` of the kit are drawn by no screen yet: what the pieces of the phone that are still to come do not take goes, with its picture in the kit's gallery.
+
+## Of closed pieces
+
+- `dl3`: some eleven pages want their last proof. A company without a last day, a year of books and the parts of the record were laid anew on 30 December: look once more.
+- `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
+- `ds1`: the choice of a version in the knowledge was seen by nobody; the price box of a page that is read writes 7.9 without its third decimal; the state's word in `RowList` stands 4 px high. The invented world has no calibration, better model, twin of a find, waiting table, third version, paper, earlier answer or rival on our own networks: they were judged with invented answers.
+- `df0`: nothing but the last proof.
+- `ma0`: the sheets that the kit opens (`openSheet`, `showDoings`, `askSure`, `pickDay`) count in the register since 30 December: its screens want a few words for each (`with`), and a look at those nobody named. `StatisticsScreen` with one company repeats the figure of the page beside it.
+- `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay. `legal.workspace` goes back: the question, what was asked before and nothing else, on white, is the page of before in its own width. What wants a lead there is what the reader would ask about (what stands open for this company, as a black opening with the ready questions in it), and what is switched off is one line of it.
+- `dw1`: `workforce.rooms.versions` opens with a form for two versions; the arrangement in force should lead, drawn, and the comparison follow it.
+
+## Register
+
+- Parts that want a judge: `dialog:planning.refuse`, `part:planning/{WaitingRequest,DueRows}`, `part:marks/Dial`, `part:records/{PartsBand,Way,Beads}`, `part:ui/Untold`, `filter:FilePicker`, `part:legal/{FactGrid,OptionalSection}`, `part:PageCertainty`.
+- Shared parts without a word of their builder: SourcesCovered, FoundBlock, PathsBlock, PointsBlock, SharesBlock, StepsBlock, TrustBlock, BigFigure, Posts, WaitedFile, CurrenciesOpening, TurnBands.
+
+## For the closing
+
+- The desk's film anew; the pictures of the guide anew, each held against its words, and the line of `docs/v7/USER_GUIDE.md` that says the look is being worked on taken out.
+- Every test that changed its expectation since V7 is read by an independent reviewer: `python3 tools/release/tests_gone.py` names none that is gone.
+- `look/speed`, `look/access`, `look/films`, `look/room`, `device` and `everything` over the last head.

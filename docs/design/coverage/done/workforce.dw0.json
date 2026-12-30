@@ -1,0 +1,163 @@
+{
+  "web:workforce": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Where in this center does my day begin?",
+      "leads": "The first page that is this reader's, the headquarters for whoever may see it, reached without a page between; whoever may see none of it reads who can open it.",
+      "why": "An address of its own that leads on is no page to look at: a page of cards leading to other pages would say again what the row of pages says. Its one sight of its own is the refusal, in one sentence with who can change it."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.day": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "How did the day go, what is still open, and what does tomorrow bring?",
+      "leads": "How much was finished with the sentence of the day, and the open work as discs on the day each is due; tomorrow grips into it on sky, hour by hour with the faces.",
+      "why": "Before, five lists of equal form stood under each other, thirty nine rows of them with the state on every row. Now the open work stands by its state, first what waits for a person, and the rest is folded."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.employee": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Who is this, how do they stand now, and can their work be relied on?",
+      "leads": "The portrait at its full height with how they stand as the sentence of the page; what they have to show, week by week with the share accepted, grips into it, and the three people around them stand on orchid.",
+      "why": "Before, a head of small print, a strip of numbers and a column of cards stood in the order of the record. Now the person comes first, then the proof of the work, then who answers for it, and every act stands with them instead of in a menu at the edge."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The portrait and how they stand lead the page; the first number is that of their record, right under it."
+      }
+    ]
+  },
+  "web:workforce.employees": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Who works here, and whose work falls short?",
+      "leads": "How many are in the office now with every employee as a face under the department they belong to; whoever fell short grips into it on the side with what went wrong and the way to them.",
+      "why": "Before, one table of twenty five equal rows said the same standing, the same level and the same day in nearly every row. Now the team is seen as one picture, what holds of nearly all of them is said once, and the table is for looking somebody up."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.mine": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What do I do first?",
+      "leads": "What is asked of the reader, a row for each kind with how much there is and the faces of whoever waits; the first of it stands beside it on lime with its reason and its act.",
+      "why": "Before, five tabs hid what was under four of them, and every row had the same weight and the same sentence. Now all kinds are seen at once, the first piece is done without opening anything, and what the others have in common is said once."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.office": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Who is at which desk, how do they stand, and does anybody need me?",
+      "leads": "The house itself as wide as the page, with whoever needs somebody on lime in its corner; in the management view everybody stood up by how they stand, a pile of faces for each standing, with the same lime beside it.",
+      "why": "The house, its rooms and the portraits stay as the owner knows them. The management view was a strip of numbers over a table; now the piles show at once where everybody stands and narrow the list when pressed. How many work now is said once and no longer on five plates."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The signs of how somebody stands have the colours they have in the model of the house, where the engine paints them: a sign is recognised from the one to the other. The house leads and not a figure."
+      }
+    ]
+  },
+  "web:workforce.organisation": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Who works for whom, and which places has nobody?",
+      "leads": "Whoever stands at the top, large, with every team side by side under them as faces; the places nobody has grip into it on lime, each with the act that fills it.",
+      "why": "Before, the tree was one column of thirty three rows two screens long, with the gaps under it. Now the whole house and its gaps stand in one composition, and the departments run beside the tree."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.people": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Which of my colleagues is here today, and who carries what?",
+      "leads": "The colleagues as a wall of large faces, each with how they stand today and the work they carry; how they stand together is told beside it.",
+      "why": "Before, a table with seven columns, of which three were empty for most rows. A person is recognised by the face and the name, so the wall is the page, and what had been a heading is a word with the person it holds of."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.person": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Is this colleague here, what do they carry, and what may they approve?",
+      "leads": "How they stand today in one sentence beside their portrait; what they carry now grips into it, and what they may approve stands in two groups, alone and with somebody else.",
+      "why": "Before, the record was read from the top like a form and the standing was one of its rows. Whoever opens a colleague wants to know whether they can be asked and what already lies with them."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a sentence, how the colleague stands today; the first number follows it."
+      }
+    ]
+  },
+  "web:workforce.tower": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Is anything wrong in the office, and what is being worked on right now?",
+      "leads": "The open work on its way through the office, a disc a piece of work at the station where it stands, with the faces of whoever has it there; what waits for the reader grips into it on lime.",
+      "why": "Before, eleven tiles gave eleven counts of equal weight. Now one drawing says where the work stands and who has it, what is wrong is one coral block, and the next times stand along their days."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.tower.count": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What exactly is behind this one figure, and with whom does it lie?",
+      "leads": "The figure of the count with a face for everybody it lies with and a disc for each piece; pressing a face narrows the list beneath to theirs.",
+      "why": "Before, a heading with a number stood over a list that said the same state on every row. Now the lead tells who holds it, and what most rows share is said once under the list."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  }
+}
