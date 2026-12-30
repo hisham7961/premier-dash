@@ -26,7 +26,7 @@ const save = async (look) => { told.value = (await mine.put('/look', { look })).
 
 <template>
   <WorkforcePage :title="t('workforce.arrange.pages.myLook')" :subtitle="word('mineSubtitle')">
-    <WorkforceRegion :title="t('workforce.arrange.pages.myLook')" quiet :resource="read" :is-empty="() => offices.length === 0" :empty="word('nowhere')">
+    <WorkforceRegion :title="t('workforce.arrange.pages.myLook')" quiet :plain="offices.length > 0" :resource="read" :is-empty="() => offices.length === 0" :empty="word('nowhere')">
       <LookForm v-if="offices.length > 0" :look="offices[0].look" being="human" :name="inLocale(told.who, 'name', locale)" :note="note" :save="save" />
     </WorkforceRegion>
   </WorkforcePage>

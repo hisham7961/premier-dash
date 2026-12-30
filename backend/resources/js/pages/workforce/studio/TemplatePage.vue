@@ -100,6 +100,6 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
 .begun :is(h2, p) { margin: 0; line-height: var(--leading-body); }
 .begun h2 { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .begun p { font-size: var(--type-1); color: var(--text-2); }
-.quiet { margin: 0 0 var(--space-3); padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.quiet { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (max-width: 1100px) { .template { grid-template-columns: minmax(0, 1fr); } }
 </style>

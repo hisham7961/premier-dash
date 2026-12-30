@@ -143,7 +143,9 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
 .river__goal { translate: 0 -50%; justify-items: center; text-align: center; pointer-events: none; }
 .river__goal .num { font-size: var(--big, 38px); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .river__goal b { margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }
-:is(.river__name, .river__at, .river__goal).is-quiet { opacity: 0.32; }
+/* What is not pointed at steps back in its drawing; its name goes quiet and can still be read. */
+:is(.river__name, .river__at).is-quiet, :is(.river__name, .river__at).is-quiet :is(.num, small) { color: var(--text-3); }
+.river__goal.is-quiet { color: var(--text-3) !important; }
 /* In a block of colour the water is the ink of the block, and what leaves it is the same ink, further off. What is left stays lime. */
 .block .river { --trunk: color-mix(in oklab, var(--on) 88%, var(--off)); --goal: var(--lime-hue); --violet-hue: color-mix(in oklab, var(--on) 88%, var(--off)); --violet-lit: var(--on); --violet-on: var(--off); --amber-hue: color-mix(in oklab, var(--on) 62%, var(--off)); --amber-lit: color-mix(in oklab, var(--on) 74%, var(--off)); --coral-hue: color-mix(in oklab, var(--on) 42%, var(--off)); --coral-lit: color-mix(in oklab, var(--on) 54%, var(--off)); --orchid-hue: color-mix(in oklab, var(--on) 70%, var(--off)); --orchid-lit: color-mix(in oklab, var(--on) 82%, var(--off)); --azure-hue: color-mix(in oklab, var(--on) 54%, var(--off)); --azure-lit: color-mix(in oklab, var(--on) 66%, var(--off)); --rest: color-mix(in oklab, var(--on) 18%, transparent); }
 .block .river__streams path { stroke: var(--off); }

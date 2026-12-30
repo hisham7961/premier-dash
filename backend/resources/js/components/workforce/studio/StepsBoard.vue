@@ -120,5 +120,11 @@ defineExpose({ open });
 .tells .tells__none { font-size: var(--type-1); color: var(--text-2); }
 .tells .tells__lacks { color: var(--warning-text); font-weight: var(--weight-name); }
 .tells__names { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2); padding: 0; list-style: none; line-height: var(--leading-body); }
+/* Where the paper is narrow the way to change a part stands beside its name, and its words have the whole line. */
+@container story (max-width: 560px) {
+    .tells { grid-template-columns: minmax(0, 1fr); }
+    .tells > button { position: absolute; inset-block-start: -6px; inset-inline-end: 0; }
+    .story :deep(.part__head) { padding-inline-end: calc(var(--space-8) + var(--space-6)); }
+}
 .tells__names li { padding: var(--space-1) var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
 </style>
