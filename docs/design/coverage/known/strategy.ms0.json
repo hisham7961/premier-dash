@@ -194,6 +194,11 @@
       "page": "^SessionScreen$",
       "what": "^\"(السابق|التالي|The one before|The next one)\"",
       "why": "The voices stand under each other, each opening where it is, so nobody has to turn from one to the next."
+    },
+    {
+      "page": "^(SessionScreen|strategy/board/DecisionScreen)$",
+      "what": "^\"(The whole calculation|الحساب كاملاً): ",
+      "why": "The whole calculation stands inside the opened row of its option, which carries the name, so the line under it says only what it opens."
     }
   ]
 }
