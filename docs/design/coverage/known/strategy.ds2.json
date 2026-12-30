@@ -851,6 +851,89 @@
       "page": "strategy\\.capitalOption$",
       "what": "^\"(العروض المحفوظة|الشركة)\" \\(",
       "why": "Views that were kept open from the star of the bar and the company is chosen beside it, on this page as on every other."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^من # KWD إلى # KWD، عدد الأشهر: #$|^# KWD to # KWD, months: #$|KWD \"من KWD إلى KWD عدد الأشهر\"",
+      "why": "What it may bring stands in large as a range with its bar, and 'over so many months' is a line of its own under it instead of the end of the same sentence."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^\\d+ \"(الوزن|Weight|Out of|Out of 100)\"|^the table: the column \"Out of 100\"|the column \"Out of 100\" of the table \"Its place today\"",
+      "why": "The parts of the score are the leaves of the rose in the lead: each names its weight and what it adds under it and its points of a hundred beside it, so the folded table with the same columns went."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^(88\\.2|100) \"Its place today\"|^100 \"من\"",
+      "why": "The score stands in the middle of the rose with 'of 100' under it, under the title that says it is a priority."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^(يُحتسب كل جزء بوزنه\\.|Each part is counted by its weight\\.)",
+      "why": "How the parts are counted is said at the foot of the lead, open to everybody, and no longer in a fold of the table."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^تتعلق بـ: |\"(تتعلق بـ سيروم|It is about Sahbara)",
+      "why": "Each product is named where the reason for it stands, 'it is about this one, which the company offers'; the list of names is said by itself only where no reason names them."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^ما لم يُعرف بعد$",
+      "after": "folded",
+      "why": "A side nobody judged stands as a name of its own under 'not judged yet', and a leaf nobody knows is hatched in the rose with its reason beside it."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^2027-01-01 \"(الخطوة التالية|Next step)\"|^الخطوة التالية$|^Ask the two largest buyers\\.$|^2027-01-06 \"موعد النظر فيها من جديد\"|^موعد النظر فيها من جديد$",
+      "why": "The next step stands in large on lime with its day, whoever sees to it and the day it is looked at again; while an answer is awaited the same lines stand under what is asked for."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^المتفق عليه وما قيس$",
+      "after": "العمل والنتيجة",
+      "why": "The title leads the view of work and result wherever a paper agreed on measures; an opportunity without such a paper opens this view with its tasks."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^\"لماذا تناسب هذه الشركة \\*\" \\(long text\\)",
+      "why": "The window that judges why it suits us is opened at that side of the page and holds this box; the tour pressed another side in this round."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^the column \"الدراسة\" of the table \"دراسات الجدوى\"$|the column \"الدراسة\" of the table \"دراسات الجدوى\"|^\"a row\" to /strategy/papers/4",
+      "why": "The papers of an opportunity lie as sheets on one scale of days, each with its name, and the name leads to the paper."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^2026-12-23 \"Owner\"|^\"عرض الكل \\(22\\)\"",
+      "why": "Who judged a side and when is the same for most of them and is said once under the sides; the law keeps its 'show all' in the view of the evidence."
+    },
+    {
+      "page": "strategy\\.paper$",
+      "what": "^(يُسمى كما سيُعدّ لاحقاً\\.|يُترك فارغاً إن كان يُعدّ باليد\\.|للمال فقط، مثل KWD\\.|في أي أيام \\*)$|^\"(إضافة يوم|ما الذي يُقاس \\*|يُقرأ من الدفاتر|على مدى كم يوم \\*|الأفضل هو \\*|اليوم \\*|المتوقع \\*)\" \\(",
+      "after": "إضافة مقياس",
+      "why": "The window that adds a measure was opened in both releases and holds the same boxes with the same hints; in this round the tour did not come to it."
+    },
+    {
+      "page": "strategy\\.paper$",
+      "what": "^\"(إن سار (أفضل|أسوأ): |لماذا قد يسير (أفضل|أسوأ)|النسبة السنوية للنقد اللاحق|من يقول ذلك|كما في|المصدر|عملة أخرى|يُدفع بعد كم شهراً|يدوم كم شهراً|على الأقل|على الأكثر|العملة \\*|طبيعته \\*|المبلغ الشهري|من شهر|إلى شهر|مدى التأكد \\*)",
+      "why": "In the window for the figures of a way these boxes wait behind two lines that name every one of them, one at each amount and one for the better and the worse case; a press opens them."
+    },
+    {
+      "page": "strategy\\.(opportunities|entry)$",
+      "what": "^\"صندوق الشهر\" \\(checkbox\\)$|^عروضنا المعنية$",
+      "why": "The offers wait behind the line of the window that names what may be added; opened, all six stand there, the box for the month among them."
+    },
+    {
+      "page": "strategy\\.(opportunities|incident|papers)$",
+      "what": "^\"(الشركة\" \\(choice\\)|نطاق العرض\" \\(button\\))$",
+      "why": "The company is chosen in the bar over every page, and with it the act that opened the scope in a hand went."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^2026-12-08 \"اعتمدها Owner\"$|^\"(استبعاد|عرض أقل)\"$",
+      "why": "One point is read in full at a time, so who kept it and the act that leaves it out stand once, for the point that was pressed."
     }
   ]
 }

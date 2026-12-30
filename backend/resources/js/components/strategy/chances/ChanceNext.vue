@@ -22,6 +22,8 @@ const props = defineProps({
     /** As `useChanceSteps` answers it. */
     steps: { type: Object, required: true },
     grips: { type: Object, default: () => ({}) },
+    /** While an answer is awaited it stands under what is asked for: what is planned, without an act of its own. */
+    follows: { type: Boolean, default: false },
 });
 defineEmits(['ask', 'done']);
 const { t, locale } = useI18n();
@@ -29,6 +31,7 @@ const route = useRoute();
 const word = (key, values) => t(`strategy.chances.standing.${key}`, values);
 const day = (value) => formatDate(value, locale.value);
 const mayAct = computed(() => props.one.may.prepare === true);
+const piece = computed(() => (props.follows ? {} : { ...onSignal(mayAct.value && !isEnded.value), title: isEnded.value ? labelOf(props.one.stage, locale.value) : word('nextStep'), wide: 12, grips: props.grips }));
 const isEnded = computed(() => ENDED.includes(props.one.stage.value));
 const onward = computed(() => (isEnded.value ? null : props.steps.onward.value));
 const main = computed(() => (mayAct.value ? props.steps.main.value : []));
@@ -50,7 +53,8 @@ const others = computed(() => [...(props.one.joined_to ? [{ id: props.one.joined
 </script>
 
 <template>
-  <Tile v-bind="onSignal(mayAct && !isEnded)" class="next" :title="isEnded ? labelOf(one.stage, locale) : word('nextStep')" :wide="12" :grips="grips">
+  <component :is="follows ? 'div' : Tile" v-bind="piece" class="next" :class="{ 'next--follows': follows }">
+    <p v-if="follows" class="next__later">{{ word('nextStep') }}</p>
     <p v-if="step" class="next__says"><bdi :dir="runs(step, locale)">{{ step }}</bdi></p>
     <p v-else-if="!isEnded" class="next__says">{{ word('noStep') }}</p>
     <p v-if="when" class="next__when">{{ isolateFigures(when) }}</p>
@@ -59,21 +63,23 @@ const others = computed(() => [...(props.one.joined_to ? [{ id: props.one.joined
     <p v-if="one.reopened" class="next__later">{{ word('reopened') }}</p>
     <p v-for="other in others" :key="other.id" class="next__later">{{ other.says }} <router-link :to="`/strategy/pipeline/${other.id}`">{{ word('toTheOther') }}</router-link></p>
     <SaidLines v-if="one.blockers.length > 0" class="next__stops" :said="one.blockers" :title="t('strategy.parts.score.blockers')" />
-    <div v-if="onward?.conditions.length > 0" class="next__asks">
+    <div v-if="!follows && onward?.conditions.length > 0" class="next__asks">
       <h3>{{ word('asks', { stage: labelOf(onward.to, locale) }) }}</h3>
       <ul><li v-for="each in onward.conditions" :key="each.key" :class="{ 'is-met': each.done }"><i aria-hidden="true" /><span>{{ isolateFigures(each.name) }}<span class="sr-only">{{ ` ${t(`strategy.chances.paper.${each.done ? 'isMet' : each.about.length > 0 ? 'metUnknown' : 'isNotMet'}`)}` }}</span><small v-for="line in each.about" :key="line">{{ line }}</small></span></li></ul>
     </div>
-    <div v-if="mayAct" class="next__acts">
+    <div v-if="mayAct && !follows" class="next__acts">
       <DecisionBar :acts="main" :act="steps.act" @done="$emit('done')" />
       <UiButton v-if="lack" size="sm" variant="primary" :to="lack.to" @click="lack.ask && $emit('ask', ...lack.ask)">{{ lack.label }}</UiButton>
       <UiButton size="sm" :variant="main.length === 0 && !lack && !isEnded ? 'primary' : 'secondary'" @click="$emit('ask', 'plan')">{{ t('strategy.chances.form.plan') }}</UiButton>
     </div>
-  </Tile>
+  </component>
 </template>
 
 <style scoped>
 .next p { margin: 0; line-height: var(--leading-body); }
 .next .next__says { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.next--follows { margin-block-start: var(--space-4); padding-block-start: var(--space-3); border-block-start: 1px solid color-mix(in srgb, currentcolor 28%, transparent); }
+.next--follows .next__says { font-size: var(--type-3); }
 .next .next__when { margin-block-start: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
 .next .next__later, .next__stops { margin-block-start: var(--space-1); font-size: var(--type-1); }
 .next p a { color: inherit; font-weight: var(--weight-name); text-decoration: underline; }
