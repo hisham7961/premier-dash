@@ -1,0 +1,154 @@
+{
+  "reasons": [
+    {
+      "page": "^admin\\.(ai|integrations|accounts|errors)$",
+      "what": "بوّابة ذكاء اصطناعي خاصة ببريمير|An AI gateway of Premier|خدمات المراقبة وتسجيل الدخول|Monitoring and sign-in providers|^أي حسابات هذه الشركة تعني ماذا|^Which of this company’s accounts mean what",
+      "why": "What the page is for stands behind the mark at the end of the row of its pages, in the same words."
+    },
+    {
+      "page": "^admin\\.ai$",
+      "what": "^غير جاهز$|^Not ready$",
+      "why": "The page opens on whether it answers, in words (it does not answer yet), with what stands in the way and the act that clears it."
+    },
+    {
+      "page": "^admin\\.ai$",
+      "what": "محمي|Protected|حسب تخويل كل مزوّد|Approved per provider",
+      "why": "What may leave is one row that says how it stands now. It opens on both ways, each with what it means and the act that changes to it."
+    },
+    {
+      "page": "^admin\\.ai$",
+      "what": "مُسعَّر|^Priced$|column \"(Priced|الحالة|State|Status)\"|^أجاب$|^Answered$",
+      "why": "A model stands with what it can do, and with what is not known of it: a price nobody knows, an answer nobody has proven. A model that lacks nothing says nothing of it."
+    },
+    {
+      "page": "^admin\\.ai$",
+      "what": "\"(المزوّدون|Providers)\" \\(choice\\)",
+      "why": "Whose names are read is chosen beside the act that reads them, under a name that says so."
+    },
+    {
+      "page": "^admin\\.ai$",
+      "what": "تحقَّق بتوليد فعلي|Verify by generating|ادفع مقابل توليد واحد|Pay for one generation",
+      "why": "The act stands beside each model and is called by its name. Of a model that costs nothing it asks under its own name, of any other as one paid generation, with the name typed first."
+    },
+    {
+      "page": "^admin\\.ai$",
+      "what": "\"(تعديل|إضافة|Edit|Add)\" is \"|^1 \"(النماذج|Models)\"|^25 USD \"",
+      "why": "An act says what it changes or adds. How many models each purpose and each provider has stands beside them, and the limit beside what was spent of it."
+    },
+    {
+      "page": "^admin\\.audit$",
+      "what": "#\\d+$",
+      "why": "The log is written while the tour walks, so the last entries of one walk are not those of another."
+    },
+    {
+      "page": "^admin\\.benchmarks$",
+      "what": "مستضاف|Hosted|Capture provider",
+      "why": "A model that can be measured says on its own card whose it is, whether it is hosted, whether it was proven and what the whole set would cost."
+    },
+    {
+      "page": "^admin\\.benchmarks$",
+      "what": "التشغيلات|\"Runs|المجموعة|\"The set|\"Set\"|يغطي|Covers",
+      "why": "What the set asks leads the page: its questions over their matters, each with its count. While nothing was measured the page says so there, and the set opens on what it covers."
+    },
+    {
+      "page": "^admin\\.brands$",
+      "what": "^POST /admin/brands",
+      "why": "A brand is written in the same form with the same fields. The tour fills in a form once, and it had filled this one before."
+    },
+    {
+      "page": "^admin\\.errors$",
+      "what": "surface=|^0 \"(الأعطال|Errors|الآن|Now)\"",
+      "why": "The faults that are open stand as one count with where they live, and the list is narrowed by place, state and words in the row over it."
+    },
+    {
+      "page": "^admin\\.errors$",
+      "what": "السبب \\(لازم لتنحية عطل\\)|Reason \\(needed to set a fault aside\\)|يُحفظ مع العطل ويُعرض|Kept with the fault and shown|أُعلن حلُّها ثم عادت|Declared fixed, came back|لا يوجد شيء هنا بعد|Nothing here yet",
+      "why": "They belong to a fault that is read: its reason with the same words beside it, and the day it came back. The house holds no fault while the tour walks, and the page says that none is open."
+    },
+    {
+      "page": "^admin\\.errors$",
+      "what": "ما يُراقب|What is watched|يُبلَّغ من يحق له|Tells those who may|\"(الآن|Now)\"|\"(الأعمال القانونية|Legal work)\" had|^أعمال توقفت بعد تكرار المحاولة$|^Work that gave up",
+      "why": "What reached its limit leads as a figure over its track with the limit on it, and the rest follow with their count and their limit. What each count means and who is told of it stands in one fold under them, and what gave up is one sentence."
+    },
+    {
+      "page": "^admin\\.odoo$",
+      "what": "https://(erp|your-company)\\.|^(حسابان مرتبطان|Two connected accounts|2 connected accounts)$|الحساب قيد الإدارة|Being administered",
+      "why": "The accounts stand first, each with whether it answers, what it reads from and how many companies it holds. The one that is chosen is named over each part under them, and its address stands with the way it is reached."
+    },
+    {
+      "page": "^admin\\.odoo$",
+      "what": "^(sale|stock|uom)\\.|الأخضر: تُقرأ اليوم|^Green: this platform reads it",
+      "why": "What can be read leads as a count of all tables. The tables stand by name in one fold, under what each of them can be, so none needs a colour to be read."
+    },
+    {
+      "page": "^admin\\.odoo$",
+      "what": "جوابان، وليسا جواباً واحداً|Two answers, and they are not the same one|إصدار هذا الخادم غير معروف|This server’s release is unknown|^(مغلق|Closed)$|لا مضيف مُصرَّح به هنا بعد|No host is authorised here yet",
+      "why": "What is known stands beside the name of what it answers: the protocol, the own network with whether it is open, the hosts that were allowed. What is not known yet says so there, with what asks for it."
+    },
+    {
+      "page": "^admin\\.odoo$",
+      "what": "يبدأ الحساب الجديد معطّلاً|A new account starts disabled|\"(تأكيد|Confirm)\"|/key\\?|GET /admin/odoo/hosts|PATCH /admin/odoo|\"(اسم الحساب|حجم الصفحة|رابط أودو|قاعدة البيانات|مهلة الاتصال|حفظ الاسم|Account name|Page size|Odoo URL|Database|Save the name)",
+      "why": "The window that adds an account says how it begins. Each account has the same fields, saved part by part, and its key is taken away by an act of that name which asks for the password first."
+    },
+    {
+      "page": "^admin\\.sync$",
+      "what": "آخر نجاح|Last success|اكتمل الاستيراد|Full import done|Full historical import|\"(السجل|History)\"|^23:44 |ما الذي يوقف هذا الحساب|What is stopping this account",
+      "why": "Where all sets of data arrived in the same hour, and where the whole history of each is here, that is said once over the list. A set that differs says it in its own row, with what stops it under its name."
+    },
+    {
+      "page": "^admin\\.sync$",
+      "what": "بيانات تجريبية|Demo data|^(نجحت|Succeeded)$|الإذن بعنوان الخادم|القيود المحاسبية، ودليل الحسابات|Next step",
+      "why": "The account says what it reads from and how it stands, the last run says how many sets of data it brought, and the one step that comes next stands with its act beside them."
+    },
+    {
+      "page": "^admin\\.sync$",
+      "what": "^POST /admin/sync/(run|discover|verify)",
+      "why": "The five heavy acts stand in one piece, each with what it does and asked once more before it begins. The tour presses the first of them."
+    },
+    {
+      "page": "^admin\\.thresholds$",
+      "what": "الأولوية|Priority|\"(نشطة|Active)\"|الأسبقية|Precedence|لا يوجد شيء هنا بعد|Nothing here yet|لا توجد نتائج|No results",
+      "why": "Which limit goes before which leads the page, drawn from the closest to the widest. The two that are seldom changed, the order among equals and whether the limit holds, stand in one fold of the form with the order they stand at."
+    },
+    {
+      "page": "^admin\\.accounts$",
+      "what": "حساباً لم يصنّفها أحد|accounts nobody has classified|\"(الرمز|تصنيف الحسابات|Account categories|Code)\"|had \\d+ rows and has \\d+",
+      "why": "The accounts nobody has given a category lead as a count, one after the other under it with the question where it belongs. Every account keeps its number before its name."
+    },
+    {
+      "page": "^admin\\.accounts$",
+      "what": "ماذا يعني كل (تصنيف|دور)|What each (category|role) means|^(مقيَّد|Restricted)$",
+      "why": "What a category or a role means stands where one is chosen, beside its name, and in one fold under a company nothing was copied from yet. One that only somebody with the right may see says so there."
+    },
+    {
+      "page": "^admin\\.accounts$",
+      "what": "column \"(الرمز|القسم في دليل الحسابات|الدور|Code|Section|Role)",
+      "why": "The accounts of a company stand along the sections of its chart, each with its number, its name and the role it plays. No heading is needed to tell them apart."
+    },
+    {
+      "page": "^admin\\.accounts$",
+      "what": "^PATCH /admin/expense-categories",
+      "why": "A category is given to one account after the other, or to several at once, by the same request. The tour gives the first one."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": "كل حالة تستطيع المنصة فحصها|^Every condition|لماذا لا توجد درجة جودة|Why there is no quality score",
+      "why": "What the page is for, and why it gives no score, stand behind the mark at the end of the row of its pages."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": "الوتيرة|فترات التأخّر|Cadence|Periods|Intervals|الخطوة|نموذج أودو|آخر نجاح|ساعات منذ ذلك|إخفاقات متتالية|آخر إخفاق|^Step$|Odoo model|Last success|Hours since|Consecutive failures|Last failure|المفترض أن تكون القراءة كل|A reading is due every|It should be read every|^[a-z]+(_[a-z]+)*$|^[a-z]+(\\.[a-z]+)+$",
+      "why": "Findings of one cause stand in one row that counts them. It opens on each by its name, with everything the check knows of it: its step, its model, how often it should be read, when it last was and what failed."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": "حقول اختيارية لا يعرضها|Optional fields .* does not",
+      "why": "What several tables do not offer is one finding that counts them, and opens on each table by its name with the fields it lacks."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": "\"(تحديث|Refresh)\"",
+      "why": "The act that checks everything again stands beside the count of checks and is called by what it does."
+    }
+  ]
+}

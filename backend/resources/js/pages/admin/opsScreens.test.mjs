@@ -268,3 +268,19 @@ test('a fault that came back is told by name beside the open ones, though the se
     assert.match(page.text(), /RangeError/);
     page.close();
 });
+
+test('what is counted of the legal work says how often it is counted, what each count is and who is told from which number', async () => {
+    const both = (en, ar) => ({ en, ar });
+    const counted = (over) => ({ key: 'late', name: both('Reminders sent late', 'تذكيرات متأخرة'), counts: both('Reminders that went out after their day', 'تذكيرات خرجت بعد يومها'), told_to: both('Whoever may see the health of the system', 'من يطّلع على سلامة النظام'), count: 2, told_from: 10, over: false, none_because: null, of_your_entities: false, ...over });
+    const page = await openPage('/admin/errors', {
+        answers: {
+            '/admin/errors': { data: [], meta: { open_total: 0, regressed_total: 0, states: ['open', 'resolved'], surfaces: ['web'], note: 'Kept here.', note_ar: 'محفوظ هنا.' } },
+            '/admin/legal-work': { data: [counted(), counted({ key: 'waiting', name: both('Texts not yet read', 'نصوص لم تُقرأ بعد'), count: 40, over: true })], gave_up: [], meta: { days: 7 } },
+        },
+    });
+
+    assert.match(page.text(), /Counted every hour\. Somebody is told as soon as a count reaches its limit\./);
+    assert.match(page.text(), /Reminders that went out after their day\./);
+    assert.match(page.text(), /1 of 2/);
+    page.close();
+});
