@@ -60,14 +60,30 @@ String nothingAsked(Strings strings, String why, Map<String, String> view) =>
 
 /// Where the requirements stand, as a choice of what a list of them shows.
 Widget standingMenu(Strings strings, Json words, String status, ValueChanged<String> onChanged) =>
-    ChoiceMenu<String>(
-      label: strings('legal.compliance.report.status'),
-      value: status,
-      choices: [
-        ('', strings('legal.compliance.report.every')),
-        for (final one in rowsOf(words['statuses'])) ('${one['value']}', said(strings, one)),
-      ],
-      onChanged: (status) => onChanged(status ?? ''),
+    Builder(
+      builder: (context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ScopePick(
+          label: strings('legal.compliance.report.status'),
+          value: status.isEmpty
+              // Nothing is chosen, so the pill says what can be.
+              ? strings('legal.compliance.report.status')
+              : wordFor(strings, words['statuses'], status),
+          onTap: () async {
+            final chosen = await showChoiceSheet<String>(
+              context,
+              title: strings('legal.compliance.report.status'),
+              value: status,
+              choices: [
+                ('', strings('legal.compliance.report.every'), null),
+                for (final one in rowsOf(words['statuses']))
+                  ('${one['value']}', said(strings, one), null),
+              ],
+            );
+            if (chosen != null) onChanged(chosen);
+          },
+        ),
+      ),
     );
 
 /// What is asked of the business, in one group for each kind of thing that asks: the law, a
@@ -85,6 +101,7 @@ class RequirementsCard extends StatefulWidget {
     this.named = false,
     this.open = false,
     this.head = const [],
+    this.narrows,
     this.foot = const [],
     this.notes = const [],
   });
@@ -109,6 +126,9 @@ class RequirementsCard extends StatefulWidget {
 
   /// What stands over the groups: what may be done about the whole list, and what narrows it.
   final List<Widget> head;
+
+  /// What the list is narrowed by where it is asked for in parts: over its rows.
+  final Widget? narrows;
 
   /// What stands under them: the way to the rest, and what has to be said about them.
   final List<Widget> foot;
@@ -147,6 +167,7 @@ class _RequirementsCardState extends State<RequirementsCard> {
             standingMenu(strings, widget.words, _status, (status) {
               setState(() => _status = status);
             }),
+          ?widget.narrows,
           if (all.isEmpty)
             ProseText(
               widget.empty ?? strings('legal.compliance.requirement.none'),
@@ -173,18 +194,6 @@ class _RequirementsCardState extends State<RequirementsCard> {
     );
   }
 
-  static const _drawn = <(String, HueStep Function(Spectrum))>[
-    ('met', _teal),
-    ('not_met', _coral),
-    ('blocked', _coral),
-    ('needs_review', _amber),
-    ('unknown', _mute),
-  ];
-  static HueStep _teal(Spectrum hues) => hues.teal;
-  static HueStep _coral(Spectrum hues) => hues.coral;
-  static HueStep _amber(Spectrum hues) => hues.amber;
-  static HueStep _mute(Spectrum hues) => hues.mute;
-
   /// Who asks, with a dot for each thing asked: whole in the hue of its state, a ring where nobody has looked.
   Widget _group(BuildContext context, Strings strings, SourceGroup group) {
     final words = widget.desk.every
@@ -200,13 +209,7 @@ class _RequirementsCardState extends State<RequirementsCard> {
       name: said(strings, group.source),
       about: words,
       isOpen: widget.open,
-      beneath: widget.desk.every
-          ? null
-          : CountDots(
-              [for (final (status, hue) in _drawn) (status, group.byStatus[status] ?? 0, hue)],
-              says: words ?? '',
-              unsure: const {4},
-            ),
+      beneath: widget.desk.every ? null : askedAsDots(group.byStatus, says: words ?? ''),
       within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -350,9 +353,12 @@ class _RequirementsOfEveryState extends State<RequirementsOfEvery> {
             meta,
             title: strings('legal.compliance.askedOfEvery'),
             desk: widget.desk.center,
+            without: strings('legal.compliance.requirement.nothingHere'),
+            drawn: (counts) => askedAsDots(mapOf(counts['by_status']), says: ''),
             figures: [
               for (final (status, tone) in const [
                 ('not_met', Urgency.danger),
+                ('blocked', Urgency.warning),
                 ('needs_review', Urgency.warning),
                 ('unknown', null),
                 ('met', null),
@@ -373,11 +379,10 @@ class _RequirementsOfEveryState extends State<RequirementsOfEvery> {
                 : strings('legal.compliance.requirement.noneOfStatus'),
             // The areas of a workspace share the list, so each requirement says which it is in.
             named: widget.area == null,
-            open: true,
-            head: [
-              if (total > 6 || _status.isNotEmpty)
-                standingMenu(strings, words, _status, (status) => _ask(() => _status = status)),
-            ],
+            open: rows.length <= 6,
+            narrows: total > 6 || _status.isNotEmpty
+                ? standingMenu(strings, words, _status, (status) => _ask(() => _status = status))
+                : null,
             foot: restOf(
               context,
               shown: rows.length,
@@ -407,6 +412,25 @@ String standingWords(Strings strings, Formats formats, SourceGroup group, List<J
             'n': formats.count(n),
           }),
     ]);
+
+const _drawn = <(String, HueStep Function(Spectrum))>[
+  ('met', _teal),
+  ('not_met', _coral),
+  ('blocked', _coral),
+  ('needs_review', _amber),
+  ('unknown', _mute),
+];
+HueStep _teal(Spectrum hues) => hues.teal;
+HueStep _coral(Spectrum hues) => hues.coral;
+HueStep _amber(Spectrum hues) => hues.amber;
+HueStep _mute(Spectrum hues) => hues.mute;
+
+/// A dot for each thing that is asked: whole in the hue of its state, a ring where nobody has looked.
+Widget askedAsDots(Map<String, Object?> byStatus, {required String says}) => CountDots(
+  [for (final (status, hue) in _drawn) (status, countOf(byStatus[status] ?? 0), hue)],
+  says: says,
+  unsure: const {4},
+);
 
 /// Where one requirement stands: no longer asked, not known to apply, or how it was judged.
 NewsMark requirementMark(Strings strings, Json row) {

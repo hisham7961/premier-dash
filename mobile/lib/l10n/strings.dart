@@ -6674,6 +6674,7 @@ const Map<String, String> _en = {
   'legal.compliance.requirement.notFormed': 'This company does not exist yet, so nothing is asked of it. What is shown as "would apply" does so once it is formed.',
   'legal.compliance.requirement.notDrawnUp': 'An approved rule applies here, and what it asks for has not been listed yet. That is done every night, or when somebody checks the approved rules again.',
   'legal.compliance.requirement.noneOfStatus': 'None with this status.',
+  'legal.compliance.requirement.nothingHere': 'Nothing written down',
   'legal.compliance.requirement.noneOfEvery': 'Nothing is written down as asked of any of these companies. That is not the same as owing nothing.',
   'legal.compliance.requirement.ended': '{n} are no longer asked. They stay on file.',
   'legal.compliance.requirement.endedOne': '1 is no longer asked. It stays on file.',
@@ -22255,6 +22256,7 @@ const Map<String, String> _ar = {
   'legal.compliance.requirement.notFormed': 'هذه الشركة لم تُؤسَّس بعد، فلا يُطلب منها شيء. وما يظهر على أنه سينطبق هو ما ينطبق عليها متى تأسست.',
   'legal.compliance.requirement.notDrawnUp': 'تنطبق هنا قاعدة معتمدة، ولم يُدرَج ما تطلبه بعد. ويجري ذلك كل ليلة، أو عندما يراجع أحدهم القواعد المعتمدة من جديد.',
   'legal.compliance.requirement.noneOfStatus': 'لا شيء بهذه الحالة.',
+  'legal.compliance.requirement.nothingHere': 'لم يُدوَّن شيء',
   'legal.compliance.requirement.noneOfEvery':
       'لم يُدوَّن ما هو مطلوب من أي من هذه الشركات، وهذا لا يعني أنه لا يترتب عليها شيء.',
   'legal.compliance.requirement.ended': '{n} متطلب لم تعد مطلوبة، وتبقى محفوظة.',
