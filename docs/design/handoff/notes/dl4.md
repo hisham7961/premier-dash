@@ -97,3 +97,10 @@ Stand: portal.review, portal.reviews, portal.notes, portal.log. With them every 
 - `renamed` in a file of reasons holds for every page: what one page calls otherwise is a reason of that page. `reason.mjs … renamed` writes into the wrong list where the file holds `"renamed": []` on one line, so that key is gone from ours.
 - `product-report`: the line of what nobody wrote down holds all five again; run 52742405369 is older than that, so `still.mjs` goes on naming it until the page is proven anew.
 - RUN 52784064883 holds the four pages of the portal with the log, and expansion, expansionStudy, advisors, engagement, engagements as they were mended.
+
+## Judged: products, borders, expansion
+
+The thirteen pages and what is seen only in them have their judge. Mended with it: `FindingRows` gives the name the whole width where no row has a sentence;
+`PlaceWanted` draws its place hatched as the lead does; `SitesWhere` measures the countries; `rows` of `LeadArea` keep a window with one or two cases low;
+the act that records a party stands over the parties and no longer in the head; a house where nothing ends and nothing is open has one piece (`isStill` of
+`products`); `SeeToFirst` holds its room while it comes. A fact that joins a name and a day takes `sentence`, or it runs the wrong way in Arabic.
