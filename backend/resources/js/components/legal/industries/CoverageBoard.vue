@@ -105,7 +105,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .board__key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); min-block-size: 24px; margin: 0 0 var(--space-2); padding-inline-start: var(--space-5); color: var(--text-2); }
 .board__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .board__near { margin-inline-start: auto; font-weight: var(--weight-name); color: var(--text); }
-summary { display: grid; grid-template-columns: 12px minmax(0, 11rem) auto minmax(0, 1fr); align-items: center; column-gap: var(--space-4); min-block-size: 44px; border-radius: var(--corner-small); cursor: pointer; }
+summary { display: grid; grid-template-columns: 12px minmax(0, 11rem) auto minmax(0, 1fr); align-items: center; column-gap: var(--space-4); min-block-size: 44px; padding-block: var(--space-2); border-radius: var(--corner-small); cursor: pointer; }
 summary:hover { background: var(--fill-b); }
 .board__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .board__holes { display: inline-flex; }
