@@ -59,10 +59,10 @@ export function useBoardForms(material) {
         fields: [
             { key: 'question', type: 'long', label: word('question'), hint: word('questionHint'), required: true },
             { key: 'kind', type: 'choice', label: word('kind'), options: material.options('kinds'), required: true },
-            { key: 'why', type: 'long', label: word('why') },
-            severity(),
             { key: 'decide_by', type: 'date', label: word('decideBy') },
-            person({ key: 'holder_id', hint: word('holderHint') }),
+            { key: 'why', type: 'long', label: word('why'), rest: true },
+            { ...severity(), rest: true },
+            { ...person({ key: 'holder_id', hint: word('holderHint') }), rest: true },
         ],
         send: (body) => center.post('/decisions', { ...body, language: locale.value }),
     });

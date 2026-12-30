@@ -55,6 +55,41 @@
       "page": "^legal\\.audit\\.check$",
       "what": "GET /legal/entities/\\d+/books-audit/(findings(/\\d+)?\\?|checks/)",
       "why": "The states are pressed in one bar over the findings, a finding is opened by its row and the same check over other days is asked for at the foot: the same questions to the server, for the finding and the days the tour came to."
+    },
+    {
+      "page": "^legal\\.audit\\.check$",
+      "what": "(^(لم تُوضَّح أي نتيجة من هذا الفحص|كل ما وجده هذا الفحص ما زال موجوداً)\\.$|كل حساب بعملة (KWD|AED) في آخر نهاية شهر قورنت|^حسابات تعذّرت مقارنة رصيدها|^# نتائج في هذه الفترة|\"(نتائج|نتيجة) في هذه الفترة العدد المفحوص\"|\"الفحص نفسه لفترة أخرى\"|^-?[\\d.]+ \"(الفرق|حسب البنك|في الدفاتر)\"$)",
+      "why": "The states of what was found are pressed in one bar, and \"the same check over other days\" is asked at the foot of the page: its answer names how many were found and looked at, the table of the accounts and each finding. Both were pressed by hand and say all of it; the tour did not wait for the answer."
+    },
+    {
+      "page": "^legal\\.audit\\.check$",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"(في|عن الفترة|في نهاية هذا الشهر لا يتساوى الرصيد .*|تحرّك الحساب في الدفاتر هذا الشهر .*|هذا السطر من كشف الحساب .*)\"|^\"كيف يُجرى الفحص\"$|^\"a row\" to /legal/audit/findings/|^the link to /legal/audit/findings/",
+      "why": "Each finding is one row with its record, its sentence and its day, and leads whole to the page of the finding. The same findings came a second time under the answer over other days, which the tour did not wait for."
+    },
+    {
+      "page": "^legal\\.audit\\.year$",
+      "what": "(^the column \"(ما فُحص|الأهمية|What was checked|Severity)\" of the table \"(ما وُجد|What was found)\"$|^\"a row\" to /legal/audit/checks/|^GET /legal/entities/\\d+/books-audit/findings)",
+      "why": "What the checks of a year found stands in groups by how grave it is, the word said once over each, as on the page of the audit; each row leads whole to its check over that year, where the findings are asked for."
+    },
+    {
+      "page": "^legal\\.audit$",
+      "what": "(^\"a row\" to /legal/audit/checks/|^GET /legal/entities/\\d+/books-audit/findings|^POST /legal/entities/\\d+/books-audit/export)",
+      "why": "Every row still leads whole to its check, whose page asks for the findings, and a file is made by the button in the head with the same choice of form. The tour presses one row and one form in the time it has, and took others."
+    },
+    {
+      "page": "^legal\\.closing\\.period$",
+      "what": "(^GET /legal/closing/periods/\\d+/(bank-and-cash|tax|tax-working-paper|documents|packages|history|reviewers|missing-data/people)\\?|^POST /legal/closing/periods/\\d+/packages\\?)",
+      "why": "The work, the figures, the documents, the signing and the history are five parts of one page, each asked of the server as its part is opened. They were opened by hand and ask all of it, and the audit package is prepared from the version it is of."
+    },
+    {
+      "page": "^legal\\.closing\\.period$",
+      "what": "(^\\d{4}-\\d{2}-\\d{2} \"(أتمّها|Done by|Example|المراجع المسمّى)|^10:00 \"|^1 \"تُعدّ من الأرقام|^تُعدّ من الأرقام التي وُقِّعت|^فُتح إقفال فترة$|^\"(إعداد حزمة تدقيقها|تفسيرها|طلب المراجعة|ردّها|إلغاء)\"$|^تفسير ما وُجد$|^يمكن توقيع الفترة متى صُحّحت|^\"التفسير \\*\" \\(long text\\))",
+      "why": "Who finished the steps and on which day is said once over the steps where it is the same for all. A finding is explained and a package prepared in a dialog of its own, with the same words and the same field; the first event of a period stands at the end of its history, under the button that shows all of it."
+    },
+    {
+      "page": "^legal\\.closing$",
+      "what": "(^the link to /legal/closing/\\d+\\?.* was called \"a row\"|^2026-\\d{2} \"الفترة\" stands under another name)",
+      "why": "A period is a row with the name of its months, and its button says that it opens the page."
     }
   ]
 }

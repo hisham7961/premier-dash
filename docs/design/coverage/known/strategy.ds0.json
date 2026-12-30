@@ -7,7 +7,7 @@
       "why": "The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
     },
     {
-      "page": "strategy\\.(tower|officer|workspace|office|briefings?|brief|warRoom|boardSession|decisions?|request|plans?|objectives|health|settings|onboarding)",
+      "page": "strategy\\.(decisions?|request|plans?|objectives|health|settings|onboarding)",
       "what": "\\(option\\)$",
       "why": "One of the things found by the magnifier. The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
     },
@@ -17,7 +17,7 @@
       "why": "In the map of the centre the group stands over its pages, and is not said again beside each of them."
     },
     {
-      "page": "strategy\\.(tower|officer|workspace|office|briefings?|brief|warRoom|boardSession|decisions?|request|plans?|objectives|health|settings|onboarding)",
+      "page": "strategy\\.(decisions?|request|plans?|objectives|health|settings|onboarding)",
       "what": "^\".*\" is \".*\" now, without \"",
       "why": "How a record stands is no part of its name any more; it stands beside the name, as a word of its own."
     },
@@ -155,6 +155,11 @@
       "page": "strategy\\.officer",
       "what": "\"الدقائق\"|\"Minutes\"",
       "why": "The minutes are the same on every day shown and are said once under the table."
+    },
+    {
+      "page": "strategy\\.briefings",
+      "what": "^the link to /strategy/briefings/\\d+\\?entity=\\d+ was called \"(حدث حرج|Critical event)",
+      "why": "A brief about one grave event is called by what happened; that it is an event, and of which days, stands under its name."
     }
   ]
 }

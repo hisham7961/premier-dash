@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35528,
-    "web_count": 32726,
+    "count": 35530,
+    "web_count": 32728,
     "handset_count": 22679,
     "keys": [
         "abc.bandCount",
@@ -23237,6 +23237,7 @@
         "strategy.board.room.state",
         "strategy.board.room.subtitle",
         "strategy.board.room.toDecisions",
+        "strategy.board.room.unsettled",
         "strategy.board.room.why",
         "strategy.board.session.about",
         "strategy.board.session.because",
@@ -27249,6 +27250,7 @@
         "strategy.office.waiting.others",
         "strategy.office.waiting.since",
         "strategy.office.waiting.title",
+        "strategy.office.waiting.toAll",
         "strategy.office.ways.email",
         "strategy.office.ways.in_app",
         "strategy.office.ways.outcomes.accepted",

@@ -52,7 +52,8 @@ let tooNarrow = 0;
 const folds = (one) => !one.querySelector?.("[type='search']") && one.matches?.('.field, .switch, .select, details');
 function measure() {
     const el = bar.value;
-    if (!el?.clientWidth || isOpen.value) return;
+    // What the reader has opened stands under the line on a phone, and is no reason to fold it away again.
+    if (!el?.clientWidth || isOpen.value || more.value?.open) return;
     if (isFolded.value) { if (el.clientWidth > tooNarrow) isFolded.value = false; return; }
     const all = [...el.children].filter((one) => one.offsetHeight > 0 && !one.matches('.filters__chosen, .filters__clear, .filters__fold'));
     if (all.filter(folds).length === 0 || all.length < 2) return;
