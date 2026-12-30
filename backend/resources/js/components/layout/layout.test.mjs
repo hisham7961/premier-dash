@@ -117,3 +117,32 @@ test('a register with nothing to draw has what narrows it on its head, once, and
     const none = await drawn('Register', { ...props, held: 0, opening: 'band' }, slots);
     assert.match(none.slice(none.indexOf('<header'), none.indexOf('</header>')), /type="search"/);
 });
+
+test('what stands under the first window is laid out once that window is painted, and a moment later where none ever is', async () => {
+    const { createRenderer } = await import('vue');
+    const Later = await part('Later');
+    // As much of a page as it takes to see what stands in it.
+    const node = (text) => ({ text, up: null, holds: [] });
+    const away = (one) => { if (one.up) one.up.holds.splice(one.up.holds.indexOf(one), 1); };
+    const surface = {
+        createElement: () => node(''), createText: node, createComment: () => node(''), setText: (one, text) => { one.text = text; }, setElementText: (one, text) => { one.text = text; }, patchProp() {},
+        insert(one, up, before) { away(one); one.up = up; up.holds.splice(before ? up.holds.indexOf(before) : up.holds.length, 0, one); }, remove: away,
+        parentNode: (one) => one.up, nextSibling: (one) => one.up.holds[one.up.holds.indexOf(one) + 1] ?? null,
+    };
+    const said = (one) => one.text + one.holds.map(said).join('');
+    const pictures = [], was = globalThis.requestAnimationFrame, wait = (time) => new Promise((then) => { setTimeout(then, time); });
+    globalThis.requestAnimationFrame = (then) => pictures.push(then);
+    try {
+        for (const isPainted of [true, false]) {
+            const page = node('');
+            const app = createRenderer(surface).createApp({ render: () => ['the figure ', h(Later, null, { default: () => 'the rest' })] });
+            app.mount(page);
+            await wait(20);
+            assert.equal(said(page), 'the figure ');
+            if (isPainted) pictures.splice(0).forEach((then) => then());
+            await wait(isPainted ? 20 : 300);
+            assert.equal(said(page), 'the figure the rest');
+            app.unmount();
+        }
+    } finally { globalThis.requestAnimationFrame = was; }
+});

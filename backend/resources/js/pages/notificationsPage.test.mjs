@@ -201,7 +201,7 @@ test('a way that is not connected says so, and nobody is told that an e-mail wil
 });
 
 test('nothing to report, a refusal and a failure are three different pages', async () => {
-    assert.match(await told([]), /Nothing to report\./);
+    assert.match(await told([]), /Every notification for you arrives here\./);
     assert.match(await read({ '/notifications': refused(403) }), /You do not have the permission this page needs/);
     assert.match(await read({ '/notifications': refused(500) }), /Try again/);
 });

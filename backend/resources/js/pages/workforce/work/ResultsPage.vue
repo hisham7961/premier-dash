@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import ResultRow from '../../../components/workforce/work/ResultRow.vue';
@@ -18,6 +19,7 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { isolateFigures } from '../../../components/figureText.js';
 import { RESULT_STATES } from '../../../lib/workforce/work.js';
 import { clockInView, formatDate } from '../../../lib/format.js';
+import { daysIn } from '../../../lib/intl.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 
@@ -35,14 +37,16 @@ const states = computed(() => [{ value: '', label: word('all') }, ...RESULT_STAT
 const forms = computed(() => [{ value: '', label: word('anyForm') }, ...['answer', 'report', 'table', 'draft', 'list', 'decision_paper'].map((value) => ({ value, label: t(`workforce.work.form.${value}`) }))]);
 const withheld = computed(() => meta.value?.withheld ?? 0);
 /** What came out is read by its day; how nearly all of them stand is said once under them. */
-const said = (at, how) => new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { timeZone: clockInView(), ...how }).format(new Date(at));
+const said = (at, how) => daysIn(locale.value === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { timeZone: clockInView(), ...how }).format(new Date(at));
 const days = computed(() => [...Map.groupBy(rows.value, ({ at }) => formatDate(at, 'en')).values()].map((some) => ({ on: some[0].at, number: said(some[0].at, { day: 'numeric' }), month: said(some[0].at, { month: 'long', year: 'numeric' }), rows: some })));
 const usual = computed(() => { const [most] = [...Map.groupBy(rows.value, ({ state }) => state)].sort(([, one], [, other]) => other.length - one.length); return most && rows.value.length > 3 && most[1].length * 2 > rows.value.length ? most[0] : null; });
 </script>
 
 <template>
   <WorkforcePage :title="t('workforce.work.pages.results')" :subtitle="word('subtitle')">
-    <Register :label="word('title')" :noun="word('title')" :held="meta?.total ?? null" opening="band">
+    <!-- Before the first result nothing is counted and nothing narrowed: the way to one is to give work. -->
+    <NothingYet v-if="list.isFirst.value" shape="rows" :text="word('none')"><OpenableLink to="/workforce/work">{{ t('workforce.work.result.toWork') }}</OpenableLink></NothingYet>
+    <Register v-else :label="word('title')" :noun="word('title')" :held="meta?.total ?? null" opening="band">
       <template #bar>
         <FilterBar :hidden="['form', 'from', 'to'].filter((name) => filters[name] !== '').length">
           <SearchField id="results-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />

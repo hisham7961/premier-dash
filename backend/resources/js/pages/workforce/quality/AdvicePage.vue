@@ -2,6 +2,7 @@
 /* What could be changed about the AI staff of an office and what speaks for it. Nothing here changes anything: the way leads to where it is decided. */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import QualityTabs from '../../../components/workforce/quality/QualityTabs.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
@@ -33,13 +34,16 @@ const wayOf = (one) => (one.form ? [one.form, one.who?.to].find((to) => to && op
 /** What was carried out, with what was advised then. The history of an employee leads to one of them by its number. */
 const meant = Number(useRoute().query.done) || null;
 const taken = useWorkforceResource((ask) => ask('/quality/advice/carried-out', meant ? { done: meant } : {}));
+/** All that is asked here has answered, and none of it has anything to say. */
+const isBare = computed(() => [advice, taken, ...(may.value ? [sharing] : [])].every((one) => one.data.value?.data.length === 0));
 const officeName = (id) => inLocale(offices.offices?.find((one) => one.id === id), 'name', locale.value);
 </script>
 
 <template>
   <WorkforcePage :title="t('workforce.quality.pages.advice')" :subtitle="word('subtitle')">
     <QualityTabs of="performance" />
-    <WorkforceRegion :title="word('here')" :subtitle="advice.data.value ? isolateFigures(tn('workforce.quality.advice.how', advice.data.value.meta.days)) : null" :resource="advice" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
+    <NothingYet v-if="isBare" shape="reading" :text="word('none')" :means="word('noneMeans')" />
+    <template v-else><WorkforceRegion :title="word('here')" :subtitle="advice.data.value ? isolateFigures(tn('workforce.quality.advice.how', advice.data.value.meta.days)) : null" :resource="advice" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
       <ul class="list">
         <li v-for="(one, index) in rows" :key="index">
           <div class="list__what"><StateMark :told="markOf('advice', one.kind)" /><router-link v-if="wayOf(one)" :to="wayOf(one)">{{ word(`ways.${wayOf(one) === one.who?.to ? 'employee' : one.kind.code}`) }}</router-link></div>
@@ -65,7 +69,7 @@ const officeName = (id) => inLocale(offices.offices?.find((one) => one.id === id
           <div class="list__what"><OpenableLink v-if="one.to" :to="one.to">{{ isolateFigures(saidIn(one.did, locale)) }}</OpenableLink><span v-else>{{ isolateFigures(saidIn(one.did, locale)) }}</span><SaidLines :said="reasons(one)" /></div>
         </li>
       </ul>
-    </WorkforceRegion>
+    </WorkforceRegion></template>
   </WorkforcePage>
 </template>
 

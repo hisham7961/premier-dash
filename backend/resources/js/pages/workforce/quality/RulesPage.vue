@@ -81,7 +81,8 @@ const change = () => dialog.ask(read.asked({
             <template #cell-aside="{ row }">{{ word(row.may_be_set_aside ? 'maySetAside' : 'neverSetAside') }}</template>
           </DataTable>
         </WorkforceRegion>
-        <WorkforceRegion :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')">
+        <p v-if="now.versions.length === 0" class="unchanged">{{ word('noVersions') }}</p>
+        <WorkforceRegion v-else :title="word('versions')">
           <FoldedPart v-for="one in now.versions" :key="one.number" :label="word('version', { n: one.number })" :says="one.why"><WhoLine :who="one.by" :size="28" /><SinceWhen :on="one.at" /></FoldedPart>
         </WorkforceRegion>
       </div>
@@ -94,5 +95,6 @@ const change = () => dialog.ask(read.asked({
 .parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .look { display: grid; }
 .look small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
+.unchanged { margin: 0; padding-inline: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .sub { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); }
 </style>

@@ -12,7 +12,7 @@ import ScoreRose from '../../../components/strategy/ScoreRose.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import TrendChart from '../../../components/TrendChart.vue';
-import { formatDate, formatList } from '../../../lib/format.js';
+import { formatDate, formatList, quantityDecimals } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { decimalSign } from '../../../lib/money.js';
 import { pointsOf, sentenceOf } from '../../../lib/strategy/words.js';
@@ -23,14 +23,14 @@ import { useStrategyResource } from '../../../composables/useStrategyView.js';
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.plans.health.${key}`, values);
 const isNarrow = useNarrow('row');
-/** Points out of a hundred, which are no money and have no currency to say how fine they are. */
-const WHOLE = 0;
 const read = useStrategyResource((ask) => ask('/strategic-health'));
 const told = computed(() => read.data.value?.data ?? null);
 const nameOf = (key) => sentenceOf(told.value.names[key], locale.value);
 const how = computed(() => Object.entries(told.value.how).map(([key, said]) => ({ key, name: nameOf(key), said: sentenceOf(said, locale.value) })));
 
 const points = computed(() => told.value.trend.points.filter(({ value }) => value !== null));
+/** Points out of a hundred are no money and have no currency to say how fine they are: the drawing writes them as the score beside it is written. */
+const places = computed(() => Math.max(0, ...points.value.map(({ value }) => quantityDecimals(value))));
 const change = computed(() => {
     const value = told.value.trend.change;
 
@@ -51,7 +51,7 @@ const change = computed(() => {
               <p v-if="told.trend.withheld" class="health__note">{{ t('strategy.parts.region.withheld') }}</p>
               <p v-if="change" class="health__change">{{ isolateFigures(change) }}</p>
               <p v-if="told.trend.why_not_compared" class="health__note">{{ sentenceOf(told.trend.why_not_compared, locale) }}</p>
-              <TrendChart v-if="points.length > 1" class="health__course" :points="points.map((one) => ({ bucket: one.on, value: one.value }))" :decimals="WHOLE" grain="day" :height="isNarrow ? 220 : 300" :label="word('trend')" />
+              <TrendChart v-if="points.length > 1" class="health__course" :points="points.map((one) => ({ bucket: one.on, value: one.value }))" :decimals="places" grain="day" :height="isNarrow ? 220 : 300" :label="word('trend')" />
             </Tile>
           </template>
         </Gripping>

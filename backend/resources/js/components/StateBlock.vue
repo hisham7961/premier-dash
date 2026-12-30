@@ -10,25 +10,43 @@
  *
  * Old is what was known last, and partly says that some of it is.
  *
- * Three sizes: `line` in a sentence, `panel` where a list or a tile would be, `page` where it is all there is. The two larger ones have
- * a drawing of the state (`ui/StateScene.vue`). What the reader can do about it instead goes into the slot.
+ * Three sizes: `line` in a sentence, `panel` where a list or a tile would be, `page` where it is all there is and names the page as well. The
+ * two larger ones have a drawing of the state (`ui/StateScene.vue`). What the reader can do about it instead goes into the slot.
+ *
+ * Whatever it was asked for as, where it is all the page has to show it takes the window (`composables/useFirstWindow.js`): its first sentence leads,
+ * the drawing stands beside it, the act that begins the page stands under the sentence, and at the foot lies the outline of what the page will show
+ * (`ui/FirstShape.vue`; `shape` says which, else the address does). Where the slot offers nothing to do, what the page offers at the end of
+ * the row of its pages comes here for as long.
  */
+import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from '../i18n/index.js';
 import { useWindowName } from '../composables/useWindowName.js';
+import { takeActs, useFirstWindow } from '../composables/useFirstWindow.js';
+import { shapeOf } from '../lib/firstShape.js';
+import { firstSentence } from '../lib/sentences.js';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
+import FirstShape from './ui/FirstShape.vue';
 import StateScene from './ui/StateScene.vue';
 
 const props = defineProps({
     state: { type: String, required: true }, // loading | empty | missing | error | forbidden | off | offline | unknown | old | partly
     title: { type: String, default: null },
     body: { type: String, default: null },
+    /** What it is said of, over the title: a period, a register, whose it is. */
+    over: { type: String, default: null },
     retryable: { type: Boolean, default: true },
     rows: { type: Number, default: 3 },
     /** `line` for a region that says in one sentence what would fill it, `panel` for a list or a tile. */
     depth: { type: String, default: 'panel' },
     /** The third depth: this is all there is on the page, and its title is the title of the page and of its window. */
     page: { type: Boolean, default: false },
+    /** The outline under an empty page: `rows`, `days`, `columns`, `matrix`, `cards`, `paper`, `links`, `reading`, `rooms`; `none` for none. */
+    shape: { type: String, default: null },
+    /** It stays as small as it is where another piece of the page is what leads. */
+    stays: { type: Boolean, default: false },
+    /** It opens the page whatever stands under it: large, on the ground of a lead, and as high as its words need. */
+    leads: { type: Boolean, default: false },
 });
 defineEmits(['retry']);
 
@@ -44,6 +62,22 @@ const titled = () => {
 const told = () => props.body ?? (props.state === 'missing' ? t('legal.decision.notHereBody') : t(`states.${props.state}Body`, {}, ''));
 
 if (props.page) useWindowName(() => [titled()]);
+
+const host = ref(null);
+const acts = ref(null);
+const isLine = computed(() => props.depth === 'line' && !props.page);
+const { room, isLead: isOnPage, isLast, isWholeWindow } = useFirstWindow(host, () => props.state !== 'loading' && !props.stays, () => isLine.value && !props.leads);
+const isWhole = computed(() => (room.value !== null || props.leads) && props.state !== 'loading');
+const isLead = computed(() => props.leads || isOnPage.value);
+/* A register with nothing in it says so once: its count of nought steps back while this has the window. */
+const ofRegister = inject('register.nothing', null);
+if (ofRegister) watch(isWhole, (is) => { ofRegister.value = is; });
+/** What leads: the title that was given, else the first sentence of what is told, with the rest of it under it. */
+const says = computed(() => (isWhole.value && [null, told()].includes(props.title) && told() && (isLine.value || props.state === 'empty') ? firstSentence(told()) : [isLine.value && !isWhole.value ? null : titled(), told()]));
+const isLong = computed(() => (says.value[0] ?? '').length > 58);
+const outline = computed(() => (room.value !== null && isWholeWindow.value && ['empty', 'off'].includes(props.state) ? props.shape ?? shapeOf(globalThis.location?.pathname ?? '') : 'none'));
+/** The acts of the page come here where nothing else is offered: the place is asked once it stands. */
+const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empty' ? acts.value : null)));
 </script>
 
 <template>
@@ -52,24 +86,26 @@ if (props.page) useWindowName(() => [titled()]);
         <div v-for="n in rows" :key="n" class="state__row" :style="{ '--n': n }"><span class="skeleton state__part" /><span class="skeleton state__part" /></div>
     </div>
 
-    <div v-else-if="depth === 'line'" class="stateblock state--line">
-        <UiIcon :name="MARKS[state] ?? 'info'" :size="16" class="state__sign" />
-        <p class="state__body">{{ told() }}</p>
-        <slot />
-    </div>
-
-    <div v-else class="stateblock" :class="{ 'state--page': page }" role="status">
-        <div class="state__icon" :class="`state__icon--${state}`" aria-hidden="true"><StateScene :state="state" /></div>
-        <component :is="page ? 'h1' : 'p'" class="t-h3 state__title">
-            {{ titled() }}
+    <div
+        v-else ref="host" class="stateblock" :class="{ 'state--line': isLine && !isWhole, 'state--page': page && !isWhole, 'state--whole': isWhole, 'state--lead': isWhole && isLead, 'state--last': isLast, 'state--opens': isWhole && outline === 'none', ink: isWhole && isLead }"
+        :role="isLine ? null : 'status'" :style="isWhole ? { '--room': room === null ? 'auto' : `${room}px` } : null"
+    >
+        <UiIcon v-if="isLine && !isWhole" :name="MARKS[state] ?? 'info'" :size="16" class="state__sign" />
+        <div v-else class="state__icon" :class="`state__icon--${state}`" aria-hidden="true"><StateScene :state="state" :wide="isWhole" /></div>
+        <p v-if="over && !isLine" class="state__over">{{ over }}</p>
+        <component :is="page ? 'h1' : 'p'" v-if="says[0]" class="t-h3 state__title" :class="{ 'state__title--long': isLong }">
+            {{ says[0] }}
         </component>
-        <p v-if="told()" class="t-body-sm state__body">
-            {{ told() }}
+        <p v-if="says[1]" class="state__body" :class="{ 't-body-sm': !isLine }">
+            {{ says[1] }}
         </p>
-        <UiButton v-if="retryable && (state === 'error' || state === 'offline' || state === 'old')" variant="primary" :size="page ? 'md' : 'sm'" icon="sync" @click="$emit('retry')">
-            {{ t('app.retry') }}
-        </UiButton>
-        <slot />
+        <div ref="acts" class="state__acts" :class="{ 'state__acts--taken': isTaking }">
+            <template v-if="!isLine"><UiButton v-if="retryable && (state === 'error' || state === 'offline' || state === 'old')" variant="primary" :size="page || isWhole ? 'md' : 'sm'" icon="sync" @click="$emit('retry')">
+                {{ t('app.retry') }}
+            </UiButton></template>
+            <slot />
+        </div>
+        <FirstShape v-if="outline !== 'none'" :shape="outline" class="state__shape" />
     </div>
 </template>
 
@@ -115,19 +151,73 @@ if (props.page) useWindowName(() => [titled()]);
 /* Two lines of large Arabic want room for the marks over the second. */
 .state--page .state__title:lang(ar) { line-height: var(--leading-body); }
 .state--page .state__body { margin-block-start: var(--space-3); font-size: var(--type-3); }
-.state--page:not(.state--line) > :deep(.btn), .state--page > .btn { margin-block-start: var(--space-5); }
+.state--page > .state__acts > :deep(.btn) { margin-block-start: var(--space-5); }
+
+/* What can be done stands in the grid of the block, but where the block has the window: there it is a row of its own. */
+.state__acts { display: contents; }
+.stateblock:not(.state--line, .state--loading, .state--whole) > .state__acts > :deep(*) { grid-column: 2; }
+
+/*
+ * All the page has to show: the sentence, the drawing beside it as wide as half of it, what begins it, and at the foot the outline of what
+ * will stand here. It leads the page, so its ground is the ground of a lead; on a panel that is there already it takes none.
+ */
+.stateblock.state--whole {
+    position: relative;
+    grid-template: 'says scene' minmax(0, 1fr) 'body scene' auto 'acts scene' minmax(0, 1fr) 'shape shape' minmax(0, 0.8fr) / minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    align-content: stretch;
+    justify-items: stretch;
+    gap: 0 var(--space-6);
+    block-size: var(--room);
+    min-block-size: min-content;
+    padding: var(--space-6) var(--space-7) 0;
+    overflow: clip;
+    color: var(--text);
+}
+.state--lead.state--last { margin-block-end: calc(var(--space-3) - var(--space-7)); }
+.state--lead { border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
+.stateblock.state--opens { grid-template: 'says scene' minmax(0, 1fr) 'body scene' auto 'acts scene' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); padding-block-end: var(--space-6); }
+/* The line over the title has a row of its own where the piece is no taller than its words. */
+.state--opens:has(> .state__over) { padding-block-start: var(--space-8); }
+.state--opens > .state__icon { max-inline-size: 460px; justify-self: end; inline-size: 100%; }
+.state--whole > .state__icon { grid-area: scene; align-self: center; margin: 0; }
+.state__over { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.state--whole > .state__over { position: absolute; grid-area: auto; inset-block-start: var(--space-5); inset-inline-start: var(--space-7); font-size: var(--type-2); font-weight: var(--weight-word); }
+.state--whole > .state__title { grid-area: says; align-self: end; max-inline-size: 18ch; font-size: clamp(var(--type-5), 3.4vw, var(--type-6)); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
+.state--whole > .state__title--long { max-inline-size: 30ch; font-size: var(--type-5); }
+.state--whole > .state__title:lang(ar) { line-height: var(--leading-body); }
+.state--whole > .state__body { grid-area: body; margin-block-start: var(--space-3); max-inline-size: 46ch; font-size: var(--type-3); line-height: var(--leading-body); color: var(--text-2); }
+.state--whole > .state__acts { grid-area: acts; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-5); }
+.state--whole > .state__acts:not(:has(*)) { margin: 0; }
+.state--whole > .state__acts > :deep(p) { margin: 0; font-size: var(--type-2); color: var(--text-2); }
+.state--whole > .state__acts > :deep(.btn) { margin: 0; min-height: 44px; padding-inline: var(--space-5); }
+/* One of them begins the page, and it has the colour of an act: the first of its own, the last of what the page offers in its head, where what adds
+   something stands at the end. A page that offers one in that colour itself has said which. */
+.state--whole > .state__acts:not(.state__acts--taken, :has(.btn--primary, .btn--signal)) > :deep(:is(.btn, a):first-child),
+.state--whole > .state__acts--taken:not(:has(.btn--primary, .btn--signal)) > :deep(:is(.btn, a):last-child) { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; box-shadow: none; }
+.state--whole > .state__shape { grid-area: shape; align-self: stretch; margin-inline: calc(-1 * var(--space-7)); padding-inline: var(--space-7); }
 @media (max-width: 720px) {
     .stateblock { grid-template-columns: 88px minmax(0, 1fr); column-gap: var(--space-4); padding: var(--space-4); }
     .state--page { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: var(--space-6); }
-    .state--page > * { grid-column: 1; }
+    .state--page > *, .state--page > .state__acts > :deep(*) { grid-column: 1; }
     .state--page > .state__icon { grid-row: auto; max-inline-size: 260px; margin-block-end: var(--space-4); }
 }
 /* In a narrow piece the drawing stands over the words, which would else stand one to a line beside it. */
 @container (max-width: 420px) {
-    .stateblock:not(.state--line, .state--loading) { grid-template-columns: minmax(0, 1fr); padding-inline: var(--table-inset, 0); }
-    .stateblock:not(.state--line, .state--loading) > * { grid-column: 1; }
-    .stateblock:not(.state--line) > .state__icon { grid-row: auto; max-inline-size: 176px; margin-block-end: var(--space-3); }
+    .stateblock:not(.state--line, .state--loading, .state--whole) { grid-template-columns: minmax(0, 1fr); padding-inline: var(--table-inset, 0); }
+    .stateblock:not(.state--line, .state--loading, .state--whole) > *, .stateblock:not(.state--line, .state--loading, .state--whole) > .state__acts > :deep(*) { grid-column: 1; }
+    .stateblock:not(.state--line, .state--whole) > .state__icon { grid-row: auto; max-inline-size: 176px; margin-block-end: var(--space-3); }
 }
-.stateblock:not(.state--line) > :deep(.btn),
-.stateblock:not(.state--line) > .btn { margin-block-start: var(--space-3); }
+/* On a phone the words lead and the drawing lies over the outline, whole, and as high as there is room. */
+@media (max-width: 899px) {
+    .stateblock.state--whole { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) 'shape' minmax(72px, 0.9fr) / minmax(0, 1fr); gap: 0; padding: var(--space-6) var(--space-5) 0; }
+    .stateblock.state--opens { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) / minmax(0, 1fr); padding-block-end: var(--space-4); }
+    .state--whole > .state__over { inset-block-start: var(--space-3); inset-inline-start: var(--space-5); font-size: var(--type-1); }
+    .state--whole > .state__title, .state--whole > .state__title--long { max-inline-size: none; font-size: var(--type-5); }
+    .state--whole > .state__body { font-size: var(--type-2); }
+    .state--whole > .state__icon { align-self: stretch; max-inline-size: 420px; margin-block-start: var(--space-4); justify-self: center; }
+    .state--whole > .state__icon > :deep(svg) { block-size: 100%; }
+    .state--whole > .state__shape { margin-inline: calc(-1 * var(--space-5)); padding-inline: var(--space-5); }
+}
+.stateblock:not(.state--line, .state--whole) > .state__acts > :deep(.btn) { margin-block-start: var(--space-3); }
 </style>

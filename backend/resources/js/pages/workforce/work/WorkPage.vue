@@ -21,6 +21,7 @@ import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import YoursPart from '../../../components/workforce/work/YoursPart.vue';
 import { isolateFigures } from '../../../components/figureText.js';
 import { formatTime } from '../../../lib/format.js';
+import { FROM, PARTS } from '../../../lib/workforce/work.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
@@ -41,7 +42,7 @@ const list = useWorkforceList(async (ask, { as: shown, q, part, page, per_page: 
     const { data, meta } = await ask('/tasks', { ...own, part: part || 'open', ...(q ? { words: q } : {}), ...(page ? { page } : {}), ...(size ? { per_page: size } : {}) });
 
     return { data, meta: { ...meta, last_page: meta.pages, per_page: Number(size ?? 25) } };
-}, NAMES);
+}, NAMES, { among: { as: ['list'], part: [...PARTS, 'all'], from: FROM, sort: ['newest'] } });
 
 const shown = computed(() => (list.filters.value.as === 'list' ? 'list' : 'board'));
 const ways = computed(() => ['board', 'list'].map((value) => ({ value, label: word(`board.${value}`) })));
@@ -75,8 +76,7 @@ function close() {
       <UiButton v-if="mayGive" :variant="shown === 'board' && asks.length > 0 ? 'secondary' : 'primary'" @click="isGiving = true">{{ word('give.open') }}</UiButton>
     </template>
 
-    <YoursPart v-if="shown === 'board' && now && isEmpty({ data: now })" :groups="[]" />
-    <WorkforceRegion v-if="shown === 'board'" plain quiet :title="word('pages.work')" :resource="board" :rows="6" :is-empty="(answer) => !isNarrowed && isEmpty(answer)" :empty="word('board.nothingSays')">
+    <WorkforceRegion v-if="shown === 'board'" plain quiet :title="word('pages.work')" :resource="board" :rows="6" :is-empty="(answer) => !isNarrowed && isEmpty(answer)" :empty="`${word('board.nothing')}. ${word('yours.none')} ${word('board.nothingSays')}`">
       <Gripping form="step">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('order.stands')" :period="isolateFigures(word('board.asOf', { when: formatTime(meta.as_of, locale) }))" :grips="grips"><WorkLanes :parts="now.parts" :to-list="toList" /></Tile></template>
         <template #beside="{ grips }"><YoursPart :groups="asks" :grips="grips" /></template>

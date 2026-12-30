@@ -40,6 +40,7 @@ import { formatBucket, formatDate, formatNumber } from '../lib/format.js';
 import { formatPercent, moneyDecimals } from '../lib/money.js';
 import { periodSaid } from '../lib/periodSaid.js';
 import { useI18n } from '../i18n/index.js';
+import { inOneLine } from '../lib/bilingual.js';
 
 const WeekShares = defineAsyncComponent(() => import('../components/WeekShares.vue'));
 const CalendarHeatmap = defineAsyncComponent(() => import('../components/CalendarHeatmap.vue'));
@@ -75,7 +76,7 @@ const meta = computed(() => payload.value?.meta ?? null);
 const headlineKey = computed(() => (filters.taxBasis === 'including_tax' ? 'including_tax' : 'excluding_tax'));
 const headline = computed(() => totals.value[headlineKey.value] ?? null);
 const movement = computed(() => payload.value?.comparison?.confirmed_orders ?? null);
-const about = computed(() => [periodSaid(meta.value?.range, t, locale.value), t(`sales.${headlineKey.value}`)].filter(Boolean).join(' · '));
+const about = computed(() => inOneLine([periodSaid(meta.value?.range, t, locale.value), t(`sales.${headlineKey.value}`)], locale.value));
 
 /** What is quoted and not answered waits beside the lead; with nothing quoted it is said among the facts. */
 const quoted = computed(() => totals.value.open_quotations ?? null);
@@ -257,7 +258,7 @@ watch(() => filters.query, loadAll, { deep: true });
 
 <style scoped>
 .waits__act { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
-.waits__oldest { display: grid; gap: var(--space-1); margin-block-end: var(--space-4); padding-block-start: var(--space-3); border-block-start: 1px solid currentcolor; color: inherit; font-size: var(--type-1); text-decoration: none; }
+.waits__oldest { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); margin-block-end: var(--space-4); padding-block-start: var(--space-3); border-block-start: 1px solid currentcolor; color: inherit; font-size: var(--type-1); text-decoration: none; }
 .waits__oldest > * { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
 .waits__oldest small { font-size: inherit; }
 .waits__oldest strong { font-weight: var(--weight-name); }

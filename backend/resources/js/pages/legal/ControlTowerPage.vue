@@ -9,6 +9,7 @@
  * out, it would be read as nought.
  */
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import AmountRows from '../../components/legal/tower/AmountRows.vue';
 import CompaniesOwing from '../../components/legal/tower/CompaniesOwing.vue';
 import ConfirmedFindings from '../../components/legal/duty/ConfirmedFindings.vue';
@@ -24,10 +25,13 @@ import PageComing from '../../components/layout/PageComing.vue';
 import Tile from '../../components/layout/Tile.vue';
 import TileGrid from '../../components/layout/TileGrid.vue';
 import Waits from '../../components/legal/tower/Waits.vue';
+import UiButton from '../../components/UiButton.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import WorkRows from '../../components/legal/tower/WorkRows.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
+import { useOpenable } from '../../composables/useOpenable.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
@@ -87,6 +91,12 @@ const notes = computed(() => [
     said(figures.value.compliance_score?.meta?.method?.how_this_was_measured, locale.value),
     meta.value.legal_cost_note,
 ]);
+
+const router = useRouter();
+const auth = useAuthStore();
+const opens = useOpenable();
+/** Where the first legal entity is recorded, for whoever may do that. */
+const records = computed(() => (auth.can('legal.manage_entities') ? opens('/legal/onboarding') : null));
 </script>
 
 <template>
@@ -101,7 +111,9 @@ const notes = computed(() => [
             :title="t('legal.tower.emptyTitle')"
             :body="t(viewed ? 'legal.view.nothing' : 'legal.tower.emptyBody')"
             :retryable="false"
-          />
+          >
+            <UiButton v-if="!viewed && records" variant="primary" icon="plus" @click="router.push(records)">{{ t('legal.entities.add') }}</UiButton>
+          </StateBlock>
         </template>
         <template v-else>
           <ScoreLead :score="figures.compliance_score" :scope="answer.scope" :as-of="answer.as_of" :facts="held" :stands="duties" :all="figures.obligations_on_record">

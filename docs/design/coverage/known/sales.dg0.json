@@ -1,0 +1,55 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "sales",
+      "what": "^(132\\.1%|999088\\.541) \\\"(المبيعات|عروض الأسعار المفتوحة|Sales|Open quotations)\\\"",
+      "why": "The value of the orders and how it moved are the lead of the page, under the name Order value with its days and its basis beside it; before they stood under the name of the page alone."
+    },
+    {
+      "page": "sales",
+      "what": "^(الإيراد اليومي بـKWD\\. غير شامل الضريبة\\.|Daily revenue in KWD\\. Excluding tax\\.)$",
+      "why": "Said as the note under the columns of the days: revenue of each day in KWD, and that tax is not in it, which the head says as well."
+    },
+    {
+      "page": "sales",
+      "what": "^\\d+% \\\"(متى تتم المبيعات|When it trades)\\\"",
+      "why": "The shares of the days of the week are a drawing of their own beside what waits, a bar for each day with the same share, where before they stood as small columns at the foot of the calendar."
+    },
+    {
+      "page": "sales",
+      "what": "^\\\"(ماذا تعني هذه الأرقام|What these figures mean)\\\"",
+      "why": "The figures of the head and the columns under them are one piece now, so what they mean is opened once for both; the ranking keeps its own."
+    },
+    {
+      "page": "sales",
+      "what": "^10 \\\"عرض من حسب الإيراد",
+      "why": "The sentence under the ranking says the same three things, how many are shown, by what and in which order, in one line; how many are shown stands in the choice beside the export too."
+    },
+    {
+      "page": "orders",
+      "what": "^(the link to /orders/\\d+ was called \\\"a row\\\"|\\\"(العميل|المبلغ|Customer|Amount|Date|Status|الطلب)\\\")",
+      "why": "A row is a press that reads the order beside the list, and the record there has the link to its own page. On a phone the row leads to it and says the customer, the amount, the number, the day and how far it has gone; the order of the rows is chosen in the sheet beside the search."
+    },
+    {
+      "page": "orders",
+      "what": "^\\\"(التاريخ|الحالة|Order)\\\" \\(button\\)$",
+      "why": "The headings of the table are the choice of the order of the rows now, by date, amount, customer, number or state, with its direction beside it; on a phone it stands in the sheet of the filters."
+    },
+    {
+      "page": "orders",
+      "what": "^\\\"(الكل|All)\\\" \\(choice\\)$",
+      "why": "The choice of the state stands in the sheet that opens beside the search on a phone, with the word All as its first."
+    },
+    {
+      "page": "orders",
+      "what": "^the (column \\\"(الحالة|Status)\\\" of the table|table \\\"الطلبات\\\" had 100 rows)",
+      "why": "The rows stand as a list beside the record. Which states are shown is said once in the head, a row says how far it is invoiced and delivered, and the record says the state on its way. Rows for a page are chosen at the foot as before, 25, 50 or 100."
+    },
+    {
+      "page": "orders",
+      "what": "^GET /orders\\?.*(sort=(number|customer|state|amount)|direction=asc|state\\[\\]=cancel|per_page=100|page=2).* by a press$",
+      "why": "Every one of these is still asked: the order and its direction in the field at the end of the row of filters, the state in the choice before it, the page and its length at the foot. The tour spends its presses on the months of the drawing before it comes to them; each was pressed by hand and asks the same."
+    }
+  ]
+}

@@ -36,7 +36,7 @@ export default {
             role: 'Each role brings its duties, skills, limits and rhythm along.', template: 'A pattern this office wrote for itself.', copy: 'Takes what they do and how. No memory, history, approval or money comes along.',
             shared: 'Works for several offices, with its own place and terms in each. Nothing of one office reaches another.', own: 'You say everything yourself: at least one duty and one skill.',
         },
-        beginBlank: 'Begin from nothing', noTemplates: 'This office has no template yet.', nobodyYet: 'Nobody works here yet.', nobodyShared: 'No shared employee can be taken in here.',
+        beginBlank: 'Begin from nothing', nobodyOnTheWay: 'Nobody is on the way to work yet.', wayMeans: 'An AI employee begins as a draft, is tested, looked at and approved, and does nothing before that.', noTemplates: 'This office has no template yet.', nobodyYet: 'Nobody works here yet.', nobodyShared: 'No shared employee can be taken in here.',
         whose: 'Whose assistant?', whoseBody: 'An assistant works for one person and sees no more than they do.', whom: 'Person',
         goOn: 'Go on', make: 'Make the draft', back: 'Back', preview: 'What this employee will be', noName: 'No name yet', noTitle: 'No title yet', from: '{what}: {name}',
         does: 'What it will do, see and cost', needs: 'What it needs here', later: 'Asked for in the draft',

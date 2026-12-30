@@ -1,15 +1,22 @@
 <script setup>
-/* One scenario as it was kept: what came of it, its three cases, and what may be done with it. It never changes; another try is another one. */
+/*
+ * One scenario as it was kept. In its head stand the figure that decides, how far it may lie to both sides, and what came of it once its days
+ * are over, on one drawing. Trying another from it is the act; the rest is quiet. It never changes: another try is another one.
+ */
 import { computed, ref, watch } from 'vue';
+import CaseBlocks from './CaseBlocks.vue';
+import CasesDrawn from './CasesDrawn.vue';
+import FigureText from '../../ui/FigureText.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RecordHead from '../../layout/RecordHead.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
-import ViewBlock from '../ViewBlock.vue';
+import { drawnOf } from '../../../lib/enterprise/whatif.js';
 import { formatDateRange } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/legalDuty.js';
+import { unitOf } from '../../../lib/enterprise/figures.js';
 import { refusalsOf } from '../../../lib/refusals.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -39,6 +46,23 @@ const whose = computed(() => inOneLine([
     one.value.follows ? word('followsOn', { name: one.value.follows.name }) : null,
 ], locale.value));
 
+const drawn = computed(() => (one.value?.is_open ? drawnOf(one.value.blocks, one.value.came) : null));
+const came = computed(() => one.value.came.find(({ kind }) => kind === 'table') ?? null);
+/** Until its days are over, a sentence says when what came will stand here. */
+const waits = computed(() => one.value.came.filter(({ kind }) => kind === 'said').map(({ title, sentences }) => `${said(title)}: ${sentences.map((sentence) => said(sentence.said)).join(' ')}`).join(' '));
+const told = computed(() => {
+    const its = drawn.value;
+    if (its === null) return [];
+    const nameOf = (key) => said(came.value.columns.find((column) => column.key === key)?.title);
+
+    return [
+        ...(its.came ? [{ key: 'came', label: nameOf('came'), metric: its.came.came, kind: unitOf(its.came.came) }, { key: 'inside', label: nameOf('inside'), value: said(its.came.inside?.said) }] : []),
+        ...['careful', 'hopeful'].map((key) => ({ key, label: word(key), metric: its[key], kind: unitOf(its[key]) })),
+    ];
+});
+/** What came holds the three cases of every line already, and the sentence that waits for it stands in the head. */
+const below = computed(() => (came.value ? [came.value, ...one.value.blocks.filter(({ key }) => key !== 'cases')] : one.value.blocks));
+
 async function again() {
     isBusy.value = true;
     try {
@@ -63,11 +87,14 @@ const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forg
     <UiButton variant="ghost" size="sm" @click="emit('back')">{{ word('back') }}</UiButton>
     <ResourceState :resource="answer" :rows="8">
       <template v-if="one">
-        <RecordHead :level="2" :kind="said(one.question)" :name="one.name" :under="whose">
+        <RecordHead :level="2" :hue="drawn?.middle.currency ? 'violet' : 'graphite'" :kind="said(one.question)" :name="one.name" :under="whose" :figure-label="drawn ? said(drawn.title) : null" :told="told">
+          <template v-if="drawn" #figure><FigureText :metric="drawn.middle" :kind="unitOf(drawn.middle)" /></template>
+          <template v-if="drawn && waits" #says>{{ waits }}</template>
+          <template v-if="drawn" #course><CasesDrawn :drawn="drawn" /></template>
           <template v-if="one.is_open" #acts>
-            <UiButton @click="emit('another', one)">{{ word('another') }}</UiButton>
-            <UiButton v-if="one.decisions.length === 0 && auth.can('strategy.view')" @click="ask">{{ word('board') }}</UiButton>
+            <UiButton variant="primary" @click="emit('another', one)">{{ word('another') }}</UiButton>
             <OpenableLink v-for="decision in one.decisions" :key="decision.id" :to="decision.link">{{ word('decision') }}</OpenableLink>
+            <UiButton v-if="one.decisions.length === 0 && auth.can('strategy.view')" variant="ghost" @click="ask">{{ word('board') }}</UiButton>
             <UiButton variant="ghost" :loading="isBusy" @click="again">{{ word('again') }}</UiButton>
             <UiButton v-if="one.is_mine" variant="ghost" @click="forget">{{ word('forget') }}</UiButton>
           </template>
@@ -75,7 +102,7 @@ const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forg
         <p v-if="one.description" class="kept__for"><bdi>{{ one.description }}</bdi></p>
         <NothingYet v-if="!one.is_open" :text="said(one.closed)" />
         <template v-else>
-          <ViewBlock v-for="block in [...one.came, ...one.blocks]" :key="block.key" :block="block" />
+          <CaseBlocks is-tried :blocks="below" />
           <p class="kept__method">{{ said(one.method) }}</p>
         </template>
       </template>
@@ -85,8 +112,8 @@ const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forg
 </template>
 
 <style scoped>
-.kept { display: grid; gap: var(--space-4); justify-items: stretch; }
-.kept > :first-child { justify-self: start; }
+.kept { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.kept > :first-child { align-self: flex-start; }
 .kept__for, .kept__method { margin: 0; line-height: var(--leading-body); }
 .kept__method { color: var(--text-3); font-size: var(--type-1); }
 </style>

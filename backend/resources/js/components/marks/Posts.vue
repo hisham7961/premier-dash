@@ -70,7 +70,8 @@ const written = computed(() => {
     const last = props.items.length - 1;
     if (!props.ends) return new Set(props.items.map((_, i) => i).filter((i) => i % every.value === last % every.value));
     const need = Math.max(...props.items.map((one) => String(one.short ?? one.name).length)) * 7 + 12;
-    const gaps = Math.min(last, Math.max(1, Math.floor((box.value.right - box.value.left) / need)));
+    // Whole steps from post to post: a name has its room at the narrowest of them too.
+    const gaps = Math.max(1, Math.floor(last / Math.max(1, Math.ceil(need / slot.value))));
 
     return new Set(last < 1 ? [0] : Array.from({ length: gaps + 1 }, (_, i) => Math.round((i * last) / gaps)));
 });

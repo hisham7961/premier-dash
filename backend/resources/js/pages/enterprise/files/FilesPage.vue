@@ -114,7 +114,7 @@ const inFile = ({ fresh, refused }) => [fresh > 0 ? tn('enterprise.files.history
     </template>
 
     <ResourceState :resource="files">
-      <PageSection :title="word('history.title')">
+      <PageSection :title="word('history.title')" :quiet="rows.length === 0">
         <StateBlock v-if="rows.length === 0" state="empty" :title="word('history.none')" :body="now.sources.length === 0 ? word('bring.first') : null" />
         <template v-else>
           <DataTable :columns="columns" :rows="rows" :row-to="(row) => open(row.id)" framed>
@@ -139,7 +139,7 @@ const inFile = ({ fresh, refused }) => [fresh > 0 ? tn('enterprise.files.history
         </DataTable>
       </PageSection>
 
-      <KnownShapes />
+      <KnownShapes :is-quiet="rows.length === 0" />
 
       <PageSection :title="word('templates.title')" :subtitle="word('templates.note')">
         <div class="template">

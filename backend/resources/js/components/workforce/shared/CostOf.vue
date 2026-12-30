@@ -5,6 +5,7 @@
  * not there for whoever may not see costs.
  */
 import { computed } from 'vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import LeadFigure from '../../LeadFigure.vue';
 import LimitRows from '../cost/LimitRows.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
@@ -29,7 +30,11 @@ const say = (key) => t(`workforce.cost.of.${key}`);
 const mayRead = computed(() => auth.can('workforce.view_costs'));
 const cost = useWorkforceResource((ask) => ask(`/costs/of/${props.what}/${props.id}`), { ready: () => mayRead.value && props.id !== null, also: () => [props.what, props.id] });
 const now = computed(() => cost.data.value?.data ?? null);
+/** Told apart only where a part of it is not charged yet, or nobody knows it. */
+const isInParts = computed(() => ['estimated', 'held'].some((part) => now.value?.spent[part] == null || Number(now.value.spent[part]) !== 0));
 const nothing = computed(() => Number(now.value?.spent.total) === 0);
+/** Limits nothing was taken from yet are looked up and not watched. */
+const isUntouched = computed(() => nothing.value && now.value.used.calls === 0 && now.value.limits.every(({ taken }) => Number(taken ?? 0) === 0));
 </script>
 
 <template>
@@ -38,13 +43,15 @@ const nothing = computed(() => Number(now.value?.spent.total) === 0);
       <LeadFigure :label="say('spent')" :metric="nothing ? null : inDollars(now.spent.total, digitsOfSpent(now.spent))" :statement="nothing ? say('nothing') : null">
         <template #answer>
           <p v-if="now.with_what_is_under_it && !nothing" class="note">{{ say(what === 'project' ? 'underProject' : 'under') }}</p>
+          <p v-if="!nothing && !isInParts" class="note">{{ say('allCharged') }}</p>
           <OpenableLink v-if="!nothing" class="see" :to="{ path: '/workforce/costs/lines', query: { [`of_${what}`]: String(id) } }">{{ say('see') }}</OpenableLink>
         </template>
         <template v-if="now.used.calls > 0" #default><UsedLine :used="now.used" /></template>
       </LeadFigure>
-      <PartsOfCost v-if="!nothing" :spent="now.spent" />
-      <LimitRows v-if="now.limits.length > 0" :limits="now.limits" />
-      <p v-else class="note">{{ say('noLimit') }}</p>
+      <PartsOfCost v-if="!nothing && isInParts" :spent="now.spent" />
+      <p v-if="now.limits.length === 0" class="note">{{ say('noLimit') }}</p>
+      <FoldedPart v-else-if="isUntouched" :label="t('workforce.cost.limits.title')"><LimitRows :limits="now.limits" /></FoldedPart>
+      <LimitRows v-else :limits="now.limits" />
     </div>
   </WorkforceRegion>
 </template>

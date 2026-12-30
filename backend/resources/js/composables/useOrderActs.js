@@ -6,6 +6,7 @@
 import { ref } from 'vue';
 import { useAct } from './useAct.js';
 import { useDialog } from './useDialog.js';
+import { inLocale } from '../lib/bilingual.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 import { handsOn } from '../lib/workforce/work.js';
@@ -89,7 +90,7 @@ export function useOrderActs(order, after) {
         forget();
         read.asked();
         if (['pause', 'cancel'].includes(name)) halting.value = name;
-        else if (forms[name]) dialog.ask(forms[name], asked);
+        else if (forms[name]) dialog.ask(async () => ({ about: inLocale(order.value, 'title', locale.value), ...await forms[name]() }), asked);
         else if (pressed[name]) press(name, ...pressed[name]);
     }
 

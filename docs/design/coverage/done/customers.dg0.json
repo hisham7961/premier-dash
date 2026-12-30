@@ -16,6 +16,11 @@
       "filter:CustomerProductsPanel": "Which invoices are counted is asked over the products, beside the words that say what the list is made of",
       "panel:CustomerProductsPanel": "What they buy, as one of the four papers of the customer, opened when it is asked for",
       "part:CustomerStanding": "How they pay, in days from the due date, and the three measures of their segment, each a bar with its step said"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "What this customer owes stands in orchid with the part that is older than ninety days, and the way from order to money grips into it. The ages of the debt, what is bought most and the segment follow in that order. Orders and payments are short lists that fold into two lines each on a phone, where they were tall cards. For a reader who may not see debts the head falls back to what may be read."
     }
   },
   "web:customers": {
@@ -43,6 +48,11 @@
         "words": "Who bought within a year, a circle as large as what they brought: filled the best, white the rest, a ring who went quiet",
         "looked": "dg0 opened /customers at 1440 in both languages; at 390 it lies behind the mark of the head"
       }
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Who carries the business is seen before a name is read: circles as large as what each bought, dark for the best, white for the rest, an empty ring for who has gone quiet. A circle now carries a figure only when it can carry the name as well. Under it value and debt are two bars a row, violet beside coral, so a good customer who does not pay is found by looking. On a phone the town stands under the name and a row is two lines."
     }
   }
 }

@@ -27,6 +27,34 @@
       "words": "Eight codes, eight different first words, one shape. Each opened from a file without the build and lost nothing but its letters."
     }
   },
+  "file:GuestRoom.take": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "question": "May I keep this paper, and how often still?",
+      "leads": "Save a copy beside the paper, with how many copies are left under its name",
+      "why": "The copy is taken from the row of its paper and again from the bar over it while it is read. How many are left is counted down in the same line, and the name the file was saved under is said there."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "words": "The paper with its stamp under its own name, by the same request as before, offered only where a copy is left"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "words": "Pressed in the invented world on 2026-12-30 through a true link: a file in the format of papers came under the name of the paper, two copies left became one, and the name it was saved as stood under it"
+    },
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "Pressed through a true link: the audit report came as a paper of 21 KB under its own name, one copy left became none, the act went from the row and the name it was saved as stands under it. A second visitor with the same link is offered reading alone."
+    }
+  },
   "form:InvitationPage": {
     "rethought": {
       "by": "de0",
@@ -900,7 +928,7 @@
     "judged": {
       "by": "judge-de0",
       "on": "2026-12-30",
-      "words": "As a reader with little and as an adviser: the gate in amber stops the current, the missing right is named, the request can be copied with its address. The adviser is told of the engagement and not of a role. The two lines of the Arabic title ran into each other and have room now."
+      "words": "A reader with few rights at /admin/users is told which two rights are missing and by whom they are given, and can copy the request; an adviser reads of the assignment and has one way, to it. The amber gate with the current stopped behind it is what one sees first, day and night."
     }
   },
   "web:login": {
@@ -939,7 +967,7 @@
     "judged": {
       "by": "judge-de0",
       "on": "2026-12-30",
-      "words": "Before: a small card with a violet half in an empty window. Now the letter of the house fills the window and runs lime into the form; at 390 letter, form and languages stand in one window of 844. A refusal lies straight over the act, the second step shows whose account it is. The greeting is on it morning and evening."
+      "words": "Looked at again beside the small card of before: the letter fills the window and its threads end at the form, in lime by day and in all hues by night. A refused password keeps the name typed, marks the box and stands right over the act; at 390 only then does the page grow past one window."
     }
   },
   "web:not-found": {
@@ -971,7 +999,7 @@
     "judged": {
       "by": "judge-de0",
       "on": "2026-12-30",
-      "words": "A mistyped /legal/calender brings the calendar as the first way, with its centre; a senseless address brings only home and the map. The current ends before an empty glass, so it is not taken for the closed gate."
+      "words": "/legal/calender answers with Calendar and its centre, then the legal centre itself, over home and the search of all pages. The address typed stands in the letters of a machine, left to right in Arabic too. The empty glass is no gate and no torn line, so three failures have three pictures."
     }
   },
   "web:password": {
@@ -1005,7 +1033,7 @@
     "judged": {
       "by": "judge-de0",
       "on": "2026-12-30",
-      "words": "Reason and person come before three boxes, the way out beside the name. Read in Arabic light at 1440 and English dark at 390; the only lime is the act that changes it."
+      "words": "Opened as somebody whose password was set for them: why they are here and as whom in two lines, the way out beside the name, then three boxes with the rule under the new one. The lime act is reached without scrolling at 1440."
     }
   },
   "web:unreached": {
@@ -1033,7 +1061,7 @@
     "judged": {
       "by": "judge-de0",
       "on": "2026-12-30",
-      "words": "Cut off from the server and opened at /sales: a broken current, the sentence that one is still signed in, one act, the hour of the last try. It returns to the page asked for. Nothing here could be taken for a wrong password."
+      "words": "With the server silent /sales brought this page: the torn current in the pane, still signed in, tried again by itself, the act and the minute of the last try. The door behind it says no greeting. It turns to the page asked for once there is an answer."
     }
   }
 }

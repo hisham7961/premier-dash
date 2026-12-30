@@ -1,0 +1,208 @@
+{
+  "steps:WhatItAsks": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "The way to the right was one long sentence in a cell and is walked step by step now; the rights to tick are pills to be compared one by one, and beside them stands what is never given and what asking costs.",
+      "question": "What do I do at the provider to give the right to read?",
+      "leads": "The first step to take there, numbered, with the others hung under it in the order its own pages go."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:enterprise.accounts": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What can I use today, where does it lie, and what holds the rest?",
+      "leads": "What is free in each account, large, over a bar of what the bank booked; an estimate is hatched, what is held back is amber.",
+      "why": "A table of one row in each of three boxes became one black piece of figures and bars; the amounts held back moved out of the accounts into one list beside it, and the next movement nobody explained stands on lime with its act. The list calls a movement by the bank's own words, and its kind comes after."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:enterprise/treasury/AccountCard": "It was a framed box with a table of one row and is a line of the leading piece: the free amount, its bar, then booked, restricted and the day."
+    }
+  },
+  "web:enterprise.catalogue": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Can the system I work with be connected, and what would it tell me?",
+      "leads": "How many can be connected now, over a board of sockets: every known provider in its area, read here, ready, or not yet.",
+      "why": "The seven tables of 68 rows became names in three columns under their area; an area pressed on the board narrows them; how far one is proven is said once and only where it differs; file and written connectors moved from the foot to the first window."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:CataloguePage": "The search and the area stand in one row between the board and the names, and the board itself sets the area too."
+    }
+  },
+  "web:enterprise.connect": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What do I do now, and how far is it until it reads by itself?",
+      "leads": "The step in hand, alone and whole, under a band of all steps: done, now, ahead.",
+      "why": "Seven or eight steps with their forms stood open under each other; now one is in hand and the way stands beside it with what is done and proven at each, a done step opens again in the same place, and what came of a trial has a piece of its own."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "steps:ConnectPage": {
+        "words": "The way is one list beside the step in hand; its first step was opened again from it and corrected in the same place.",
+        "looked": "dn2, by the button Change of the first step of account 30, Arabic, dark, 1440"
+      }
+    }
+  },
+  "web:enterprise.consent": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Did my yes at the provider arrive, and what now?",
+      "leads": "What came of it in one short sentence, with the one way on: back to the account.",
+      "why": "One long sentence held what happened, what it means and what to do; they are three now: the sentence, what stayed as it was, and the button that goes on. What the server refuses is told under it in its own words."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer of this page is a word and has no figure to lift."
+      }
+    ]
+  },
+  "web:enterprise.holders": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Who may do what in the center for this company, and in whose hands are the sensitive rights?",
+      "leads": "How many people hold a right beside the owners, over a line of dots for each person, amber where a right is sensitive",
+      "why": "A table of names repeated beside twenty-six rights became a matrix by person; pressing one narrows the rights to theirs; a right in the list says only who is added or missing, and the full names are kept for whoever hears the page"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:enterprise.hosts": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which servers of our own may be asked, and is one waiting for me at the gate?",
+      "leads": "How many of the named servers may be asked, over a way for each that stops at or passes the second person; the first that waits stands on lime",
+      "why": "The three rows of sentences became ways drawn from whoever named a server to the server itself; the first one to decide moved onto the signal with its days of waiting and what approving means beside its button"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.center.hosts.nameTitle": {
+        "words": "Name and purpose, and it says that nothing is asked there before a second person agrees",
+        "looked": "dn2, by Name a server in the bar, Arabic light 1440"
+      },
+      "dialog:enterprise.center.hosts.approveSays": {
+        "words": "Carries the server as title, what it is for under it, and what follows beside the act; declining says now what follows too",
+        "looked": "dn2, by Decline on the lime block, Arabic dark 1440"
+      },
+      "dialog:enterprise.center.hosts.dropTitle": "Names the server in its title and what it was for under it before it is taken away"
+    }
+  },
+  "web:enterprise.keeping": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "How long is what came from the providers kept, was anything cut short, and how is one person taken out of it?",
+      "leads": "The length that holds, without an end, over a line for each of the kinds that runs on or is cut where somebody chose",
+      "why": "Thirty-two rows with the same word and the same button became lines in six groups, each pressed to change it and folded on a phone; forgetting a person left the foot of the table for a block of its own, begun by how the person is known"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.center.keeping.changeTitle": "Names the kind in its title, asks days and reason, and says beside the button that older data is deleted the next night",
+      "dialog:enterprise.center.keeping.forgetTitle": "Opens with the way the person is known chosen by the row that was pressed; what goes, what stays and that it is final stand beside the act"
+    }
+  },
+  "web:enterprise.provider": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What would this one tell me, and what do I need before I connect it?",
+      "leads": "Each kind of data it tells with a bar as long as it goes back, and beside it on lime the name that begins the account.",
+      "why": "The form stood last under four parts and stands beside what it is for; the table of kinds became bars on one measure; one that cannot be connected leads with its reason and the way by file in place of an empty count."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:enterprise.source": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Until when is what this store or account tells complete, and what was read of it?",
+      "leads": "The day and hour up to which everything read of it is complete, over the days of each kind on one line of time",
+      "why": "Loose facts, tall repeated blocks and three lists under each other became a lead of days on a common axis, the next reading or its hindrance beside it, the facts on a small piece, and readings and refused rows as two parts"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Its answer is a day and not a figure, and the day stands at the top of the first window"
+      }
+    ],
+    "with": {
+      "tabs:SourcePage.part": "Readings, or the rows that were not taken in with their count; the address keeps which one is open"
+    }
+  },
+  "web:enterprise.stops": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What is not being read now, who stopped it and until when, and what of ours goes on?",
+      "leads": "What stands stopped on amber with its reason, its length and the way on, beside a socket for each account; with nothing stopped, how many accounts are read",
+      "why": "The empty panel and the lists became a board of accounts where one is stopped in its row; with nothing stopped the four things that can be stopped are pressed directly; earlier stops are bars on one line of time"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.center.stops.stopTitle@StopsPage": "What, which, until when and why; opened from an account or a kind of stop it comes with that chosen already and says what ends",
+      "dialog:enterprise.center.stops.stopEveryTitle": {
+        "words": "The same order of fields for every company, and beside its button that later companies are included",
+        "looked": "dn2, by Stop for every company, Arabic dark 1440 and light 390"
+      },
+      "dialog:enterprise.center.stops.goOnEveryTitle": {
+        "words": "Names the provider or everything under its title where the name was run into the sentence before",
+        "looked": "dn2, read in the code and opened by the test of the page, for no stop of all companies stands in the invented world"
+      },
+      "dialog:enterprise.center.stops.goOnTitle": {
+        "words": "Names what goes on and why it was stopped, and what lies behind meanwhile beside the act",
+        "looked": "dn2, by Let it go on of one account, English light 1440"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "On a phone what is stopped stands first and is led by its name and not by a figure; the count of accounts read follows it"
+      }
+    ]
+  }
+}

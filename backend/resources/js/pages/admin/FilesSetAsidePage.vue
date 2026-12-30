@@ -111,7 +111,7 @@ const facts = computed(() => {
 
     <ResourceState :resource="list">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :wide="8" :rows="[230, 110]" @retry="again" /></template>
-      <Gripping form="step" :wide="8" :rows="[340]">
+      <Gripping form="step" :wide="parts.length === 0 ? 9 : 8" :rows="[340]" :fills="parts.length === 0">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="t('filesAside.scanner')" :wide="12" :grips="grips">
             <div class="looks">
@@ -141,7 +141,7 @@ const facts = computed(() => {
               <p v-for="why in first.why_not_destroyed" :key="why.key" class="first__quiet">{{ said(why) }}</p>
             </template>
           </Tile>
-          <Tile v-else hue="teal" :title="t('filesAside.found')" :wide="12" :grips="grips"><p class="first__finding">{{ t(rows.length > 0 ? 'filesAside.allDecided' : scanner.state.key === 'off' ? 'filesAside.noneOff' : 'filesAside.none') }}</p></Tile>
+          <Tile v-else :hue="scanner.state.key === 'off' ? 'graphite' : 'teal'" :title="t('filesAside.found')" :wide="12" :grips="grips"><p class="first__finding">{{ t(rows.length > 0 ? 'filesAside.allDecided' : scanner.state.key === 'off' ? 'filesAside.noneOff' : 'filesAside.none') }}</p></Tile>
         </template>
       </Gripping>
 
@@ -199,6 +199,9 @@ const facts = computed(() => {
 .looks { display: grid; gap: var(--space-5); align-items: center; }
 @media (min-width: 1000px) { .looks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .looks__state { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.gripping--fills .looks { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.gripping--fills .looks > :first-child { inline-size: 100%; max-inline-size: 760px; margin-block-end: calc(-1 * var(--space-8)); }
+.gripping--fills .looks > :last-child { inline-size: 100%; max-inline-size: 760px; }
 .is-gripping .looks { padding-block: var(--space-6) var(--space-3); }
 .looks__facts { margin-block-start: var(--space-3); }
 .first__finding { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }

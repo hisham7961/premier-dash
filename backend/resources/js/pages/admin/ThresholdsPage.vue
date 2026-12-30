@@ -215,7 +215,7 @@ onMounted(() => {
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
         <PageComing v-else-if="!data" state="loading" :wide="8" :rows="[210, 110]" />
         <template v-else>
-            <Gripping form="step" :wide="8" :rows="[320]">
+            <Gripping form="step" :wide="8" :rows="[320]" :fills="rows.length === 0">
                 <template #lead="{ grips }">
                     <Tile rank="lead" :title="t('admin.thresholds.precedence')" :wide="12" :grips="grips">
                         <WhoIsAsked v-model="level" :levels="levels" :none="t('admin.thresholds.noneOnLevel')" />

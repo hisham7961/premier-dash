@@ -16,6 +16,7 @@ import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { known, slotAt, wideAs } from './scale.js';
 import { useWidth } from './width.js';
 import { formatDate, formatDateRange } from '../../lib/format.js';
+import { daysIn } from '../../lib/intl.js';
 
 const props = defineProps({
     ...frameProps,
@@ -54,7 +55,7 @@ const NAMES = 20;
 const tall = computed(() => NAMES + 7 * pitch.value + 8);
 /** As wide as the longest name of a weekday. */
 const side = computed(() => Math.ceil(Math.max(...weekdays.value.map((name) => wideAs(name, 7.6)))) + 10);
-const formatter = (options) => new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar' : 'en', { timeZone: 'UTC', ...options });
+const formatter = (options) => daysIn(locale.value === 'ar' ? 'ar' : 'en', { timeZone: 'UTC', ...options });
 const weekdays = computed(() => { const one = formatter({ weekday: 'short' }); return Array.from({ length: 7 }, (_, index) => one.format(new Date(Date.UTC(1970, 0, 4 + index)))); });
 const monthOf = (week) => all.value[week.find((day) => day !== null)].date.slice(0, 7);
 const months = computed(() => bands.value.map((band) => {
@@ -127,7 +128,7 @@ const table = computed(() => props.table ?? { head: [t('chart.table.period'), t(
 .cal__days { display: grid; grid-auto-rows: var(--cell); gap: var(--gap); margin: 0; align-items: center; line-height: var(--leading-tight); white-space: nowrap; }
 .cal__grid { display: flex; gap: var(--gap); }
 .cal__grid > span { display: grid; grid-auto-rows: var(--cell); gap: var(--gap); }
-.cal__grid i { inline-size: var(--cell); block-size: var(--cell); border-radius: calc(var(--cell) * 0.32); }
+.cal__grid i { inline-size: var(--cell); block-size: var(--cell); border-radius: min(var(--corner-mark), calc(var(--cell) * 0.32)); }
 .cal__grid i.is-at { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--behind), 0 0 0 4px var(--now); }
 .cal__hold { position: absolute; inset-block: 0; inset-inline: var(--side) 0; cursor: crosshair; touch-action: pan-y; }
 .cal__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; border-radius: var(--corner-mark); }

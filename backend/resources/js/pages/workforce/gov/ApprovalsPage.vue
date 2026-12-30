@@ -74,7 +74,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
               <p v-if="item.row.amount != null" class="first__amount"><MoneyText :value="item.row.amount" :currency="item.row.currency" /></p>
               <p v-for="one in known(item.row)" :key="one" class="first__known">{{ isolateFigures(one) }}</p>
             </template>
-            <template #acts="{ item }"><UiButton v-if="item.to" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
+            <template #acts="{ item }"><UiButton v-if="item.to" variant="primary" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
           </NeedsYou>
         </template>
         <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
@@ -85,7 +85,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
               <p v-if="item.row.amount != null" class="first__amount"><MoneyText :value="item.row.amount" :currency="item.row.currency" /></p>
               <p v-for="one in known(item.row)" :key="one" class="first__known">{{ isolateFigures(one) }}</p>
             </template>
-            <template #acts="{ item }"><UiButton v-if="item.to" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
+            <template #acts="{ item }"><UiButton v-if="item.to" variant="primary" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
           </NeedsYou>
       </template>
     </WorkforceRegion>

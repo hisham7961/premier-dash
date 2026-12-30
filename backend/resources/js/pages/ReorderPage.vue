@@ -34,15 +34,16 @@ import CompanyChip from '../components/CompanyChip.vue';
 import FigureText from '../components/ui/FigureText.vue';
 import LegalDialog from '../components/legal/LegalDialog.vue';
 import ListAndReading from '../components/layout/ListAndReading.vue';
-import MetricNotes from '../components/MetricNotes.vue';
-import NoteMark from '../components/ui/NoteMark.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import Piece from '../components/layout/Piece.vue';
 import RecordFacts from '../components/records/RecordFacts.vue';
 import Register from '../components/layout/Register.vue';
+import ReorderLimits from '../components/planning/ReorderLimits.vue';
 import ResourceState from '../components/ResourceState.vue';
 import RowLine from '../components/layout/RowLine.vue';
-import SheetPart from '../components/layout/SheetPart.vue';
+import Slabs from '../components/records/Slabs.vue';
 import StateBlock from '../components/StateBlock.vue';
 import UiButton from '../components/UiButton.vue';
 import { reorder as api } from '../api/endpoints.js';
@@ -50,13 +51,14 @@ import { theUsual } from '../lib/sameForAll.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useDialog } from '../composables/useDialog.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { useI18n } from '../i18n/index.js';
 import { useResource } from '../composables/useResource.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { formatDate, formatNumber, quantityDecimals } from '../lib/format.js';
 import { isolate } from '../components/figureText.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 /* What this business calls a product — V3 §15 — so the register's rows are headed as the catalogue's are. */
 const terminology = useTerminologyStore();
 terminology.load();
@@ -73,6 +75,7 @@ const RISKS = ['out_of_stock', 'critical', 'at_risk', 'adequate', 'not_assessabl
 
 /* The narrowing in hand: `all`, `actionable`, or one of the risks. Each is a filter the endpoint already takes. */
 const on = ref('all');
+const isNarrow = useNarrow();
 const chosen = ref(null);
 
 /** The one product somebody came for, from a request about it. It need not be on the watch list. */
@@ -130,16 +133,28 @@ const lenses = computed(() => [
  * something else, which is what a reader narrowed to one class sees.
  */
 const ORDINARY = 'adequate';
+/** How near each is to its end, as a slab for every risk there is one of: pressed, the list is narrowed to it, so the bar does not offer the same again. */
+const STANDS = { out_of_stock: ['coral', 'full'], critical: ['coral', 'part'], at_risk: ['amber', 'part'], adequate: ['teal', 'full'], not_assessable: ['azure', 'none'] };
+const risks = computed(() => RISKS.filter((key) => Number(counts.value[key] ?? 0) > 0).map((key) => ({ key, name: riskWord(key), held: Number(counts.value[key]), hue: STANDS[key][0], at: STANDS[key][1] })));
+const risk = computed({ get: () => (STANDS[on.value] ? on.value : null), set: (key) => { on.value = key ?? 'all'; } });
+/** The day it runs out, said as such: beside it stands the day it has to be ordered by. */
+const runsOut = (row) => (row.depletion_date ? `${t('reorder.depletes')} ${formatDate(row.depletion_date, locale.value)}` : null);
+/** Of what is worth ordering now, the one that runs out first, by name. */
+const nearest = computed(() => {
+    const [row] = rows.value.filter((one) => one.actionable && one.depletion_date).sort((a, b) => a.depletion_date.localeCompare(b.depletion_date));
+
+    return row ? { name: row.product, note: runsOut(row) } : null;
+});
 const usual = computed(() => (rows.value.some((row) => row.risk === ORDINARY) ? ORDINARY : theUsual(rows.value.map((row) => row.risk))));
 const notes = computed(() => [
     usual.value ? t('enterprise.ground.usualRow', { label: t('reorder.riskLabel'), value: riskWord(usual.value) }) : null,
-    meta.value ? t('reorder.askedShort', { n: meta.value.products_asked }) : null,
+    meta.value ? tn('reorder.askedShort', meta.value.products_asked) : null,
     meta.value?.horizon ? t('reorder.horizon', { n: meta.value.horizon }) : null,
     t('reorder.watchListNote'),
 ]);
 
-/** What a row says beyond its name and its figure: its risk, where that is not the usual one, and by when it has to be ordered. */
-const standingOf = (row) => [row.risk === usual.value ? null : riskWord(row.risk), row.recommended_order_date && row.actionable ? orderBy(row) : null].filter(Boolean);
+/** What a row says beyond its name and its figure: its risk, where that is not the usual one. By when it has to be ordered stands beside the day it runs out. */
+const standingOf = (row) => [row.risk === usual.value ? null : { word: riskWord(row.risk), hue: STANDS[row.risk]?.[0] ?? 'amber' }].filter(Boolean);
 
 function bilingual(block) {
     if (!block) return null;
@@ -185,16 +200,25 @@ watch([on, only, () => filters.currency], () => {
         </p>
 
         <ResourceState :resource="list">
+            <!-- Nothing is asked for: that is the whole answer, and it is one piece. How many were looked at and how far ahead stands under it. -->
+            <Piece v-if="on === 'all' && rows.length === 0" class="none">
+                <StateBlock state="empty" :title="t('reorder.emptyTitle')" :body="t('reorder.emptyBody')" :retryable="false" />
+                <NoteLine :notes="notes" />
+                <ReorderLimits v-if="meta" :meta="meta" />
+            </Piece>
             <Register
+                v-else
                 :label="t('reorder.title')"
                 :noun="t('reorder.noun')"
                 :held="meta?.recommendations ?? rows.length"
                 :notes="notes"
-                :exception="{ key: 'actionable', label: t('reorder.worthNow'), held: meta?.actionable ?? 0, lens: 'actionable' }"
-                :lenses="only === null && lenses.length > 1 ? lenses : []"
+                :exception="{ key: 'actionable', label: t('reorder.worthNow'), held: meta?.actionable ?? 0, lens: 'actionable', first: nearest }"
+                :lenses="only === null && risks.length > 1 && isNarrow ? lenses : []"
+                :drawn="risks.length > 1 && only === null ? t('reorder.howNear') : null"
                 :on="on"
-                @lens="on = $event"
+                @lens="on = on === $event ? 'all' : $event"
             >
+                <template v-if="risks.length > 1 && only === null" #drawing><Slabs v-model="risk" :label="t('reorder.howNear')" :parts="risks" picks /></template>
                 <ListAndReading
                     v-model:chosen="chosen"
                     :items="rows"
@@ -206,7 +230,8 @@ watch([on, only, () => filters.currency], () => {
                         <RowLine
                             :name="item.product"
                             :name-label="terminology.term('product', t('products.name'))"
-                            :when="item.depletion_date ? formatDate(item.depletion_date, locale) : null"
+                            :when="runsOut(item)"
+                            :also="item.recommended_order_date && item.actionable ? orderBy(item) : null"
                             :standing="standingOf(item)"
                             :figure-label="t('reorder.suggested')"
                         >
@@ -231,9 +256,13 @@ watch([on, only, () => filters.currency], () => {
 
                     <!-- The one being worked through, in full: what it rests on, then the decision. -->
                     <template #reading="{ item }">
-                        <SheetPart :title="item.product" :level="2">
-                            <p class="asks"><FigureText :value="item.suggested_quantity" kind="quantity" /> <span v-if="item.suggested_quantity != null">{{ item.unit }}</span></p>
-                            <p class="asks__what">{{ t('reorder.suggested') }}<template v-if="item.recommended_order_date"> <strong>{{ orderBy(item) }}</strong></template></p>
+                        <Piece hue="amber" class="asks">
+                            <h2 class="asks__name"><bdi>{{ item.product }}</bdi></h2>
+                            <p class="asks__what">{{ t('reorder.suggested') }}</p>
+                            <p class="asks__figure big"><FigureText :value="item.suggested_quantity" kind="quantity" /> <span v-if="item.suggested_quantity != null" class="asks__unit">{{ item.unit }}</span></p>
+                            <p v-if="item.recommended_order_date" class="asks__when">{{ orderBy(item) }}</p>
+                        </Piece>
+                        <Piece class="rests">
                             <p class="asks__why">{{ reason(item) }}</p>
                             <RecordFacts :facts="factsOf(item)">
                                 <template #cost><FigureText :value="item.estimated_cost" :currency="item.cost_currency" /></template>
@@ -250,28 +279,11 @@ watch([on, only, () => filters.currency], () => {
                                 :dialog="dialog"
                                 @changed="list.load()"
                             />
-                        </SheetPart>
+                        </Piece>
                     </template>
                 </ListAndReading>
 
-                <!-- The same for every suggestion, and not the answer to the page's question: one press away. -->
-                <template #foot>
-                    <NoteMark v-if="meta" :title="t('reorder.limits')">
-                        <p v-if="meta.budgets_are_not_enforced" class="definition">
-                            {{ locale === 'ar' ? meta.budgets_are_not_enforced_ar : meta.budgets_are_not_enforced }}
-                        </p>
-                        <p class="definition">{{ t('reorder.neverOrders') }}</p>
-                        <!--
-                            What "on hand" on every row above is. The engine reads the same quants the stock screens
-                            do, and the owner's note of this round was that the inventory screen's figure does not say
-                            which of three quantities it is.
-                        -->
-                        <MetricNotes
-                            :metrics="['stock_quantity', 'reserved_quantity', 'available_quantity']"
-                            :summary="t('stock.whatTheseMean')"
-                        />
-                    </NoteMark>
-                </template>
+                <template #foot><ReorderLimits v-if="meta" :meta="meta" /></template>
             </Register>
         </ResourceState>
 
@@ -290,16 +302,18 @@ watch([on, only, () => filters.currency], () => {
     color: var(--text-muted);
 }
 
+/* What is worked with: the quantity and its day on the goods' own block, what it rests on and the decision under it. */
+.asks { padding: var(--space-4) var(--space-5) var(--space-5); }
+.asks__name { margin: 0 0 var(--space-4); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.asks__what, .asks__when { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); }
+.asks__figure { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.asks__unit { font-size: var(--type-2); font-weight: var(--weight-word); }
+.rests { margin-block-start: var(--frame-gap); padding: var(--space-4) var(--space-5) var(--space-5); }
+.asks__why { margin: 0 0 var(--space-4); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+
 /* The figure and the unit it is counted in, kept apart. */
 .amount { display: inline-flex; align-items: baseline; gap: var(--space-2); }
 .amount__unit { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-
-.asks { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); }
-.asks span { color: var(--text-3); font-size: var(--type-2); }
-.asks__what, .asks__why { margin: 0; line-height: var(--leading-body); }
-.asks__what { font-size: var(--type-1); }
-.asks__what strong { margin-inline-start: var(--space-2); font-weight: 500; }
-.asks__why { margin-block: var(--space-2) var(--space-4); color: var(--text-3); font-size: var(--type-1); }
 
 .warnings {
     list-style: none;
@@ -312,10 +326,6 @@ watch([on, only, () => filters.currency], () => {
     color: var(--text-2);
 }
 
-.definition {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
+/* The answer where nothing is asked for: one piece, with what it rests on at its foot. */
+.none { display: grid; gap: var(--space-3); padding: var(--space-5); }
 </style>

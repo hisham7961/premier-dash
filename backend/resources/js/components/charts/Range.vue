@@ -77,6 +77,8 @@ a.cases__name { text-decoration: underline; text-decoration-color: var(--edge); 
 .is-at .cases__pill { opacity: 1; box-shadow: inset 0 0 0 2px var(--b); }
 .cases__middle { inset-block: -3px; inline-size: 4px; margin-inline-start: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
 .cases__actual { inset-block-start: 8px; inline-size: 14px; block-size: 14px; margin-inline-start: -7px; border-radius: 50%; background: var(--teal-hue); box-shadow: 0 0 0 2px var(--behind); }
+/* On a block of a hue no other hue is told apart from it: what came is a dot in the ink of the block. */
+.block .cases__actual { background: var(--on); }
 .cases__none { inset: 0; border-radius: 15px; background: var(--hatching); opacity: 0.45; }
 .cases__rule, .cases__goal { position: absolute; inset-block: 0; border-inline-start: 1.5px dotted var(--rest); }
 .cases__goal { z-index: 1; border-inline-start: 1.5px dashed var(--watch); }

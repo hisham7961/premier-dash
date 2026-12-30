@@ -12,6 +12,8 @@ import FigureText from '../../../components/ui/FigureText.vue';
 import FinishedPart from '../../../components/workforce/ops/FinishedPart.vue';
 import LeadArea from '../../../components/layout/LeadArea.vue';
 import MoreOf from '../../../components/workforce/ops/MoreOf.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OpenByState from '../../../components/workforce/ops/OpenByState.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
@@ -49,6 +51,8 @@ const name = computed(() => `${new Intl.DateTimeFormat(locale.value, { weekday: 
 /** Only of today a number of the tower is the number of the day. */
 const all = (count) => (isToday.value ? listOf(count) : null);
 /** Of a day that is over it is not known what was set for the next one. */
+/** A day on which nothing ended, failed, stands open or is planned. */
+const isBare = computed(() => !hasTomorrow.value && day.value.counts.finished + day.value.counts.failed + day.value.counts.open === 0);
 const hasTomorrow = computed(() => day.value.tomorrow !== null && day.value.tomorrow.schedules.length + day.value.tomorrow.due.length > 0);
 </script>
 
@@ -63,7 +67,8 @@ const hasTomorrow = computed(() => day.value.tomorrow !== null && day.value.tomo
       </div>
     </template>
     <ResourceState :resource="read" :rows="8">
-      <div v-if="day" class="day">
+      <NothingYet v-if="day && isBare" shape="days" :text="saidIn(day.sentence, locale)"><OpenableLink to="/workforce/work">{{ t('workforce.work.result.toWork') }}</OpenableLink></NothingYet>
+      <div v-else-if="day" class="day">
         <LeadArea form="step" :rows="[250, 200]" :label="name" :period="word(day.is_over ? 'over' : 'soFar')" :metric="many(day.counts.finished).metric" kind="count" :finding="isolateFigures(saidIn(day.sentence, locale))">
           <DueDays :open="day.open" :today="today" />
           <template #foot><SinceWhen :as-of="day.as_of" /></template>

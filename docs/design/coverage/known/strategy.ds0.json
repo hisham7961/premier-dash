@@ -476,7 +476,7 @@
     },
     {
       "page": "strategy\\.office",
-      "what": "^Growth$",
+      "what": "^(Growth|Operations)$",
       "why": "Who answers a question stands small under it, in the press that opens it."
     },
     {
@@ -564,6 +564,51 @@
       "page": "strategy\\.tower",
       "what": "^2026-12-27 \"(حتى|Until|To|As of)\"",
       "why": "A matter that waits is told by its gravity and its day before its name, in one line that leads to it."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "^(تفويض جديد ينتظر الاعتماد|A new mandate waits for approval|يسأل قبل أن يتابع|Asks before it goes on)$",
+      "why": "A panel is named for what it holds: work for a yes, and the mandate for approval. That they wait is said by the acts in them."
+    },
+    {
+      "page": "strategy\\.brief",
+      "what": "^\"[^\"]*\" to /strategy/(incidents|pipeline)/\\d+(\\?|$)",
+      "why": "A part of a brief shows its first points and opens the rest at one press. The tour goes round the bar and the menu on the first page it comes to, which takes its presses there; in the other windows of the same brief it opens them all."
+    },
+    {
+      "page": "strategy\\.brief",
+      "what": "^[\\d.]+%? \"[^\"]*(المبيعات أقل بنسبة|الذمم المدينة نمت|لم يطلب منذ|مشتريات [^\"]* أقل بنسبة)|^\\d{4}-\\d\\d-\\d\\d \"[^\"]*(المبيعات أقل بنسبة|الذمم المدينة نمت|لم يطلب منذ|أقل بنسبة|فرصة جديدة|تم جزئياً فقط|حتى)",
+      "why": "A part of a brief shows its first points and opens the rest at one press. The tour goes round the bar and the menu on the first page it comes to, which takes its presses there; in the other windows of the same brief it opens them all."
+    },
+    {
+      "page": "strategy\\.brief",
+      "what": "^(GET /strategy/companies/\\d+/office/people|POST /strategy/companies/\\d+/office/briefs/\\d+/(acknowledge|words|report))\\?",
+      "why": "A part of a brief shows its first points and opens the rest at one press. The tour goes round the bar and the menu on the first page it comes to, which takes its presses there; in the other windows of the same brief it opens them all."
+    },
+    {
+      "page": "strategy\\.objectives",
+      "what": "^POST /strategy/companies/\\d+/views\\?",
+      "why": "The same view kept in the same words; the tour comes to the star on another page of the centre first."
+    },
+    {
+      "page": "strategy\\.brief",
+      "what": "^\"(بصيغة (PDF|Excel|CSV)|إلغاء|أرسلها)\" \\(button\\)$|^\"ما الخطوة\\؟ \\*\"|^(اتخذ خطوة بشأنه|اختر)$",
+      "why": "A part of a brief shows its first points and opens the rest at one press. The tour goes round the bar and the menu on the first page it comes to, which takes its presses there; in the other windows of the same brief it opens them all."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^POST /strategy/companies/\\d+/views\\?",
+      "why": "The same view kept in the same words; the tour comes to the star on another page of the centre first."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "^POST /strategy/companies/\\d+/officer/mandates/\\d+/(approve|refuse)\\?",
+      "why": "The same answers to the same mandate with its fingerprint; the tour sends each form once and does so on the opening of one day."
+    },
+    {
+      "page": "strategy\\.objectives",
+      "what": "^2027-03-28 \"(حتى|Target|By)\"",
+      "why": "The day a key result is wanted by stands once in its opened line."
     }
   ]
 }

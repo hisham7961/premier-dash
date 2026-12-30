@@ -4,12 +4,15 @@
  * stands by itself with what can be done, on the signal where it asks something; the others under it, office by office.
  */
 import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MineFirst from '../../../components/workforce/people/MineFirst.vue';
 import MineGroups from '../../../components/workforce/people/MineGroups.vue';
 import MineRow from '../../../components/workforce/people/MineRow.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import Tile from '../../../components/layout/Tile.vue';
@@ -33,8 +36,8 @@ const read = useWorkforceResource((ask) => ask('/orders', { most: most.value }),
 const groups = computed(() => read.data.value?.data.groups ?? []);
 const { dialog, act, offered } = useWorkActs(() => read.load());
 
-/** Until the reader chooses, the first group that has something in it. */
-const chosen = ref(null);
+/** Until the reader chooses, the group the address names (`?of=to_review`), else the first that has something in it. */
+const chosen = ref(useRoute().query.of ?? null);
 const group = computed(() => groups.value.find(({ what }) => what === chosen.value) ?? groups.value.find(({ total }) => total > 0) ?? groups.value[0]);
 /** The first of them stands by itself; the others under it, office by office. */
 const first = computed(() => group.value?.orders[0] ?? null);
@@ -54,7 +57,8 @@ const given = (order) => ({ order, acts: offered(order), busy: dialog.opening.va
 <template>
   <WorkforcePage :title="t('workforce.people.pages.myWork')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="6">
-      <div v-if="group" class="mine">
+      <NothingYet v-if="group && groups.every(({ total }) => total === 0)" shape="reading" :text="word('group.asks_you')" :means="word('subtitle')"><OpenableLink to="/workforce/work">{{ t('workforce.work.pages.work') }}</OpenableLink></NothingYet>
+      <div v-else-if="group" class="mine">
         <Gripping form="step" :wide="7" :rows="[150, 220]">
           <template #lead="{ grips }">
             <Tile rank="lead" :title="word('asked')" :wide="12" :grips="grips"><MineGroups :model-value="group.what" :groups="groups" :label="word('asked')" @update:model-value="(what) => { chosen = what; }" /></Tile>

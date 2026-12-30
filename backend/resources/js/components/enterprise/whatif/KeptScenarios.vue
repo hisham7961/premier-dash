@@ -1,7 +1,6 @@
 <script setup>
 /* What was kept, by its question, and up to four of one question beside each other. */
 import { computed, ref } from 'vue';
-import NothingYet from '../../legal/NothingYet.vue';
 import Sheet from '../../layout/Sheet.vue';
 import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
@@ -40,11 +39,11 @@ async function compare() {
 
 <template>
   <div class="kept">
-  <Sheet :title="word('scenarios')" :notes="scenarios.length > 1 ? [word('compareHow')] : []">
+  <p v-if="scenarios.length === 0" class="kept__none">{{ word('none') }}</p>
+  <Sheet v-else :title="word('scenarios')" :notes="scenarios.length > 1 ? [word('compareHow')] : []">
     <template v-if="scenarios.length > 1" #acts><UiButton size="sm" :disabled="!mayCompare(chosen, scenarios)" :loading="isBusy" @click="compare">{{ word('compare') }}</UiButton></template>
     <SheetPart>
-    <NothingYet v-if="scenarios.length === 0" :text="word('none')" />
-    <ul v-else class="rows">
+    <ul class="rows">
       <li v-for="one in rows" :key="one.id">
         <input v-if="scenarios.length > 1" type="checkbox" :checked="chosen.includes(one.id)" :disabled="!one.is_open" :aria-label="word('chosen', { name: one.name })" @change="choose(one.id, $event.target.checked)">
         <div>
@@ -60,8 +59,9 @@ async function compare() {
 </template>
 
 <style scoped>
-.kept { display: grid; gap: var(--space-4); }
-.rows { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.kept { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.kept__none { margin: 0; padding-inline: var(--space-4); font-size: var(--type-1); color: var(--text-3); }
+.rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; padding: 0; list-style: none; }
 .rows li { display: flex; gap: var(--space-3); align-items: baseline; }
 .rows p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .rows__name { padding: var(--space-1) 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--text); text-align: start; cursor: pointer; }

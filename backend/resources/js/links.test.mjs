@@ -10,7 +10,7 @@ import { asksOf, PAGES } from './testing/pages.mjs';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const files = readdirSync(new URL('.', import.meta.url), { recursive: true }).filter((name) => name.endsWith('.vue') && !/(^|\/)(legal|outside)\//.test(name));
-const LEADS = /<(router-link|RouterLink)\b|<UiButton\b[^>]*\s:?to=|'router-link'|router\.push\(/;
+const LEADS = /<(router-link|RouterLink)\b|<(UiButton|RoundWay)\b[^>]*\s:?to=|'router-link'|:is="[^"]*\bRouterLink\b|router\.push\(/;
 /** `useOpening` of the drawings is `useOpenable` with the way to go there. */
 const ASKS = /import \{ useOpenable \}|import \{ [^}]*\buseOpening\b[^}]*\} from|import (OpenableName|OpenableLink) from/;
 
@@ -43,6 +43,7 @@ const NO_MORE_THAN_ITSELF = {
     'components/strategy/look/RunsByKind.vue': ['strategy.research', ['strategy.run']],
     'components/strategy/look/SeenLanes.vue': ['strategy.watchlist', ['strategy.watched']],
     'components/strategy/markets/GapShelves.vue': ['strategy.gaps', ['strategy.gaps']],
+    'pages/strategy/markets/MarketPage.vue': ['strategy.market', ['strategy.entry']],
     'pages/strategy/markets/GapsPage.vue': ['strategy.gaps', ['strategy.gaps']],
     'components/strategy/know/BrandList.vue': ['strategy.brands', ['strategy.brand']],
     'components/strategy/know/OfferRecord.vue': ['strategy.brands', ['strategy.brand', 'strategy.knowledge']],
@@ -83,6 +84,12 @@ const ASKED_ANOTHER_WAY = {
     'pages/admin/OdooPage.vue': 'the next step of connecting an account, which the server names by what its reader may do',
     'pages/admin/SyncPage.vue': 'beside the permission to manage accounts',
     'components/marks/Reaches.vue': 'a drawing, given its ways by whoever draws it, who has asked',
+    'components/marks/NearField.vue': 'a drawing, given its ways by the page that lists the same names, which asks',
+    'components/strategy/look/MovedField.vue': 'a drawing, given its ways by the lists it stands above, which ask',
+    'components/strategy/rivals/MoveLine.vue': 'a drawing, given its ways by the list under it, which asks',
+    'components/strategy/know/VersionLine.vue': 'to another version of what is being read',
+    'components/UiButton.vue': 'the button itself: whoever gives it a way is asked here',
+    'components/layout/RoundWay.vue': 'the round button of a corner: whoever gives it a way is asked here',
     'components/SearchBox.vue': 'the server leaves out what the reader may not open',
     'components/center/CenterNavSheet.vue': 'given the pages of its centre, about which its caller has asked',
     'components/SideNav.vue': 'given the places of this reader, about which `useAreas` has asked',

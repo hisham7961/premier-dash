@@ -10,6 +10,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Ten million on the shelves, and right under it the days the batches have left on one line with today in lime: three are past it on the red side, the next is nine days away. The past ones stand again as lime where they can be opened, with batch and quantity. No table is needed to know what to do first."
     }
   },
   "web:product": {
@@ -26,6 +31,11 @@
     },
     "with": {
       "part:legal/products/ProductMarketsCard": "the countries it is sold in and where its file is not in force, for whoever may see legal"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "What the product brought in the chosen days leads, and what is on the shelf grips into it, so selling and having are read together. Its places, its buyers and its batches follow, each as large as what it holds. The columns menu and the price stay where a colleague looks for them. With one buyer only that piece stands rather empty, and it is still true."
     }
   },
   "web:products": {
@@ -42,6 +52,11 @@
     },
     "with": {
       "filter:ProductsPage": "search, brand and columns"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "The five that sold most this year are black bars on amber beside a dot for every product that has stock, which is the first time this list says anything before it is searched. In the rows the cost is drawn as a share of the price, and a product without a cost is hatched and not called free. Choosing the archived ones brings the column that says whether a product is in use."
     }
   },
   "web:stock": {
@@ -61,6 +76,11 @@
       "filter:StockPage": "search and order; the warehouse is chosen on the shelves, and by name where they do not stand",
       "part:inventory/ItemPlaces": "the warehouses of one product beside each other, their places as bars",
       "part:inventory/StockItemRow": "a product: name, bar by warehouse, value, and how much with what is free"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Each warehouse is a shelf and each line of stock a box on it, and pressing a shelf narrows the list. A row shows where a product lies as one bar in the colours of those shelves with what is held back hatched, and opened it still gives the batch, the value and the day of the last count. By place and by batch are tables with every column they had."
     }
   }
 }

@@ -19,6 +19,7 @@ finish() {
 if [ "$1" = --on ]; then shift; else
   [ -z "$(git status --porcelain)" ] || { echo "the tree is not clean"; git status --short | head; exit 4; }
 fi
+export SINCE=${SINCE:-$(git rev-parse HEAD)}
 n=open; for k in "$@"; do
   if [ ! -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then
     n=$(git log --oneline --no-merges HEAD..wt/$k | wc -l); [ "$n" = 0 ] && { echo "$k: nothing new"; continue; }
