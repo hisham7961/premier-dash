@@ -18,6 +18,7 @@ import FigureText from '../ui/FigureText.vue';
 import Piece from './Piece.vue';
 import RoundWay from './RoundWay.vue';
 import UiIcon from '../UiIcon.vue';
+import { useMayAct } from '../../composables/useMayAct.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 
 const props = defineProps({
@@ -35,6 +36,9 @@ const props = defineProps({
 });
 
 const openable = useOpenable();
+const mayAct = useMayAct();
+/** A reader who may only look at this center has nothing to take here: the same words stand on graphite. */
+const ground = computed(() => (props.hue === 'lime' && !mayAct.value ? 'graphite' : props.hue));
 const first = computed(() => props.items[0] ?? null);
 const others = computed(() => props.items.slice(1));
 /** An address breaks after a stroke or a point, and never in the middle of a word. */
@@ -43,7 +47,7 @@ const named = computed(() => { const title = first.value?.title ?? ''; return /^
 
 <template>
   <section class="needs" role="group" :class="{ 'needs--grips': grips }" :aria-label="title">
-    <Piece v-if="first" as="article" class="needs__first" :class="{ 'on-signal': hue === 'lime' }" :hue="hue" :grips="grips ?? {}">
+    <Piece v-if="first" as="article" class="needs__first" :class="{ 'on-signal': ground === 'lime' }" :hue="ground" :grips="grips ?? {}">
       <div class="needs__top">
         <div class="needs__kind"><h2 class="needs__name"><UiIcon v-if="first.icon" :name="first.icon" :size="16" />{{ first.kind ?? title }}</h2><strong v-if="first.when"><bdi>{{ first.when }}</bdi></strong></div>
         <p v-if="first.title && !first.figure" class="needs__title" :class="{ 'needs__title--long': first.title.length > 40 }"><RouterLink v-if="openable(first.to)" :to="openable(first.to)"><template v-for="(part, at) in named" :key="at"><wbr v-if="at > 0">{{ part }}</template></RouterLink><template v-for="(part, at) in named" v-else :key="at"><wbr v-if="at > 0">{{ part }}</template></p>

@@ -88,7 +88,7 @@ A drawing fills its piece. Where a block is half empty the drawing is too small 
 | Piece | By | For |
 |---|---|---|
 | Lead | `Tile rank="lead"`, `LeadArea` | the one matter of the page; black in light |
-| Need | `NeedsYou`, `Tile rank="signal"` | what waits, on lime, where it can be decided |
+| Need | `NeedsYou`, `Tile rank="signal"` | what waits, on lime, where it can be decided. To a reader who may only look at a center the same words stand on graphite (`useMayAct`); a step that wants one right among several is asked for by its page (`onSignal(can(…))`) |
 | Block | `Tile hue="violet"` | one figure of one matter with its drawing |
 | Plain | `Tile` | a matter among others; `tint` gives its sign a hue |
 | Quiet | `Tile rank="quiet"` | what belongs to the page and wants no ground |

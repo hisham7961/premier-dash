@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { UNCHOSEN, notChosen, openWith, plainNumber, sendable, stillNeeded } from './formFields.js';
+import { UNCHOSEN, keysNeeded, notChosen, openWith, plainNumber, sendable, stillNeeded } from './formFields.js';
 
 test('a figure typed on an Arabic keyboard or pasted with commas is one plain decimal', () => {
     assert.equal(plainNumber('١٢٬٣٤٥٫٦٧٨'), '12345.678');
@@ -151,4 +151,11 @@ test('what a row is known by goes back as it was read, and is not a row by itsel
     const values = openWith(fields, { themes: [{ key: 'north', name: 'North' }, { key: 'south', name: 'South' }] });
     values.themes[1].name = '';
     assert.deepEqual(sendable(fields, values, {}), { themes: [{ key: 'north', name: 'North' }] });
+});
+
+test('what is still needed is named by its box as well, so that it can be said there', () => {
+    const asked = [{ key: 'title', label: 'Title', type: 'both', required: true }, { key: 'kind', label: 'Kind', type: 'choice', options: [], required: true }, { key: 'note', label: 'Note', type: 'long' }];
+
+    assert.deepEqual(keysNeeded(asked, openWith(asked)), ['title', 'kind']);
+    assert.deepEqual(keysNeeded(asked, { ...openWith(asked), title: 'A lease' }), ['kind']);
 });
