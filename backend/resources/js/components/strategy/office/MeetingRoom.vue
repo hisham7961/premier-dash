@@ -1,5 +1,5 @@
 <script setup>
-/* One meeting: its six questions with the answer of the open one leading, what waits and asking on beside them, then the reports that lie beside it and its end with what that does. */
+/* One meeting: its six questions with the answer of the open one leading, what waits beside them; then asking on, with the reports that lie beside it, the earlier ones and its end next to that. */
 import { computed } from 'vue';
 import DecisionBar from '../DecisionBar.vue';
 import Gripping from '../../layout/Gripping.vue';
@@ -57,13 +57,13 @@ function ended() {
           </Tile>
         </template>
         <template v-if="waiting" #beside="{ grips }"><WaitingList :waiting="waiting" :grips="grips" /></template>
-        <MeetingTalk :meeting="meeting" />
       </Gripping>
       <p v-if="meeting.conversation_gone_at" class="room__gone">{{ isolateFigures(word('conversationGone', { at: when(meeting.conversation_gone_at) })) }}</p>
       <TileGrid>
+        <MeetingTalk :meeting="meeting" />
         <MeetingReports :meeting="meeting" :work="work" @done="read.load()" />
         <slot />
-        <Tile v-if="acts.length > 0" :title="word('end')" :wide="3">
+        <Tile v-if="acts.length > 0" :title="word('end')" :wide="5">
           <p class="room__end">{{ word('endBody') }}</p>
           <DecisionBar :acts="acts" :about="sentenceOf(meeting.brief.title, locale)" :act="() => center.post(`/office/meetings/${meeting.id}/end`, {})" @done="ended" />
         </Tile>

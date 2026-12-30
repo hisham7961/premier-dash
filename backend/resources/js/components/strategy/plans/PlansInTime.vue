@@ -70,7 +70,7 @@ const rows = computed(() => props.plans.map((one) => {
         <div class="plan">
           <div class="plan__is"><h3><OpenableName :to="row.to"><bdi>{{ row.one.name }}</bdi></OpenableName></h3><p>{{ isolateFigures(row.about) }}</p></div>
           <div class="plan__run">
-            <div class="plan__track" aria-hidden="true"><i v-if="row.bar" class="plan__bar" :class="`is-${row.look}`" :style="row.bar" /><i class="plan__today" :style="today" /></div>
+            <div class="plan__track" dir="ltr" aria-hidden="true"><i v-if="row.bar" class="plan__bar" :class="`is-${row.look}`" :style="row.bar" /><i class="plan__today" :style="today" /></div>
             <p><StatusChip :tone="row.tone" :label="row.state" /><span v-if="row.days">{{ isolateFigures(row.days) }}</span></p>
           </div>
           <button type="button" :aria-expanded="open === row.key" :aria-controls="`${id}-${row.key}`" :aria-label="t('strategy.plans.goals.moreOf', { what: row.one.name })" @click="open = open === row.key ? null : row.key"><UiIcon name="chevron" :size="16" /></button>
@@ -91,6 +91,8 @@ const rows = computed(() => props.plans.map((one) => {
 .time li { padding-block: var(--space-3); }
 .time p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .time__scale { display: flex; justify-content: space-between; font-size: var(--type-0); color: var(--text-3); }
+/* Time runs from left to right, whichever way the words do. */
+[dir='rtl'] .time__scale { flex-direction: row-reverse; }
 .plan { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: var(--space-2) var(--space-4); }
 .plan h3 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .plan__run { grid-column: 1 / -1; grid-row: 2; display: grid; gap: var(--space-2); }

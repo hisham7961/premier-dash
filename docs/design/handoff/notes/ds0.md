@@ -1,10 +1,12 @@
 # ds0: the front rooms of the strategy
 
-**Stands and is judged** (30 December): `tower` with one company, `workspace`, `briefings`, `warRoom`, `request`, `settings`, `onboarding`, with their parts and forms.
-
-**Built anew and waits for its judge**: `officer`, `briefing`, `brief`, `office`, `boardSession`, `tower` with several companies, `decisions` (its three lists), `decision`, `plans`, `plan`, `objectives`, `health`.
+**Stands and is judged** (30 December): all eighteen pages, with their windows, filters, drawings and parts.
 
 **Settled for the centre**
+- Days run from left to right in every drawing of the centre, in Arabic too.
+- A risk is told once, as a row beside its place in `StepMatrix`; a cell narrows the rows.
+- Voices stand on orchid, what is still open on amber.
+- Where nothing is chosen, the black piece of a decision holds what there is to choose from, and the first option is written from the lime.
 - What waits for somebody else is headed "What waits" and stands on amber (`NeedsYou hue`), never on lime.
 - A row of a brief is named by what happened; its kind and days stand under it.
 - Only two reasons of `known/strategy.ds0.json` were wide enough to hide a loss (an option, a renamed name). They no longer hold for the nine pages from the tower to the session of the board: what the next proof names there wants a reason of its own words.
