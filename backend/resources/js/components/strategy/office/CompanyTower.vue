@@ -19,6 +19,7 @@ import ResourceState from '../../ResourceState.vue';
 import TowerCard from '../TowerCard.vue';
 import UiButton from '../../UiButton.vue';
 import WaitingList from './WaitingList.vue';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { cardsOf, lineOf } from '../../../lib/strategy/office.js';
 import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { formatDate, formatDateTime, formatDay, formatNumber } from '../../../lib/format.js';
@@ -97,7 +98,7 @@ const courses = computed(() => (tower.value?.lines ?? []).flatMap((line) => line
     const read_ = lineOf(one.points, line.grain, t, locale.value);
 
     return {
-        key: `${line.id}-${n}`, name: [sentenceOf(line.title, locale.value), one.name].filter(Boolean).join(', '), isKnown: read_.isKnown, currency: read_.currency,
+        key: `${line.id}-${n}`, name: inOneLine([sentenceOf(line.title, locale.value), one.name], locale.value), isKnown: read_.isKnown, currency: read_.currency,
         points: read_.points.map(({ bucket }, at) => ({ key: bucket, name: formatDate(bucket, locale.value), short: at === 0 || at === read_.points.length - 1 || Number(bucket.slice(8, 10)) === 1 ? formatDay(bucket, locale.value) : formatNumber(Number(bucket.slice(8, 10)), { locale: locale.value }), value: read_.points[at].value })),
         gaps: read_.gaps.map(({ count, days, why }) => tn('strategy.office.brief.gap', count, { n: formatNumber(count, { locale: locale.value }), days, why })),
     };
