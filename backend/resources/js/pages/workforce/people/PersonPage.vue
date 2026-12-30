@@ -1,34 +1,37 @@
 <script setup>
 /*
- * One person of the company in this office: their part, what they answer for, what they may approve, and their work.
+ * One person of the company in this office: what goes through their hands leads, a disc a piece of work, and whoever they answer for grips into
+ * it. Then their work, their part here and what they may approve.
  * The address holds the number of the account, so every part of the center can lead here from a name.
  */
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import FactList from '../../../components/legal/FactList.vue';
 import GiveWork from '../../../components/workforce/work/GiveWork.vue';
-import LeadTile from '../../../components/workforce/shared/LeadTile.vue';
+import CarriesNow from '../../../components/workforce/people/CarriesNow.vue';
+import LeadArea from '../../../components/layout/LeadArea.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MayApprove from '../../../components/workforce/people/MayApprove.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
-import StandingMark from '../../../components/workforce/people/StandingMark.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
+import WhoFace from '../../../components/workforce/shared/WhoFace.vue';
 import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkPart from '../../../components/workforce/people/WorkPart.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { formatDate, formatList } from '../../../lib/format.js';
+import { inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { partOf } from '../../../lib/workforce/colleagues.js';
+import { partOf, standingOf } from '../../../lib/workforce/colleagues.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { usePeopleActs } from '../../../composables/usePeopleActs.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 import { whoOf } from '../../../lib/workforce/staff.js';
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const user = Number(useRoute().params.person);
 const word = (key, values) => t(`workforce.people.person.${key}`, values);
 const day = (value) => formatDate(value, locale.value);
@@ -47,6 +50,14 @@ const acts = computed(() => {
         may.includes('leave') && ['leave', () => leave(part.value)],
     ].filter(Boolean);
 });
+/** How they stand in their own words, or why they have no part here today. */
+const stands = computed(() => {
+    const is = part.value;
+    if (!is) return { label: word('noColleague'), until: null };
+    if (!is.here) return { label: isolateFigures(is.begins_later ? word('beginsOn', { day: day(is.from_on) }) : word('leftOn', { day: day(is.until_on) })), until: null };
+
+    return standingOf(is, t, locale.value) ?? { label: word('notSaidYet'), until: null };
+});
 const auth = useAuthStore();
 const isGiving = ref(false);
 const named = (act) => (act === 'takeIn' ? t('workforce.people.people.takeIn') : word(act));
@@ -64,25 +75,30 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
 <template>
   <WorkforcePage v-if="one" :title="inLocale(one.who, 'name', locale)">
     <template v-if="part?.here && auth.can('workforce.assign')" #actions><UiButton variant="primary" @click="isGiving = true">{{ t('workforce.people.employee.give') }}</UiButton></template>
-    <LeadTile :who="one.who" :size="96" :over="[t('workforce.parts.being.human'), inLocale(one.who, 'title', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')">
-      <template v-if="part?.here" #state><StandingMark :one="part" /></template>
-      <p v-if="one.is_an_owner">{{ word('isOwner') }}</p>
-      <p v-if="part && !part.here">{{ isolateFigures(part.begins_later ? word('beginsOn', { day: day(part.from_on) }) : word('leftOn', { day: day(part.until_on) })) }}</p>
-      <p v-if="part && !part.here && part.may.includes('leave')" class="warns" role="note"><UiIcon name="alert" :size="16" />{{ word('stillTheirs') }}</p>
-      <p v-if="!part">{{ word('noColleague') }}</p>
-      <p v-if="!one.reaches_the_office" class="warns" role="note"><UiIcon name="alert" :size="16" />{{ word('lost') }}</p>
-      <p v-if="one.answered_for > 0">{{ isolateFigures(tn('workforce.people.person.answered', one.answered_for, { n: formatNumber(one.answered_for) })) }}</p>
-      <template v-if="acts.length > 0" #acts><UiButton v-for="[act, run] in acts" :key="act" size="sm" :variant="act === 'leave' ? 'danger-quiet' : 'secondary'" :loading="dialog.opening.value === act" @click="run">{{ named(act) }}</UiButton></template>
-    </LeadTile>
+    <LeadArea form="step" :rows="[150, 170]" :label="inOneLine([t('workforce.parts.being.human'), inLocale(one.who, 'title', locale)], locale)" :statement="stands.label" :finding="stands.until">
+      <div class="who">
+        <WhoFace :who="one.who" :size="160" />
+        <div class="who__says">
+          <p v-if="one.is_an_owner">{{ word('isOwner') }}</p>
+          <p v-if="part && !part.here && part.may.includes('leave')" class="warns" role="note"><UiIcon name="alert" :size="16" />{{ word('stillTheirs') }}</p>
+          <p v-if="!one.reaches_the_office" class="warns" role="note"><UiIcon name="alert" :size="16" />{{ word('lost') }}</p>
+          <CarriesNow :one="one" />
+        </div>
+      </div>
+      <template v-if="lines.length > 0 || facts.length > 0" #beside="{ grips }">
+        <Tile v-if="lines.length > 0" :title="word('withThem')" hue="orchid" :grips="grips">
+          <section v-for="[key, list] in lines" :key="key" class="line"><h3>{{ word(key) }}</h3><ul><li v-for="who in list" :key="who.id"><WhoLine :who="{ ...whoOf(who), department: null, department_ar: null }" :size="40" /></li></ul></section>
+        </Tile>
+        <Tile v-else :title="word('about')" hue="orchid" :grips="grips"><FactList :facts="facts" /></Tile>
+      </template>
+      <template v-if="acts.length > 0" #others><Tile :title="t('workforce.people.employee.more')"><div class="acts"><UiButton v-for="[act, run] in acts" :key="act" size="sm" :variant="act === 'leave' ? 'danger-quiet' : 'secondary'" :loading="dialog.opening.value === act" @click="run">{{ named(act) }}</UiButton></div></Tile></template>
+    </LeadArea>
     <div class="two">
       <div class="two__column">
         <WorkPart :key="one.open_orders" :who="`u${user}`" words="person" />
-        <WorkforceRegion v-for="[key, list] in lines" :key="key" :title="word(key)"><ul class="lines"><li v-for="who in list" :key="who.id"><WhoLine :who="whoOf(who)" :size="32" /></li></ul></WorkforceRegion>
+        <WorkforceRegion v-if="facts.length > 0 && lines.length > 0" :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
       </div>
-      <div class="two__column">
-        <WorkforceRegion v-if="facts.length > 0" :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
-        <MayApprove v-if="one.may_approve" :list="one.may_approve" :you="one.is_you" />
-      </div>
+      <MayApprove v-if="one.may_approve" :list="one.may_approve" :you="one.is_you" />
     </div>
     <GiveWork v-if="isGiving" :to="`u${user}`" @close="isGiving = false" />
     <LegalDialog :dialog="dialog" />
@@ -91,8 +107,16 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
 </template>
 
 <style scoped>
-.warns { display: flex; gap: var(--space-2); color: var(--watch); }
-.two, .two__column { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; align-content: start; align-items: start; }
-.lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-@media (min-width: 1000px) { .two { grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); } }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+.who__says { display: grid; flex: 1 1 260px; gap: var(--space-3); min-width: 0; }
+.who__says > p { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); }
+.warns { display: flex; align-items: center; gap: var(--space-2); color: var(--watch); }
+.line + .line { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.line h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.line ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.two { display: grid; gap: var(--space-2); align-items: start; margin-block-start: var(--space-2); }
+.two__column { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+@media (min-width: 1000px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .who { gap: var(--space-4); } .who > :deep(.face) { inline-size: 112px !important; block-size: 112px !important; } }
 </style>
