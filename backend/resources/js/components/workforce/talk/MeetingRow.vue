@@ -29,9 +29,15 @@ const when = computed(() => {
 });
 /** Down the edge of the list run the days, by the clock of the office: meetings are found by when they are. */
 const day = computed(() => {
-    const at = props.meeting.opened_at ?? props.meeting.starts_at ?? props.meeting.ended_at;
+    const { state, starts_at: starts, opened_at: opened, ended_at: ended } = props.meeting;
+    // One that never took place stands under the day it was closed, which is the day its row tells.
+    const at = ['called_off', 'declined'].includes(state) ? ended : opened ?? starts ?? ended;
 
-    return at ? formatBucket(at, 'day', locale.value).split(/\s+/) : null;
+    if (!at) return null;
+    const parts = formatBucket(at, 'day', locale.value).split(/\s+/);
+    const number = parts.findIndex((one) => /^\d+$/.test(one));
+
+    return number > 0 ? [parts[number], ...parts.filter((_, i) => i !== number)] : parts;
 });
 const who = computed(() => {
     const name = (one) => asWritten(inLocale(one, 'name', locale.value));
@@ -54,7 +60,7 @@ const many = computed(() => {
       <span>{{ t(`workforce.talk.meetingKinds.${meeting.kind}`) }}</span>
       <span v-for="one in [who, many].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span>
     </template>
-    <template #end><span v-if="when && !untimed">{{ isolateFigures(when) }}</span><StateMark v-if="meeting.state !== 'planned'" of="meeting" :state="meeting.state" /></template>
+    <template #end><span v-if="when && !untimed">{{ isolateFigures(when) }}</span><StateMark v-if="!(when && ['planned', 'ended'].includes(meeting.state))" of="meeting" :state="meeting.state" /></template>
     <template v-if="$slots.default" #default><slot /></template>
   </OneLine>
 </template>

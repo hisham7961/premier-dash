@@ -20,7 +20,7 @@ export default {
     },
     department: {
         title: 'الأقسام', add: 'إضافة قسم', change: 'تعديل', close: 'إغلاق', reopen: 'إعادة فتح', none: 'ليس في هذا المكتب أقسام، والجميع تحت إدارة مدير أو المالك.',
-        addTitle: 'إضافة قسم', known: 'أقسام معتادة', knownHint: 'تأتي مع الأدوار التابعة لها. لقسم آخر لا تختر شيئاً واكتب اسمه.', changeTitle: 'تعديل {name}', name: 'الاسم', under: 'جزء من', lead: 'يقوده', manager: 'يديره', managerHint: 'زميل يشرف عليه.', save: 'حفظ', saved: 'تم الحفظ',
+        addTitle: 'إضافة قسم', known: 'أقسام معتادة', knownHint: 'تأتي مع الأدوار التابعة لها. لقسم آخر لا تختر شيئاً واكتب اسمه.', changeTitle: 'تعديل {name}', fillTitle: 'من يقود {name}', name: 'الاسم', under: 'جزء من', lead: 'يقوده', manager: 'يديره', managerHint: 'زميل يشرف عليه.', save: 'حفظ', saved: 'تم الحفظ',
         closeTitle: 'إغلاق {name}؟', closeBody: 'ينتقل من يعمل فيه إلى القسم الذي تحدده.', closeAct: 'إغلاق', closed: 'أُغلق', successor: 'ينتقل من فيه إلى', reopened: 'أُعيد فتحه',
         counts: '{employees}، {people}', employees: { zero: 'لا موظفي ذكاء اصطناعي', one: 'موظف ذكاء اصطناعي واحد', two: 'موظفا ذكاء اصطناعي', few: '{n} موظفي ذكاء اصطناعي', many: '{n} موظف ذكاء اصطناعي', other: '{n} موظف ذكاء اصطناعي' },
         people: { zero: 'لا زملاء', one: 'زميل واحد', two: 'زميلان', few: '{n} زملاء', many: '{n} زميلاً', other: '{n} زميل' }, isClosed: 'مغلق منذ {day}', noLead: 'لا أحد يقوده',
