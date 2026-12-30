@@ -1,0 +1,35 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "budgets",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \\\"(وتيرة خطية.*|ذكر Majlis.*|Straight line.*|النسخة اعتُمدت في|Version approved on|على المسار|تحقّقت|تجاوزت الموازنة|On track|Met|Over budget)\\\"",
+      "why": "The days a plan covers are written as one range beside its bar. The sentences of the server about single days, and the day a version was approved, stand once in the notes of the plan, where every period repeated them."
+    },
+    {
+      "page": "budgets",
+      "what": "^(# (من الخطة|of the plan)|[\\d.]+% \\\"(من الخطة|of the plan)\\\")$",
+      "why": "How much of the plan is used is a bar with its share in whole numbers beside it, and the mark of the plan on it; the exact figures are in the line under the bar and in the table that the drawing opens as."
+    },
+    {
+      "page": "budgets",
+      "what": "^[\\d.]+ (KWD )?\\\"(لا يُعرف ما نوع المصروف.*|It is not known what kind.*|خطّي مضى.*|Straight line of days.*|النسخة اعتُمدت في|Version approved on|السنة المالية)\\\"",
+      "why": "A sentence that says the same of several periods of one plan stands once in its notes, and the year stands beside the name of the plan."
+    },
+    {
+      "page": "budgets",
+      "what": "^(وتيرة|Run rate|على المسار|تحقّقت|شهرية|المخطّط للفترات المموازَنة|المتوقع حتى اليوم|الفرق|الفترة مكتملة|السنة المالية #|Variance|Period complete|On track|Monthly|Met|Fiscal year #|Expected by today|Cedarline Medical Supplies Trading Company W\\.L\\.L\\.)$",
+      "why": "Said still, in the line under the bar of the period (how it stands, what of what, whether the period is over, what was to be expected by today, how far from the plan), and in the notes: whose plan it is and that it is by the month."
+    },
+    {
+      "page": "budgets",
+      "what": "^[\\d.]+ \\\"(المخطّط للفترات المموازَنة|المتوقع حتى اليوم|Expected by today|Planned, periods budgeted)\\\"",
+      "why": "The same figure under its name in the head of the plan, or in the line under the bar of its period."
+    },
+    {
+      "page": "reorder",
+      "what": "^(0 \\\"|المنتجات المفحوصة: #|الاقتراحات: #|Products examined: #|Suggestions: #)",
+      "why": "Where nothing has to be ordered the page says so in one piece, with how many products were examined for it; that there are no suggestions is that sentence."
+    }
+  ]
+}

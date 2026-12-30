@@ -350,6 +350,16 @@
       "page": "subscriptions",
       "what": "^GET /analytics/subscriptions/(coverage|cohorts)\\?.*currency=AED",
       "why": "The page asks for the same over the companies and in the currency that are chosen; the tour chose others this time."
+    },
+    {
+      "page": "^reports$",
+      "what": "^\"التجميع حسب\"$",
+      "why": "What a tax report is grouped by is offered in that report: opened at its address, the tax by rate and the summary of the tax both have the field."
+    },
+    {
+      "page": "^statistics$",
+      "what": "(\"(مستكشف البيانات|Data Explorer)\"|the link to /explorer was)",
+      "why": "The Explorer is the page beside this one in the row over it, and the corner of every answer leads into it with the question already put. In a small window the link by its name stands in the sheet with the tax."
     }
   ]
 }

@@ -37,6 +37,7 @@ import { figure, isolate } from '../components/figureText.js';
 import { formatDecimal } from '../lib/money.js';
 import { formatBucket, formatDate, formatFacts } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
+import { inOneLine } from '../lib/bilingual.js';
 
 const { t, tn, locale } = useI18n();
 const filters = useFilterStore();
@@ -160,7 +161,7 @@ const lead = computed(() => (first.value === null ? null : { state: 'ok', value:
 const between = computed(() => (first.value?.lower != null && first.value?.upper != null
     ? t('outlook.between', { low: printed(first.value.lower), high: printed(first.value.upper) })
     : null));
-const period = computed(() => (first.value === null ? null : `${nameOf(first.value.bucket)} · ${t('outlook.projected')}`));
+const period = computed(() => (first.value === null ? null : inOneLine([nameOf(first.value.bucket), t('outlook.projected')], locale.value)));
 
 const measured = computed(() => observations.value - (meta.value?.buckets_estimated ?? 0));
 const facts = computed(() => [

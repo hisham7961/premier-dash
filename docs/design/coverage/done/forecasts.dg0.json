@@ -17,6 +17,11 @@
         "words": "the periods of a plan against it, with all that is said of the plan in one line",
         "looked": "owner, 1440 Arabic light and English dark, 390 English dark"
       }
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "The plan that is behind comes first, with where its year ends at this rate and each period as a bar against the mark of its plan, coral where it ran over. Beside it the first period that is over is lime and the others stand under it with their amounts; two of the three were not said at all until this judging. The sentences of the server are in the notes once, where they filled half the page."
     }
   },
   "web:outlook": {
@@ -36,6 +41,11 @@
         "words": "Figure and way take a whole row, size and reach share one, each with its name over it; nothing has to be opened to see what was asked",
         "looked": "dg0 looked at them open on /outlook, 1440 Arabic dark and 390 English light"
       }
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "The figure to come leads, and the line under it runs in steps up to today and goes on dotted, so nobody mistakes what is expected for what was. How far it has been wrong before and how often it was tried stand beside it at the same height. What to extend is asked in one row under the drawing and answers at once."
     }
   },
   "web:reorder": {
@@ -58,7 +68,16 @@
       "part:planning/BuyingDecision": {
         "words": "what was decided and what can be, the first act as the main one",
         "looked": "owner, 1440 English light, on an invented answer"
+      },
+      "part:planning/ReorderLimits": {
+        "words": "What the list never does and which of three quantities is meant by on hand is one folded line under the suggestions, and under the sentence where there are none; said once, since it holds for every row",
+        "looked": "opened on both, with the empty list and with invented suggestions"
       }
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "With suggestions, a slab for each risk and then rows that say what runs out when, by which day to order and how much, each risk in its own colour; saying no asks for a reason in a small dialog. With none it is one calm piece that says so and how many products were examined, one of them as one. Looked at with invented suggestions, because the invented company has none."
     }
   },
   "web:what-if": {

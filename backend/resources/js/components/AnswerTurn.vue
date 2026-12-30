@@ -124,7 +124,12 @@ const blocks = computed(() => {
     const all = props.message.blocks ?? [];
     const isBoth = props.message.state === 'refused' && all.length === 2 && all.every(({ type }) => type === 'note') && ARABIC.test(all[0].text) !== ARABIC.test(all[1].text);
 
-    return isBoth ? all.filter(({ text }) => ARABIC.test(text) === (locale.value === 'ar')).map((note) => ({ ...note, tone: 'warning' })) : all;
+    if (isBoth) return all.filter(({ text }) => ARABIC.test(text) === (locale.value === 'ar')).map((note) => ({ ...note, tone: 'warning' }));
+
+    // What was asked is answered first; the report it can be opened and exported from stands under it.
+    const isReport = ({ type }) => type === 'report';
+
+    return [...all.filter((block) => !isReport(block)), ...all.filter(isReport)];
 });
 
 /** A period as this reader writes it: the month where the rows go month by month, and otherwise the day it begins. */

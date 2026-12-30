@@ -33,6 +33,25 @@ export const wasSold = ({ quantity }) => !isAvailable(quantity) || decimalSign(q
 /** The countries a product is sold to where no file of it is in force. */
 export const soldWithout = (lines) => (lines ?? []).filter(({ flag }) => flag !== null);
 
+/**
+ * Every place a product is sold to or has a file for, each once: the country with its files of the company that sells there, and
+ * then the markets with a file and no line of sales. A file of a part of a country stands with the whole of it, as its sales do.
+ *
+ * @returns {Array<{ key: string, line: object|null, files: object[], sold: object|null }>}
+ */
+export function placesOf({ files, trade }) {
+    const left = new Set(files);
+    const sold = trade.countries.filter(({ country }) => country !== null).map((line) => {
+        const own = files.filter((file) => file.id === line.file?.id
+            || (file.company_id === line.company_id && [file.market.id, file.trade.country?.id].includes(line.country.id ?? NaN)));
+        own.forEach((file) => left.delete(file));
+
+        return { key: `${line.company_id}-${line.country.code}`, line, files: own, sold: line.quantity };
+    });
+
+    return [...sold, ...[...left].map((file) => ({ key: `file-${file.id}`, line: null, files: [file], sold: file.trade.sold }))];
+}
+
 /** What is on file for a country it is sold to, in the words of the file where there is one. */
 export function onFileThere({ flag, file }, { t, locale }) {
     if (flag === 'no_file') return t('legal.products.trade.noFile');

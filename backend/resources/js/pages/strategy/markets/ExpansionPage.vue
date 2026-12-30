@@ -12,6 +12,7 @@ import MarketRanking from '../../../components/strategy/markets/MarketRanking.vu
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RawBeside from '../../../components/strategy/markets/RawBeside.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -65,6 +66,11 @@ const says = computed(() => {
 
     return Number(known.score.coverage) > 0 ? isolateFigures(word('noneRanked', { market: market(known), share: shareOf(known.score.coverage, locale.value) })) : null;
 });
+/** The first ones only, what the order comes to, and how it is to be read. */
+const notes = computed(() => [
+    compared.meta.value?.total > compared.meta.value?.shown ? isolateFigures(word('firstOnes', { n: count(compared.meta.value.shown), total: count(compared.meta.value.total) })) : null,
+    says.value, word('rankingNote'),
+].filter(Boolean));
 const withNumbers = computed(() => ranked.value.filter(({ raw }) => raw.length > 0));
 const beside = computed(() => (filters.value.among ? ranked.value : withNumbers.value).slice(0, filters.value.among ? undefined : BESIDE));
 
@@ -87,27 +93,25 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
       <UiButton v-if="mayPrepare" variant="primary" :disabled="choices.resource.data.value === null" @click="write">{{ word('write') }}</UiButton>
     </template>
 
-    <CenterRegion :title="word('ranking')" :subtitle="says" :resource="compared.resource">
-      <FilterBar :hidden="narrowed">
-        <UiField :label="word('forOffer')" for-id="exp-offer"><UiSelect id="exp-offer" :options="[{ value: '', label: word('anyOffer') }, ...choices.offers.value]" :model-value="filters.offer" @update:model-value="set({ offer: $event })" /></UiField>
-        <UiField :label="t('strategy.markets.ranking.relation')" for-id="exp-relation"><UiSelect id="exp-relation" :options="[any, ...choices.options('relations')]" :model-value="filters.relation" @update:model-value="set({ relation: $event })" /></UiField>
-        <template #more>
-          <UiField :label="t('strategy.markets.list.region')" for-id="exp-region"><UiSelect id="exp-region" :options="[any, ...regions]" :model-value="filters.region" @update:model-value="set({ region: $event })" /></UiField>
-          <UiField :label="t('strategy.markets.form.kind')" for-id="exp-kind"><UiSelect id="exp-kind" :options="[any, ...choices.options('kinds')]" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
-          <UiField :label="t('strategy.markets.form.buyers')" for-id="exp-buyers"><UiSelect id="exp-buyers" :options="[any, ...choices.options('buyers', ['consumers', 'businesses'])]" :model-value="filters.buyers" @update:model-value="set({ buyers: $event })" /></UiField>
-          <UiField :label="t('strategy.markets.form.models')" for-id="exp-model"><UiSelect id="exp-model" :options="[any, ...choices.options('models')]" :model-value="filters.model" @update:model-value="set({ model: $event })" /></UiField>
-        </template>
-      </FilterBar>
-      <template v-if="ranked.length > 0">
-        <p v-if="compared.meta.value?.total > compared.meta.value?.shown" class="note">{{ isolateFigures(word('firstOnes', { n: count(compared.meta.value.shown), total: count(compared.meta.value.total) })) }}</p>
-        <MarketRanking :markets="ranked" :day="answer.on" />
-        <p class="note">{{ word('rankingNote') }}</p>
+    <FilterBar :hidden="narrowed">
+      <UiField :label="word('forOffer')" for-id="exp-offer"><UiSelect id="exp-offer" :options="[{ value: '', label: word('anyOffer') }, ...choices.offers.value]" :model-value="filters.offer" @update:model-value="set({ offer: $event })" /></UiField>
+      <UiField :label="t('strategy.markets.ranking.relation')" for-id="exp-relation"><UiSelect id="exp-relation" :options="[any, ...choices.options('relations')]" :model-value="filters.relation" @update:model-value="set({ relation: $event })" /></UiField>
+      <template #more>
+        <UiField :label="t('strategy.markets.list.region')" for-id="exp-region"><UiSelect id="exp-region" :options="[any, ...regions]" :model-value="filters.region" @update:model-value="set({ region: $event })" /></UiField>
+        <UiField :label="t('strategy.markets.form.kind')" for-id="exp-kind"><UiSelect id="exp-kind" :options="[any, ...choices.options('kinds')]" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
+        <UiField :label="t('strategy.markets.form.buyers')" for-id="exp-buyers"><UiSelect id="exp-buyers" :options="[any, ...choices.options('buyers', ['consumers', 'businesses'])]" :model-value="filters.buyers" @update:model-value="set({ buyers: $event })" /></UiField>
+        <UiField :label="t('strategy.markets.form.models')" for-id="exp-model"><UiSelect id="exp-model" :options="[any, ...choices.options('models')]" :model-value="filters.model" @update:model-value="set({ model: $event })" /></UiField>
       </template>
-      <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
-        <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton>
-        <OpenableLink v-else class="way" to="/strategy/markets">{{ word('allMarkets') }}</OpenableLink>
-      </NothingYet>
-    </CenterRegion>
+    </FilterBar>
+    <ResourceState :resource="compared.resource" :rows="8">
+      <MarketRanking v-if="ranked.length > 0" :markets="ranked" :day="answer.on" :notes="notes" />
+      <CenterRegion v-else :title="word('ranking')">
+        <NothingYet :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
+          <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton>
+          <OpenableLink v-else class="way" to="/strategy/markets">{{ word('allMarkets') }}</OpenableLink>
+        </NothingYet>
+      </CenterRegion>
+    </ResourceState>
 
     <CenterRegion v-if="ranked.length > 0" :title="word('numbers')" :subtitle="word('numbersNote')">
       <template #actions>

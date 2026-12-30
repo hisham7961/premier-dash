@@ -26,6 +26,8 @@ const props = defineProps({
     confidence: { type: Object, default: null },
     asOf: { type: String, default: null },
     stale: { type: [String, Boolean], default: null },
+    /** What it came to is said beside it already: only how it was made is left to say. */
+    partsOnly: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -45,7 +47,7 @@ const pieces = computed(() => rows.value.map((part) => ({ key: part.id, weight: 
 
 <template>
   <section class="score">
-    <div class="score__answer">
+    <div v-if="!partsOnly" class="score__answer">
       <h3>{{ title }}</h3>
       <p v-if="value !== null" class="score__value">{{ isolateFigures(word('of', { value })) }}</p>
       <p v-else class="score__none">{{ isolateFigures(sentenceOf(score.why_none, locale) ?? word('none')) }}</p>

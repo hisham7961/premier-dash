@@ -22,3 +22,10 @@ Half empty at 1440 or 1920 (`look/room` over the whole release, how much of the 
 - Not looked at: `/inventory` with products at their minimum (`pd_dg0` has none), a supplier for somebody to whom payables are closed (no token has suppliers without them).
 
 **Then `budgets` and `reorder`.** Both thought through and seen; `reorder` with suggestions only against an invented answer in the browser (`pd_dg0` has none), with the dialog of "Decide not to" opened. On a phone the name of a product takes three lines beside its quantity there (`RowLine`). Their proof is RUN 52723917422; that of stock and supply is 52722451747. `what-if` for a question of the business is still open, and the words of the first proof (52717921122: sales, customers, outlook, what-if) nobody has worked through.
+
+**After the judging (30 December).** All nineteen pages were opened beside the release before, Arabic and English, light and dark, desk and phone; eighteen pass, `what-if` goes back for the questions of the business.
+
+- Mended here: `Bubbles` writes a figure only under a name; `DataTable` takes `short` for a list of few columns that folds into two lines on a phone with nothing to open; the budgets that are over after the first one stand under the lime (a `NeedsYou` that grips says only the first, so it grips only where there is one); `inOneLine` between two parts of a lead line, and no dot; suppliers use the head in its corner up to twelve of them (`FEW`).
+- `KeptScenario`, `KeptScenarios` and the answer in `AskTheBusiness` are columns and no grids: a block of a view asks for twelve columns, and in a grid of one it made them, so that the head stood one letter wide. `pd_dg0` serves no models; an invented answer in the browser (`testing/enterprise.mjs` has the center) shows it.
+- What still wants building there: the answer of a business question is a table of three cases without a lead, and its form stands half empty beside its short fields.
+- The first proofs held one centre each, so nine pages were read and ten were not; reasons for those nine are in `coverage/known/*.dg0.json`.

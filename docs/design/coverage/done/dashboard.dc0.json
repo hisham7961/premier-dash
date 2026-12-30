@@ -100,6 +100,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "One answer in four windows: columns, the same as a table, a ranking and plain figures with their estimate marked. The name over the drawing gives only what the title lacks, and a quantity in mixed units says not available with the reason once at the foot."
     }
   },
   "part:marks/Units": {
@@ -111,6 +116,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "213.47 of a hundred is two full capsules and a third with a low band of violet under its hatching; the first carries the ring of the goal. It is understood before the percentage is read, on the desk and at 390."
     }
   },
   "web:abc": {
@@ -374,6 +384,11 @@
         "words": "On a phone one round button opens the tax, all history, the assistant and the Explorer in one sheet",
         "looked": "dc0 pressed the round button at 390 in Arabic and in English"
       }
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The columns of the last thirty days stand whole in the first window in black, their ten highest under them, and beside them the companies in violet with the margin as a field of dots. The eight matters are one row, the tax is a pill of the bar; at 390 one round button holds both and the first drawing still shows."
     }
   },
   "web:subscriptions": {
@@ -395,6 +410,11 @@
         "looked": "dc0 opened the view of the cohorts in English light at 1440 and Arabic dark at 390. The invented world has no cohort yet, so the answer of the server was replaced in that window by six invented ones"
       },
       "part:marks/Reaches": "What falls due within seven, fourteen, thirty, sixty and ninety days as reaches of one line"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Alive it was seen with answers put in its way: 19,605 of recurring revenue over the steps from the opening to the closing, the change in violet gripped into it, renewals along their days with the late ones on coral, cohorts as a grid that fades by the month. With nothing observed it says nought days, hatched, and what starts the count."
     }
   },
   "web:targets": {

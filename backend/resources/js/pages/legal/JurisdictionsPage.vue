@@ -90,6 +90,8 @@ const signedBy = ({ certified }) => certified && t('legal.source.signedBy', { na
 /** How far a place is supported: written beside it only where it is more than what the page says of all of them. */
 const supports = computed(() => places.value.filter(isHeld).map(({ support }) => support.code));
 const usual = computed(() => (supports.value.length > 1 && new Set(supports.value).size === 1 ? said(places.value.find(isHeld).support, locale.value) : null));
+/** No place on the list has a rule in force. */
+const isBare = computed(() => withLaw.value.length === 0 && !filters.value?.q);
 const nobodySigned = computed(() => places.value.every(({ certified }) => !certified));
 
 /* ── Adding ────────────────────────────────────────────────────────────────────────────── */
@@ -116,8 +118,14 @@ const addFirst = () => run(async () => {
 
     <ResourceState :resource="tree" :rows="8">
       <template v-if="places.length > 0">
+        <StateBlock v-if="isBare" state="empty" leads :title="t('legal.place.noLawYet')" :body="isolateFigures(tn('legal.place.onTheList', places.length))">
+          <template v-if="mayKeep">
+            <UiButton @click="adding = true">{{ t('legal.place.add') }}</UiButton>
+            <UiButton v-if="meta.first_places_missing > 0" variant="ghost" :loading="busy" @click="addFirst">{{ tn('legal.place.addFirst', meta.first_places_missing) }}</UiButton>
+          </template>
+        </StateBlock>
         <TileGrid>
-          <Tile class="count" rank="lead" :wide="4" :title="t('legal.place.withLaw')">
+          <Tile v-if="!isBare" class="count" rank="lead" :wide="4" :title="t('legal.place.withLaw')">
             <template v-if="mayKeep" #acts>
               <UiButton v-if="meta.first_places_missing > 0" size="sm" variant="ghost" :loading="busy" @click="addFirst">{{ tn('legal.place.addFirst', meta.first_places_missing) }}</UiButton>
               <UiButton size="sm" variant="secondary" @click="adding = true">{{ t('legal.place.add') }}</UiButton>

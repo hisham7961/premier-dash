@@ -8,6 +8,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "A movement in full, led by its day; the same part beside the list and alone. More or less than asked is a word under the figure in the colour of its warning, and it no longer pushes the columns apart."
     }
   },
   "part:records/PurchaseOrderRecord": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "The order to a supplier with its way, its lines and its sums, and the papers as one line where there are none. In amber it cannot be taken for a sale at a glance."
     }
   },
   "web:deliveries": {
@@ -35,6 +45,11 @@
     },
     "with": {
       "filter:DeliveriesPage": "search, state, which date and order; the way it goes is chosen on the beads, and by name where they do not stand"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Two hundred movements as beads in three heaps, out, in and between the shelves, and the coral ones are late: the size of the problem is seen without counting. The lime block names the one that has waited longest. Beside the list the movement opens in teal, led by its day and not by a number nobody asked for."
     }
   },
   "web:delivery": {
@@ -48,6 +63,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "The day decides here and has the head, coral where it has passed and teal where the goods have gone. The four stations say how far it is, and in the lines what came over or short stands under the quantity it belongs to. On a phone the day wraps inside its block and no longer runs past its edge."
     }
   },
   "web:purchase-order": {
@@ -61,6 +81,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Value, supplier and the expected day stand in amber, with confirmed, received and billed drawn under them in the same hand as an order to a customer, so both sides of the trade are read alike. Lines say ordered against received by name on a phone. Its currency stays its own and nothing is added across."
     }
   },
   "web:purchase-orders": {
@@ -81,6 +106,11 @@
         "words": "blocks as wide as their count, full, hatched and outlined, each with the part of it that lacks a bill",
         "looked": "owner, 1440 English light, pressed one"
       }
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Three slabs as wide as what they hold tell where the goods are: come, come in part, not come, solid, hatched and outlined. A thin line under each says how many of them still want a bill, which was two filters and a count before. The order opens beside the list in amber with the day it is expected."
     }
   },
   "web:supplier": {
@@ -97,6 +127,11 @@
     },
     "with": {
       "tabs:SupplierDetailPage.tab": "orders, bills and payments, the word most share said once under them"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "What is owed to this supplier is the figure, and the way from order to payment grips into it, so a debt is seen with the goods it is for. Orders and payments stand under their two tabs and fold into two lines on a phone. Who may not see payables is told that once, by name."
     }
   },
   "web:suppliers": {
@@ -113,6 +148,11 @@
     },
     "with": {
       "filter:SuppliersPage": "search and the columns"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Five circles on coral say to whom most is owed, with the whole beside them, and the late arrivals in lime name the oldest. It stood across the whole window over five rows; now it takes the room five suppliers need and the table starts higher. The rows keep what is tied to each and what is owed as separate columns."
     }
   }
 }

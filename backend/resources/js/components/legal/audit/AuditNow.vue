@@ -10,6 +10,7 @@ import Gripping from '../../layout/Gripping.vue';
 import RefusalNote from '../RefusalNote.vue';
 import RunProgress from './RunProgress.vue';
 import Tile from '../../layout/Tile.vue';
+import StateBlock from '../../StateBlock.vue';
 import UiButton from '../../UiButton.vue';
 import WorstChecks from './WorstChecks.vue';
 import { audit as api } from '../../../api/endpoints.js';
@@ -78,11 +79,9 @@ const saving = ref(false);
   <RefusalNote :reasons="act.refusals.value" />
   <RunProgress v-for="run in books.running" :key="run.id" :run="run" :may-stop="meta.may.run" :stopping="act.busy.value" @stop="stop(run)" />
 
-  <Tile v-if="last === null" rank="lead" :title="t('legal.audit.open')">
-    <p class="lead lead--words big">{{ t('legal.audit.never') }}</p>
-    <p class="said">{{ t('legal.audit.neverBody') }}</p>
-    <div v-if="mayRun" class="push"><UiButton variant="signal" :loading="act.busy.value" @click="runNow">{{ t('legal.audit.runNow') }}</UiButton></div>
-  </Tile>
+  <StateBlock v-if="last === null" state="empty" :title="t('legal.audit.never')" :body="t('legal.audit.neverBody')" shape="rows">
+    <UiButton v-if="mayRun" variant="primary" :loading="act.busy.value" @click="runNow">{{ t('legal.audit.runNow') }}</UiButton>
+  </StateBlock>
 
   <Gripping v-else form="step" :wide="8" :reach="120" :rows="[220, 200]">
     <template #lead="{ grips }">
@@ -129,7 +128,6 @@ const saving = ref(false);
 
 <style scoped>
 .lead { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
-.lead--words { font-size: clamp(28px, 3vw, var(--type-5)); line-height: var(--leading-head); }
 .said { max-inline-size: 70ch; margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .push { margin-block-start: auto; padding-block-start: var(--space-4); }
 .lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }

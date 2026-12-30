@@ -114,3 +114,12 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 - A cell of a report whose name the books have in one language stands in both (`cellWords` in `lib/reportShape.js`): the name of a tax was
   an empty cell in Arabic, wherever it led to its document.
 - On a phone the shelf of the reports is a picture, and its volumes are no buttons.
+
+## The last judging (30 December)
+
+- `statistics`: with or without tax is a pill of the bar (`BarField`), the parts and the rest are one row, and the great drawing ends in the first window
+  with the ten highest periods under it. The Explorer is the page beside it.
+- `legal.audit` of a company with books of its own: its days stand in the row of the parts (`#audit-days`), the entries read are the figure of the blue piece.
+- `legal.audit.finding`: where nothing is set beside each other the facts run under both pieces (`#finding-facts`), so the lead is as low as what it says.
+- `subscriptions` was seen alive with answers put in its way in the browser (movement, renewals, cohorts); in Arabic it speaks of the recurring revenue.
+- Not judged yet: the files of the reports, of the Explorer and the package of a closing, which wait for `dp0`; and the parts of an audit that is running or asked for.
