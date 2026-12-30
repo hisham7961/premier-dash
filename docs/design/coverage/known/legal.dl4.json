@@ -15,6 +15,107 @@
    "page": "^legal\\.products$",
    "what": "^(Not recorded|غير مدوَّن)$",
    "why": "It stood in nearly every cell of the grid of markets; the line under the list says it once, with the markets by name."
+  },
+  {
+   "page": "^legal\\.products$",
+   "what": "is no column of the table \"(Every product|كل المنتجات)\"",
+   "why": "A market had a column of its own with the same word in nearly every cell; each product now names the markets it has a file in, each with its state."
+  },
+  {
+   "page": "^legal\\.products$",
+   "what": "is no column of the table \"(Running out|ما يوشك على الانتهاء)\"|the column \"(Time left|What|Market|Runs out|البيان|السوق|ينتهي في|المتبقي)\" of the table \"(Running out|ما يوشك على الانتهاء)\"",
+   "why": "What runs out is drawn along its days: the paper is the name of the line, product and market stand under it, the time left and the day at its end."
+  },
+  {
+   "page": "^legal\\.products$",
+   "what": "the column \"(Why it stands here|سبب موضعه هنا)\"|\"(What is not in order|ما ينقص)\" is no column",
+   "why": "Every product to see to is a line of its own: what is not in order stands beside its name and why it stands there under it, without heads over them."
+  },
+  {
+   "page": "^legal\\.products$",
+   "what": "\"a row\" to /legal/products/files/1|GET /legal/product-files/1",
+   "why": "The row of the table was the way to the file; the name of the paper in the drawing leads to the same file."
+  },
+  {
+   "page": "^legal\\.products$",
+   "what": "Within # days, and what has already run out",
+   "why": "The label of the lead says ended or ends soon, the fact beside it says within how many days."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "the column \"(Market|السوق|How it stands|Next to run out|Sold there|Legal entity|Role|وضعه الحالي|الأقرب انتهاءً|المبيع هناك|الكيان القانوني|الدور)\" of the table \"(Markets|الأسواق)\"|the table \"(Markets|الأسواق)\" had",
+   "why": "The table of markets became a line for each place with its bar: state and quantity stand on the line, the role under the name, the entity once in the notes, what runs out in a drawing of its own beside it."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "^(word: )?(None|لا شيء)$",
+   "why": "It filled the cell of a market where nothing runs out; the drawing of what runs out holds only what does."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "No file of it is kept for this country|لا ملف له في هذه الدولة",
+   "why": "The mark on the line of the country says that it is sold there with no file, and the country stands on lime where the file is opened."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "\"(Recalls|Reports of harm|Makers and sites|حالات الاسترداد|بلاغات الضرر|المصنّعون والمواقع)\" to /legal/products/(recalls|reports|parties)",
+   "why": "A record shows the way back to its list and not the row of the lists; the pages stand over the list, one press away, and in the search."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "to /legal/products/files/\\d+ was called \"(Open its file|افتح ملفه)\"|\"a row\" to /legal/products/files/|GET /legal/product-files/",
+   "why": "The name of the market leads to its file, so neither the row nor a second link beside it is needed."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "/legal/products/(recalls|reports|parties) was called",
+   "why": "The same link in the list of pages under the search of the frame, whose words changed with it."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "^(field: )?\"(المتضرر|اسم المُبلِّغ|وسيلة التواصل|Who was harmed|Reported by|How to reach them)\"",
+   "why": "Nobody has to fill them, so they wait behind the last line of the form, which names all three and opens them."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "\"(unit not known|وحدة غير معروفة)\"",
+   "why": "The quantity stood in the table and again in the piece of sales without a file; it is said once, on the line of its country."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "^(act: )?\"(فتح ملف سوق|Open a market file)\"",
+   "why": "It stood in the head and in the warning; where a country waits for its file the act stands on its line, with the country chosen."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "^(act: )?\"فتحها\"|\"(الدفعات|السبب \\*|العنوان \\*|النوع \\*)\"|يسجّل هذا حالة فقط",
+   "after": "فتح حالة استرداد",
+   "why": "The form of a recall is the same on every product and was opened by the tour on the first one it came to; it stands there with all its boxes."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "\"(الاسترداد|Recall)\" is no column of the table \"(الدفعات|Batches)\"",
+   "why": "The column of recalls stands only where a batch of this product is in one; for the others it was a column of blanks."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "POST /legal/products/\\d+/files\\?.*\"jurisdiction_id\"",
+   "why": "The file is opened from the line of the country without one, so that country is chosen already instead of the last one of the list."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "POST /legal/products/5/formulations",
+   "why": "The tour writes a composition on the first product it can; the act stands on this one among what is not recorded yet and sends the same."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "1319 DXB \"DXB Stock\"",
+   "why": "A batch that lies in one place has its quantity in the column beside it and no second time after the place."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "60 \"NordMed Multivitamin Caps\"",
+   "why": "The 60 belongs to the name of the product, which stands once as the title and no longer over the table as well."
   }
  ]
 }
