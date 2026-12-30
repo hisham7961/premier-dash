@@ -163,3 +163,4 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `useForm` tells two things apart: `changed` (any difference, for a page) and `wrote` (something filled in that would be lost, for a window). A window no longer asks whether to leave where only something was taken out or a row stands empty; the tour called that "does not close by Escape" on `analysis`.
 - A stage that is the usual one takes no line in the folded row of `ChanceList`; `remedies` is headed "On their way" with the count beside it; the lines between the rows of `WatchLanes`, `IncidentBeside` and the parts of `PaperWriting` went.
 - **Next, small:** `ProjectFigures` writes "estimate" at every one of its 24 figures though its heading says it; `ScenarioCases` shows how a column says it once.
+- RUN 52836765860 holds `opportunities`, `remedies`, `guard`, `incident`, `analysis`, `paper` as they stand now; its words are still to be read.
