@@ -40,20 +40,17 @@ const loadAgain = async () => { const before = told.value; await read.load(); if
   <WorkforcePage :title="t('workforce.arrange.pages.arrange')" :subtitle="told?.draft ? null : word('subtitle')">
     <StateBlock v-if="told && !told.house.may.arrange" state="forbidden" :title="t('workforce.arrange.rooms.notYours')" :body="t('workforce.arrange.rooms.notYoursBody')" />
     <Workshop v-else-if="told?.draft" :key="`${told.draft.from} ${told.house.version.number} ${round}`" v-bind="told" @again="loadAgain" />
+    <StateBlock v-else-if="told?.house?.layout" state="empty" shape="rooms" :title="word('begin')" :body="word('beginBody')" :retryable="false">
+      <RefusalNote :reasons="refusals" />
+      <UiButton variant="primary" :loading="busy" @click="begin">{{ word('beginIt') }}</UiButton>
+    </StateBlock>
     <WorkforceRegion v-else :title="word('begin')" quiet :resource="read" :rows="6" :is-empty="(answer) => !answer.house.layout" :empty="t('workforce.arrange.rooms.none')">
       <template #empty><UiButton size="sm" @click="read.load()">{{ t('workforce.arrange.rooms.again') }}</UiButton></template>
-      <div class="begin">
-        <h2>{{ word('begin') }}</h2>
-        <p>{{ word('beginBody') }}</p>
-        <RefusalNote :reasons="refusals" />
-        <UiButton variant="primary" :loading="busy" @click="begin">{{ word('beginIt') }}</UiButton>
-      </div>
     </WorkforceRegion>
   </WorkforcePage>
 </template>
 
 <style scoped>
-.begin { display: grid; justify-items: start; gap: var(--space-3); max-width: 64ch; padding: var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: var(--surface); }
 h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); }
 p { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); }
 </style>

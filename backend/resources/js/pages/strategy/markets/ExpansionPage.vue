@@ -107,7 +107,7 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
     </FilterBar>
     <ResourceState :resource="compared.resource" :rows="8">
       <MarketRanking v-if="ranked.length > 0" :markets="ranked" :day="answer.on" :notes="notes" />
-      <NothingYet v-else-if="isBare" shape="matrix" :text="word('none')" :means="word('subtitle')"><OpenableLink class="way" to="/strategy/markets">{{ word('allMarkets') }}</OpenableLink></NothingYet>
+      <NothingYet v-else-if="isBare" shape="matrix" :text="word('none')" :means="papers.isFirst.value ? word('noPapers') : null"><OpenableLink class="way" to="/strategy/markets">{{ word('allMarkets') }}</OpenableLink></NothingYet>
       <CenterRegion v-else :title="word('ranking')">
         <NothingYet :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
           <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton>
