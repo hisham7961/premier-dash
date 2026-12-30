@@ -1192,8 +1192,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:admin.thresholds` | T9 Settings | `/admin/thresholds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.edit@ThresholdsPage` | dialog | in it | |
 | | `part:access/WhoIsAsked`* | part | in it | |
-| r···· | `web:admin.ai` | T9 Settings | `/admin/ai` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| | `dialog:AiPage@AiPage`*, `dialog:AiPage@AiPage~2`* | dialog | in it | |
+| r···j | `web:admin.ai` | T9 Settings | `/admin/ai` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `dialog:AiPage`, `dialog:ai.models.verify`* | dialog | in it | |
 | | `form:ConversationsKept`, `form:AiPage` | form | in it | |
 | | `part:access/WayThrough`*, `part:access/WhoAnswers`* | part | in it | |
 | r···j | `web:admin.benchmarks` | T10 Comparison | `/admin/benchmarks` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1210,7 +1210,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:admin.audit` | T12 Calendar and timeline | `/admin/audit` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:AuditLogPage` | filter | in it | |
 | | `part:access/SealedRope`* | part | in it | |
-| r···· | `web:admin.errors` | T3 Register | `/admin/errors` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.errors` | T3 Register | `/admin/errors` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ErrorsPage` | filter | in it | |
 | | `part:access/FaultLives`*, `part:legal/work/LegalWorkHealth` | part | in it | |
 | r···j | `web:admin.integrations` | T9 Settings | `/admin/integrations` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
@@ -1220,7 +1220,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:settings` | T9 Settings | `/settings` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:settings.enableTwoFactor`, `dialog:settings.regenerate`*, `dialog:settings.secondFactor.offTitle`*, `dialog:auth.changePassword`*, `dialog:settings.federated.removeOf`*, `dialog:settings.revokeOf`, `dialog:settings.revokeAll` | dialog | in it | |
 | | `part:access/AuthenticatorSetup`*, `part:access/QrPicture`*, `part:access/RecoveryCodes`*, `part:access/SecondFactor`, `part:access/SignedInDevices`, `part:access/TwoGates`*, `part:access/WordsAndTheme` | part | in it | |
-| ·s··· | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
+| rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
 ## Between the centers (461 lines, 0 surfaces within them)

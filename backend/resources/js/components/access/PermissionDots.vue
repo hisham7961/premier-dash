@@ -16,7 +16,7 @@ defineProps({
 </template>
 
 <style scoped>
-.dots { display: flex; flex-wrap: wrap; gap: calc(var(--bead) * 0.36); }
+.dots { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .dot { --hue-of: var(--teal-hue); flex: none; box-sizing: border-box; inline-size: var(--bead); block-size: var(--bead); border-radius: var(--corner-pill); }
 .dot--grave { --hue-of: var(--coral-hue); }
 .dot--open { background: var(--hue-of); }

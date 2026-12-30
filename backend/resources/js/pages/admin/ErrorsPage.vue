@@ -257,7 +257,7 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
         <PageComing v-if="blocked || !meta" :state="blocked ? state : 'loading'" form="step" :wide="8" :rows="[210, 200]" @retry="load" />
 
         <template v-else>
-            <Gripping form="step" :wide="8" :reach="150" :rows="returned.length ? [230, 190] : [230, 120]" :beside-first="meta.regressed_total > 0">
+            <Gripping form="step" :class="{ calm: meta.regressed_total === 0 }" :wide="8" :reach="150" :rows="returned.length ? [230, 190] : [230, 120]" :beside-first="meta.regressed_total > 0">
                 <template #lead="{ grips }">
                     <Tile rank="lead" :title="t('admin.errors.openTotal')" :wide="12" :grips="grips">
                         <p class="many"><bdi>{{ count(meta.open_total) }}</bdi></p>
@@ -312,7 +312,7 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
 
                     <template #item="{ item: row }">
                         <!-- That it is open is the usual state here and is not said. -->
-                        <RowLine class="fault" :name="headOf(row)" :when="at(row.last_seen_at)" :standing="row.is_regressed || row.state !== 'open' ? [stateLabel(row)] : []" :figure-label="t('admin.errors.occurrences')">
+                        <RowLine class="fault" :name="headOf(row)" :when="at(row.last_seen_at)" :standing="row.is_regressed || row.state !== 'open' ? [{ word: stateLabel(row), hue: { danger: 'coral', warning: 'amber', positive: 'teal' }[stateTone(row)] ?? 'graphite' }] : []" :figure-label="t('admin.errors.occurrences')">
                             <!-- Both numbers: forty times by one person and forty by forty people are different faults with the same count. -->
                             <span>{{ count(row.occurrences) }}</span>
                             <span class="people" :class="{ 'occurrences--widespread': row.is_widespread }">{{ peopleOf(row) }}</span>
@@ -349,7 +349,7 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
 
                         <StateBlock v-if="detailState === 'error'" state="error" depth="line" @retry="read(row.id)" />
                         <StateBlock v-else-if="detailState === 'loading'" state="loading" :rows="3" />
-                        <section v-else-if="detail" class="events">
+                        <section v-else-if="detail?.events?.length" class="events">
                             <h3>{{ tn('admin.errors.occurrencesHeading', Number(detail.occurrences_shown), { count: count(detail.occurrences_shown) }) }}</h3>
                             <ul>
                                 <li v-for="event in detail.events" :key="event.id">
@@ -380,6 +380,9 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
 </template>
 
 <style scoped>
+/* Nothing came back, so what stood beside the lead is not there and the places take its room. */
+.calm.is-gripping:has(> :deep(.gripping__others:not(:empty))) > :deep(.gripping__lead) { grid-column: 1 / span 8 !important; }
+.calm.is-gripping > :deep(.gripping__others) { grid-column: 9 / -1 !important; grid-row: 1 !important; }
 .many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .many__says { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
 .many + .lives { margin-block-start: var(--space-3); }

@@ -50,6 +50,8 @@ const facts = computed(() => formatFacts([
 
 <style scoped>
 .health { display: grid; gap: var(--space-1); max-inline-size: 46rem; }
+/* What is told of the account after it is another matter. */
+.health:not(:last-child) { margin-block-end: var(--space-3); }
 .health p { margin: 0; line-height: var(--leading-body); }
 .health .health__what { font-weight: 500; }
 .health .health__facts { font-size: var(--type-1); color: var(--text-3); overflow-wrap: anywhere; }
