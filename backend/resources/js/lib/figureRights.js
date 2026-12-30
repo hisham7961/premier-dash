@@ -7,6 +7,9 @@
 import { ApiError } from '../api/client.js';
 import { useAuthStore } from '../stores/auth.js';
 
+/** What the engine wants before any figure: the questions and the panels both stand behind this right. */
+export const ENGINE_WANTS = 'dashboard.view';
+
 /** The panels of the statistics that pages draw, each with the rights of all its figures. */
 export const PANEL_WANTS = {
     company_trend: ['sales.view'],
@@ -28,9 +31,9 @@ export const FIGURE_WANTS = {
     operating_expenses: ['finance.view_expenses'],
 };
 
-/** `ask()` where the reader holds every one of these rights, else the refusal without a request. */
+/** `ask()` where the reader may open the engine and holds every one of these rights, else the refusal without a request. */
 export function askIfOpen(wants, ask) {
     const { can } = useAuthStore();
 
-    return wants.every((one) => can(one)) ? ask() : Promise.reject(new ApiError(403, { error: 'forbidden' }));
+    return [ENGINE_WANTS, ...wants].every((one) => can(one)) ? ask() : Promise.reject(new ApiError(403, { error: 'forbidden' }));
 }

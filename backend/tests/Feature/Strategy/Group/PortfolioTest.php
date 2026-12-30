@@ -6,10 +6,13 @@ namespace Tests\Feature\Strategy\Group;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\KpiCacheVersion;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
+use App\Domain\Strategy\Group\Performance;
+use App\Domain\Strategy\Group\PortfolioFile;
 use App\Domain\Strategy\Parties\PartyBook;
 use App\Domain\Strategy\Parties\PartyDraft;
 use App\Domain\Strategy\Parties\PartyRole;
@@ -257,6 +260,32 @@ final class PortfolioTest extends TestCase
             $this->unattended($company, fn () => app(PartyBook::class)->confirm($party, $this->owner));
             $this->assertSame($at === 0 ? $guess : [true, 'One party supplies one of these companies and competes with another.'], $told());
         }
+    }
+
+    #[Test]
+    public function on_paper_a_row_is_a_figure_and_each_company_stands_in_a_column_of_its_own(): void
+    {
+        $companies = $this->ours->newCollection([$this->ours, $this->twoBooks]);
+        $performance = app(Performance::class)->over($companies, $this->insider, DateRange::of('2026-05-01', '2026-05-31'));
+        $built = static fn (bool $onPaper): array => PortfolioFile::build($companies, $performance, [], [], 'en', $onPaper);
+        $sheet = $built(true);
+        $rows = collect(iterator_to_array($sheet['rows'], false))->groupBy(0);
+
+        $this->assertSame([$this->ours->displayName('en'), $this->twoBooks->displayName('en')], array_slice($sheet['headers'], 2, 2));
+        $this->assertSame(['section', 'figure', 'company_'.$this->ours->id, 'company_'.$this->twoBooks->id, 'note'], $sheet['columns']);
+        $may = $rows['May 2026']->keyBy(1);
+        $this->assertSame('1000.000 KWD', $may['Revenue in the books'][2]);
+        // The two books of the second company are told apart, each in its own currency, and nothing stands in the row of the other.
+        $parts = $may->filter(static fn (array $row, string $name): bool => str_starts_with($name, 'Revenue in the books ('));
+        $this->assertSame(['200.00 AED', '300.00 SAR'], $parts->pluck(3)->sort()->values()->all());
+        $this->assertSame(['—'], $parts->pluck(2)->unique()->values()->all());
+        $this->assertSame('500.000 KWD', $rows->first(static fn ($of, string $span): bool => str_contains($span, 'April'))->keyBy(1)['Revenue in the books'][2]);
+
+        // No figure of the other formats is left out, and their lines stay as they are.
+        $long = collect(iterator_to_array($built(false)['rows'], false));
+        $this->assertSame(['company', 'what', 'from', 'to', 'value', 'currency', 'said'], $built(false)['columns']);
+        $cells = $rows->flatten(1)->flatMap(static fn (array $row): array => array_slice($row, 2, 2))->reject('—');
+        $this->assertCount($long->count(), $cells);
     }
 
     #[Test]

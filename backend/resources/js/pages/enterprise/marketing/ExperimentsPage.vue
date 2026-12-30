@@ -101,7 +101,9 @@ const notes = computed(() => [
 <template>
   <EnterprisePage :title="t('enterprise.marketing.pages.experiments')">
     <ResourceState :resource="list.resource" :rows="5">
-      <NothingYet v-if="rows.length === 0 && !list.isNarrowed.value" :text="word('nothingTried')">{{ word('subtitle') }}</NothingYet>
+      <NothingYet v-if="rows.length === 0 && !list.isNarrowed.value" :text="word('nothingTried')" :means="word('subtitle')">
+        <UiButton v-if="mayWrite" variant="primary" @click="write">{{ word('write.open') }}</UiButton>
+      </NothingYet>
       <Register
         v-else
         :label="word('noun')"

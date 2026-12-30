@@ -95,7 +95,6 @@ Counted on 27 December 2026 at `eabc9b7b5`, over 1,621 Vue files and 1,041 Dart 
 | DataTable, TablePager | 255, 142 | 309, 139 | 34 bare `<table>` in 28 files stand beside it |
 | MoneyText, EstimateMark, FigureValue | 219, 220, 139 | 91, 14, 68 | |
 | RowList, FactList | 155, 154 | 241, 183 | |
-| LeadFigure | 77 | 82 | |
 | SortField | 3 | 3 | the order of a list that has no head of columns: by what, and which end first |
 | RecordFacts | 9 | 9 | the facts of a record, each a label over its value: a column in the margin, a grid under a part. A slot for each key |
 | WeekShares | 1 | 1 | what each day of the week carries of a period, from what `CalendarHeatmap` worked out (`@week`) |
@@ -140,7 +139,7 @@ So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `Cen
 | A bounded surface | PageSection 410, CenterRegion 148, WorkforceRegion 106, UiCard 74, BoxedRegion 7, ViewBlock 6, FactSection 6, SideCard 5, OptionalSection 9, and 377 white boxes written by hand in 338 files | PageSection, with a level: page, group, quiet, critical |
 | A state in a word | StatusChip 387, StateMark 76, SeverityChip 16, StandingChip 10, OutcomeChip 5, ToneMark 3, StandingMark 2, ListedMark 3 | StatusChip with an icon and a tone |
 | Nothing here | NothingYet 252, StateBlock `empty`, NothingHere 18, NothingFound 4, WhyMissing 11, LeftOut 7, ClosedPart 8 | one with three depths: a line, a panel, a page |
-| The leading figure | LeadFigure 82, StandingLead 30, HeroPanel 1, ViewFigure 31, ScoreLead 1, seven `...Standing` of one use each | LeadFigure |
+| The leading figure | LeadFigure 82, StandingLead 30, HeroPanel 1, ViewFigure 31, ScoreLead 1, seven `...Standing` of one use each | `layout/LeadArea` |
 | Supporting figures | FigureStrip 40, MetricGrid 5 with MetricTile 6, ProjectFigures 7, ResultFigures 2, EffectFigures 2, StatisticsPanelCard 1 | FigureStrip |
 | A dialog | LegalDialog 243, ActDialog 54, UiModal 35, EvidenceDialog 12, ApprovalDialog 8, DayDialog 4 and 14 of one use | one act dialog; all rest on UiModal already |
 | A table | DataTable 309, CompareTable 22, FigureTable 11, StatementTable 4, LedgerTable 2 and 18 more | DataTable, Compare, Statement |

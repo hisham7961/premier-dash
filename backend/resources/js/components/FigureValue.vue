@@ -1,7 +1,7 @@
 <script setup>
 /*
  * One metric as a figure: `FigureText`, with two words where there is nothing. Why there is nothing is for the region around it
- * to say (`FigureStrip`, `LeadFigure`).
+ * to say (`FigureStrip`).
  */
 import FigureText from './ui/FigureText.vue';
 

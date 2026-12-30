@@ -80,6 +80,8 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
 }
 .head__title { margin: 0; }
 .head__subtitle { flex: 1 1 320px; }
+/* On a phone a few words about a record share the row of the way back. A sentence takes a row of its own. */
+@media (max-width: 640px) { .head:has(.trail) .head__subtitle { flex-basis: auto; min-inline-size: 0; } }
 .head__side {
     display: flex;
     align-items: center;

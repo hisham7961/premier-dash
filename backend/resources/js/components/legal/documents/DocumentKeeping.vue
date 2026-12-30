@@ -110,11 +110,11 @@ async function keepUntil(date) {
     size="sm"
     :busy="busy"
     :refusals="refusals"
-    :disabled="reason.trim() === ''"
+    :missing="reason.trim() === ''"
     @close="asking = null"
     @done="done"
   >
-    <UiField :label="t('legal.document.keep.reason')" for-id="keep-reason">
+    <UiField :label="t('legal.document.keep.reason')" for-id="keep-reason" required>
       <UiInput id="keep-reason" v-model="reason" dir="auto" />
     </UiField>
   </ActDialog>

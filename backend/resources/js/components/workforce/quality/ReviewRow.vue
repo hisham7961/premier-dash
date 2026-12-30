@@ -14,6 +14,8 @@ const props = defineProps({
     review: { type: Object, required: true },
     /** It waits for whoever reads this. */
     mine: { type: Boolean, default: false },
+    /** What the list says once for all of them: `kind`, `why`, `state`. */
+    without: { type: Array, default: () => [] },
 });
 
 const { t, locale } = useI18n();
@@ -31,14 +33,14 @@ const issues = computed(() => [...new Set(props.review.findings.map(({ issue }) 
   <OneLine :who="review.made_by" :name="review.order.title ?? word('review.noTitle')" :to="review.to">
     <template #under>
       <span>{{ word('review.madeBy') }} <bdi>{{ review.made_by ? inLocale(review.made_by, 'name', locale) : t('workforce.parts.nobody') }}</bdi></span>
-      <span>{{ saidIn(review.kind, locale) }}</span><span>{{ saidIn(review.why, locale) }}</span><span>{{ isolateFigures(when) }}</span>
+      <span v-if="!without.includes('kind')">{{ saidIn(review.kind, locale) }}</span><span v-if="!without.includes('why')">{{ saidIn(review.why, locale) }}</span><span>{{ isolateFigures(when) }}</span>
       <strong v-for="one in issues" :key="one">{{ one }}</strong>
       <p v-for="one in remarks" :key="one" class="whole">{{ one }}</p>
     </template>
     <template #end>
       <span>{{ word(review.given_at ? 'review.lookedBy' : 'review.waitsFor') }} <bdi>{{ review.reviewer ? inLocale(review.reviewer, 'name', locale) : t('workforce.parts.nobody') }}</bdi></span>
       <strong v-if="mine">{{ word('review.yours') }}</strong>
-      <StateMark :told="told" />
+      <StateMark v-if="!without.includes('state')" :told="told" />
     </template>
   </OneLine>
 </template>

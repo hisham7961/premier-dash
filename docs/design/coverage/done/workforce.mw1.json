@@ -227,6 +227,34 @@
       "phonepart:ApproversPart": "A field with the name of whoever approves it, or that nobody is named; the reason, the end and the naming open under it"
     }
   },
+  "phone:TemplateScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What does whoever begins with this template bring along, and is all of it here?",
+      "leads": "An empty place with its skills, what it may see, its set times and its level counted",
+      "why": "What it needs moved from the foot of the page to the lime piece beside the act that begins with it; renaming and closing stand behind Actions there, its versions lie along a line of days"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "phone:TemplatesScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "With which pattern can I begin somebody new here?",
+      "leads": "The empty place of an employee, one for each template, and the name of the one changed last",
+      "why": "The row list became one black piece for the template changed last, with beginning from it on lime beside it; the tabs for offered and closed are two picks, the others stand as rows under them"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
   "phone:TrialScreen": {
     "rethought": {
       "by": "mw1",
@@ -289,6 +317,25 @@
     "with": {
       "phonesheet:compare.beside": "The other version is chosen in a sheet from the foot of the lead, with its state beside its number",
       "phonepart:VersionsMeet": "Two sides with their number and state, and the face over the seam where they meet"
+    }
+  },
+  "phone:workforce/studio/VersionScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "How far is this version, and what can I do about it now?",
+      "leads": "The face with the five stops of its way, and gripping into it on lime what comes next or what is in the way",
+      "why": "The way was five lines under the acts and is a drawing now; the act came from the foot to the sentence it belongs to, and what it will do is drawn over its three occasions before the words"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:WayOfOne": {
+        "words": "New: the five stops of one version side by side, whole where it has been, and under each other with their days where letters are large",
+        "looked": "mw1: opened versions 2, 66 and 77 in the app, and 66 with letters at one and a half"
+      }
     }
   },
   "phonepart:BookShelf": {
@@ -368,6 +415,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:Mould": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "New: the empty square place of somebody who does not exist yet, hatched because nobody is in it, one behind the other for each template"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:NamesHeld": {
     "rethought": {
       "by": "mw1",
@@ -423,6 +481,28 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:RoleStands": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "Only what is missing or cannot be looked up has a line and a mark; all that is there is said in one quiet sentence"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:SaysPart": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "The sentences of the server about acts, sight and cost; they lie folded under the drawing that tells the same at a glance"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:SkillTerms": {
     "rethought": {
       "by": "mw1",
@@ -450,6 +530,17 @@
       "by": "mw1",
       "on": "2026-12-30",
       "why": "New: what the server says of a skill's input and output, with what it leaves behind, handed to the drawing of the threads"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:StepsCard": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "Each step says its first line and one figure; a full or empty dot tells what was written for them, and an approver finds every step open"
     },
     "seen": {
       "by": "mw1",

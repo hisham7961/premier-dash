@@ -655,6 +655,8 @@ final class FinancialReconciliationTest extends TestCase
 
         $response->assertOk();
         self::assertStringContainsString('text/csv', (string) $response->headers->get('content-type'));
+        // Without the mark at its head Excel reads Arabic names in the letters of another alphabet.
+        self::assertStringStartsWith("\xEF\xBB\xBF", $response->streamedContent());
     }
 
     // ---------------------------------------------------------------- fixtures

@@ -76,7 +76,7 @@ test('each schedule shows its next time and what came of the last, and a time th
     const page = await open('/workforce/schedules?office=21');
     says(page, /Every Sunday at 08:00, Kuwait Time/, /Missed\s*Nobody looked at that time/, /Missed 2 times in a row/, /Paused\s*.?Not before the audit/, /None while it is Paused/, /The person it is done for may no longer give work here\./, /It has not come yet/, /Quiet from 22:00 until 06:00/, /A rhythm that would fit/, /Nobody at work here has the skills for it/);
     saysNot(page, /sales_review|workforce\.ops|quarter\./);
-    await page.click('Pause');
+    await page.click('Pause: The week of sales');
     await page.click('Pause');
     assert.deepEqual(sent(page), [], 'a pause says why');
     page.close();
@@ -146,7 +146,7 @@ test('a schedule that asks for a project says so and leads to it, and so does wh
     says(page, /Launch of a brand/, /Open the project/);
     assert.equal(leadsTo(page, /^Open the project$/), '/workforce/projects/6');
     page.close();
-    const events = await open('/workforce/schedules?office=21&show=heard', { '/heard': { data: [{ id: 9, trigger: { key: 'alert_raised', names: { en: 'An alert was raised', ar: 'ظهر تنبيه' } }, is_critical: null, happened_at: '2026-12-22T06:00:00+00:00', heard_at: '2026-12-22T06:01:00+00:00', state: 'given', why: null, of: 1, orders: [], projects: [project] }], meta: { total: 1, page: 1, pages: 1 } } });
+    const events = await open('/workforce/schedules?office=21&show=heard', { '/heard': { data: [{ id: 9, trigger: { key: 'alert_raised', names: { en: 'An alert was raised', ar: 'ظهر تنبيه' } }, is_critical: null, happened_at: '2026-12-22T06:00:00+00:00', happened_there: '2026-12-22T09:00', heard_at: '2026-12-22T06:01:00+00:00', state: 'given', why: null, of: 1, orders: [], projects: [project] }], meta: { total: 1, page: 1, pages: 1 } } });
     assert.equal(leadsTo(events, /^Launch of a brand$/), '/workforce/projects/6');
     events.close();
 });
@@ -184,7 +184,7 @@ test('what failed on a day and was put right later says what was done since', as
 
 test('a part of the rhythm that fits is taken with its own words and hour', async () => {
     const page = await open('/workforce/schedules?office=21', { 'POST /schedules': { data: SCHEDULES.week } });
-    await page.click('Use this');
+    await page.click('Use this: Money');
     await page.fire(page.all('button').filter((one) => one.text() === 'Use this').at(-1), 'click');
     assert.deepEqual(sent(page), [['POST', '/schedules', { does: 'work', every: 'day', at: '08:00', deployment: 12, method: 'cash_outlook' }]]);
     page.close();
@@ -200,7 +200,11 @@ test('whoever may only read is offered nothing, and is not asked what would fit'
 
 test('the days ahead stand under their own day, and one without any says so', async () => {
     const page = await open('/workforce/schedules?office=21&show=coming');
-    says(page, /Tuesday 22 December|Tuesday December 22/, /Nothing comes on this day/, /Sunday[\s\S]*08:00\s*The week of sales/);
+    says(page, /Today\s*December 22\s*18:00\s*The end of the day/);
+    await page.click('Friday December 25, Nothing comes on this day.');
+    says(page, /Friday\s*December 25\s*Nothing comes on this day/);
+    await page.click('Sunday December 27, 08:00 (1)');
+    says(page, /Sunday\s*December 27\s*08:00\s*The week of sales/);
     page.close();
     assert.deepEqual(byDay(coming().data, 7, '2026-12-22').map(({ times }) => times.length), [1, 2, 0, 0, 0, 1, 0]);
     assert.deepEqual([todayIn('Asia/Kuwait', new Date('2026-12-22T21:30:00Z')), dayFrom('2026-12-31', 1)], ['2026-12-23', '2027-01-01']);

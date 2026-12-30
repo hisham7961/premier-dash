@@ -412,7 +412,7 @@ export default {
         expected: 'المتوقع',
         range: 'النطاق',
         noRange: 'بلا نطاق: الأشهر أقل من أن تحدده',
-        actual: 'ما تحقق',
+        actual: 'ما تحقق', cameIn: 'ما تحقق {what}',
         offBy: 'الفارق',
         state: 'الحالة',
         inside: 'ضمن النطاق',

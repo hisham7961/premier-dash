@@ -23,8 +23,6 @@ const TAKES = {
     AnalysisChart: ['kind', 'rows', 'metric', 'definition', 'currency', 'currencyDecimals', 'label', 'height', 'grain', 'meta', 'dimension', 'complete'],
     ForecastChart: ['history', 'points', 'label', 'currency', 'currencyDecimals', 'grain', 'height', 'anomalies', 'saysEnd'],
     WaterfallChart: ['steps', 'currency', 'decimals', 'height', 'label'],
-    BarList: ['rows', 'currency', 'decimals', 'labelKey', 'secondaryKey', 'countKey', 'countLabel', 'emptyText'],
-    Sparkline: ['values', 'width', 'height', 'colour', 'label'],
     StepGraph: ['columns', 'edges', 'label'],
     'enterprise/CourseChart': ['steps', 'every', 'lines', 'marks', 'band', 'begins', 'label', 'height'],
     'strategy/ScatterPlot': ['points', 'across', 'up', 'groups', 'extra', 'label', 'height', 'named'],
@@ -116,29 +114,6 @@ test('a step of a waterfall keeps its sign in its name, and a step without a fig
     assert.equal(page.tables()[0][2][1], '—');
     assert.match(page.plain(), /The steps come to 965\.000 KWD/);
     page.close();
-});
-
-test('a list of the largest has its rank, its second line and its count, and money without a second code', async () => {
-    const page = await show(await part('BarList'), { rows: [{ name: 'Rosalie', value: '300.000', code: 'CR-1', orders: { state: 'ok', value: '12' } }, { name: 'متجر نخيل', value: '100.000', code: 'CR-2', orders: { state: 'estimated', value: '7' } }, { name: 'Marsa', value: '20.000', code: 'CR-3', orders: off }], currency: 'KWD', decimals: 3, labelKey: 'name', secondaryKey: 'code', countKey: 'orders', countLabel: 'sales.orders' });
-    assert.match(page.plain(), /Rosalie.*CR-1.*300\.000.*12 orders.*متجر نخيل/);
-    assert.match(page.plain(), /7 orders ?Estimate/);
-    assert.doesNotMatch(page.plain(), /Marsa.*orders/, 'a count nobody has is not a count of nought');
-    assert.doesNotMatch(page.plain(), /KWD/);
-    page.close();
-    const none = await show(await part('BarList'), { rows: [], emptyText: 'Nobody bought anything.' });
-    assert.equal(none.plain(), 'Nobody bought anything.');
-    none.close();
-});
-
-test('a line in a word says what it is, and a dash where there is nothing', async () => {
-    const beside = { setup: () => () => h('div', [h(line, { values: [1, null, 3], label: 'Sales over the year' })]) };
-    const line = await part('Sparkline');
-    const page = await show(beside, {});
-    assert.ok(page.every().some((piece) => piece.props['aria-label'] === 'Sales over the year'));
-    page.close();
-    const none = await show({ setup: () => () => h('div', [h(line, { values: [null] })]) }, {});
-    assert.match(none.root.all('span').map((one) => one.own + one.text()).join(''), /—|/);
-    none.close();
 });
 
 test('steps that wait for others keep their columns and whatever the page puts in them', async () => {

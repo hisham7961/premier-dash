@@ -96,7 +96,7 @@ function remove(link) {
     size="sm"
     :busy="busy"
     :refusals="refusals"
-    :disabled="!chosen.record_id"
+    :missing="!chosen.record_id"
     @close="adding = false"
     @done="link"
   >
@@ -105,7 +105,7 @@ function remove(link) {
     </UiField>
     <ResourceState v-if="chosen.kind" :resource="targets" :rows="1">
       <p v-if="records.length === 0" class="none">{{ t('legal.document.links.empty') }}</p>
-      <UiField v-else :label="t('legal.document.links.record')" for-id="link-record">
+      <UiField v-else :label="t('legal.document.links.record')" for-id="link-record" required>
         <UiSelect id="link-record" v-model="chosen.record_id" :placeholder="t('legal.document.links.choose')" :options="records" />
       </UiField>
     </ResourceState>

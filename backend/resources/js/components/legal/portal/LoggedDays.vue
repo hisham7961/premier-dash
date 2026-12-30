@@ -2,7 +2,8 @@
 /*
  * The lines of a log as dots over their days: over the middle what the adviser did, on orchid, under it what the business did about them, on
  * sky. A dot is a line, or up to as many as the words under the drawing say. A press on a day leads to its lines; where the days stand closer than
- * a finger is wide, a few that follow each other share one press, which leads to the latest of them. Time runs from left to right.
+ * a finger is wide, a few that follow each other share one press, which leads to the latest of them. Time runs from left to right. One day alone
+ * lies along its line, a dot for each, where a single column would stand in an empty piece.
  */
 import { computed, ref } from 'vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -42,7 +43,8 @@ const presses = computed(() => {
     return Array.from({ length: most }, (_, at) => all.slice(Math.round((at * all.length) / most), Math.round(((at + 1) * all.length) / most)))
         .map((days) => ({ key: days[0].day, days, held: days.filter(({ mine, theirs }) => mine + theirs > 0) }));
 });
-const each = computed(() => Math.max(1, Math.ceil(Math.max(...props.days.flatMap(({ mine, theirs }) => [mine, theirs])) / HIGHEST)));
+const isOne = computed(() => columns.value.length === 1);
+const each = computed(() => isOne.value ? 1 : Math.max(1, Math.ceil(Math.max(...props.days.flatMap(({ mine, theirs }) => [mine, theirs])) / HIGHEST)));
 const dots = (count) => Math.ceil(count / each.value);
 const high = (side) => Math.max(1, ...columns.value.map((one) => dots(one[side])));
 const called = ({ day, mine, theirs }) => inOneLine([
@@ -53,7 +55,7 @@ const called = ({ day, mine, theirs }) => inOneLine([
 </script>
 
 <template>
-  <div ref="host" class="logged" role="group" :aria-label="label" :style="{ '--n': columns.length, '--up-to': high('mine'), '--down-to': high('theirs') }">
+  <div ref="host" class="logged" :class="{ 'logged--one': isOne }" role="group" :aria-label="label" :style="{ '--n': columns.length, '--up-to': high('mine'), '--down-to': high('theirs') }">
     <div class="logged__days">
       <component
         :is="held.length > 0 ? 'button' : 'span'" v-for="{ key, days: within, held } in presses" :key="key" class="press" :style="{ '--within': within.length }"
@@ -81,5 +83,11 @@ button.press:hover { background: color-mix(in srgb, var(--text) 10%, transparent
 .day .day__mine { flex-direction: column-reverse; padding-block: 0 var(--space-2); border-block-end: 2px solid var(--edge); }
 .day i { flex: none; inline-size: var(--dot); block-size: var(--dot); border-radius: var(--corner-pill); background: var(--orchid-hue); }
 .day .day__theirs i { background: var(--sky-hue); }
+.logged--one .logged__days { --dot: var(--space-5); }
+.logged--one .day { grid-template-rows: auto auto; }
+.logged--one .day > span { flex-flow: row wrap; gap: var(--space-2); }
+.logged--one .day .day__mine { flex-flow: row wrap-reverse; padding-block-end: var(--space-3); }
+.logged--one .day .day__theirs { padding-block-start: var(--space-3); }
+.logged--one .day span:empty { min-block-size: var(--space-4); }
 .logged .logged__ends { display: flex; justify-content: space-between; gap: var(--space-3); margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 </style>

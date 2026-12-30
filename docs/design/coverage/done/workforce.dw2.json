@@ -1,0 +1,394 @@
+{
+  "dialog:acts.*Title": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "Does this schedule stop, go on or end?",
+      "leads": "The sentence of the schedule, and what follows beside the button",
+      "why": "Each says the schedule in its own sentence and what follows beside the button; a pause asks why, the others ask nothing. Opened by the owner, by Pause, Resume, Turn on and End"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:fits.takeTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "Is this rhythm the right one, and at this hour?",
+      "leads": "The sentence of the rhythm",
+      "why": "The sentence of the rhythm, and its hour alone to be changed. Opened by the owner, by Use this in the rhythm that would fit"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:form.addTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What comes again, by whom and when?",
+      "leads": "What comes and who does it; the sentence it will be is the last thing read before Add",
+      "why": "What comes, who does it, what and when; name, priority and first day are folded, and the last line says in one sentence what it will be. Opened by the owner, by Add a schedule, filled in for Khalid every day at 08:00"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:form.changeTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What is to be different from now on?",
+      "leads": "The sentence as it holds now",
+      "why": "The sentence as it holds now stands over the fields, and what is seldom changed is folded. Opened by the owner, by Change on the page of a schedule"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:form.quietTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "When does nothing begin?",
+      "leads": "From and until, in one row",
+      "why": "From and until in one row, with what happens to what falls into them. Opened by the owner, by Change quiet hours under the hours of the day"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:HeardPart": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What came of the events shown?",
+      "leads": "The end chosen now, beside how many they are",
+      "why": "What came of an event is the one thing the events are narrowed by, and stands on the piece that counts them. Opened by the owner, on the events with invented answers"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:SchedulesPage": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "Which of them, by their state?",
+      "leads": "The state chosen now",
+      "why": "One choice, the state; at a desk beside the tabs, in a hand under the hours until the list is narrowed. Opened by the owner, choosing On"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/ComingPart": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The days ahead are weeks of days with the hours and faces in each; the day pressed is told in full on sky beside them, where before every day had a list of its own"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/FitsPart": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The rhythm that would fit is folded as soon as the office has schedules of its own; the free ones stand by their hour in two columns, those taken in one line"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/HealthOf": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "One part draws the health of the office and of the installation, so that both are read the same way: the way of the work, what needs a look, the open work, the skills"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/HoursOfDay": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "A line of the day with a face at each hour; the marks say missed, paused, stopped and proposed by shape and colour, and the hour now is lime where it falls on the line"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/LastTime": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "What came of the last time, its day and its reason; a reason that nearly all share is said once elsewhere and not repeated in each row"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/MissedTimes": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "What missed its last time is counted on coral, with the reason they share said once and a press to where the clock is told"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/NextOnes": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Where nothing was missed and nothing waits, the next hour stands on sky with the first few that come and who does them"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/RunningWay": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Five stations in the order the work passes them; the line between two is broken where nothing gets through, and the free places are rings"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/ScheduleForm": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The form shows its result as a sentence while it is filled in, because four fields do not read as a rhythm"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/ScheduleNext": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The next hour as a block: sky when it is to come, amber when it is due, lime with the act where a hand is needed, coral where it stopped"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/ScheduleRow": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The hour is the figure of the row; how often it comes is the name of the group and not said in each, and the pause is one small button that is named for whoever hears it"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/ScheduleTold": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The sentence, the face and the last times as marks from the oldest to the next; the one pressed is told under them"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/SkillsUsed": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "How often each skill was used is a bar, and what was refused is hatched; how long it takes and when it was last used stand under it"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/ToTurnOn": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "What an employee proposed waits on lime with its sentence and Turn on, for whoever may; for others it stands on graphite without a button"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:ComingPart.days": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "How far ahead?",
+      "leads": "The days shown now",
+      "why": "How many days ahead, 7 or 14, at the end of the name of the calendar it changes. Opened by the owner, on the days ahead"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:HealthPage.whose": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "Whose health is this?",
+      "leads": "The one that stands, on a filled pill",
+      "why": "This office or the whole installation, for whoever may see both; the same way is drawn for each. Opened by the owner, by The whole installation"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:SchedulesPage.tab": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "The list, the days ahead or the events?",
+      "leads": "The one that stands, on a filled pill over the page",
+      "why": "The list, the days ahead and the events are three ways of the same page and stand over it in one row. Opened by the owner, by the tabs over the hours"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.health": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "Does the work go through, and where does it stand still?",
+      "leads": "The way of the work in five stations, from the clock of the server to what ended, each with its number, broken where it stands still; beside it how many things need a look, on coral, or Everything runs on teal",
+      "why": "Lists of names and numbers became a way: whoever looks sees at which station it stands still before reading a word. Open work is a dot each with the late in coral, the skills are bars with the refused hatched, what is nought is said in one line, and the rules are folded."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:HealthPage.whose*": {
+        "words": "This office or the whole installation, for whoever may see both; the same way is drawn for each",
+        "looked": "the owner, by The whole installation"
+      },
+      "tabs:HealthPage.whose": {
+        "words": "This office or the whole installation, for whoever may see both; the same way is drawn for each",
+        "looked": "the owner, by The whole installation"
+      }
+    }
+  },
+  "web:workforce.schedules": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What comes by itself today, and did it come?",
+      "leads": "The hours of the day with the face of each who works at them, and in the largest type the hour that is due or comes next; beside it what was missed, else what waits to be turned on, else what comes next",
+      "why": "The list of equal rows became a line of the day: hours, faces and marks say at a glance what comes when and what did not. The reason shared by the missed is said once on coral, what waits for a hand is on lime with its button, and the rows stand under how often they come. The rhythm that would fit is folded once the office has one."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:SchedulesPage.tab": {
+        "words": "The list, the days ahead and the events are three ways of the same page and stand over it in one row",
+        "looked": "the owner, by the tabs over the hours"
+      },
+      "filter:SchedulesPage": {
+        "words": "One choice, the state; at a desk beside the tabs, in a hand under the hours until the list is narrowed",
+        "looked": "the owner, choosing On"
+      },
+      "tabs:ComingPart.days": {
+        "words": "How many days ahead, 7 or 14, at the end of the name of the calendar it changes",
+        "looked": "the owner, on the days ahead"
+      },
+      "filter:HeardPart": {
+        "words": "What came of an event is the one thing the events are narrowed by, and stands on the piece that counts them",
+        "looked": "the owner, on the events with invented answers"
+      },
+      "dialog:form.addTitle*": {
+        "words": "What comes, who does it, what and when; name, priority and first day are folded, and the last line says in one sentence what it will be",
+        "looked": "the owner, by Add a schedule, filled in for Khalid every day at 08:00"
+      },
+      "dialog:fits.takeTitle*": {
+        "words": "The sentence of the rhythm, and its hour alone to be changed",
+        "looked": "the owner, by Use this in the rhythm that would fit"
+      },
+      "dialog:form.changeTitle*": {
+        "words": "The sentence as it holds now stands over the fields, and what is seldom changed is folded",
+        "looked": "the owner, by Change on the page of a schedule"
+      },
+      "dialog:acts.*Title*": {
+        "words": "Each says the schedule in its own sentence and what follows beside the button; a pause asks why, the others ask nothing",
+        "looked": "the owner, by Pause, Resume, Turn on and End"
+      },
+      "dialog:form.quietTitle*": {
+        "words": "From and until in one row, with what happens to what falls into them",
+        "looked": "the owner, by Change quiet hours under the hours of the day"
+      },
+      "dialog:form.addTitle": {
+        "words": "What comes, who does it, what and when; name, priority and first day are folded, and the last line says in one sentence what it will be",
+        "looked": "the owner, by Add a schedule, filled in for Khalid every day at 08:00"
+      },
+      "dialog:fits.takeTitle": {
+        "words": "The sentence of the rhythm, and its hour alone to be changed",
+        "looked": "the owner, by Use this in the rhythm that would fit"
+      },
+      "dialog:form.changeTitle": {
+        "words": "The sentence as it holds now stands over the fields, and what is seldom changed is folded",
+        "looked": "the owner, by Change on the page of a schedule"
+      },
+      "dialog:acts.*Title": {
+        "words": "Each says the schedule in its own sentence and what follows beside the button; a pause asks why, the others ask nothing",
+        "looked": "the owner, by Pause, Resume, Turn on and End"
+      },
+      "dialog:form.quietTitle": {
+        "words": "From and until in one row, with what happens to what falls into them",
+        "looked": "the owner, by Change quiet hours under the hours of the day"
+      }
+    }
+  },
+  "web:workforce.schedules.item": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What does this schedule do, and has it been coming?",
+      "leads": "The schedule as one sentence in large type, and under it its last times as marks up to the next one",
+      "why": "The table of its times became marks: whole is begun, lower is later than its time, hatched did not happen; the one pressed tells its reason and its work. Its next hour is a block beside it, or the act it waits for on lime. What it is done for and with whose rights stands under that, and the table is folded for whoever wants every time."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  }
+}

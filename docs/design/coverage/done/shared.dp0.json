@@ -632,9 +632,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dp0",
+      "by": "judge-dl4",
       "on": "2026-12-30",
-      "words": "On sales, users and the cash plan at 1440 one line high whatever stood in it; the state of the data turns amber once it is older than it should be."
+      "words": "The name of the page stands first and what is the same everywhere, search, assistant, notices and the person, never moves; whose figures these are and the acts come between, and on a phone they go down into rows of their own only where a name would be cut off."
     }
   },
   "part:TrendChart": {
@@ -1497,16 +1497,16 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dp0",
+      "by": "judge-dl4",
       "on": "2026-12-30",
-      "words": "Risks and transfer pricing with their company in the bar; without one the act or the person to ask is the page, as its sentence says."
+      "words": "Whose filings are read is chosen in the bar and keeps its place while it comes, a record without words under its name begins right below the way back, and a page about no company says how the first one is recorded."
     }
   },
   "part:legal/LegalTrail": {
     "judged": {
-      "by": "judge-dp0",
+      "by": "judge-dl4",
       "on": "2026-12-30",
-      "words": "The way back from the price rules to commerce is one small arrow with the name of where it leads, over the row and not a chain of names."
+      "words": "The list a record belongs to and whose it is share one row, the second a tone quieter, and on a phone a long name goes on in a second line beside it; seen on a product, a recall, a law, an engagement and the portal."
     }
   },
   "part:legal/ListNotes": {
@@ -2025,6 +2025,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "41,200 visits narrow to 6,180 through a wedge that says 15 per cent of the step before; the step nobody counted is a hatched bar, and the one after it claims no share. Stands in both grounds."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Between two steps stands what stayed behind and what part went on, so the largest loss is seen without counting; every step keeps its own count and its share of the first."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "steps:Stations": {
@@ -2032,6 +2041,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A guardrail in three ticks beside its rule and a recall whose way turns lime at the inquiry and hatched beyond it; at 390 the way runs down the page with date and person at every stop."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A way is drawn as its stations: what is behind is solid, where it stands now carries the wave, what is ahead is hatched because it did not happen; each says its state in a word too, and in a narrow place the way runs down the page."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "steps:Waterfall": {
@@ -2039,6 +2057,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Seen in the consolidated line of bank and cash in blue at 1440 and lying at 390, and with a hole, a loss under nought and a sum that does not meet its total: each says so in line and words."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The steps of a sum stand each where the one before it ended, so what was added and what was taken is read by height; a step down is coral, one without a figure is hatched, and on a phone they stand under each other with their names whole."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "tabs:DateFilterSheet.taxBasis": {
