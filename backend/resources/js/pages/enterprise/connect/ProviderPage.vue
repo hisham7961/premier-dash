@@ -62,7 +62,7 @@ const grid = computed(() => sameForAll(COLUMNS.value, datasets.value, {
 }));
 const isQuiet = (row, key) => !grid.value.columns.some((one) => one.key === key) || isUsual(row[key] ?? null, grid.value.usual[key]);
 const forAll = computed(() => grid.value.forAll.map((one) => isolateFigures(one)));
-/* How far back each kind goes, on one measure: the one that goes furthest is full, and one without an end is open at its end. */
+/* How far back each kind goes, on one measure: the one that goes furthest is full, and so is one that goes back to its beginning. */
 const furthest = computed(() => Math.max(1, ...datasets.value.map(({ days_back: days }) => days ?? 0)));
 const reach = (row) => (row.days_back === null ? 100 : Math.max(2, (row.days_back / furthest.value) * 100));
 const gaps = computed(() => { const { gaps: en, gaps_ar: ar } = connector.value.connect ?? { gaps: [], gaps_ar: [] }; return locale.value === 'ar' && ar.length > 0 ? ar : en; });
@@ -92,7 +92,7 @@ function begun(answer) {
             <ul class="kinds" :aria-label="word('back')">
               <li v-for="row in datasets" :key="row.key">
                 <b class="kinds__name">{{ row.name }}</b><span class="kinds__back"><span class="quiet">{{ word('back') }}</span> {{ row.back }}</span>
-                <span class="kinds__bar" aria-hidden="true"><i :class="{ 'is-endless': row.days_back === null }" :style="{ inlineSize: `${reach(row)}%` }" /></span>
+                <span class="kinds__bar" aria-hidden="true"><i :style="{ inlineSize: `${reach(row)}%` }" /></span>
                 <!-- Where a kind says no more than the line under the bars it is read out and not printed. -->
                 <span :class="isQuiet(row, 'new') ? 'asUsual' : 'kinds__new'">{{ word('every') }}: {{ row.new }}</span>
               </li>
@@ -140,8 +140,6 @@ function begun(answer) {
 .kinds__back { font-size: var(--type-2); font-weight: var(--weight-name); }
 .kinds__bar { grid-column: 1 / -1; block-size: 12px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--corner-pill); }
 .kinds__bar i { display: block; block-size: 100%; background: var(--teal-hue); border-radius: inherit; }
-.kinds__bar .is-endless { background: linear-gradient(to left, var(--teal-hue) 60%, transparent); }
-[dir='rtl'] .kinds__bar .is-endless { background: linear-gradient(to right, var(--teal-hue) 60%, transparent); }
 .kinds__new { grid-column: 1 / -1; }
 .kinds__new, .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .says { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); }
