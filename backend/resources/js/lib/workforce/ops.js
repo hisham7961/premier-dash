@@ -118,11 +118,27 @@ export function scheduleFields(of, t, locale, schedule = null) {
         { key: 'on_week', type: 'choice', label: say('onWeek'), options: days, required: true, when: isIts(({ every }) => every === 'week') },
         { key: 'on_month', type: 'number', label: say('onMonth'), hint: say('onMonthHint'), required: true, when: isIts(({ every }) => ['month', 'quarter'].includes(every)) },
         ...(isOurs ? [
-            { key: 'name', type: 'text', label: say('name'), hint: say('nameHint'), wide: true, when: isWork },
-            { key: 'priority', type: 'choice', label: say('priority'), options: ['low', 'normal', 'high', 'urgent'].map((value) => ({ value, label: t(`workforce.work.priority.${value}`) })), when: isWork, start: 'normal' },
+            { key: 'name', type: 'text', label: say('name'), hint: say('nameHint'), wide: true, when: isWork, rest: true },
+            { key: 'priority', type: 'choice', label: say('priority'), options: ['low', 'normal', 'high', 'urgent'].map((value) => ({ value, label: t(`workforce.work.priority.${value}`) })), when: isWork, start: 'normal', rest: true },
         ] : []),
-        { key: 'from_on', type: 'date', label: say('from') },
+        { key: 'from_on', type: 'date', label: say('from'), rest: true },
     ];
+}
+
+/**
+ * What will come of the boxes as they are filled in, as the sentence the schedule will be; null until they say who, what, how often and at what hour.
+ * @param {object} of `{ zone, staff, kindsOf }`, and in `schedule` the one that is changed
+ */
+export function willBe(values, of, t, locale) {
+    const { schedule = null } = of;
+    const all = { ...(schedule ?? {}), ...values, at: hourOf(values.at ?? schedule?.at) };
+    const on = all.every === 'week' ? values.on_week || schedule?.on_day : ['month', 'quarter'].includes(all.every) ? values.on_month || schedule?.on_day : null;
+    if (!all.every || !TWO.test(all.at) || (['week', 'month', 'quarter'].includes(all.every) && !on)) return null;
+    if (all.does === 'day_end') return rhythmOf({ ...all, on_day: on, zone: of.zone, for: schedule?.for ?? null }, t, locale);
+    const who = schedule?.who ?? of.staff.filter(({ value }) => value === String(values.deployment ?? '')).map(({ label }) => ({ name: label, name_ar: label }))[0];
+    const work = [values.name, values.comes_to === 'project' || schedule?.does === 'project' ? values.request : null, of.kindsOf(schedule ? schedule.who?.id : values.deployment).find(({ value }) => value === values.method)?.label, values.question, saidIn(schedule?.names ?? null, locale)].find((one) => String(one ?? '').trim());
+
+    return who && work ? rhythmOf({ ...all, on_day: on, zone: of.zone, does: values.comes_to === 'project' ? 'project' : all.does, who, names: { en: work, ar: work }, work: null }, t, locale) : null;
 }
 
 /** A schedule, or a part of the day that would fit, as the boxes hold it. */

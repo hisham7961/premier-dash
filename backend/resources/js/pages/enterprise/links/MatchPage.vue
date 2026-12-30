@@ -37,14 +37,14 @@ const ways = computed(() => ({ ours: at(match.value.thing), theirs: match.value.
 <template>
   <EnterprisePage :title="name ?? word('pages.match')" :subtitle="match ? say(match.rule.title) : null">
     <ResourceState :resource="answer" :rows="8" page>
-      <Gripping form="step" stacked :wide="8" :rows="[300, 120]">
+      <Gripping form="step" stacked :wide="8" :rows="match.for.length + match.against.length > 0 ? [300, 120] : [200, 0]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('bothSides')" :wide="12" :grips="grips">
             <BothSides :match="match" :ways="ways" />
           </Tile>
         </template>
         <template #beside="{ grips }"><MatchDecision :match="match" :way="ways.ours" :grips="grips" @yes="yes(match)" @no="no(match)" @another="another(match)" /></template>
-        <Tile :title="word('reasons')" :wide="12">
+        <Tile v-if="match.for.length + match.against.length > 0" :title="word('reasons')" :wide="12">
           <div class="reasons">
             <section v-if="match.against.length > 0"><h3>{{ word('speaksAgainst') }}</h3><EvidenceLines :lines="match.against" against :brief="isTold" /></section>
             <section v-if="match.for.length > 0"><h3>{{ word('speaksFor') }}</h3><EvidenceLines :lines="match.for" :brief="isTold" /></section>

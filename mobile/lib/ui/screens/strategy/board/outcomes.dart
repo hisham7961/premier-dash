@@ -109,11 +109,9 @@ class OutcomeLane extends StatelessWidget {
                     Container(
                       width: Space.five,
                       height: Space.five,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: context.shades.tile,
-                        border: Border.all(color: context.shades.text, width: 3),
-                      ),
+                      padding: const EdgeInsets.all(3),
+                      decoration: bead(context, context.shades.text),
+                      child: DecoratedBox(decoration: bead(context, context.shades.tile)),
                     ),
                   ),
                 if (came != null)

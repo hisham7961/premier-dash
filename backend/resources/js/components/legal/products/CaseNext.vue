@@ -10,6 +10,7 @@ import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { formatChoice } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
+import { amidLine } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -24,6 +25,8 @@ const props = defineProps({
 });
 defineEmits(['move']);
 const { t, locale } = useI18n();
+/** The states it can go to in one sentence, where only the first begins with a capital. */
+const choice = computed(() => formatChoice(props.step.to.map((name, i) => (i === 0 ? name : amidLine(name))), locale.value));
 const duty = computed(() => (props.ended ? null : props.follows.next.value));
 </script>
 
@@ -42,7 +45,7 @@ const duty = computed(() => (props.ended ? null : props.follows.next.value));
   </Tile>
   <Tile v-else-if="step.to.length > 0" v-bind="onSignal(step.may)" :title="t('legal.products.recalls.moveTo')" :grips="grips" :wide="12">
     <div class="next">
-      <p class="next__what">{{ formatChoice(step.to, locale) }}</p>
+      <p class="next__what">{{ choice }}</p>
       <div v-if="step.may" class="next__foot"><UiButton variant="primary" @click="$emit('move')">{{ step.label }}</UiButton></div>
     </div>
   </Tile>

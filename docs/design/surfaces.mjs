@@ -318,7 +318,7 @@ export function papers(root) {
         const start = body.indexOf(`function ${act}(`);
         const own = body.slice(start, body.indexOf('\n    }', start));
         // An address that writes a record and answers with it makes no file.
-        if (!/export|Export|download|Download|deliver|Deliver|StoredFile|stream|sendFile|file\(|->send\(|response\(/.test(own)) continue;
+        if (!/export|Export|download|Download|deliver|Deliver|StoredFile|stream|sendFile|file\(|->send\(|response\(/.test(own.replaceAll('response()->json(', ''))) continue;
         const name = `${owner.split('\\').at(-1).replace(/Controller$/, '')}.${act}`;
         // It copies a set of rooms and answers with its number: what it hands out is no file.
         if (name === 'RoomSets.copy') continue;

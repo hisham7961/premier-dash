@@ -2,6 +2,7 @@
 /* Whether the running of the workforce is well: of this office, and for whoever runs the installation over all of them, without the name of any company. */
 import { computed, ref } from 'vue';
 import HealthOf from '../../../components/workforce/ops/HealthOf.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
@@ -25,6 +26,9 @@ useWhileUnderWay(() => now.value !== null, () => read.value.again(), 60000);
 <template>
   <WorkforcePage :title="t('workforce.ops.pages.health')" :subtitle="whose === 'office' ? word('subtitle', { hours: now?.hours ?? 24 }) : word('installationNote')">
     <SegmentedTabs v-if="mayAll" v-model="whose" :options="kinds" :aria-label="word('which')" />
-    <ResourceState :key="whose" :resource="read" :rows="8"><HealthOf v-if="now" :now="now" /></ResourceState>
+    <ResourceState :key="whose" :resource="read" :rows="8">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :wide="8" :rows="[220, 200]" @retry="again" /></template>
+      <HealthOf v-if="now" :now="now" />
+    </ResourceState>
   </WorkforcePage>
 </template>

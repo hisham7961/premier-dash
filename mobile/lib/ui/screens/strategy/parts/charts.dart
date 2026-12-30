@@ -389,9 +389,14 @@ class StepMatrix extends StatefulWidget {
     required this.up,
     required this.acrossSteps,
     required this.upSteps,
+    this.row,
   });
 
   final List<MatrixEntry> entries;
+
+  /// How one of them is listed, where the page has more to say of it than its name and its place.
+  final Widget Function(MatrixEntry one)? row;
+
   final String across;
   final String up;
 
@@ -488,16 +493,19 @@ class _StepMatrixState extends State<StepMatrix> {
           ),
         FewRows([
           for (final one in shown)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(isolated(one.name)),
-              subtitle: Text(
-                '${widget.up}: ${_named(strings, widget.upSteps, one.up)}\n'
-                '${widget.across}: ${_named(strings, widget.acrossSteps, one.across)}',
-                style: small,
+            if (widget.row case final row?)
+              row(one)
+            else
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(isolated(one.name)),
+                subtitle: Text(
+                  '${widget.up}: ${_named(strings, widget.upSteps, one.up)}\n'
+                  '${widget.across}: ${_named(strings, widget.acrossSteps, one.across)}',
+                  style: small,
+                ),
+                onTap: one.onTap,
               ),
-              onTap: one.onTap,
-            ),
         ], most: 6),
       ],
     );

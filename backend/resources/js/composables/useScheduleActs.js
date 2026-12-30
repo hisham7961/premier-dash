@@ -4,13 +4,16 @@
  */
 import { reactive } from 'vue';
 import { asWritten, inLocale, saidIn } from '../lib/bilingual.js';
-import { hourOf, inBoxes, rhythmOf, scheduleFields, scheduleSays } from '../lib/workforce/ops.js';
+import { hourOf, inBoxes, rhythmOf, scheduleFields, scheduleSays, willBe } from '../lib/workforce/ops.js';
 import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
 import { useWorkforceApi } from './useWorkforceView.js';
 
-/** @param {(answer: object|null) => unknown} after what is read again once something was done */
-export function useScheduleActs(after) {
+/**
+ * @param {(answer: object|null) => unknown} after what is read again once something was done
+ * @param {() => string|null} zone the clock of the office, by which the form says what will come of it
+ */
+export function useScheduleActs(after, zone = () => null) {
     const { t, locale } = useI18n();
     const api = useWorkforceApi();
     const dialog = useDialog(after);
@@ -36,12 +39,13 @@ export function useScheduleActs(after) {
         return {
             title: say('form.addTitle'), body: [say('form.addBody'), !meta.may.includes('give') ? say('form.notToGive') : staff.length === 0 ? say('form.nobodyYet') : null].filter(Boolean).join(' '), action: say('form.add'), said: say('form.added'), size: 'lg',
             fields: scheduleFields({ staff, kindsOf }, t, locale.value), held, send: (body) => api.post('/schedules', scheduleSays(body)),
+            says: (values) => willBe(values, { zone: zone(), staff, kindsOf }, t, locale.value),
         };
     }, 'add');
 
     /** A part of the rhythm that would fit, with its hour open to a change. */
     const take = (part) => dialog.ask({
-        title: say('fits.takeTitle', { name: called(part) }), body: `${rhythmOf(part, t, locale.value)} ${say('form.addBody')}`, action: say('fits.take'), said: say('form.added'),
+        title: say('fits.takeTitle', { name: called(part) }), about: rhythmOf(part, t, locale.value), body: say('form.addBody'), action: say('fits.take'), said: say('form.added'),
         fields: scheduleFields({ staff: [], kindsOf }, t, locale.value, { ...part, of_the_terms: true }).filter(({ key }) => key !== 'from_on'), held: inBoxes(part),
         send: ({ on_week: week, on_month: month, at }) => api.post('/schedules', {
             does: part.does, every: part.every, at: hourOf(at), ...(week || month ? { on_day: Number(week || month) } : {}), ...(part.does === 'work' ? { deployment: part.deployment, method: part.method } : {}),
@@ -53,8 +57,9 @@ export function useScheduleActs(after) {
         const held = inBoxes(schedule);
 
         return {
-            title: say('form.changeTitle', { name: called(schedule) }), body: say(schedule.of_the_terms ? 'form.termsBody' : 'form.changeBody'), action: say('form.save'), said: say('form.changed'), size: schedule.of_the_terms ? 'md' : 'lg',
+            title: say('form.changeTitle', { name: called(schedule) }), about: rhythmOf(schedule, t, locale.value), body: say(schedule.of_the_terms ? 'form.termsBody' : 'form.changeBody'), action: say('form.save'), said: say('form.changed'), size: schedule.of_the_terms ? 'md' : 'lg',
             fields: scheduleFields({ staff: [], kindsOf }, t, locale.value, schedule), held, send: (body) => api.patch(`/schedules/${schedule.id}`, scheduleSays(body, schedule)),
+            says: (values) => { const will = willBe(values, { zone: schedule.zone, staff: [], kindsOf, schedule }, t, locale.value); return will === rhythmOf(schedule, t, locale.value) ? null : will; },
         };
     }, `change ${schedule.id}`);
 
@@ -64,7 +69,7 @@ export function useScheduleActs(after) {
         const [said, end] = DONE[what];
 
         return dialog.ask({
-            title: say(`acts.${what}Title`, { name: called(schedule) }), body: say(`acts.${what}Body`), action: say(`acts.${what}`), said: say(`acts.${said}`), danger: what === 'end',
+            title: say(`acts.${what}Title`, { name: called(schedule) }), about: rhythmOf(schedule, t, locale.value), body: say(`acts.${what}Body`), action: say(`acts.${what}`), said: say(`acts.${said}`), danger: what === 'end',
             fields: what === 'pause' ? [{ key: 'why', type: 'long', label: say('acts.why'), required: true, wide: true }] : [],
             send: (body) => api.post(`/schedules/${schedule.id}/${end}`, { seen: schedule.seen, ...body }),
         }, `${what} ${schedule.id}`);

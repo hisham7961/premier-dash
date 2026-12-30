@@ -306,6 +306,73 @@
       }
     }
   },
+  "phone:strategy/plans/PlanScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Do we get where this plan wanted to bring us, and is anything asked of me now?",
+      "leads": "The name of the plan and what it is for over all its key results as standing columns, each with a line where it should be by now; the one farthest behind is read under them",
+      "why": "Seven tabs under a card of words and links became one page: the key results are drawn at the top, the version that waits grips in on lime with what it does to the targets and the yes and the no under the thumb, the work lies as bars on one time with today across them, and what is needed once is folded with its lights or its number; ?tab= brings its part up under the lead, open"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:StepMatrix": {
+        "words": "The list under the grid now holds all that is known of each risk, where the same risks stood in a panel of their own as well",
+        "looked": "ms0, /strategy/plans/1?tab=doubts"
+      },
+      "phonepart:KeyOfWay": {
+        "words": "The mark of today has its name once, lying across where the results stand up",
+        "looked": "ms0, /strategy/plans/1"
+      },
+      "phonepart:ObjectiveRow": {
+        "words": "An objective is a row with a light for each key result, and holds the results on their lines when it is opened",
+        "looked": "ms0, /strategy/plans/1?tab=goals"
+      },
+      "phonepart:PlanReviews": {
+        "words": "The last look stands open with what it found, the ones before it are rows with their day and how much they found",
+        "looked": "ms0, /strategy/plans/1?tab=reviews"
+      },
+      "phonepart:PlanLinks": {
+        "words": "Three panels, two of them often empty, became three names in one fold, and an empty one is a line",
+        "looked": "ms0, /strategy/plans/1?tab=links"
+      },
+      "phonepart:PlanAbout": {
+        "words": "Facts stand two beside each other, what is for in the lead is not said again, and putting it into words is at its foot",
+        "looked": "ms0, /strategy/plans/1"
+      },
+      "phonepart:PlanHeld": {
+        "words": "What has to be settled grips into the lead on amber, before the step it holds up",
+        "looked": "ms0, /strategy/plans/4"
+      },
+      "phonepart:PlanGrounds": {
+        "words": "Assumptions, risks, open points, steps of the draft and the law of each place are rows of one panel that open",
+        "looked": "ms0, /strategy/plans/1?tab=doubts"
+      },
+      "phonepart:PlanLead": {
+        "words": "How the plan stands is the name of the black piece, and its version the quiet line under it",
+        "looked": "ms0, /strategy/plans/1"
+      },
+      "phonepart:ResultsStanding": {
+        "words": "Key results stand side by side as columns the finger goes along, hatched where nobody can tell",
+        "looked": "ms0, /strategy/plans/1"
+      },
+      "phonepart:VersionLight": {
+        "words": "In force teal, waiting lime, a draft violet, all others an outline, so the list of versions is read by its lights",
+        "looked": "ms0, /strategy/plans/1?tab=versions"
+      },
+      "phonepart:PlanVersions": {
+        "words": "Who wrote and who decided, what changed, all versions and the end of the plan are one panel at the foot",
+        "looked": "ms0, /strategy/plans/1?tab=versions"
+      },
+      "phonepart:DifferenceCard": {
+        "words": "A change is led by the name of what changed, with what it was and is under it, and stands in the fold and in no card",
+        "looked": "ms0, /strategy/plans/1?version=7&tab=versions"
+      }
+    }
+  },
   "phone:strategy/plans/PlansScreen": {
     "rethought": {
       "by": "ms0",
@@ -527,6 +594,17 @@
       "by": "ms0",
       "on": "2026-12-30",
       "why": "Work that was given out is a row with a light: amber while it runs, teal once it is done"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:GoalRow": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "A key result opens in its place with its five figures as facts; the same row stands in the lead of the objectives and under each objective of a plan"
     },
     "seen": {
       "by": "ms0",
@@ -824,6 +902,17 @@
       "by": "ms0",
       "on": "2026-12-30",
       "why": "Four counts in a row of chips became one field of dots with the total over it, and each of the four narrows the list by a press"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:WorkRows": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Ten lines of words for each piece of work became a light, one line and its days on the time of the plan; what it costs, waits for and serves stands under it with its milestones and its acts"
     },
     "seen": {
       "by": "ms0",

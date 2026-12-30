@@ -89,7 +89,7 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "The look back is asked where the earlier ones are read, beside the agreed figures it judges."
+      "why": "How it came out is asked first and as cards, then why and what was learned, and only then what is done now; the chance is named under the title, and beside the button stands that nothing changes afterwards"
     },
     "seen": {
       "by": "ds2",
@@ -235,6 +235,15 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "Seven kinds in two columns with what each is for, name and plan under them, all in one window of 900 in both languages; at 390 they stand in one column and the button stays in reach."
+    },
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The kind comes first as cards with the question each answers, already chosen where a shape was pressed; the name and what only that kind needs follow under it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "dialog:useMarketForms.answerCheck": {
@@ -280,11 +289,33 @@
       "words": "One pill in the bar beside the company says All, so the first sheet begins right under the frame at 1440 and at 390."
     }
   },
+  "filter:RemediesPage": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "How far a remedy came and in whose hands it is are two pills of the bar, so the tracks begin in the first row and nothing stands between them and the page's name."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:marks/DayThreads": {
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
       "why": "Beads of a few days at their true places on one line, each led by a thread to its column of words, so that two days close together keep room for what is told"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/KindShape": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: seven marks, each a small copy of the drawing its kind opens with, hollow and dashed where nothing was written."
     },
     "seen": {
       "by": "ds2",
@@ -718,6 +749,17 @@
       "on": "2026-12-30"
     }
   },
+  "part:strategy/guard/RemedyWaits": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: what waits for a yes stands on lime with its day, the earliest first, and says when that day went by while it waited; the way leads to the request."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:strategy/guard/RemedyWork": {
     "rethought": {
       "by": "ds2",
@@ -740,11 +782,53 @@
       "on": "2026-12-30"
     }
   },
+  "part:strategy/plans/AnalysisFirst": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: the one analysis to go on with, by the count of suggestions nobody answered, with the shape of its kind filling what the words leave."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/AnalysisKinds": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: the kinds as the shapes their pages draw, each with the question it answers; a press on a shape begins one of that kind, a reader without the right only reads them."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/AnalysisRows": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: an analysis is a row with its shape, a dot for a kept point and a ring for a suggested one; an empty one is hollow and the name of whoever began them all is said once."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:strategy/plans/CapitalOptions": {
     "judged": {
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "Six options in KWD against a ceiling of 60,000, Oman beyond it in coral, one in AED under a heading of its own without a bar. The two that were worked out stand beside each other below with the worse case under each sum."
+    },
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What each option asks for is laid against the cash there is, one block for each currency, and each opens under its bar instead of in a second list."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/plans/LaidAmounts": {
@@ -752,13 +836,26 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "At 1440 the names, bars and sums make three straight columns and all bars share one scale; at 390 the bar goes under name and sum. A name that opens has its mark right behind it in both directions."
+    },
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Sums that begin at nought on one scale with their ceiling as a line; what goes over the ceiling turns coral, and a row opens where its sum is drawn."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/plans/MarketFields": {
-    "judged": {
-      "by": "judge-ds2",
+    "rethought": {
+      "by": "ds2",
       "on": "2026-12-30",
-      "words": "Four products on the field with stars and dogs told in words, one at -3% inside it where it used to fall out under the axis. Without shares the black piece says large that it cannot be drawn and our own sales follow. Seen with invented answers, for the server fails here."
+      "why": "Growth against share as one field with its two lines; without a published share the empty field stands large beside what is missing instead of a sentence alone on black."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/plans/PlaceMap": {
@@ -766,6 +863,37 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "Cheap to dear and a week to the next morning at the ends, our violet body high in the middle, Tirazel Care and Gulf Medical named beside theirs. In a hand the axes name both opposites and run the right way in Arabic."
+    },
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Who stands where between two pairs of opposites is one map with the ends of both axes named, and the places are read in rows that open under it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PointBody": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "One point read beside the stem with its place, weight, day and source on a line, its acts under it; in a hand it opens under its own words."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PointField": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The places hang on one stem that takes the height of its neighbour; weight is size and branch, and where nothing is written the places are named alone on hollow branches."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/plans/PointRows": {
@@ -773,6 +901,26 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "Three places with Price and Delivery under their names, and the replaced case Prices up by five open with who replaced it and when. Latin names begin at the right in Arabic, where they stood at the wrong end before."
+    },
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Points without a sum in the drawing are rows that open on their source and acts, so the list no longer repeats what the bars above it say."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PointsWait": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "One suggestion stands in full and the others are a count that opens them, so the lime ends beside the stem; what each empty place wants is folded under one sentence."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/plans/ScenarioCases": {
@@ -780,6 +928,15 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "A bad year ends 929,275 short, drawn coral up to the white line of the year as it was; Prices up by six goes past it. Opened, a case is read under its bar on the black. The table says Estimate once a column and kept every figure."
+    },
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The profit of every case lies on one scale from nought with the measured year as a line through them; what it gains or loses is hatched, and the table stands beneath."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/plans/WorkInFull": {

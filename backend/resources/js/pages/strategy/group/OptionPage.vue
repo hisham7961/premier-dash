@@ -83,7 +83,7 @@ const facts = computed(() => [
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="one.title" :subtitle="about">
       <template v-if="writes && one.may_be_written" #actions><UiButton :loading="forms.dialog.opening.value !== null" @click="forms.write(one)">{{ word('change') }}</UiButton></template>
-      <Gripping form="step" :wide="8" :rows="[320, 0]">
+      <Gripping form="step" :wide="8" :rows="one.worked_out ? [320, 150] : [320, 0]" :stacked="Boolean(one.worked_out)">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('need')" :wide="12" :grips="grips">
             <EntryCash v-if="one.worked_out" :figures="one.worked_out" :takes="one.need"><template #takes><span>{{ basisOf(one.need) }}</span><span v-if="isWorse">{{ word('needAtWorst') }} <FigureText :metric="one.need_at_worst" tone="neutral" /></span></template></EntryCash>
@@ -101,8 +101,9 @@ const facts = computed(() => [
           </Tile>
         </template>
         <template #beside="{ grips }"><OptionStanding :option="one" :acts="narrow ? main : acts" :act="act" :is-yours="main.length > 0" :grips="grips" @done="read.load()" /></template>
+        <Tile v-if="one.worked_out" :title="word('known')" :wide="12"><RecordFacts :facts="facts" /></Tile>
       </Gripping>
-      <Tile :title="word('known')" :wide="12"><RecordFacts :facts="facts" /></Tile>
+      <Tile v-if="!one.worked_out" :title="word('known')" :wide="12"><RecordFacts :facts="facts" /></Tile>
       <PageSection v-if="one.worked_out" :title="word('worked')"><ProjectFigures :figures="one.worked_out" :name="asWritten(one.title)" /></PageSection>
       <PageSection v-if="hasEvidence" :title="word('evidence')"><EvidenceList :evidence="one.evidence" /></PageSection>
       <DecisionBar v-if="narrow && quiet.length > 0" :acts="quiet" :act="act" @done="read.load()" />
