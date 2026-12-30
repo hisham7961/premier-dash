@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35646,
-    "web_count": 32835,
+    "count": 35647,
+    "web_count": 32836,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -35469,6 +35469,7 @@
         "workforce.work.order.results",
         "workforce.work.order.said",
         "workforce.work.order.stands",
+        "workforce.work.order.stated",
         "workforce.work.order.steps",
         "workforce.work.order.stepsHand",
         "workforce.work.order.stepsNone",

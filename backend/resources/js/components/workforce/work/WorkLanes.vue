@@ -5,9 +5,9 @@
  */
 import { computed } from 'vue';
 import DotCount from '../../layout/DotCount.vue';
+import FigureText from '../../ui/FigureText.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import { PARTS } from '../../../lib/workforce/work.js';
-import { formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -17,7 +17,7 @@ const props = defineProps({
     toList: { type: Function, required: true },
 });
 const HUES = { now: 'sky', held_up: 'amber', next: 'chalk', done: 'teal' };
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const word = (key) => t(`workforce.work.board.${key}`);
 const lanes = computed(() => PARTS.map((key) => props.parts.find(({ part }) => part === key)).filter(Boolean));
 </script>
@@ -25,7 +25,7 @@ const lanes = computed(() => PARTS.map((key) => props.parts.find(({ part }) => p
 <template>
   <ol class="lanes" :aria-label="t('workforce.work.order.stands')">
     <li v-for="{ part, total } in lanes" :key="part" class="lane" :class="`hue-${HUES[part]}`">
-      <OpenableLink :to="toList(part)" class="lane__name"><strong class="num">{{ formatNumber(total, { locale }) }}</strong>{{ ' ' }}<span>{{ word(part) }}</span></OpenableLink>
+      <OpenableLink :to="toList(part)" class="lane__name"><strong><FigureText :value="total" kind="count" /></strong>{{ ' ' }}<span>{{ word(part) }}</span></OpenableLink>
       <p v-if="total === 0" class="lane__none">{{ word(`none.${part}`) }}</p>
       <DotCount v-else :count="total" :hue="HUES[part]" :lines="4" />
     </li>

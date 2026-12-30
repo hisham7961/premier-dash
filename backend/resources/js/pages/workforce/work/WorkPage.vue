@@ -77,7 +77,7 @@ function close() {
 
     <YoursPart v-if="shown === 'board' && now && isEmpty({ data: now })" :groups="[]" />
     <WorkforceRegion v-if="shown === 'board'" plain quiet :title="word('pages.work')" :resource="board" :rows="6" :is-empty="(answer) => !isNarrowed && isEmpty(answer)" :empty="word('board.nothingSays')">
-      <Gripping form="step" :reach="220">
+      <Gripping form="step">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('order.stands')" :period="isolateFigures(word('board.asOf', { when: formatTime(meta.as_of, locale) }))" :grips="grips"><WorkLanes :parts="now.parts" :to-list="toList" /></Tile></template>
         <template #beside="{ grips }"><YoursPart :groups="asks" :grips="grips" /></template>
       </Gripping>
