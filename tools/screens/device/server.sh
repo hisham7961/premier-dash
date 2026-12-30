@@ -22,7 +22,9 @@ word=$(php -r 'echo bin2hex(random_bytes(9));')
 kept=$(php -r 'echo password_hash($argv[1], PASSWORD_BCRYPT, ["cost" => 12]);' "$word")
 token=$(node -p 'require(process.argv[1]).owner.split("|")[0]' "$world/tokens.json")
 name=$(ask -d pd_world -v kept="$kept" -v token="$token" <<< "update users set password = :'kept', must_change_password = false where id = (select tokenable_id from personal_access_tokens where id = :'token') returning email;" | head -1)
-printf '{"name":"%s","word":"%s"}\n' "$name" "$word" > "$home/who.json"
+# And what the walk will open by its number: every world counts its own.
+number() { ask -d pd_world -c "select id from $1 where company_id = (select min(id) from companies) ${2:-} order by id desc limit 1"; }
+printf '{"name":"%s","word":"%s","order":%d,"invoice":%d}\n' "$name" "$word" "$(number sales_orders)" "$(number invoices "and move_type = 'out_invoice' and state = 'posted'")" > "$home/who.json"
 ask -d pd_world -c analyze
 
 cd "$root/backend"

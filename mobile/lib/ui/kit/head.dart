@@ -114,13 +114,27 @@ class HeadBar extends StatelessWidget implements PreferredSizeWidget {
           for (final (index, action) in actions.indexed)
             Padding(
               padding: EdgeInsetsDirectional.only(start: index > 0 ? 6 : 0),
-              child: action,
+              child: BesideInHead(count: leads ? actions.length - 1 : 0, child: action),
             ),
         ],
         bottom: bottom,
       ),
     );
   }
+}
+
+/// How many other buttons stand beside this one in the head of a page that is gone back from. A button that can
+/// say less gives its words up there, so that the page keeps its name.
+class BesideInHead extends InheritedWidget {
+  const BesideInHead({super.key, required this.count, required super.child});
+
+  final int count;
+
+  static int of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BesideInHead>()?.count ?? 0;
+
+  @override
+  bool updateShouldNotify(BesideInHead old) => old.count != count;
 }
 
 /// How high the heads beneath it stand. Laid by the ground of a page, for a scaffold gives a head its height before the
