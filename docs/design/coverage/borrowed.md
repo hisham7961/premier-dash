@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 168 | 808 | 304 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 53 | 102 | 55 |
-| Any of the three | 259 | 985 of 3343 | 385 |
+| Any of the three | 259 | 985 of 3345 | 385 |
 
 ## Where mending reaches furthest
 
@@ -158,17 +158,17 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Dashboard and analysis (51 of 162 lines)
+## Dashboard and analysis (51 of 163 lines)
 
 Built of the new parts, and not finished:
 
 - `web:dashboard`: paper ×2, flow ×3; first components/charts/ChartFrame.vue:131
-- `web:statistics`: paper ×2; first components/AnalysisView.vue:385
-- `web:explorer`: paper ×2; first components/AnalysisView.vue:385
+- `web:statistics`: paper ×2; first components/AnalysisView.vue:389
+- `web:explorer`: paper ×2; first components/AnalysisView.vue:389
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
 - `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:382
-- `web:reports`: paper ×4; first pages/ReportsPage.vue:1137
-- `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:385
+- `web:reports`: paper ×4; first pages/ReportsPage.vue:1145
+- `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:389
 - `phone:RowSheet`: paper ×1; first kit/rows.dart:160
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:495
@@ -550,7 +550,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (229 of 1289 lines)
+## Between the centers (229 of 1290 lines)
 
 Built of the new parts, and not finished:
 
