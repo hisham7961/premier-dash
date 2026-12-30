@@ -45,6 +45,19 @@ enum News {
   }
 }
 
+/// How a small mark is painted: in the hue of what it stands for, and as an outline ([edge]) where nothing is told.
+BoxDecoration bead(
+  BuildContext context,
+  Color? hue, {
+  double corner = Corner.pill,
+  Color? edge,
+  double width = 1,
+}) => BoxDecoration(
+  color: hue,
+  borderRadius: BorderRadius.circular(corner),
+  border: hue == null ? Border.all(color: edge ?? context.shades.text3, width: width) : null,
+);
+
 /// A state in a word, with its shape. [News.calm] is a word alone.
 class NewsMark extends StatelessWidget {
   const NewsMark(
