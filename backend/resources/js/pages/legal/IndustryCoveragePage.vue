@@ -83,11 +83,11 @@ const lawless = computed(() => places.value.filter((place) => place.rules_for_ev
             <p class="says says--last">{{ t('legal.industries.coverage.note') }}</p>
           </Tile>
         </template>
-        <Tile v-if="isWhole && !chosen && lawless.length > 0" :title="t('legal.industries.coverage.lawless')">
+        <template v-if="isWhole && !chosen && lawless.length > 0" #default><Tile :title="t('legal.industries.coverage.lawless')">
           <p class="count count--less"><FigureText class="big" :metric="counted(lawless.length)" kind="count" /></p>
           <DotCount :count="lawless.length" :of="meta.total" :lines="2" />
           <p class="lawless"><bdi>{{ formatList(lawless, locale) }}</bdi></p>
-        </Tile>
+        </Tile></template>
       </Gripping>
       <ListNotes :notes="[inLocale(meta, 'note', locale)]" />
     </ResourceState>

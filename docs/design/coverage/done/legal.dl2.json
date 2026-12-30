@@ -550,7 +550,15 @@
         "words": "the lines themselves; a row opens on both records, the rules by country and, folded, what is worth researching",
         "looked": "dl2 pressed the fourth line at 1440 and the first at 390"
       },
-      "part:legal/industries/RequirementRows": "stands under its country, what nobody could settle first and then the nearest day"
+      "part:legal/industries/RequirementRows": "stands under its country, what nobody could settle first and then the nearest day",
+      "part:legal/industries/ActivityLine": {
+        "words": "licence and practice as two halves of one line, joined only where both are recorded",
+        "looked": "dl2 at 1440 and 390, on nine activities"
+      },
+      "part:legal/industries/PlaceAsks": {
+        "words": "one country with why the business answers to it and what is asked of it there",
+        "looked": "dl2 opened a requirement in it"
+      }
     }
   },
   "web:legal.industry-coverage": {
@@ -564,6 +572,12 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/industries/CoverageBoard": {
+        "words": "the board of countries and activities, whose empty part is what nobody has researched",
+        "looked": "dl2 opened Kuwait on it at 1440"
+      }
     }
   },
   "web:legal.jurisdiction": {
@@ -718,6 +732,33 @@
         "words": "Opens from the piece that counts the places",
         "looked": "dl2, in the browser and in the test of the page"
       }
+    }
+  },
+  "web:legal.monitoring": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What is wrong that nobody asked about, and when does anybody look again?",
+      "leads": "What the last looks found, each finding a way to where it is seen to, those that did not finish or could not see everything before the others. Beside it, on teal, the rounds: a ring for each rhythm and on it a bead for each subject with how many findings it brought back.",
+      "why": "A table of sixteen rows repeated 'not looked at yet' or the same day in every one. What was found became the page, what is in order one line of names, and the two columns of days one short list of whose turn it is on which day. A finding could only be followed from a page further on; now it leads there itself. One subject by itself opens with its last look, and who was told is drawn as four rows of dots."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/monitoring/LookResult": "the lines of a look, on its row and on each earlier look",
+      "part:legal/monitoring/OneLook": {
+        "words": "an earlier look opened in the sheet: found, missed, told, when and why",
+        "looked": "dl2, in the page tests with two looks; the invented world has one of each"
+      },
+      "part:legal/monitoring/OneSubject": "one subject: the last look over the sheet of those before it",
+      "part:legal/monitoring/WatchedSubjects": "the page itself: found, in order, never looked at",
+      "part:legal/monitoring/Rounds": "a new drawing: how often each subject comes round and what it brought back, each bead a way into it",
+      "part:legal/monitoring/NextLooks": "the days to come with whose turn each is, in place of a column that said the same day nine times",
+      "part:legal/monitoring/LastLook": "the first window of one subject: findings large, the way of the notice beside them, what was missed on amber",
+      "part:legal/monitoring/LookFacts": "when, why, how it ended and whose books, as four short columns at the foot of a look",
+      "part:legal/monitoring/LookFindings": "the findings of a look, large where it leads and small where it is opened from the sheet"
     }
   },
   "web:legal.rule": {
