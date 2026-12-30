@@ -90,7 +90,7 @@ const entities = computed(() => [...new Set(one.value.files.map(({ legal_entity:
 const notes = computed(() => [
     flagged.value.length > 0 && t('legal.products.trade.flaggedNote'),
     ...tradeNotes(one.value.trade, one.value.files, { t, locale: locale.value }),
-    entities.value.length === 1 && t('legal.products.one.entityOfAll', { name: asWritten(entities.value[0]) }),
+    entities.value.length === 1 && t('legal.products.one.entityOfAll', { name: asWritten(entities.value[0]) }).replace(/(\.\u2069?)\.$/, '$1'),
 ].filter(Boolean));
 
 const ends = computed(() => one.value.files.filter(({ next_expiry: next }) => next).map(({ id: file, market, next_expiry: next }) => ({
