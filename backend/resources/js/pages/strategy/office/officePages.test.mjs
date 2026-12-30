@@ -61,6 +61,7 @@ test('what waits for somebody else is not called a matter of this reader, and do
     assert.match(view.text(), /waits for somebody else/i);
     assert.doesNotMatch(view.text(), /What waits for you/);
     assert.equal(view.all('.on-signal').length, 0);
+    assert.ok(view.all('a').some((one) => String(one.props.href).startsWith('/strategy/decisions') && one.text().includes('All that waits')));
     view.close();
 });
 

@@ -1,7 +1,7 @@
 <script setup>
 /*
  * What waits for this reader over all of the center: what presses most on the signal, where it opens, and the next under
- * it as lines, each with how grave it is and since when. The full number of it is said beneath.
+ * it as lines, each with how grave it is and since when. The full number of it is said beneath, and the way to all of it.
  */
 import { computed } from 'vue';
 import NeedsYou from '../../layout/NeedsYou.vue';
@@ -37,7 +37,7 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 
 <template>
   <div class="waits">
-    <NeedsYou :title="isOthers ? t('strategy.board.inbox.title') : word('title')" :hue="isOthers ? 'amber' : 'lime'" :items="rows" :nothing="word(none)">
+    <NeedsYou :title="isOthers ? t('strategy.board.inbox.title') : word('title')" :hue="isOthers ? 'amber' : 'lime'" :items="rows" :nothing="word(none)" :more="isCut ? { label: word('toAll'), to: '/strategy/decisions' } : null">
       <template v-if="isCut" #first><p class="all"><strong class="num">{{ formatNumber(waiting.count, { locale }) }}<small v-if="waiting.has_more">{{ '+' }}</small></strong><span>{{ t('current.waiting') }}</span></p></template>
     </NeedsYou>
     <p v-if="isCut" class="sr-only">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
