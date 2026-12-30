@@ -355,10 +355,14 @@ const seesLatePayers = computed(() => !auth.closedPartOf('finance', 'latePayers'
 onMounted(() => {
     load();
     if (opens('/cash-flow')) ahead.load();
+});
 
-    // Settlement history is not scoped to the period, so it is fetched once rather than on
-    // every filter change.
+// Settlement history is not scoped to the period, so it is fetched once rather than on every filter change. It stands at the end of the
+// page, and is asked for once the page has its first answer: the server is not busy with it while somebody waits for the first figure.
+const stop = watch(state, (now) => {
+    if (['idle', 'loading'].includes(now)) return;
     if (seesLatePayers.value) slowest.load();
+    stop();
 });
 
 watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load(); }, { deep: true });
