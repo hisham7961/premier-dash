@@ -135,9 +135,10 @@ const begin = () => dialog.ask(async () => {
 
 <style scoped>
 .none { margin: 0; max-inline-size: 34ch; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.plugs { display: grid; gap: var(--space-7); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-.plug { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: var(--space-4); }
-.plug__name { display: grid; gap: var(--space-2); }
+/* The plugs share the height of the piece, and the threads of each open over its own part of it. */
+.plugs { display: grid; flex: 1; grid-auto-rows: 1fr; gap: var(--space-7); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.plug { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-4); }
+.plug__name { display: grid; align-content: center; gap: var(--space-2); }
 .plug h3, .first { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .plug__why, .says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .plug__why { color: var(--text-2); }

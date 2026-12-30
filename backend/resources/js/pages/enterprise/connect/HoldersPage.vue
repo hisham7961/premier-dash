@@ -14,6 +14,7 @@ import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
+import SensitiveRights from '../../../components/enterprise/connect/SensitiveRights.vue';
 import Sheet from '../../../components/layout/Sheet.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -88,7 +89,13 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
     <ResourceState :resource="holders" :rows="10" page>
       <Gripping v-if="rights.length > 0" form="step" stacked :wide="8" :rows="[170, 170]">
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="word('peopleFact')" :wide="12" :grips="grips">
+          <!-- Where nobody else holds a right, the owners are the whole answer. -->
+          <Tile v-if="everybody.length === 0" rank="lead" :title="word('owners')" :wide="12" :grips="grips">
+            <p class="owners owners--lead">{{ names(owners) }}</p>
+            <p v-if="owners.length > 0" class="owners__say">{{ word('ownersSay') }}</p>
+            <p class="count__of">{{ isolateFigures(tn('enterprise.center.holders.besideOwners', 0, { n: n(0) })) }}</p>
+          </Tile>
+          <Tile v-else rank="lead" :title="word('peopleFact')" :wide="12" :grips="grips">
             <p class="count"><BigFigure class="big" :metric="{ state: 'ok', value: everybody.length }" kind="count" /> <span class="count__of">{{ isolateFigures(tn('enterprise.center.holders.besideOwners', everybody.length, { n: n(everybody.length) })) }}</span></p>
             <ul class="people">
               <li v-for="one in everybody" :key="one.id">
@@ -109,15 +116,13 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
           </Tile>
         </template>
         <template #beside="{ grips }">
-          <Tile hue="orchid" :title="word('owners')" :wide="12" :grips="grips">
+          <SensitiveRights v-if="everybody.length === 0" :count="sensitive" :of="rights.length" :alone="only === 'sensitive'" :grips="grips" @narrow="narrow('sensitive')" />
+          <Tile v-else hue="orchid" :title="word('owners')" :wide="12" :grips="grips">
             <p class="owners">{{ names(owners) }}</p>
             <p v-if="owners.length > 0" class="owners__say">{{ word('ownersSay') }}</p>
           </Tile>
         </template>
-        <Tile hue="amber" :title="word('sensitiveRights')" :wide="12">
-          <p class="count"><BigFigure class="big" :metric="{ state: 'ok', value: sensitive }" kind="count" /> <span>{{ isolateFigures(word('ofRights', { n: n(rights.length) })) }}</span></p>
-          <UiButton v-if="sensitive > 0" class="show" size="sm" variant="primary" :aria-pressed="only === 'sensitive'" @click="narrow('sensitive')">{{ word(only === 'sensitive' ? 'showAll' : 'showThem') }}</UiButton>
-        </Tile>
+        <SensitiveRights v-if="everybody.length > 0" :count="sensitive" :of="rights.length" :alone="only === 'sensitive'" @narrow="narrow('sensitive')" />
       </Gripping>
       <Sheet v-if="rights.length > 0" :title="title" :notes="forAll">
         <div v-if="only !== null" class="narrowed"><span>{{ isolateFigures(tn('enterprise.center.holders.shownN', shown.length, { n: n(shown.length), all: n(rights.length) })) }}</span><UiButton size="sm" @click="only = null">{{ word('showAll') }}</UiButton></div>
@@ -163,8 +168,8 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: auto 0 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-muted); }
 .legend li { display: flex; align-items: center; gap: var(--space-2); }
 .owners { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.owners--lead { font-size: var(--type-6); }
 .owners__say { margin: auto 0 0; padding-block-start: var(--space-3); font-size: var(--type-2); }
-.show { align-self: start; justify-self: start; margin-block-start: auto; }
 .narrowed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-inline: var(--space-5); font-size: var(--type-2); }
 /* The sheet gives no room at its sides to what it holds. */
 .group { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-4) var(--space-5); padding: var(--space-5); }

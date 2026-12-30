@@ -15,6 +15,7 @@ import { countryName } from '../../lib/countries.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import UiIcon from '../UiIcon.vue';
@@ -32,12 +33,14 @@ const props = defineProps({
     coming: { type: Boolean, default: false },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const filters = useFilterStore();
 const [companyId, viewId] = [useId(), useId()];
 
 const SEVERAL = 'several';
+/** In a small window several companies are counted here, and named by the page that sets them side by side. */
+const narrow = useNarrow();
 const naming = ref(false);
 const narrowing = ref(false);
 
@@ -56,7 +59,7 @@ const options = computed(() => (props.coming ? auth.companies.map((one) => ({ va
     ...(props.page.of === 'group' ? [] : props.store.companies.map((one) => ({ value: one.id, label: told(one) }))),
     ...(isSeveral.value ? [{
         value: SEVERAL,
-        label: t('strategy.web.view.severalNow', { companies: formatList(props.store.group.map((id) => nameOf(props.store.companies.find((one) => one.id === id))), locale.value) }),
+        label: t('strategy.web.view.severalNow', { companies: narrow.value ? tn('filters.nCompanies', props.store.group.length) : formatList(props.store.group.map((id) => nameOf(props.store.companies.find((one) => one.id === id))), locale.value) }),
     }] : []),
 ]));
 

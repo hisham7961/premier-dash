@@ -37,7 +37,7 @@ const facts = computed(() => {
         { key: 'account', label: word('account'), value: account },
         { key: 'format', label: word('format'), value: named(format) },
         // Whoever brought it stands at the head of its course, where that is drawn beside it.
-        { key: 'brought', label: word('brought'), value: ['taken', 'stopped', 'taking', 'undoing', 'undone', 'let_go'].includes(state.key) || isClean(props.file) || !looked ? null : inOneLine([looked.by, formatDateTime(looked.at, locale.value)], locale.value) },
+        { key: 'brought', label: word('brought'), value: ['taken', 'stopped', 'taking', 'undoing', 'undone', 'let_go'].includes(state.key) || isClean(props.file) || !looked ? null : inOneLine([looked.by, formatDateTime(looked.at, locale.value)], locale.value), sentence: true },
     ];
 });
 </script>

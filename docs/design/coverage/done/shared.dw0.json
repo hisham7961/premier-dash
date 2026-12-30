@@ -57,7 +57,9 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Approve names the project and says that the parts are given to those named in it and the first begin at once"
+      "why": "The yes asks for nothing to be written: it names the version and the project, and over the button stands that the parts go to those named in them and the first begin at once",
+      "question": "What begins if I say yes to this plan?",
+      "leads": "The number of the version and the project it belongs to"
     },
     "seen": {
       "by": "dw0",
@@ -67,13 +69,38 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Names the project, asks for nothing that must be filled, and says beside the button that next steps become work on the board."
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 pressed Approve and begin on project 5, in Arabic dark at 1440 and English light at 390, and closed it without sending"
+    }
+  },
+  "dialog:workforce.chief.acts.ask_for_yes": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Who has to agree before this plan begins, and what do I tell them?",
+      "leads": "The project by name, then a note to whoever agrees",
+      "why": "For whoever may plan and may not begin: the note is the only field and may stay empty, and over the button stands who will see the request and where"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 put this act among those of project 5 in the browser, for nobody of the invented house lacks the right, and opened it in Arabic light at 1440 and English at both widths"
     }
   },
   "dialog:workforce.chief.acts.cancel": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Calling off names the project under the title and says over its button what ends and what is kept"
+      "why": "It is the last of the acts and red in its window alone; the project is named under the title, for its row lies under the window, and beside the button stands what ends and what is kept",
+      "question": "What ends if I call this project off?",
+      "leads": "The project by name, then the one question why"
     },
     "seen": {
       "by": "dw0",
@@ -83,28 +110,65 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Says at the button that open work ends and what was done is kept, asks for the reason, names the project."
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 pressed Call it off on project 4, in Arabic dark at 1440 and English light at 390, and closed it without sending"
+    }
+  },
+  "dialog:workforce.chief.acts.change": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What should be done otherwise, and by whom?",
+      "leads": "What is asked for in the words it was asked in, then every part of the plan with who does it",
+      "why": "A list of parts to give away and a list of the same parts to leave out are one box for each part, called after it: it stays with whoever has it, is left out, or goes to somebody else. Parts to add and the reason of the change are folded with their names"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 pressed Change the plan on projects 3 and 5, opened what is folded and added a part, in Arabic and English, dark and light, 1440 and 390, and closed it without sending"
     }
   },
   "dialog:workforce.chief.acts.decide_no": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Not accepting the result asks one thing, what is wrong with it, under the name of the project"
+      "why": "A no ends the project and does not send the work back, which the window had not said; it stands over the red button with the way to have it done again, to change the plan",
+      "question": "What is wrong with this result, and is it done again?",
+      "leads": "What is wrong with the result, the one thing to write"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 pressed Do not accept it on project 3, in Arabic light at 1440 and English dark at 390, and closed it without sending"
     }
   },
   "dialog:workforce.chief.acts.decide_yes": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Accepting the result names the project and takes the next steps along, which become work on the board"
+      "why": "The first step is added by Add a step, where the press said another one; who does it begins with You, as the server has it where nobody is chosen; that the project is finished with the yes is said over the button",
+      "question": "Do I take this result, and what follows from it?",
+      "leads": "The project by name, then a note and the next steps"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 pressed Accept the result on project 3, added a step, in Arabic light at 1440 and English dark at 390, and closed it without sending"
     }
   },
   "dialog:workforce.chief.acts.outcome": {
@@ -125,23 +189,27 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "A no to the plan is one field, the reason, under the name of the project"
+      "why": "One field, the reason; new is what follows, over the button: the project ends where nothing had begun, and what runs goes on by the version before it where something had",
+      "question": "What happens to the project if I say no to its plan?",
+      "leads": "The project by name, then why the plan is refused"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
     },
-    "judged": {
-      "by": "judge-dw0",
+    "works": {
+      "by": "dw0",
       "on": "2026-12-30",
-      "words": "The project under the title, one question, what is wrong with it, and the red act beside it."
+      "words": "dw0 pressed Refuse the plan on project 5, in English dark at 1440 and Arabic light at 390, and closed it without sending"
     }
   },
   "dialog:workforce.chief.acts.without": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "The part that is left out is chosen from those of the plan, with the reason, and what the result will then say stands over the button"
+      "why": "Only parts that have begun and are not done are offered; the reason is asked for because the result will carry it, and what the others and the result do then is said over the button",
+      "question": "Which part do we stop waiting for?",
+      "leads": "The part, chosen among those that are still to come"
     },
     "seen": {
       "by": "dw0",
@@ -151,17 +219,29 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Which part and why; that the others go on and the result says what it lacks stands right over the two buttons."
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 pressed Go on without a part on project 4, in Arabic dark at 1440 and English light at 390, and closed it without sending"
     }
   },
   "dialog:workforce.chief.project.older": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "An older version is read over the page in the drawing of the plan, with its limits and what was said of it under the drawing"
+      "why": "A version is read over the page in the same drawing as the plan itself, and its heading says who approved it where it only said The plan under a title with the same words",
+      "question": "What did this version of the plan look like, and who agreed to it?",
+      "leads": "Who approved it, or who made it, over the plan drawn whole"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 pressed Read it on project 3 and waited until it had come, in Arabic and English, dark and light, 1440 and 390"
     }
   },
   "dialog:workforce.chief.understood.correct": {
@@ -852,11 +932,36 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Which measure is drawn over the months is chosen over the drawing, and the choice is there only once a month has been counted"
+      "why": "A line, two sentences on versions and a table of the same months are one drawing: a column a month from left to right with its counts under it, bracketed by the version that worked, an outline where it was counted in another way and an empty one where nothing is known. The measure is chosen over it with how it is counted beside it",
+      "question": "Does the work of this employee get better from month to month?",
+      "leads": "The chosen measure as a column for each month, its share over it"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 put seven months of three versions into the answer in the browser on the performance of Khalid, in Arabic and English, light and dark, 1440 and 390 where the months are rows"
+    }
+  },
+  "filter:PerformancePage": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Over which days is the work of the employees counted?",
+      "leads": "The last 90 days, which is what is counted where nothing is chosen",
+      "why": "The days are of the whole page, so they are a pill of the bar beside the office and take no row over the first figure; four lengths, no two dates to be typed"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 opened it at 390 in Arabic dark and English light and at 1440 in Arabic light: the list opens under its pill and hides neither the names nor the first figures"
     }
   },
   "filter:ProjectsPage": {
@@ -864,6 +969,18 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Search, state and whose projects share the row of Open and Over; at 390 the last two are one round button beside the search."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Which of the projects do I look for?",
+      "leads": "The search, wide, between Open or Over and the two choices",
+      "why": "Search, state and whose projects share the row of Open and Over; the states offered are those of the tab that is open, and at 390 both choices are behind one round press beside the search"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "Arabic light at 1440, English dark at 390"
     }
   },
   "filter:ResultsPage": {
@@ -2397,17 +2514,36 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Twelve dots, and only the check that wants a word is written out; those that hold and those that do not apply are two folded counts."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What was this result tested for, and what did not hold?",
+      "leads": "A dot for each check that applies, filled where it held",
+      "why": "The checks were a list of fourteen lines of one weight beside the verdict; they are dots at the foot of the result they were made on, only what has something to say is written out, and those that hold or do not apply are two folded counts"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "Reviews 46 and 20, Arabic and English, dark and light, 1440 and 390"
     }
   },
   "part:workforce/quality/MeasureTable": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "The full table with its basis is folded under How each is counted, for it is asked for when a figure is doubted"
+      "why": "That a measure was verified stood in seven rows of ten and is said once under them all; what it was counted from had a column of its own for one row and stands with the sample it tells of, so that a row that says something there is one that differs",
+      "question": "How is each of these measures counted, and how sure is it?",
+      "leads": "The name of a measure with how it is counted under it"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 opened How each is counted on the performance of Khalid, in Arabic and English, light and dark, 1440 and 390"
     }
   },
   "part:workforce/quality/MeasuresDrawn": {
@@ -2431,6 +2567,18 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "One choice, one note and the act on lime while it is asked for; once given, the verdict with its finder and the finding on amber where the result went back."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What was decided on this result, or is it mine to decide?",
+      "leads": "The verdict as the largest word; while it is this reader's to give, the form on lime",
+      "why": "The form stood under the whole result and the verdict in a row of facts; they are one piece beside the result, lime only for whoever gives it now, in the hue of the verdict once it is given, with who looked and what was found"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "Review 46 to be given, 20 accepted, Arabic and English, 1440 and 390"
     }
   },
   "part:workforce/quality/VersionLines": {
@@ -3318,6 +3466,18 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "The parts of a result stand under it with their figures large and six rows open; on the review of who owes what 24 customers are behind Show all."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What else does this result say, and what does it rest on?",
+      "leads": "The parts of the result, each with its figures large and its table under them",
+      "why": "One part for the page of a result, for a review and for the other one of two results, so that all three read alike: small parts stand beside each other, notices are behind their count with the first in sight, and sources stand with the part they belong to"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "Under reviews 46 and 20, dark and light, 1440 and 390"
     }
   },
   "part:workforce/work/ResultRow": {
@@ -3701,6 +3861,23 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Open and Over with their counts are one capsule beside the search, and Over changes the road for a plain list."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Do I want what is open, or what is over?",
+      "leads": "Open and Over with how many each holds",
+      "why": "Two words with their counts begin the row the search stands in and had a row of their own; Over turns the road of open projects into a plain list, for what is over is on no way any more"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "Over in Arabic light at 1440 and English dark at 390"
+    },
+    "works": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "words": "dw0 opened Over by its address (state=over); the press sends the same address"
     }
   },
   "tabs:StageTools.drawing": {

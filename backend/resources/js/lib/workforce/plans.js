@@ -92,6 +92,23 @@ export function andKnown(before, more) {
     };
 }
 
+/** What a box of a part holds where the part is left out of the plan. No employee is called so. */
+const OUT = 'out';
+const boxOf = ({ key }) => `part_${key}`;
+
+/** One box for each part of a plan: as it is, left out, or done by one of `staff` instead of whoever does it now. */
+export const partsOf = (steps, { called, stays, leaveOut, staff }) => steps.map((one) => ({
+    key: boxOf(one), type: 'choice', label: called(one),
+    options: [{ value: '', label: stays(one) }, { value: OUT, label: leaveOut }, ...staff.filter(({ value }) => value !== one.who?.id)],
+}));
+
+/** What those boxes say, as `changeFrom` takes it: who does which part now, and which are left out. */
+export function settledParts(body, steps) {
+    const said = steps.map(({ key }) => ({ step: key, to: body[boxOf({ key })] })).filter(({ to }) => to);
+
+    return { who: said.filter(({ to }) => to !== OUT), without: said.filter(({ to }) => to === OUT).map(({ step }) => step) };
+}
+
 /** The words the next change begins from: those of the version that waits for a yes, or else of the project. */
 export const wordsOf = (project) => project.proposed?.understood.request ?? project.request;
 
