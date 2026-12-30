@@ -30,6 +30,7 @@ import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
 import FiguresTouched from '../../components/access/FiguresTouched.vue';
@@ -221,7 +222,8 @@ function evidence(row) {
     <PageBody>
         <PageHeader :title="t('quality.title')" :purpose="purpose" />
 
-        <StateBlock v-if="report.state.value !== 'ready'" :state="report.state.value" page :rows="5" @retry="report.load()" />
+        <PageComing v-if="['idle', 'loading'].includes(report.state.value)" state="loading" :wide="8" :rows="[230, 170]" />
+        <StateBlock v-else-if="report.state.value !== 'ready'" :state="report.state.value" page @retry="report.load()" />
 
         <template v-else-if="data">
             <!-- A count of conditions that need somebody, and never a percentage: the mark in the head says why. -->

@@ -14,6 +14,7 @@ import ActDialog from '../../components/legal/ActDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import OpenRecovery from '../../components/recovery/OpenRecovery.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import RecoveryLink from '../../components/recovery/RecoveryLink.vue';
 import Gripping from '../../components/layout/Gripping.vue';
@@ -157,7 +158,8 @@ onMounted(async () => {
   <PageBody>
     <PageHeader :title="t('recovery.title')" :purpose="t('recovery.subtitle')" />
 
-    <ResourceState :resource="list" :rows="6">
+    <ResourceState :resource="list">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :rows="[210, 150]" @retry="again" /></template>
       <Gripping form="step" :rows="[210, 150]" stacked>
         <template #lead="{ grips }">
           <Tile v-if="waiting.length > 0" rank="lead" :title="t('recovery.stillOpen')" :wide="12" :grips="grips">

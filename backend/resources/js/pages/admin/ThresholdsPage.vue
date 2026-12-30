@@ -21,6 +21,7 @@ import AskOnce from '../../components/legal/AskOnce.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
 import ClosedPart from '../../components/ClosedPart.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -212,6 +213,7 @@ onMounted(() => {
         </PageHeader>
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <PageComing v-else-if="!data" state="loading" :wide="8" :rows="[210, 110]" />
         <template v-else>
             <Gripping form="step" :wide="8" :rows="[320]">
                 <template #lead="{ grips }">
@@ -221,8 +223,8 @@ onMounted(() => {
                 </template>
                 <template #beside="{ grips }">
                     <!-- What holds for every product no narrower one reaches. With none, such a product is monitored by nobody. -->
-                    <Tile v-if="!data || widest.low !== null || widest.days !== null" hue="teal" :title="t('admin.thresholds.elsewhere')" :wide="12" :grips="grips">
-                        <dl v-if="data" class="widest">
+                    <Tile v-if="widest.low !== null || widest.days !== null" hue="teal" :title="t('admin.thresholds.elsewhere')" :wide="12" :grips="grips">
+                        <dl class="widest">
                             <div v-if="widest.low !== null"><dd>{{ formatNumber(widest.low, { locale }) }}</dd><dt>{{ t('admin.thresholds.lowSays') }}</dt></div>
                             <div v-if="widest.days !== null"><dd>{{ formatNumber(widest.days, { locale }) }}</dd><dt>{{ t('admin.thresholds.daysSay') }}</dt></div>
                         </dl>
@@ -238,7 +240,7 @@ onMounted(() => {
             <DataTable :columns="columns" :rows="listed" :loading="state === 'loading' && !rows.length" :state="state" row-key="id" :empty-text="t('admin.thresholds.none')" @retry="load">
                 <template #cell-target="{ row }">
                     <bdi>{{ targetLabel(row) }}</bdi>
-                    <span class="under">{{ levelOf(row) }}<template v-if="row.company && row.scope !== 'company'">. <bdi>{{ row.company }}</bdi></template></span>
+                    <span v-if="levelOf(row) !== targetLabel(row)" class="under">{{ levelOf(row) }}<template v-if="row.company && row.scope !== 'company'">. <bdi>{{ row.company }}</bdi></template></span>
                     <span v-if="!row.is_active" class="under under--off">{{ t('admin.thresholds.off') }}</span>
                     <span v-if="!mayChange(row)" class="under">{{ t('admin.thresholds.setByTheOwner') }}</span>
                 </template>

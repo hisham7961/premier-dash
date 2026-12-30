@@ -38,6 +38,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AuthorizedHosts from '../../components/odoo/AuthorizedHosts.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -731,7 +732,7 @@ onMounted(async () => {
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
         <template v-else>
-            <StateBlock v-if="!data" state="loading" :rows="4" />
+            <PageComing v-if="!data" state="loading" :rows="[250, 270]" />
             <StateBlock v-else-if="accounts.length === 0" state="empty" page :title="t('admin.odoo.noAccounts')" :body="t('admin.odoo.noAccountsBody')" :retryable="false">
                 <UiButton variant="signal" :disabled="busy" @click="addOpen = true">{{ t('admin.odoo.addAccount') }}</UiButton>
             </StateBlock>

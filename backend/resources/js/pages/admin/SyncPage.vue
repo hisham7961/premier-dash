@@ -27,6 +27,7 @@ import DotCount from '../../components/layout/DotCount.vue';
 import FoldedLines from '../../components/layout/FoldedLines.vue';
 import FirstFew from '../../components/FirstFew.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
@@ -426,7 +427,7 @@ onMounted(async () => {
         </BarField>
 
         <StateBlock v-if="status.blocked.value" :state="status.state.value" page @retry="status.load" />
-        <StateBlock v-else-if="!payload" state="loading" :rows="5" />
+        <PageComing v-else-if="!payload" state="loading" :wide="8" :rows="[230, 180]" />
 
         <template v-else>
             <Gripping form="step" :wide="8" :rows="[230, 180]">

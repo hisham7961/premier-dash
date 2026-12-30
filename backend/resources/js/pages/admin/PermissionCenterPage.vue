@@ -33,6 +33,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import PermissionDots from '../../components/access/PermissionDots.vue';
@@ -302,7 +303,8 @@ async function save() {
     <PageBody>
         <PageHeader :title="t('permissions.title')" />
 
-        <StateBlock v-if="people.state.value !== 'ready'" :state="people.state.value" page :rows="3" @retry="people.load()" />
+        <PageComing v-if="['idle', 'loading'].includes(people.state.value)" state="loading" :rows="[210, 176]" :reach="150" />
+        <StateBlock v-else-if="people.state.value !== 'ready'" :state="people.state.value" page @retry="people.load()" />
         <template v-else>
             <Gripping form="step" :rows="[210, 176]" :reach="150">
                 <template #lead="{ grips }">
