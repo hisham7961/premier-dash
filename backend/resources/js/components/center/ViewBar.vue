@@ -118,10 +118,10 @@ const words = computed(() => {
         <UiIcon class="view__caret" name="down" :size="14" />
       </button>
     </BarField>
-    <InBar place="scope">
-      <UiButton v-if="mayCompare" variant="ghost" @click="naming = true">{{ t('strategy.web.several.choose') }}</UiButton>
-      <slot name="saved" :several="isSeveral" />
+    <InBar v-if="mayCompare" place="scope">
+      <UiButton class="view__beside" variant="ghost" :title="t('strategy.web.several.choose')" @click="naming = true"><UiIcon class="view__mark" name="beside" /><span>{{ t('strategy.web.several.choose') }}</span></UiButton>
     </InBar>
+    <slot name="saved" :several="isSeveral" />
 
     <SeveralCompanies v-if="naming" :store="store" @close="naming = false" />
     <ViewSheet v-if="narrowing" :store="store" :takes="takes" :choices="choices" @close="narrowing = false" />
@@ -134,5 +134,12 @@ const words = computed(() => {
 .view__open { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); cursor: pointer; }
 .view__words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .view__caret { flex: none; color: var(--text-3); }
+.view__mark { display: none; }
 @media (min-width: 900px) { .view { padding-inline: 0; } }
+/* Between a small window and a wide one the way to several companies is its mark, and says its words to whoever hears the page. */
+@media (min-width: 900px) and (max-width: 1239px) {
+    .view__beside { flex: none; inline-size: 40px; padding: 0; }
+    .view__mark { display: block; }
+    .view__mark + span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 </style>

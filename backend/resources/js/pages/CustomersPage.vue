@@ -422,11 +422,12 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 .field__axis { position: absolute; font-size: var(--type-0); font-weight: 500; color: var(--text-2); }
 .field__axis--up { inset-block-start: 0; inset-inline-start: 0; }
 .field__axis--along { inset-block-end: 24px; inset-inline-end: 4px; }
-.way { display: inline-flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-2); font-size: var(--type-0); color: var(--text-2); transition: opacity var(--time-base); }
+.way { display: inline-flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-2); font-size: var(--type-0); color: var(--text-2); }
 .way i { inline-size: 11px; block-size: 11px; border-radius: var(--corner-pill); background: var(--a); box-shadow: inset 0 0 0 2px var(--b); }
 .way__none { stroke: var(--rest-lit); stroke-width: 1.5; }
 .way b { color: var(--text); }
-.is-quiet { opacity: 0.35; }
+.is-quiet :is(i, svg) { opacity: 0.35; }
+.way.is-quiet, .way.is-quiet b { color: var(--text-3); }
 .owe :deep(.tile__body) { display: flex; flex-direction: column; gap: var(--space-3); }
 .owe__first { display: grid; color: inherit; font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; }
 .owe__first strong { font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }

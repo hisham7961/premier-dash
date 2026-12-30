@@ -53,7 +53,7 @@ const each = computed(() => [
         <p class="unused"><span v-for="name in unused" :key="name">{{ name }}</span></p>
       </SheetPart>
     </Sheet>
-    <RequirementsOfEvery :asked="asked" :workspace="workspace" />
+    <RequirementsOfEvery :leads="registers.length === 0" :asked="asked" :workspace="workspace" />
     <ListNotes :notes="[t('legal.compliance.oneByOne')]" />
   </template>
 </template>

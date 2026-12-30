@@ -45,7 +45,8 @@
 .mk.has-bead::before { content: ''; position: absolute; z-index: 1; inset-block-start: -3px; inset-inline-start: calc(50% - 5px); inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 4.5px var(--behind); }
 .mk.has-bead.is-foot::before { inset-block: auto -3px; }
 .mk.has-bead.is-now::before { background: var(--now); }
-:where(.drawn, .marks, .river, .falls, .weave, .rose, .shoal, .twin, .ranks, .orbit, .climb, .blocks) .is-quiet { opacity: 0.36; }
+/* What is drawn steps back, words stay to be read: they are the way to the others. */
+:where(.drawn, .marks, .river, .falls, .weave, .rose, .shoal, .twin, .ranks, .orbit, .climb, .blocks) .is-quiet:where(:not(span, li, a, p)) { opacity: 0.36; }
 
 /* What the pointer reads: one card for all of them. */
 .mk-says { position: absolute; z-index: 4; box-sizing: border-box; padding: 9px 15px; border-radius: 16px; background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: 1.45; box-shadow: 0 12px 26px -6px var(--shade); pointer-events: none; }

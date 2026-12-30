@@ -26,12 +26,10 @@ Counts of everything are in `web.md`.
 | ····· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
 | ····· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
-## Dashboard and analysis (32 lines, 15 surfaces within them)
+## Dashboard and analysis (30 lines, 15 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| rs··· | `phone:RowsSheet` | sheet | kit/page/grip.dart, not reached: its screen was not opened |  |
-| rs··· | `phone:RowSheet` | sheet | kit/rows.dart, not reached: its screen was not opened | empty |
 | r···j | `phone:ConcentrationScreen` | screen | screens/concentration_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | | `phonepart:Carry`* | part | in it | |
 | r···j | `phone:DashboardScreen` | screen | screens/dashboard_screen.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
@@ -64,7 +62,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 150 pages, not reached: no press led to it |  |
 | rs··· | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 150 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:SheetFoot.Act` | sheet | kit/sheet.dart, on 150 pages, not reached: no press led to it |  |
-| ·s··· | `phonetabs:AccountChoice.build` | filter | screens/account_pieces.dart, on 3 pages |  |
+| rs··· | `phonetabs:AccountChoice.build` | filter | screens/account_pieces.dart, on 3 pages |  |
 | rs··· | `phonetabs:CenterFrame.build` | tabs | screens/center/center_frame.dart, on 4 pages |  |
 | rs··j | `phoneform:targets_screen` | form | screens/targets_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:center_nav._choose` | gone | screens/center/center_nav.dart |  |

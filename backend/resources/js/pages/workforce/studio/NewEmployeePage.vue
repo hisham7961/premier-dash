@@ -63,11 +63,11 @@ watch(() => JSON.stringify(asked.value), () => { said.value = {}; saying.value =
 useUnsaved(() => !made.value && Object.keys(said.value).length > 0);
 
 const stepAt = (key) => told.value.steps.find((one) => one.key === key);
-/** The step with what was answered in it before, so that going back finds it as it was left. */
+/** The step with what was answered in it before, so that going back finds it as it was left. A usual name somebody here has already is not filled in, and is called so. */
 const step = computed(() => {
     const own = stepAt(at.value);
     const answered = at.value === 'who' ? said.value.words : said.value.place;
-    const missing = at.value === 'who' ? told.value.name.map(({ code, en, ar }) => ({ key: code, said: en, said_ar: ar })) : own.missing;
+    const missing = at.value === 'who' ? told.value.name.map(({ code, en, ar }) => (code === 'name_is_taken' && !own.words?.name_en && !own.words?.name_ar ? { key: code, said: word('new.usualTaken'), said_ar: word('new.usualTaken') } : { key: code, said: en, said_ar: ar })) : own.missing;
 
     return { ...own, words: { ...own.words, ...answered }, terms: { ...own.terms, ...(at.value === 'where' ? said.value.terms : {}) }, missing: answered ? [] : missing };
 });

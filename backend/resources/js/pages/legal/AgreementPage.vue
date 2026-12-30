@@ -8,7 +8,6 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import BoxedRegion from '../../components/legal/BoxedRegion.vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import DataTable from '../../components/DataTable.vue';
 import EvidenceTable from '../../components/legal/crossBorder/EvidenceTable.vue';
@@ -132,7 +131,8 @@ const notes = computed(() => [
         <template #answer>
           <p v-if="cameTo" class="stands__of">{{ word('standing') }}</p>
           <p v-if="cameTo" class="stands">{{ word(`status.${one.status}`) }}</p>
-          <p v-for="reason in one.reasons" :key="reason.text">{{ isolateFigures(inLocale(reason, 'text', locale)) }}</p>
+          <!-- What it lacks is told once, in the corner with the act that mends it. -->
+          <template v-if="one.missing.length === 0"><p v-for="reason in one.reasons" :key="reason.text">{{ isolateFigures(inLocale(reason, 'text', locale)) }}</p></template>
         </template>
         <template #facts>
           <dl v-if="others.length > 0" class="worth"><div v-for="figure in others" :key="figure.key"><dt>{{ figure.label }}</dt><dd><FigureText :metric="figure.metric" kind="money" reason /></dd></div></dl>
@@ -142,7 +142,7 @@ const notes = computed(() => [
         <template #standing>
           <p v-if="one.missing.length === 0" class="lacks">{{ t('legal.folder.complete') }}</p>
           <template v-else>
-            <ul class="lacks"><li v-for="purpose in one.missing" :key="purpose">{{ word(`purpose.${purpose}`) }}</li></ul>
+            <ul class="lacks"><li v-for="reason in one.reasons" :key="reason.text">{{ isolateFigures(inLocale(reason, 'text', locale)) }}</li></ul>
             <div v-if="mayWrite" class="acts"><UiButton variant="primary" :loading="opening === 'attach'" @click="acts.attach(one, period)">{{ word('attach') }}</UiButton></div>
           </template>
         </template>
@@ -201,7 +201,7 @@ const notes = computed(() => [
             <template #actions>
               <UiButton v-if="mayWorkOut && one.withholding" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.workAgain') }}</UiButton>
             </template>
-            <BoxedRegion v-if="one.withholding"><WithholdingAnswer :answer="one.withholding" /></BoxedRegion>
+            <WithholdingAnswer v-if="one.withholding" :answer="one.withholding" />
             <NothingYet v-else :text="t('legal.crossBorder.withhold.never')">
               <UiButton v-if="mayWorkOut" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.work') }}</UiButton>
             </NothingYet>
@@ -225,7 +225,8 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.lacks { margin: 0; padding: 0; list-style: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.lacks { margin: 0; padding: 0; list-style: none; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.lacks li + li { margin-block-start: var(--space-1); }
 .acts { margin-block-start: var(--space-3); }
 p { margin: 0; }
 .stands__of { color: var(--text-2); }
