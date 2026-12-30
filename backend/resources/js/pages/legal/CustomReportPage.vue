@@ -53,6 +53,7 @@ const facts = computed(() => [
     { key: 'made', label: t('legal.filing.reports.what'), value: madeOf(one.value, { t, locale: locale.value }), sentence: true },
     { key: 'companies', label: t('legal.filing.reports.companies'), value: companies.value, sentence: true },
     { key: 'author', label: t('legal.filing.reports.author'), value: one.value.author, note: t(one.value.shared ? 'legal.filing.reports.shared' : 'legal.filing.reports.onlyYou') },
+    { key: 'format', label: t('legal.filing.documents.format'), value: formatName(one.value.format) },
 ]);
 
 /* ── The rows ──────────────────────────────────────────────────────────────────────────── */
@@ -107,6 +108,9 @@ const notes = computed(() => [
     t('legal.filing.reports.draft'),
 ].filter(Boolean));
 
+/** With no rows there is no file to take: its format is one fact of the report, unless its schema can be had. */
+const isBare = computed(() => rows.value.length === 0 && !isForAProgram(one.value.format));
+
 /* ── What may be done with it ──────────────────────────────────────────────────────────── */
 
 const { dialog: form, opening, ask } = useReportForm(() => ran.load());
@@ -143,7 +147,8 @@ const takeSchema = () => download(() => api.schema(one.value.id, one.value.forma
         <LeadArea form="step" :label="t('legal.filing.period')" :period="rows.length === 0 ? days : null" :statement="rows.length === 0 ? nothing : days" :finding="sizes?.label">
           <SizeOfEach v-if="sizes" :rows="sizes.rows" />
           <template #beside="{ grips }">
-            <Tile :rank="mayTake ? 'signal' : null" :hue="mayTake ? null : 'graphite'" :title="t('legal.filing.documents.format')" :grips="grips">
+            <Tile v-if="isBare" :title="t('legal.filing.reports.one')" hue="sky" :grips="grips"><dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt> <dd><bdi>{{ fact.value }}</bdi><small v-if="fact.note">{{ ' ' }}{{ fact.note }}</small></dd></div></dl></Tile>
+            <Tile v-else :rank="mayTake ? 'signal' : null" :hue="mayTake ? null : 'graphite'" :title="t('legal.filing.documents.format')" :grips="grips">
               <p class="large"><bdi>{{ formatName(one.format) }}</bdi></p>
               <UiButton v-if="mayTake" class="take" size="sm" :loading="fetching === 'file'" @click="take">{{ t('legal.filing.reports.take', { format: formatName(one.format) }) }}</UiButton>
               <FileNeeds v-else-if="rows.length > 0" class="take" :needs="one.file_needs" />
@@ -153,9 +158,9 @@ const takeSchema = () => download(() => api.schema(one.value.id, one.value.forma
               </template>
             </Tile>
           </template>
-          <template #others>
+          <template v-if="!isBare" #others>
             <Tile :title="t('legal.filing.reports.one')" hue="sky">
-              <dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt> <dd><bdi>{{ fact.value }}</bdi><small v-if="fact.note">{{ ' ' }}{{ fact.note }}</small></dd></div></dl>
+              <dl class="facts"><div v-for="fact in facts.slice(0, 3)" :key="fact.key"><dt>{{ fact.label }}</dt> <dd><bdi>{{ fact.value }}</bdi><small v-if="fact.note">{{ ' ' }}{{ fact.note }}</small></dd></div></dl>
             </Tile>
           </template>
         </LeadArea>

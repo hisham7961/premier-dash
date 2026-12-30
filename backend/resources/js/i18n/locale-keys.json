@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35545,
-    "web_count": 32743,
+    "count": 35547,
+    "web_count": 32745,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -19645,6 +19645,8 @@
         "legal.taxWork.compare.recorded",
         "legal.taxWork.compare.restated",
         "legal.taxWork.compare.title",
+        "legal.taxWork.fromBooks",
+        "legal.taxWork.itsBooks",
         "legal.taxWork.kind.corporate_tax",
         "legal.taxWork.kind.sales_tax",
         "legal.taxWork.kind.vat_return",

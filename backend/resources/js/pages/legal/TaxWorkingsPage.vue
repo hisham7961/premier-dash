@@ -72,7 +72,11 @@ const working = computed(() => worked.data.value.data);
 
 const inThisLanguage = (said) => (locale.value === 'ar' ? said.ar : said.en);
 /** Whose books, and where: what the answer is about, in one line under it. */
-const about = computed(() => [working.value.place && asWritten(inLocale(working.value.place, 'name', locale.value)), book.value.name].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
+const about = computed(() => {
+    const who = working.value.place && asWritten(inLocale(working.value.place, 'name', locale.value));
+
+    return t(`legal.taxWork.${who ? 'itsBooks' : 'fromBooks'}`, { who, name: asWritten(book.value.name) });
+});
 /** What is not known is said in a word as large as the figure would be, and why under it. */
 const unknown = (metric) => (isAvailable(metric) ? { finding: about.value } : { statement: t('legal.taxLedger.each.notKnown'), finding: `${unavailableText(metric, t, locale.value)} ${about.value}` });
 /** There is a figure, or the words of why there is none. */

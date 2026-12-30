@@ -36,9 +36,14 @@ const word = (key, params) => t(`legal.taxWork.working.${key}`, params);
 const title = computed(() => (opened.data.value
     ? keptTitle(kept.value, t, locale.value)
     : t('legal.tax.title')));
-const company = computed(() => auth.companies.find((one) => one.id === kept.value.company_id)?.name ?? inLocale(kept.value.legal_entity, 'name', locale.value));
+const company = computed(() => auth.companies.find((one) => one.id === kept.value.company_id)?.name);
 const day = (on) => formatDate(on, locale.value);
-const about = computed(() => [kept.value.legal_entity && asWritten(inLocale(kept.value.legal_entity, 'name', locale.value)), asWritten(company.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
+/** Whose it is, and whose books it was worked out from. */
+const about = computed(() => {
+    const who = kept.value.legal_entity && asWritten(inLocale(kept.value.legal_entity, 'name', locale.value));
+
+    return company.value ? t(`legal.taxWork.${who ? 'itsBooks' : 'fromBooks'}`, { who, name: asWritten(company.value) }) : who;
+});
 /** One that had no figure when it was kept leads with why, as it did on the day. */
 const none = computed(() => kept.value.working.refused ?? kept.value.working.not_applicable ?? null);
 const answer = computed(() => (none.value

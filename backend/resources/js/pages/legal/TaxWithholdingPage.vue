@@ -132,7 +132,7 @@ const acts = useStandingActs(dialog, entityId);
     <ResourceState :resource="schedule" :rows="8">
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
-        <LeadArea :form="byDocument ? 'step' : null" :label="byDocument ? word('lead') : word('base')" :period="filingPeriodLabel(period, t)" :metric="byDocument ? found.figures.to_withhold : found.figures.base" :finding="asWritten(book.name)">
+        <LeadArea :form="byDocument ? 'step' : null" :label="byDocument ? word('lead') : word('base')" :period="filingPeriodLabel(period, t)" :metric="byDocument ? found.figures.to_withhold : found.figures.base" :finding="t('legal.taxWork.fromBooks', { name: asWritten(book.name) })">
           <BooksAndRules v-if="byDocument" :rows="sizes" :led="found.figures.to_withhold" />
           <template v-if="byDocument" #beside="{ grips }">
             <Tile v-if="unasked" rank="signal" :title="word('ask')" :grips="grips">

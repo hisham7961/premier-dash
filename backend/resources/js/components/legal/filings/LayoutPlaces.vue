@@ -194,7 +194,7 @@ const mayAdd = computed(() => props.mayChange && (!isFixed.value || props.one.se
   <Sheet :title="word('places')" :notes="[word('placesNote')]">
     <template v-if="mayAdd && lines.length > 0" #acts><UiButton size="sm" @click="ask()">{{ word('add') }}</UiButton></template>
     <FormSheet v-if="lines.length > 0" :lines="lines" :numbered="!isXml" :caption="word('places')" :heads="[word('place'), word('source')]">
-      <template #value="{ line }"><bdi>{{ line.filled }}</bdi></template>
+      <template #value="{ line }"><bdi :dir="locale === 'ar' ? 'rtl' : 'ltr'">{{ line.filled }}</bdi></template>
       <template v-if="mayChange" #acts="{ line }">
         <UiButton size="sm" variant="ghost" @click="ask(line.place)">{{ t('app.edit') }}</UiButton>
         <UiButton size="sm" variant="ghost" @click="drop(line)">{{ t('legal.filing.forms.remove') }}</UiButton>
