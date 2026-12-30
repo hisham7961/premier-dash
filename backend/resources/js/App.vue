@@ -147,6 +147,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell__pages { flex: 1; min-width: 0; }
 .shell__row > #row-pages:not(:empty) { flex: 1; min-width: 0; }
 .shell__marks { display: flex; flex: none; margin-inline-start: auto; }
+.shell__marks > :not(:empty) { display: flex; align-items: center; }
 /* What can be done on the page. Where the pages of the area leave it no room it has a row of its own. */
 .shell__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); max-width: 100%; }
 .shell__acts:not(:has(*)) { display: none; }

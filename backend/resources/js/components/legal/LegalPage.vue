@@ -156,6 +156,14 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
       </PageHeader>
     </div>
 
+    <!-- They have their place in the bar while the company is on its way, or the page would go down a row under whoever reads it. -->
+    <div v-if="(!waiting || waiting === 'loading') && (entity || period || narrows.length > 0 || $slots.choices)" class="choices">
+      <EntityPicker v-if="entity" :several="several" :coming="waiting === 'loading'" />
+      <PeriodPicker v-if="period" />
+      <ViewPicker v-if="narrows.length > 0" :follows="narrows" />
+      <slot v-if="!waiting" name="choices" />
+    </div>
+
     <StateBlock
       v-if="waiting"
       :state="waiting"
@@ -168,13 +176,6 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
     </StateBlock>
 
     <template v-else>
-      <div v-if="entity || period || narrows.length > 0 || $slots.choices" class="choices">
-        <EntityPicker v-if="entity" :several="several" />
-        <PeriodPicker v-if="period" />
-        <ViewPicker v-if="narrows.length > 0" :follows="narrows" />
-        <slot name="choices" />
-      </div>
-
       <StateBlock v-if="isOff" state="off" :body="t('states.offBody')" />
       <template v-else>
         <slot />
