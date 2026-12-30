@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36752,
-    "web_count": 33846,
+    "count": 36753,
+    "web_count": 33847,
     "handset_count": 22786,
     "keys": [
         "abc.bandCount",
@@ -26128,6 +26128,7 @@
         "strategy.guard.remedies.next",
         "strategy.guard.remedies.noDay",
         "strategy.guard.remedies.none",
+        "strategy.guard.remedies.onTheWay",
         "strategy.guard.remedies.read",
         "strategy.guard.remedies.state",
         "strategy.guard.remedies.states.approved",
