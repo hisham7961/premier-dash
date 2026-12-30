@@ -1,6 +1,7 @@
 <script setup>
 /*
- * One question to an adviser: the record as they are shown it, and what they say of it.
+ * One question to an adviser. The question leads, with its days and the record it is about; beside it, on lime, it is answered. Once it is
+ * answered the answer takes that place and is read first, on the hue of what it says.
  *
  * What goes back with the answer is the fingerprint of the version on this page, so an answer to a
  * record that has moved meanwhile is refused and not kept under the wrong version. Accepting the
@@ -8,24 +9,26 @@
  * and rests on a professional standing that is on record and on somebody's word whose account it is.
  */
 import { computed, ref, watch } from 'vue';
-import AlertBanner from '../../components/AlertBanner.vue';
+import AskedDays from '../../components/legal/portal/AskedDays.vue';
 import ChoiceList from '../../components/legal/guardrails/ChoiceList.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import FactList from '../../components/legal/FactList.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
-import PageSection from '../../components/PageSection.vue';
 import PortalFrame from '../../components/legal/portal/PortalFrame.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiTextArea from '../../components/UiTextArea.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../lib/format.js';
+import { hueOfVerdict, standsBehind } from '../../components/legal/portal/verdicts.js';
+import { isolateFigures } from '../../components/figureText.js';
 import { myEngagement as api } from '../../api/endpoints.js';
 import { raising } from '../../components/legal/portal/raising.js';
-import { recordLine, recordName, recordPath, reviewStanding } from '../../lib/advice.js';
+import { recordLine, recordName, recordPath } from '../../lib/advice.js';
 import { useAct } from '../../composables/useAct.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useDownload } from '../../composables/useDownload.js';
@@ -54,30 +57,26 @@ const dialog = useDialog(() => {});
 const day = (value) => formatDate(value, locale.value);
 const when = (value) => formatDateTime(value, locale.value);
 const title = computed(() => (review.value ? recordName(review.value.subject, { t, locale: locale.value }) : t('legal.portal.review.one')));
-const standing = computed(() => reviewStanding(review.value, locale.value, t('legal.portal.reviews.yours')));
 const page = computed(() => opens(recordPath(review.value.subject, mine.entityId.value)));
 
-/** Once it is answered the answer is what stands here, and the question is one of the facts beside it. */
 const isAnswered = computed(() => review.value.verdict !== null);
-const notes = computed(() => (isAnswered.value
-    ? [
-        t('legal.portal.reviews.answered', { date: when(review.value.answered_at) }),
-        review.value.signed_as && t('legal.adviser.signedAs', { as: asWritten(review.value.signed_as) }),
-        review.value.vouched && t('legal.adviser.vouchedBy', { who: asWritten(review.value.vouched.by), date: day(review.value.vouched.at) }),
-        inLocale(review.value.signed_before_vouching, 'text', locale.value),
-        inLocale(review.value.given_outside, 'text', locale.value),
-        inLocale(meta.value.verdicts, 'text', locale.value),
-    ]
-    : [inLocale(review.value.taken_back_because, 'text', locale.value)]).filter(Boolean));
+/** Neither answered nor theirs to answer: what became of it stands over the question, and nothing beside it. */
+const isTakenBack = computed(() => !isAnswered.value && !review.value.may_answer && cannotAnswer.value.length === 0);
+const asked = computed(() => isolateFigures(t('legal.adviser.askedBy', { who: asWritten(review.value.asked_by), date: day(review.value.asked_at) })));
+const wanted = computed(() => (review.value.wanted_by ? isolateFigures(t('legal.adviser.wantedBy', { date: day(review.value.wanted_by) })) : null));
 
 const facts = computed(() => [
-    { key: 'question', label: t('legal.portal.review.question'), value: isAnswered.value ? review.value.question : null },
     { key: 'what', label: t('legal.portal.review.what'), value: recordLine(review.value.subject, { t, locale: locale.value }), sentence: true },
-    { key: 'by', label: t('legal.portal.review.askedBy'), value: t('legal.adviser.byOn', { who: asWritten(review.value.asked_by), at: day(review.value.asked_at) }), sentence: true },
-    { key: 'wanted', label: t('legal.adviser.ask.wantedBy'), value: review.value.wanted_by && day(review.value.wanted_by) },
     // The first characters of the digest are enough to tell two versions apart by eye.
     review.value.state !== 'withdrawn' && { key: 'version', label: t(isAnswered.value ? 'legal.portal.review.answeredVersion' : 'legal.portal.review.seen'), value: (review.value.versions.answered ?? review.value.versions.now)?.slice(0, 12), note: t('legal.portal.review.seenNote'), mono: true },
 ].filter(Boolean));
+/** The record is no longer the one that was asked about, or that was answered. */
+const movedOn = computed(() => {
+    const { versions, state, needs_a_signature: signs } = review.value;
+    if (versions.moved_since_answered) return ['movedAnswered', 'movedAnsweredBody'];
+
+    return state === 'open' && versions.moved_since_asked ? ['movedAsked', signs ? 'movedAskedSigned' : 'movedAskedBody'] : null;
+});
 
 /* ── The answer ────────────────────────────────────────────────────────────────────────── */
 
@@ -136,56 +135,87 @@ async function readAgain() {
   <PortalFrame v-if="missing" :title="t('legal.portal.review.one')" :mine="mine">
     <StateBlock state="empty" :title="t('legal.portal.review.notFound')" :body="t('legal.portal.review.notFoundBody')" :retryable="false" />
   </PortalFrame>
-  <PortalFrame v-else :title="title" :mine="mine" :resource="record">
+  <PortalFrame v-else :title="title" :mine="mine" :resource="record" form="step">
     <template #actions>
       <UiButton v-if="review?.has_a_file && mine.engagement.value.copies" variant="secondary" :loading="fetching !== null" @click="download(() => api.reviewFile(mine.entityId.value, id), 'report')">{{ t('legal.portal.review.file') }}</UiButton>
       <UiButton v-if="review?.state === 'open'" variant="secondary" :loading="dialog.opening.value !== null" @click="dialog.ask(raising({ t, locale, entity: mine.entityId.value, about: review.subject }))">{{ t('legal.portal.ask.title') }}</UiButton>
     </template>
 
-    <StandingLead
-      :label="t(isAnswered ? 'legal.portal.review.yourAnswer' : 'legal.portal.review.one')"
-      :standing="standing.state"
-      :tone="standing.tone"
-      :why="isAnswered ? review.remarks : review.question"
-      :notes="notes"
-    >
-      <template #answer>
-        <div class="under">
-          <DaysAway v-if="review.state === 'open' && review.wanted_by" :on="review.wanted_by" />
-          <router-link v-if="page" :to="page" class="under__link">{{ t('legal.portal.review.read') }}</router-link>
-        </div>
+    <Gripping form="step" :wide="review.may_answer ? 6 : 7" :beside-first="isAnswered">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="t('legal.portal.review.one')" :wide="12" :grips="grips" class="question">
+          <p v-if="review.state === 'open' && review.wanted_by" class="question__when"><DaysAway :on="review.wanted_by" /></p>
+          <template v-if="isTakenBack">
+            <p class="question__over">{{ inLocale(review.state_label, 'name', locale) }}</p>
+            <p v-if="review.taken_back_because" class="question__because">{{ inLocale(review.taken_back_because, 'text', locale) }}</p>
+          </template>
+          <p v-if="review.question" class="question__words"><bdi>{{ review.question }}</bdi></p>
+          <p v-else class="question__words">{{ title }}</p>
+          <AskedDays :from="review.asked_at" :begins="asked" :until="review.wanted_by" :ends="wanted" :settled="review.answered_at" :is-over="review.state !== 'open'" class="question__days" />
+          <FactList :facts="facts" />
+          <div v-if="movedOn" class="question__moved">
+            <p class="question__changed">{{ t(`legal.portal.review.${movedOn[0]}`) }}</p>
+            <p>{{ t(`legal.portal.review.${movedOn[1]}`) }}</p>
+          </div>
+          <template v-if="page" #foot><UiButton variant="secondary" :to="page">{{ t('legal.portal.review.read') }}</UiButton></template>
+        </Tile>
       </template>
-      <FactList :facts="facts" />
-    </StandingLead>
 
-    <AlertBanner v-if="review.versions.moved_since_answered" tone="warning" :title="t('legal.portal.review.movedAnswered')" :body="t('legal.portal.review.movedAnsweredBody')" />
-    <AlertBanner v-else-if="review.state === 'open' && review.versions.moved_since_asked" tone="warning" :title="t('legal.portal.review.movedAsked')" :body="t(review.needs_a_signature ? 'legal.portal.review.movedAskedSigned' : 'legal.portal.review.movedAskedBody')" />
+      <template v-if="!isTakenBack" #beside="{ grips }">
+        <Tile v-if="isAnswered" :hue="hueOfVerdict(review.verdict)" :title="t('legal.portal.review.yourAnswer')" :wide="12" :grips="grips" class="given">
+          <p class="given__word">{{ inLocale(review.verdict_label, 'name', locale) }}</p>
+          <p v-if="review.remarks" class="given__said"><bdi>{{ review.remarks }}</bdi></p>
+          <template #foot>
+            <div class="given__notes">
+              <p>{{ isolateFigures(t('legal.portal.reviews.answered', { date: when(review.answered_at) })) }}</p>
+              <p v-for="line in standsBehind(review, { t, locale })" :key="line">{{ isolateFigures(line) }}</p>
+              <p>{{ inLocale(meta.verdicts, 'text', locale) }}</p>
+            </div>
+          </template>
+        </Tile>
 
-    <AlertBanner v-if="cannotAnswer.length > 0" tone="warning" :title="t('legal.portal.review.closed')" :body="cannotAnswer.join(' ')" />
-    <PageSection v-if="review.may_answer" :title="t('legal.portal.review.answer')" :subtitle="inLocale(meta.verdicts, 'text', locale)">
-      <form class="answer" @submit.prevent="answer">
-        <ChoiceList v-model="verdict" :legend="t('legal.portal.review.verdicts')" :options="verdicts" />
-        <UiField :label="t('legal.portal.review.remarks')" for-id="review-remarks" :required="verdict === 'queried'" :hint="t('legal.portal.review.remarksHint')">
-          <UiTextArea id="review-remarks" v-model="remarks" :rows="4" />
-        </UiField>
-        <p v-if="signing" class="answer__note">{{ t('legal.portal.review.signNote') }}</p>
-        <RefusalNote :reasons="refusals" />
-        <div class="answer__acts">
-          <UiButton type="submit" variant="primary" :loading="busy" :disabled="verdict === null">{{ t(signing ? 'legal.portal.review.signIt' : 'legal.portal.review.send') }}</UiButton>
-          <UiButton v-if="moved" variant="secondary" @click="readAgain">{{ t('legal.portal.review.readAgain') }}</UiButton>
-        </div>
-      </form>
-    </PageSection>
+        <Tile v-else-if="review.may_answer" rank="signal" :title="t('legal.portal.reviews.open')" :wide="12" :grips="grips">
+          <form class="answer" @submit.prevent="answer">
+            <ChoiceList v-model="verdict" :legend="t('legal.portal.review.verdicts')" :options="verdicts" class="answer__choices" />
+            <UiField :label="t('legal.portal.review.remarks')" for-id="review-remarks" :required="verdict === 'queried'" :hint="t('legal.portal.review.remarksHint')">
+              <UiTextArea id="review-remarks" v-model="remarks" :rows="4" />
+            </UiField>
+            <RefusalNote :reasons="refusals" />
+            <div class="answer__acts">
+              <UiButton type="submit" variant="primary" :loading="busy" :disabled="verdict === null">{{ t(signing ? 'legal.portal.review.signIt' : 'legal.portal.review.send') }}</UiButton>
+              <UiButton v-if="moved" variant="secondary" @click="readAgain">{{ t('legal.portal.review.readAgain') }}</UiButton>
+              <p>{{ signing ? t('legal.portal.review.signNote') : inLocale(meta.verdicts, 'text', locale) }}</p>
+            </div>
+          </form>
+        </Tile>
+
+        <Tile v-else hue="amber" :title="t('legal.portal.review.closed')" :wide="12" :grips="grips" class="given">
+          <p v-for="line in cannotAnswer" :key="line" class="given__said">{{ line }}</p>
+        </Tile>
+      </template>
+    </Gripping>
 
     <LegalDialog :dialog="dialog" />
   </PortalFrame>
 </template>
 
 <style scoped>
-.under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); }
-.under:empty { display: none; }
-.under__link { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.answer { display: grid; gap: var(--space-4); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.answer__note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.answer__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.question p, .given p, .answer p { margin: 0; overflow-wrap: anywhere; }
+.question .question__words { max-inline-size: 30ch; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: pretty; }
+.question .question__when { margin-block-end: var(--space-2); }
+.question__when :deep(*) { font-size: var(--type-3); }
+.question .question__over { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.question .question__because { margin-block-start: var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
+.question__over ~ .question__words { margin-block-start: var(--space-5); font-size: var(--type-4); font-weight: var(--weight-name); }
+.question__days { margin-block: var(--space-6) var(--space-5); }
+.question__moved { display: grid; gap: var(--space-1); margin-block-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.question .question__changed { font-weight: var(--weight-name); color: var(--amber-ink); }
+.given .given__word { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
+.given .given__said { margin-block-start: var(--space-4); max-inline-size: 46rem; font-size: var(--type-3); line-height: var(--leading-body); white-space: pre-line; }
+.given__notes { display: grid; gap: var(--space-1); max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.answer { display: grid; gap: var(--space-4); }
+.answer__choices { --card: 100%; }
+.answer__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.answer__acts p { flex: 1 1 14rem; font-size: var(--type-1); line-height: var(--leading-body); }
+@media (max-width: 640px) { .question .question__words { font-size: var(--type-4); } .given .given__word { font-size: var(--type-5); } }
 </style>

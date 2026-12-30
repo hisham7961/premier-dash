@@ -71,7 +71,7 @@ this list was not needed by the first eighteen pages.
 - A part of a record that belongs to it alone draws its own `SheetPart`, so the page is a list of parts.
 - A table within a part is `flush`. A short part whose name fits beside it is `beside`.
 - The facts nobody decides by stand in the margin (`FactList`), and drop under the sheet in a narrow place.
-- A record whose first answer is a standing and not a figure (a review, a run of the officer) opens with `StandingLead`
+- A record whose first answer is a standing and not a figure (a review, a run of the officer) opens with that word at the size of a figure on a `Tile` of its hue
   over the sheet, and what it could not find out is the first part under it.
 
 ### 3. A paper to be read
@@ -112,7 +112,7 @@ Where no day is known the slot says so in words. Many days together are an agend
 | The page and its head | `LegalPage` (`record` for a record), `LegalNav` round it, `LegalTrail` within it |
 | The day that comes next, over a list | `DayLead` |
 | A figure over a list, with what it is made of | `layout/LeadArea`; its facts take `to` and `tone` |
-| A standing in words over a page | `StandingLead` |
+| A standing in words over a page | `Tile` in the hue of the standing |
 | A list with a count, lenses and a bar | `LegalRegister`, `FilterBar`; over every company `layout/Register` |
 | The first cell of a row | `NameCell` |
 | The papers something rests on | `compliance/EvidenceList`; no ground and no line of their own |
@@ -122,7 +122,7 @@ Where no day is known the slot says so in words. Many days together are an agend
 | Rows that open where they stand | `OpeningRows`, `FoldedPart`, `compliance/FoldedRow` |
 | Facts of a record | `FactList` in the margin of the sheet |
 | A clause and what is said beside it | `ReadList`, `ReadRow`, `QuoteText` |
-| Rates and rules in force | `RatesTable`, `LegalBasis` |
+| Rates and rules in force | `LegalBasis` |
 | A record that is on its way, missing or closed to the reader | `RecordState`, `ResourceState` |
 | Nothing here yet, and what to do first | `NothingYet` in a page, `StateBlock` in a list |
 | What is said once under a list | `ListNotes`, `useUsualState`, `useQuietColumns`, `NoneIn` |
