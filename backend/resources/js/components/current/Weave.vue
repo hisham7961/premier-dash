@@ -79,7 +79,7 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
     </details>
   </figure>
   <figure v-else :class="{ 'weave--slim': slim }" class="weave" :style="{ blockSize: `${woven.height}px` }" :aria-label="label" @pointerleave="near = null; nearState = null">
-    <svg :width="width" :height="woven.height" :viewBox="`0 0 ${width} ${woven.height}`" aria-hidden="true">
+    <svg class="fits" :width="width" :height="woven.height" :viewBox="`0 0 ${width} ${woven.height}`" aria-hidden="true">
       <g :transform="isRtl ? `translate(${width} 0) scale(-1 1)` : null">
         <g v-for="(one, n) in woven.paths" :key="one.key" class="weave__thread" :class="{ 'is-quiet': quiet(one), 'is-lit': one.key === near }" :style="{ '--n': n }" @pointerenter="near = one.key">
           <path :d="one.d" :stroke="`var(--${one.gate.hue}-hue)`" :stroke-width="woven.thick - (slim ? 1.5 : 2.5)" :stroke-dasharray="one.gate.isUnsure ? '3 5' : null" />
@@ -117,7 +117,7 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
 .weave summary span { min-inline-size: 5.5em; font-weight: var(--weight-name); }
 .weave summary i { inline-size: 11px; block-size: 22px; border-radius: var(--corner-mark); background: var(--of); }
 .weave summary i.is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 5px); }
-.weave--listed li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: var(--space-2) 14px; font-size: var(--type-1); line-height: var(--leading-head); }
+.weave--listed li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: var(--space-2) var(--space-4); font-size: var(--type-1); line-height: var(--leading-head); }
 .weave--listed li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block: 10px; inline-size: 4px; border-radius: 2px; background: var(--of); }
 .weave--listed li :is(a, span) { color: var(--text); }
 .weave--listed li a { text-decoration: none; }

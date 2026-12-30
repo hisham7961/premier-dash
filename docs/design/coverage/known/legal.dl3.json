@@ -390,6 +390,45 @@
       "page": "legal.entity",
       "what": "^POST /ai/conversations/ask\\?companies\\[\\]=1 with \\{\"context\":\\{\"id\":\"1\",\"kind\":\"legal_entity\".*\"intent\":\"due\"\\}",
       "why": "The question what is due stands among the questions the assistant offers about the company, on every part of its record, and asks the same; the tour pressed another of them on this part."
+    },
+    {
+      "page": "legal.data-room",
+      "what": "^(المستلم|For whom)$",
+      "why": "Whom the room is for stands in the line under its name, as \"المستلم: \" or \"For \" with the name after it, in place of a label over a field."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^(الفقرة #|لديك تغييرات لم تُحفظ\\.|بيان ما تستند إليه|اختر مستنداً)$|^\"(نقل إلى أعلى|نقل إلى أسفل|حذف: الفقرة \\d+|إزالة هذا المصدر|بيان ما تستند إليه|إضافة فقرة|الخروج دون حفظ|حفظ كنسخة جديدة|اعتماد هذا المصدر)\" \\(button\\)|^\"(الفقرة 1: نوع الفقرة|النص \\(بالعربية\\)|النص \\(بالإنجليزية\\)|المصدر|المستند)\" \\((choice|long text)\\)",
+      "after": "كتابة الرد",
+      "why": "The reply is written in the same place and opens on the same press; pressed by hand on this letter at 1440 and 390 it shows every paragraph with its kind, both languages, what it rests on, the ways to move and take out, to leave and to save. The round of the run did not have it open here."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^\\d \"(الفقرة|مواضع لم تُكتب بعد)\" stands|^20\\d\\d-\\d\\d-\\d\\d \"بالإشارة إلى كتابكم",
+      "why": "The number of a paragraph of the reply and the two days its first sentence names, read while the reply was open; the round of the run did not have it open here, and by hand it opens with all of them."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^\"المستند\" does not offer ",
+      "after": "اختيار مستنده",
+      "why": "Both releases were opened side by side by hand: the choice offers the same 32 papers in both, beginning with the same ones."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^(With reference to your letter EX/|Our trade licence No\\. EX-|The audited statements for # were signed)",
+      "after": "الإنجليزية",
+      "why": "The English of the reply stands behind the same choice of language; pressed by hand on this letter, all three sentences are there."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^(هذه النسخة # |# مواضع لم تُكتب بعد|السادة مكتب الضرائب|بالإشارة إلى كتابكم رقم|الرسالة التي نرد عليها|طلبتم ما يلي|Please provide the audited financial|لم يُكتب بعد: جوابنا|Kindly submit a copy|نرفق لكم: الرخصة|وتفضلوا بقبول)|^\"العودة إلى الأخيرة\" \\(button\\)",
+      "after": "قراءة",
+      "why": "An older version of the reply is read from the list of versions, as before; opened by hand on this letter it shows its number beside the latest, its sentences with what they rest on, what is not written yet, and the way back."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^(1|2|2025) \"(صفحة سطر|هذه النسخة وآخر نسخة هي|النسخة كتبها Owner في|الفقرة|The audited statements for were signed on time|طلبتم ما يلي «Please provide|القوائم المالية المدققة لعام النسخة|Please provide the audited financial|الرخصة التجارية النسخة)",
+      "why": "The figures inside the reply and its older versions, told again each time one of them is opened; by hand on this letter both open with all of them."
     }
   ]
 }

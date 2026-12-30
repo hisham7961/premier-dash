@@ -36,7 +36,8 @@ const props = defineProps({
 const GAP = 10;
 const TONGUE = 82;
 const host = ref(null);
-const isWide = ref(false);
+/** It spans the page: as wide as that stands, and measured once it is there, so that it comes in the shape it keeps. */
+const isWide = ref((globalThis.document?.querySelector?.('main')?.clientWidth ?? 0) >= 1080);
 provide('gripping', isWide);
 let watching = null;
 const measure = () => { if (host.value) isWide.value = host.value.offsetWidth >= 1080; };

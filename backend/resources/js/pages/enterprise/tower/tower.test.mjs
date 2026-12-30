@@ -67,6 +67,26 @@ test('weights are read with their history, and only those of the tower stand the
     page.close();
 });
 
+test('the kinds of company are weighed under each other out of the same areas, each with a way to propose others', async () => {
+    const part = (key, weight) => ({ key, name: `Area ${key}`, name_ar: `قسم ${key}`, weight });
+    const kind = (key, name, ...parts) => model({ key: `tower.health.${key}`, name, version: 1, history: [], parts });
+    const page = await open('tower/weights', { [models]: { data: [kind('holding', 'A holding', part('money', '3'), part('law', '2')), kind('goods', 'It sells goods', part('money', '3'), part('law', '1'), part('shop', '4')), model()] } });
+
+    has(page, ['Health of a company, by its kind', 'A holding', 'It sells goods', 'Area shop', 'How soon it matters']);
+    assert.equal(read(page).split('A score is told when at least 50%').length - 1, 2, 'what the kinds say alike is said once for them, and once for the other score');
+    assert.equal(read(page).split('Propose other weights').length - 1, 3);
+    page.close();
+});
+
+test('a matter that one alone tells is not told twice on its page', async () => {
+    const own = seen('guard.incident:3', 'The guardians', { title: said('The invented fall'), says: said('It fell twice.') });
+    const page = await open('tower/alerts/guard.incident-3', { [at]: alert({ told: [own] }) });
+
+    assert.equal(read(page).split('It fell twice.').length - 1, 1);
+    has(page, ['The guardians']);
+    page.close();
+});
+
 test('other weights are proposed with why, and one that waits is not proposed over', async () => {
     const sent = [];
     const answers = { [models]: { data: [model()] }, [`POST ${models}/tower.priority/proposals`]: ({ body }) => { sent.push(body); return { data: {} }; } };

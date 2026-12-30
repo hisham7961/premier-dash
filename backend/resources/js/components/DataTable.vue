@@ -215,7 +215,8 @@ function ariaSort(column) {
                                 <UiIcon :name="direction === 'asc' ? 'sortUp' : 'sortDown'" :size="14" />
                             </span>
                         </button>
-                        <template v-else>{{ column.label }}</template>
+                        <template v-else-if="column.label">{{ column.label }}</template>
+                        <span v-else class="sr-only">{{ t('table.acts') }}</span>
                     </th>
                 </tr>
             </thead>
@@ -512,7 +513,7 @@ function ariaSort(column) {
     /* A cell of several parts, such as a state and what is missing: one that has no room beside the
        others takes a line of its own, and a state longer than the row goes on in a second line. */
     .table td:has(> * + *) { flex-wrap: wrap; row-gap: var(--space-1); }
-    .table td:not(.td--primary):has(> * + *) > :deep(*) { margin-inline-start: auto; }
+    .table td:not(.td--primary) > :deep(:not(:only-child)) { margin-inline-start: auto; }
     /* A figure and its unit keep together at the far end. */
     .table td.num:not(.td--primary) > :deep(*) { margin-inline: 0; }
     .table td.num:not(.td--primary)::before { margin-inline-end: auto; }

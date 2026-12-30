@@ -7,6 +7,8 @@
  * whole it is counted in; a bar with a goal of its own lies on the way to that, with a mark where it began and hatched as far as it
  * is expected to come. What a figure was before is the thin bar under it.
  *
+ * With `isPast` a bar may go beyond its goal: the mark then stands where the goal was, and what lies behind it takes the colour of `beyond`.
+ *
  * `bars`: { key, title, value, link, says?, before?, was?, hue?, of?, from?, soon?, isSaid? }, the first four as the server gives them.
  */
 import { computed } from 'vue';
@@ -18,6 +20,7 @@ import ChangeBadge from '../../ChangeBadge.vue';
 import { formatList } from '../../../lib/format.js';
 import { isRange, rangeOf } from '../../../lib/metric.js';
 import { lengthOf, longestOf, placeOf, written } from '../../../lib/enterprise/figures.js';
+import { shortName } from '../../../lib/enterprise/named.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -36,11 +39,13 @@ const say = (metric) => written(metric, { t, tn, locale: locale.value });
 const endsOf = (metric) => { const { low, high } = rangeOf(metric); return [low, high].map((value) => ({ state: 'ok', value })); };
 const longest = computed(() => (props.of ? placeOf(props.of) : longestOf(props.bars.flatMap(({ value, was = null }) => (isRange(value) ? endsOf(value) : [value, was])))));
 const all = computed(() => props.bars.map((one) => {
-    const own = one.of ? placeOf(one.of) : longest.value;
+    const goal = one.of ? placeOf(one.of) : null;
+    const isPast = one.isPast === true && goal > 0 && placeOf(one.value) > goal;
+    const own = isPast ? placeOf(one.value) : goal ?? longest.value;
     const [low, high] = isRange(one.value) ? endsOf(one.value) : [one.value, one.soon ?? null];
     const long = (metric) => { const length = lengthOf(metric, own); return length === null ? null : Math.min(100, length); };
 
-    return { ...one, name: sentenceOf(one.title?.said ?? one.title, locale.value) ?? String(one.title ?? ''), length: long(low), open: long(high), begins: placeOf(one.from ?? null) > 0 ? long(one.from) : null, was: one.was ? long(one.was) : null, isBelow: placeOf(one.value) < 0 };
+    return { ...one, name: sentenceOf(one.title?.said ?? one.title, locale.value) ?? String(one.title ?? ''), length: long(low), open: long(high), reach: isPast ? (goal / own) * 100 : null, begins: placeOf(one.from ?? null) > 0 ? long(one.from) : null, was: one.was ? long(one.was) : null, isBelow: placeOf(one.value) < 0 };
 }));
 /** Two and more with nothing at all are named in one line. */
 const nothings = computed(() => { const none = all.value.filter(({ value }) => placeOf(value) === 0); return none.length > 1 ? none : []; });
@@ -57,6 +62,7 @@ const shown = computed(() => all.value.filter((one) => !nothings.value.includes(
         <span class="long__track" :class="[one.hue ? `hue-${one.hue}` : null, { 'long__track--none': one.length === null, 'long__track--of': (of || one.of) && one.length !== null, 'long__track--was': one.was != null }]" aria-hidden="true">
           <i v-if="one.open !== null && one.open > (one.length ?? 0)" class="is-open" :style="{ inlineSize: `${one.open}%` }" />
           <i v-if="one.length > 0" :class="{ 'is-below': one.isBelow }" :style="{ inlineSize: `${Math.max(1.5, one.length)}%` }" />
+          <i v-if="one.reach !== null" class="is-past" :class="`hue-${one.beyond ?? 'coral'}`" :style="{ insetInlineStart: `${one.reach}%` }" />
           <i v-if="one.begins !== null" class="is-from" :style="{ insetInlineStart: `${one.begins}%` }" />
           <i v-if="one.was != null" class="is-was" :style="{ inlineSize: `${Math.max(1.5, one.was)}%` }" />
         </span>
@@ -65,7 +71,7 @@ const shown = computed(() => all.value.filter((one) => !nothings.value.includes(
     </ol>
     <p v-if="nothings.length > 0" class="long__none">{{ t('enterprise.ground.noneOf', { names: isolateFigures(formatList(nothings.map(({ name }) => name), locale)) }) }}</p>
     <p v-if="unknown.length > 0" class="long__none long__unknown"><i aria-hidden="true" />{{ t('enterprise.ground.notKnownOf', { names: isolateFigures(formatList(unknown.map(({ name }) => name), locale)) }) }}</p>
-    <WhyMissing v-if="!bare" :figures="all.map(({ name, value }) => ({ label: name, metric: value }))" />
+    <WhyMissing v-if="!bare" :figures="all.map(({ name, value }) => ({ label: shortName(name), metric: value }))" />
   </div>
 </template>
 
@@ -88,8 +94,9 @@ const shown = computed(() => all.value.filter((one) => !nothings.value.includes(
 .long__track { position: relative; block-size: 30px; }
 .long__track--of { border-radius: var(--corner-inner); background: var(--rest); }
 .long__track i.is-open { position: absolute; inset-block: 0; inset-inline-start: 0; background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 7px); }
-.long__track i:not(.is-open, .is-from, .is-was) { position: relative; }
+.long__track i:not(.is-open, .is-from, .is-was, .is-past) { position: relative; }
 .long__track i.is-from { position: absolute; inset-block: calc(-1 * var(--space-1)); inline-size: 2px; block-size: auto; border-radius: 0; background: var(--text); }
+.long__track i.is-past { position: absolute; inset-block: 0; inset-inline-end: 0; block-size: auto; border-start-start-radius: 0; border-end-start-radius: 0; border-inline-start: 3px solid var(--text); background: var(--hue); }
 .long__track--was { display: grid; grid-template-rows: 1fr auto; gap: var(--space-1); }
 .long__track i.is-was { block-size: 6px; border-radius: var(--corner-mark); background: var(--text-3); }
 .long__track i { display: block; block-size: 100%; border-radius: var(--corner-inner); background: var(--hue); }

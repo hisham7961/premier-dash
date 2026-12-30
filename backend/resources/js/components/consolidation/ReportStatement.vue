@@ -66,7 +66,7 @@ const rows = computed(() => {
 
 const open = reactive(new Set());
 const turn = (id) => { if (open.has(id)) open.delete(id); else open.add(id); };
-const isNought = (row, id) => id !== 'amount' && row.level !== 'total' && row[id] != null && decimalSign(row[id]) === 0;
+const isNought = (row, id) => id !== 'amount' && row[id] != null && decimalSign(row[id]) === 0;
 </script>
 
 <template>
@@ -129,7 +129,7 @@ html[dir='rtl'] .line__mark { rotate: 90deg; }
 .line__bed i { display: block; min-inline-size: 3px; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--hue-lit), var(--hue)); }
 .line__why { display: block; max-inline-size: 60ch; margin-inline-start: var(--space-5); font-size: var(--type-1); color: var(--text-3); }
 
-.is-total > * { font-weight: var(--weight-name) !important; border-block-start: 1px solid var(--edge); padding-block: var(--space-3) !important; }
+.is-total > * { font-weight: var(--weight-name) !important; padding-block: var(--space-4) var(--space-3) !important; }
 .is-total .paper__name { font-size: var(--type-2); }
 /* What stands on the dark band is all in its ink, the end of a figure too. */
 .is-answer { --text-2: var(--on-bone); --text-3: color-mix(in srgb, var(--on-bone) 80%, var(--bone)); }
@@ -155,7 +155,7 @@ html[dir='rtl'] .line__mark { rotate: 90deg; }
     .line__code { display: none; }
     .line__bed { margin-block: var(--space-1) var(--space-2); }
     .is-heading .paper__name { padding-block-start: var(--space-4) !important; }
-    .is-total { padding-block: var(--space-3) !important; border-block-start: 1px solid var(--edge); }
+    .is-total { padding-block: var(--space-4) var(--space-3) !important; }
     .is-open, .is-parts { background: var(--up); }
     .paper .is-parts { display: block; padding-block-end: var(--space-3); border-end-start-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); }
     .is-open { border-start-start-radius: var(--corner-inner); border-start-end-radius: var(--corner-inner); }

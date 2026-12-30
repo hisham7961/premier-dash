@@ -71,8 +71,8 @@ const amounts = computed(() => {
 
     return rows.value.filter((row) => share(row) !== null).map((row) => ({ id: row.id, share: share(row), said: called(row) ?? said(row) })).sort((a, b) => b.share - a.share);
 });
-/** How much of what the last run looked at is still open. */
-const reach = computed(() => (state.value === 'open' && !filters.value.year && meta.value.looked_at?.examined > 0 ? Math.min(1, meta.value.total / meta.value.looked_at.examined) : null));
+/** How much of what the last run looked at is still open. Of a year the server sends both over the days of that year. */
+const reach = computed(() => (state.value === 'open' && meta.value.looked_at?.examined > 0 ? Math.min(1, meta.value.total / meta.value.looked_at.examined) : null));
 
 const columns = computed(() => [
     { key: 'record', label: t(naming.value), primary: true, prose: true },
@@ -153,8 +153,8 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .push { margin-block-start: auto; }
 .amounts { display: flex; align-items: flex-end; gap: var(--space-1); block-size: 150px; padding-block-start: var(--space-4); }
-.amounts i { flex: 1; max-inline-size: 60px; border-radius: var(--corner-mark); background: var(--amber-fill); }
-.reach { block-size: 44px; overflow: hidden; border-radius: var(--corner-small); background: var(--sky-hue); }
+.amounts i { flex: 1; max-inline-size: 120px; border-radius: var(--corner-mark); background: var(--amber-fill); }
+.reach { flex: 1 1 44px; min-block-size: 44px; max-block-size: 120px; overflow: hidden; border-radius: var(--corner-small); background: var(--sky-hue); }
 .reach i { display: block; block-size: 100%; background: var(--amber-hue); }
 .reach__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-2); padding-block-start: var(--space-4); font-size: var(--type-1); color: var(--text-2); }
 .reach__key span { display: inline-flex; align-items: center; gap: var(--space-2); }

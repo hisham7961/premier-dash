@@ -12,7 +12,7 @@
     <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset("resources/fonts/alexandria/{$script}.woff2") }}" crossorigin>
     @endforeach
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/first.js', 'resources/js/app.js'])
 </head>
 <body>
     {{-- The boot payload rides on the element rather than in an inline script: the content

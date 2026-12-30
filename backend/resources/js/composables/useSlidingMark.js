@@ -52,5 +52,6 @@ export function useSlidingMark(row, mark, chosen, selector) {
         lay(true);
     });
 
-    return { place, ready };
+    /** Where the row lays its choices out anew and stays as wide as it was, it says so itself. */
+    return { place, ready, again: () => lay(false) };
 }

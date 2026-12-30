@@ -25,7 +25,7 @@ import UiIcon from '../../components/UiIcon.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { amidLine, asWritten, inLocale } from '../../lib/bilingual.js';
 import { asCell, companyOptions, GOVERNS, inSentence, PAPER_PAGES, said } from '../../lib/consolidation.js';
 import { formatDate, formatDateRange, formatFacts, formatList, formatNumber } from '../../lib/format.js';
 import { useDialog } from '../../composables/useDialog.js';
@@ -60,7 +60,7 @@ const isMissing = computed(() => leads.value && report.value === null && !['idle
 const { falls, words } = useGroupFalls(report);
 const totalOf = (what) => report.value?.totals?.find((total) => total.what.code === what);
 const facts = computed(() => ['income', 'net_worth'].map(totalOf).filter(Boolean).map((total) => ({ key: total.what.code, label: said(total.what, locale.value), metric: total.all })));
-const finding = computed(() => formatFacts([said(latest.value.kind, locale.value), latest.value.is_complete ? null : t('consolidation.report.incomplete')], locale.value));
+const finding = computed(() => formatFacts([said(latest.value.kind, locale.value), latest.value.is_complete ? null : amidLine(t('consolidation.report.incomplete'))], locale.value));
 
 /* ── What there is to ask for ── */
 const formal = computed(() => group.value.can_be_asked.formal);

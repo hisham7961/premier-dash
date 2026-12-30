@@ -37,6 +37,7 @@ import { hasDaysLeft, isLive, LINK_TONES, standingOf, stillAskedOf } from '../..
 import { isolateFigures } from '../../components/figureText.js';
 import { legalRooms as api } from '../../api/endpoints.js';
 import { roomFields } from '../../components/legal/rooms/roomFields.js';
+import { today } from '../../lib/legalRisk.js';
 import { useAct } from '../../composables/useAct.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useRecordResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
@@ -82,6 +83,9 @@ const facts = computed(() => [
     { key: 'purpose', label: t('legal.room.purpose'), value: room.value.purpose },
     { key: 'by', label: t('legal.room.madeBy'), value: room.value.made_by },
 ]);
+
+/** A room that is over is closed and not late: the day it was closed, early or on its last one. */
+const closedOn = computed(() => (!['over', 'ended'].includes(room.value.state) ? null : [room.value.ended_at ? today(new Date(room.value.ended_at)) : room.value.until, room.value.until].sort()[0]));
 
 /** The corner of the head: who has to answer, what comes next, or who came in. A room that went out to nobody has none. */
 const corner = computed(() => {
@@ -217,7 +221,7 @@ const looking = ref(false);
           <p>{{ name(room.zone_label) }}</p>
         </template>
         <template #facts><FactGrid :facts="facts" /></template>
-        <LifeSpan :from="room.from" :to="room.until" :near="3" :first-name="t('legal.room.from')" :last-name="t('legal.room.until')" />
+        <LifeSpan :from="room.from" :to="room.until" :near="3" :over="closedOn" :first-name="t('legal.room.from')" :last-name="t('legal.room.until')" />
         <template v-if="corner.title" #standing>
           <template v-if="corner.is === 'waits'">
             <p class="says"><bdi>{{ room.waiting.asked_by }}</bdi></p>

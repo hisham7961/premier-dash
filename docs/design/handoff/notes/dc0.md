@@ -82,3 +82,9 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 - `components/layout/Gripping.vue`: the corner a `step` gives away is cut from the box of what stands beside, so everything of the lead under it is pressed
   (`PDF` on `exports`). While something is open in that piece nothing is cut.
 - `components/ScopePill.vue`: `exports` and `dashboards` say and change whose figures they are of, as the release before did.
+- `abc`: the bars of the ranking wear the hue of their class, and the button of the drawing opens class, share and cumulative share as a table.
+- `legal.audit.year`: "The last run" stands under the coral block with how many checks could be made; where nothing waits the subtitle says it.
+- `ChecksSkyline.vue` grows with its piece (190 at least, 150 on a phone).
+- `figureText.js`: a number that belongs to a Latin name after "of" stays in it (`Box of 24`).
+- A date beside a matter says what it is: `decisions.filed`, `legal.closing.filedOn`.
+- `tools/line.mjs`: the parts of `components/legal/audit` and `components/legal/closing` and the three files of the closing still want their maker's words.

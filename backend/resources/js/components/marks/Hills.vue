@@ -25,7 +25,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
 
 <template>
   <div ref="host" class="hills">
-    <svg :width="width" :height="height" role="img" :aria-label="said">
+    <svg class="fits" :width="width" :height="height" role="img" :aria-label="said">
       <defs><linearGradient v-for="one in drawn" :id="`${id}-${one.i}`" :key="one.key" x1="0" y1="0" x2="0" y2="1" :class="`hue-${one.hue}`"><stop offset="0" stop-color="var(--hue)" stop-opacity=".95" /><stop offset="1" stop-color="var(--hue)" stop-opacity=".28" /></linearGradient></defs>
       <g v-for="one in drawn" :key="one.key" :class="`hue-${one.hue}`" class="hill" :style="{ '--i': one.i }">
         <path :d="`M${one.cx - one.r} ${height - 4}A${one.r} ${one.r} 0 0 1 ${one.cx + one.r} ${height - 4}Z`" :fill="`url(#${id}-${one.i})`" />

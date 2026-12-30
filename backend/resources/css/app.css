@@ -243,6 +243,10 @@ a:hover { text-decoration-color: currentColor; }
 :where(html[dir='rtl'] [dir='auto']:not(p, input, textarea, blockquote, pre, article)) { text-align: right; }
 :where(html[dir='ltr'] [dir='auto']:not(p, input, textarea, blockquote, pre, article)) { text-align: left; }
 
+/* The marks of a quotation open where its words begin, whatever the language of the page around it. */
+:where(blockquote, q, bdi):dir(ltr) { quotes: '\201C' '\201D'; }
+:where(blockquote, q, bdi):dir(rtl) { quotes: '\201D' '\201C'; }
+
 /*
  * A formatted date or time, which is not a number.
  *
@@ -353,6 +357,11 @@ details[open] > summary:focus ~ * { animation: come-to-light var(--time-base) va
 .t-label { font-size: var(--type-1); line-height: var(--leading-head); font-weight: 500; }
 .t-metric { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); }
 .t-overline { font-size: var(--type-0); line-height: var(--leading-head); font-weight: 500; }
+
+/* A drawing made for the width of its place fills that place at once, and is drawn anew for it in the same moment (`charts/width.js`). */
+svg.fits {
+    inline-size: 100%;
+}
 
 /* Directional glyphs mirror; logos, charts and numerals never do. */
 html[dir='rtl'] .mirror {

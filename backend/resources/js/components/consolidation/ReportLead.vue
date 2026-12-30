@@ -101,7 +101,7 @@ const ofOurs = computed(() => (Number(shared.value[0].value) / (Number(shared.va
       <Tile v-else hue="azure" :wide="12" :title="words.worth" :grips="grips">
         <p class="worth big"><FigureText :metric="metricOf('net_worth')" reason /></p>
         <Ring v-if="shared" class="worth__ring" :parts="shared" :label="words.worth" :size="196" :thick="34"><b class="num">{{ share(ofOurs) }}</b><span class="worth__of">{{ words.ours }}</span></Ring>
-        <template #foot><p class="whole"><UiIcon name="done" :size="18" />{{ word('whole') }}</p></template>
+        <template #foot><p class="worth__said"><UiIcon name="done" :size="18" />{{ word('whole') }}</p></template>
       </Tile>
     </template>
 
@@ -112,15 +112,15 @@ const ofOurs = computed(() => (Number(shared.value[0].value) / (Number(shared.va
 </template>
 
 <style scoped>
-.settled__dots { margin-block: auto; }
+.settled__dots { margin-block: auto; padding-block: var(--space-2); }
 .settled { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .settled__way { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-block-size: 40px; padding-inline: var(--space-4) var(--space-3); border-radius: var(--corner-pill); background: var(--control); color: inherit; font-weight: var(--weight-word); text-decoration: none; }
 a.settled__way:hover { text-decoration: underline; text-underline-offset: 4px; }
 .settled__way b { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .settled__all { min-block-size: 44px; padding-inline: var(--space-5); border: 0; border-radius: var(--corner-pill); background: var(--on); color: var(--off); font: inherit; font-size: var(--type-1); font-weight: var(--weight-word); cursor: pointer; }
 .worth { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); }
-.worth__ring { align-self: center; margin-block: auto; }
+.worth__ring { align-self: center; margin-block: var(--space-4) auto; }
 .worth__ring .worth__of { color: inherit; }
-.whole { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); }
+.worth__said { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); }
 .sides-of { margin-block-start: auto; }
 </style>

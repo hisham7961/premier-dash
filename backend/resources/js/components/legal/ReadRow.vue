@@ -4,7 +4,7 @@
  *
  * The clause keeps the wide column and is set to be read. In the narrow one before it stands what it was read as: its
  * name, what it comes to, how sure anybody is of it, and what may be done about it. In a narrow place the saying comes
- * first and the clause under it.
+ * first and the clause under it. Where no words were copied the name has the row, and the acts stand at its end.
  */
 import QuoteText from './QuoteText.vue';
 
@@ -16,7 +16,7 @@ defineProps({
 </script>
 
 <template>
-  <li class="read">
+  <li class="read" :class="{ 'read--bare': !passage.quote }">
     <div class="read__said">
       <h3 class="read__name" :class="{ 'read__name--quiet': $slots.value }">{{ name }}</h3>
       <p v-if="$slots.value" class="read__value"><slot name="value" /></p>
@@ -43,5 +43,8 @@ defineProps({
 @container (min-width: 40rem) {
     .read { grid-template-columns: minmax(12rem, 2fr) minmax(0, 5fr); grid-template-rows: auto 1fr; align-items: start; }
     .read__clause { grid-column: 2; grid-row: 1 / span 2; }
+    .read--bare { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-5); }
+    .read--bare .read__clause { grid-column: 1; grid-row: 2; }
+    .read--bare .read__acts { grid-column: 2; grid-row: 1 / span 2; justify-content: flex-end; }
 }
 </style>

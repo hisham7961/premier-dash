@@ -125,7 +125,7 @@ async function toggle(row) {
 .panel { inline-size: 100%; border-collapse: collapse; font-size: var(--type-1); }
 /*
  * No ruling between the lines: each keeps the height of a row of its own and its figure stands at the point, which is
- * what holds one apart from the next. The only hairline is the one under the head, and the stronger rule over a total.
+ * what holds one apart from the next. The only hairline is the one under the head of a narrow one; a total is told by its weight.
  */
 .panel :is(th, td) { padding-block: 0; padding-inline: 0 var(--space-4); block-size: 44px; text-align: start; font-weight: 400; vertical-align: middle; border-block: 0; }
 .panel thead th { block-size: 32px; border-block-end: 0; color: var(--text-3); font-size: var(--type-0); vertical-align: bottom; padding-block-end: var(--space-2); }
@@ -143,19 +143,17 @@ async function toggle(row) {
 .panel .panel__way { inline-size: 46%; padding-inline: var(--space-4) 0; }
 .is-total :is(th, .panel__figure:not(.panel__change)) { font-weight: var(--weight-figure); }
 .panel__move svg { display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.4em; fill: currentColor; }
-/* What the lines above come to: the one stronger rule a statement has. */
-.panel .is-total :is(th, td) { border-block-start: 0; }
-.panel button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.panel button { display: inline-flex; align-items: center; gap: var(--space-3); min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .panel button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
 /* A plus that becomes a minus: its upright turns until it lies on the other. */
-.panel button i { position: relative; flex: none; inline-size: 11px; block-size: 11px; color: var(--text-3); }
-.panel button i::before, .panel button i::after { content: ''; position: absolute; inset-inline: 0; inset-block-start: 5px; block-size: 1.5px; background: currentColor; transition: transform var(--time-quick) var(--spring); }
+.panel button i { position: relative; flex: none; inline-size: 12px; block-size: 12px; color: var(--text-3); }
+.panel button i::before, .panel button i::after { content: ''; position: absolute; inset-inline: 0; inset-block-start: 5px; block-size: 2px; background: currentColor; transition: transform var(--time-quick) var(--spring); }
 .panel button i::after { transform: rotate(90deg); }
 .panel button[aria-expanded='true'] i::after { transform: none; }
 @media (hover: hover) { .panel button:hover { text-decoration: underline; text-underline-offset: 4px; } }
-.panel tbody tr:not(.is-part) th > :is(span, a, small) { display: block; padding-inline-start: 19px; }
+.panel tbody tr:not(.is-part) th > :is(span, a, small) { display: block; padding-inline-start: var(--space-5); }
 .is-part :is(th, td) { color: var(--text-2); }
-.is-part th { padding-inline-start: 36px; }
+.is-part th { padding-inline-start: var(--space-7); }
 .panel__track { position: relative; display: block; block-size: 44px; }
 .panel__bar { position: absolute; inset-block: 8px; border-radius: var(--corner-small); }
 .panel tr { --a: var(--amber-lit); --b: var(--amber-hue); --c: var(--amber-deep); }
@@ -177,7 +175,8 @@ async function toggle(row) {
     /* Narrow, a line is held apart by the room round it, and the head keeps the one hairline it had. */
     .panel thead tr { border-block-end: 1px solid var(--line); padding-block-end: var(--space-2); }
     .panel tbody tr { padding-block: var(--space-2) var(--space-3); }
-    .panel tbody tr.is-total { border-block-start: 1px solid var(--edge); padding-block-start: var(--space-3); }
+    .panel tbody tr.is-total { padding-block-start: var(--space-4); }
+    .is-part th { padding-inline-start: var(--space-6); }
     .panel :is(th, td) { grid-column: 2; padding-inline-end: 0; }
     .panel thead th { border: 0; }
     .panel tbody :is(th, td) { border: 0; block-size: auto; }

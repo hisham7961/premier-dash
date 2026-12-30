@@ -53,7 +53,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
       appBar: HeadBar(title: ScreenTitle(Strings.of(context)('targets.title'))),
       body: AsyncView<TargetsAnswer>(
         key: _view,
-        skeleton: const LeadShape(),
+        skeleton: const PageShape(),
         load: widget.auth.targets.list,
         builder: (context, answer, state) => _page(context, answer),
       ),

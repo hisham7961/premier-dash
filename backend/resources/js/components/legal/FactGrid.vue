@@ -1,7 +1,7 @@
 <script setup>
 /*
  * What is known about one thing, its label over it, as many beside each other as there is room for: for the lead of a record, where
- * a list down the page would leave half of it empty. It takes the facts of `FactList`.
+ * a list down the page would leave half of it empty. A narrow place says with `--fact` how little room one of them may have. It takes the facts of `FactList`.
  */
 import OpenableName from '../OpenableName.vue';
 import { isolateFigures } from '../figureText.js';
@@ -24,7 +24,7 @@ const isThere = ({ value }) => value !== null && value !== undefined && value !=
 </template>
 
 <style scoped>
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--fact, 11rem)), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
 .grid > div { min-width: 0; }
 .grid .long { grid-column: span 2; }
 .grid dt { margin-block-end: var(--space-1); font-size: var(--type-1); color: var(--text-3); }
