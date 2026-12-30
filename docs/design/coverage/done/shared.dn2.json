@@ -24,6 +24,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Lanes and days carry the events of a source and the messages of a provider alike. Only days on which something came have a column, the first of a month has room for its name, and what the list no longer holds pales without leaving."
     }
   },
   "part:marks/Fan": {
