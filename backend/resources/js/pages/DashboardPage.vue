@@ -238,12 +238,14 @@ const customers = computed(() => ['new', 'returning', 'total'].map((key) => ({
 
 /* What else these same days hold, each from the panel of the statistics that has it. */
 const trend = usePanel('company_trend');
-const active = usePanel('customer_activity');
-const lines = usePanel('category_ranking');
-const lands = usePanel('revenue_by_country');
-const people = usePanel('sales_by_salesperson');
 const taken = usePanel('collection_trend', { byDay: true });
-const houses = usePanel('company_comparison');
+/* What stands under the first screen waits until that has its answer, whatever the answer is. */
+const after = computed(() => !['idle', 'loading'].includes(state.value));
+const active = usePanel('customer_activity', { after });
+const lines = usePanel('category_ranking', { after });
+const lands = usePanel('revenue_by_country', { after });
+const people = usePanel('sales_by_salesperson', { after });
+const houses = usePanel('company_comparison', { after });
 
 const HUES = ['violet', 'azure', 'orchid', 'aqua', 'amber', 'coral'];
 /** The first few of a ranking with their share of the whole, and the rest as one quiet part. */
