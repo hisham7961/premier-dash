@@ -84,7 +84,7 @@ export default {
         versions: 'Versions', versionNumber: 'Version', standing: 'State', noVersions: 'It has no version yet.', notThere: 'There is no such AI employee here', notThereBody: 'It may work in another office.',
     },
     versionStates: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', refused: 'Refused', replaced: 'Replaced' },
-    months: { which: 'Measure', month: 'Month', version: 'Version', share: 'Share', noLine: 'A line needs two months with a share. The counts stand below.', versionFrom: 'Version {n} from {month}.', otherMethod: 'Earlier months were counted in another way and stand in the table alone.' },
+    months: { which: 'Measure', month: 'Month', version: 'Version', share: 'Share', otherWay: 'Counted in another way than the months after it.', noLine: 'A line needs two months with a share. The counts stand below.', versionFrom: 'Version {n} from {month}.', otherMethod: 'Earlier months were counted in another way and stand in the table alone.' },
     beside: { not: 'They cannot be compared', works: { one: 'Over {n} kind of work both did.', other: 'Over {n} kinds of work both did.' }, nothing: 'Neither has a measure to compare yet.' },
     advice: {
         subtitle: 'What could be changed about the AI staff, and what speaks for it. Nothing changes by itself.', here: 'In this office', how: { one: 'Counted over the last {n} day.', other: 'Counted over the last {n} days.' },

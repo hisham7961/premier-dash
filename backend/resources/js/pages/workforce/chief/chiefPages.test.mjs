@@ -205,10 +205,10 @@ test('a yes counts for the result and the plan that were read: over another one 
     const done = { steps: { all: 3, done: 3, without: 0 }, plan: versionOf(1, 'accepted'), result: line, may: ['decide'] };
     const ofResult = await open('/workforce/projects/4', { ...one(null), [`${HERE}/projects/4`]: () => project('to_decide', { ...done, seen }), [`${HERE}/results/9`]: result(), [`POST ${HERE}/projects/4/decide`]: moves });
     await ofResult.click('Do not accept it');
-    await ofResult.fill('What is wrong with it', 'The costs are missing');
+    await ofResult.fill('What is wrong with the result', 'The costs are missing');
     await ofResult.click('Do not accept it');
     assert.match(read(ofResult), /It changed meanwhile/);
-    assert.doesNotMatch(read(ofResult), /What is wrong with it/, 'what is new is read first');
+    assert.doesNotMatch(read(ofResult), /What is wrong with the result/, 'what is new is read first');
     await ofResult.click('Do not accept it');
     await ofResult.click('Do not accept it');
     assert.deepEqual(sent(ofResult).map(([, body]) => body), [{ yes: false, note: 'The costs are missing', seen: 3 }, { yes: false, note: 'The costs are missing', seen: 4 }]);
@@ -233,7 +233,7 @@ test('the result is decided with a note and what follows; where the board or an 
     await page.click('Do not accept it');
     await page.click('Do not accept it');
     assert.deepEqual(sent(page), [], 'a no says why');
-    await page.fill('What is wrong with it', 'The costs are missing');
+    await page.fill('What is wrong with the result', 'The costs are missing');
     await page.click('Do not accept it');
     assert.deepEqual(sent(page), [['/projects/4/decide', { seen: 3, yes: false, note: 'The costs are missing' }]]);
     page.close();
@@ -258,9 +258,7 @@ test('a change needs a change, and becomes a version with what was settled befor
     await page.click('Change the plan');
     assert.deepEqual(sent(page), []);
     assert.match(read(page), /Change something first/);
-    const box = page.all('input').find((piece) => piece.props.type === 'checkbox');
-    box.checked = true;
-    await page.fire(box, 'change');
+    await page.fill('What is known of the market', 'out');
     await page.click('Change the plan');
     assert.deepEqual(sent(page), [['/projects/4/plans', { seen: 3, known: { country: 'SA', without: ['market'] } }]]);
     page.close();

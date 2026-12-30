@@ -5,7 +5,7 @@
  * what was typed stays.
  */
 import { asWritten, inLocale } from '../lib/bilingual.js';
-import { OUTCOMES, andKnown, changeFrom, wordsOf } from '../lib/workforce/plans.js';
+import { OUTCOMES, andKnown, changeFrom, partsOf, settledParts, wordsOf } from '../lib/workforce/plans.js';
 import { useAct } from './useAct.js';
 import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
@@ -40,7 +40,6 @@ export function useProjectActs(project, after) {
     const send = (act, body = {}) => read.send((seen) => office.post(`/projects/${project.value.id}/${act}`, { seen, ...body }));
 
     const latest = () => project.value.proposed ?? project.value.plan;
-    const parts = () => latest().steps.map((one) => ({ value: one.key, label: own(one, 'title') }));
     const people = async (narrowed = () => true) => (await office.get('/whom')).data.filter((one) => !one.held && narrowed(one))
         .map((one) => ({ value: one.id, label: [asWritten(own(one, 'name')), own(one, 'title') ?? t(`workforce.parts.being.${one.being}`)].join(locale.value === 'ar' ? '، ' : ', ') }));
     /** Settle something of the plan, over what was settled before. */
@@ -65,26 +64,27 @@ export function useProjectActs(project, after) {
             }, changed);
         },
         refuse: ({ number } = project.value.proposed) => ({
-            title: word('refuse'), action: word('refuse'), said: word('refused'), danger: true,
+            title: word('refuse'), body: word(project.value.plan ? 'refuseNewBody' : 'refuseBody'), action: word('refuse'), said: word('refused'), danger: true,
             fields: [{ key: 'why', type: 'long', label: word('why'), required: true }], send: (body) => send('refuse', { number, ...body }),
         }),
         change: async () => {
-            const steps = parts();
+            const { steps } = latest();
             const [staff, methods] = await Promise.all([people(({ being }) => being === 'ai'), office.get('/methods')]);
+            /** One box for each part, called after it: who does it now, somebody else, or nobody because it is left out. One that was left out already says so. */
+            const stays = ({ who, became }) => (became?.left_out ? word('staysOut') : who ? word('staysWith', { name: asWritten(own(who, 'name')) }) : word('staysOpen'));
 
             return {
                 title: word('change'), body: word('changeBody'), action: word('change'), said: word('changed'), size: 'lg', held: { request: wordsOf(project.value) },
                 fields: [
                     { key: 'request', type: 'long', label: word('request') },
                     ...(steps.length > 0 ? [
-                        { key: 'who', type: 'rows', label: word('who'), add: word('whoAdd'), startsEmpty: true, of: [{ key: 'step', type: 'choice', label: word('part'), options: steps, required: true }, { key: 'to', type: 'choice', label: word('to'), options: staff, required: true }] },
-                        { key: 'without', type: 'several', label: word('leaveOut'), options: steps },
-                        { key: 'add', type: 'rows', label: word('add'), add: word('addOne'), startsEmpty: true, of: [{ key: 'method', type: 'choice', label: word('method'), options: methods.data.map((one) => ({ value: one.key, label: own(one, 'name') })), required: true }, { key: 'title', type: 'text', label: word('partName') }] },
+                        ...partsOf(steps, { called: (one) => own(one, 'title'), stays, leaveOut: word('outOne'), staff }),
+                        { key: 'add', type: 'rows', rest: true, label: word('add'), add: word('addOne'), startsEmpty: true, of: [{ key: 'method', type: 'choice', label: word('method'), options: methods.data.map((one) => ({ value: one.key, label: own(one, 'name') })), required: true }, { key: 'title', type: 'text', label: word('partName') }] },
                     ] : []),
-                    { key: 'because', type: 'text', label: word('because'), wide: true },
+                    { key: 'because', type: 'text', label: word('because'), wide: true, rest: true },
                 ],
                 send: async (body) => {
-                    const more = changeFrom(body, project.value, latest().understood.known);
+                    const more = changeFrom({ ...body, ...settledParts(body, steps) }, project.value, latest().understood.known);
                     if (more === null) throw Object.assign(new Error(word('nothing')), { status: 422, payload: { details: [{ en: word('nothing'), ar: word('nothing') }] } });
 
                     return send('plans', more);
@@ -108,7 +108,7 @@ export function useProjectActs(project, after) {
                 fields: [
                     { key: 'note', type: 'long', label: word('note') },
                     { key: 'next', type: 'rows', label: word('next'), add: word('nextAdd'), startsEmpty: true, of: [
-                        { key: 'title', type: 'text', label: word('nextTitle'), required: true, wide: true }, { key: 'to', type: 'choice', label: word('nextTo'), options: everybody }, { key: 'due_on', type: 'date', label: word('nextDue') },
+                        { key: 'title', type: 'text', label: word('nextTitle'), required: true, wide: true }, { key: 'to', type: 'choice', label: word('nextTo'), options: [{ value: '', label: word('nextYou') }, ...everybody] }, { key: 'due_on', type: 'date', label: word('nextDue') },
                     ] },
                 ],
                 send: (body) => send('decide', { ...body, yes: true, seen }),
@@ -118,7 +118,7 @@ export function useProjectActs(project, after) {
             const { seen } = project.value;
 
             return dialog.verdict('decide_no', {
-                title: word('decide_no'), action: word('decide_no'), said: word('decidedNo'), danger: true,
+                title: word('decide_no'), body: word('noBody'), action: word('decide_no'), said: word('decidedNo'), danger: true,
                 fields: [{ key: 'note', type: 'long', label: word('noWhy'), required: true }], send: (body) => send('decide', { ...body, yes: false, seen }),
             }, changed);
         },
