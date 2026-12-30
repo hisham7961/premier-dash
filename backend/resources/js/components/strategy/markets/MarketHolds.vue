@@ -10,17 +10,21 @@ const props = defineProps({
     said: { type: Array, required: true },
     /** It is what the page leads with. */
     large: { type: Boolean, default: false },
+    /** The page says itself what the lines are. */
+    bare: { type: Boolean, default: false },
+    /** Each line ends something: a stop in place of an open ring. */
+    stops: { type: Boolean, default: false },
 });
 const { t, locale } = useI18n();
 const lines = computed(() => sentencesOf(props.said, locale.value));
 </script>
 
 <template>
-  <div class="holds" :class="{ 'holds--large': large }">
+  <div class="holds" :class="{ 'holds--large': large, 'holds--stops': stops }">
     <p v-if="lines.length === 0" class="holds__none">{{ t('strategy.markets.market.nothingToHold') }}</p>
     <template v-else>
       <ul><li v-for="line in lines" :key="line">{{ isolateFigures(line) }}</li></ul>
-      <p class="holds__note">{{ t('strategy.markets.market.hasToHoldNote') }}</p>
+      <p v-if="!bare" class="holds__note">{{ t('strategy.markets.market.hasToHoldNote') }}</p>
     </template>
   </div>
 </template>
@@ -36,5 +40,6 @@ const lines = computed(() => sentencesOf(props.said, locale.value));
 .holds--large li { grid-template-columns: 22px minmax(0, 1fr); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .holds--large li::before { inline-size: 22px; block-size: 22px; border-color: var(--teal-hue); }
 .holds--large .holds__note { color: var(--text-3); }
+.holds--stops li::before { border: 5px solid var(--coral-hue); border-radius: var(--corner-mark); }
 @media (max-width: 640px) { .holds--large li { font-size: var(--type-3); } }
 </style>

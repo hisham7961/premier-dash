@@ -119,6 +119,16 @@ test('two sources that disagree both stand there, and a line that goes on is cal
     for (const words of ['Two sources disagree', '7.2%', '9%', 'Trade magazine', 'Dashed years are estimated here and come from no source.', 'Not read yet', 'The law of the place allows it.']) assert.ok(text.includes(words), words);
 });
 
+test('a number that is pressed is read in full, with its source, its evidence and its years', async () => {
+    const page = await open('markets/3');
+    const other = fixture('markets-one').data.numbers.find((one) => !one.sources_disagree);
+    await page.click(page.all('button').map((one) => one.getAttribute('aria-label') ?? '').find((name) => name.startsWith(`${other.measure.label.text}, `)));
+    assert.equal(asked(page, '/markets/3/series').at(-1).query.get('measure'), other.measure.value, 'its years are asked for');
+    assert.ok(page.text().includes(other.facts[0].source_name ?? other.facts[0].entered_by));
+    await page.click(`What it rests on: ${other.measure.label.text}`);
+    assert.equal(asked(page, `/markets/3/facts/${other.facts[0].id}/evidence`).length, 1);
+});
+
 test('a number is written down with its source, and official numbers are only asked for', async () => {
     const page = await open('markets/3', { answers: { 'POST /markets/3/facts': { data: fixture('markets-one-facts').data[0] }, 'POST /markets/3/reading': fixture('markets-one') } });
     await page.click('Read official numbers');

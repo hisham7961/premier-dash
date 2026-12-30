@@ -10,7 +10,7 @@ import FigureText from '../../ui/FigureText.vue';
 import MarketSeries from './MarketSeries.vue';
 import Stretch from '../../marks/Stretch.vue';
 import UiButton from '../../UiButton.vue';
-import { asWritten, calledBy } from '../../../lib/bilingual.js';
+import { asTyped, asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatFacts, quantityDecimals } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { known } from '../../charts/scale.js';
@@ -28,7 +28,7 @@ const props = defineProps({
 });
 defineEmits(['replace']);
 
-/** What says most of whether a market is worth going into is read first. */
+/** Where two sources disagree that is read first, and else what says most of whether a market is worth going into. */
 const FIRST = ['market_size', 'market_growth', 'economy_growth'];
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.markets.numbers.${key}`, values);
@@ -36,7 +36,7 @@ const opened = ref(null);
 const chosen = ref(null);
 const reading = ref(null);
 const keyOf = (one) => one.measure.value;
-const read = computed(() => props.numbers.find((one) => keyOf(one) === chosen.value) ?? FIRST.map((key) => props.numbers.find((one) => keyOf(one) === key)).find(Boolean) ?? props.numbers[0]);
+const read = computed(() => props.numbers.find((one) => keyOf(one) === chosen.value) ?? props.numbers.find((one) => one.sources_disagree) ?? FIRST.map((key) => props.numbers.find((one) => keyOf(one) === key)).find(Boolean) ?? props.numbers[0]);
 const others = computed(() => props.numbers.filter((one) => one !== read.value));
 const choose = async (one) => { chosen.value = keyOf(one); await nextTick(); reading.value?.focus(); };
 
@@ -59,6 +59,8 @@ const facts = computed(() => {
 
     return all.map((fact, at) => ({ fact, counts: readOf(fact), drawn: draws ? { sure: `${(low[at] / top) * 100}%`, open: `${((high[at] - low[at]) / top) * 100}%` } : null }));
 });
+/** A press is called by its number and what it is, as they are written on it. */
+const nameOf = (one) => asTyped(inOneLine([labelOf(one.measure, locale.value), ...one.facts.map(saidOf), one.sources_disagree ? t('strategy.markets.disagree') : null, countsOf(one.facts[0])], locale.value));
 const evidenceOf = (fact) => ({ path: `/markets/${props.market}/facts/${fact.id}/evidence`, what: labelOf(read.value.measure, locale.value) });
 </script>
 
@@ -86,7 +88,7 @@ const evidenceOf = (fact) => ({ path: `/markets/${props.market}/facts/${fact.id}
     </section>
     <ul v-if="others.length > 0" class="others">
       <li v-for="one in others" :key="keyOf(one)">
-        <button type="button" class="other" @click="choose(one)">
+        <button type="button" class="other" :aria-label="nameOf(one)" @click="choose(one)">
           <span class="other__name">{{ labelOf(one.measure, locale) }}</span>
           <span v-for="fact in one.facts" :key="fact.id" class="other__figure"><FigureText v-if="figureOf(fact)" v-bind="figureOf(fact)" /><bdi v-else>{{ isolateFigures(saidOf(fact)) }}</bdi></span>
           <small v-if="one.sources_disagree" class="other__apart">{{ t('strategy.markets.disagree') }}</small>

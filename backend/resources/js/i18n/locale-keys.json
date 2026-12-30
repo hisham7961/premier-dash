@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35878,
-    "web_count": 33066,
+    "count": 35881,
+    "web_count": 33069,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -26760,7 +26760,9 @@
         "strategy.markets.entry.asks",
         "strategy.markets.entry.asksNote",
         "strategy.markets.entry.cash",
+        "strategy.markets.entry.cashBand",
         "strategy.markets.entry.cashEstimate",
+        "strategy.markets.entry.cashEstimateBand",
         "strategy.markets.entry.cashHow",
         "strategy.markets.entry.cashTitle",
         "strategy.markets.entry.detail",
@@ -26791,6 +26793,7 @@
         "strategy.markets.entry.noSource",
         "strategy.markets.entry.noStops",
         "strategy.markets.entry.nothingHolds",
+        "strategy.markets.entry.nothingInTheWay",
         "strategy.markets.entry.pastNote",
         "strategy.markets.entry.read",
         "strategy.markets.entry.revise",

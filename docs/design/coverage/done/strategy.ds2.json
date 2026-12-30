@@ -1,9 +1,102 @@
 {
+  "dialog:strategy.markets.entry.giveTitle": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Opens from an open point of the field of what it takes; it names the point, asks what is to be done and until when, and says beside the button that nobody is assigned yet",
+      "question": "What has to be done about this point, and until when?",
+      "leads": "The words of what is to be done, under the name of the point"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:strategy.markets.expansion.choose": {
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "Opened from the numbers by hand: every market as a tick in two columns, the limit of twelve said beside the button"
+      "why": "Opened from the numbers by hand: every market as a tick in two columns, the limit of twelve said beside the button",
+      "question": "Which of our markets do we hold against each other?",
+      "leads": "The markets as boxes to tick, those compared now ticked"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.markets.form.changeMarket": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What belongs to the market first, then who buys, how the company would sell and which offers it is about, opened with what is held",
+      "question": "What belongs to this market, and who buys there?",
+      "leads": "The words on what belongs to it and what does not"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.markets.form.nameMarket": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The kind comes first and brings only its own boxes: a country asks for its name in the list, a niche for what belongs to it; who buys and how it is sold follow",
+      "question": "Which place or group of buyers do we want to follow?",
+      "leads": "The kind of market, which decides what else is asked"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.markets.form.replaceFact": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The number, what it is and how it is known are in sight; the day it was seen, its page and its period wait behind one line, but the size of a market asks for its year at once",
+      "question": "What did somebody see, offer or say, and how sure is it?",
+      "leads": "Whether it is a number or words, then what is measured and the number"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.markets.form.reviseEntry": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Opens from the lime with everything of the version before; money and open points come first, the activity, the offers and the note wait behind one line and are open where something was said",
+      "question": "What has changed in the plan since it was last written?",
+      "leads": "Currency, first month and length, then the lines of money"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.markets.form.tryPlan": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Only the money of the plan, opened with the newest version; what comes of it stands right under the lead of the paper and is closed with one press",
+      "question": "What if the money came in or went out otherwise?",
+      "leads": "The lines of the newest version, open to be changed"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.markets.form.tryPrices": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Costs of one piece in rows with how each is known, prices left empty take the lowest, middle and highest seen there; the answer stands under the offer it was tried for",
+      "question": "What is left of a piece at the prices of this market?",
+      "leads": "The first cost of a piece, ready to be filled in"
     },
     "seen": {
       "by": "ds2",
@@ -14,7 +107,110 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "Opened from the suggestion on the signal: the market is named in the title and only the reason is asked"
+      "why": "Opened from the suggestion on the signal: the market is named in the title and only the reason is asked",
+      "question": "Why do we leave this market for now?",
+      "leads": "The name of the market in the title and one box for the reason"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:MarketWords": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "One pill over the sentences, there once there are two to choose from or something is chosen; it went from a box of its own row to the size of what it does",
+      "question": "What was said of one matter only?",
+      "leads": "The topic that is chosen, written in the pill"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/LawCard": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Beside what leads a page it is brief: three things to meet and three costs, the rest at a press; elsewhere five and all of the costs, as before"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/ProjectFigures": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A figure that no case has left the grid and is named once under it with the reason, so that every row that stays tells the cases apart"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/EntryAsks": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Ten rows became a field by where each point stands: open ones first with a ring and the act that gives it out, settled ones with their mark; a note most of them share is said once"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/EntryCash": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The lowest cash large, what is left and when it is earned back beside it, and the course of the plan with the range of its cases from the months the server sends"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/EntryNext": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What a paper waits for in one place: four things to settle and the rest at a press, make it ready where nothing is in the way, who set it aside and why"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/EntryPaper": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The months of each line are drawn beside its amount and its source stands under how it is known; the law or the lines stand beside the cases, by what there is"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/EntryStops": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What would stop us as red stops, and under them the activity, the offers and the note of the version, which were a panel over the whole width"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/LineMonths": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Small hatched columns on one scale for all lines of a currency: the first stock is seen to weigh more than a year of the person before a figure is read"
     },
     "seen": {
       "by": "ds2",
@@ -32,11 +228,55 @@
       "on": "2026-12-30"
     }
   },
+  "part:strategy/markets/MarketHolds": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A line with an open ring for each thing nobody has shown yet, large where it leads; as stops it names what ends a plan"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:strategy/markets/MarketLanes": {
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
       "why": "New: the followed markets as lanes on one scale of marks, in place of a table for each region"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/MarketNext": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "By the state of the market: why it was found and the two answers, what is still to be shown and the act that writes it down, or who left it and why"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/MarketNumbers": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Six rows of a table became one number read in full and the others by their figures; a range and sources that disagree lie on one scale, an assumed one is hatched"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/MarketOffers": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Six lists of facts became rows of name, price and acts; prices seen there lie from nought with ours marked among them, and channels and what is not known are said once"
     },
     "seen": {
       "by": "ds2",
@@ -54,11 +294,33 @@
       "on": "2026-12-30"
     }
   },
+  "part:strategy/markets/MarketSeries": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "No panel and no choice of its own any more: it draws the years of the number that is read, under it, and takes no room where there is one year only"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:strategy/markets/MarketWeave": {
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
       "why": "New: markets by the parts that count, a pressed row is read beside it, what nobody knows is named once"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/OfferStock": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Opens under its offer at a press, on a ground of its own: what could be sold elsewhere first, then what it supposes and when the books were read"
     },
     "seen": {
       "by": "ds2",
@@ -76,6 +338,20 @@
       "on": "2026-12-30"
     }
   },
+  "web:strategy.entry": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "How deep do we have to go for this, and may it be decided on?",
+      "leads": "The lowest cash in 68 over its months, with the ground between the worse and the better case hatched",
+      "why": "What it needs at the lowest moved from the third panel to the head, joined with the cash by month; what has to be settled first stands beside it on lime with the act that settles it, what is to be weighed under it. An earlier version is read in the same shape, versions are folded, and what stops us stands beside the lines"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
   "web:strategy.expansion": {
     "rethought": {
       "by": "ds2",
@@ -83,6 +359,20 @@
       "question": "Where should we open next, what do we know of it and what is still missing?",
       "leads": "The markets woven with the parts that count, how much each comes to at the end of its row",
       "why": "The ranking table and the panel far beneath it became one pair: a pressed row is read beside it on lime; parts and markets nothing is known of left the grid and are named once; numbers stand only for the markets that have them; cash of the papers is drawn on one scale"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "web:strategy.market": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Is this place worth going into, and what do we still not know of it?",
+      "leads": "Its size as a large range drawn from nought, or the five things that have to hold where too little is counted yet",
+      "why": "The table of numbers and the panel of years joined into one reading on black: a press on a number puts it in the place of the first, with its source, its evidence and its course. What nobody has shown stands on lime with the act that adds it; a suggestion stands there with follow and leave. State and rare acts went into the one row of the head, the law moved up, what it is about folded"
     },
     "seen": {
       "by": "ds2",

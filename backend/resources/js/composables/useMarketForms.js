@@ -206,8 +206,6 @@ export function useMarketForms(choices) {
                 { key: 'name', type: 'text', label: word('entryName'), required: true, wide: true },
                 { key: 'market_id', type: 'choice', label: word('market'), required: true, options: choices.markets.value },
             ]),
-            { key: 'activity', type: 'text', label: word('activity'), hint: word('activityHint'), options: (choices.all.value.activities ?? []).map((value) => ({ value, label: value })) },
-            { key: 'offer_keys', type: 'several', label: word('offers'), options: choices.offers.value },
             ...planFields(),
             {
                 key: 'asks', type: 'rows', label: word('asks'), hint: word('asksHint'), add: word('addAsk'),
@@ -220,7 +218,10 @@ export function useMarketForms(choices) {
                 ],
             },
             { key: 'stops', type: 'rows', label: word('stops'), hint: word('stopsHint'), add: word('addStop'), of: [{ key: 'text', type: 'text', label: word('stop'), wide: true }] },
-            { key: 'note', type: 'long', label: word('note') },
+            // What the paper is about waits behind one line, open where something of it is said already: the money and the open points decide.
+            { rest: true, key: 'activity', type: 'text', label: word('activity'), hint: word('activityHint'), options: (choices.all.value.activities ?? []).map((value) => ({ value, label: value })) },
+            { rest: true, key: 'offer_keys', type: 'several', label: word('offers'), options: choices.offers.value },
+            { rest: true, key: 'note', type: 'long', label: word('note') },
         ],
         send: (body) => send({
             ...Object.fromEntries(Object.entries(body).filter(([key]) => !ofThePlan(key))),
