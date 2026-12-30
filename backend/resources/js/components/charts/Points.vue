@@ -111,7 +111,7 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
       <div ref="field" class="cloud__field">
         <div aria-hidden="true">
           <i v-for="tick in tall.ticks" :key="`y${tick}`" class="cloud__rule" :style="{ insetBlockStart: percent(down(tick, tall)) }" />
-          <i v-for="line in lines" :key="line.key" :class="`cloud__line is-${line.key}`" :style="line.key === 'x' ? { insetInlineStart: percent(line.x) } : { insetBlockStart: percent(line.y) }"><b v-if="line.name" :class="{ 'is-back': line.key === 'x' && line.x > 0.7, 'is-foot': line.isLow }">{{ isolateFigures(line.name) }}</b></i>
+          <i v-for="line in lines" :key="line.key" :class="`cloud__line is-${line.key}`" :style="line.key === 'x' ? { insetInlineStart: percent(line.x), '--room': line.x > 0.7 ? line.x : 1 - line.x } : { insetBlockStart: percent(line.y) }"><b v-if="line.name" :class="{ 'is-back': line.key === 'x' && line.x > 0.7, 'is-foot': line.isLow }">{{ isolateFigures(line.name) }}</b></i>
           <i v-for="mark in marks" :key="mark.one.key" class="cloud__mark mk--grow" :data-body="mark.one.key" :class="[`is-${mark.look}`, { 'is-at': mark.index === found, 'is-away': found !== null && mark.index !== found, 'is-plain': !size && !mark.one.number }]" :style="{ '--n': mark.index / 3, insetInlineStart: percent(mark.x), insetBlockStart: percent(mark.y), '--wide': `${mark.wide}px`, ...toneOf(mark.colour) }"><b v-if="mark.one.number">{{ mark.one.number }}</b><span v-else-if="named.has(mark.index)" class="cloud__name" :class="`is-${named.get(mark.index)}`"><bdi>{{ mark.one.name }}</bdi></span></i>
         </div>
         <div v-if="reading" class="cloud__reading mk-says" :class="{ 'is-back': reading.x > 0.5, 'is-low': reading.y > 0.5 }" :style="{ '--x': reading.x, '--y': reading.y }" aria-hidden="true">
@@ -140,7 +140,8 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__line.is-x { inset-block: -14px 0; border-inline-start: 1.5px dashed var(--text-3); }
 .cloud__line.is-y { inset-inline: -14px; border-block-start: 1.5px dashed var(--text-3); }
 .cloud__line b { position: absolute; font-weight: var(--weight-word); color: var(--text-2); white-space: nowrap; }
-.cloud__line.is-x b { inset-block-start: -4px; inset-inline-start: 6px; }
+/* Where the field is narrow the name breaks inside it. */
+.cloud__line.is-x b { inset-block-start: -4px; inset-inline-start: 6px; inline-size: max-content; max-inline-size: calc(var(--room) * 100cqw - 6px); line-height: var(--leading-tight); white-space: normal; }
 .cloud__line.is-x b.is-back { inset-inline: auto 6px; }
 .cloud__line.is-x b.is-foot { inset-block: auto 6px; }
 .cloud__line.is-y b { inset-block-end: 3px; inset-inline-end: 0; }
