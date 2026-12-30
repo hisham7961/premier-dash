@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep;
+import 'studio_drawings.dart' show LevelSteps;
 import '../../../widgets/primitives.dart';
 import '../parts/asking.dart' show QuietLine;
 import 'step_asks.dart';
@@ -58,47 +58,45 @@ class _Level extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
+    final sky = context.hues.sky;
+    final ink = isChosen ? sky.on : null;
 
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: isChosen,
-      child: InkWell(
-        onTap: onTap,
+      child: Material(
+        color: isChosen ? sky.hue : context.hues.track,
         borderRadius: BorderRadius.circular(Corner.inner),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Corner.inner),
-            border: Border.all(
-              color: isChosen ? colors.brand : theme.dividerColor,
-              width: isChosen ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [
-              UprightIcon(
-                isChosen ? Signs.picked : Signs.circle,
-                size: 22,
-                color: isChosen ? colors.brand : colors.muted,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 2,
-                  children: [
-                    Text(ownWords(strings, one) ?? '', style: theme.textTheme.titleMedium),
-                    ProseText(
-                      ownWords(strings, one, 'says') ?? '',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Corner.inner),
+          child: Padding(
+            padding: const EdgeInsets.all(Space.four),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.four,
+              children: [
+                InHue((hues) => hues.sky, child: LevelSteps(idOf(one['key']), high: 28, ink: ink)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        ownWords(strings, one) ?? '',
+                        style: context.type.titleMedium?.copyWith(color: ink),
+                      ),
+                      ProseText(
+                        ownWords(strings, one, 'says') ?? '',
+                        style: context.type.bodyMedium?.copyWith(
+                          color: ink ?? context.shades.text2,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

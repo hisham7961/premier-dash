@@ -213,7 +213,7 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 @media (max-width: 720px) {
     .stateblock { grid-template-columns: 88px minmax(0, 1fr); column-gap: var(--space-4); padding: var(--space-4); }
     .state--page { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: var(--space-6); }
-    .state--page > *, .state--page > .state__acts > :deep(*) { grid-column: 1; }
+    .state--page > *, .stateblock.state--page:not(.state--line, .state--loading, .state--whole) > .state__acts > :deep(*) { grid-column: 1; }
     .state--page > .state__icon { grid-row: auto; max-inline-size: 260px; margin-block-end: var(--space-4); }
 }
 /* In a narrow piece the drawing stands over the words, which would else stand one to a line beside it. */

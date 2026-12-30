@@ -259,7 +259,7 @@ class _InStepsState extends State<_InSteps> {
           children: [
             if (_wasChanged)
               NoteBox(tone: Urgency.warning, lines: [strings('workforce.phone.academy.changed')]),
-            _Head(
+            AskHead(
               step.title,
               at: _at,
               of: steps.length,
@@ -290,15 +290,46 @@ class _InStepsState extends State<_InSteps> {
   }
 }
 
+/// How one of several questions stands: somebody answered it, it is as it began, or something is still missing in it.
+enum AskStands { said, usual, missing }
+
 /// Where somebody stands among the steps, what this one asks, what has come together so far, and what becomes of it.
-class _Head extends StatelessWidget {
-  const _Head(this.title, {required this.at, required this.of, this.note, this.made});
+class AskHead extends StatelessWidget {
+  const AskHead(
+    this.title, {
+    super.key,
+    required this.at,
+    required this.of,
+    this.where,
+    this.note,
+    this.made,
+    this.grip,
+    this.stands,
+  });
 
   final String title;
   final int at;
   final int of;
+
+  /// Which of the questions this is, where a page has its own words for it.
+  final String? where;
+
+  /// Where the questions themselves grip into it.
+  final Cuts? grip;
   final String? note;
   final Widget? made;
+
+  /// How each of the questions stands, where they can be answered in any order: the pieces of the line then say it, and
+  /// the one at hand is the thick one.
+  final List<AskStands>? stands;
+
+  Color _piece(BuildContext context, int step) => switch (stands?[step]) {
+    AskStands.said || AskStands.usual when step == at => context.shades.bone,
+    AskStands.said => InHue.of(context).hue,
+    AskStands.usual => InHue.of(context).hue.withValues(alpha: 0.45),
+    AskStands.missing => context.hues.amber.hue,
+    null => step <= at ? InHue.of(context).hue : context.hues.track,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -306,11 +337,10 @@ class _Head extends StatelessWidget {
 
     return Tile(
       rank: Rank.lead,
+      grip: grip,
       matter: (hues) => hues.sky,
       child: Builder(
         builder: (context) {
-          final own = InHue.of(context).hue;
-
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.four,
@@ -323,9 +353,9 @@ class _Head extends StatelessWidget {
                       for (var step = 0; step < of; step++)
                         Expanded(
                           child: Container(
-                            height: 6,
+                            height: stands != null && step == at ? 14 : 6,
                             decoration: BoxDecoration(
-                              color: step <= at ? own : context.hues.track,
+                              color: _piece(context, step),
                               borderRadius: BorderRadius.circular(Corner.mark),
                             ),
                           ),
@@ -340,10 +370,11 @@ class _Head extends StatelessWidget {
                   children: [
                     if (of > 1)
                       Text(
-                        strings('workforce.phone.academy.step.n', {
-                          'n': countOf(context, at + 1),
-                          'of': countOf(context, of),
-                        }),
+                        where ??
+                            strings('workforce.phone.academy.step.n', {
+                              'n': countOf(context, at + 1),
+                              'of': countOf(context, of),
+                            }),
                         style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                       ),
                     Text(title, style: context.type.headlineMedium),

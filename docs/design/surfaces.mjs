@@ -318,7 +318,7 @@ export function papers(root) {
         const start = body.indexOf(`function ${act}(`);
         const own = body.slice(start, body.indexOf('\n    }', start));
         // An address that writes a record and answers with it makes no file.
-        if (!/export|Export|download|Download|deliver|Deliver|StoredFile|stream|sendFile|file\(|->send\(|response\(/.test(own)) continue;
+        if (!/export|Export|download|Download|deliver|Deliver|StoredFile|stream|sendFile|file\(|->send\(|response\(/.test(own.replaceAll('response()->json(', ''))) continue;
         const name = `${owner.split('\\').at(-1).replace(/Controller$/, '')}.${act}`;
         if (!found.has(name)) found.set(name, { id: `file:${name}`, kind: 'file', name, file, address: `/${uri}`, center: centerOf(`/${uri.replace(/^api\/v1\//, '').replace(/^finance\/consolidation/, 'finance').replace(/^ai\//, 'assistant/').replace(/^analytics\/(reorder|what-if)/, '$1').replace(/^analytics\//, 'explorer/').replace(/^outside\//, 'outside/')}`), on: [], states: [] });
     }

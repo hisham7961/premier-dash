@@ -116,6 +116,99 @@ class _Seal extends Painted {
   }
 }
 
+/// What the rules answered, as one band: what applies is whole, what nobody can decide is hatched, what was let go is whole
+/// in its own hue, what does not apply is the groove. Bands under each other are measured by the longest of them ([most])
+/// and carry their counts; the one under a figure ([isLead]) is as wide as its piece and carries none.
+class AnswerBand extends StatelessWidget {
+  const AnswerBand({
+    super.key,
+    required this.applies,
+    required this.unknown,
+    this.letGo = 0,
+    this.not = 0,
+    this.most,
+    this.isLead = false,
+  });
+
+  final int applies;
+  final int unknown;
+  final int letGo;
+  final int not;
+  final int? most;
+  final bool isLead;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _Answers(context, [applies, unknown, letGo, not], most, isLead: isLead),
+    size: Size(
+      double.infinity,
+      isLead
+          ? 64
+          : MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4).scale(TypeStep.zero) + 12,
+    ),
+  );
+}
+
+class _Answers extends Painted {
+  _Answers(super.context, this.counts, this.most, {required this.isLead})
+    : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final List<int> counts;
+  final int? most;
+  final bool isLead;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [...counts, most, isLead, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const gap = 3.0;
+    final corner = Radius.circular(isLead ? Corner.inner : Corner.mark);
+    final all = counts.fold(0, (sum, one) => sum + one);
+    final parts = counts.where((one) => one > 0).length;
+    if (all == 0) return;
+    // Wide enough for its count, however small its share is.
+    final least = isLead ? 10.0 : scaler.scale(TypeStep.zero) + 10;
+    final room = size.width * all / (most ?? all) - gap * (parts - 1);
+    final spare = math.max(0.0, room - least * parts);
+
+    var from = 0.0;
+    for (final (at, count) in counts.indexed) {
+      if (count == 0) continue;
+      final wide = least + spare * count / all;
+      final area = RRect.fromRectAndRadius(
+        Rect.fromLTWH(isRight ? size.width - from - wide : from, 0, wide, size.height),
+        corner,
+      );
+      final step = switch (at) {
+        0 => hues.sky,
+        1 => hues.amber,
+        _ => hues.teal,
+      };
+      if (at == 1) {
+        notYet(canvas, area, color: step.hue);
+      } else {
+        canvas.drawRRect(
+          area,
+          Paint()..color = at == 3 ? shades.text.withValues(alpha: 0.10) : step.hue,
+        );
+      }
+      if (!isLead) {
+        words(
+          canvas,
+          '$count',
+          area.center - Offset(0, line / 2),
+          color: at == 1 || at == 3 ? shades.text : step.on,
+          isStrong: true,
+          hasPlate: at == 1,
+        );
+      }
+      from += wide + gap;
+    }
+  }
+}
+
 /// What a rule says, as one clause: on whom it falls, a stem that leads on from there, and what it lays down.
 class Clause extends StatelessWidget {
   const Clause({super.key, required this.falls, required this.gives});
@@ -339,6 +432,99 @@ class _Between extends Painted {
       ..strokeCap = StrokeCap.round;
     for (var y = 1.0; y < size.height; y += 9) {
       canvas.drawLine(Offset(1, y), Offset(1, math.min(size.height, y + 4)), ink);
+    }
+  }
+}
+
+/// One thing that is somewhere since a day: what it is, the day it began, the day it ended where it has, and whether
+/// somebody has confirmed it.
+typedef Stay = ({String name, DateTime? from, DateTime? until, bool isKnown});
+
+/// Who or what is somewhere and since when, a lane each on the same days up to today: whole where it is confirmed, hatched
+/// where it was only stated. [starts] and [ends] are the first day and the last, in words.
+class Stays extends StatelessWidget {
+  const Stays(this.stays, {super.key, required this.starts, required this.ends});
+
+  final List<Stay> stays;
+  final String starts;
+  final String ends;
+
+  /// The first day any of them is there. Null where nobody recorded one.
+  static DateTime? firstOf(Iterable<Stay> stays) => stays
+      .map((one) => one.from)
+      .nonNulls
+      .fold<DateTime?>(null, (first, day) => first == null || day.isBefore(first) ? day : first);
+
+  @override
+  Widget build(BuildContext context) {
+    final first = firstOf(stays);
+    final now = DateTime.now();
+    final days = first == null ? 1 : math.max(1, now.difference(first).inDays);
+    double at(DateTime day) =>
+        first == null ? 0 : (day.difference(first).inDays / days).clamp(0, 1);
+    final small = context.type.bodySmall!.copyWith(color: context.shades.text2);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final one in stays) ...[
+          Text(one.name, style: small),
+          const SizedBox(height: Space.one),
+          CustomPaint(
+            painter: _Stay(
+              context,
+              one.from == null ? null : at(one.from!),
+              one.until == null ? 1 : at(one.until!),
+              isKnown: one.isKnown,
+            ),
+            size: const Size(double.infinity, 16),
+          ),
+          const SizedBox(height: Space.three),
+        ],
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            children: [
+              Expanded(child: Text(starts, style: small)),
+              Text(ends, style: small),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Stay extends Painted {
+  _Stay(super.context, this.from, this.until, {required this.isKnown});
+
+  /// As shares of the days drawn. Null where nobody recorded when it began: then the lane is bare.
+  final double? from;
+  final double until;
+  final bool isKnown;
+
+  @override
+  List<Object?> get drawn => [from, until, isKnown];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const corner = Radius.circular(Corner.mark);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, corner),
+      Paint()..color = shades.text.withValues(alpha: 0.08),
+    );
+    if (from case final from?) {
+      final start = math.min(from * size.width, size.width - 8);
+      final area = RRect.fromLTRBR(
+        start,
+        0,
+        math.max(start + 8, until * size.width),
+        size.height,
+        corner,
+      );
+      isKnown
+          ? canvas.drawRRect(area, Paint()..color = own.hue)
+          : notYet(canvas, area, color: own.hue);
     }
   }
 }

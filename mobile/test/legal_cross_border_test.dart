@@ -1211,8 +1211,9 @@ void main() {
       'Needs a person',
       'A rule indicates exposure',
       'for a qualified adviser to say',
-      'People working there: Sales team',
-      '4 people, 190 days there',
+      'On record there',
+      'People working there',
+      'Sales team\n4 people, 190 days there',
     ]);
     // Nobody recorded whether there are premises or who signs, so neither is said.
     expect(

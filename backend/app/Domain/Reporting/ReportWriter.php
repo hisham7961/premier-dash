@@ -1316,7 +1316,7 @@ final class ReportWriter
             'running' => array_map(self::marginText(...), [
                 'top-'.$start => $isRtl ? Figures::inSentence($title) : $title,
                 'top-center' => $isRtl ? Figures::inSentence($days) : $days,
-                'top-'.$end => implode($isRtl ? '، ' : ', ', array_filter([mb_strimwidth((string) ($meta['companies'] ?? $meta['entity'] ?? ''), 0, 140, '…'), (string) ($meta['currency'] ?? '')])),
+                'top-'.$end => implode($isRtl ? '، ' : ', ', array_filter([self::inTheTitle($meta, $title) ? '' : mb_strimwidth((string) ($meta['companies'] ?? $meta['entity'] ?? ''), 0, 140, '…'), (string) ($meta['currency'] ?? '')])),
                 'bottom-'.$start => isset($meta['artifact_class']) ? (ArtifactClass::label((string) $meta['artifact_class'])[$language] ?? '') : '',
                 'bottom-'.$end => ($meta['generated'] ?? '') === '' ? '' : self::said($meta, 'Generated', 'تاريخ الإصدار').": \u{2066}".$meta['generated']."\u{2069}",
             ]),
@@ -1356,6 +1356,18 @@ final class ReportWriter
     private static function marginText(string $words): string
     {
         return $words === '' ? '' : (string) preg_replace_callback('/[^\p{L}\p{M}\p{N} ]/u', static fn (array $sign): string => sprintf('\\%X ', mb_ord($sign[0])), $words);
+    }
+
+    /**
+     * Whether the title names whose report it is: the head of a sheet says a company once.
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    private static function inTheTitle(array $meta, string $title): bool
+    {
+        $whose = (string) ($meta['companies'] ?? $meta['entity'] ?? '');
+
+        return $whose !== '' && str_contains($title, $whose);
     }
 
     /** A sentence as it goes onto the page, with its figures the right way round. @param array<string, mixed> $meta */

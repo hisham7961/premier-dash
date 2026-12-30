@@ -6,8 +6,11 @@
  * and leaves the navigation where it was. A page opens once the company its address names is among
  * those on show, so none of them asks about a record that the companies at the top would hide.
  *
+ * While that is found out the choice of whose page it is has its place in the bar, so that the page does not come a row lower.
+ *
  * What stands in place of the page, because the centre or a part of it is off, is given in `instead`.
  */
+import InBar from '../frame/InBar.vue';
 import PageBody from '../PageBody.vue';
 import StateBlock from '../StateBlock.vue';
 import UiButton from '../UiButton.vue';
@@ -33,7 +36,7 @@ const { t } = useI18n();
             <component :is="Component" :key="current.path" />
           </Transition>
         </router-view>
-        <PageBody v-else-if="state === 'looking'"><StateBlock state="loading" :rows="6" /></PageBody>
+        <PageBody v-else-if="state === 'looking'"><InBar v-if="!$slots.bar" place="scope" coming /><StateBlock state="loading" :rows="6" /></PageBody>
         <PageBody v-else>
           <StateBlock state="forbidden" page :title="t('legal.frame.outOfReach')" :body="t('legal.frame.outOfReachBody')">
             <UiButton size="sm" @click="$emit('forget')">{{ t('legal.frame.ownCompanies') }}</UiButton>

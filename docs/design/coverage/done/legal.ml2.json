@@ -16,6 +16,38 @@
       "phonepart:OnlyObserved": "It stands under the readings where the text was only seen and not kept, so nobody takes it for the full text"
     }
   },
+  "phone:ComplianceScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Which dates of this company have passed or come next, which duties reach it, and what is asked of it?",
+      "leads": "The nearest day in words over every date as a bead on one line of days, with what has passed gripping into it on coral",
+      "why": "The count of passed dates stood alone and the dates were a list under it; now the line of days shows how close they lie and a finger names each. The areas became one band of answers pressed answer by answer with what presses first, and what is asked is a dot a requirement by who asks. Over every company the noughts are gone: those with nothing are one line."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:DiscoveryScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What does the law ask of our companies, and where does nobody know?",
+      "leads": "the number of duties that apply over one band of all answers, and gripping into it on amber what nobody can decide with the companies to ask about",
+      "why": "the four counts became one band; the lists by place, by company and by activity are one panel cut three ways, a band a row; what has not been gone through is one line that opens"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:AnswerBand": {
+        "words": "the answers of the rules as one band, whole, hatched or groove, with its counts in the rows",
+        "looked": "seen on the lead, on places, companies and activities by pressing the three cuts"
+      }
+    }
+  },
   "phone:IndustriesScreen": {
     "rethought": {
       "by": "ml2",
@@ -202,6 +234,25 @@
       }
     }
   },
+  "phone:legal/PresenceScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Where do we have people or premises abroad, and does that expose us there?",
+      "leads": "the countries for an adviser over a lane for each presence since the day it began, and gripping into it the country with what a rule found and the step that settles it",
+      "why": "the answer of a country and its next step moved up into the first window; what is on record there is a panel of its own; a confirmed record keeps its acts folded; an empty page is one sentence with its act"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:Stays": {
+        "words": "who or what is in another country and since when, hatched until somebody confirms it",
+        "looked": "seen on the lead of company 1, two lanes from February and May"
+      }
+    }
+  },
   "phone:legal/SourceScreen": {
     "rethought": {
       "by": "ml2",
@@ -281,6 +332,28 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:DueCard": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "What has passed stands on coral with its count, what comes next on a plain piece after it; a row is the name, how far off its day is, and one line of what happens and who sees to it"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:DuesDrawn": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "The dates of a workspace and of one of its areas are one drawing, large where the day leads and one quiet line where the answer over it does"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:LawSeal": {
     "rethought": {
       "by": "ml2",
@@ -330,6 +403,28 @@
       "by": "ml2",
       "on": "2026-12-30",
       "why": "One passage in its two readings, with the words taken out struck and the new ones marked, the same on the page of a change and beside the law"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:RequirementsCard": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "Each kind of asker is a row that opens, with a dot for each thing asked; the state, the source and the place that all of them share are said once over them"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:RequirementsOfEvery": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "Companies with something asked of them lead with their dots, the others are one line that opens, and the state is a pick over the list"
     },
     "seen": {
       "by": "ml2",

@@ -1,8 +1,10 @@
 /* What contradicts and what changed, one contradiction with its answer, and who is believed with what a change would do. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { enterpriseCenter } from '../../../testing/enterprise.mjs';
+import { againstUsual, bySource, leadingAmount, placesOf } from '../../../lib/enterprise/trust.js';
 import { plain } from '../../../testing/enterpriseViews.mjs';
 
 const said = (text, key = 'x') => ({ key, text, text_ar: `ع ${text}` });
@@ -36,6 +38,32 @@ test('both lists say what they are about, which figures rest on it, and take wha
     assert.deepEqual(sent, [{ why: 'The shop sells without tax since May' }]);
 });
 
+test('what a source told beside what is usual is read out of the sentence of the server, exactly as the server writes it', () => {
+    const words = readFileSync(new URL('../../../../../lang/en/enterprise_trust.php', import.meta.url), 'utf8');
+    const sentence = (key) => new RegExp(`'drift_says' => \\[[\\s\\S]*?'${key}' => '([^']+)'`).exec(words)[1];
+    const of = (key, told) => ({ says: { text: Object.entries(told).reduce((text, [name, value]) => text.replaceAll(`:${name}`, value), sentence(key)) } });
+    assert.deepEqual(againstUsual(of('amount', { found: '721.21', usual: '455.85', currency: 'USD' })), { found: '721.21', usual: '455.85', currency: 'USD' });
+    assert.deepEqual(againstUsual(of('count', { found: '0', usual: '234052' })), { found: '0', usual: '234052', currency: null });
+    assert.equal(againstUsual(of('field', { field: 'tax' })), null);
+});
+
+test('changes are gathered by their source, each kind of data and each currency on a lane of its own', () => {
+    const one = (id, source, text) => ({ id, source, day: '2026-12-29', dataset_title: said('Refunds'), kind_title: said('Unusual'), says: said(text) });
+    const [first, second] = bySource([one(1, 'A', '5 KWD, where 2 KWD are usual.'), one(2, 'B', '3 records, where 1 are usual.'), one(3, 'A', '7 USD, where 2 USD are usual.'), one(4, 'A', '9 KWD, where 2 KWD are usual.')]);
+    assert.deepEqual([first.source, first.drifts.length, first.lanes.map(({ items }) => items.map(({ id }) => id))], ['A', 3, [[1, 4], [3]]]);
+    assert.deepEqual([second.source, second.lanes[0].items[0].currency], ['B', null]);
+});
+
+test('the changes that were settled are asked for with the same choice as the contradictions, and say who looked and what was found', async () => {
+    const asked = [];
+    const looked = { ...drift, state: 'looked', state_title: said('Looked at'), may_look: false, looked_by: 'Noor', looked_at: '2026-05-22T08:00:00Z', why: 'The shop sells without tax' };
+    const page = await open('/enterprise/questions?entity=7&state=settled', { [`${at}/conflicts`]: list([]), [`${at}/drifts`]: ({ query }) => { asked.push(query.get('state')); return list([looked]); } });
+    const text = read(page);
+    page.close();
+    assert.deepEqual([...new Set(asked)], ['settled']);
+    assert.ok(!text.includes('Look at this first') && !text.includes('I have looked'));
+});
+
 test('whoever may not decide is offered no answer, and nothing found is said as that', async () => {
     const page = await open('/enterprise/questions?entity=7', { [`${at}/conflicts`]: list([]), [`${at}/drifts`]: list([drift], { may_decide: false }) });
     const text = read(page);
@@ -49,10 +77,9 @@ test('one contradiction shows both, hides what is of a person, and sends the ans
     const page = await open('/enterprise/questions/conflicts/5?entity=7', { [`${at}/conflicts/5`]: { data: whole(), meta: { may_decide: true } }, [`POST ${at}/conflicts/5/decide`]: ({ body }) => { sent.push(body); return { data: whole() }; } });
     const text = read(page);
     for (const words of ['Amount', '12', '10', 'Differs, and is not shown here', 'Sales of the stores', 'What counts means']) assert.ok(text.includes(words), words);
-    await page.click('Answer');
-    await page.fill('Which one is right', 'other');
+    await page.fill('Which one is right?', 'other');
     await page.fill('Why', 'The paper of the shop says 10');
-    await page.click('Keep the answer');
+    await page.fire(page.all('form')[0], 'submit');
     page.close();
     assert.deepEqual(sent, [{ believed: 'other', why: 'The paper of the shop says 10', lock: '2026-05-21T08:00:00+00:00' }]);
 
@@ -87,4 +114,15 @@ test('who is believed says that nobody approved the usual, and a change shows th
     await page.click('Ask for approval');
     page.close();
     assert.deepEqual(asked, [{ origins: ['source:1'], from: '2026-05-15', fact: 'order_amount' }, { origins: ['source:1'], from: '2026-05-15', fact: 'order_amount', because: 'Only the store sends amounts with tax' }]);
+});
+
+test('the amount a contradiction is weighed by leads, a withheld one never does, and it is written with the places of its currency', () => {
+    const field = (name, counts, other, is_shown = true) => ({ field: name, is_shown, counts, other });
+    const fields = [field('shipping', '2.000000', '0.000000'), field('total', '48.500000', '41.250000'), field('quantity', '48.500000', '1.000000')];
+    assert.equal(leadingAmount({ fields, amount: '48.500000' }).field, 'total');
+    assert.equal(leadingAmount({ fields: fields.map((one) => ({ ...one, is_shown: false })), amount: '48.500000' }), null);
+    assert.equal(leadingAmount({ fields: [fields[2]], amount: null }), null);
+    assert.equal(placesOf('KWD', '48.500000', null), 3);
+    assert.equal(placesOf('AED', '48.500000', '1.000000'), 2);
+    assert.equal(placesOf('AED', '1.234500'), 4);
 });

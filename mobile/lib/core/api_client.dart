@@ -89,9 +89,15 @@ class ApiException implements Exception {
   String? get saidAtTheDoor => _doors.contains(code) ? message : null;
 
   /// What the server says about something it keeps closed: which permission is missing, or why an
-  /// adviser was turned away. Null where it said nothing that a reader could act on.
-  String? get whyClosed =>
-      saidAtTheDoor ?? (isForbidden && payload['message_ar'] != null ? message : null);
+  /// adviser was turned away; its reasons where it lists them. Null where it said nothing that a reader could act on.
+  String? get whyClosed {
+    if (saidAtTheDoor case final said?) return said;
+    final inArabic = payload['message_ar'];
+    if (!isForbidden || inArabic == null) return null;
+    final reasons = {for (final one in details) message == inArabic ? one.ar : one.en};
+
+    return reasons.isEmpty ? message : reasons.join(' ');
+  }
 
   /// The token is good; its holder has not proved who they are lately.
   ///

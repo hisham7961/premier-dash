@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/fold.dart' show FoldRow;
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
@@ -128,11 +129,12 @@ void main() {
       tester,
     ) async {
       final screen = await open(tester, _screens['studio']!);
-      expect(screen.says('Draft (2)'), isTrue);
+      expect(find.bySemanticsLabel('Draft (2)'), findsOneWidget);
       expect(screen.says('Ready to be handed in for its tests'), isTrue);
       expect(screen.says('Name at least one duty. 2 things are missing in all.'), isTrue);
 
-      await screen.tap('Being tested (0)');
+      await tester.tap(find.bySemanticsLabel('Being tested (0)'));
+      await screen.settle();
       expect(screen.says('Nobody is being tested.'), isTrue);
     });
 
@@ -142,7 +144,9 @@ void main() {
         _screens['studio']!,
         answers: {'POST $studioOffice/studio/proposals/put-aside': 204},
       );
-      await screen.actOnRow('Put aside');
+      await tester.tap(find.byType(FoldRow).first);
+      await screen.settle();
+      await screen.tap('Put aside');
       await screen.enter('Why', 'Omar does it already');
       await screen.tap('Put aside');
       expect(sent(screen, 'POST', '/studio/proposals/put-aside'), {
@@ -179,7 +183,9 @@ void main() {
           'POST $studioOffice/studio/proposals/renew': 204,
         },
       );
-      await screen.actOnRow('Draft the version');
+      await tester.tap(find.byType(FoldRow).first);
+      await screen.settle();
+      await screen.tap('Draft the version');
       expect(times(screen, 'POST', '/studio/proposals/renew'), 0);
       await screen.tap('Draft the version');
       expect(sent(screen, 'POST', '/studio/proposals/renew'), {'key': 'renew:cmo:7'});
@@ -246,7 +252,8 @@ void main() {
       expect(screen.says('Whom do you need?'), isTrue);
       await screen.tap('Financial Analyst');
       expect(screen.says('Question 2 of 3'), isTrue);
-      // What it will do, see and cost stands beneath, before anything is answered.
+      // What it will do, see and cost lies folded beneath, before anything is answered.
+      await screen.tap('What it will do, see and cost');
       expect(screen.says('It has no budget, so nothing is paid for its work'), isTrue);
       await screen.enter('Name, in English', 'Salma');
       expect(screen.says('Salma'), isTrue);
@@ -605,6 +612,18 @@ void main() {
       });
     });
 
+    testWidgets('draws the answer as it is typed and folds the other language', (tester) async {
+      final screen = await step(tester, 'who');
+      expect(screen.says('Step 1 of 10'), isTrue);
+      expect(screen.says('Then: '), isTrue);
+      expect(screen.says('Name, in Arabic'), isFalse);
+      await screen.enter('Name, in English', 'Mira');
+      // In the field, and on the head that shows whom it makes.
+      expect(find.textContaining('Mira'), findsNWidgets(2));
+      await screen.tap('In Arabic');
+      expect(screen.says('Name, in Arabic'), isTrue);
+    });
+
     testWidgets('asks before what was typed is left behind', (tester) async {
       final screen = await step(tester, 'voice');
       await screen.enter('Instructions of your own', 'Short.');
@@ -626,7 +645,8 @@ void main() {
           ) => asked.query['before'] == '4' ? historyAnswer(more: false) : historyAnswer(),
         },
       );
-      expect(screen.says('Version 2 beside version 1'), isTrue);
+      expect(screen.says('It has to be tested and approved anew.'), isTrue);
+      expect(screen.says('Stayed as it was'), isTrue);
       expect(screen.says('from Finance, to Purchasing, another reviewer, level 3'), isTrue);
       expect(screen.says('because a colleague left the office'), isTrue);
       expect(screen.says('صار عملها صحيحاً منذ ربع سنة.'), isTrue);

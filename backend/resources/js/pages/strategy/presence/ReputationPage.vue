@@ -78,7 +78,7 @@ const name = () => dialog.ask({
           </Tile>
         </template>
         <template v-if="waiting.length > 0" #beside="{ grips }">
-          <NeedsYou :title="t('strategy.presence.home.mentions')" :items="waiting" :nothing="word('noneWaits')" :grips="grips"><template #first="{ item }"><OpenableLink class="said" :to="item.to"><q><bdi dir="auto">{{ item.said }}</bdi></q></OpenableLink><p class="line">{{ isolateFigures(item.line) }}</p></template></NeedsYou>
+          <NeedsYou :title="t('strategy.presence.home.mentions')" :items="waiting" :nothing="word('noneWaits')" :grips="grips"><template #first="{ item }"><OpenableLink class="said" :to="item.to"><bdi dir="auto"><q>{{ item.said }}</q></bdi></OpenableLink><p class="line">{{ isolateFigures(item.line) }}</p></template></NeedsYou>
         </template>
         <template v-if="concerns.length > 0" #default><Tile :title="word('recurring')" :wide="12"><ul class="concerns"><li v-for="one in concerns" :key="one">{{ isolateFigures(one) }}</li></ul></Tile></template>
       </Gripping>
@@ -98,11 +98,6 @@ const name = () => dialog.ask({
 .months__says { display: grid; align-content: end; gap: var(--space-2); min-width: 0; }
 .calm { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 @media (min-width: 1000px) { .months--alone { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--space-6); } .months--alone .months__says { align-content: center; } }
-.said q::before, .said q::after { content: none; }
-.said q bdi::before { content: open-quote; }
-.said q bdi::after { content: close-quote; }
-.said q bdi:dir(ltr) { quotes: '“' '”'; }
-.said q bdi:dir(rtl) { quotes: '«' '»'; }
 .said { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: inherit; text-decoration: none; }
 .said:hover { text-decoration: underline; }
 .line { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }

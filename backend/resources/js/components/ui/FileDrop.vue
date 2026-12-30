@@ -76,7 +76,8 @@ function fell(event) {
 .slip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
 .slip__kind { flex: none; display: grid; place-items: end center; inline-size: 38px; block-size: 46px; padding-block-end: var(--space-2); border-radius: var(--corner-mark) var(--corner-inner) var(--corner-mark) var(--corner-mark); background: var(--azure-fill, var(--sky-b)); color: #ffffff; font-size: var(--type-0); font-weight: var(--weight-lead); }
 .slip__words { display: grid; min-width: 0; flex: 1 1 7rem; }
-.slip__name { font-size: var(--type-1); font-weight: var(--weight-word); overflow-wrap: break-word; }
+/* A name of the other script stands at the same edge as the size under it. */
+.slip__name { justify-self: start; font-size: var(--type-1); font-weight: var(--weight-word); overflow-wrap: break-word; }
 .slip__size { color: var(--text-3); font-size: var(--type-0); }
 .slip__part { font-weight: var(--weight-figure); }
 .fall__way { display: block; block-size: 8px; border-radius: var(--corner-pill); background: var(--well-lit); overflow: hidden; }

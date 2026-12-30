@@ -84,5 +84,6 @@ export function fileSize(bytes, locale) {
     if (!Number.isFinite(bytes)) return null;
     const [n, unit] = bytes >= MB ? [Math.round((bytes / MB) * 10) / 10, 'MB'] : [Math.max(1, Math.round(bytes / 1024)), 'KB'];
 
-    return figure(formatNumber(n, { locale, decimals: Number.isInteger(n) ? 0 : 1 }), unit);
+    // Held together: a line that ends between the two leaves the unit alone at the start of the next.
+    return figure(`${formatNumber(n, { locale, decimals: Number.isInteger(n) ? 0 : 1 })}\u00a0${unit}`);
 }

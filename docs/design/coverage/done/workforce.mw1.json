@@ -109,6 +109,40 @@
       "phonepart:LessonForm": "Three steps under one black piece that grows: the name first, and from the third step on the figures are drawn against each other while they are typed"
     }
   },
+  "phone:NewEmployeeScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "Whom do I need, and what will they be once they are here?",
+      "leads": "The question on black, with five ways to begin, and from the second question on the colleague who grows with the answers",
+      "why": "Five tabs and a card of cautions became five ways in sight with the chosen one on lime; face, name, level as steps and skills as books grow over the fields, and what stands before their work is folded over the act"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:new.whose": "Asked only for a role made for one person, right after it was chosen",
+      "phonesheet:roles.department": "One pick under the search instead of a box in the head of the list",
+      "phonepart:BeginWith": "The five ways on the black piece and the rows of the chosen one under it"
+    }
+  },
+  "phone:PreviewScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What may this employee really do when I ask, on its times, and by itself?",
+      "leads": "Three counts over their occasions, and under them the acts as bars: whole for yes, hatched where somebody approves each time",
+      "why": "Twenty rows of three answers each became one drawing of three groups; the reasons are folded act by act, what never happens grips into the lead, and the sentences and limits are folded"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:ReachField": "The table of acts and occasions, drawn once for each group that reaches equally far"
+    }
+  },
   "phone:SkillReviewsScreen": {
     "rethought": {
       "by": "mw1",
@@ -151,6 +185,25 @@
     },
     "with": {
       "phonesheet:Library.ScopePick": "One choice at a time, each with how many skills it leaves under what else is chosen"
+    }
+  },
+  "phone:StepScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What do I answer here, what does my answer make of this colleague, and how much of the ten is still as it began?",
+      "leads": "The question on black, and the answer drawn as it is typed: the face, those around them, the books, the rising level, the hours of the day, sheets on their way, how closely somebody looks",
+      "why": "The answer became a drawing for each of the ten steps, over the fields that make it; the line of steps says at each piece whether somebody answered it, it is as it began or something is missing; the other language, the scope and the limits are folded with what holds; what somebody else saved stands beside the button that would replace it"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:AnswerDrawn": {
+        "words": "One drawing for each step on the head of its question, following what is typed before it is saved",
+        "looked": "mw1 opened each of the ten steps by its address and looked at its head"
+      }
     }
   },
   "phone:StudioScreen": {
@@ -221,6 +274,23 @@
       }
     }
   },
+  "phone:workforce/studio/CompareScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What is different in this version, and does it have to be tested again?",
+      "leads": "The two versions meeting at the face, the older one quiet and the new one in sky",
+      "why": "Two rows of versions and a list of from and to became a meeting of two numbers, an amber piece that names what asks for new tests, strips of before and now, and one sentence for what stayed"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:compare.beside": "The other version is chosen in a sheet from the foot of the lead, with its state beside its number",
+      "phonepart:VersionsMeet": "Two sides with their number and state, and the face over the seam where they meet"
+    }
+  },
   "phonepart:BookShelf": {
     "rethought": {
       "by": "mw1",
@@ -270,6 +340,28 @@
       "by": "mw1",
       "on": "2026-12-30",
       "why": "New: what leads and what waits grip into each other in one call, and stand under each other where the letters are large"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:LevelSteps": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "A level is drawn as rising steps in the hue of the studio, small before each choice and large where the question is asked"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:LookField": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "The chosen face bears its mark on a ground of its own, so that it is seen on dark and on light"
     },
     "seen": {
       "by": "mw1",

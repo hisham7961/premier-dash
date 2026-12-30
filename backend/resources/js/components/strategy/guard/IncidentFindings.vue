@@ -1,7 +1,6 @@
 <script setup>
-/* Every finding of an incident: what it says, its days, how it was worked out, what it does not cover, and the way to the records. */
+/* Every finding of an incident, behind its count on the page: what it says, its days, how it was worked out, what it does not cover, and the way to the records. */
 import { computed } from 'vue';
-import CenterRegion from '../CenterRegion.vue';
 import FirstFew from '../../FirstFew.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
@@ -23,7 +22,8 @@ const listed = computed(() => props.incident.findings.map((one) => ({
 </script>
 
 <template>
-  <CenterRegion :title="word('findings')" :subtitle="word('findingsNote')">
+  <div>
+    <p class="note">{{ word('findingsNote') }}</p>
     <SaidLines class="missing" :title="word('missingData')" :said="incident.missing" />
     <FirstFew v-slot="{ rows }" :rows="listed" :most="4">
       <ul class="found">
@@ -40,13 +40,14 @@ const listed = computed(() => props.incident.findings.map((one) => ({
         </li>
       </ul>
     </FirstFew>
-  </CenterRegion>
+  </div>
 </template>
 
 <style scoped>
+.note { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .missing { margin-block-end: var(--space-3); }
-.found { margin: 0; padding: 0; list-style: none; background: var(--tile); border-radius: var(--corner-tile); }
-.found li { padding: var(--space-4) var(--space-4); }
+.found { margin: 0; padding: 0; list-style: none; }
+.found li { padding-block: var(--space-4); border-block-start: 1px solid var(--line); }
 .found h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); }
 .found p { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .found .found__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); max-width: none; font-size: var(--type-1); color: var(--text-3); }

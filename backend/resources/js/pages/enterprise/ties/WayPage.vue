@@ -6,8 +6,8 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import AskedTie from '../../../components/enterprise/ties/AskedTie.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
-import EvidenceLines from '../../../components/enterprise/links/EvidenceLines.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -17,10 +17,9 @@ import SaleWords from '../../../components/enterprise/ties/SaleWords.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import TileGrid from '../../../components/layout/TileGrid.vue';
 import TieList from '../../../components/enterprise/ties/TieList.vue';
-import UiButton from '../../../components/UiButton.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import WayStations from '../../../components/enterprise/ties/WayStations.vue';
-import { asReasons, entityOf } from '../../../lib/enterprise/money.js';
+import { entityOf } from '../../../lib/enterprise/money.js';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
@@ -41,9 +40,8 @@ const way = computed(() => answer.data.value?.data ?? null);
 const title = computed(() => (way.value === null ? null : `${say(way.value.start.kind.title)} ${way.value.start.name}`));
 
 const isOne = (side, other) => side.key === other.key && side.origin === other.origin && side.kind.key === other.kind.key;
-const nameOf = (side) => (side.hidden ? word('hidden') : side.name);
-/** The first tie that is only asked leads the reader; the others of its kind wait in the list. */
-const inHand = computed(() => way.value?.ties.find((tie) => tie.state.key === 'proposed' && tie.amount !== undefined) ?? null);
+/** The first tie that is only asked leads the reader; the others of its kind wait in the list, and so does one between two records nobody shows them. */
+const inHand = computed(() => way.value?.ties.find((tie) => tie.state.key === 'proposed' && tie.amount !== undefined && !(tie.from.hidden && tie.to.hidden)) ?? null);
 const mayAnswer = computed(() => way.value?.may.decide === true && inHand.value !== null && !inHand.value.from.hidden && !inHand.value.to.hidden);
 const standing = computed(() => (way.value?.ties ?? []).filter((tie) => tie !== inHand.value));
 /** Records that are only asked about hang on the way by a broken thread. */
@@ -77,14 +75,7 @@ const caseName = ({ about }) => (about.key ? about.name : tn('enterprise.ties.of
         </template>
         <template v-if="inHand || way.cases.length > 0" #beside="{ grips }">
           <Tile v-if="inHand" v-bind="onSignal(mayAnswer)" :title="say(inHand.state.title)" :wide="12" :grips="grips">
-            <p class="asked__names"><bdi>{{ nameOf(inHand.from) }}</bdi><span aria-hidden="true" /><bdi>{{ nameOf(inHand.to) }}</bdi></p>
-            <p v-if="inHand.amount" class="asked__sum"><ViewFigure :metric="inHand.amount" /></p>
-            <EvidenceLines :lines="asReasons(inHand.for)" />
-            <EvidenceLines v-if="inHand.against.length > 0" :lines="asReasons(inHand.against)" against />
-            <div v-if="mayAnswer" class="asked__acts">
-              <UiButton variant="primary" @click="confirm(inHand)">{{ word('confirm.act') }}</UiButton>
-              <UiButton variant="secondary" @click="undo(inHand)">{{ word('undo.act') }}</UiButton>
-            </div>
+            <AskedTie :tie="inHand" :may-answer="mayAnswer" @confirm="confirm" @undo="undo" />
           </Tile>
         </template>
         <Tile v-if="way.cases.length > 0" :hue="isAtRisk ? 'coral' : null" :title="word('doesNotAgree')" :wide="12">
@@ -119,10 +110,6 @@ const caseName = ({ about }) => (about.key ? about.name : tn('enterprise.ties.of
 <style scoped>
 .reaches { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); color: var(--text-2); }
 .reaches p { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
-.asked__names { display: grid; justify-items: start; margin: var(--space-3) 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.asked__names span { block-size: var(--space-5); margin-inline-start: var(--space-2); border-inline-start: 2px dashed currentcolor; }
-.asked__sum { margin: 0 0 var(--space-3); font-size: var(--type-3); font-weight: var(--weight-figure); }
-.asked__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
 .cases { display: grid; gap: var(--space-5); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .cases li { display: grid; justify-items: start; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
 .cases strong { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }

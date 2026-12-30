@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { reasonOf, refusalsOf } from './refusals.js';
+import { reasonOf, refusalsOf, whyClosed } from './refusals.js';
 
 const words = {
     'legal.problem.duplicate:file': 'This file is already here.',
@@ -66,4 +66,13 @@ test('no page reads the answer of a failed request by a name it does not have', 
         .filter((file) => /\b(error|cause|failure|err|e)\?*\.body\b/.test(readFileSync(new URL(file, root), 'utf8')));
 
     assert.deepEqual(lost, []);
+});
+
+test('a page that is kept closed says the reasons where the server lists them, and its message where it lists none', () => {
+    const listed = { payload: { message: 'This was not saved. The reasons are listed.', message_ar: 'لم يُحفظ هذا. الأسباب مذكورة أدناه.', details: [{ code: 'closed', en: 'This part of the books is closed.', ar: 'هذا الجزء من الدفاتر مغلق.' }] } };
+
+    assert.equal(whyClosed(listed, 'ar'), 'هذا الجزء من الدفاتر مغلق.');
+    assert.equal(whyClosed(listed, 'en'), 'This part of the books is closed.');
+    assert.equal(whyClosed({ payload: { message: 'It needs a permission.', message_ar: 'يحتاج إلى صلاحية.' } }, 'ar'), 'يحتاج إلى صلاحية.');
+    assert.equal(whyClosed({ payload: { message: 'Forbidden' } }, 'ar'), null);
 });

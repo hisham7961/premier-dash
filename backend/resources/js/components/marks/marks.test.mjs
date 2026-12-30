@@ -38,8 +38,14 @@ const MARKS = {
     ValueCourse: { steps: [1, 2].map((n) => ({ at: Date.UTC(2026, n, 1), value: 10 - n, says: `${10 - n} KWD` })), until: Date.UTC(2026, 3, 1), label, days: ['Feb 1', 'Apr 1', 'Today'] },
     GateLine: { effect: 'held', solid: false, big: true },
     Passing: { kinds: [['in', 'teal', 3, 'whole'], ['late', 'amber', 40, 'late'], ['cut', 'coral', 0, 'cut']].map(([key, hue, count, look]) => ({ key, hue, count, look })) },
+    Facing: { one: '48.500', other: null }, Reflection: { items: [{ id: 1, days: 0, value: 120400.25, waits: false }, { id: 2, days: 58, value: -98000, waits: false }, { id: 3, days: 58, value: 0, waits: true }], days: (n) => `${n} days`, now: 'Today' },
+    KindShape: { kind: 'forces', isOpen: true },
     Strokes: { parts: [['in', 'teal', 184250, '184,250', 'full'], ['rest', 'teal', 3, null, 'open'], ['out', 'coral', 1, '1', 'empty']].map(([key, hue, n, figure, look]) => ({ key, name: key === 'in' ? LONG : key, hue, n, figure, look })), beside: [{ key: 'gone', name: 'Gone', figure: '2' }], eachSays: (n) => `About ${n}` },
     Fan: { ends: [{ key: 'orders', name: LONG }, { key: 'lots', name: 'stock.lots', isCode: true }], hue: 'teal', look: 'waits' },
+    AgainstUsual: { groups: [{ key: 'a', name: LONG, lanes: [{ key: 'x', name: 'USD', items: [{ id: 1, day: '2026-12-29', found: '0', usual: '455.85' }, { id: 2, day: '2026-12-22', found: '28018.564', usual: '2423.567' }] }, { key: 'y', name: 'tax', items: [{ id: 3, day: '2026-12-01', found: null, usual: null }] }] }], until: '2026-12-30', dayName: (day) => day },
+    Threads: { rows: [{ key: 'a', name: LONG, says: 'Counts', ends: [{ key: 'one', look: 'firm' }, { key: 'two', look: 'open' }] }, { key: 'b', name: 'b', says: 'Nobody', ends: [] }], ends: [{ key: 'one', name: LONG }, { key: 'two', name: 'two' }], label },
+    Gates: { gates: [{ key: 'a', name: LONG, says: 'The smallest coin', open: null, asked: null }, { key: 'b', name: 'b', says: '1.500', open: 1, asked: 0.4 }], label },
+    DayThreads: { days: [{ day: '2026-12-01', at: 0, middle: 25 }, { day: '2026-12-03', at: 4, middle: 75, isSeen: true }] },
     HeldMark: { look: 'ahead' }, DoorMark: { state: 'on', isDouble: true }, OpenRing: { open: 18 }, StandMark: { code: 'fresh' }, VisitMark: { look: 'held' }, Seal: { held: 3, begun: 1, of: 8, label },
 };
 /** The fills, which are no drawing. */

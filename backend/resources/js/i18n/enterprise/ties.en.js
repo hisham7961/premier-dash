@@ -24,6 +24,8 @@ export default {
     propose: { act: 'Propose another', means: 'A smaller difference is no case. Somebody else approves it before it holds.', alone: 'Up to this amount one person ties, takes apart and accepts alone. Somebody else approves it before it holds.' },
     findTitle: 'Follow one number', kindsFact: 'Kinds of record',
     tiedFound: '{tied} of {all} records hang together with something else.',
+    ofKinds: 'of {n} kinds have an amount of their own', inItsCurrency: 'An amount holds in its own currency. In any other, and for every other kind, only the smallest coin passes.', aloneUpTo: 'Up to here one person ties, takes apart and accepts. Beyond it somebody else has to agree.', aloneNever: 'Whoever ties, takes apart or accepts a difference needs somebody else to agree.',
+    notSetYet: 'Nothing is approved: only the smallest coin passes.',
     noneSet: 'No amount is approved for any of the {n} kinds, so only the smallest coin passes.', someSet: 'Of {n} kinds, {set} have an approved amount.',
     upTo: 'Up to', orShare: 'Or up to this share of what was expected', orPercent: 'or {percent}%', mayPass: 'May pass', approvedBy: 'Approved by', smallestCoin: 'The smallest coin', nobodyAlone: 'Nothing: always two people', notSet: 'Not set',
     waiting: 'Waits for a second person', waitsForOther: 'Waits for a second person', notYours: 'You may not answer this', askedBy: 'Asked by {name} on {day}', openCase: 'Open the case',
@@ -34,4 +36,9 @@ export default {
     ofAll: 'of', allTied: { one: 'The one record is tied', other: 'All {n} are tied' }, tiedOf: '{tied} of {all} tied', notYetTied: { one: '1 not tied yet', other: '{n} not tied yet' }, askedTied: { one: '1 waits for an answer', other: '{n} wait for an answer' }, cannotOf: { one: '1 record', other: '{n} records' }, noneIn: 'Nothing in {currency}',
     tiedSay: 'of {all} records are tied to what comes before or after them.', besideTitle: 'Beside the way', nothingAskedMeans: 'Once a connected source tells of orders, payments or movements of an account, this shows how far each is tied to the next.', daysOf: 'From {from} to {to}', chainKey: 'Whole is tied, hatched is not tied yet, an outline has nothing it could be tied to.',
     askedHere: 'is asked', showMore: 'Show {n} more', showFewer: 'Show fewer',
+    lookFirst: 'Look at this first', bothSides: 'The same amount stands on both sides', notClaimed: 'Nothing says that they are one until somebody ties them.', missingSide: 'Expected and not seen', overSide: 'Seen and not expected', today: 'Today',
+    drawnOf: 'The {n} cases of this page are drawn, of {all}.', drawnIn: 'Drawn in {currency}.', pickCurrency: 'Show the cases in {currency}', casesNoun: 'Cases',
+    noneOpen: 'Nothing is open.', noneOpenMeans: 'What came in is compared every ten minutes, and what does not agree appears here.',
+    acceptedBy: 'Accepted by {name}', stepsOf: { one: '1 step, on {day}', other: '{n} steps, since {day}' },
+    askedYourself: 'You asked for it yourself, so somebody else answers.',
 };

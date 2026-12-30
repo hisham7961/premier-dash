@@ -50,3 +50,14 @@ How to look at paper: no picture tool takes it. A script that gives `ReportFile:
 52735667352: twenty-six pages of the strategy and the offices settled above (strategy: finds, exclusions, research, office, expansion, briefing, briefings, accountability, analyses, workspace; workforce: costs, costs.load, day, quality, exercises, performance.advice, people, mine, messages, assistant, rooms.arrange, rooms.versions, organisation, schedules, health, governance). Its words are not worked through yet.
 
 Part 3: 52737841216 (enterprise questions, processes, files; its part `admin` names no centre and holds nothing) and the proof asked for after it (enterprise, commerce, excellence; settings: companies, files, reconciliation, thresholds; dashboard: subscriptions), number in the hand-in. Not worked through.
+
+## Judged: the shared parts
+
+Fifty-four parts, dialogs and drawings were looked at by somebody who had not built them, each mounted in the running application with invented data and photographed in both languages, by day and by night, on a desk and a phone. Their words stand in the register; the maker's own (why it is as it is) are still missing there for nearly all of them.
+
+- Mended on the way: `StateBlock` gave the act of a closed page the second column on a phone, where there is one column (the selector of the wide case weighed more); `PathsBlock` and `SourcesCovered` had rims that said nothing; `StepsBlock` said its rows twice on a phone.
+- A name of the other script in a block of its own takes the edge of its own script. `text-align: match-parent` on the `bdi`, or `justify-self: start` in a grid, brings it back to the column's.
+- A sheet's main button is not grey while something is missing: pressed, it names what is missing and puts the hand there (`ReauthDialog`). `ActDialog` still has it grey.
+- Open: `useUnsaved` and `UiModal` ask with the window of the browser (`legal.letter.write.leave`), in the browser's language and its drawing.
+
+**Judged, the two files of an outside adviser** (30 December): `file:AdviserPortal.reviewFile`, `file:AdviserAssigned.take`. The invented world holds neither case. How to see them: copy `pd_dp0` into a database of its own; as the owner ask engagement 27 about a report of theirs (`POST …/advisors/27/reviews`, `kind: report`), and let the assignment of room 2 take copies (`may_take_copy`); then `XDB=<the copy> dev.sh` and `--as=adviser` on `/legal/portal/reviews/{id}` and `/legal/portal/rooms/2`. Settled on the way: `PaperSheets fills` is never lower than its sheets; the head of a printed sheet leaves out a company its title names (`ReportWriter::inTheTitle`). The makers' words for both lines are still missing.

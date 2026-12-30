@@ -121,3 +121,21 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `site` (`/strategy/sources/sites/1`): leads with whether it is read and how its last visits went, as a strip of visits; only the rules that differ from every site stand open; ten equal visits are gathered; the three acts stand together.
 - Passed, and kept whatever the pages become: the five windows `site.change`, `exclude`, `guardian.settings`, `guardian.limits`, `ways.chooseTitle`. They want the maker's words (`line.mjs shared ds2 --same`) and the proof of their pages. The parts under `guard/` that belong to `guardian` and `incident` were not judged: they change with their pages.
 - Mended in `FormFields`: the line of folded boxes says a number and yes or no as it said a day.
+
+## Mended after the four judges (30 December): incident, guard, guardian, site
+
+- `incident`: `IncidentLead` (figure by month, under it `courseDays` as beads on the days of the matter), `IncidentNext` on lime by state (take, choose, the next step of the chosen way, rest), `useIncidentActs` holds what can be done, `lib/strategy/remedyActs.js` the steps of a way. In a hand and once a way is chosen the comparison is folded. Look: `/33` nobody has it, `/6` a way is to be chosen, `/94` two ways at work, `/14` settled.
+- `guard`: `WatchLanes` with `watchesOf`, `GuardFirst` on lime, `SourceTable` says the usual once and lists only what differs (it serves both pages).
+- `guardian`: `GuardianQuestions`, `GuardianNext`. The server sends no measured figure for a question, so how near it is to its limit cannot be drawn: the bead shows the limit against the usual one (`/market`, `/supplier` is off, `--as=onlooker` sees no answers).
+- `site`: `SiteVisits`, `SiteStanding`. The addresses of the server for it are `/strategy/center/...` and not under a company.
+- `PageComing` in the slot `coming` cannot stand where `ResourceState` is the root of a page (the page moves in and out as one element): there the state of the page serves.
+- Not seen: failing, coming, the first day, a remedy that is done or late on `incident`, a paused site, a guardian that is off as somebody who may turn it on, 1920.
+
+## Mended last (30 December): analyses, analysis, remedies, the list of opportunities
+
+- `analyses`: `AnalysisFirst` on lime (`firstAnalysis`; an empty one leads only for whoever may write), `AnalysisRows` with a dot a point, `AnalysisKinds` as shapes that begin one, `KindShape` for all of them. Kind and state are pills of the bar.
+- `analysis`: one suggestion in full, the others a count at a press; with nothing written the places are named alone and `PointsWait` folds what each wants (`byPlace`). An empty analysis of another kind, and a growth-share one without shares, draws its `KindShape` large. `/strategy/analyses/4` still answers 500 (`AnalysisDrawn.php:155`).
+- `remedies`: `RemedyWaits` beside the tracks; `withDaysGone` and `remediesThatWait` in `lib/strategy/incidents.js`. The server calls late only what is under way; a day gone by while a remedy waits is compared with today here.
+- `ChanceList`: the share known of most rows is said once under the list.
+- Meant to be gone: the hour an analysis was begun in the list (it stands on its page), the full names of the kinds in the rows (short ones; the full name stands in the window and on the page), `35% known` in the rows.
+- **Left:** `forecasts` (does a row of what is over say on a phone what came in?), the fold of `capitalOption` with -10%, 10%, 20%, `portfolioCompare` 94 lines, ties and dialogs of `portfolioCapital`, words of the `portfolio` dialogs, and the older proofs (52737530329, 52743012526, 52767277251, 52785887844, 52761526497).

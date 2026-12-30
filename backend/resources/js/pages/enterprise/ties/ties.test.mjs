@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { enterpriseCenter } from '../../../testing/enterprise.mjs';
 import { plain } from '../../../testing/enterpriseViews.mjs';
-import { asReasons, wayOf } from '../../../lib/enterprise/money.js';
+import { asReasons, wayOf, facingCases } from '../../../lib/enterprise/money.js';
 
 const said = (text, key = 'x') => ({ key, text, text_ar: `ع ${text}` });
 const word = (key, title) => ({ key, title: said(title) });
@@ -71,7 +71,7 @@ test('two records are tied from the end each of them stands on', async () => {
     const sent = [];
     const choices = [{ ...movement, end: 'to' }];
     const page = await open('/enterprise/cases/5?entity=7', { [`${at}/cases/5`]: { data: one({ ties: [], choices }) }, [`POST ${at}/money/ties`]: ({ body }) => { sent.push(body); return { data: {} }; } });
-    await page.click('Tie');
+    await page.click('Tie: REF 5512');
     await page.fill('Why', 'The slip names it');
     await page.click('Tie', 1);
     page.close();
@@ -124,10 +124,10 @@ test('a difference that may pass is proposed, and stands beside what is approved
     const page = await open('/enterprise/cases/tolerances?entity=7', { [`${at}/cases/tolerances`]: { data: { rules, requests: [{ ...request, amount: sum('6.000'), case: 5 }] } }, [`POST ${at}/cases/tolerances`]: ({ body }) => { sent.push(body); return { data: {} }; } });
     const text = read(page);
     for (const words of ['1.000', 'or 0.5%', 'Second Person', 'Nothing: always two people', 'Open the case']) assert.ok(text.includes(words), words);
-    await page.click('Propose another');
+    await page.click('Propose another: Payout and bank');
     await page.fill('Up to', '2.000');
     await page.fill('Why', 'The provider rounds');
-    await page.click('Propose another', 2);
+    await page.click('Propose another');
     page.close();
     assert.deepEqual(sent, [{ amount: '2.000', currency: 'KWD', why: 'The provider rounds', kind: 'payout_bank', percent: '0.5' }]);
 });
@@ -145,4 +145,13 @@ test('a difference is followed by one improvement until the money is back', asyn
     await page.click('Follow it');
     page.close();
     assert.deepEqual(sent, [{ kind: 'case', id: 5, area: 'treasury' }]);
+});
+
+test('amounts that stand on both sides of each other are laid together, the nearest in days, and never across two currencies or a closed case', () => {
+    const about = (id, over) => row(id, { expected: null, observed: null, ...over });
+    const missing = (id, value, days, currency = 'KWD') => about(id, { expected: sum(value, currency), difference: sum(value, currency), days });
+    const over = (id, value, days, currency = 'KWD', state = word('open', 'Open')) => about(id, { observed: sum(value, currency), difference: sum(`-${value}`, currency), days, state });
+    const { pairs, others } = facingCases([missing(1, '9.000', 30), over(2, '9.000', 5), over(3, '9.000', 28), missing(4, '7.000', 3), over(5, '7.000', 3, 'SAR'), over(6, '7.000', 3, 'KWD', word('settled', 'Settled')), row(7)]);
+    assert.deepEqual(pairs.map(({ expected, seen }) => [expected.id, seen.id]), [[1, 3]]);
+    assert.deepEqual(others.map(({ id }) => id), [2, 4, 5, 6, 7]);
 });

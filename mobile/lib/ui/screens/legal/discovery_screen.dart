@@ -1,9 +1,12 @@
-/// Which duties the approved rules put on the companies in view: how many apply, how many nobody can
-/// decide, by place, by company and by what each of them does. Each row opens the step below it.
+/// Which duties the approved rules put on the companies in view: how many apply over one band of all
+/// answers, what nobody can decide with the companies to ask about, and the same band for each place,
+/// each company or each activity, whichever the reader cuts it by. Each row opens the duties behind it.
 ///
 /// A place or an activity nobody has rules for and a company nobody has gone through have no counts.
 /// A nought there would say that nothing is owed.
 library;
+
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -15,17 +18,16 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../models/what_applies.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
-import 'act_sheet.dart';
+import 'act_sheet.dart' show formatsOf;
 import 'industries_screen.dart';
+import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'market_pieces.dart' show NothingYet;
-import 'paper_pieces.dart';
+import 'market_pieces.dart' show NothingYet, inTurn;
 import 'what_applies_screen.dart';
 
 class DiscoveryScreen extends StatelessWidget {
@@ -78,6 +80,30 @@ Widget howApplied(Strings strings) => ExplainNotes([
     strings('legal.applies.$key'),
 ]);
 
+int _of(Json row, String key) => (row[key] as num?)?.toInt() ?? 0;
+
+/// What the rules answered, drawn, and said to whoever hears the page.
+Widget _band(Strings strings, Json counts, {int? most}) => Semantics(
+  label: [
+    for (final key in const ['yes', ...otherAnswers])
+      '${strings('legal.applies.columns.$key')}: ${_of(counts, key)}',
+  ].join(strings.isArabic ? '، ' : ', '),
+  child: AnswerBand(
+    applies: _of(counts, 'yes'),
+    unknown: _of(counts, 'unknown'),
+    letGo: _of(counts, 'exempt'),
+    not: _of(counts, 'no'),
+    most: most,
+    isLead: most == null,
+  ),
+);
+
+/// Every answer together: the length of a band.
+int _all(Json counts) =>
+    const ['yes', ...otherAnswers].fold(0, (sum, key) => sum + _of(counts, key));
+
+int _most(Iterable<Json> counts) => counts.fold(1, (most, one) => math.max(most, _all(one)));
+
 class _Everybody extends StatelessWidget {
   const _Everybody({
     required this.auth,
@@ -91,15 +117,13 @@ class _Everybody extends StatelessWidget {
   final Map<String, String> view;
   final Json data;
 
-  static int _of(Json row, String key) => (row[key] as num?)?.toInt() ?? 0;
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final companies = rowsOf(data['companies']);
     if (companies.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
+        padding: const EdgeInsets.symmetric(vertical: Space.five),
         child: StateBlock(
           state: LoadState.empty,
           title: view.isEmpty ? strings('legal.applies.noCompany') : null,
@@ -108,227 +132,436 @@ class _Everybody extends StatelessWidget {
       );
     }
 
-    final counts = mapOf(data['counts']);
     final never = _of(data, 'companies_never_gone_through');
     final unruled = _of(data, 'places_without_rules');
+    final isOpen = _of(mapOf(data['counts']), 'unknown') > 0;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        LeadFigure(
-          label: strings('legal.applies.counts.yes'),
-          metric: counted(counts['yes']),
-          kind: MetricKind.count,
-          scope: [
-            for (final line in [
-              strings.plural('legal.applies.ofAll', _of(counts, 'in_all')),
+    return Sides([
+      if (isOpen && Gripping.isFor(context))
+        Gripping(
+          above: (grip) => _lead(context, strings, grip),
+          below: (grip) => _undecided(context, strings, companies, grip),
+        )
+      else ...[
+        _lead(context, strings, null),
+        if (isOpen) _undecided(context, strings, companies, null),
+      ],
+      if (never + unruled > 0)
+        StateLine([
+          Caution(
+            title: strings('legal.applies.partlyKnown'),
+            points: [
               if (never > 0) strings.plural('legal.applies.neverGone', never),
               if (unruled > 0) strings.plural('legal.applies.placesWithoutRules', unruled),
-            ])
-              ProseText(line, style: Theme.of(context).textTheme.bodySmall),
+            ],
+            news: News.watch,
+          ),
+        ]),
+      Aside(_CutBy(auth: auth, filters: filters, view: view, data: data)),
+      howApplied(strings),
+    ]);
+  }
+
+  /// How many apply, over the band of all answers.
+  Widget _lead(BuildContext context, Strings strings, Cuts? grip) {
+    final counts = mapOf(data['counts']);
+    final key = <(String, HueStep Function(Spectrum))>[
+      ('yes', (hues) => hues.sky),
+      ('unknown', (hues) => hues.amber),
+      ('exempt', (hues) => hues.teal),
+      ('no', (hues) => hues.mute),
+    ];
+
+    return Tile(
+      title: strings('legal.applies.counts.yes'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Figure(counted(counts['yes']), kind: MetricKind.count, size: FigureSize.lead),
+            ProseText(
+              strings.plural('legal.applies.ofAll', _of(counts, 'in_all')),
+              style: context.type.bodySmall,
+            ),
+            _band(strings, counts),
+            ExcludeSemantics(
+              child: FractionallySizedBox(
+                widthFactor: grip == null ? 1 : 0.46,
+                alignment: AlignmentDirectional.centerStart,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.one,
+                  children: [
+                    for (final (name, hue) in key)
+                      _key(
+                        context,
+                        name == 'unknown' ? const _OpenMark() : HueMark(hue),
+                        strings('legal.applies.columns.$name'),
+                        // The figure over the band and the one on amber beside it say these two.
+                        name == 'exempt' || name == 'no' ? counts[name] : null,
+                      ),
+                    if (_of(counts, 'by_a_person') > 0)
+                      _key(
+                        context,
+                        const HueMark(_graphite),
+                        strings('legal.applies.counts.by_a_person'),
+                        counts['by_a_person'],
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
-        FigureStrip(figures: answerFigures(strings, counts)),
-        Panel(
-          title: strings('legal.applies.byPlace'),
-          rows: [for (final row in rowsOf(data['places'])) _place(context, strings, row)],
-        ),
-        Panel(
-          title: strings('legal.applies.byCompany'),
-          rows: [for (final row in companies) _company(context, strings, row)],
-        ),
-        AsyncSection<Json>(
-          rows: 4,
-          load: () => DutiesRepository(auth.api).byActivity(view),
-          builder: (context, answer) => _byActivity(context, strings, answer),
-        ),
-        howApplied(strings),
-      ],
+      ),
     );
   }
 
-  /// The two counts a reader looks for. The others are a step further, on the company's own page.
-  Widget _counts(BuildContext context, Strings strings, Json counts) => Wrap(
+  static HueStep _graphite(Spectrum hues) => hues.mute;
+
+  Widget _key(BuildContext context, Widget mark, String name, Object? count) => Row(
     spacing: Space.two,
-    runSpacing: 2,
     children: [
-      for (final key in const ['yes', 'unknown'])
-        Counted(
-          strings('legal.applies.columns.$key'),
-          formatsOf(context).count(_of(counts, key)),
-          tone: key == 'unknown' && _of(counts, key) > 0 ? Urgency.warning : null,
-        ),
+      mark,
+      Expanded(child: Text(name, style: context.type.bodySmall)),
+      if (count != null) Figure(counted(count), kind: MetricKind.count, size: FigureSize.dense),
     ],
   );
 
-  Widget _place(BuildContext context, Strings strings, Json row) {
-    final theme = Theme.of(context);
+  /// What nobody can say, and the companies to ask about it.
+  Widget _undecided(BuildContext context, Strings strings, List<Json> companies, Cuts? grip) {
+    final counts = mapOf(data['counts']);
+    final asked = [
+      for (final row in companies)
+        if (_of(mapOf(row['counts']), 'unknown') > 0) row,
+    ]..sort((a, b) => _of(mapOf(b['counts']), 'unknown') - _of(mapOf(a['counts']), 'unknown'));
+
+    return Tile(
+      block: (hues) => hues.amber,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: Semantics(
+                header: true,
+                child: Headline(strings('legal.applies.counts.unknown')),
+              ),
+            ),
+            Figure(counted(counts['unknown']), kind: MetricKind.count, size: FigureSize.high),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final row in asked)
+                  EntryRow(
+                    name: isolated(nameOf(strings, row['company']) ?? ''),
+                    figureText: asked.length == 1
+                        ? null
+                        : formatsOf(context).count(_of(mapOf(row['counts']), 'unknown')),
+                    goesOn: true,
+                    onTap: () => openDuties(
+                      context,
+                      auth,
+                      filters,
+                      mapOf(row['company']),
+                      only: const {'answer': 'unknown'},
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The mark of what is not known, as the band draws it.
+class _OpenMark extends StatelessWidget {
+  const _OpenMark();
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 13,
+    child: Hatched(
+      radius: BorderRadius.circular(Corner.mark - 1),
+      step: 4,
+      color: context.hues.amber.hue,
+    ),
+  );
+}
+
+/// The duties of a [company], in [place] and for [activity] where the row is about them. The page behind
+/// is about all of them again, unless something else was chosen since.
+Future<void> openDuties(
+  BuildContext context,
+  AuthController auth,
+  FiltersController filters,
+  Json company, {
+  Object? place,
+  String? activity,
+  Map<String, String> only = const {},
+}) async {
+  final legal = filters.legal;
+  final before = (legal.place, legal.activity);
+  legal.chooseEntity(idOf(company['id']));
+  if (place != null) legal.setView(place: idOf(place), activity: activity, asOf: legal.asOf);
+  final asked = (legal.place, legal.activity);
+  await openPage<void>(context, WhatAppliesScreen(auth: auth, filters: filters, only: only));
+
+  if (place != null && (legal.place, legal.activity) == asked) {
+    legal.setView(place: before.$1, activity: before.$2, asOf: legal.asOf);
+  }
+  if (context.mounted) await SectionedPage.refresh(context);
+}
+
+enum _By { place, company, activity }
+
+/// The same answers by where, by whom or by what for: one band a row, all of a cut on one scale.
+class _CutBy extends StatefulWidget {
+  const _CutBy({required this.auth, required this.filters, required this.view, required this.data});
+
+  final AuthController auth;
+  final FiltersController filters;
+  final Map<String, String> view;
+  final Json data;
+
+  @override
+  State<_CutBy> createState() => _CutByState();
+}
+
+class _CutByState extends State<_CutBy> {
+  _By _by = _By.place;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Segments<_By>(
+            choices: [
+              (_By.place, strings('legal.applies.byPlace')),
+              (_By.company, strings('legal.applies.byCompany')),
+              (_By.activity, strings('legal.applies.byActivity')),
+            ],
+            chosen: _by,
+            isWide: true,
+            onChoose: (by) => setState(() => _by = by),
+          ),
+          switch (_by) {
+            _By.place => _places(context, strings),
+            _By.company => _companies(context, strings),
+            _By.activity => AsyncSection<Json>(
+              rows: 5,
+              load: () => DutiesRepository(widget.auth.api).byActivity(widget.view),
+              builder: (context, answer) => _activities(context, strings, answer),
+            ),
+          },
+        ],
+      ),
+    );
+  }
+
+  Widget _rows(List<Widget> rows) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+
+  /// Those with the most duties first, and last those no approved rule speaks about.
+  Widget _places(BuildContext context, Strings strings) {
+    int order(Json row) => _of(row, 'subjects_spoken_for') == 0 ? -1 : _all(mapOf(row['counts']));
+    final places = [...rowsOf(widget.data['places'])]..sort((a, b) => order(b) - order(a));
+    final most = _most(places.map((row) => mapOf(row['counts'])));
+
+    return _rows([for (final row in places) _place(context, strings, row, most)]);
+  }
+
+  Widget _place(BuildContext context, Strings strings, Json row, int most) {
     final formats = formatsOf(context);
     final place = mapOf(row['place']);
     final counts = mapOf(row['counts']);
+    final companies = rowsOf(row['companies']);
     final spoken = _of(row, 'subjects_spoken_for');
-    final isChosen = view['jurisdiction_id'] == '${place['id']}';
+    final name = isolated(nameOf(strings, place) ?? '');
+    final of = strings('legal.applies.spokenFor', {
+      'count': formats.count(spoken),
+      'all': formats.count(_of(widget.data, 'subjects')),
+    });
+    final rules = '${strings('legal.applies.rules')}: $of';
+    final state = spoken > 0
+        ? null
+        : NewsMark(
+            row['is_switched_off'] == true
+                ? strings('legal.place.off.is')
+                : '${strings('legal.applies.rules')}: ${strings('legal.tower.hasNoRules')}',
+            news: News.watch,
+          );
+    final band = _all(counts) > 0 ? _band(strings, counts, most: most) : null;
+    void open(Json company) =>
+        openDuties(context, widget.auth, widget.filters, company, place: place['id']);
 
-    return PanelRow(
-      onTap: isChosen ? null : () => filters.legal.choosePlace(idOf(place['id'])),
-      children: [
-        Text(isolated(nameOf(strings, place) ?? ''), style: theme.textTheme.titleMedium),
-        if (spoken > 0 || _of(counts, 'in_all') > 0) _counts(context, strings, counts),
-        Counted(
-          strings('legal.applies.rules'),
-          spoken == 0
-              ? strings(
-                  row['is_switched_off'] == true ? 'legal.place.off.is' : 'legal.tower.hasNoRules',
-                )
-              : strings('legal.applies.spokenFor', {
-                  'count': formats.count(spoken),
-                  'all': formats.count(_of(data, 'subjects')),
-                }),
-          tone: spoken == 0 ? Urgency.warning : null,
-        ),
-        ProseText(
-          together(strings, [
-            for (final company in rowsOf(row['companies'])) named(nameOf(strings, company)),
-          ]),
-          style: theme.textTheme.bodySmall,
-        ),
-      ],
-    );
-  }
+    if (companies.length < 2) {
+      final company = companies.firstOrNull;
 
-  Widget _company(BuildContext context, Strings strings, Json row) {
-    final theme = Theme.of(context);
-    final company = mapOf(row['company']);
-    final counts = mapOf(row['counts']);
-    final pass = mapOrNull(row['pass']);
-    final unruled = _of(row, 'places_without_rules');
+      return EntryRow(
+        name: name,
+        about: [if (spoken > 0) rules, ?nameOf(strings, company)].join('\n').ifAny,
+        state: state,
+        beneath: band,
+        goesOn: company != null,
+        onTap: company == null ? null : () => open(company),
+      );
+    }
 
-    return PanelRow(
-      onTap: () => _open(context, company),
-      children: [
-        Text(isolated(nameOf(strings, company) ?? ''), style: theme.textTheme.titleMedium),
-        if (isGoneThrough(pass) || _of(counts, 'in_all') > 0) _counts(context, strings, counts),
-        SaidText((
-          text: strings('legal.applies.goneThroughOn', {'when': goneThrough(strings, pass)}),
-          tone: isGoneThrough(pass) ? null : Urgency.warning,
-        )),
-        if (unruled > 0)
-          ProseText(
-            strings.plural('legal.applies.inPlacesWithoutRules', unruled),
-            style: theme.textTheme.bodySmall,
+    return FoldRow(
+      name: name,
+      about: spoken > 0 ? rules : null,
+      state: state,
+      beneath: band,
+      within: (context) => _rows([
+        for (final company in companies)
+          EntryRow(
+            name: isolated(nameOf(strings, company) ?? ''),
+            goesOn: true,
+            onTap: () => open(company),
           ),
-      ],
+      ]),
     );
   }
 
-  /// Each activity with its two counts, and behind it the companies and the places it brings them in.
-  Widget _byActivity(BuildContext context, Strings strings, Json answer) {
+  Widget _companies(BuildContext context, Strings strings) {
+    final companies = [...rowsOf(widget.data['companies'])]
+      ..sort((a, b) => _all(mapOf(b['counts'])) - _all(mapOf(a['counts'])));
+    final passes = {for (final row in companies) goneThrough(strings, mapOrNull(row['pass']))};
+    final most = _most(companies.map((row) => mapOf(row['counts'])));
+    String gone(String when) => strings('legal.applies.goneThroughOn', {'when': when});
+
+    return _rows([
+      if (passes.length == 1)
+        ProseText(gone(passes.single), style: Theme.of(context).textTheme.bodySmall),
+      for (final row in companies)
+        EntryRow(
+          name: isolated(nameOf(strings, row['company']) ?? ''),
+          about: together(strings, [
+            if (passes.length > 1) gone(goneThrough(strings, mapOrNull(row['pass']))),
+            if (_of(row, 'places_without_rules') > 0)
+              strings.plural(
+                'legal.applies.inPlacesWithoutRules',
+                _of(row, 'places_without_rules'),
+              ),
+          ]).ifAny,
+          beneath: _all(mapOf(row['counts'])) > 0
+              ? _band(strings, mapOf(row['counts']), most: most)
+              : null,
+          goesOn: true,
+          onTap: () => openDuties(context, widget.auth, widget.filters, mapOf(row['company'])),
+        ),
+    ]);
+  }
+
+  /// Each activity with what it brings, and under it the companies and the places it brings that in. Those no
+  /// approved rule names stand last and say so once.
+  Widget _activities(BuildContext context, Strings strings, Json answer) {
     final brought = broughtByActivity(strings, answer);
+    if (brought.isEmpty) {
+      return NothingYet(
+        strings(widget.view.isEmpty ? 'legal.applies.noActivityBody' : 'legal.view.nothing'),
+      );
+    }
 
-    return Panel(
-      title: strings('legal.applies.byActivity'),
-      note: strings('legal.applies.byActivityNote'),
-      rows: [
-        if (brought.isEmpty)
-          NothingYet(strings(view.isEmpty ? 'legal.applies.noActivityBody' : 'legal.view.nothing')),
-        for (final one in brought)
-          FoldedPart(
-            key: ValueKey(one.code),
-            title: one.title,
-            said: _brings(context, strings, one),
-            rows: true,
-            children: [
-              for (final line in one.lines) ...[
-                const Divider(),
-                _line(context, strings, line, code: one.code),
-              ],
-            ],
-          ),
-      ],
-    );
+    final sums = {
+      for (final one in brought)
+        one: {
+          for (final key in const ['yes', ...otherAnswers])
+            key: one.lines.fold<int>(0, (sum, line) => sum + _of(line.counts ?? const {}, key)),
+        },
+    };
+    final most = _most(sums.values);
+
+    return _rows([
+      for (final one in [
+        ...brought.where((one) => _all(sums[one]!) > 0),
+        ...brought.where((one) => _all(sums[one]!) == 0),
+      ])
+        FoldRow(
+          key: ValueKey(one.code),
+          name: one.title,
+          about: _silent(strings, one),
+          beneath: _all(sums[one]!) > 0 ? _band(strings, sums[one]!, most: most) : null,
+          within: (context) => _rows([
+            for (final line in one.lines) _line(context, strings, line, code: one.code, most: most),
+          ]),
+        ),
+      Padding(
+        padding: const EdgeInsets.only(top: Space.two),
+        child: ProseText(
+          strings('legal.applies.byActivityNote'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+    ]);
   }
 
-  /// What an activity brings in all, and how many places no approved rule names it in.
-  String _brings(BuildContext context, Strings strings, BroughtBy one) {
-    final formats = formatsOf(context);
-    final counts = [for (final line in one.lines) ?line.counts];
+  /// In how many places no approved rule names it.
+  String? _silent(Strings strings, BroughtBy one) {
     final silent = {
       for (final line in one.lines)
         if (line.counts == null) ...line.places.map((place) => place['id']),
     }.length;
 
-    return formats.facts([
-      if (counts.isNotEmpty)
-        for (final key in const ['yes', 'unknown'])
-          '${strings('legal.applies.columns.$key')} '
-              '${formats.count(counts.fold<int>(0, (sum, row) => sum + _of(row, key)))}',
-      if (silent > 0) strings.plural('legal.applies.silentIn', silent),
-    ]);
+    return silent > 0 ? strings.plural('legal.applies.silentIn', silent) : null;
   }
 
-  Widget _line(BuildContext context, Strings strings, ActivityLine line, {required String? code}) {
-    final theme = Theme.of(context);
+  Widget _line(
+    BuildContext context,
+    Strings strings,
+    ActivityLine line, {
+    required String? code,
+    required int most,
+  }) {
     final counts = line.counts;
 
-    return PanelRow(
+    return EntryRow(
+      name: isolated(nameOf(strings, line.company) ?? ''),
+      about: inTurn([
+        together(strings, [for (final place in line.places) named(nameOf(strings, place))]),
+        if (line.asksAbout.isNotEmpty)
+          strings('legal.applies.asksAbout', {
+            'activities': together(strings, [
+              for (final activity in line.asksAbout) named(saidOf(strings, activity)),
+            ]),
+          }),
+      ]),
+      state: counts == null
+          ? NewsMark(strings('legal.industries.reason.${line.research}'), news: News.watch)
+          : null,
+      beneath: counts == null ? null : _band(strings, counts, most: most),
+      goesOn: true,
       onTap: () => counts == null || code == null
           ? _whatItDoes(context, line.company)
-          : _duties(context, line, code),
-      children: [
-        Text(isolated(nameOf(strings, line.company) ?? ''), style: theme.textTheme.titleMedium),
-        if (counts != null)
-          _counts(context, strings, counts)
-        else
-          SaidText((
-            text: strings('legal.industries.reason.${line.research}'),
-            tone: Urgency.warning,
-          )),
-        ProseText(
-          together(strings, [for (final place in line.places) named(nameOf(strings, place))]),
-          style: theme.textTheme.bodySmall,
-        ),
-        if (line.asksAbout.isNotEmpty)
-          ProseText(
-            strings('legal.applies.asksAbout', {
-              'activities': together(strings, [
-                for (final activity in line.asksAbout) named(saidOf(strings, activity)),
-              ]),
-            }),
-            style: theme.textTheme.bodySmall,
-          ),
-      ],
+          : openDuties(
+              context,
+              widget.auth,
+              widget.filters,
+              line.company,
+              place: line.places.first['id'],
+              activity: code.isEmpty ? null : code,
+            ),
     );
-  }
-
-  /// The company's duties in that place, for that activity where the line is about one.
-  Future<void> _duties(BuildContext context, ActivityLine line, String code) async {
-    final legal = filters.legal;
-    final before = (legal.place, legal.activity);
-    final asked = (idOf(line.places.first['id']), code.isEmpty ? null : code);
-
-    legal
-      ..chooseEntity(idOf(line.company['id']))
-      ..setView(place: asked.$1, activity: asked.$2, asOf: legal.asOf);
-    await openPage<void>(context, WhatAppliesScreen(auth: auth, filters: filters));
-
-    // This page was about more than one line, and is again, unless something else was chosen since.
-    if ((legal.place, legal.activity) == asked) {
-      legal.setView(place: before.$1, activity: before.$2, asOf: legal.asOf);
-    }
-    if (context.mounted) await SectionedPage.refresh(context);
   }
 
   /// What the company does, which is where an activity is confirmed.
   Future<void> _whatItDoes(BuildContext context, Json company) async {
-    filters.legal.chooseEntity(idOf(company['id']));
-    await openPage<void>(context, IndustriesScreen(auth: auth, filters: filters));
-    if (context.mounted) await SectionedPage.refresh(context);
-  }
-
-  Future<void> _open(BuildContext context, Json company) async {
-    filters.legal.chooseEntity(idOf(company['id']));
-    await openPage<void>(context, WhatAppliesScreen(auth: auth, filters: filters));
+    widget.filters.legal.chooseEntity(idOf(company['id']));
+    await openPage<void>(context, IndustriesScreen(auth: widget.auth, filters: widget.filters));
     if (context.mounted) await SectionedPage.refresh(context);
   }
 }

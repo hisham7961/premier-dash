@@ -42,4 +42,6 @@ After an act: `SectionedPage.refresh(context)`. Words of the law, the money and 
 
 **Pictures and proof**: `prove.mjs CENTER --phone --only='^(Name|Name)$' --quick` while at work (names as in `docs/design/coverage/phone.md`; Flutter draws them, so look at them with the Read tool: Arabic and English, light and dark, the phone, the tablet, big letters). Tests: `flutter analyze` over what you touched, `python3 /tmp/premier-v4/tools/near-phone.py` for the tests that speak of what you changed; the whole suite runs on GitHub. A test that finds a thing by an old widget is changed to find it by what the reader sees, never weakened.
 
+The tour opens at once whatever lies folded on a page, in its sheets and after a press, and takes it down under the path `folded`: what stands in a fold is found, and what a proof still names is gone or stands under another name. A fold has to say that it is one, for whoever hears the page as well (`Semantics(expanded:)`, `ExpansionTile`, or a button called “Show all” or “عرض الكل”).
+
 Your lines are `mobile:…` in `docs/design/coverage/phone.md`; `done/CENTER.KEY.json` and `known/CENTER.KEY.json` as on the web.
