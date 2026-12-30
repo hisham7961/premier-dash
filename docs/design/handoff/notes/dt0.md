@@ -14,7 +14,7 @@ Not seen, since the invented world does not hold them: a synchronisation or a co
 
 `admin.errors` and `admin.ai` stand anew since. Faults are drawn over their days (`access/FaultLives`), those that came back are asked for with `state=resolved`, for the server files them there and calls them `has_regressed`; routes, models and providers are one drawing (`access/WhoAnswers`). Seen with six invented faults, now removed, and with an invented answer of the gateway laid over the request.
 
-Judged a third time: `admin.errors`, `admin.ai`, `admin.roles`, `admin.users` and the seven shared parts have their judgement; every line of the piece has one. Seen with six invented faults, an account of Odoo made to fail and an invented answer for the link of a recovery, all removed. The reasons for `admin.roles` name the rights one by one.
+Judged a third time: `admin.errors`, `admin.ai`, `admin.roles`, `admin.users` and the seven shared parts have their judgement; every line of the piece has one. Seen with four invented faults beside the two that were there, an account of Odoo made to fail and an invented answer for the link of a recovery, all removed. The reasons for `admin.roles` name the rights one by one.
 
 Settled: a list in Arabic that begins with a Latin name says first that it is read from the right (`formatList`); a lead of `Gripping` with nothing beside it keeps no room for a tongue; the English description of a role that comes with the platform is not shown to an Arabic reader.
 
