@@ -49,9 +49,12 @@ const facts = computed(() => [
 /** How long it has been open, where nothing says what it is worth; and its two days as they stand to today. */
 const open = computed(() => (one.value.since ? { state: 'ok', value: Math.max(0, daysBetween(one.value.since, today())), meta: { unit: 'days' } } : null));
 const days = computed(() => ['since', 'due'].filter((key) => one.value[key]).map((key) => ({ key, name: word(key), days: daysBetween(today(), one.value[key]) })));
+/** Beside today a day that is still to come says something; the day it began alone says what the figure says. */
+const hasLine = computed(() => days.value.length > 1);
+const isHead = (said) => said !== null && [say(one.value.title), say(one.value.says)].includes(said);
 const told = computed(() => one.value.told.map((its) => ({
     key: its.key, name: say(its.from), to: its.link, state: say(its.severity_said), tone: SEVERITY_TONES[its.severity] ?? 'neutral',
-    about: [say(its.title), say(its.says), its.until ? `${word('putOffUntil')} ${day(its.until)}` : null, its.as_of ? word('read', { when: formatDateTime(its.as_of, locale.value) }) : null].filter(Boolean),
+    about: [say(its.title), say(its.says)].filter((said) => one.value.told.length > 1 || !isHead(said)).concat([its.until ? `${word('putOffUntil')} ${day(its.until)}` : null, its.as_of ? word('read', { when: formatDateTime(its.as_of, locale.value) }) : null]).filter(Boolean),
 })));
 
 const why = { key: 'why', type: 'long', label: word('why'), required: true, wide: true };
@@ -85,12 +88,12 @@ async function press(act) {
   </EnterprisePage>
   <ResourceState v-else-if="one === null" :resource="read" page />
   <EnterprisePage v-else :title="say(one.title)" :subtitle="say(one.says)" :whose="inLocale(one.company, 'name', locale)">
-    <Gripping form="step" :wide="7" :rows="[200, 200]" class="matter">
+    <Gripping form="step" :wide="7" :rows="hasLine ? [200, 200] : [150, 110]" class="matter">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="word(one.worth ? 'worth' : 'since')" :to="one.link" :wide="12" :grips="grips" class="matter">
           <p class="matter__figure big"><BigFigure :metric="one.worth ?? open" /></p>
           <p class="matter__stands"><StatusChip :label="say(one.severity_said)" :tone="SEVERITY_TONES[one.severity] ?? 'neutral'" /><span>{{ say(one.state_said) }}</span></p>
-          <DayLine v-if="days.length > 0" class="matter__days" :items="days" :label="[word('since'), word('due')].join(t('enterprise.ground.apart'))" :today="t('legal.when.today')" :write="(many) => howFar(many, { t, tn })" :height="150" />
+          <DayLine v-if="hasLine" class="matter__days" :items="days" :label="[word('since'), word('due')].join(t('enterprise.ground.apart'))" :today="t('legal.when.today')" :write="(many) => howFar(many, { t, tn })" :height="150" />
           <FactsOf class="matter__facts" :facts="facts" />
           <OpenableLink v-if="one.link" class="way" :to="one.link">{{ word('openThere') }}</OpenableLink>
         </Tile>
@@ -127,6 +130,7 @@ async function press(act) {
 .matter__figure { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .matter__stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--type-1); }
 .matter__days { margin-block: auto var(--space-4); padding-block-start: var(--space-4); }
+.matter__facts { margin-block-start: auto; padding-block-start: var(--space-4); }
 .way { display: inline-flex; align-self: flex-start; align-items: center; min-height: 40px; color: inherit; font-size: var(--type-1); font-weight: var(--weight-name); }
 .hand__who { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .hand__note { max-inline-size: 44ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
