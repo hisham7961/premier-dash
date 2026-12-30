@@ -140,6 +140,9 @@ export function formatDateTime(value, locale = 'en', zone = toldBy.value) {
     }, zone).format(new Date(value));
 }
 
+/** The calendar day a moment falls on by the clock in view: `2026-12-29`. */
+export const dayIn = (moment) => dtf('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(moment));
+
 /** 15:04 — used where the date is already obvious from context. */
 export function formatTime(value, locale = 'en') {
     if (!value) return '—';

@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Who does a plan, drawn: from left to right what begins at once, what comes after that, and at the end whoever joins it. A face a part;
+ * Who does a plan, drawn the way the page is read, as `PlanSteps` under it: what begins at once, what comes after that, and at the end whoever joins it. A face a part;
  * a part nobody has is an open ring. The parts themselves, with what waits for what, are read in `PlanSteps`.
  */
 import { computed } from 'vue';
@@ -17,7 +17,7 @@ const waves = computed(() => [...new Set(props.plan.steps.map(({ at }) => at))].
 </script>
 
 <template>
-  <div class="course" role="img" :aria-label="label" dir="ltr">
+  <div class="course" role="img" :aria-label="label">
     <div v-for="wave in waves" :key="wave.at" class="course__wave">
       <span v-for="step in wave.steps" :key="step.key" class="course__one" :class="{ 'course__one--open': !step.who }"><WhoFace v-if="step.who" :who="step.who" :size="36" /></span>
     </div>

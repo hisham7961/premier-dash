@@ -44,6 +44,7 @@ export default {
         because: 'Why here:', due: 'Needed by {day}', without: { one: '{n} part left out', other: '{n} parts left out' }, noPlan: 'No plan is in force yet', title: 'Projects',
     },
     project: {
+        behind: 'What stands behind the result', notices: { one: '{n} notice', other: '{n} notices' }, sources: { one: '{n} source', other: '{n} sources' },
         notThere: 'This project is not here', notThereBody: 'It belongs to another office, or it is not open to you.', stands: 'Where it stands', graph: 'Who does what', result: 'The joined result', noResult: 'The result comes when the parts are done.',
         closed: 'A result was made. It rests on records that are not open to you.', openResult: 'Open the whole result', another: 'A new version waits for a word', anotherSays: 'The work goes on by version {n} until this one is approved.',
         first: 'The plan that waits for approval', asks: 'It cannot be planned yet', led: 'What it led to', about: 'What was asked', trail: 'What happened', versions: 'Versions of the plan', version: 'Version {n}', see: 'Read it', older: 'Version {n} of the plan', failedVersion: 'This version could not be read.',

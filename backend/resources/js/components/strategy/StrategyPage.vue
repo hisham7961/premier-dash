@@ -17,6 +17,8 @@ const props = defineProps({
     whose: { type: String, default: null },
     /** What only the record knows of the list it belongs to, as `LegalTrail` takes it. */
     within: { type: Object, default: null },
+    /** It is one of several pages that stand beside each other as tabs, and those lead back already. */
+    isPart: { type: Boolean, default: false },
 });
 const route = useRoute();
 /** The page of one record is called like it. */
@@ -26,7 +28,7 @@ giveName(() => (route.meta.page?.within ? props.title : null));
 <template>
   <PageBody>
     <PageHeader :title="title" :subtitle="subtitle">
-      <template #way><LegalTrail :whose="whose" :within="within" /></template>
+      <template v-if="!isPart" #way><LegalTrail :whose="whose" :within="within" /></template>
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <slot />
