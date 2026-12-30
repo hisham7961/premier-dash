@@ -108,12 +108,12 @@ th, td { padding: 0; text-align: start; vertical-align: middle; }
 .board__subject { width: 24%; padding-inline-end: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-2); }
 .board__place { padding: 0 var(--space-3) var(--space-1); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
 .known { display: grid; gap: var(--space-1); padding: 0 var(--space-3) var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
-.known__bars { display: flex; gap: 2px; block-size: var(--space-4); }
+.known__bars { display: flex; gap: 1px; block-size: var(--space-4); }
 .known__bars > * { flex: 1; min-width: 0; block-size: 100%; }
 .answer { position: relative; display: flex; align-items: center; width: 100%; min-height: 44px; padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--corner-inner); background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-body); text-align: start; color: var(--text); }
 button.answer { cursor: pointer; }
 button.answer:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.answer--said { font-weight: var(--weight-name); color: var(--on); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); }
+.answer--said { font-weight: var(--weight-name); color: var(--on); background: var(--fill-b); }
 .answer--figure { font-size: var(--type-2); font-weight: var(--weight-name); }
 .answer--figure:hover { background: var(--surface-sunken); }
 .answer__place { display: none; }
