@@ -37,7 +37,7 @@ const held = computed(() => (now.value?.held ?? []).filter(({ count }) => count 
 /** What somebody at work does is changed by a new version, which is tested and approved like the first. */
 const advised = useAdvice();
 const dialog = useDialog(async (answer) => { await advised.done(); router.push(`/workforce/studio/versions/${answer.data.id}`); });
-const nameOf = (one) => `${inLocale(one, 'name', locale.value)}, ${inLocale(one, 'title', locale.value) ?? ''}`;
+const nameOf = (one) => [inLocale(one, 'name', locale.value), inLocale(one, 'title', locale.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
 const change = (who = null) => dialog.ask(async () => {
     const { data } = await office.get('/employees', { per_page: 100 });
     const here = data.filter(hasTerms);
