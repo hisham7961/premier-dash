@@ -35,5 +35,6 @@ the markets looked at stand once under it by name.
 - `product-recall` also reads `GET /legal/products/:id/batches`, an address the page of a product reads already: what is on hand of its batches. What went
   out and what came back of a batch is held nowhere, and the page says so in the server's words. The invented world has no duty about a case.
 
-**Handed over:** RUN 52737398057 holds `product-file`, `product-parties` and `product` once more (its buttons had no name before). The words of
-52733210950 (`product`) and 52731719640 (`products`) are worked through; the reasons stand in `coverage/known/legal.dl4.json`.
+**Handed over:** RUN 52742405369 holds `product-recalls`, `product-recall`, `product-reports` and `product-report`; nobody has read its words yet. Those of
+52737398057 (`product-file`, `product-parties`, `product`), 52733210950 (`product`) and 52731719640 (`products`) are worked through; the reasons stand in
+`coverage/known/legal.dl4.json`.
