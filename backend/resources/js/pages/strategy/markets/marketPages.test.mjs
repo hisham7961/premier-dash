@@ -237,14 +237,14 @@ test('a paper that was called ready says what holds it back now, and the law is 
     const held = { ...first, state: { value: 'ready', label: { text: 'Ready', text_ar: 'جاهزة' } }, in_the_way: [{ what: 'law_blocks_it', said, is_in_the_way: true }] };
     const page = await open('expansion', { answers: { '/market-entries': { ...fixture('market-entries'), data: [held, ...others] } } });
     for (const words of ['It was called ready, and is held back now.', said.text]) assert.ok(page.text().includes(words), words);
-    await page.click('Why Salons that buy for their clients stands where it does');
+    await page.click('Show why: Salons that buy for their clients');
     assert.ok(page.text().includes('No country is named for this market.'));
 });
 
 test('the order of markets says what is sure and what is assumed, and what is withheld or left out is told', async () => {
     const page = await open('expansion');
     for (const words of ['Between 31.8 and 81.8, depending on what is missing', 'The order goes by the points that are sure']) assert.ok(page.text().includes(words), words);
-    await page.click('Why Oman stands where it does');
+    await page.click('Show why: Oman');
     assert.ok(page.text().includes('These parts rest on what somebody assumes: Cost of'));
 
     const all = fixture('markets');
