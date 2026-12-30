@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35438,
-    "web_count": 32653,
+    "count": 35440,
+    "web_count": 32655,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -3663,6 +3663,7 @@
         "consolidation.entries.own",
         "consolidation.entries.subtitle",
         "consolidation.entries.waits",
+        "consolidation.entries.whatItWouldBe",
         "consolidation.entry.about",
         "consolidation.entry.credit",
         "consolidation.entry.debit",
@@ -20462,6 +20463,7 @@
         "nav.person",
         "nav.products",
         "nav.purchases",
+        "nav.purpose",
         "nav.railClose",
         "nav.railOpen",
         "nav.reorder",

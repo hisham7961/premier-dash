@@ -161,6 +161,7 @@ export default {
         toPage: 'Go to the page',
         person: 'You and your settings',
         ofCenter: 'All pages of this center',
+        purpose: 'What this page is for',
         unreached: 'The server is not answering',
         accountKinds: 'Expense accounts without a kind',
         dashboard: 'Dashboard',
@@ -19272,6 +19273,7 @@ export default {
         entries: {
             subtitle: 'They belong to the group and to no company’s books. They are kept here and never sent to Odoo.',
             none: 'No entries yet.',
+            whatItWouldBe: 'An entry is what the group itself corrects over its companies’ books, for example the profit on goods one company sold to another that are still held inside the group.',
             waits: 'An entry is made in the currency of the group and on its accounts, so both have to be approved first.',
         },
         versions: {
