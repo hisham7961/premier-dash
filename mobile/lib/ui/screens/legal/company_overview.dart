@@ -153,15 +153,18 @@ class CompanyOverview extends StatelessWidget {
             const SizedBox(height: Space.four),
             Headline(strings('legal.twin.lead')),
             const SizedBox(height: Space.three),
-            Text(
-              strings('legal.twin.papersOf', {
-                'with': formatsOf(context).count(_count(record, 'on_record')),
-                'all': formatsOf(context).count(_count(record, 'asked')),
-              }),
-              style: FigureSize.lead.style(context),
-            ),
-            const SizedBox(height: Space.three),
-            AskedMarks(AskedMarks.of((count) => _count(record, count)), isLead: true),
+            // A record nothing is asked of has no share that is there.
+            if (_count(record, 'asked') > 0) ...[
+              Text(
+                strings('legal.twin.papersOf', {
+                  'with': formatsOf(context).count(_count(record, 'on_record')),
+                  'all': formatsOf(context).count(_count(record, 'asked')),
+                }),
+                style: FigureSize.lead.style(context),
+              ),
+              const SizedBox(height: Space.three),
+              AskedMarks(AskedMarks.of((count) => _count(record, count)), isLead: true),
+            ],
             const SizedBox(height: Space.two),
             _foot(context, grip),
           ],

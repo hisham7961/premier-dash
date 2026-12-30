@@ -269,6 +269,19 @@ class _ComparedState extends State<_Compared> with Acts {
           if (refusals.isNotEmpty) RefusalNote(refusals),
           if (_of('current_page') < _of('last_page'))
             Act(strings('app.more'), onPressed: busy ? null : _more, isWide: true),
+          // Whoever is not on the page is said without being asked: a company nobody sees is one nobody misses.
+          for (final absent in [
+            if (_of('planned_left_out') > 0)
+              strings.plural('legal.crossBorder.compare.planned', _of('planned_left_out')),
+            if (!widget.auth.may('reports.view_combined')) _said('needsCombining'),
+          ])
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.one, vertical: Space.one),
+              child: ProseText(
+                absent,
+                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+              ),
+            ),
           RowPanel(
             children: [
               if (missing.isNotEmpty)
@@ -302,12 +315,6 @@ class _ComparedState extends State<_Compared> with Acts {
                     for (final note in [
                       inLanguage(strings, _meta['note'], _meta['note_ar']),
                       inLanguage(strings, _meta['estimate_note'], _meta['estimate_note_ar']),
-                      if (_of('planned_left_out') > 0)
-                        strings.plural(
-                          'legal.crossBorder.compare.planned',
-                          _of('planned_left_out'),
-                        ),
-                      if (!widget.auth.may('reports.view_combined')) _said('needsCombining'),
                     ])
                       if (note != null) ProseText(note, style: context.type.bodySmall),
                     const SizedBox(height: Space.one),

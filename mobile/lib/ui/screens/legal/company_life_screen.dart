@@ -632,6 +632,11 @@ class _TimelineState extends State<_Timeline> {
               style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.five, height: 1.25),
             ),
             if (_title(strings, last) != null) Text(nameOf(strings, last) ?? '', style: quiet),
+            if (_event(strings, last).state case final state?)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.two),
+                child: state,
+              ),
             const SizedBox(height: Space.five),
             LifeLine(
               from: from,
@@ -664,7 +669,9 @@ class _TimelineState extends State<_Timeline> {
     final formats = formatsOf(context);
     final meta = mapOf(widget.timeline['meta']);
     final (shown, total) = (meta['shown'] as num? ?? 0, meta['total'] as num? ?? 0);
-    final some = isLed ? events.skip(1).toList() : events;
+    // What the lead says in full is not said again. A changed particular stays, because its line opens on what it was.
+    final some = isLed && events.first['change'] == null ? events.skip(1).toList() : events;
+    final few = isLed ? _first - 1 : _first;
 
     return Tile(
       grip: grip,
@@ -676,7 +683,7 @@ class _TimelineState extends State<_Timeline> {
           if (some.isEmpty)
             SaidInstead(strings('legal.timeline.none'))
           else
-            TimeLine([for (final event in _all ? some : some.take(_first)) _event(strings, event)]),
+            TimeLine([for (final event in _all ? some : some.take(few)) _event(strings, event)]),
           if (saidOf(strings, meta['taxes_withheld_because']) case final why?)
             SaidInstead(strings('legal.timeline.taxesLeftOut', {'why': why})),
           if (_all && total > shown)
@@ -686,11 +693,11 @@ class _TimelineState extends State<_Timeline> {
                 'total': formats.count(total),
               }),
             ),
-          if (!_all && some.length > _first)
+          if (!_all && some.length > few)
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: WordLink(
-                strings.plural('legal.timeline.more', some.length - _first),
+                strings.plural('legal.timeline.more', some.length - few),
                 onPressed: () => setState(() => _all = true),
               ),
             ),

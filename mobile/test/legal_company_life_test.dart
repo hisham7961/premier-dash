@@ -207,11 +207,11 @@ void main() {
           'cases': [_forming],
         },
       );
-      english.inOrder(['Forming the company', '1 of 4 steps finished, started on 12 Nov 2026']);
-      english.inOrder(['Name reserved', 'Ended on 2 Dec 2026', 'Done']);
-      english.inOrder(['Memorandum and articles', 'First Clerk, was due on 19 Dec 2026', 'Late']);
-      english.inOrder(['Capital deposited', 'Nobody has it', 'Not started']);
-      english.inOrder(['Licence issued', 'Nobody has it', 'Held up']);
+      english.inOrder(['Forming the company', 'Steps finished', 'of 4', 'started on 12 Nov 2026']);
+      english.inOrder(['Name reserved', 'Ended on 2 Dec 2026']);
+      english.inOrder(['Memorandum and articles', 'Late', 'First Clerk, was due on 19 Dec 2026']);
+      english.inOrder(['Capital deposited', 'Not started', 'Nobody has it']);
+      english.inOrder(['Licence issued', 'Held up', 'Nobody has it']);
 
       for (final step in ['Name reserved', 'Memorandum and articles', 'Licence issued']) {
         await english.tap(step);
@@ -228,7 +228,7 @@ void main() {
         },
         locale: 'ar',
       );
-      arabic.inOrder(['تأسيس الشركة', 'حجز الاسم', 'تمت', 'عقد التأسيس', 'متأخرة', 'لم تبدأ']);
+      arabic.inOrder(['تأسيس الشركة', 'حجز الاسم', 'انتهت', 'عقد التأسيس', 'متأخرة', 'لم تبدأ']);
       expect(arabic.driftingFigures(), isEmpty);
     });
 
@@ -671,7 +671,7 @@ void main() {
 
       await page.tap('Show 3 earlier events');
       expect(page.lines, containsAll(['EXAMPLE-2', 'EXAMPLE-1']));
-      page.inOrder(['A place opened', 'No date', 'Old store']);
+      page.inOrder(['No date', 'Old store', 'A place opened']);
     });
 
     testWidgets('what was taken back stays and says so, and a decision opens', (tester) async {
@@ -693,9 +693,9 @@ void main() {
           'undated': <Json>[],
         },
       );
-      page.inOrder(['Appoint a representative', 'Taken back', 'A decision was taken', 'Withheld']);
+      page.inOrder(['Appoint a representative', 'Taken back', 'Withheld', 'A decision was taken']);
 
-      await page.tap('Appoint a representative');
+      await page.tap('Open the decision');
       expect(page.says('This is our own record of a decision'), isTrue);
     });
 

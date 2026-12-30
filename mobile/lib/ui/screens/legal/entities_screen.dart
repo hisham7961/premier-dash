@@ -111,6 +111,9 @@ class EntitiesScreen extends StatelessWidget {
                   strings.plural('legal.entities.group.registered', registered.toInt()),
                 if (planned != null && planned > 0)
                   strings.plural('legal.entities.group.planned', planned.toInt()),
+                if (listOf(mapOf(count['scope'])['connection_ids']).toSet().length
+                    case final systems when systems > 1)
+                  strings.plural('legal.entities.manyConnections', systems),
               ]),
               goesOn: list != null,
               onTap: list,
