@@ -39,7 +39,7 @@ export default {
         about: 'نبذة', department: 'القسم', manager: 'المدير', reviewer: 'المراجع', responsible: 'المسؤول عنه', role: 'الدور', days: 'مدة العمل', from: 'من {day}', until: 'حتى {day}', nextTurn: 'يعمل من تلقاء نفسه في', leads: 'يقود', manages: 'يدير', reviews: 'يراجع',
         shared: 'يعمل في عدة مكاتب، ولكل مكتب مكانه وعمله وذاكرته الخاصة به.', assistantOf: 'مساعد', heldBack: 'لا يعمل اليوم',
         duties: 'ما يقوم به', goals: 'ما يُقاس به',
-        work: 'العمل الذي بين يديه', workNone: 'لا عمل بين يديه.', workAll: 'كل أعماله', results: 'النتائج', resultsNone: 'لا نتائج بعد.', resultsAll: 'كل نتائجه', closedWork: 'غير متاح لك',
+        work: 'العمل الذي بين يديه', workNone: 'لا عمل بين يديه.', nothingYet: 'لا عمل ولا نتيجة بعد.', workAll: 'كل أعماله', results: 'النتائج', resultsNone: 'لا نتائج بعد.', resultsAll: 'كل نتائجه', closedWork: 'غير متاح لك',
         skills: 'المهارات', skillsNone: 'لا مهارات له بعد.', ready: 'جاهزة', allReady: 'كلها جاهزة.', withWhom: 'يعمل مع', notReady: 'غير جاهزة',
         limits: 'المستوى والحدود', version: 'الشروط', approvedBy: 'وافق عليها {name} في {day}', openVersion: 'الإصدار {n} قيد الإعداد', noTerms: 'لا شروط سارية له بعد، لذلك لا يعمل.', model: 'النموذج الذي يعمل به', models: { none: 'بلا نموذج، خطوات ثابتة فقط', thrifty: 'أقلها كلفة مما يكفي', balanced: 'بحسب ما تحتاجه كل خطوة', careful: 'أدقها' }, escalate: 'يرجع إلى',
         limit: { at_once: 'أعمال في وقت واحد', depth: 'مستويات الإسناد', children: 'أجزاء العمل الواحد', attempts: 'المحاولات', seconds: 'دقائق لكل تشغيل', pages: 'صفحات عامة لكل عمل', tokens: 'وحدات النماذج للعمل الواحد' },

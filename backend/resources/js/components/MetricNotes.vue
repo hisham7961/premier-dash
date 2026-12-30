@@ -61,7 +61,7 @@ const known = computed(() =>
 .notes__label {
     margin: 0;
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     color: var(--text);
 }
 /* The nested hint already spaces itself from a figure; under a heading it needs less. */

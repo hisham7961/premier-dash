@@ -74,7 +74,7 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
     color: var(--text);
 }
 /* Words are not set in the type of the figure they stand in for. */
-.lead__value--none { font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
+.lead__value--none { font-size: var(--type-4); font-weight: var(--weight-word); line-height: var(--leading-head); }
 .lead__note { margin-block-start: var(--space-2); }
 .lead__scope {
     min-width: 0;

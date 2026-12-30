@@ -68,7 +68,7 @@ function fell(event) {
 .fall--over { border-color: var(--reached); background: color-mix(in srgb, var(--reached) 14%, transparent); }
 .fall__input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
 .fall__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.fall__choose { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border-radius: var(--corner-pill); background: var(--control-lit); color: var(--text); font-size: var(--type-1); font-weight: 500; cursor: pointer; }
+.fall__choose { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border-radius: var(--corner-pill); background: var(--control-lit); color: var(--text); font-size: var(--type-1); font-weight: var(--weight-word); cursor: pointer; }
 .fall__choose:hover { background: var(--bone); color: var(--on-bone); }
 .fall__input:focus-visible ~ .fall__row .fall__choose { outline: 2px solid var(--text); outline-offset: 2px; }
 .fall__or, .fall__hint { margin: 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
@@ -76,7 +76,7 @@ function fell(event) {
 .slip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
 .slip__kind { flex: none; display: grid; place-items: end center; inline-size: 38px; block-size: 46px; padding-block-end: var(--space-2); border-radius: var(--corner-mark) var(--corner-inner) var(--corner-mark) var(--corner-mark); background: var(--azure-fill, var(--sky-b)); color: #ffffff; font-size: var(--type-0); font-weight: var(--weight-lead); }
 .slip__words { display: grid; min-width: 0; flex: 1 1 7rem; }
-.slip__name { font-size: var(--type-1); font-weight: 500; overflow-wrap: break-word; }
+.slip__name { font-size: var(--type-1); font-weight: var(--weight-word); overflow-wrap: break-word; }
 .slip__size { color: var(--text-3); font-size: var(--type-0); }
 .slip__part { font-weight: var(--weight-figure); }
 .fall__way { display: block; block-size: 8px; border-radius: var(--corner-pill); background: var(--well-lit); overflow: hidden; }

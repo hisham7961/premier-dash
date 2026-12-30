@@ -353,12 +353,12 @@ defineExpose({ focusField });
     margin: 0 0 var(--space-1);
     padding: var(--space-2) var(--space-2) var(--space-1);
     font-size: var(--type-0);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     color: var(--text-muted);
 }
 .search__count {
     font-variant-numeric: tabular-nums;
-    font-weight: 500;
+    font-weight: var(--weight-word);
 }
 .search__hit {
     display: grid;
@@ -377,7 +377,7 @@ defineExpose({ focusField });
 .search__hit--active { background: var(--up); }
 .search__title {
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
