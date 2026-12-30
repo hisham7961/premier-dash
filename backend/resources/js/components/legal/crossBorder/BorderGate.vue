@@ -7,7 +7,7 @@
 import { computed } from 'vue';
 import { DIRECTIONS } from '../../../lib/crossBorder.js';
 import { formatNumber } from '../../../lib/format.js';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, inOneLine } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -52,7 +52,7 @@ const none = computed(() => DIRECTIONS.map(heap).filter(({ count }) => count ===
       </section>
     </div>
     <p v-if="each > 1" class="gate__note">{{ t('look.dot', { n: each }) }}</p>
-    <p v-if="none.length > 0" class="gate__note">{{ inOneLine(none, locale) }}: {{ t('legal.crossBorder.dealing.none') }}</p>
+    <p v-if="none.length > 0" class="gate__note">{{ inOneLine(none.map((name, n) => (n === 0 ? name : amidLine(name))), locale) }}: {{ amidLine(t('legal.crossBorder.dealing.none')) }}</p>
   </div>
 </template>
 
