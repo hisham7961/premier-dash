@@ -99,8 +99,10 @@ class _PaperScreenState extends State<PaperScreen> {
           Pairs([
             (word('for'), forWhom(strings, one)),
             if (wordOf(strings, one['kind']) case final kind?) (word('act.kind'), kind),
-            if (one['effective_from'] case final Object day) (word('from'), dayOf(context, day)),
-            if (one['effective_from'] != null)
+            // From what day it is used stands over its acts; here only that it has no end, or both where it was ended.
+            if (one['ended_why'] != null)
+              if (one['effective_from'] case final Object day) (word('from'), dayOf(context, day)),
+            if (one['effective_from'] != null && (one['until'] == null || one['ended_why'] != null))
               (word('until'), one['until'] == null ? word('noEnd') : dayOf(context, one['until'])),
             (word('language'), word('languages.${one['language']}')),
             (academySay(strings, 'employee.version'), '${one['version']}'),
@@ -148,7 +150,10 @@ class _WordsState extends State<_Words> {
 
     return Tile(
       title: word('words'),
-      beside: Builder(builder: (context) => newsMark(strings, 'state', one['standing'])),
+      // Where nothing is left to do, the piece that grips into this one is called by its state already.
+      beside: const {'draft', 'read'}.contains(mapOf(one['state'])['key'])
+          ? Builder(builder: (context) => newsMark(strings, 'state', one['standing']))
+          : null,
       rank: Rank.lead,
       grip: widget.grip,
       child: Builder(

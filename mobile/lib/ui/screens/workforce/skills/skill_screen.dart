@@ -14,7 +14,7 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/record.dart';
-import '../academy/academy_words.dart' show Quiet, WayOn;
+import '../academy/academy_words.dart' show countIn, Quiet, WayOn;
 import '../academy/led_list.dart' show InFoot, LedPair;
 import '../closed_office.dart' show listOfActs;
 import '../memory/memory_words.dart' show anywhere;
@@ -110,7 +110,7 @@ class _SkillScreenState extends State<SkillScreen> {
         ),
       ),
       Aside(_holders(context, skill, office)),
-      Aside(_uses(context, skill)),
+      if (_wasUsed(skill)) Aside(_uses(context, skill)),
       Aside(Tile(title: word('terms.title'), about: word('terms.note'), child: SkillTerms(skill))),
       if (known == null)
         Aside(
@@ -145,11 +145,22 @@ class _SkillScreenState extends State<SkillScreen> {
     String word(String key, [Map<String, Object?>? args]) =>
         skillSay(strings, 'holders.$key', args);
     final holders = rowsOf(skill['holders']);
-    if (holders.isEmpty) return Tile(title: word('title'), child: Quiet(word('none')));
+    // A skill nobody used has no piece of its own for that: it is said with those who could.
+    final unused = _wasUsed(skill) ? null : _unused(strings, skill);
+    if (holders.isEmpty) {
+      return Tile(
+        title: word('title'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [Quiet(word('none')), if (unused != null) Quiet(unused)],
+        ),
+      );
+    }
 
     return PanelOfFew(
       title: word('title'),
-      about: word('how'),
+      about: [word('how'), ?unused].join(' '),
       rows: [
         for (final one in holders)
           if (Somebody.from({...one, 'id': one['deployment'], 'being': 'ai'}) case final who?)
@@ -170,6 +181,14 @@ class _SkillScreenState extends State<SkillScreen> {
     );
   }
 
+  static bool _wasUsed(Json skill) => countIn(mapOf(skill['uses'])['count']) > 0;
+
+  static String _unused(Strings strings, Json skill) {
+    final uses = mapOf(skill['uses']);
+
+    return skillSay(strings, 'uses.none.${uses['of']}', {'days': uses['days']});
+  }
+
   Widget _uses(BuildContext context, Json skill) {
     final strings = Strings.of(context);
     String word(String key, [Map<String, Object?>? args]) => skillSay(strings, 'uses.$key', args);
@@ -179,8 +198,6 @@ class _SkillScreenState extends State<SkillScreen> {
       uses['of'],
       {'days': uses['days']},
     );
-    if (count == 0) return Tile(title: word('title'), child: Quiet(word('none.$of', days)));
-
     return PanelOfFew(
       title: word('title'),
       about: strings.plural('workforce.skills.uses.count.$of', count, days),
