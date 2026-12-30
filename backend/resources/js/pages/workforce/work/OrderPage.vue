@@ -50,6 +50,8 @@ const run = computed(() => now.value?.run ?? null);
 const former = computed(() => now.value?.runs.slice(1) ?? []);
 const belongs = computed(() => order.value !== null && (order.value.parent !== null || ['children', 'needs', 'holds_up'].some((name) => order.value[name].length > 0)));
 const title = computed(() => (order.value === null ? t('workforce.work.pages.order') : order.value.title ?? t('workforce.work.closedTitle')));
+/** One word alone that stands beside the state already is not told a second time. */
+const hasMoreSaid = computed(() => { const said = order.value?.said ?? []; return said.length > 1 || (said.length === 1 && said[0].said !== order.value.note); });
 const byHand = computed(() => order.value?.who?.being === 'human');
 
 const acts = useOrderActs(order, () => record.load());
@@ -70,11 +72,11 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
           <WorkforceRegion v-if="now.results.length > 1 || now.withheld > 0" :title="word('results')" :is-empty="() => now.results.length === 0" :empty="word('noResults')" :withheld="now.withheld > 0">
             <LineRows><ResultRow v-for="one in now.results.slice(1)" :key="one.id" :result="one" own /></LineRows>
           </WorkforceRegion>
-          <WorkQuality v-if="now.results.length > 0 && !order.is_closed_to_you" :order="order.id" @changed="record.load()" />
+          <WorkQuality v-if="now.results.length > 0 && !order.is_closed_to_you" :order="order.id" :called="title" @changed="record.load()" />
           <WorkforceRegion v-if="run || !byHand" :title="word('steps')" :is-empty="() => (run?.steps.length ?? 0) === 0" :empty="word('stepsNone')"><RunSteps :steps="run.steps" /></WorkforceRegion>
           <FoldedPart v-if="former.length > 0" :label="isolateFigures(tn('workforce.work.order.before', former.length))"><RunsBefore :runs="former" /></FoldedPart>
           <WorkforceRegion v-if="belongs" :title="word('around')"><AroundPart :order="order" /></WorkforceRegion>
-          <WorkforceRegion v-if="order.said.length > 0" :title="word('said')"><SaidPart :said="order.said" /></WorkforceRegion>
+          <WorkforceRegion v-if="hasMoreSaid" :title="word('said')"><SaidPart :said="order.said" /></WorkforceRegion>
           <MessagesAbout v-if="!order.is_closed_to_you" :about="{ kind: 'order', id: order.id, name: title }" />
         </div>
         <div class="work__side">
@@ -84,7 +86,7 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
         </div>
       </div>
       <StopDialog v-if="halting" kind="work" :name="title" :pause="halting === 'pause'" :send="acts.halt" @close="halting = null" @done="acts.halted" />
-      <GiveWork v-if="isGiving" :about="{ parent: order.id }" @close="isGiving = false" @done="record.load()" />
+      <GiveWork v-if="isGiving" :about="{ parent: order.id }" :part-of="title" @close="isGiving = false" @done="record.load()" />
     </RecordState>
     <LegalDialog :dialog="acts.dialog" />
   </WorkforcePage>

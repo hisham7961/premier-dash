@@ -120,7 +120,7 @@ function given(order) {
               <ul class="talk__work">
                 <li v-for="one in place[part]" :key="one.id">
                   <OpenableName :to="one.to"><bdi>{{ one.title }}</bdi></OpenableName>
-                  <CameOut v-if="part === 'done' && one.came_out" :came="one.came_out" />
+                  <CameOut v-if="part === 'done' && one.came_out" :came="one.came_out" brief />
                   <p v-else><StateMark of="order" :state="one.stage" :why="saidIn(one.why, locale)" /><span v-if="one.due_on">{{ isolateFigures(t('workforce.parts.order.due', { day: formatDate(one.due_on, locale) })) }}</span></p>
                 </li>
               </ul>
