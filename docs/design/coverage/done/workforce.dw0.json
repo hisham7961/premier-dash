@@ -1,4 +1,37 @@
 {
+  "part:workforce/cost/LimitRows": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Holds in words only what has no share of a month: one run, a day, a limit that is not shown; those of the month are drawn above it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/cost/PartsOfCost": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Charged, estimated and held stand under the amount they make up, inside the piece that leads, and no longer as a strip of their own"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/cost/UsedLine": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Calls, tokens, runs and time are one low line at the foot of the lead: they explain the amount and decide nothing"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "part:workforce/plan/ProjectFirst": {
     "rethought": {
       "by": "dw0",
@@ -156,6 +189,33 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Looked at again: the question is written large on ink with three examples to press, four ways that fit today beside it, all others in six matters with a dot for each way."
+    }
+  },
+  "web:workforce.costs": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What did the office cost this month, and will what it may spend last until the end of it?",
+      "leads": "The amount spent on ink, over the limits of the month as bars with one line for today, and beside it the limit nearest its end",
+      "why": "Limits stood as four grey cells under two strips; they are one drawing against the month now, the nearest its end leads beside it, the month moved into the bar, work without cost became dots and the notes fold"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "web:workforce.costs.budgets": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Which budget waits for my yes, and how much is left of those that hold?",
+      "leads": "The budget that waits, on lime with its amount and its acts, beside every budget in force as a bar against the month",
+      "why": "Three long cards of the same nine lines are one drawing now; what each allows, who asked and who decided folded behind its name with Change and End, and what waits stands where it is decided"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "web:workforce.day": {

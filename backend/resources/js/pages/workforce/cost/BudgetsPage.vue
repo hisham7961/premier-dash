@@ -1,11 +1,15 @@
 <script setup>
 /*
- * The budgets of an office: those in force with what is left of them, those that wait to be approved, those of
- * before, and how one is asked for. An approval is given to what was read: its fingerprint goes along.
+ * The budgets of an office: what is left of those in force on one measure against the month, the one that waits for a yes beside them, what
+ * each allows behind its name, those of before, and how one is asked for. An approval is given to what was read: its fingerprint goes along.
  */
 import { computed } from 'vue';
 import ActForm from '../../../components/legal/ActForm.vue';
 import BudgetCard from '../../../components/workforce/cost/BudgetCard.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import LimitsDrawn from '../../../components/workforce/cost/LimitsDrawn.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import CostTabs from '../../../components/workforce/cost/CostTabs.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -13,7 +17,8 @@ import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { budgetFields, budgetSays, inBoxes } from '../../../lib/workforce/cost.js';
+import { budgetFields, budgetSays, inBoxes, listed, written } from '../../../lib/workforce/cost.js';
+import { onSignal } from '../../../lib/signal.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -25,6 +30,11 @@ const now = computed(() => budgets.data.value?.data ?? null);
 const { spec, opening, ask, close } = useDialog();
 const say = (key, words) => t(`workforce.cost.budgets.${key}`, words);
 
+/** What is left of every budget in force, each by its own name, on one measure. */
+const standing = computed(() => now.value.in_force.flatMap((budget) => budget.standing.map((one) => ({ ...one, budget: budget.id, name: budget.name, name_ar: budget.name_ar }))));
+const amountOf = ({ money, currency }) => listed(['month', 'day', 'run'].filter((window) => money[window] !== null).map((window) => say('amount', { amount: written(money[window], currency, locale.value), window: t(`workforce.cost.windows.${window}`) })), locale.value) || null;
+/** Lime is for whoever can say yes to one of them now. */
+const mayDecide = computed(() => now.value.waiting.some(({ may }) => may.includes('approve')));
 const mayAsk = computed(() => now.value?.may.includes('ask') ?? false);
 /** Whoever may approve what they ask for does both in one step. */
 const how = computed(() => (now.value?.may.includes('ask_and_approve') ? { to: '/costs/budgets/now', words: 'now', said: 'set' } : { to: '/costs/budgets', words: 'ask', said: 'asked' }));
@@ -71,13 +81,24 @@ async function send(body) {
     <template v-if="mayAsk" #actions><UiButton variant="primary" :loading="opening === 'begin'" @click="begin()">{{ say(how.words) }}</UiButton></template>
     <CostTabs />
     <ResourceState :resource="budgets" :rows="5">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[200, 208]" @retry="again" /></template>
       <div v-if="now" class="parts">
-        <WorkforceRegion v-if="now.waiting.length > 0" :title="say('waiting')">
-          <ul class="rows"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" @act="(what) => act(what, one)" /></ul>
-        </WorkforceRegion>
-        <WorkforceRegion :title="say('inForce')" :is-empty="() => now.in_force.length === 0" :empty="say('none')">
-          <ul class="rows"><BudgetCard v-for="one in now.in_force" :key="one.id" :budget="one" :may-change="mayAsk" :opening="opening" @act="(what) => act(what, one)" /></ul>
-        </WorkforceRegion>
+        <Gripping v-if="now.in_force.length > 0" :form="now.waiting.length > 0 ? 'step' : 'plain'" beside-first>
+          <template #lead="{ grips }"><Tile rank="lead" :title="say('inForce')" :grips="grips">
+            <LimitsDrawn :limits="standing" />
+          </Tile></template>
+          <template v-if="now.waiting.length > 0" #beside="{ grips }"><Tile v-bind="onSignal(mayDecide)" :title="say('waiting')" :grips="grips">
+            <ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" told @act="(what) => act(what, one)" /></ul>
+          </Tile></template>
+        </Gripping>
+        <template v-else>
+          <Tile v-if="now.waiting.length > 0" v-bind="onSignal(mayDecide)" :title="say('waiting')"><ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" told @act="(what) => act(what, one)" /></ul></Tile>
+          <WorkforceRegion :title="say('inForce')" :is-empty="() => true" :empty="say('none')" />
+        </template>
+        <!-- What each of them allows, whom it pays and who decided it: opened where one is to be changed. -->
+        <ul v-if="now.in_force.length > 0" class="terms"><li v-for="one in now.in_force" :key="one.id"><FoldedPart :label="inLocale(one, 'name', locale)" :says="amountOf(one)">
+          <BudgetCard :budget="one" told named :may-change="mayAsk" :opening="opening" @act="(what) => act(what, one)" />
+        </FoldedPart></li></ul>
         <FoldedPart v-if="now.before.length > 0" :label="say('before')">
           <ul class="rows"><BudgetCard v-for="one in now.before" :key="one.id" :budget="one" /></ul>
         </FoldedPart>
@@ -94,7 +115,9 @@ async function send(body) {
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-5); }
+.parts { display: grid; gap: var(--space-4); }
+.terms { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .parts > * { min-width: 0; }
 .rows { margin: 0; padding: 0; list-style: none; }
+.rows--wait { display: flex; flex: 1 1 auto; flex-direction: column; }
 </style>
