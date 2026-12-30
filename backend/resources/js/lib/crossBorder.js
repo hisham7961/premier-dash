@@ -75,6 +75,11 @@ export function routeText({ dispatch_country: from, destination_country: to, sup
     return null;
 }
 
+/** The same way as `WayMark` draws it: which end is named, and whether its direction is settled. */
+export const wayOf = ({ direction, countries: { dispatch_country: from, destination_country: to, supplier_country: supplier, customer_country: customer } }) => ({
+    from: Boolean(from ?? supplier), to: Boolean(to ?? customer), sure: direction !== 'undetermined',
+});
+
 /** What has not been recorded, by its name on this page. */
 export const missingText = (fields, { t, locale }) => (fields.length === 0
     ? null

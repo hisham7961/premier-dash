@@ -77,7 +77,7 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
     background: var(--border-strong);
 }
 .pill__connection {
-    font-weight: 500;
+    font-weight: var(--weight-word);
     color: var(--text-muted);
     /* A name in either script keeps its own direction inside a pill set in the other. */
     unicode-bidi: isolate;

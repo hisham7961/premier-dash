@@ -103,7 +103,7 @@
     },
     {
       "page": "legal.legalHistory",
-      "what": "the column \\\"",
+      "what": "the column \"(اليوم|ما حدث|بشأن|الحالة|بواسطة|Day|What happened|About|State|By)\" of the table \"(التاريخ القانوني|Legal history)\"",
       "why": "The history is an agenda of days: what happened, about what, in what state and by whom are one entry under its day."
     },
     {
@@ -133,7 +133,7 @@
     },
     {
       "page": "legal.officer",
-      "what": "officer/leave",
+      "what": "^PUT /legal/entities/\\d+/officer/leave\\?.*",
       "why": "The dialog opens with the same questions and the same press, and sends the same words; the tour did not press it a second time, and officerPage.test.mjs holds what it sends."
     },
     {
@@ -143,8 +143,8 @@
     },
     {
       "page": "legal.status",
-      "what": "^(5|2026-12-28) \"",
-      "why": "Said once: the count of what is not known is a line of the lead, and the day of a duty stands in its own row."
+      "what": "^5 \"(تعذّر البتّ في التزامات|duties could not be decided|غير معروف|Unknown)",
+      "why": "The count of what is not known is a bead row of the lead, with its name; that many duties could not be decided is that count, and is said once."
     },
     {
       "page": "legal.legalHistory",
@@ -173,8 +173,8 @@
     },
     {
       "page": "legal.overview",
-      "what": "^(0|6) \"",
-      "why": "A standing nobody is in has no line of its own, and one that is held is said once, beside the share."
+      "what": "^0 \"(معرّضة للخطر|متأخرة|مستوفاة|أنواع الشركات من|مسجّلة|شركة خط الأرز|At risk|Overdue|Kinds of company of|On record|Cedarline)|^6 \"(مسجّلة|مكان واحد ضمن النطاق|One place in scope)",
+      "why": "A standing nobody is in has no line of its own, and an entity with nothing due is named under the table without its noughts. How many could not be decided stands once, under the beads."
     },
     {
       "page": "legal(\\..*)?",
@@ -601,7 +601,7 @@
     },
     {
       "page": "legal.calendar",
-      "what": "^\\d+ \"\"",
+      "what": "^([1-9]|[12]\\d|3[01]) \"\"$",
       "why": "A day of the drawn months has its number; which days are drawn moves with the day the tour walks on."
     },
     {
@@ -670,6 +670,17 @@
       "what": "^\"الدولة\" does not offer \"اختر\"",
       "after": "تسجيل مخاطرة",
       "why": "The menu of the form offers every country once they have come; the tour read it sooner."
+    },
+    {
+      "page": "legal.duty",
+      "what": "^the column \"(ما هو|What it is)\" of the table \"(الأدلة|Evidence)\"",
+      "why": "Each piece of evidence is a line of its own under its own name, with its kind and its day beneath, so the name needs no heading of a column."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"(عقد التأسيس والنظام الأساسي|مكتب الإيرادات التجريبي: قانون ضريبة المبيعات|فتح السجل: إقرار اكتمال الدفاتر المحفوظة هنا لشهر)\" to /legal/(entities/4/lifecycle\\?entity=4|sources/changes/1|entities/3/money\\?entity=3)$",
+      "after": "مسح الاختيارات",
+      "why": "The first of a time are shown and the rest open with Show all, each with the way to its record; the tour let go of the choice before it opened them all."
     }
   ],
   "faults": [

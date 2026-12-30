@@ -6,15 +6,9 @@
 import { defineAsyncComponent } from 'vue';
 
 const part = (id, load, more = {}) => ({ id, component: defineAsyncComponent(load), ...more });
-/** `side` stands beside the others where there is room. `with` says what else it is given. */
+/** `with` says what a part is given besides, `gives` that work can be given from it. */
 export const EMPLOYEE_PARTS = {
-    now: [
-        part('officer', () => import('../../components/workforce/people/OfficerPart.vue')),
-        part('work', () => import('../../components/workforce/people/WorkPart.vue'), { with: (one) => ({ who: `d${one.id}` }) }),
-        part('results', () => import('../../components/workforce/people/ResultsPart.vue'), { side: true }),
-        part('lines', () => import('../../components/workforce/people/LinesPart.vue')),
-        part('skills', () => import('../../components/workforce/people/SkillsPart.vue')),
-    ],
+    now: [part('now', () => import('../../components/workforce/people/NowPart.vue'), { gives: true })],
     terms: [
         part('terms', () => import('../../components/workforce/people/TermsPart.vue')),
         part('cost', () => import('../../components/workforce/shared/CostOf.vue'), { with: (one) => ({ what: 'deployment', id: one.id }) }),

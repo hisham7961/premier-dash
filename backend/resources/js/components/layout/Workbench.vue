@@ -77,14 +77,15 @@ function letGo() {
     block-size: calc(100dvh - 160px);
     min-block-size: 480px;
     overflow: hidden;
-    background: var(--tile);
+    background: linear-gradient(165deg, var(--fill-a), var(--fill-b));
     border-radius: var(--corner-tile);
+    box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade);
 }
 .bench__bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--line); }
 .bench__piece { grid-area: piece; min-width: 0; overflow: auto; outline: 0; }
 .bench__side { min-width: 0; padding: var(--space-4); overflow: auto; overscroll-behavior: contain; outline: 0; }
 .bench__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-3); }
-.bench__head h2 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; }
+.bench__head h2 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .bench__head button { display: grid; flex: none; place-items: center; inline-size: 40px; block-size: 40px; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); cursor: pointer; }
 .bench__head button:hover { background: var(--control); color: var(--text); }
 @media (min-width: 900px) {
