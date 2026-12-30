@@ -185,7 +185,7 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 .state--whole > .state__over { position: absolute; grid-area: auto; inset-block-start: var(--space-5); inset-inline-start: var(--space-7); font-size: var(--type-2); font-weight: var(--weight-word); }
 .state--whole > .state__title { grid-area: says; align-self: end; max-inline-size: 18ch; font-size: clamp(var(--type-5), 3.4vw, var(--type-6)); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
 .state--whole > .state__title--long { max-inline-size: 30ch; font-size: var(--type-5); }
-.state--whole > .state__title:lang(ar) { line-height: 1.4; }
+.state--whole > .state__title:lang(ar) { line-height: var(--leading-body); }
 .state--whole > .state__body { grid-area: body; margin-block-start: var(--space-3); max-inline-size: 46ch; font-size: var(--type-3); line-height: var(--leading-body); color: var(--text-2); }
 .state--whole > .state__acts { grid-area: acts; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-5); }
 .state--whole > .state__acts:not(:has(*)) { margin: 0; }
