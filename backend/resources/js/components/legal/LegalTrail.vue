@@ -67,8 +67,8 @@ const shown = computed(() => steps.value.filter((step) => step.isBefore || says(
 .trail__whose { display: flex; align-items: center; min-block-size: 44px; margin: 0; color: var(--text-3); }
 /* On a phone a long name goes on in a second line beside the way back, and the page begins a row higher. */
 @media (max-width: 640px) {
-    .trail:has(.trail__whose) { margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
-    .trail__whose { flex: 1 1 9rem; min-inline-size: 0; line-height: var(--leading-head); }
+    .trail:has(.trail__whose) { flex-grow: 1; margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
+    .trail__whose { flex: 1 1 7rem; min-inline-size: 0; line-height: var(--leading-head); }
 }
 
 /* The chevron points the way the page reads, and this one leads back. */
