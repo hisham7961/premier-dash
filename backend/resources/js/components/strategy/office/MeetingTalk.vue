@@ -7,8 +7,8 @@
 import { computed, ref, watch } from 'vue';
 import AlertBanner from '../../AlertBanner.vue';
 import AskingTalk from '../../AskingTalk.vue';
-import CenterRegion from '../CenterRegion.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import Tile from '../../layout/Tile.vue';
 import { ai } from '../../../api/endpoints.js';
 import { canRecord } from '../../../lib/voice.js';
 import { capabilities } from '../../../lib/aiCapabilities.js';
@@ -67,7 +67,8 @@ const dictation = useDictation(question, { mayListen, maxSeconds: () => capabili
 </script>
 
 <template>
-  <CenterRegion :title="word('title')" :subtitle="mayAsk ? word('note') : null">
+  <Tile :title="word('title')" :wide="5">
+    <p v-if="mayAsk" class="talk__note">{{ word('note') }}</p>
     <p v-if="!mayAsk" class="talk__note">{{ word('closed') }}</p>
     <div v-else class="talk">
       <AlertBanner v-if="closed" tone="warning" :body="word('notReady')" />
@@ -78,7 +79,7 @@ const dictation = useDictation(question, { mayListen, maxSeconds: () => capabili
       <p class="talk__note">{{ t('assistant.caution') }}</p>
       <OpenableLink class="talk__way" to="/assistant">{{ t('ask.openFull') }}</OpenableLink>
     </div>
-  </CenterRegion>
+  </Tile>
 </template>
 
 <style scoped>

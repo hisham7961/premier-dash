@@ -157,7 +157,7 @@ function enter() {
         <p v-for="line in row.about.filter(Boolean)" :key="line">{{ line }}</p>
         <blockquote v-if="row.quote"><bdi>{{ row.quote }}</bdi></blockquote>
         <CompanyChip v-if="showCompanyChips" :company-id="row.plan.company_id" size="sm" />
-        <WaitingRequest v-if="row.plan.waiting" :waiting="row.plan.waiting" :send="answerTo(row.plan)" :dialog="dialog" class="waiting__asked" @changed="changed" />
+        <WaitingRequest v-if="row.plan.waiting" :waiting="row.plan.waiting" :send="answerTo(row.plan)" :dialog="dialog" :about="asWritten(row.plan.label)" class="waiting__asked" @changed="changed" />
       </article>
 
       <ul v-if="counted.length > 0" class="plans">

@@ -23,12 +23,12 @@
     },
     {
       "page": "legal.risks",
-      "what": "^اليوم الذي يحدّده القانون|^يمكن أيضاً حسابه لاحقاً|^ما قد تكلّفه فوق|^المستندات اللازمة لإغلاقها|\\(checkbox\\)|\\((date|text|long text)\\)|هل الغرامة معروفة",
+      "what": "^اليوم الذي يحدّده القانون|^يمكن أيضاً حسابه لاحقاً|^ما قد تكلّفه فوق|^المستندات اللازمة لإغلاقها|^\\\\?\"?(الثقة في الوقائع|Certainty of the facts|الدولة|Country|من سيتولّاها|Who will deal with it|الموعد القانوني|Legal deadline|هل الغرامة معروفة؟|Is the penalty known\\?|تكلفة أخرى|Other cost|ما ننوي فعله|What we intend to do|المستندات اللازمة لإغلاقها|Documents needed to close it|مستند|Document|حركة|Transaction|إيصال تقديم|Filing receipt|مراسلة|Correspondence|احتساب|Calculation|مرجع خارجي|External reference)\\\\?\"?( \\(|$)",
       "why": "The box nobody has to fill waits under one line of the form, More details, which names what is in it. Nothing about the box or what it sends is different."
     },
     {
       "page": "legal.cases",
-      "what": "\\((date|text|long text|choice)\\)|^\\\"?(الطرف الآخر|الرقم المرجعي|آخر يوم للرد|الدولة|من سيتولّاها)",
+      "what": "^\\\\?\"?(الطرف الآخر|The other side|الرقم المرجعي|Reference|آخر يوم للرد|Last day to answer|الدولة|Country|من سيتولّاها|Who will deal with it)\\\\?\"?( \\(|$)",
       "why": "The box nobody has to fill waits under one line of the form, More details, which names what is in it. Nothing about the box or what it sends is different."
     },
     {
@@ -38,7 +38,7 @@
     },
     {
       "page": "legal.risks|legal.risk",
-      "what": "انقضى",
+      "what": "انقضى|Passed$",
       "why": "The day and how far behind it lies are said together, in the colour of what has passed."
     },
     {
@@ -78,22 +78,22 @@
     },
     {
       "page": "legal.risk",
-      "what": "^عن هذه المخاطرة$",
+      "what": "^(عن هذه المخاطرة|About this risk)$",
       "why": "What the closing of a risk asks for stands under its own name in the record; the words that led to it are not needed there."
     },
     {
       "page": "legal.risk|legal.duty",
-      "what": "the column \\\"(البصمة|هل يُعتد به اليوم؟)\\\"",
+      "what": "the column \\\"(البصمة|هل يُعتد به اليوم؟|Fingerprint|Is it worth anything today\\?)\\\"|^\\\"(Fingerprint|Is it worth anything today\\?|ما هو)\\\"",
       "why": "It is in the row still: in the quiet line under the name of the paper, where it says more than the usual."
     },
     {
       "page": "legal.risk",
-      "what": "^\\\"تحديث\\\" is",
+      "what": "^\\\"(تحديث|Update)\\\" is",
       "why": "The act names what it changes for whoever hears the page."
     },
     {
       "page": "legal.officer",
-      "what": "the column \\\"ما أطلقها\\\"",
+      "what": "the column \\\"(ما أطلقها|Set off)\\\"",
       "why": "What set a run going is in the quiet line under its day, and said once under the list where every run shares it."
     },
     {
@@ -185,6 +185,76 @@
       "page": "legal(\\..*)?",
       "what": "^GET /legal/(search\\?|product-(summary|priorities|adverse-events)\\?|products\\?|intercompany-links\\?|choices/view\\?|entities\\?|entities/\\d+/related-parties[?/]).*, by a press$",
       "why": "These are asked by the magnifier of the centre and by the pages it leads to. They were pressed from its list and ask the same; the tour opens the first of what is found, once for all the pages of the centre."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^(تجاوزت موعدها|Past their deadline)$|^0 \"(تجاوزت موعدها|Past their deadline)\"",
+      "why": "No case is past its day here, and a count of none is not said; where there is one it stands beside the lead, as the way to those rows."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^القضايا المفتوحة$",
+      "why": "The lead names the next day of an open case, and how many are open is the count of the register."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^\"?(خيارات أخرى|More filters)( \\d)?\"|^\\d \"(خيارات أخرى|More filters)\"",
+      "why": "The button is called Filters now and carries the number of those that are chosen."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^\"?(النوع|Kind|المرحلة|Stage|الجهة الناظرة|Heard by|موقفنا فيها|Which side we are on)\"? \\(choice\\)|^(Any deadline|Anywhere)$|^\"(موقفنا فيها|Which side we are on)\" does not offer \"(أي طرف|Either side)\"|^\"?Next date\"? \\(choice\\)|^\"موقفنا فيها\", 2 times",
+      "why": "On a phone the menus stand on the sheet of the Filters button, and the one that holds a choice shows it as a tag that is taken off; the day passed is a lens over the rows."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^لم تُسجَّل أي قضية لهذا الكيان",
+      "why": "The words are said where the register of a company is empty; this address keeps a filter, and says that nothing answers to it."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^كما ورد في الإشعار أو القانون|^لا أحد بعد$|^تبدأ القضية مسودةً|^اختر$|^\"?(فتحها|نوع القضية \\*|العنوان \\(ب(العربية|الإنجليزية)\\) \\*|موضوعها \\(ب(العربية|الإنجليزية)\\) \\*|أين تُنظر \\*)\"? \\(|^\"الدولة\" does not offer \"اختر\"",
+      "why": "The dialog opens with the same questions, its boxes that nobody has to fill behind More details; the tour opens one form of a kind and did not open it again at every address of the filters."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^GET /legal/(jurisdictions|tasks/people|entities/\\d+/risks)\\?.*, by a press$",
+      "why": "The form asks for them as it opens, as it did; it was opened at another address of the same page."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^GET /legal/entities/3/cases\\?companies\\[\\]=1.*, by a press$",
+      "why": "What is due, open, of a kind, a stage, a side or a court is asked with the same words, each from its lens or its menu; the tour chose them in another order and did not make every pair."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^الدولة كلها$|^\"?(عرض الكل|جزء من الدولة)\"? \\((button|choice)\\)",
+      "why": "They belong to the menu of what is shown, in the command bar, and come once a state that has parts is chosen there."
+    },
+    {
+      "page": "legal.officer",
+      "what": "^2026-12-28 \"(عمل مقترح وُجد في|مقترح لسجل المخاطر وُجد في|To do found on)\"",
+      "why": "What was found on one day and asks for one act stands under that act, and the day is said once over them, not in every line; the rest of the list is behind Show all."
+    },
+    {
+      "page": "legal.risk",
+      "what": "اكتُشفت في #$|, found on #$",
+      "why": "The day it was found begins the line of days in the head, and the place stands under the name; a risk with no legal day says both together, as before."
+    },
+    {
+      "page": "legal.review",
+      "what": "^\\d+ \"(عرض الكل|Show all)\"|^\"(عرض الكل \\(\\d+\\)|Show all \\d+)\"",
+      "why": "The step shows its first few with the button for the rest; it is the same button on every step, and the number is on it."
+    },
+    {
+      "page": "legal.cases",
+      "what": "\"?(مسح الاختيارات|Clear)",
+      "why": "The same name is a button now, in the bar of the filters, and lets go of the same choices."
+    },
+    {
+      "page": "frame",
+      "what": "\"?المراجعات\"? to /legal/workspace/reviews|^مراجعة # ، #$|\"مراجعة\"",
+      "why": "The reviews are a tab of the assistant of the centre, and the last ones opened stand in the menu of what was opened last."
     }
   ]
 }

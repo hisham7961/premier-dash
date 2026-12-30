@@ -10,7 +10,7 @@ export default {
         reviewedBy: 'Reviewed by', gone: 'No longer reaches this office', left: 'Their last day here is over', owner: 'Owner', byDepartment: 'By the department', officer: 'Officer',
         noDepartment: 'Without a department', nobodyHere: 'Nobody works in this department yet.', leads: 'Leads', managedBy: 'Managed by',
         move: 'Move {name}', moveShort: 'Move',
-        gaps: 'Places to fill', gapsNone: 'Every place has somebody.',
+        gaps: 'Places to fill', noReviewer: 'No reviewer', mostReviewed: 'Where no reviewer is named, it is', gaps_of: { nobody_leads: 'Nobody leads them', nobody_works_there: 'Nobody works there', manager_is_gone: 'Their manager is gone', reviewer_is_gone: 'Their reviewer is gone', nobody_answers: 'Nobody answers for them', nobody_reviews: 'Nobody reviews them' }, gapsNone: 'Every place has somebody.',
         gap: {
             nobody_leads: 'Nobody leads {department}', nobody_works_there: 'Nobody works in {department}', manager_is_gone: 'The manager of {who} is no longer in this office', reviewer_is_gone: 'The reviewer of {who} is no longer in this office',
             nobody_answers: 'Nobody answers for {who}', nobody_reviews: 'Nobody reviews {who}', officer_without_a_place_legal: 'The law officer works for this company and has no place here', officer_without_a_place_strategy: 'The strategy officer works for this company and has no place here',
@@ -27,6 +27,7 @@ export default {
 
     employees: {
         now: 'At work on', good: 'How good it was', subtitle: 'Who works here by itself, for whom, and how far it may go.', find: 'Name or title', state: 'Standing', anyState: 'Any standing', none: 'No AI employee works here yet.',
+        inOffice: 'In the office now', fellShort: 'Quality to watch', allHeld: 'All that was measured of their work was good.', usual: 'Where nothing else is said: {what}.',
         name: 'Employee', department: 'Department', manager: 'Manager', level: 'Level', stands: 'Standing', since: 'Since', studio: 'Take in an employee', organisation: 'Organisation', held: 'Not at work today',
     },
     employee: {
@@ -38,7 +39,7 @@ export default {
         shared: 'Works in several offices. Its place, work and memory are each office’s own.', assistantOf: 'Assistant of', heldBack: 'Not at work today',
         duties: 'What it does', goals: 'What it is measured by',
         work: 'Work in hand', workNone: 'Nothing is in its hands.', workAll: 'All its work', results: 'Results', resultsNone: 'No result yet.', resultsAll: 'All its results', closedWork: 'Not open to you',
-        skills: 'Skills', skillsNone: 'It has no skills yet.', ready: 'Ready', notReady: 'Not ready',
+        skills: 'Skills', skillsNone: 'It has no skills yet.', ready: 'Ready', allReady: 'All of them are ready.', withWhom: 'Works with', notReady: 'Not ready',
         limits: 'Level and limits', version: 'Terms', approvedBy: 'Approved by {name} on {day}', openVersion: 'Version {n} is on its way', noTerms: 'No terms hold for it yet, so it does no work.', model: 'Model it works with', models: { none: 'None: fixed steps only', thrifty: 'The least costly that will do', balanced: 'By what each step asks for', careful: 'The most careful there is' }, escalate: 'Turns to',
         limit: { at_once: 'Work at once', depth: 'Levels it may hand down', children: 'Parts of one piece of work', attempts: 'Attempts', seconds: 'Minutes for one run', pages: 'Public pages for one piece', tokens: 'Tokens for one piece' },
         budget: { run: 'Money for one run', day: 'Money a day', month: 'Money a month' }, noMoney: 'It may not spend anything.',
@@ -68,7 +69,7 @@ export default {
     parts: { manager: 'Manager', reviewer: 'Reviewer', member: 'Member', expert: 'Expert' },
     standing: { available: 'Available', busy: 'Busy', away: 'Away', off: 'Not working', until: 'until {when}', saidAt: 'Said {when}' },
     person: {
-        gone: 'This colleague is not here', goneBody: 'They have no part in this office, or it is not open to you.', noColleague: 'Reaches this office and has no part in it yet.', lost: 'No longer reaches this office. Their work waits to be handed over.', leftOn: 'Worked here until {day}.', beginsOn: 'Begins on {day}.', stillTheirs: 'Something is still theirs and waits for somebody to take it over.',
+        gone: 'This colleague is not here', goneBody: 'They have no part in this office, or it is not open to you.', notSaidYet: 'Has not said how they stand', carries: { in_hand: 'To do', to_review: 'To review', answered_for: 'Answers for' }, withThem: 'Whom they work with', noColleague: 'Reaches this office and has no part in it yet.', lost: 'No longer reaches this office. Their work waits to be handed over.', leftOn: 'Worked here until {day}.', beginsOn: 'Begins on {day}.', stillTheirs: 'Something is still theirs and waits for somebody to take it over.',
         stand: 'Say how you stand', standBody: 'Only you say this. Nothing is measured or guessed.', standField: 'I am', untilField: 'Until', say: 'Say so', said: 'Said',
         change: 'Change their place', changed: 'Changed', leave: 'Leaves the office', leaveTitle: '{name} leaves the office', leaveBody: 'Their work and what they answer for go to somebody first. An assistant of their own ends with them. Their record stays.', leaveAct: 'Let them leave', left: 'Left the office',
         handOver: 'Hand over their work', handTitle: 'Hand over the work of {name}', handBody: 'What runs comes to a safe place first.', to: 'Who has it from now on', answers: 'Who answers for it from now on', reviewsIt: 'Who reviews from now on what they were to review', done: 'What is done so far', open: 'What is open', handAct: 'Hand over', handed: 'Handed over', leftOver: 'This stayed', reason: 'Reason',
@@ -85,7 +86,7 @@ export default {
     load: { open: 'Open work', late: 'Late', in_review: 'In review', stuck: 'Stuck' },
     mine: {
         subtitle: 'What was given to you in your offices and what waits for your word. Tasks of law and strategy stand on the page of work.', none: 'Nothing waits for you.', group: { asks_you: 'Nobody asks you anything.', to_review: 'Nothing is there to be reviewed.', yours: 'Nothing is in your hands.', declined: 'Nothing was declined.', stands_still: 'Nothing stands still.' },
-        accepted: 'Accepted {when}', office: 'Office', more: 'Show {n}', of: '{n} of {of}', open: 'Open it',
+        asked: 'Asked of you', first: 'Take this first', then: 'After it', accepted: 'Accepted {when}', office: 'Office', more: 'Show {n}', of: '{n} of {of}', open: 'Open it',
     },
     act: {
         accept: 'Accept', decline: 'Decline', ask_back: 'Ask back', answer: 'Answer', attach: 'Add evidence', done_outside: 'Done outside', finish: 'Finish', reassign: 'Give to another', close: 'Close', more: 'Other steps',

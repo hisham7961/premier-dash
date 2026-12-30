@@ -11,9 +11,9 @@ export const EMPLOYEE_PARTS = {
     now: [
         part('officer', () => import('../../components/workforce/people/OfficerPart.vue')),
         part('work', () => import('../../components/workforce/people/WorkPart.vue'), { with: (one) => ({ who: `d${one.id}` }) }),
-        part('results', () => import('../../components/workforce/people/ResultsPart.vue')),
-        part('lines', () => import('../../components/workforce/people/LinesPart.vue'), { side: true }),
-        part('skills', () => import('../../components/workforce/people/SkillsPart.vue'), { side: true }),
+        part('results', () => import('../../components/workforce/people/ResultsPart.vue'), { side: true }),
+        part('lines', () => import('../../components/workforce/people/LinesPart.vue')),
+        part('skills', () => import('../../components/workforce/people/SkillsPart.vue')),
     ],
     terms: [
         part('terms', () => import('../../components/workforce/people/TermsPart.vue')),

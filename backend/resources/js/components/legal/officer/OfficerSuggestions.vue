@@ -4,11 +4,9 @@
  * a risk on the register, as the person who takes it up says, and declining it says why.
  */
 import { computed, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
 import ActForm from '../ActForm.vue';
 import FilterBar from '../FilterBar.vue';
 import FirstFew from '../../FirstFew.vue';
-import ListNotes from '../ListNotes.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -30,7 +28,6 @@ const props = defineProps({ entity: { type: Number, required: true } });
 const emit = defineEmits(['decided']);
 
 const { t, locale } = useI18n();
-const route = useRoute();
 
 const VIEWS = ['proposed', 'accepted', 'declined', 'lapsed'];
 const view = ref('proposed');
@@ -43,12 +40,14 @@ const { named, isThere } = useNamedRow('suggestion', () => rows.value.map(({ id 
 const isGone = computed(() => named.value !== null && !isThere.value && view.value === 'proposed' && list.isReady.value);
 
 const titleOf = (row) => inLocale(row, 'title', locale.value);
-/** What is to be done, where it is the same for every one of them: once under the list. */
-const actForAll = computed(() => {
-    const acts = new Set(rows.value.map((row) => inLocale(row, 'act', locale.value)));
+const actOf = (row) => inLocale(row, 'act', locale.value);
+/** Those that ask for the same thing one after another stand under it: what is to be done is said once over them. */
+const together = (shown) => shown.reduce((sets, row) => {
+    if (sets.length > 0 && actOf(sets.at(-1)[0]) === actOf(row) && found(sets.at(-1)[0]) === found(row) && sets.at(-1)[0].may_decide === row.may_decide) sets.at(-1).push(row);
+    else sets.push([row]);
 
-    return rows.value.length > 2 && acts.size === 1 ? [...acts][0] : null;
-});
+    return sets;
+}, []);
 const found = (row) => t('legal.officer.suggestions.kindAndDay', { kind: said(row.kind, locale.value), date: formatDate(row.found_at, locale.value) });
 const decided = (row) => (row.decided_by === null ? null : t('legal.officer.suggestions.decided', {
     state: said(row.state, locale.value), name: asWritten(row.decided_by.name), date: formatDate(row.decided_at, locale.value),
@@ -79,44 +78,43 @@ function settled() {
 
 <template>
   <PageSection :title="t('legal.officer.suggestions.title')" framed>
-    <div class="view">
+    <template #actions>
       <FilterBar>
         <UiField :label="t('legal.officer.suggestions.show')" for-id="suggestions-view">
           <UiSelect id="suggestions-view" v-model="view" :options="VIEWS.map((value) => ({ value, label: t(`legal.officer.suggestions.view.${value}`) }))" />
         </UiField>
       </FilterBar>
-    </div>
+    </template>
 
     <p v-if="isGone" class="gone" role="status">{{ t('legal.officer.suggestions.gone') }}</p>
     <ResourceState :resource="list" :rows="3">
       <p v-if="rows.length === 0" class="quiet">{{ t(view === 'proposed' ? 'legal.officer.suggestions.none' : 'legal.officer.suggestions.noneOfThese') }}</p>
       <FirstFew v-else v-slot="{ rows: shown }" :rows="rows" :most="8" :named="rows.findIndex(({ id }) => named === `suggestion:${id}`)" inset>
-      <ul class="put">
-        <li v-for="row in shown" :id="`suggestion:${row.id}`" :key="row.id" :class="{ 'put__named': named === `suggestion:${row.id}` }">
-          <div class="put__what">
-            <p class="put__title">{{ isolateFigures(titleOf(row)) }}</p>
-            <p :class="{ 'sr-only': actForAll !== null }">{{ isolateFigures(inLocale(row, 'act', locale)) }}</p>
-            <p class="put__quiet">
-              {{ isolateFigures(found(row)) }}
-              <router-link v-if="row.about" :to="row.about">{{ t('legal.officer.suggestions.about') }}</router-link>
-              <router-link :to="row.run.to">{{ t('legal.officer.last.open') }}</router-link>
-            </p>
-            <p v-if="decided(row)" class="put__quiet">
-              {{ isolateFigures(decided(row)) }}
-              <router-link v-if="row.became" :to="row.became.to">{{ t(row.kind.code === 'risk' ? 'legal.officer.suggestions.openRisk' : 'legal.officer.suggestions.openTask') }}</router-link>
-            </p>
-            <p v-if="row.decision_note" class="put__note"><bdi>{{ row.decision_note }}</bdi></p>
-            <p v-if="view === 'proposed' && !row.may_decide" class="put__quiet">{{ t('legal.officer.suggestions.notYours') }}</p>
-          </div>
-          <StatusChip v-if="view !== 'proposed'" :tone="SUGGESTION_TONES[row.state.code]" :label="said(row.state, locale)" />
-          <div v-if="row.may_decide" class="put__acts">
-            <UiButton size="sm" :aria-label="t('legal.officer.suggestions.acceptOf', { kind: said(row.kind, locale), what: titleOf(row) })" @click="deciding = { row, how: 'accept' }">{{ t('legal.officer.suggestions.accept') }}</UiButton>
-            <UiButton size="sm" variant="ghost" :aria-label="t('legal.officer.suggestions.declineOf', { kind: said(row.kind, locale), what: titleOf(row) })" @click="deciding = { row, how: 'decline' }">{{ t('legal.officer.suggestions.decline') }}</UiButton>
-          </div>
-        </li>
-      </ul>
+        <div v-for="set in together(shown)" :key="set[0].id" class="put__set">
+          <p class="put__act">{{ isolateFigures(actOf(set[0])) }} <span class="put__quiet">{{ isolateFigures(found(set[0])) }}</span> <span v-if="view === 'proposed' && !set[0].may_decide" class="put__quiet">{{ t('legal.officer.suggestions.notYours') }}</span></p>
+          <ul class="put">
+            <li v-for="row in set" :id="`suggestion:${row.id}`" :key="row.id" :class="{ 'put__named': named === `suggestion:${row.id}` }">
+              <div class="put__what">
+                <p class="put__title">{{ isolateFigures(titleOf(row)) }}</p>
+                <p class="put__quiet">
+                  <router-link v-if="row.about" :to="row.about">{{ t('legal.officer.suggestions.about') }}</router-link>
+                  <router-link :to="row.run.to">{{ t('legal.officer.last.open') }}</router-link>
+                </p>
+                <p v-if="decided(row)" class="put__quiet">
+                  {{ isolateFigures(decided(row)) }}
+                  <router-link v-if="row.became" :to="row.became.to">{{ t(row.kind.code === 'risk' ? 'legal.officer.suggestions.openRisk' : 'legal.officer.suggestions.openTask') }}</router-link>
+                </p>
+                <p v-if="row.decision_note" class="put__note"><bdi>{{ row.decision_note }}</bdi></p>
+              </div>
+              <StatusChip v-if="view !== 'proposed'" :tone="SUGGESTION_TONES[row.state.code]" :label="said(row.state, locale)" />
+              <div v-if="row.may_decide" class="put__acts">
+                <UiButton size="sm" :aria-label="t('legal.officer.suggestions.acceptOf', { kind: said(row.kind, locale), what: titleOf(row) })" @click="deciding = { row, how: 'accept' }">{{ t('legal.officer.suggestions.accept') }}</UiButton>
+                <UiButton size="sm" variant="ghost" :aria-label="t('legal.officer.suggestions.declineOf', { kind: said(row.kind, locale), what: titleOf(row) })" @click="deciding = { row, how: 'decline' }">{{ t('legal.officer.suggestions.decline') }}</UiButton>
+              </div>
+            </li>
+          </ul>
+        </div>
       </FirstFew>
-      <ListNotes v-if="actForAll" :notes="[actForAll]" class="put__notes" />
     </ResourceState>
 
     <ActForm
@@ -150,11 +148,12 @@ function settled() {
 </template>
 
 <style scoped>
-.put__notes { padding: 0 var(--space-5) var(--space-5); }
-.view { padding: var(--space-3) var(--space-5); border-block-end: 1px solid var(--line); }
 .quiet, .gone { margin: 0; padding: var(--space-4) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .gone { color: var(--text); }
 .subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.put__set:last-child { padding-block-end: var(--space-2); }
+.put__act { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); max-width: 60rem; margin: 0; padding: var(--space-4) var(--space-5) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.put__act .put__quiet { color: var(--text-3); }
 .put { margin: 0; padding: var(--space-2) 0; list-style: none; }
 .put li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-5); scroll-margin-block: var(--space-8); }
 .put .put__named { background: var(--up); box-shadow: inset 3px 0 0 var(--bone); }
@@ -163,8 +162,9 @@ function settled() {
 .put__what p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .put__what .put__title { font-size: var(--type-2); color: var(--text); }
 .put__what .put__quiet { color: var(--text-3); }
-.put__quiet a { margin-inline-start: var(--space-2); color: var(--text-2); }
+.put__what .put__quiet { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.put__quiet a { color: var(--text-2); }
 .put__what .put__note { margin-block-start: var(--space-2); padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--edge); }
 .put__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-@media (max-width: 640px) { .put li, .quiet, .gone { padding-inline: var(--space-4); } }
+@media (max-width: 640px) { .put__act, .put li, .quiet, .gone { padding-inline: var(--space-4); } }
 </style>

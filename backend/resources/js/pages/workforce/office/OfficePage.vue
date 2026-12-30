@@ -10,8 +10,11 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CountsBar from '../../../components/workforce/office/CountsBar.vue';
 import FigurePanel from '../../../components/workforce/office/FigurePanel.vue';
 import FloorsList from '../../../components/workforce/office/FloorsList.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import HousesCard from '../../../components/workforce/office/HousesCard.vue';
 import ManagementList from '../../../components/workforce/office/ManagementList.vue';
+import MeetingsNow from '../../../components/workforce/office/MeetingsNow.vue';
+import NeedsPiece from '../../../components/workforce/office/NeedsPiece.vue';
 import NeedsRow from '../../../components/workforce/office/NeedsRow.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OfficeStage from '../../../components/workforce/office/OfficeStage.vue';
@@ -19,10 +22,11 @@ import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import PageBody from '../../../components/PageBody.vue';
 import PeopleCard from '../../../components/workforce/office/PeopleCard.vue';
 import ResourceState from '../../../components/ResourceState.vue';
+import RollCall from '../../../components/workforce/office/RollCall.vue';
 import RoomPanel from '../../../components/workforce/office/RoomPanel.vue';
 import SideCard from '../../../components/workforce/office/SideCard.vue';
 import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
-import { STANDINGS, among, needsSomebody, pickedIn, sitIn } from '../../../lib/workforce/office.js';
+import { STANDINGS, among, needsSomebody, pickedIn } from '../../../lib/workforce/office.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { motionAllowed } from '../../../lib/motion.js';
@@ -59,6 +63,7 @@ const isStreet = computed(() => isAll.value && stage.value?.isModel === false &&
 const needs = computed(() => needsSomebody(figures.value));
 const isEmpty = computed(() => picture.value !== null && (picture.value.layout === null || picture.value.figures.length === 0));
 const name = computed(() => inLocale(picture.value?.office ?? office.value, 'name', locale.value));
+const now = computed(() => (picture.value && !isEmpty.value && !isAll.value ? isolateFigures(word('now', { n: picture.value.counts.at_work, of: picture.value.counts.employees + picture.value.counts.people })) : null));
 const withheld = computed(() => figures.value.some((one) => one.is_withheld));
 const links = computed(() => [['may.arrange', '/workforce/rooms'], ['may.meet', '/workforce/meetings']].filter(([key]) => picture.value?.office.may.includes(key.slice(4))));
 
@@ -119,6 +124,8 @@ onBeforeUnmount(() => watching?.disconnect());
 function choose(id) {
     pick(picked.value === id && id !== null ? null : id);
     if (id !== null) stage.value?.goTo(id);
+    // Under the roll call the card of whoever was pressed may lie below the window.
+    if (id !== null && !isDrawn.value) nextTick(() => side.value?.querySelector?.('.hq__panel')?.scrollIntoView?.({ block: 'nearest', behavior: motionAllowed() ? 'smooth' : 'auto' }));
 }
 function close() {
     pick(null);
@@ -144,20 +151,25 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
   <PageBody ref="body" class="hq" :class="{ 'hq--full': covers, 'hq--drawn': isDrawn && picture !== null && !isEmpty, 'hq--all': isAll, 'hq--street': isStreet, 'hq--near': (stage?.isModel ?? false) && !showsHouses && (!place.building || chosen !== null) }" :style="laid.above === null ? null : { '--above': `${laid.above + 12}px` }" @keydown.esc="isFull = false">
     <div ref="house" class="hq__house">
       <header ref="head" class="hq__head">
-        <h1><bdi>{{ isAll ? word('houses.title') : word('title', { name }) }}</bdi></h1>
-        <p v-if="picture && !isEmpty && !isAll" class="hq__now">{{ isolateFigures(word('now', { n: picture.counts.at_work, of: picture.counts.employees + picture.counts.people })) }}</p>
-        <nav v-if="links.length > 0 && !isAll" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
+        <h1 :class="{ 'sr-only': !isDrawn }"><bdi>{{ isAll ? word('houses.title') : word('title', { name }) }}</bdi></h1>
+        <p v-if="now && isDrawn" class="hq__now">{{ now }}</p>
+        <nav v-if="links.length > 0 && isDrawn && !isAll" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
         <p v-if="isOld" class="hq__old" role="status">{{ word('old') }} <SinceWhen :as-of="picture.as_of" :zone="picture.office.zone" stale /> <button type="button" class="hq__again" @click="again">{{ word('again') }}</button></p>
       </header>
 
       <ResourceState v-if="picture === null" :resource="resource" :rows="8" />
       <NothingYet v-else-if="isEmpty" :text="word(picture.figures.length === 0 ? 'nobodyYet' : 'beingBuilt')"><OpenableLink v-if="picture.figures.length === 0" to="/workforce/studio">{{ word('toStudio') }}</OpenableLink></NothingYet>
       <template v-else>
-        <CountsBar v-if="!isDrawn" :figures="figures" :open="counted" @open="open" />
-        <div class="hq__grid" :class="{ 'hq__grid--list': !isDrawn }">
+        <Gripping v-if="!isDrawn" form="step" beside-first :wide="8" :rows="[150, 260]">
+          <template #lead="{ grips }"><RollCall :figures="figures" :open="counted" :now="now" :grips="grips" @open="open" /></template>
+          <template #beside="{ grips }"><NeedsPiece :people="needs" :gatherings="picture.gatherings" :picked="picked" :grips="grips" @pick="choose" /></template>
+        </Gripping>
+        <div class="hq__grid" :class="{ 'hq__grid--list': !isDrawn && chosen !== null }">
           <div class="hq__main" :style="isDrawn && laid.form ? { clipPath: `path('${laid.form}')` } : null">
             <OfficeStage v-if="isDrawn" ref="stage" v-model:full="isFull" v-model:houses="showsHouses" :picture="picture" :picked="picked" :place="place" :narrowed="narrowed" :all="hasHouses ? houses : null" :rims="laid.rims" @choose="choose" @place="go" @open="enter" />
-            <ManagementList v-else :figures="list?.people ?? figures" :layout="picture.layout" :picked="picked" :zone="picture.office.zone" @pick="choose" />
+            <ManagementList v-else :figures="list?.people ?? figures" :layout="picture.layout" :picked="picked" :zone="picture.office.zone" @pick="choose">
+              <nav v-if="links.length > 0" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
+            </ManagementList>
           </div>
           <aside ref="side" class="hq__side">
             <NeedsRow v-if="needs.length > 0 && isDrawn && (isAll || laid.isSmall)" class="hq__lime" :title="isAll ? word('needs.titleIn', { name }) : word('needs.title')" :count="needs.length" @open="showNeeds" />
@@ -166,11 +178,8 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
             <FigurePanel v-if="!isAll && chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
             <RoomPanel v-else-if="!isAll && chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
             <PeopleCard v-else-if="!isAll && list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
-            <PeopleCard v-else-if="!isAll" class="hq__panel hq__needs" :lime="!laid.isSmall || !isDrawn" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="isDrawn || laid.isSmall ? laid.most : 6" :needs="needs.length > 0" @pick="choose">
-              <section v-if="picture.gatherings.length > 0" class="hq__meetings">
-                <h3>{{ word('needs.meetings') }}</h3>
-                <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(tn('workforce.office.needs.sit', sitIn(one))) }}</small></button>
-              </section>
+            <PeopleCard v-else-if="!isAll && isDrawn" class="hq__panel hq__needs" :lime="!laid.isSmall" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="laid.most" :needs="needs.length > 0" @pick="choose">
+              <MeetingsNow v-if="picture.gatherings.length > 0" :gatherings="picture.gatherings" @pick="choose" />
             </PeopleCard>
           </aside>
           <CountsBar v-if="isDrawn && !isAll" ref="dock" class="hq__dock" :figures="figures" :open="counted" :model="stage?.isModel ?? false" @open="open" />
@@ -202,12 +211,7 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
 .hq__side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .hq__grid--list { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: var(--space-2); align-items: start; }
 .hq__grid--list .hq__side { position: sticky; inset-block-start: 76px; max-height: calc(100dvh - 96px); }
-.hq__meetings { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); }
-.hq__meetings h3 { margin: 0; font-size: var(--type-0); font-weight: var(--weight-name); color: var(--hq-muted); }
-.hq__meeting { display: grid; gap: 0; width: 100%; padding: var(--space-3) var(--space-4); font: inherit; font-size: var(--type-2); font-weight: var(--weight-figure); text-align: start; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: var(--corner-inner); cursor: pointer; overflow-wrap: anywhere; }
-.hq__meeting:disabled { cursor: default; }
-.hq__meeting small { font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
-.hq__meeting:focus-visible, .hq__again:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
+.hq__again:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
 .hq__note { margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }
 /* Over everything but a dialog and the way back from it. */
 .hq--full.hq--full { position: fixed; inset: 0; z-index: 55; width: auto; margin: 0; padding: 0; overflow: auto; background: var(--hq-paper); }

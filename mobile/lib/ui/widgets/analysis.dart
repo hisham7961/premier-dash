@@ -195,7 +195,8 @@ class AnalysisRanking extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.two,
                   children: [
-                    if (others.isNotEmpty) _Others(result: result, row: row, metrics: others),
+                    if (others.isNotEmpty)
+                      _Others(result: result, row: row, metrics: others, beside: lead),
                     if (hasBars && lead != null && rows.length > 1 && largest > 0)
                       Bullet(value: _at(row, lead), of: largest, high: 6),
                   ],
@@ -250,11 +251,26 @@ List<(String, Metric, MetricInfo?)> _named(
 
 /// The figures after the first, under the name.
 class _Others extends StatelessWidget {
-  const _Others({required this.result, required this.row, required this.metrics});
+  const _Others({required this.result, required this.row, required this.metrics, this.beside});
 
   final AnalysisResult result;
   final AnalysisRow row;
   final List<String> metrics;
+
+  /// The figure at the end of the rows, whose name stands over them.
+  final String? beside;
+
+  /// What a figure is counted by stands in its name, in brackets at the end. The name over the rows says it for all that
+  /// are counted the same way; a row says only another. Whoever listens hears the whole name in every row.
+  String _short(BuildContext context, String name) {
+    final arabic = Strings.of(context).isArabic;
+    final over = beside == null ? null : result.definition(beside!)?.name(arabic);
+    final basis = over == null ? null : RegExp(r' \([^()]+\)$').stringMatch(over);
+
+    return basis != null && name.endsWith(basis)
+        ? name.substring(0, name.length - basis.length)
+        : name;
+  }
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -268,7 +284,11 @@ class _Others extends StatelessWidget {
           spacing: 5,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(name, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+            Text(
+              _short(context, name),
+              semanticsLabel: name,
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
             MetricFigure(metric: metric, info: info, fontSize: TypeStep.zero),
           ],
         ),
@@ -538,10 +558,18 @@ class AnalysisTotals extends StatelessWidget {
   final AnalysisResult result;
 
   @override
-  Widget build(BuildContext context) => _Figures(result, [
-    for (final id in result.metrics)
-      if (result.totals[id] case final metric?) (id, metric),
-  ]);
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: [
+      // Of every row there is, and not of those that stand over it.
+      Text(Strings.of(context)('kit.whole'), style: context.type.titleSmall),
+      _Figures(result, [
+        for (final id in result.metrics)
+          if (result.totals[id] case final metric?) (id, metric),
+      ]),
+    ],
+  );
 }
 
 /// What the answer holds under: the window, the currency, the tax presentation, how many

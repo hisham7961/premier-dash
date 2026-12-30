@@ -10,6 +10,7 @@ import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
@@ -50,7 +51,7 @@ const open = () => run(async () => {
   <StrategyPage :title="t('strategy.office.pages.office')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="6">
       <div class="office">
-        <MeetingRoom v-if="chosen !== null" :id="chosen" @ended="read.load()" @leave="set({ meeting: null })" />
+        <MeetingRoom v-if="chosen !== null" :id="chosen" @ended="read.load()" @leave="set({ meeting: null })"><Tile v-if="earlier.length > 0" :title="word('earlier')" :wide="4"><RowList bare :rows="earlier" /></Tile></MeetingRoom>
         <CenterRegion v-if="running === null" :title="word('start')" :subtitle="word('startBody')">
           <form class="start" @submit.prevent="open">
             <UiField :label="word('language')" for-id="meeting-language"><UiSelect id="meeting-language" v-model="language" :options="languages" /></UiField>
@@ -59,13 +60,13 @@ const open = () => run(async () => {
           <RefusalNote :reasons="refusals" />
           <WriteBrief v-if="hasNoBrief" @written="open" />
         </CenterRegion>
-        <CenterRegion v-if="earlier.length > 0" :title="word('earlier')"><RowList :rows="earlier" /></CenterRegion>
+        <CenterRegion v-if="chosen === null && earlier.length > 0" :title="word('earlier')"><RowList :rows="earlier" /></CenterRegion>
       </div>
     </ResourceState>
   </StrategyPage>
 </template>
 
 <style scoped>
-.office { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.office { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .start { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
 </style>

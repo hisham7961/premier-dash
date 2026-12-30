@@ -131,7 +131,12 @@ class _Entry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final (label, partner) = (entry['label'], entry['partner']);
+    // Whom it was with, or what it was for: the number of the entry is for whoever looks it up, and stands under it.
+    final [first, ...rest] = [
+      for (final one in [entry['partner'], entry['label']])
+        if (one != null) named(one),
+      isolated('${entry['entry']}'),
+    ];
 
     final side = [
       for (final side in const ['debit', 'credit'])
@@ -140,12 +145,8 @@ class _Entry extends StatelessWidget {
     ].firstOrNull;
 
     return EntryRow(
-      name: isolated('${entry['entry']}'),
-      about: together(strings, [
-        isolated(formatsOf(context).date('${entry['on']}')),
-        if (partner != null) named(partner),
-        if (label != null) named(label),
-      ]),
+      name: first,
+      about: together(strings, [isolated(formatsOf(context).date('${entry['on']}')), ...rest]),
       figure: side == null
           ? null
           : Figure(side.$2, marked: false, style: EntryRow.figureStyle(context)),

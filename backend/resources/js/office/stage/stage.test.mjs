@@ -8,7 +8,7 @@ import { createRig, NEAREST, onPicture, overWalls, TILT, towards, whole } from '
 import { BUILT, dressed, FULL } from './dress.js';
 import { lampsOf, planOf, reckon } from './lamps.js';
 import { sunAt } from './light.js';
-import { createWatch, drawsByItself, firstStep, lastWish, SIGN, signSize } from './quality.js';
+import { createWatch, drawsByItself, firstStep, lastWish, restAfter, SIGN, signSize } from './quality.js';
 import { joined } from './solid.js';
 import { accentSide, gaps, HIGH, LOW, openEdges, SHELF, standing, wallBoxes, windowsOf } from './walls.js';
 
@@ -225,6 +225,14 @@ test('the picture gets plainer when most pictures come late, and not for one tha
     assert.equal(firstStep({ cores: 12, memory: 16, processor: true }), 'low');
     assert.equal(firstStep({ small: true }), 'middle');
     assert.equal(firstStep({ cores: 12, memory: 16 }), 'high');
+});
+
+test('a machine that cannot follow at the lowest step rests between two pictures of people who only breathe, and no other does', () => {
+    assert.equal(restAfter('low', 16), 0);
+    assert.equal(restAfter('high', 400), 0);
+    assert.equal(restAfter('middle', 400), 0);
+    assert.equal(restAfter('low', 100), 600);
+    assert.equal(restAfter('low', 5000), 3000);
 });
 
 test('every kind of furniture has its shape, near and far, as large as the plan takes it for', () => {

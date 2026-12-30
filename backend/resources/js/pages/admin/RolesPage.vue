@@ -2,9 +2,10 @@
 /*
  * Roles: what each one opens, and how many people that is.
  *
- * What leads is all of them at once, role against part of the platform. Under it stand the roles with the people who hold them; the one that is open says beside it what is sensitive in it
- * first, and the rest by the parts of the platform. Every permission as a mark of its own made each role a wall of words
- * in which the few that matter were nowhere.
+ * What leads is all of them at once, role against part of the platform, and it is the list as well: the head of a column names the role
+ * and how many hold it, and the one that is pressed is read under it, first what is sensitive in it and then the rest by the parts of the
+ * platform. Until one is pressed it is, of those that open something, the role most people hold. In a narrow window a table of ten columns has no room: there each role
+ * is a row with a mark for every part, and opens in the place of the list.
  *
  * Removing a permission from a role signs out everyone holding it, so the change takes effect on the next request. The
  * form says what is given and what is taken away, and to how many people, beside its button and before it is pressed.
@@ -15,8 +16,9 @@ import FoldedPart from '../../components/legal/FoldedPart.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import Register from '../../components/layout/Register.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import RoleRecord from '../../components/access/RoleRecord.vue';
+import RoleStrip from '../../components/access/RoleStrip.vue';
 import RoleMatrix from '../../components/access/RoleMatrix.vue';
 import Tile from '../../components/layout/Tile.vue';
 import RowLine from '../../components/layout/RowLine.vue';
@@ -29,6 +31,7 @@ import UiSwitch from '../../components/UiSwitch.vue';
 import { admin } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
 import { useInAddress } from '../../composables/useInAddress.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
@@ -39,10 +42,14 @@ const ui = useUiStore();
 const { t, tn, locale } = useI18n();
 /** Which role is open beside the list stands in the address. */
 const chosen = useInAddress('open');
+const isNarrow = useNarrow();
 
 const { data, state, load, blocked } = useResource(() => admin.roles());
 
 const roles = computed(() => data.value?.data ?? []);
+/** Of those that open something the one most people hold. */
+const usual = computed(() => roles.value.filter((one) => one.permissions.length > 0).toSorted((a, b) => b.user_count - a.user_count)[0] ?? roles.value[0] ?? null);
+const shown = computed(() => roles.value.find(({ id }) => String(id) === String(chosen.value)) ?? usual.value);
 /* The catalogue arrives already grouped: [{ group, permissions: [{ key, name, ... }] }]. */
 const groups = computed(() => data.value?.meta?.catalogue ?? []);
 
@@ -167,30 +174,36 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.roles.title')" />
+        <PageHeader :title="t('admin.roles.title')">
+            <template #actions><UiButton size="sm" icon="plus" @click="startCreate">{{ t('admin.roles.create') }}</UiButton></template>
+        </PageHeader>
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <PageComing v-else-if="!data" :state="state" form="whole" @retry="load" />
+        <StateBlock v-else-if="roles.length === 0" state="empty" page :retryable="false" />
 
-        <Tile v-if="data && roles.length > 0" rank="lead" :title="t('admin.roles.matrix')" :wide="12">
-            <template #acts><span class="key"><i class="key__whole" />{{ t('admin.roles.wholePart') }}</span><span class="key"><i class="key__grave" />{{ t('admin.roles.sensitive') }}</span></template>
-            <RoleMatrix v-model:chosen="chosen" :roles="roles" :groups="groups" :name-of="nameOf" :caption="t('admin.roles.matrix')" />
-        </Tile>
-
-        <Register v-if="!blocked" opening="line" :label="t('admin.roles.title')" :noun="t('admin.roles.title')" :held="data ? roles.length : null">
-            <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.roles.create') }}</UiButton></template>
-
-            <StateBlock v-if="!data" state="loading" :rows="4" />
-            <ListAndReading v-else v-model:chosen="chosen" :items="roles" :label="t('admin.roles.title')" :name-of="(one) => nameOf(one.key, one)">
+        <template v-else-if="isNarrow">
+            <p v-if="!chosen" class="keys"><span class="key"><i class="key__whole" />{{ t('admin.roles.wholePart') }}</span><span class="key"><i class="key__grave" />{{ t('admin.roles.sensitive') }}</span></p>
+            <ListAndReading v-model:chosen="chosen" :items="roles" :label="t('admin.roles.title')" :name-of="(one) => nameOf(one.key, one)">
                 <template #item="{ item }">
                     <RowLine :name="nameOf(item.key, item)" :figure-label="t('admin.roles.members')">
-                        <span>{{ tn('admin.roles.people', item.user_count) }}</span>
+                        <span class="people">{{ tn('admin.roles.people', item.user_count) }}</span>
                     </RowLine>
+                    <RoleStrip :role="item" :groups="groups" />
                 </template>
                 <template #reading="{ item }">
                     <RoleRecord :role="item" :groups="groups" :name-of="nameOf" @edit="startEdit(item)" @remove="askToRemove(item)" />
                 </template>
             </ListAndReading>
-        </Register>
+        </template>
+
+        <template v-else>
+            <Tile rank="lead" :title="t('admin.roles.matrix')" :wide="12">
+                <template #acts><span class="key"><i class="key__whole" />{{ t('admin.roles.wholePart') }}</span><span class="key"><i class="key__grave" />{{ t('admin.roles.sensitive') }}</span></template>
+                <RoleMatrix :chosen="String(shown.id)" :roles="roles" :groups="groups" :name-of="nameOf" :caption="t('admin.roles.matrix')" @update:chosen="chosen = $event" />
+            </Tile>
+            <RoleRecord :role="shown" :groups="groups" :name-of="nameOf" wide @edit="startEdit(shown)" @remove="askToRemove(shown)" />
+        </template>
 
         <UiModal :open="open" :title="editing ? `${t('app.edit')}: ${nameOf(editing.key, editing)}` : t('admin.roles.create')" size="lg" @close="open = false">
             <form id="role-form" class="form" @submit.prevent="submit">
@@ -254,6 +267,9 @@ onMounted(load);
 </template>
 
 <style scoped>
+/* A table of ten roles has no room here, and its key stands over the rows. */
+.keys { display: flex; margin: 0; padding-inline: var(--space-3); }
+.people { font-size: var(--type-1); color: var(--text-2); }
 .key { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); }
 .key + .key { margin-inline-start: var(--space-3); }
 .key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); background: var(--teal-hue); }

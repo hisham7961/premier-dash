@@ -7,7 +7,7 @@ Read there: `docs/design/SYSTEM.md`, `docs/design/COVERAGE.md` ("A surface is do
 For every page of the piece open its pictures with the Read tool, before and after, Arabic and English, dark and light, desk and phone width, and its dialogs, forms and states. They lie under `/tmp/premier-v4/tmp/design/away` (`before/pictures`, `after-design/CENTER/pictures`, `after-KEY`, `found/`, `sheets/`; with `-phone` for the app) and `/tmp/premier-v4/tmp/design/pairs`. What is missing you take yourself (`xserve.sh KEY PORT`, `tools/snap.mjs`).
 
 Ask of each page:
-1. Is it thought anew: did a part move, join, fold or become a drawing, and does the reader know sooner? Old panels in new colours go back.
+1. Is it thought anew: did a part move, join, fold or become a drawing, and does the reader know sooner? Old panels in new colours go back. `node /tmp/premier-v4/tools/lead.mjs PORT /address …` says how much of the first window is ink and colour, what is drawn and which figure is the largest: none of them on a page with something to show is such a page, and "it has the whole width now" is no thought.
 2. Is there one thing in the first window one would want to show to somebody? Is it as beautiful as the measure, and different from its neighbours?
 3. Is it whole? Read `whole.md`, and every reason in `docs/design/coverage/known/CENTER.KEY.json`: open the page and see with your own eyes that what the reason says is so. A pattern that could hide a real loss is narrowed by you or goes back.
 4. Does it work: press the main act, a filter, one dialog; with a reader of fewer rights; empty, failed, waiting.
