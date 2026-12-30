@@ -198,7 +198,8 @@
       "dialog:legal.products.parties.add": "Whose record it goes on, the name, then the country; the registration number waits behind the line.",
       "dialog:legal.products.parties.addSite": "Names the party the site belongs to and begins with that party's own country.",
       "dialog:legal.products.parties.addCertificate": "Names site and maker; the last day moved up beside the number, while day of issue, scope and copy are folded.",
-      "dialog:legal.products.parties.withdrawTitle": "Names certificate, number and site over the one day it asks for, since the row lies under the window."
+      "dialog:legal.products.parties.withdrawTitle": "Names certificate, number and site over the one day it asks for, since the row lies under the window.",
+      "part:legal/products/SitesWhere": "New: a dot for each site beside its country, so that makers who all stand in one place are seen without counting."
     }
   },
   "web:legal.products": {
