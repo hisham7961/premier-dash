@@ -55,4 +55,5 @@ const stands = computed(() => {
 .ours__paid { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
 .ours__stands { flex-basis: 100%; margin: 0; max-inline-size: 46rem; }
 .ours__way { font-weight: var(--weight-name); color: var(--text); }
+@media (min-width: 900px) { .ours__way { margin-inline: auto var(--space-4); } }
 </style>

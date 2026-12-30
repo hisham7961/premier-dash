@@ -95,3 +95,10 @@ test('two figures with an Arabic word between them are two things, however they 
     assert.equal(isolateFigures(`مضى ${LRI}30 من 31${PDI} يوماً`), `مضى ${LRI}30${PDI} من ${LRI}31${PDI} يوماً`);
     assert.equal(isolateFigures(`${LRI}30 of 31${PDI} days`), `${LRI}30 of 31${PDI} days`);
 });
+
+test('the size of a thing stays in its Latin name, and an amount after a name does not', () => {
+    assert.equal(isolateFigures('يقدّم عرضاً على Tirazel Bright Serum 30 ml: أقل'), `يقدّم عرضاً على ${LRI}Tirazel Bright Serum 30 ml${PDI}: أقل`);
+    assert.equal(isolateFigures('سعر Lumenara Sun Fluid SPF 50 50 ml الآن'), `سعر ${LRI}Lumenara Sun Fluid SPF 50 50 ml${PDI} الآن`);
+    assert.equal(isolateFigures('طُلب Crescent Saline Spray 30 Sachets'), `طُلب ${LRI}Crescent Saline Spray 30 Sachets${PDI}`);
+    assert.equal(isolateFigures('دفع Halvenda Stores 8.400 KWD'), `دفع ${LRI}Halvenda Stores${PDI} ${LRI}8.400 KWD${PDI}`);
+});

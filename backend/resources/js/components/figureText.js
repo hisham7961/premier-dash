@@ -45,11 +45,13 @@ const WORD = /[A-Za-z][A-Za-z\d]*(?:[-\/._][A-Za-z\d]+)*/;
 /*
  * A name of several Latin words, or one that ends in an abbreviation: "Cedarline Medical Supplies Trading Company W.L.L.". Its
  * last full stop belongs to nobody in a line that runs the other way, and is painted before the name. A number alone ends the
- * name, for what follows a name in a sentence is as often an amount.
+ * name, for what follows a name in a sentence is as often an amount; a number with its measure ("Bright Serum 30 ml") is the size
+ * of the thing named and stays in it, or the line shows "ml 30 Bright Serum". A currency code is no measure.
  */
 const PART = /[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-\/._][A-Za-z\d]+)*/;
 const SHORT = /(?:[A-Za-z]\.){2,}/;
-const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:,? (?:& )?(?:${SHORT.source}|${PART.source}))+)`);
+const SIZE = / \d[\d.,]*(?: \d[\d.,]*)* (?:[A-Za-z][a-z]+|[glmL])(?![A-Za-z])/;
+const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:,? (?:& )?(?:${SHORT.source}|${PART.source})|${SIZE.source})+)`);
 const WORD_OR_FIGURE = new RegExp(`${WORD.source}|${FIGURE.source}`, 'g');
 const NAME_WORD_OR_FIGURE = new RegExp(`${NAME.source}|${WORD_OR_FIGURE.source}`, 'g');
 const RUNS_THE_OTHER_WAY = /[\u0590-\u08ff]/;
