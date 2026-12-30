@@ -246,6 +246,8 @@ export default {
         factsNote: 'كل منها مع الكلمات التي قُرئ منها.',
         firstFacts: 'أول {shown} من {all}، كل منها مع الكلمات التي قُرئ منها.',
         noFacts: 'لا شيء في هذه الصفحة موسوم بأنه حقيقة، وقد قُرئ نصها للمقارنة.',
+        usually: 'أكثرها: {how}.',
+        further: 'أشياء أخرى في الصفحة',
         translate: 'ترجمة الكلمات',
         translatedBy: 'ترجمة {name}، {date}',
     },

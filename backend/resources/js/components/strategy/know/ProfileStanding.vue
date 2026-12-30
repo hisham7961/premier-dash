@@ -80,7 +80,7 @@ const doubles = computed(() => props.profile.doubles.map(({ by, number, ids }) =
     </template>
     <template #beside="{ grips }"><NeedsYou :title="word('waiting')" :items="waiting" :nothing="word('nothingWaits')" :grips="grips"><template #first="{ item }"><OpenableLink class="first" :to="item.to">{{ item.said }}</OpenableLink><small class="first__why">{{ item.line }}</small><ul v-if="waiting.length > 1" class="then"><li v-for="one in waiting.slice(1)" :key="one.key"><OpenableLink :to="one.to">{{ one.said }}</OpenableLink><small>{{ one.line }}</small></li></ul></template></NeedsYou></template>
     <Tile :title="word('readyFor')" :wide="12">
-      <ul class="ready"><li v-for="one in ready" :key="one.key" :class="`is-${one.state}`"><i aria-hidden="true" /><span><b>{{ one.name }}</b> <small :class="{ 'sr-only': one.state === 'ready' }">{{ one.says }}</small></span><NoteMark v-if="one.gaps.length > 0" :title="one.name"><p v-for="gap in one.gaps" :key="gap">{{ isolateFigures(gap) }}</p></NoteMark></li></ul>
+      <ul class="ready"><li v-for="one in ready" :key="one.key" :class="`is-${one.state}`"><i aria-hidden="true" /><span><b>{{ one.name }}</b> <small v-if="one.gaps.length === 0" :class="{ 'sr-only': one.state === 'ready' }">{{ one.says }}</small></span><NoteMark v-if="one.gaps.length > 0" :title="one.says"><p v-for="gap in one.gaps" :key="gap">{{ isolateFigures(gap) }}</p></NoteMark></li></ul>
     </Tile>
   </Gripping>
 

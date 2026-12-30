@@ -6,6 +6,7 @@
 import { computed, ref } from 'vue';
 import ActForm from '../../legal/ActForm.vue';
 import DataTable from '../../DataTable.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
@@ -77,19 +78,6 @@ async function goOn() {
 
 <template>
   <div v-if="isShown" class="every">
-    <Tile :title="say('limits')" :wide="12">
-      <p class="note">{{ say('limitsNote') }}</p>
-      <DataTable :columns="limitColumns" :rows="limits" state="ready" />
-      <template v-if="now.may.administer" #foot>
-        <div class="acts">
-          <UiButton size="sm" @click="open = 'limits'">{{ say('change') }}</UiButton>
-          <UiButton v-if="now.pause" size="sm" variant="primary" :loading="busy" @click="goOn">{{ t('strategy.spend.still.goOnAll') }}</UiButton>
-          <UiButton v-else size="sm" variant="ghost" @click="open = 'pause'">{{ t('strategy.spend.still.pauseAll') }}</UiButton>
-        </div>
-        <RefusalNote :reasons="refusals" />
-      </template>
-    </Tile>
-
     <Tile v-if="now.may.set_ceilings || ceilings.length > 0" :title="say('ceilings')" :wide="12">
       <p class="note">{{ say('ceilingsNote') }}</p>
       <ul v-if="ceilings.length > 0" class="ceilings">
@@ -103,6 +91,19 @@ async function goOn() {
       <template v-if="now.may.set_ceilings" #foot><UiButton size="sm" @click="open = {}">{{ say('add') }}</UiButton></template>
     </Tile>
 
+    <!-- What a company may read for nothing is set once and read seldom: it is open only while everything rests, for that is ended here. -->
+    <FoldedPart :label="say('limits')" :says="say('limitsNote')" :open="Boolean(now.pause)">
+      <DataTable :columns="limitColumns" :rows="limits" state="ready" />
+      <template v-if="now.may.administer">
+        <div class="acts">
+          <UiButton size="sm" @click="open = 'limits'">{{ say('change') }}</UiButton>
+          <UiButton v-if="now.pause" size="sm" variant="primary" :loading="busy" @click="goOn">{{ t('strategy.spend.still.goOnAll') }}</UiButton>
+          <UiButton v-else size="sm" variant="ghost" @click="open = 'pause'">{{ t('strategy.spend.still.pauseAll') }}</UiButton>
+        </div>
+        <RefusalNote :reasons="refusals" />
+      </template>
+    </FoldedPart>
+
     <ActForm
       v-if="form" open size="lg" :title="form.title" :body="form.body" :action="form.action" :fields="form.fields" :held="form.held" :send="form.send" :said="form.said"
       @close="open = null" @done="changed"
@@ -114,12 +115,12 @@ async function goOn() {
 .every { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .every > * { grid-column: auto; }
 .note { margin: 0 0 var(--space-3); max-inline-size: 40rem; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
-.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
 .ceilings { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .ceilings li { display: grid; justify-items: start; gap: var(--space-2); }
 .ceilings strong { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .ceilings .is-off strong { color: var(--text-3); }
 .ceilings p { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .ceilings b { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
-@media (min-width: 1000px) { .every { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
+@media (min-width: 720px) { .ceilings li { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; align-items: center; justify-items: stretch; column-gap: var(--space-5); } }
 </style>

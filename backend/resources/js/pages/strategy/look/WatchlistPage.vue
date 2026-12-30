@@ -162,7 +162,7 @@ const hasFollowed = computed(() => (!isDrawn.value && lanes.value.length > 0) ||
 
       <div class="beside">
         <CenterRegion v-if="hasFollowed" :title="word('followed')">
-          <FirstFew v-if="!isDrawn" v-slot="{ rows }" :rows="lanes" :most="20"><SeenLanes :items="rows" :label="word('followed')" /></FirstFew>
+          <FirstFew v-if="!isDrawn" v-slot="{ rows }" :rows="lanes" :most="20"><SeenLanes :items="rows" :label="word('followed')" :now="t('strategy.look.coverage.now')" /></FirstFew>
           <!-- What moved leads the page as a drawing: the sentence of each, and what it rests on, is one press away. -->
           <FoldedPart v-if="moves.length > 0" :label="word('changes')" :open="one.latest_changes.length > moves.length"><ChangeRows :changes="one.latest_changes" /></FoldedPart>
           <FoldedPart v-if="stopped.length > 0" :label="word('stoppedItems', { n: count(stopped.length) })"><WatchedRows :items="stopped" /></FoldedPart>

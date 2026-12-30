@@ -240,6 +240,8 @@ export default {
         factsNote: 'Each with the words it was read from.',
         firstFacts: 'The first {shown} of {all}, each with the words it was read from.',
         noFacts: 'Nothing on this page is marked as a fact. Its words were read for comparing.',
+        usually: 'Most of them: {how}.',
+        further: 'Other things on the page',
         translate: 'Translate the words',
         translatedBy: 'Translated by {name}, {date}',
     },

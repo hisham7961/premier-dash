@@ -128,6 +128,8 @@ const counted = (rows) => tn('strategy.know.sections.count', rows.length, { n: f
 .reading :deep(.statements) { border-radius: 0; }
 .reading :deep(.statements ul) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-5); }
 .reading :deep(.statements li) { grid-template-columns: minmax(0, 1fr); align-content: start; }
+/* What else is so of a statement stands beside its name, so that every value stands on one line with its neighbours. */
+.reading :deep(.statements__head p) { flex-basis: auto; }
 .reading :deep(.statements__acts .btn) { margin-inline-start: calc(-1 * var(--space-3)); }
 .way { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
 .empty { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
