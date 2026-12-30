@@ -325,7 +325,7 @@ Built of the new parts, and not finished:
 
 - `web:legal.audit.finding`: paper ×1; first components/legal/audit/RequestList.vue:66
 - `web:legal.audit.comparison`: paper ×1; first components/legal/audit/RequestList.vue:66
-- `web:legal.audit.check`: paper ×1; first components/legal/audit/CheckAgain.vue:116
+- `web:legal.audit.check`: paper ×1; first components/legal/audit/CheckAgain.vue:115
 - `web:legal.closing.period`: finding ×1; first components/legal/closing/ClosingStanding.vue:199
 
 And 29 that wait for their redesign.
