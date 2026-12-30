@@ -1,0 +1,37 @@
+{
+  "panel:AnswerTurn": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "question": "What is the answer, and what does it rest on?",
+      "leads": "The first figure of the answer on a block in the hue of its matter, with its sources on it",
+      "why": "The first figure of an answer is a block in the hue of its matter and carries what it was read from, where the sources were a list under everything. A table with one measured column draws a bar under each name, periods are written as months or days, and what the answer cost to find stands in one quiet line."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:StateBlock": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "why": "One part draws all states in three depths. The larger two have the current of the house broken, gated, searching or dry where a sign stood in a small circle; as a whole page the drawing is beside its words at the desk, and rows that come are drawn in the two parts a row will have."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/WhoWorksOn": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "why": "It keeps its one line, for it is an aside to what the page is about. The office went from beside the name to under the name it belongs to, so that several employees stay apart, and the way to the work is underlined as a way."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-30"
+    }
+  }
+}

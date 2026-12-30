@@ -78,8 +78,8 @@ const groups = computed(() => [true, false].map((wide) => (props.provider.privac
 .held__asks li.is-needed { color: var(--text); font-weight: var(--weight-name); }
 .held__asks i { flex: none; inline-size: 9px; block-size: 9px; border: 1.5px solid var(--text-3); border-radius: var(--corner-pill); }
 .held__asks .is-needed i { border-color: var(--hue-ink, var(--text)); background: var(--hue-ink, var(--text)); }
-.held__asks small { font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
-.held__quiet { margin: 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.held__asks small { font-size: var(--type-1); font-weight: 400; color: var(--text-2); }
+.held__quiet { margin: 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .held__leaves { border-block-start: 1px solid var(--line); }
 .held__switches { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
 .held__switches + .held__switches { margin-block-start: var(--space-6); }

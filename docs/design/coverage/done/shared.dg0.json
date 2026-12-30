@@ -1,0 +1,222 @@
+{
+  "filter:SortField": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "what a list is ordered by, with its direction, in one pill"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:FreshnessBanners": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "what is old or could not be read, said once over the page"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:FreshnessLine": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "when the figures were read last"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:MetricHint": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "what a figure means, on asking"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:MetricNotes": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "what the figures of a page mean, folded at its foot"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Bullet": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "a quantity against its minimum"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:frame/DataState": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "how old the data is, in the bar"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/Related": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "the ways from here to what belongs to it"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Bubbles": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "one body for each, as large as its amount, a way to each"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/ColumnsMenu": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "which columns of a table stand"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/HeadFigure": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "a second figure in the head of a list, with its change"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/Lanes": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "names with a thick lane and its figure"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/NothingFound": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "a search without an answer, with the way back to all"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/Party": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "a company or a person by name and mark, or without the mark where every row would share it"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/Passage": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "from one step of business to the next as lanes in a head"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/RecordAway": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "a record that is gone, closed or could not be read"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/RecordFacts": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "the facts of a record, two beside each other also on a phone"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/Sums": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "what a paper comes to, its amounts under one bar"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/Tally": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "a small count as dots"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:ui/LongValue": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "a long word that breaks at its own separators"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  }
+}

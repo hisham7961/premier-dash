@@ -18,6 +18,7 @@
 import { computed, onMounted } from 'vue';
 import NothingFound from '../components/records/NothingFound.vue';
 import RecordAway from '../components/records/RecordAway.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -42,6 +43,7 @@ import { useOpened } from '../composables/useOpened.js';
 import { useCounts } from '../composables/useCounts.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
 
@@ -65,8 +67,10 @@ const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 
 /* How many are late: the same address under the filter it already takes, asked for one row so only its count comes back. */
-const late = useResource((signal) => records.deliveries({ late: 1, per_page: 1 }, signal));
+const late = useResource((signal) => records.deliveries({ late: 1, per_page: 1, sort: 'scheduled', direction: 'asc' }, signal));
 const lateCount = computed(() => late.data.value?.meta?.total ?? null);
+/** The one that has been late longest comes with their count. */
+const longest = computed(() => { const row = late.data.value?.data?.[0]; return row ? { name: row.partner?.name ?? row.number, note: tn('deliveries.daysLate', row.days_late ?? 0) } : null; });
 
 /*
  * What moves, by which way it goes, one bead for a movement, and among them the late ones. Only the ways this reader may see are asked for,
@@ -110,6 +114,8 @@ function choose(key) {
     const lens = LENSES.value.find((one) => one.key === key);
     if (!lens) return;
     Object.entries(lens.set).forEach(([field, value]) => setFilter(field, value));
+    // The signal names the one that has been late longest, and pressed it opens the list on it.
+    if (key === 'late') setSort({ sort: 'scheduled', direction: 'asc' });
 }
 
 const kindOptions = computed(() => {
@@ -155,6 +161,8 @@ const goneOf = (row) => (row.state ? [{ word: t(`deliveries.states.${row.state}`
 const byDone = computed(() => query.sort === 'completed');
 const leafOf = (row) => (byDone.value ? row.completed_at : row.scheduled_at);
 const isComing = useComing(ways, late);
+/** The beads narrow the list by the way it goes; where they do not stand, the bar offers it by name. */
+const isNarrow = useNarrow();
 
 const opened = useOpened('open', (id) => records.delivery(id));
 const shipment = computed(() => opened.data.value?.data ?? null);
@@ -177,8 +185,7 @@ onMounted(() => {
             :label="t('deliveries.title')"
             :noun="t('deliveries.title')"
             :held="meta?.total ?? null"
-            :notes="notes"
-            :exception="{ key: 'late', label: t('deliveries.late'), held: lateCount, lens: 'late' }"
+            :exception="{ key: 'late', label: t('deliveries.late'), held: lateCount, lens: 'late', first: longest }"
             :lenses="lenses"
             :on="on"
             :coming="isComing"
@@ -192,7 +199,7 @@ onMounted(() => {
                     <UiField :label="t('app.search')">
                         <UiInput :model-value="query.search ?? ''" :placeholder="t('app.search')" type="search" @update:model-value="setFilter('search', $event)" />
                     </UiField>
-                    <UiField v-if="kindOptions.length" :label="t('deliveries.kind')">
+                    <UiField v-if="kindOptions.length && (isNarrow || groups.length < 2 || meta?.total === 0)" :label="t('deliveries.kind')">
                         <UiSelect :model-value="query.kind ?? ''" :options="kindOptions" @update:model-value="setFilter('kind', $event)" />
                     </UiField>
                     <UiField :label="t('deliveries.state')">
@@ -242,7 +249,7 @@ onMounted(() => {
                     <DeliveryRecord v-else :shipment="shipment" in-list />
                 </template>
 
-                <template #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
+                <template #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /><NoteLine class="under" :notes="notes" /></template>
             </ListAndReading>
         </Register>
     </PageBody>
@@ -250,4 +257,5 @@ onMounted(() => {
 
 <style scoped>
 .kind { color: var(--text-3); }
+.under { padding-inline: var(--space-3); }
 </style>

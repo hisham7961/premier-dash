@@ -12,6 +12,8 @@
 - What waits along its days is drawn by `AlongDays`, and the one to look at first by `FirstToAnswer`; key results by `ResultsRun` and `GoalLines`, on the plan and on the objectives alike.
 - The options of a decision are drawn from the lines written in the version. What the board worked out from them stays with the board, and the page asks the server for nothing more.
 - An option scale has one line where leaving things as they are lies, and only the criteria that part the options are drawn.
+- A panel is named for what it holds ("The voices", "Work for a yes", "For approval, version 7"); what was found is the sentence under the name. Rows stand apart by space and carry no line between them.
+- The reasons of `known/strategy.ds0.json` that begin at a press (`after`) hold for the inbox and the forms of a draft only: the tour spends its presses on the first opening, and the other openings are seen in part.
 - What asks for a yes names it under the title of its window: `DecisionBar` takes `about`.
 - In a small window the mark of `PagesRow` is not drawn where one button stands for the row.
 

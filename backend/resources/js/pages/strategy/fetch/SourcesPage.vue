@@ -68,7 +68,7 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
             <template v-if="now.may_manage && now.is_allowed_here" #foot><UiButton size="sm" :loading="busy" @click="turn">{{ t('strategy.fetch.resume') }}</UiButton></template>
           </Tile>
           <NeedsYou v-else :title="t('strategy.fetch.ways.states.not_ready')" :items="broken" :nothing="t('strategy.fetch.allReady')" :grips="grips">
-            <template v-if="now.may_manage && broken[0]?.key === 'browser'" #acts><UiButton size="sm" :loading="busy" @click="look">{{ t('strategy.fetch.ways.look') }}</UiButton></template>
+            <template v-if="now.may_manage && broken[0]?.key === 'browser'" #acts><UiButton variant="primary" size="sm" :loading="busy" @click="look">{{ t('strategy.fetch.ways.look') }}</UiButton></template>
           </NeedsYou>
         </template>
         <Tile :title="t(isRead ? 'strategy.fetch.isRead' : 'strategy.fetch.isHeld')" :wide="12">
