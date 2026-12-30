@@ -5,7 +5,8 @@
  *
  *     <InBar place="scope"><ScopePill /></InBar>
  *
- *     <InBar place="scope" coming />      its place while it is not known yet, so that the name beside it and the page under it stand
+ *     <InBar place="kept" coming />       its place while it is not known yet, so that the name beside it and the page under it stand
+ *     <InBar place="scope" coming>…</InBar>   the same as wide as what is given to it, of which nothing is seen or pressed
  *
  * The page goes on owning it. In a small window whose figures they are, over which days and the kept views stand in the row beneath the
  * pages of the area, and what can be done stands where the page has it. A page with nothing on it yet has what can be done with the sentence that says so.
@@ -29,11 +30,14 @@ const stays = computed(() => narrow.value && props.place === 'acts' && !isTaken.
 </script>
 
 <template>
-  <Teleport defer :to="to" :disabled="stays"><slot><span v-if="coming" class="coming skeleton" :class="`coming--${place}`" aria-hidden="true" /></slot></Teleport>
+  <Teleport defer :to="to" :disabled="stays"><span v-if="coming" class="coming skeleton" :class="`coming--${place}`" aria-hidden="true" inert><slot /></span><slot v-else /></Teleport>
 </template>
 
 <style scoped>
-.coming { display: block; flex: none; block-size: 44px; border-radius: var(--corner-pill); }
-.coming--scope { inline-size: 220px; }
-.coming:is(.coming--state, .coming--kept, .coming--purpose) { inline-size: 44px; }
+.coming { --as: 44px; display: flex; flex: 0 1 auto; min-inline-size: 0; block-size: var(--as); border-radius: var(--corner-pill); }
+.coming > :deep(*) { visibility: hidden; }
+.coming--scope:empty { inline-size: 220px; }
+.coming:is(.coming--state, .coming--kept, .coming--purpose) { flex: none; inline-size: var(--as); }
+/* On a desk the round marks and the pills of the bar are this high. */
+@media (min-width: 900px) { .coming:not(.coming--state) { --as: 40px; } }
 </style>
