@@ -1,6 +1,7 @@
 <script setup>
 /*
- * How one total became another, step by step, in the reading direction. Where the first part is so large that the steps
+ * How one total became another, step by step, in the reading direction; where the steps are years or months
+ * (`time`), from left to right in both languages. Where the first part is so large that the steps
  * behind it would be slivers, the rest stands under a glass, and the glass says how many times it enlarges.
  *
  * On a narrow screen the same steps stand under one another. A step with no figure is hatched and has no size. Where the
@@ -33,6 +34,8 @@ const props = defineProps({
     height: { type: Number, default: 320 },
     /** The second half may stand under a glass. */
     glass: { type: Boolean, default: true },
+    /** The steps are times, which run from left to right in both languages. */
+    time: Boolean,
 });
 const at = defineModel('at', { type: String, default: null });
 
@@ -89,7 +92,7 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
 <template>
   <ChartFrame v-bind="frameOf(props)" :notes="said" :table="table" :height="height" :state="state === 'ready' && steps.length === 0 ? 'empty' : state">
     <div ref="host" class="fall">
-      <div v-if="!isNarrow" class="fall__wide" :style="{ blockSize: `${height}px` }" role="group" :aria-label="label || title || ''">
+      <div v-if="!isNarrow" class="fall__wide" :dir="time ? 'ltr' : undefined" :style="{ blockSize: `${height}px` }" role="group" :aria-label="label || title || ''">
         <template v-for="(run, part) in placed" :key="part">
           <div v-if="part === 1" class="fall__glass" :title="t('chart.kit.enlarged', { n: many })" aria-hidden="true"><i :style="{ '--lens': lens, clipPath: lens }" /><span>×{{ many }}</span></div>
           <ol class="fall__run" :style="{ '--steps': run.steps.length, flexGrow: run.steps.length }">
@@ -101,7 +104,7 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
                   <i v-if="step.end !== null && !step.isLast" class="fall__wire" :style="{ insetBlockStart: percent(step.end) }" />
                   <em :style="{ insetBlockStart: percent(step.mark?.at ?? 0.5) }">{{ step.key === chosen && width / steps.length > 118 ? full(step) : short(step) }}</em>
                 </span>
-                <b aria-hidden="true">{{ isolateFigures(step.short ?? step.name) }}</b>
+                <b aria-hidden="true" :dir="time ? (locale === 'ar' ? 'rtl' : 'ltr') : undefined">{{ isolateFigures(step.short ?? step.name) }}</b>
               </component>
             </li>
             <i v-if="run.scale.low < 0" class="fall__nought" :style="{ insetBlockStart: `calc(var(--space-5) + ${(run.scale.high / run.scale.span).toFixed(4)} * (100% - var(--space-5) - 44px))` }" aria-hidden="true" />
@@ -113,7 +116,7 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
       <ol v-else class="fall__ladder">
         <template v-for="(run, part) in placed" :key="part">
           <li v-if="part === 1" class="fall__lens"><span>{{ isolateFigures(t('chart.kit.enlarged', { n: many })) }}</span></li>
-          <li v-for="step in part === 1 ? run.steps.slice(1) : run.steps" :key="step.key" :class="[`is-${step.tone}`, { 'is-at': step.key === chosen }]">
+          <li v-for="step in part === 1 ? run.steps.slice(1) : run.steps" :key="step.key" :style="toneOf(step.colour)" :class="[`is-${step.tone}`, { 'is-at': step.key === chosen }]">
             <component :is="opens(step.link) ? 'router-link' : 'div'" :to="opens(step.link) ?? undefined">
               <span class="fall__name">{{ isolateFigures(step.name) }}</span><span class="fall__amount">{{ full(step) }}</span>
               <span class="fall__rail" aria-hidden="true"><i v-if="step.mark" class="fall__bar mk is-along mk--on" :style="across(step, run.scale)" /><i v-else class="fall__none mk is-none" /></span>

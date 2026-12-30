@@ -54,7 +54,7 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 .waits { display: flex; flex-direction: column; min-width: 0; }
 .waits > :first-child { flex: 1 1 auto; }
 .next { display: grid; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
-.next li { padding-block-start: var(--space-2); border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.next li { padding-block-start: var(--space-2); }
 .next :deep(a) { color: inherit; font-weight: var(--weight-name); text-decoration: none; }
 .next :deep(a:hover) { text-decoration: underline; }
 .next small { display: block; font-size: var(--type-0); }

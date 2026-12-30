@@ -78,6 +78,8 @@ tbody tr:hover > * { background: color-mix(in srgb, var(--text) 6%, transparent)
 tbody tr > :first-child { border-start-start-radius: var(--corner-small); border-end-start-radius: var(--corner-small); }
 tbody tr > :last-child { border-start-end-radius: var(--corner-small); border-end-end-radius: var(--corner-small); }
 tbody td.on { background: color-mix(in srgb, var(--now) 13%, transparent); }
+tbody tr:first-child td.on { border-start-start-radius: var(--corner-inner); border-start-end-radius: var(--corner-inner); }
+tbody tr:last-child td.on { border-end-start-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); }
 .disc { position: relative; display: inline-grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: var(--corner-pill); background: conic-gradient(var(--teal-hue) var(--part), var(--ring-rest) 0); font-size: var(--type-0); font-weight: var(--weight-lead); vertical-align: middle; }
 .disc:not(.disc--whole, .disc--none)::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--fill-b, var(--tile)); z-index: 0; }
 .disc { isolation: isolate; }

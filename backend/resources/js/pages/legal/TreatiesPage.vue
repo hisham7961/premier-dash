@@ -121,7 +121,7 @@ const recorded = computed(() => treaties.value.map((treaty) => {
             <p class="large"><bdi>{{ waits.version.version_label }}</bdi></p>
             <p class="says"><bdi>{{ title(waits.treaty) }}</bdi></p>
             <div class="acts">
-              <ApprovalStep v-if="waits.version.state === 'verified'" :approval="waits.version.approval" :may="waits.version.approval ? mayApprove : mayWrite" :action="t('legal.crossBorder.treaty.activate')" @ask="acts.ask(waits.treaty, waits.version)" @carry-out="acts.activate(waits.treaty, waits.version)" />
+              <ApprovalStep leads v-if="waits.version.state === 'verified'" :approval="waits.version.approval" :may="waits.version.approval ? mayApprove : mayWrite" :action="t('legal.crossBorder.treaty.activate')" @ask="acts.ask(waits.treaty, waits.version)" @carry-out="acts.activate(waits.treaty, waits.version)" />
               <UiButton v-else-if="mayWrite" size="sm" variant="primary" @click="acts.verify(waits.treaty, waits.version)">{{ t('legal.crossBorder.treaty.verify') }}</UiButton>
             </div>
           </Tile>

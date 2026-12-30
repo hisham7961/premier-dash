@@ -33,6 +33,7 @@
  */
 import { computed, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
@@ -283,7 +284,7 @@ const problemSaid = computed(() => {
         <PageHeader :title="t('admin.integrations.title')" />
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
-        <StateBlock v-else-if="!data" state="loading" :rows="4" />
+        <PageComing v-else-if="!data" state="loading" form="whole" />
 
         <template v-else>
             <TileGrid>

@@ -105,6 +105,7 @@ export default {
     nothingYetBody: 'Every source was read, and none of them has told anything of this yet.',
     reportsBegin: 'A report is made on the page of reports. One with figures of connected sources is kept here, so that what it said on its day can be held against today.',
     toReports: 'Open the reports',
+    toImprovements: 'Open the improvements',
     eachKnownIn: { one: 'Each is known in one system.', other: 'Each is known in {n} systems.' },
     window: {
         click: { one: 'A click within a day', other: 'A click within {n} days' },

@@ -46,6 +46,11 @@
     "seen": {
       "by": "dl1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Opened with an invented approval, Arabic on a desk and English on a phone: the goods, the party and the three months over one sentence, that the approval covers this argument and these dealings as they are now. One black button, nothing to fill in."
     }
   },
   "dialog:legal.crossBorder.pricing.change": {
@@ -322,7 +327,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Two things are asked, what the payment was for and from which day the invoices count; the supplier is the one whose document was open. The foot says that the full rate stays until an adviser concludes."
+      "words": "The supplier and its country stand under the question now; before, one had to remember which bill had been pressed. Purpose and first day fit side by side on a desk and one under the other in the hand."
     },
     "rethought": {
       "by": "dl1",
@@ -379,13 +384,18 @@
     "seen": {
       "by": "dl1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Under the tax position it carries three reports to open and twelve that have nothing to show, with why. When I made its question fail it stayed, with what went wrong and Try again, while the page above it stood untouched."
     }
   },
   "part:legal/crossBorder/ResultInRange": {
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "A bar for the range on a faint track and one white mark for the result; at 390 it keeps its height and the mark stays inside. Its two ends are said in words under it."
+      "words": "The white mark of 22 stands dead centre between 18 and 26, and the pale track shows there is room on both sides. A reader without numbers in the head still sees that it is inside."
     },
     "rethought": {
       "by": "dl1",
@@ -401,7 +411,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Figures, how they are split, days and format are asked in that order, and a report that is being changed brings its own choices along; it was opened from the list and from the report itself."
+      "words": "Opened over the report for the chamber: chosen figures as chips one can take away, nine ways to split with the company ticked, and its purpose in the words of whoever asked for it."
     },
     "rethought": {
       "by": "dl1",
@@ -417,7 +427,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Five steps that rise from prepared to answered; the one that waits is hatched, those to come are outlines, and in Arabic they rise the way the language is read. Who and when stand under each step that is done."
+      "words": "Seen on a draft and on a return whose approval fell: there the hatch goes back to the first step and the later ones to outlines. Each step has its word under it, also at 390 where all five fit."
     },
     "rethought": {
       "by": "dl1",
@@ -449,7 +459,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "The box in its frame, the name, the value at the end of the row. A seven digit amount with its currency stays whole at 390 since the columns give way, and a line of the platform itself no longer shows its long key as a box."
+      "words": "Read as the whole sheet of filing 4: box numbers in a frame at the start of the row in either language, missing answers marked in words, amounts whole at 390."
     },
     "rethought": {
       "by": "dl1",
@@ -529,7 +539,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Solid for what is recorded, hatched for what is worked out, a dashed gap for what is left, all on one scale. The piece whose amount already leads the page gives its name alone, and the amount to a reader of the screen."
+      "words": "Withholding shows all three of its pieces: billed abroad in full blue, what should be held back in hatching, and a sliver for what was. The reader compares lengths and needs no sum."
     },
     "rethought": {
       "by": "dl1",
@@ -737,7 +747,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "The totals add up and take off along one line to the last; with one line at one rate it turns into a hundred marks, and with too many steps it leaves the drawing out."
+      "words": "Seventeen blue pieces and a hatched one in amber lie in one bar from large to small; the hatched one is named with its 113,016 right under the bar, since it is why the tax is unknown."
     },
     "rethought": {
       "by": "dl1",
@@ -769,7 +779,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Each part of a working has its total at the head and its steps under it by size, and a step opens to the documents and to the published exchange rate it was turned at."
+      "words": "The head of each part now also says what all its steps were charged on, only where there is more than one step. Eighteen sales follow by size, the unsettled one first with its hatch, noughts folded."
     },
     "rethought": {
       "by": "dl1",
@@ -838,7 +848,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Opened filings 1 to 6: rejected, accepted, handed in, an approval that fell, draft and waiting for review. The staircase says how far each came with who and when, and the lime asks for the one step that is next. An outside adviser and a reader get the same stairs with no lime, and the reader is told that figures are not for this role. Large amounts now stay in the card at 390."
+      "words": "Opened the return that is due, the one whose approval fell and a draft. Filling in, choosing the form and making a document now name the return, the entity and its days, so nobody answers for the wrong quarter; a reader without tax rights sees the stairs and a graphite due date."
     }
   },
   "web:legal.filing.adjustments": {
@@ -886,7 +896,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "The lead says in large words that the split of the profit is not settled, and under it what is added and what is taken out stand as two sides with their acts. The Emirates wait on the lime with the reason, and that row no longer repeats it; what is recorded for the year is one link in blue. A bookkeeper without the right gets the page that says so."
+      "words": "Kuwait and the Emirates each say why their share of the profit is open. Recording one put back names the books and the quarter over its fields, and an adviser finds the same page with every button gone and nothing left hanging."
     }
   },
   "web:legal.filing.connections": {
@@ -917,7 +927,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Every authority is a socket of three pins under its country, and one of twenty has two filled: the state of all is read before a word. The lime names that one with its next step, and is graphite for a reader who may not take it."
+      "words": "Twenty sockets, one with two pins lit, and Allow contact in black on the lime right beside them. The blue block says plainly that sending is switched off, which the page before kept for its last lines."
     }
   },
   "web:legal.filing.form": {
@@ -948,7 +958,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "The boxes A1 to C2 stand in the lead as the authority prints them, coloured by who fills each, and B4 without a source is hatched. The draft of 2027 asks for approval on the lime and the approved ones offer another version quietly."
+      "words": "Set beside the release before: every box, who fills it and where its amount comes from is there, now drawn as the sheet itself. On a phone the sheet keeps its box numbers at the start of each row."
     }
   },
   "web:legal.filing.forms": {
@@ -967,7 +977,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Three versions run as bars over 2026 to 2028 and the draft is hatched from 2027 on; in Arabic they ran against their years and now stand over them. The table under it folds into named rows on a phone."
+      "words": "The years stand still while the language turns, so a version of 2027 is always right of one of 2026. Describing one asks for the authority, its own code and version, and says that no government form comes with the platform."
     }
   },
   "web:legal.filing.layout": {
@@ -1005,7 +1015,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "A line of the file is drawn to scale, thirty characters cut at 1, 2 and 17, and the written sample stands under it on a ruler. The name of the form in the blue block leads back to it, so the head keeps no spare act."
+      "words": "A2 and the name behind it now read in their order in Arabic, where the number had slipped to the far end. The ruler and the sample of thirty characters agree place by place."
     }
   },
   "web:legal.filing.report": {
@@ -1026,7 +1036,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "With rows, revenue by country runs as three bars and the table under it carries the estimates by name; with none, the lead says so in large words. A figure that is no longer worked out gives one line on what to choose. XLSX stands on the lime as the thing to take."
+      "words": "A report that found nothing is one black statement beside one blue block with what it shows, for whom and in which format, and no empty white sheet under them. With rows the three bars and the table are as they were."
     }
   },
   "web:legal.filing.reports": {
@@ -1058,7 +1068,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Three draft papers with a hatched foot fill the lead with what each holds; statements from the books and working papers stand as two lists beside it, and one that is not available says so apart from its name."
+      "words": "The short lists inside the three drafted papers fill their sheets from top to foot, so they look like papers and not like cards somebody forgot to finish. Compared with the old list, no report and no reason is missing."
     }
   },
   "web:legal.filing.taxonomies": {
@@ -1077,7 +1087,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "One version in use and one draft of the taxonomy stand over their years as the forms do; the draft of 2027 opens from the lime, and at 390 the years still stand under the bars they belong to."
+      "words": "Read after the forms it is clearly their sister and still another thing: one version for filings to use, the draft of 2027 hatched over its years, and a full and an empty dot for the two at the authority's name."
     }
   },
   "web:legal.filing.taxonomy": {
@@ -1109,7 +1119,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Each figure of ours is joined by a line to the concept of the authority, and a long concept now breaks between its words. Files, entry point and unmatched figures stand under it in that order."
+      "words": "Four of our figures are joined by a line to the authority's concepts, LegalName to TaxableSales, and the approved version stands on graphite because nothing waits. What is reported as what follows line by line under its files."
     }
   },
   "web:legal.filings": {
@@ -1132,7 +1142,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "The day of the next return is as large as an amount would be, over the five steps it still has to take. In the register each return carries the same five as small marks, red where the authority sent it back. Opening a filing asks for one thing, what has to be filed, and its button waits until that is chosen."
+      "words": "The total on record stands first and the counts by standing hang in even columns after it, on a phone two by two. October 30 leads, with sixty-one days under it on the lime for whoever may open a return."
     }
   },
   "web:legal.otherTaxes": {
@@ -1151,7 +1161,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Withholding leads with its ten in a hundred drawn as marks; payroll, customs, company income and digital services each give their own reason for having no figure. For the holding off Odoo and for the year 2024 it was read line by line beside the release before, and says all of it."
+      "words": "Five taxes and a reason in place of a number for four of them; fifteen documents that sell an unsorted service is the kind of reason one can act on. It keeps its order at 390 and says nothing twice."
     }
   },
   "web:legal.pricing-file": {
@@ -1175,7 +1185,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "22% stands large over the range from 18 to 26 with the mark where it falls, so the finding is seen before it is read. Bought and sold are two bars in blue, the lime says why it cannot be approved yet, and the two acts stand at the end of the row of pages."
+      "words": "The argument, the comparison and the dealings behind it all survive from the page before, but 22% within 18 to 26 is now seen at a glance. An onlooker who may not see the other party reads related party in its place."
     }
   },
   "web:legal.supply-kinds": {
@@ -1199,7 +1209,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "One dot of eighty-five is filled: how little of what is sold has a kind on record is seen at once. The product whose kind was named and not confirmed waits on the lime with its act; search and choice hold one row over the list. A company without products gets one line."
+      "words": "Eighty-four of eighty-five products unsorted is a fact one cannot overlook here. Saying what one is asks for the kind, the day and what it rests on, under the product's own name."
     }
   },
   "web:legal.tax": {
@@ -1225,7 +1235,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Company two chosen in the bar now shows the settings of company two: three undecided taxes in one outlined box, with the empty lines of the return as small dashed names after it. For company one the signal asks the one thing nobody has said, whether it is registered, and opens the form that says it."
+      "words": "The lime asks one thing, whether the company is registered, and Edit on it is black like every act that waits. The lines of the return are dashed names until a tax is assigned to them, and they wrap on a phone without breaking one."
     }
   },
   "web:legal.taxAlternatives": {
@@ -1249,7 +1259,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Three offers stand in three columns with the conditions as marks. An offer whose worth nobody can say has a word there and no hatched stump that could pass for an amount. The signal holds the conditions without a record, which is the work that is left."
+      "words": "Three reliefs, each with a bar for every condition: filled where the records speak, dashed where nobody has. The two facts that are not on record stand on the lime by name, and whose books they rest on is now a sentence."
     }
   },
   "web:legal.taxLedger": {
@@ -1315,7 +1325,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "One tax, one amount, one day: 51,978 left, due 30 October, 61 days ago, and the button that records the payment beside the day. The first quarter, the second with a refund on its way, a year with nothing and the second company were all opened. Late costs are coral and called possible. With no day on record the signal stays only for whoever can record a payment."
+      "words": "26,553 left of a tax without a date, and the page says no date is recorded instead of leaving the place blank. Record a payment is black on the lime, and its form carries the name of the tax and its days."
     }
   },
   "web:legal.taxLedger.register": {
@@ -1365,7 +1375,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Credits, provisions and results share a frame and still differ: three bars by year for the first two, the way a loss is used up for the last. An empty register says in the server's words why its sum is nought. Proposing, revising, refusing, asking for approval and carrying out were each opened, and each says what will follow before it is sent."
+      "words": "The provision in force leads in full blue over the proposed one in hatching, and asking for approval is black on the lime. A loss of 2023 used up in 2024 runs from left to right in Arabic too; what the sum rests on is said in the open beneath it."
     }
   },
   "web:legal.taxMatters": {
@@ -1389,7 +1399,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "A board of matters in columns under one band. Pressing a part of the band dims only the other parts of it and leaves every name readable, in the dark too. What cannot be answered for want of a record is on the signal with the record it wants."
+      "words": "8 of 24 matters covered, and the band under it splits the rest into on record, a record missing, not covered and nothing recorded. I pressed every part of it in both themes and could still read the names I had not chosen."
     }
   },
   "web:legal.taxPosition": {
@@ -1424,7 +1434,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "An estimate of 81,551 over an empty bar of the books: the hole between the two is the message, and it is read before any label. The five per cent group and the nought per cent group carry their own bars, the one unsettled kind comes first in amber. Credits against the tax, invented here to see them, have a section of their own under the sales. Long, but every part answers a different question."
+      "words": "Tried for four readers: the owner gets the act on lime, the adviser the same words on graphite, a reader without the right a page that names the right to ask for. The estimate, its gap to the books and the reports below are whole for each who may see them."
     }
   },
   "web:legal.taxReconciliation": {
@@ -1452,7 +1462,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "What leads is always the difference, and where one side is missing it says that it is not available and names the side. Below, each measure has its pair of bars under its name; the kinds of purchase nobody has a figure for are named together in one sentence, and the balances carry the three decimals of their currency."
+      "words": "Where one side cannot be had the reason stands directly under the two bars, not folded away at the foot. The holding, which keeps its books here and not in Odoo, gets a short lead that says what those entries do not tell."
     }
   },
   "web:legal.taxRegistrations": {
@@ -1476,7 +1486,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "EXAMPLE-AE-4410 can be read across a desk. What Odoo lacks for that country is one headline on the signal with its explanation under it, and a setting nobody has made is named beside the counts with the way to it. Turned off, the register says since when, by whom and what may still be written."
+      "words": "EXAMPLE-AE-4410 with its first day, that Odoo has no number and that nobody checked the certificate, all in one block. The disagreement with Odoo is named on the lime together with why it may be quite ordinary."
     }
   },
   "web:legal.taxStanding": {
@@ -1500,7 +1510,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Four questions, three marks for the Emirates and one for Kuwait: hatched where a rule points to a tax, open where it does not. Asking for a conclusion wants the answer and its reasons, and once agreed the same place records exactly the words that were agreed. It never says cleared."
+      "words": "A rule indicates that it is resident, and four questions wait for an adviser: the page never says more than that. Ask for approval is the black act on the lime now, and the open question has a dashed bar where the others are hatched."
     }
   },
   "web:legal.taxWorking": {
@@ -1519,7 +1529,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Two kept papers were opened. The one of the third quarter has its figure, the answer of doing it again beside it and its workpaper; the one of 2025 was refused and says large that it could not be worked out, with the reason, and shows no empty sheet under that."
+      "words": "The paper of 2025 without a result is short, and it should be: why it could not be worked out, that doing it again agrees, and the workpaper in black on the lime. Whose books they were follows the entity in one sentence."
     }
   },
   "web:legal.taxWorkings": {
@@ -1551,7 +1561,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Which tax and which place are chosen in the bar and the working rebuilds under it. The settled steps and the hatched one hang on one line that ends at the total; keeping it asks for a note and lands in the list beside it. On a phone the name of a step has the whole width and its amount stands beneath."
+      "words": "What all sales were charged on, 2,134,919, is back at the head of the part, next to a tax that is not known. Keeping it is black on the lime and says which tax, which quarter and whose books before one presses."
     }
   },
   "web:legal.thresholds": {
@@ -1579,7 +1589,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "The post of the limit stands in the bar where twenty thousand is, and the hatching runs past it because nobody knows how much of the sales is taxable: the doubt is drawn, not hidden. The second limit repeats the drawing small. A rule written twice for the same days is said above it all."
+      "words": "The post at 20,000 dinars and the one at 150,000 dirhams each stand on their own hatched bar, for the turnover is not known and the page says not compared. The registration of March 2025 is told beside the limit it answers."
     }
   },
   "web:legal.transfer-pricing": {
@@ -1598,7 +1608,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "One file for the quarter: its result lies in the range it was compared with, the draft waits on the lime and opens the file. On a phone the row now goes by the goods and the party and no longer by the method."
+      "words": "One file nobody approved, drawn as its result inside the range, and the draft on the lime opens it. The row below says goods, party, days, method, 22% and draft, which is the whole question of the page."
     }
   },
   "web:legal.treaties": {
@@ -1627,7 +1637,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Kuwait stands white on the map with one line in blue to the Emirates and six countries nobody looked at as outlines, which says more than the list of before. Opened, the treaty shows both versions with their rates, and the draft of 2027 waits on the lime."
+      "words": "Kuwait in white is tied to the Emirates in blue, and six countries follow as outlines nobody has looked at. The draft of 2027 waits on the lime to be checked, and the two rates in force, five and nought, stand apart from it."
     }
   },
   "web:legal.withholding": {
@@ -1646,7 +1656,7 @@
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
-      "words": "Billed, to be held back and already taken off stand on one scale, and the amount that leads is not written a second time on its bar. The first supplier without an answer on a treaty is on the signal with the question ready; the rest are a list one can filter by where they stand."
+      "words": "Sawa Labs is named on the lime with the country, and the form that opens carries that same name, so one knows about whom the rules are asked. The ten documents of suppliers at home are counted apart and never mixed in."
     }
   }
 }

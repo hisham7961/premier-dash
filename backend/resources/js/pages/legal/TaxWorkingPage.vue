@@ -36,9 +36,14 @@ const word = (key, params) => t(`legal.taxWork.working.${key}`, params);
 const title = computed(() => (opened.data.value
     ? keptTitle(kept.value, t, locale.value)
     : t('legal.tax.title')));
-const company = computed(() => auth.companies.find((one) => one.id === kept.value.company_id)?.name ?? inLocale(kept.value.legal_entity, 'name', locale.value));
+const company = computed(() => auth.companies.find((one) => one.id === kept.value.company_id)?.name);
 const day = (on) => formatDate(on, locale.value);
-const about = computed(() => [kept.value.legal_entity && asWritten(inLocale(kept.value.legal_entity, 'name', locale.value)), asWritten(company.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
+/** Whose it is, and whose books it was worked out from. */
+const about = computed(() => {
+    const who = kept.value.legal_entity && asWritten(inLocale(kept.value.legal_entity, 'name', locale.value));
+
+    return company.value ? t(`legal.taxWork.${who ? 'itsBooks' : 'fromBooks'}`, { who, name: asWritten(company.value) }) : who;
+});
 /** One that had no figure when it was kept leads with why, as it did on the day. */
 const none = computed(() => kept.value.working.refused ?? kept.value.working.not_applicable ?? null);
 const answer = computed(() => (none.value
@@ -67,7 +72,7 @@ const makeWorkpaper = () => download(
         <template #others>
           <Tile v-if="kept.may_export" rank="signal" :title="word('workpaper')">
             <p class="said">{{ word('workpaperBody') }}</p>
-            <UiButton class="make" :loading="fetching === 'workpaper'" @click="makeWorkpaper">{{ word('workpaper') }}</UiButton>
+            <UiButton class="make" variant="primary" :loading="fetching === 'workpaper'" @click="makeWorkpaper">{{ word('workpaper') }}</UiButton>
           </Tile>
           <Tile v-else :title="word('workpaper')"><FileNeeds :needs="kept.export_needs" /></Tile>
         </template>

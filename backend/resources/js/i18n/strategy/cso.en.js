@@ -71,7 +71,7 @@ export default {
             usual: 'Nobody has set a mandate for this company, so the usual one holds. Its lists stand above and its limits here.',
             none: 'It has no mandate since it was stopped. It works again once a new one is approved.',
             version: 'Version {n}',
-            proposed: 'A new mandate waits for approval',
+            proposed: 'The mandate for approval', forAYes: 'Work for a yes',
             proposedBody: 'Until it is approved, what held before goes on.',
             notYou: 'Somebody else who administers the center decides about it.',
             responsible: 'Answers for it', responsibleGone: 'May no longer administer the center. Name somebody else in a new mandate.',
