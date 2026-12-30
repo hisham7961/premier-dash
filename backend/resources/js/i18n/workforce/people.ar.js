@@ -28,6 +28,7 @@ export default {
 
     employees: {
         now: 'يعمل الآن على', good: 'جودة عمله', subtitle: 'من يعمل هنا من تلقاء نفسه، ولصالح من، وإلى أي مدى.', find: 'الاسم أو المسمى', state: 'الوضع', anyState: 'كل الأوضاع', none: 'لا يعمل هنا أي موظف ذكاء اصطناعي بعد.',
+        inOffice: 'في المكتب الآن', fellShort: 'جودة تستحق المتابعة', allHeld: 'كل ما قيس من عملهم جيد.', usual: 'ما لم يُذكر غيره: {what}.',
         name: 'الموظف', department: 'القسم', manager: 'المدير', level: 'المستوى', stands: 'الوضع', since: 'منذ', studio: 'تعيين موظف', organisation: 'الهيكل التنظيمي', held: 'لا يعمل اليوم',
     },
     employee: {

@@ -1,0 +1,54 @@
+{
+  "web:workforce.day": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "How did the day go, what is still open, and what does tomorrow bring?",
+      "leads": "How much was finished with the sentence of the day, and the open work as discs on the day each is due; tomorrow grips into it on sky, hour by hour with the faces.",
+      "why": "Before, five lists of equal form stood under each other, thirty nine rows of them with the state on every row. Now the open work stands by its state, first what waits for a person, and the rest is folded."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.organisation": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Who works for whom, and which places has nobody?",
+      "leads": "Whoever stands at the top, large, with every team side by side under them as faces; the places nobody has grip into it on lime, each with the act that fills it.",
+      "why": "Before, the tree was one column of thirty three rows two screens long, with the gaps under it. Now the whole house and its gaps stand in one composition, and the departments run beside the tree."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.tower": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Is anything wrong in the office, and what is being worked on right now?",
+      "leads": "The open work on its way through the office, a disc a piece of work at the station where it stands, with the faces of whoever has it there; what waits for the reader grips into it on lime.",
+      "why": "Before, eleven tiles gave eleven counts of equal weight. Now one drawing says where the work stands and who has it, what is wrong is one coral block, and the next times stand along their days."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.tower.count": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What exactly is behind this one figure, and with whom does it lie?",
+      "leads": "The figure of the count with a face for everybody it lies with and a disc for each piece; pressing a face narrows the list beneath to theirs.",
+      "why": "Before, a heading with a number stood over a list that said the same state on every row. Now the lead tells who holds it, and what most rows share is said once under the list."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  }
+}

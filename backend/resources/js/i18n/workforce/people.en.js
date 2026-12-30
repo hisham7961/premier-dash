@@ -27,6 +27,7 @@ export default {
 
     employees: {
         now: 'At work on', good: 'How good it was', subtitle: 'Who works here by itself, for whom, and how far it may go.', find: 'Name or title', state: 'Standing', anyState: 'Any standing', none: 'No AI employee works here yet.',
+        inOffice: 'In the office now', fellShort: 'Quality to watch', allHeld: 'All that was measured of their work was good.', usual: 'Where nothing else is said: {what}.',
         name: 'Employee', department: 'Department', manager: 'Manager', level: 'Level', stands: 'Standing', since: 'Since', studio: 'Take in an employee', organisation: 'Organisation', held: 'Not at work today',
     },
     employee: {
