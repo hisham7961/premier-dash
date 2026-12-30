@@ -193,6 +193,13 @@ export default {
         nothing: 'No account tells its creatives yet.',
         noneFits: 'No creative fits.',
         showAll: 'Show all',
+        about: 'What the creatives are about',
+        ofAll: 'of {n} creatives have a theme',
+        newest: 'the newest {n}',
+        mostWithout: 'The text most of them without a theme share',
+        formsIn: '{account}: {forms}',
+        formTimes: '{form} ×{n}',
+        forWhich: 'For which creatives',
         formats: {
             image: 'Picture',
             video: 'Video',

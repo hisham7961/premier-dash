@@ -109,6 +109,127 @@
       "page": "^RulesScreen$",
       "what": "(عرض الكل|Show all) \\(?\\d+",
       "why": "There is no first page of packs to widen: every subject on record stands in the list, and its places open under it."
+    },
+    {
+      "page": "^GuardrailDecisionScreen$",
+      "what": "^(السياسة|ما تفعله|ما وُجد|Policy|What it does|What was found)$",
+      "why": "How it was decided is no list of labels any more: the policy that spoke is a row with its mark, what it does stands under its name, and what was found is the row beneath it."
+    },
+    {
+      "page": "^GuardrailDecisionScreen$",
+      "what": "^\"(عرض الكل \\(\\d+\\)|عرض أقل|Show all \\(\\d+\\)|Show fewer)\"",
+      "why": "The first three records that were read stand open, and one press with their count opens the rest in place; the page scrolls and nothing has to be folded back."
+    },
+    {
+      "page": "^GuardrailDecisionScreen$",
+      "what": "^\"(السجلات التي قُرئت|Records that were read) ",
+      "why": "The heading Records that were read stands over the panel and is no longer read as a part of its first row."
+    },
+    {
+      "page": "^GuardrailDecisionScreen$",
+      "what": "^(حرجة|Critical|تنبّه|Warns)$",
+      "why": "The severity of a record is written in its line after the word Severity, and what another policy does stands under that policy's name beside the drawn gate; neither is a chip of its own."
+    },
+    {
+      "page": "^GuardrailDecisionScreen$",
+      "what": "^(هذه العملية|This operation)$",
+      "why": "What the policy asks and what this operation had stand beside each other only where they differ; where both agree the row says it once and needs no second label."
+    },
+    {
+      "page": "^GuardrailDecisionScreen$",
+      "what": "^(من|متى|Who|When)$",
+      "under": "ما الذي جُرّب|What was tried",
+      "why": "While the decision waits, who asks and since when stand on the lime piece beside the answer, in the same window; the block of what was tried names them only once nobody waits."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "^(النسخة # \\. (منذ|من) #|Version # \\. (Since|From) #)",
+      "why": "The version and its days are a row each under All versions at the foot of the page, the number as the name and the days under it, not one sentence."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "^(الاسم|ما تفعله|Name|What it does)$",
+      "why": "The name of the policy heads the black piece and what it does is its largest word over the drawn gate, so neither needs a label in what it says."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(منذ|Since)\"|^\"(التنبيه كلما|الملفات تنتظر|لا إقفال على|Say so whenever|Files wait while|No closing on)",
+      "why": "A policy in the list has its drawn gate, what it does with which operation, and for whom. That it is in force is the usual state and has no word; since when stands on the page the row opens, in its way and its versions."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^(ما تقابله كل عملية الآن|What each operation would meet now)$",
+      "why": "What each operation would meet is the drawing of the leading black piece, which is called If each operation were tried now."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\\d+ \"(ستمضي مع تنبيه|في آخر يوماً مضت مع تنبيه|Would go ahead with a warning)|^\"[^\"]+ ستمضي مع تنبيه التنبيه كلما",
+      "why": "Operations that would meet the same outcome share one lane of the drawing and are named in it, so none is counted and the outcome stands once; pressed, the lane opens each of them, and how often it went so of late stands on the page why."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^(عمليات تنتظر موافقة شخص|Operations waiting for a person)$",
+      "why": "Where nobody waits in this company the drawing leads under its own name, and one line at its foot says that no operation waits for a person here."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"[^\"]+ مضت مع تنبيه منح اعتماد",
+      "why": "In what was decided before the outcome is the drawn gate before the name, which says its word to whoever hears the page; the name, the operation, who and when stand as they did."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"سجل الفواتير شركة خط الأرز",
+      "why": "The operation that has waited longest is no row of the list: it stands on the lime piece with its answer and why it waits, and the list begins with the next."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"(الإعدادات|الضوابط|إعدادات المركز|Settings|Guardrails|Center settings)\"",
+      "why": "The area and its pages are one switch at the head, which reads Settings, Guardrails; pressed, it opens the pages of the area, the settings of the center among them."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"(الكيان القانوني|Legal entity) ",
+      "why": "The choice of the company is a pill with the name of the company alone, and whose books it reads stands in one line under it."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^0 \"(لو جُرّبت كل عملية الآن|If each operation were tried now)\"",
+      "why": "That nobody waits is said in words at the foot of the drawing; the nought that stood for it is gone."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^What each operation meets now$",
+      "why": "The heading What each operation meets now is the name of the leading drawing now: If each operation were tried now."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\\d+ \"In the last days Went ahead with a warning\"|^\"[^\"]+ Would go ahead with a warning Say so whenever",
+      "why": "The six operations that would go ahead with a warning share one lane of the drawing, with their names and the policy under one outcome; the count of the last thirty days stands on the page why of each."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"[^\"]+ Went ahead with a warning Granting a",
+      "why": "The outcome of what was decided before is heard first now, because the drawn gate stands before the name; nothing else of the row changed."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"Invoice register Cedarline",
+      "why": "The invoice register has waited longest and stands on the lime piece with Answer beside it, so the list of the others begins with the ageing of receivables."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "WhyScreen$|^the link to /GuardrailPolicyScreen was called",
+      "why": "Why one operation would meet its outcome opens from its lane at once, or from the names a lane of several unfolds; a policy is called by its name, what it does, on what and for whom, without in force and its first day."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^GET /legal/settings\\?",
+      "why": "The settings of the center are a press on the switch of areas and pages and then on their name; the page asks its own answer when it is opened and is the same page."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "^GET /legal/guardrail-vocabulary\\?companies\\[\\]=1$",
+      "why": "The words of the reasons are asked for once and kept for as long as the app is open, so only the page that is opened first asks; the request itself is the same in guardrail_repository.dart."
     }
   ]
 }

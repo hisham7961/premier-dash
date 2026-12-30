@@ -4755,7 +4755,6 @@
 {"id":"phonepart:HiddenByOpening","kind":"part","name":"HiddenByOpening","file":"screens/legal/searched_list.dart","center":"legal","why":"no press led to it","met":false,"onPages":102},
 {"id":"phonepart:PagedRows","kind":"part","name":"PagedRows","file":"screens/legal/searched_list.dart","center":"legal","onPages":188},
 {"id":"phonepart:SignatureRow","kind":"part","name":"SignatureRow","file":"screens/legal/signing_pieces.dart","center":"legal","why":"no press led to it","met":false,"on":["FilingScreen","ClosingPeriodScreen"]},
-{"id":"phonepart:Ruled","kind":"part","name":"Ruled","file":"screens/legal/source_pieces.dart","center":"legal"},
 {"id":"phonepart:OptionalPart","kind":"part","name":"OptionalPart","file":"screens/legal/source_pieces.dart","center":"legal","on":["ComplianceAreaScreen","JurisdictionScreen","CompanyPartScreen"]},
 {"id":"phonepart:UnderRow","kind":"part","name":"UnderRow","file":"screens/legal/source_pieces.dart","center":"legal","on":["legal/SourcesScreen","JurisdictionScreen"]},
 {"id":"phonepart:legal/ChangeRow","kind":"part","name":"legal/ChangeRow","file":"screens/legal/source_pieces.dart","center":"legal","on":["legal/SourceScreen","legal/SourcesScreen","IncidentScreen","ComplianceAreaScreen"]},
