@@ -247,6 +247,7 @@ function editModel(model) {
 }
 
 function editProfile(profile) {
+    isReordered.value = false;
     editing.value = { kind: 'profile', id: profile?.id ?? null };
     draftErrors.value = {};
     draft.value = profile
@@ -277,12 +278,17 @@ const addable = computed(() => modelOptions.value.filter(({ value }) => !(draft.
 function askAlso(id) {
     if (id) draft.value.models = [...draft.value.models, id];
 }
+/** The dialog sees what is typed and chosen; the order is pressed, and it is told of that here. */
+const isReordered = ref(false);
+
 function askEarlier(at) {
+    isReordered.value = true;
     const order = [...draft.value.models];
     [order[at - 1], order[at]] = [order[at], order[at - 1]];
     draft.value.models = order;
 }
 function askNoMore(at) {
+    isReordered.value = true;
     draft.value.models = draft.value.models.filter((id, index) => index !== at);
 }
 
@@ -600,7 +606,7 @@ onMounted(async () => {
         -->
         <ActDialog
             :open="editing !== null"
-            holds
+            :holds="editing?.kind === 'profile' && isReordered"
             :title="editorTitle"
             :body="editorSays"
             :action="t('app.save')"

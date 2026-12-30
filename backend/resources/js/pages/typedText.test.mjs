@@ -56,3 +56,14 @@ test('a form nobody has written in goes at once', async () => {
         form.page.close();
     }
 });
+
+for (const [path, press, title] of [['/admin/brands', 'Add a brand', 'Add a brand'], ['/admin/thresholds', 'Add a threshold', 'Add a threshold']]) {
+    test(`a form of ${path} that was only looked at goes without a question`, async () => {
+        const page = await openPage(path, nothing);
+        await page.click(press);
+        assert.equal(overlaysOf(page).length, 1, `${title} opens`);
+        await page.click('Close');
+        assert.equal(overlaysOf(page).length, 0);
+        assert.ok(!page.text().includes('Leave without saving?'));
+    });
+}
