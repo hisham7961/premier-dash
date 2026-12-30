@@ -45,8 +45,7 @@ const drawn = computed(() => lines.value.map(({ key, name, value, isTotal }) => 
 <style scoped>
 .bridge { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .bridge__all { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(3.75rem, auto); column-gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.line { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); border-block-end: 1px solid var(--line); }
-.line:last-child { border: 0; }
+.line { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .line__name { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .line__value { color: var(--text); text-align: var(--side-of-figures); }
 .line__share { color: var(--text-3); text-align: var(--side-of-figures); }

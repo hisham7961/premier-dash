@@ -288,6 +288,107 @@
       "page": "enterprise.treasury",
       "what": "^(Captured|تم التحصيل);",
       "why": "The state every payment of the list shares is said once under it."
+    },
+    {
+      "page": "enterprise.(integrations|data)",
+      "what": "^.+[،,] (شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م|Cedarline Medical Supplies Trading Company W\\.L\\.L\\.)$",
+      "why": "On a page of one company its name stands in the bar over it, and not again behind the name of every source and every kind of data. Each of these names was found in the list on 2026-12-30, alone."
+    },
+    {
+      "page": "enterprise.integrations",
+      "what": "^24 \"(من أصل|Up to date)\"$|^(يُقرأ مع نقص|Read with gaps)$",
+      "why": "The two systems that are read with gaps stand by their names at the end of their threads, under \"Reads with gaps\", and the twenty-four that are read are the whole the one bar of today is cut from: \"Up to date: of 24\"."
+    },
+    {
+      "page": "enterprise.integrations",
+      "what": "^(يستحق المتابعة|Worth watching)$",
+      "why": "What needs somebody stands on the lime with the next step for each. A word that said it of every one of them was a column of the same."
+    },
+    {
+      "page": "enterprise.integrations",
+      "what": "^2026-11-01 \"(يبدأ من|Goes back to)\"",
+      "why": "Sixteen sources go back to the same day. It is said once under the table for all of them, and only another day has a place in its row."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^(شامل الضريبة|بعملة [A-Z]{3}|With tax|In [A-Z]{3}|العملة الأصلية)$|^(المربوط بشركة|What is connected to|What is connected to) |^(طريقة الحساب|How it was worked out|ما لا تعرفه هذه الصفحة|What this does not know)$",
+      "why": "The currency, the tax, how it was worked out and what is not known stand behind the mark in the bar that says how far the answer can be relied on. Pressed on a telephone on 2026-12-30: \"With tax, In USD, How it was worked out\" and its sentence are there."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^(لا يُعد النظام سليماً إلا بعد|A system counts as read well only after|ما له سبب واحد يظهر سطراً|What rests on one cause is one line|It reads what the sources told and changes nothing|يقرأ ما قالته المصادر|إشعارات لا تذكر شركة|Notices that name no company)",
+      "why": "How the figures of a view are worked out and what it does not know are said behind the mark in the bar that tells how far the answer can be relied on, once for the whole view."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^(الأنظمة التي نقرأ منها، لأي شركة|ما المربوط، وهل يُقرأ جيداً|Which systems are read, for which|What is connected, whether it is read|ما تبيعه المتاجر وما يبقى منه|What the stores sell and what is left of it|ما أُنفق على الإعلان وما نتج عنه|What was spent on advertising|ما يحتاج إلى نظرك الآن|What needs to be looked at now|كل ما يحتاج إلى تدخّل، مرة|Everything that wants a hand, once|What loses money or does not fit|ما الذي يخسر مالاً)",
+      "why": "What an area and a view answer stands behind the mark at the end of the row of its views: whoever opens it every morning is not told again, and whoever asks finds it in one press."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^\"(العملة|الضريبة|الحالة|الدولة|المصدر|الحملة|Currency|Tax|State|Country|Source|Campaign)\" \\(choice\\)$|^\"إلغاء التصفية\" (\\(button\\)|is \")",
+      "why": "The choices of a view stand behind the sign of its filters, the everyday ones in its row. Taking them all back is offered where something is chosen."
+    },
+    {
+      "page": "enterprise.data",
+      "what": "^3 \"(أيام بعيدة عن المعتاد|days are far from what is usual)\"",
+      "why": "The kinds of data with days far from the usual are named on the lime with their number. The same number was in a row of the table and in the sentence under it as well."
+    },
+    {
+      "page": "enterprise(.(marketing|commerce))?",
+      "what": "^.+$",
+      "after": "^a row$",
+      "why": "A row leads to the page of that one thing, which has an address of its own, and what stands there is held against its before under that address: orders by number, articles 31 and 34, the campaign 4327, the alerts of an area. The walk opened a row inside the page before and leaves for the address now."
+    },
+    {
+      "page": "enterprise.marketing",
+      "what": "^active$|^(KW|SA|AE)$|^KW، وSA، وAE ",
+      "why": "A code of the machine is a word now: a campaign is running, and the countries are written by their names."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^enterprise_commerce\\.products\\.by_chance$",
+      "why": "The name of a sentence stood on the page in place of the sentence. It says \"May be chance\" now, once for every row it is true of."
+    },
+    {
+      "page": "enterprise",
+      "what": "^enterprise_tower\\.blocks\\.law$|^(محتمل|Possible)$",
+      "why": "The name of a word stood on the page in place of the word. It is \"Law\" now, and how sure a matter is, is said once under the table for all rows that are alike."
+    },
+    {
+      "page": "enterprise.marketing",
+      "what": "^(كيف يسير الشهر|How it goes|المخطط|المتبقي لكل يوم|Planned|Left for each day)$",
+      "why": "The month opens the view: what was spent and what is left are its first two pieces, so the word that said so over a table is not there, and each figure has its name once."
+    },
+    {
+      "page": "enterprise.marketing",
+      "what": "\"(الجمعة البيضاء|عيد الاتحاد الإماراتي|White Friday|National day)[^\"]*\"( is |, \\d+ times)|^\\*?[\\d-]* ?\"(تخفيضات|New people[^\"]*|White Friday|New people الميزانية من إلى)\"|^\\d \"(تخفيضات|عيد الاتحاد الإماراتي|الجمعة البيضاء|White Friday|New people[^\"]*)\"|^\\*-1[12]-1[12] \"تخفيضات\"",
+      "why": "What happened on the way stands under the line with its number, its day and its name. It stood a second time in a table of the same days. The number and the day were read as one figure, and have a space between them now."
+    },
+    {
+      "page": "enterprise.marketing",
+      "what": "^\"(طلبات تنسبها المنصات إلى نفسها|Orders the platforms claim)\" (\\(button\\)|is \")",
+      "why": "On a telephone a list is put in order by one choice over it, and the orders the platforms claim, highest first and lowest first, were both found in it on 2026-12-30."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^(ما يُدفع يظهر بالزيادة|What is paid stands as an addition)",
+      "why": "The parts of a payout are drawn: the payment comes in on the one side, and what is taken falls away from it with its minus. The sentence explained the signs of a table."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^0 \"(الأصناف|Articles)\"$",
+      "why": "What nothing is missing of has no bar. The kinds without one are named together in one sentence under the bars."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^\\S+ [A-Z]{3} \"[−+] [^\"]+\" is ",
+      "why": "The fee is drawn at its fall with its sign and its name, and to the last digit in the table behind the picture. It was mistaken for the fee of a single order."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^(NK-|ord-)?[\\d-]+[^\"]* لا يوجد هن|^\\d+ \"[^\"]*(لا يوجد هنا ما يُقاس عليه|لا توجد تكلفة مسجلة)|^NK-|^LOT-",
+      "why": "Which orders a missing cost is true of was joined to its neighbours in another grouping. The reason is said once under the table for all it is true of, the first of them by their numbers."
     }
   ]
 }
