@@ -11,6 +11,8 @@ import ModelWords from '../ModelWords.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
 import SaidLines from '../SaidLines.vue';
+import Tile from '../../layout/Tile.vue';
+import TileGrid from '../../layout/TileGrid.vue';
 import UiButton from '../../UiButton.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDateTime, formatList } from '../../../lib/format.js';
@@ -62,20 +64,20 @@ const putIntoWords = () => run(async () => {
 <template>
   <div class="frame">
     <SaidLines v-if="inTheWay.length > 0" :said="inTheWay" :title="word('inTheWay')" tone="danger" />
-    <CenterRegion :title="word('title')">
-      <template #actions>
-        <UiButton v-if="auth.can('strategy.use_ai')" size="sm" :loading="busy" @click="putIntoWords">{{ word('words') }}</UiButton>
-        <UiButton v-if="forms" size="sm" :loading="forms.dialog.opening.value === 'frame'" @click="forms.frame()">{{ word('change') }}</UiButton>
-      </template>
-      <RefusalNote :reasons="refusals" />
-      <ModelWords v-if="words?.text" :words="words" :by="word('wordsBy', { at: formatDateTime(words.writtenAt, locale) })" />
-      <p v-else-if="words?.none" class="frame__none">{{ word('noWords') }}</p>
-      <FactList :facts="facts" />
-    </CenterRegion>
-    <div v-if="open.length > 0 || steps.length > 0" class="frame__pair">
-      <CenterRegion v-if="open.length > 0" :title="word('open')"><SaidLines :said="open" /></CenterRegion>
-      <CenterRegion v-if="steps.length > 0" :title="word('stepsTitle')" :subtitle="word('stepsNote')"><RowList :rows="steps" /></CenterRegion>
-    </div>
+    <TileGrid>
+      <Tile :title="word('title')" :wide="open.length > 0 ? 7 : 12">
+        <template #acts>
+          <UiButton v-if="auth.can('strategy.use_ai')" size="sm" :loading="busy" @click="putIntoWords">{{ word('words') }}</UiButton>
+          <UiButton v-if="forms" size="sm" :loading="forms.dialog.opening.value === 'frame'" @click="forms.frame()">{{ word('change') }}</UiButton>
+        </template>
+        <RefusalNote :reasons="refusals" />
+        <ModelWords v-if="words?.text" :words="words" :by="word('wordsBy', { at: formatDateTime(words.writtenAt, locale) })" />
+        <p v-else-if="words?.none" class="frame__none">{{ word('noWords') }}</p>
+        <FactList :facts="facts" />
+      </Tile>
+      <Tile v-if="open.length > 0" hue="violet" :title="word('open')" :wide="5"><SaidLines class="frame__open" :said="open" /></Tile>
+      <Tile v-if="steps.length > 0" :title="word('stepsTitle')" :wide="12"><p class="frame__none">{{ word('stepsNote') }}</p><RowList :rows="steps" /></Tile>
+    </TileGrid>
     <CenterRegion :title="word('law')" :subtitle="word('lawNote')" :is-empty="() => law.length === 0" :empty="word('noPlaces')">
       <div class="frame__law"><LawCard v-for="[country, standing] in law" :key="country" :standing="standing" :title="countryName(country, locale)" /></div>
     </CenterRegion>
@@ -83,8 +85,10 @@ const putIntoWords = () => run(async () => {
 </template>
 
 <style scoped>
-.frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.frame__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-4); }
+.frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.frame__open { color: inherit; }
+.frame__open.said { font-size: var(--type-2); }
+.frame__open :deep(li + li) { padding-block-start: var(--space-1); }
 .frame__law { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: var(--space-6) var(--space-7); }
 .frame__none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

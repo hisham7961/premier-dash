@@ -69,10 +69,10 @@ const next = computed(() => {
       </Tile>
     </Gripping>
     <TileGrid>
-      <Tile :title="t('strategy.board.matrix.title')" :note="t('strategy.board.matrix.subtitle')" :wide="8"><BoardMatrix :result="result" /></Tile>
-      <Tile :title="t('strategy.board.turns.title')" :note="t('strategy.board.turns.subtitle')" :wide="4"><BoardTurns :turns="turns" /></Tile>
-      <Tile v-if="hasMoney" :title="t('strategy.board.money.title')" :note="t('strategy.board.money.subtitle')" :wide="7" :tall="2"><MoneyOfOptions whole :leads="result.recommended" :facts="session.facts" :options="session.version.options" /></Tile>
-      <Tile :title="t('strategy.board.words.title')" :note="t('strategy.board.words.subtitle')" :wide="hasMoney ? 5 : 6"><BoardWords :session="session" :voice="null" @done="emit('done')" /></Tile>
+      <Tile :title="t('strategy.board.matrix.title')" :wide="8"><p class="aside">{{ t('strategy.board.matrix.subtitle') }}</p><BoardMatrix :result="result" /></Tile>
+      <Tile :title="t('strategy.board.turns.title')" :wide="4"><p class="aside">{{ t('strategy.board.turns.subtitle') }}</p><BoardTurns :turns="turns" /></Tile>
+      <Tile v-if="hasMoney" :title="t('strategy.board.money.title')" :wide="7" :tall="2"><p class="aside">{{ t('strategy.board.money.subtitle') }}</p><MoneyOfOptions whole :leads="result.recommended" :facts="session.facts" :options="session.version.options" /></Tile>
+      <Tile :title="t('strategy.board.words.title')" :wide="hasMoney ? 5 : 6"><p class="aside">{{ t('strategy.board.words.subtitle') }}</p><BoardWords :session="session" :voice="null" @done="emit('done')" /></Tile>
       <BoardMarks v-if="session.state === 'heard' && !session.result_withheld" :session="session" :wide="hasMoney ? 5 : 6" @done="emit('done')" />
       <Tile v-if="next" :title="t('strategy.board.session.about')" :wide="12"><slot name="about" /></Tile>
     </TileGrid>
@@ -80,6 +80,7 @@ const next = computed(() => {
 </template>
 
 <style scoped>
+.aside { margin: calc(-1 * var(--space-2)) 0 var(--space-3); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin-block-end: var(--space-6); }
 .answer__label { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--teal-hue); }
 .answer__says { margin: 0; max-width: 28rem; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); color: var(--text); overflow-wrap: anywhere; text-wrap: balance; }

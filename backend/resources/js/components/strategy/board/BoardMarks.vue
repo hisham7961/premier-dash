@@ -29,7 +29,7 @@ const act = (key, body) => (key === 'mark' ? center.put(`/board-sessions/${props
 </script>
 
 <template>
-  <Tile :title="word('title')" :note="word('subtitle')" :wide="wide">
+  <Tile :title="word('title')" :wide="wide"><p class="aside">{{ word('subtitle') }}</p>
     <RowList v-if="rows.length > 0" :rows="rows" />
     <NothingYet v-else :text="word('none')" />
     <div class="acts"><DecisionBar :acts="acts" :act="act" @done="emit('done')" /></div>
@@ -37,5 +37,6 @@ const act = (key, body) => (key === 'mark' ? center.put(`/board-sessions/${props
 </template>
 
 <style scoped>
+.aside { margin: calc(-1 * var(--space-2)) 0 var(--space-3); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .acts { margin-block-start: var(--space-3); }
 </style>

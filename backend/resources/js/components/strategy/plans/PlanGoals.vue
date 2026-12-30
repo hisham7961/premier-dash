@@ -7,7 +7,6 @@ import UiButton from '../../UiButton.vue';
 import { computed } from 'vue';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
-import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const props = defineProps({
     plan: { type: Object, required: true },
@@ -15,23 +14,20 @@ const props = defineProps({
     writes: { type: Boolean, default: false },
     /** Whether a count can be noted: the version in force, by who prepares plans. */
     notes: { type: Boolean, default: false },
-    turn: { type: Number, default: 0 },
+    /** How its goals stand, as the page asked for it. */
+    scorecard: { type: Object, required: true },
 });
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.plans.goals.${key}`, values);
 const version = computed(() => props.plan.version);
-const read = useStrategyResource((ask) => ask(`/plans/${props.plan.id}/scorecard`, { version: version.value.version }), { also: () => [props.plan.id, version.value.version, version.value.revision, props.turn] });
+const read = props.scorecard;
 const themes = computed(() => version.value.themes.map((one) => ({ key: one.key, name: one.name, quote: one.why, state: one.priority ? t(`strategy.plans.form.priorities.${one.priority}`) : null, tone: one.priority <= 2 ? 'info' : 'neutral' })));
 const opening = (name) => props.forms.dialog.opening.value === name;
 </script>
 
 <template>
   <div class="plan-goals">
-    <CenterRegion :title="word('themes')" :is-empty="() => themes.length === 0" :empty="word('noThemes')">
-      <template v-if="writes" #actions><UiButton size="sm" @click="forms.themes()">{{ word('changeThemes') }}</UiButton></template>
-      <RowList :rows="themes" />
-    </CenterRegion>
     <CenterRegion :title="word('title')" :subtitle="sentenceOf(read.data.value?.data.note, locale)" :resource="read" :is-empty="() => version.objectives.length === 0" :empty="word('none')" :withheld="(answer) => answer.data.withheld">
       <template v-if="writes" #actions><UiButton size="sm" :loading="opening('objective')" @click="forms.objective()">{{ t('strategy.plans.form.objectiveAdd') }}</UiButton></template>
       <GoalLines :objectives="version.objectives" :themes="version.themes" :scorecard="read.data.value.data" :evidence-at="(line) => `/plans/${plan.id}/evidence?key=${line.key}&version=${version.version}`">
@@ -48,6 +44,10 @@ const opening = (name) => props.forms.dialog.opening.value === name;
           </template>
         </template>
       </GoalLines>
+    </CenterRegion>
+    <CenterRegion :title="word('themes')" :is-empty="() => themes.length === 0" :empty="word('noThemes')">
+      <template v-if="writes" #actions><UiButton size="sm" @click="forms.themes()">{{ word('changeThemes') }}</UiButton></template>
+      <RowList :rows="themes" />
     </CenterRegion>
   </div>
 </template>
