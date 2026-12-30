@@ -11,6 +11,8 @@ import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MineFirst from '../../../components/workforce/people/MineFirst.vue';
 import MineGroups from '../../../components/workforce/people/MineGroups.vue';
 import MineRow from '../../../components/workforce/people/MineRow.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import Tile from '../../../components/layout/Tile.vue';
@@ -55,7 +57,8 @@ const given = (order) => ({ order, acts: offered(order), busy: dialog.opening.va
 <template>
   <WorkforcePage :title="t('workforce.people.pages.myWork')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="6">
-      <div v-if="group" class="mine">
+      <NothingYet v-if="group && groups.every(({ total }) => total === 0)" shape="reading" :text="word('group.asks_you')" :means="word('subtitle')"><OpenableLink to="/workforce/work">{{ t('workforce.work.pages.work') }}</OpenableLink></NothingYet>
+      <div v-else-if="group" class="mine">
         <Gripping form="step" :wide="7" :rows="[150, 220]">
           <template #lead="{ grips }">
             <Tile rank="lead" :title="word('asked')" :wide="12" :grips="grips"><MineGroups :model-value="group.what" :groups="groups" :label="word('asked')" @update:model-value="(what) => { chosen = what; }" /></Tile>

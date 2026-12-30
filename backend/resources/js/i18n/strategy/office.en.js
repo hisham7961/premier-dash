@@ -132,7 +132,7 @@ export default {
     briefings: {
         subtitle: 'Every brief that was written, as it was written. None of them is changed afterwards.',
         list: 'Written briefs',
-        none: 'No brief has been written yet.',
+        none: 'No brief has been written yet.', noneMeans: 'The first comes in the morning for the day before, and can be asked for now.',
         kind: 'Kind',
         every: 'All',
         from: 'Days from',

@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 import ColleagueWall from '../../../components/workforce/people/ColleagueWall.vue';
 import LeadArea from '../../../components/layout/LeadArea.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StandingMark from '../../../components/workforce/people/StandingMark.vue';
 import StandingNow from '../../../components/workforce/people/StandingNow.vue';
@@ -30,9 +31,10 @@ const { dialog, takeIn } = usePeopleActs(() => read.load());
 
 <template>
   <WorkforcePage :title="t('workforce.people.pages.people')" :subtitle="word('subtitle')">
-    <template v-if="mayTakeIn" #actions><UiButton variant="primary" :loading="dialog.opening.value === 'take-in'" @click="takeIn()">{{ word('takeIn') }}</UiButton></template>
+    <template v-if="mayTakeIn && (people.length > 0 || past)" #actions><UiButton variant="primary" :loading="dialog.opening.value === 'take-in'" @click="takeIn()">{{ word('takeIn') }}</UiButton></template>
     <ResourceState :resource="read" :rows="5">
-      <LeadArea :form="past || isAlike ? null : 'step'" :label="past ? word('former') : t('workforce.people.pages.people')" :metric="{ value: people.length, state: 'ok' }" kind="count">
+      <NothingYet v-if="people.length === 0 && !past" shape="cards" :text="word('none')" :means="word('subtitle')"><UiButton v-if="mayTakeIn" :loading="dialog.opening.value === 'take-in'" @click="takeIn()">{{ word('takeIn') }}</UiButton><UiButton :aria-pressed="past" @click="past = !past">{{ word('past') }}</UiButton></NothingYet>
+      <LeadArea v-else :form="past || isAlike ? null : 'step'" :label="past ? word('former') : t('workforce.people.pages.people')" :metric="{ value: people.length, state: 'ok' }" kind="count">
         <template #acts><UiButton size="sm" :aria-pressed="past" @click="past = !past">{{ word('past') }}</UiButton></template>
         <p v-if="people.length === 0" class="none">{{ past ? t('workforce.people.organisation.formerNone') : word('none') }}</p>
         <ColleagueWall v-else :people="people" :past="past" />

@@ -15,6 +15,7 @@ import HeldTrue from '../../../components/strategy/board/HeldTrue.vue';
 import LessonRows from '../../../components/strategy/board/LessonRows.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
@@ -81,12 +82,16 @@ const asks = computed(() => [
 ].slice(0, 1));
 /** What stands on the signal is not said again below. */
 const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `${kind}${id}`);
+/** No decision was approved and nothing was foretold, learned or marked: one sentence says what comes first. */
+const isBare = computed(() => outcomes.value.length + waiting.value.length + all.value.lessons.length + all.value.calibrations.length + marks.value.length === 0 && carried.value.every(({ count }) => !count) && accounts.value.every(({ value, counts }) => value === null && counts.every(({ count }) => !count)) && !all.value.could_not_say?.length && !all.value.decisions.some_are_withheld);
 const isRated = computed(() => marks.value.length > 0 || others(all.value.calibrations, 'c').length > 0);
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.board.pages.accountability')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="6">
+      <NothingYet v-if="isBare" :text="word('noneApproved')" :means="word('doneNote')"><OpenableLink class="way" to="/strategy/decisions">{{ t('strategy.board.pages.decisions') }}</OpenableLink></NothingYet>
+      <template v-else>
       <Gripping form="step" :rows="[190, 176]" :wide="8">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('outcomes')" :wide="12" :grips="grips">
@@ -138,6 +143,7 @@ const isRated = computed(() => marks.value.length > 0 || others(all.value.calibr
           <CalibrationRows ref="measured" :calibrations="others(all.calibrations, 'c')" @done="read.load()" />
         </CenterRegion>
       </div>
+      </template>
     </ResourceState>
   </StrategyPage>
 </template>

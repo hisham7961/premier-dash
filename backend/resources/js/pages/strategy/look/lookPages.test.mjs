@@ -188,7 +188,7 @@ test('something is left out with a reason and let in again', async () => {
 
 test('nothing yet, off and not there are each said in words', async () => {
     const empty = { data: [], meta: { ...fixture('finds').meta, total: 0, strengths: fixture('finds').meta.strengths.map((one) => ({ ...one, count: 0 })) } };
-    assert.match((await open('finds', { answers: { '/finds': empty } })).text(), /Nothing has been found yet\.\nOpen research/);
+    assert.match((await open('finds', { answers: { '/finds': empty } })).text(), /Nothing has been found yet\. What research finds stands here[^\n]*\nOpen research/);
     assert.match((await open('coverage', { answers: { '/coverage': { data: { ...fixture('coverage').data, items: [] } } } })).text(), /Nothing is followed yet, so there is nothing to see late\./);
     assert.match((await open('finds/1', { answers: { '/finds/1': () => refused(404, 'not_found', 'Not here') } })).text(), /This find is not here/);
 });

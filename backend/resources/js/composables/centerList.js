@@ -23,7 +23,7 @@ import { withWhatIsHidden } from '../lib/opening.js';
 export const listOver = (useScopeOf, useAnswer) => function useCenterList(loader, names = [], { also = () => null, under = '', of = null, opens = null, among = {} } = {}) {
     const route = useRoute();
     const router = useRouter();
-    const { scope } = useScopeOf(of);
+    const { scope, isNarrowed: isFramed } = useScopeOf(of);
     const here = route.path;
     const known = [...names, 'page', 'per_page'];
     const called = (name) => (under === '' ? name : `${under}.${name}`);
@@ -62,6 +62,8 @@ export const listOver = (useScopeOf, useAnswer) => function useCenterList(loader
         filters: computed(() => Object.fromEntries(names.map((name) => [name, asked.value[name] ?? '']))),
         /** One of the list's own filters leaves something out. */
         isNarrowed: computed(() => names.some((name) => asked.value[name])),
+        /** There is nothing in it at all, however it is read: no count, no filter and no lens has anything to say, and the page begins here. */
+        isFirst: computed(() => resource.data.value !== null && (resource.data.value.data ?? []).length === 0 && !resource.data.value.meta?.withheld && !resource.data.value.meta?.hidden && !isFramed?.value && [...names, 'page'].every((name) => !asked.value[name])),
         /** How many the way it opens leaves out, where it finds nothing. */
         hidden: computed(() => resource.data.value?.meta?.hidden ?? 0),
         showHidden: () => router.replace(address(typeof opens === 'function' ? opens() : opens)),
