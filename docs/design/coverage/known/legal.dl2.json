@@ -496,7 +496,7 @@
     },
     {
       "page": "^legal\\.industries$",
-      "what": "^0 \"(مطلوبة أياً كان نشاطها|لم تُحسم)\", 1 times before and 0 now",
+      "what": "^0 \"(مطلوبة أياً كان نشاطها|لم تُحسم)\"$",
       "after": "",
       "why": "The three counts stand in one piece, What is asked of it, and a nought is written there like any other count."
     },
