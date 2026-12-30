@@ -61,6 +61,7 @@ const send = (body) => api.post(`/budgets/${chosen.value.budget.id}/${chosen.val
     <FoldedPart v-if="budgets.earlier.length > 0" :label="t('strategy.spend.budgets.earlier')">
       <ul class="rows"><BudgetRow v-for="one in budgets.earlier" :key="one.id" :budget="one" :sources="choices.sources" /></ul>
     </FoldedPart>
+    <slot />
 
     <ActForm
       :open="asking !== null" size="lg" :title="t(`strategy.spend.budgets.${form.title}`)" :body="t(`strategy.spend.budgets.${form.body}`)" :action="t(`strategy.spend.budgets.${form.action}`)"

@@ -8,7 +8,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { compileScript, compileTemplate, parse } from 'vue/compiler-sfc';
+import { compileScript, compileStyle, compileTemplate, parse } from 'vue/compiler-sfc';
+import { transform } from 'lightningcss';
 // The modules read a browser as they load, and this is where one is made up.
 import './testing/openPage.mjs';
 
@@ -59,4 +60,21 @@ test('a space between two words is one the compiler keeps', () => {
     });
 
     assert.deepEqual(lost, []);
+});
+
+/* While one works the page is served as it is written, and a rule the build refuses is only passed over: nobody sees it until it ships. */
+test('every style is one the build can make smaller', () => {
+    const refused = [];
+
+    for (const file of components) {
+        const { descriptor } = parse(readFileSync(new URL(file, HERE), 'utf8'), { filename: file });
+
+        for (const { content, scoped } of descriptor.styles) {
+            const { code, errors } = compileStyle({ source: content, filename: file, id: 'data-v-held', scoped });
+            assert.deepEqual(errors, [], file);
+            try { transform({ filename: file, code: Buffer.from(code), minify: true }); } catch (error) { refused.push(`${file}: ${error.message}`); }
+        }
+    }
+
+    assert.deepEqual(refused, []);
 });

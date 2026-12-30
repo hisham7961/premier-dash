@@ -22,7 +22,7 @@
       "why": "The list shows every finding as a row of one line, so nothing of it is folded away."
     },
     {
-      "page": "^(insights|subscriptions)$",
+      "page": "^(insights|subscriptions|abc|exports|decisions|statistics)$",
       "what": "تحتاج هذه الصفحة إلى صلاحي.*فاطلبها من Owner|This page needs .*from Owner",
       "why": "The same two sentences, the second in its own line. An account that is called after its role has no name to ask for, so the reader's word for the role is said."
     },
@@ -80,6 +80,111 @@
       "page": "^subscriptions$",
       "what": "(شهر لكل دورة|الشركات المعروضة: كل الشركات)",
       "why": "The number stands in the word itself for one month and for two, as the language has it; the filter says what is chosen without repeating its name."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(الإنفاق على الإعلانات عند|Spending on advertising|W\\.L\\.L\\.: )",
+      "why": "The finding in the lead says its matter as the title; the company it is about stands beside its gravity, in the line over it."
+    },
+    {
+      "page": "^reports$",
+      "what": "\"(غير متاح|Not available)\"",
+      "why": "The reports that cannot be answered stand last on their shelf under the words said once, each with its own reason."
+    },
+    {
+      "page": "^targets$",
+      "what": "(عملة التقارير|Reporting currency)",
+      "why": "The currency of a target stands beside its amount in the form and is called the currency."
+    },
+    {
+      "page": "^reports$",
+      "what": "(\\d+\\.\\d{4,}%|\\d{4}-\\d\\d-\\d\\d 00:00:00|\"(inbound|outbound|yes|no|bank|cash|a|b|c)\"|\"(down_payment_invoice_lines|down_payment_order_lines|duplicate_source_identities|expenses_of_unknown_kind|incomplete_invoice_lines|incomplete_order_lines|invalid_currency_mappings|invalid_unit_conversions|legal_evidence_coverage|legal_readiness|legal_source_coverage|mapper_failures|missing_currency_rates|missing_historical_periods|missing_models|missing_optional_fields|missing_product_costs|missing_required_fields|missing_warehouse_mappings|non_commercial_invoice_lines|odoo_reconciliation_discrepancies|own_books|skipped_sync_records|source_schema_changes|sources_no_evidence|sources_no_authority|sources_holes|sources_standing|sources_conflicts|sources_refused|sources_shape|sources_no_company|stale_records|sync_completeness|tax_agreement|unavailable_tax_data|unexpected_local_records|unresolved_company_relationships|unresolved_customer_relationships|unresolved_document_relationships|unsupported_subscription_data)\")",
+      "why": "A share has two places with the whole of it in its title, a period is a day in the reader's language, and a code of the register is said by its name."
+    },
+    {
+      "page": "^(reports|explorer|statistics|dashboards)$",
+      "what": "(لا يوجد هنا ما يُقاس عليه|هذه الكميات مسجَّلة بوحدات|There is nothing here to measure against|These quantities are recorded in units)",
+      "why": "The cell says the reason in short and the whole sentence stands once under the table, with the names of the rows it is true of."
+    },
+    {
+      "page": "^exports$",
+      "what": "(the column \"(الحالة|وقت الطلب|Status|Requested)\" of the table|\"(وقت الطلب|Requested)\" stands under another name|the table \"(تصدير جديد|New export)\" had 5 rows and has 4)",
+      "why": "The files stand as rows without a head: the state is a word, the time a date with its hour, and the file in the making stands by itself beside the form."
+    },
+    {
+      "page": "^explorer$",
+      "what": "under \"(الأرقام|Figures) 0/12\"",
+      "why": "The figures are chosen one matter of the catalogue at a time, each matter a button with how many it holds, and a word typed into the search finds a figure in all of them: every figure of the catalogue is still there to be pressed, with what it means as its title."
+    },
+    {
+      "page": "^explorer$",
+      "what": "(act: \"[^\"]*\", 2 times before and 1 now|field: \"(الترتيب حسب|Sort by)\", \\d+ times before)",
+      "why": "A figure stands once, under its matter, and the order offers what the question holds."
+    },
+    {
+      "page": "^explorer$",
+      "what": "(اختر رقماً واحداً على الأقل|Pick at least one figure|جاهز متى شئت|Ready when you are|word: (الجواب|The answer))",
+      "why": "Before a question is put there is no empty answer: the line of the question says to choose the figures and press Run, and the answer has its piece once it is there."
+    },
+    {
+      "page": "^explorer$",
+      "what": "under \"(التجميع حسب|Group by) 0/3\"",
+      "why": "The first ways of grouping stand open and the rest behind the button that says how many there are; one that the chosen figures cannot be split by says so on itself."
+    },
+    {
+      "page": "^explorer$",
+      "what": "under \"(احفظ هذا السؤال|Save this question)\"",
+      "why": "The switch is called what it does, and what is shared stands in the line under it."
+    },
+    {
+      "page": "^explorer$",
+      "what": "changed: POST /statistics/explore sends",
+      "why": "The tour began from another of the four questions that the page offers to begin from. The server is asked in the same form."
+    },
+    {
+      "page": "^(decisions|legal\\.audit\\.finding)$",
+      "what": "changed: PUT /companies/selection sends",
+      "why": "The tour left another choice of companies behind it. The choice is sent in the same form."
+    },
+    {
+      "page": "^insights$",
+      "what": "act: \"[^\"]*\", 13 times before and [12] now",
+      "why": "The acts stand once, with the finding that is open; another finding brings them with it when its row is pressed."
+    },
+    {
+      "page": "^abc$",
+      "what": "(figure: \\d+\\.\\d{3,}% \"(الفئة|Class) |\\d+ figures called \"(الحصة|Share|التراكمي|Cumulative)\")",
+      "why": "A share is said to two places. The share of each and what it adds up to with those before it stand in the table of the ranking, which a button on it opens."
+    },
+    {
+      "page": "^abc$",
+      "what": "(the column \"(الجهة|المساهمة|التراكمي|Entity|Contribution|Cumulative)\"|figure: [\\d.]+%? \"(المساهمة|Contribution|التراكمي|Cumulative)\" stands under another name)",
+      "why": "The ranking is drawn: each is a bar under its own name with its amount, in the hue of its class. The same rows are a table by the button on the drawing, with class, share and cumulative share."
+    },
+    {
+      "page": "^abc$",
+      "what": "(منحنى التركّز\"?$|Concentration curve\"?$|word: (منحنى التركّز|Concentration curve|أين يتركّز المقياس|Where a measure is concentrated|أعلى # من|Top # of)|\"(أعلى من مرتبة|Top of ranked|تحليل التركّز ABC|ABC concentration)\" stands under another name)",
+      "why": "The page leads with the drawing of the few that carry the most and says it as a sentence: how many of how many carry which share."
+    },
+    {
+      "page": "^abc$",
+      "what": "under \"(كيف تُرسم الفئات|How the classes are drawn)\"",
+      "why": "What each class means opens by its question, in the same words, a line for each."
+    },
+    {
+      "page": "^statistics$",
+      "what": "(under \"(الإيرادات عبر الزمن|Revenue over time)\"$|word: العمود الباهت|act: \"(افتحه في المستكشف|Open in the Explorer)\")",
+      "why": "The way into the Explorer is on the piece itself, as a link by its name. A period that is not over is hatched, and the words under the answers say what the hatching means."
+    },
+    {
+      "page": "^statistics$",
+      "what": "(act: \"[^\"]*\" (\\(button\\), under|is \"|\\d)|act: \"[^\"]*\", \\d+ times before|table: \"[^\"]*\" is no column of the table|figure: \\S+ \"(الفترة|Period|الصف|Row|هذه الكميات[^\"]*)\", \\d+ times before|gone: GET /statistics/panels/)",
+      "why": "An answer is drawn first and is a table by the switch that stands on it. There each column is a button that orders the rows by it, asked of the server in the same words. One company alone stands as figures under their names, for there is nothing to order."
+    },
+    {
+      "page": "^statistics$",
+      "what": "gone: GET /(analytics/dimensions|saved-analyses)\\?",
+      "why": "The Explorer asks for these when it is opened; the way into it is a link now."
     }
   ]
 }

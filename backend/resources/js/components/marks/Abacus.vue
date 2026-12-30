@@ -40,7 +40,7 @@ const thread = (one) => { const at = props.rows.map(({ key }, n) => (one.on.has(
 
 <template>
   <figure ref="host" class="abacus" :class="{ 'abacus--slim': slim }" :style="{ blockSize: `${height}px` }" :aria-label="label" @pointerleave="near = null">
-    <svg :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
+    <svg class="fits" :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
       <g :transform="isRtl ? `translate(${width} 0) scale(-1 1)` : null">
         <line v-for="(one, n) in rows" :key="one.key" class="abacus__way" :x1="start" :x2="start + pitch * things.length" :y1="yOf(n)" :y2="yOf(n)" />
         <g v-for="thing in laid" :key="thing.key" class="abacus__thing" :class="{ 'is-quiet': near !== null && near !== thing.key }" :style="{ '--n': thing.n }" @pointerenter="near = thing.key">

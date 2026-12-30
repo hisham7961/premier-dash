@@ -14,7 +14,7 @@ import StatementsSection from './StatementsSection.vue';
 import Stretch from '../../marks/Stretch.vue';
 import Tile from '../../layout/Tile.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
-import { formatBucket, formatDateRange } from '../../../lib/format.js';
+import { formatDateRange, formatMonthOfYear } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { isNotOnOdoo, readsOwnEntries } from '../../../lib/legalEntities.js';
 import { today } from '../../../lib/legalRisk.js';
@@ -47,7 +47,7 @@ const year = computed(() => {
     const months = [];
     for (let day = `${now.from.slice(0, 7)}-01`; day.slice(0, 7) <= last && months.length < 24; day = nextMonth(day)) {
         const key = day.slice(0, 7);
-        months.push({ key, name: formatBucket(day, 'month', locale.value), look: key > this_month ? 'open' : 'full', hue: key === this_month ? 'lime' : key > this_month ? 'graphite' : 'sky' });
+        months.push({ key, name: formatMonthOfYear(day, locale.value), look: key > this_month ? 'open' : 'full', hue: key === this_month ? 'lime' : key > this_month ? 'graphite' : 'sky' });
     }
 
     return { ...now, months };

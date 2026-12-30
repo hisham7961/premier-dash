@@ -65,7 +65,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
 
 <template>
   <div ref="host" class="falls" :style="isListed ? { paddingBlockStart: `${height}px` } : { blockSize: `${height}px` }" :aria-label="label" role="group" tabindex="0" v-on="on">
-    <svg v-if="falls" :viewBox="`0 0 ${width} ${height}`" :width="width" :height="height" aria-hidden="true">
+    <svg v-if="falls" :viewBox="`0 0 ${width} ${height}`" class="fits" :width="width" :height="height" aria-hidden="true">
       <defs>
         <linearGradient :id="`${id}t`" gradientUnits="userSpaceOnUse" :x1="falls.x0" y1="0" :x2="falls.xEnd" y2="0"><stop offset="0" style="stop-color: var(--trunk)" /><stop offset="0.8" style="stop-color: var(--trunk)" /><stop offset="1" style="stop-color: var(--violet-hue)" /></linearGradient>
         <linearGradient v-for="lane in falls.lanes" :id="`${id}${lane.key}`" :key="lane.key" gradientUnits="userSpaceOnUse" x1="0" :y1="lane.y1" x2="0" :y2="falls.yFoot"><stop offset="0" style="stop-color: var(--trunk)" /><stop offset="0.16" :style="{ stopColor: `color-mix(in oklch, var(--violet-hue), var(--${lane.hue}-hue) 55%)` }" /><stop offset="0.34" :style="{ stopColor: `var(--${lane.hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `var(--${lane.hue}-hue)` }" /></linearGradient>
@@ -125,12 +125,12 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .falls__mark b { font-weight: var(--weight-word); }
 .falls__mark .num { font-size: var(--type-4); font-weight: var(--weight-figure); }
 .falls__mark--first .num { font-size: var(--type-5); }
-.falls__goal { translate: -50% -50%; inline-size: max(104px, var(--wide)); text-align: center; justify-items: center; pointer-events: none; }
+.falls__goal { translate: -50% -50%; box-sizing: border-box; inline-size: var(--wide); padding-inline: var(--space-1); text-align: center; justify-items: center; pointer-events: none; }
 .falls__goal:dir(rtl) { translate: 50% -50%; }
 .falls__goal .num { font-size: clamp(24px, calc(var(--wide) * 0.27), 36px); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .falls__goal b { margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }
 /* What is left is too narrow to hold its own figure: it stands under it like the others. */
-.falls__goal.is-out { inline-size: 92px; translate: -50% 0; color: var(--text); }
+.falls__goal.is-out { inline-size: 92px; padding-inline: 0; translate: -50% 0; color: var(--text); }
 .falls__goal.is-out:dir(rtl) { translate: 50% 0; }
 .falls__goal.is-out .num { font-size: var(--type-4); }
 /* In a list under the water the share of what is left stands on its block. */

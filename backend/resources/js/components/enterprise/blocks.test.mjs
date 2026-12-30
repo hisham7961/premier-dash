@@ -173,6 +173,30 @@ test('a column that says one thing on most rows says it once, and only the rows 
     assert.equal(text.match(/Waits for payment/g).length, 1);
 });
 
+test('a table of one row is read as what it says, with every word and figure of it', async () => {
+    const answer = answerOf('table');
+    const block = answer.data.blocks[0];
+    Object.assign(block, { rows: block.rows.slice(0, 1), all: 1, page: 1, pages: 1, sums: {} });
+    const page = await open(answer);
+    const text = page.read();
+    page.close();
+
+    for (const { key, title } of block.columns) if (block.rows[0].cells[key]) assert.ok(text.includes(title.text), title.text);
+    assert.match(text, /42\.500\s*KWD/);
+});
+
+test('rows of which there is nothing are named once under the table, and stay rows where only one is so', async () => {
+    const answer = answerOf('table');
+    const block = answer.data.blocks[0];
+    const [figure] = block.columns.filter(({ type }) => type === 'figure');
+    const nought = (order) => ({ key: order, link: null, tone: null, cells: { ...Object.fromEntries(block.columns.map(({ key }) => [key, null])), order, [figure.key]: { ...block.rows[0].cells[figure.key], value: '0.000' } } });
+    const read = async (rows) => { Object.assign(block, { rows, all: rows.length, page: 1, pages: 1, sums: {} }); const page = await open(answer); const text = page.read(); page.close(); return text; };
+    const own = block.rows.slice(0, 2);
+
+    assert.match(await read([...own, nought('empty 1'), nought('empty 2')]), /None in: empty 1, empty 2\./);
+    assert.doesNotMatch(await read([...own, nought('empty 1')]), /None in/);
+});
+
 test('ways that were not planned are told in words, and the better of two things only where the server says which', async () => {
     assert.match(await shown('paths'), /Handed over, then Packed[\s\S]*?47[\s\S]*?Not planned/);
     assert.equal((await shown('beside')).match(/Better/g).length, 2);

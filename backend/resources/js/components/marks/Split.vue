@@ -36,7 +36,7 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 
 <template>
   <div ref="host" class="split">
-    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" @pointerleave="near = null" @keydown.arrow-left.prevent="step(1)" @keydown.arrow-right.prevent="step(-1)" @keydown.esc="near = null" @blur="near = null">
+    <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" @pointerleave="near = null" @keydown.arrow-left.prevent="step(1)" @keydown.arrow-right.prevent="step(-1)" @keydown.esc="near = null" @blur="near = null">
       <g v-for="one in drawn" :key="one.key" class="split__part" :class="[`hue-${one.hue}`, { quiet: near && near !== one.key }]" :style="{ '--i': one.i }" @pointerenter="near = one.key">
         <path :d="one.d" class="split__ground" />
         <path :d="one.d" :fill="one.open ? `url(#hatch-${one.hue})` : `url(#run-${one.hue})`" />

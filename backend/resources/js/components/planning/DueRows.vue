@@ -30,8 +30,10 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 const size = computed(() => inView(props.items, ({ metric }) => (isAvailable(metric) ? metric.value : null), ({ metric }) => metric?.currency));
+/** Both withheld for one reason: the row says it of the amount, and the part of it adds nothing. */
+const isWithheld = ({ metric, counted }) => [metric, counted].every((one) => one?.state === 'unavailable') && metric.reason === counted.reason;
 /** What is taken of it, where that is another figure than its own. */
-const isPart = ({ metric, counted }) => counted !== undefined && !(isAvailable(counted) && isAvailable(metric) && counted.value === metric.value && counted.currency === metric.currency);
+const isPart = ({ metric, counted }) => counted !== undefined && !isWithheld({ metric, counted }) && !(isAvailable(counted) && isAvailable(metric) && counted.value === metric.value && counted.currency === metric.currency);
 const missing = computed(() => {
     const without = props.items.filter(({ metric }) => metric?.state === 'unavailable');
 

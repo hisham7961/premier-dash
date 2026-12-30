@@ -1,8 +1,7 @@
 <script setup>
-/* Statements about the company as a list: narrowed in the address, many decided in one press. */
+/* Statements about the company, together by what they are about: narrowed in the address, many decided in one press. */
 import { computed, useId } from 'vue';
 import ConflictPairs from './ConflictPairs.vue';
-import DataTable from '../../DataTable.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import ListNotes from '../../legal/ListNotes.vue';
@@ -11,10 +10,11 @@ import ResourceState from '../../ResourceState.vue';
 import StandingChip from '../StandingChip.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
+import TickShelves from './TickShelves.vue';
+import Tile from '../../layout/Tile.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { formatDate, formatFacts } from '../../../lib/format.js';
-import { isolateFigures } from '../../figureText.js';
 import { NEVER_OUTSIDE, WRITTEN } from '../../../lib/strategy/know.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useChosen, useDecisions } from '../../../composables/useDecisions.js';
@@ -45,13 +45,24 @@ const mayBePublic = computed(() => list.rows.value.filter(({ id }) => chosen.val
 const rows = computed(() => list.rows.value.map((one) => {
     const words = know.wordsOf(one);
 
-    return { ...one, title: words.title, says: words.text ?? t('strategy.parts.notKnown'), notes: formatFacts([...words.notes, one.is_disputed ? null : t(`strategy.parts.standing.${one.standing}`), sentenceOf(one.found_as, locale.value)], locale.value) };
+    return {
+        ...one, title: words.title, name: words.text ?? t('strategy.parts.notKnown'), to: opened.at(one.id), isWaiting: one.state === 'proposed', notes: words.notes,
+        source: formatFacts([one.is_disputed ? null : t(`strategy.parts.standing.${one.standing}`), sentenceOf(one.found_as, locale.value)], locale.value), day: one.last_found_on ? `${word('on')} ${formatDate(one.last_found_on, locale.value)}` : null,
+    };
 }));
-const columns = computed(() => [
-    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
-    { key: 'title', label: word('about') }, { key: 'says', label: word('says'), prose: true, primary: true },
-    { key: 'said_on', label: word('on'), nowrap: true },
-]);
+/** Where several say the same kind of thing that kind is a shelf; what stands alone lies with its part of the profile. What a whole shelf rests on is said once. */
+const shelves = computed(() => {
+    const times = (title) => rows.value.filter((one) => one.title === title).length;
+    const held = new Map();
+    rows.value.forEach((one) => { const name = times(one.title) > 1 ? one.title : know.nameOf('sections', one.section); held.set(name, [...(held.get(name) ?? []), one]); });
+
+    return [...held].map(([name, some]) => {
+        const same = (key) => (some.length > 1 && some.every((one) => one[key] === some[0][key]) ? some[0][key] : null);
+        const said = { source: same('source'), day: same('day') };
+
+        return { key: name, name, note: formatFacts([said.source, said.day], locale.value), rows: some.map((one) => ({ ...one, over: one.title === name ? null : one.title, about: formatFacts([...one.notes, said.source ? null : one.source, said.day ? null : one.day], locale.value) })) };
+    });
+});
 const TONES = { proposed: 'warning', confirmed: 'positive' };
 const stateOf = (row) => ({ state: know.nameOf('fact_states', row.state), tone: TONES[row.state] ?? 'neutral' });
 /** How most of them stand is said once under the table; the odd one says it beside its words. */
@@ -70,15 +81,11 @@ const { isSaid, usual } = useUsualState(() => list.rows.value.map(stateOf));
       <ConflictPairs v-else-if="state === 'conflicts'" :facts="list.rows.value" @changed="list.resource.load(); emit('changed')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" />
-        <DataTable framed :columns="columns" :rows="rows" :row-to="(row) => opened.at(row.id)">
-          <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.says}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
-          <template #cell-title="{ row }"><bdi>{{ row.title }}</bdi></template>
-          <template #cell-says="{ row }">
-            <router-link class="says" :to="opened.at(row.id)" @click.stop><bdi>{{ row.says }}</bdi></router-link><StatusChip v-if="isSaid(stateOf(row))" class="how" :tone="stateOf(row).tone" :label="stateOf(row).state" /><StandingChip v-if="row.is_disputed" class="how" standing="conflicting" />
-            <span v-if="row.notes" class="notes">{{ isolateFigures(row.notes) }}</span>
-          </template>
-          <template #cell-said_on="{ row }">{{ formatDate(row.last_found_on, locale) }}</template>
-        </DataTable>
+        <Tile :title="state === 'all' ? word('says') : know.nameOf('fact_states', state)" :wide="12">
+          <TickShelves :shelves="shelves" :choose="word('choose')" :chosen="chosen" :may="mayDecide" @tick="tick">
+            <template #after="{ row }"><StatusChip v-if="isSaid(stateOf(row))" :tone="stateOf(row).tone" :label="stateOf(row).state" /><StandingChip v-if="row.is_disputed" standing="conflicting" /></template>
+          </TickShelves>
+        </Tile>
         <ListNotes v-if="usual.length > 0" :notes="usual" />
       </template>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
@@ -88,8 +95,4 @@ const { isSaid, usual } = useUsualState(() => list.rows.value.map(stateOf));
 
 <style scoped>
 .list { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.tick { width: 18px; height: 18px; accent-color: var(--bone); }
-.says { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.notes { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.how { margin-inline-start: var(--space-2); }
 </style>

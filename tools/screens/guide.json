@@ -1,0 +1,22 @@
+[
+    { "name": "catalogue-en", "at": "/enterprise/integrations/catalogue?entity=1" },
+    { "name": "connector-en", "at": "/enterprise/integrations/catalogue/shopify?entity=1" },
+    { "name": "tower-en", "at": "/enterprise?entity=1" },
+    { "name": "integrations-en", "at": "/enterprise/integrations?entity=1" },
+    { "name": "data-en", "at": "/enterprise/data?entity=1" },
+    { "name": "marketing-en", "at": "/enterprise/marketing?entity=1" },
+    { "name": "commerce-en", "at": "/enterprise/commerce?entity=1" },
+    { "name": "treasury-en", "at": "/enterprise/treasury?entity=1" },
+    { "name": "supply-en", "at": "/enterprise/supply?entity=1" },
+    { "name": "technology-en", "at": "/enterprise/technology?entity=5" },
+    { "name": "excellence-en", "at": "/enterprise/excellence?entity=1" },
+    { "name": "case-en", "at": "/enterprise/cases/3?entity=1" },
+    { "name": "money-en", "at": "/enterprise/money?entity=1" },
+    { "name": "what-if-en", "at": "/what-if" },
+    { "name": "tower-en-phone", "at": "/enterprise?entity=1" },
+    { "name": "tower-ar-phone", "at": "/enterprise?entity=1" },
+    { "name": "treasury-ar-phone", "at": "/enterprise/treasury?entity=1" },
+    { "name": "tower-ar", "at": "/enterprise?entity=1" },
+    { "name": "treasury-ar", "at": "/enterprise/treasury?entity=1" },
+    { "name": "commerce-ar", "at": "/enterprise/commerce?entity=1" }
+]

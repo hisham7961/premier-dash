@@ -68,7 +68,7 @@ const token = JSON.parse(readFileSync(opt('tokens'), 'utf8'))[opt('as', 'owner')
 const base = `http://127.0.0.1:${opt('port', '8590')}`;
 const scenes = JSON.parse(readFileSync(files[0], 'utf8'));
 
-const browser = await chromium.launch({ args: ['--enable-begin-frame-control', '--run-all-compositor-stages-before-draw', '--disable-new-content-rendering-timeout', '--disable-threaded-animation', '--disable-threaded-scrolling', '--disable-checker-imaging', '--disable-image-animation-resync', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ args: ['--enable-begin-frame-control', '--run-all-compositor-stages-before-draw', '--disable-new-content-rendering-timeout', '--disable-threaded-animation', '--disable-threaded-scrolling', '--disable-checker-imaging', '--disable-image-animation-resync', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', `--force-device-scale-factor=${scale}`] });
 const root = await browser.newBrowserCDPSession();
 const { browserContextId } = await root.send('Target.createBrowserContext', {});
 const { targetId } = await root.send('Target.createTarget', { url: 'about:blank', width, height, browserContextId, enableBeginFrameControl: true });
@@ -77,7 +77,7 @@ const waiting = new Map();
 const under = new Set(); // what the page asked for and has not had yet
 let [count, stirred] = [0, Date.now()];
 const step = 1000 / 60;
-let ticks = 1000;
+let ticks = 0;
 root.on('Target.receivedMessageFromTarget', ({ message }) => {
     const { id, error, result, method, params } = JSON.parse(message);
     if (id) { const one = waiting.get(id); waiting.delete(id); if (error) one?.fail(new Error(`${one.method}: ${error.message}`)); else one?.done(result); return; }
@@ -94,11 +94,17 @@ const rest = (time) => new Promise((done) => { setTimeout(done, time); });
 /** What the browser only answers once it has drawn is given frames until it does. */
 async function drawn(asked) { let isDone = false; const answer = asked.finally(() => { isDone = true; }); await rest(5); while (!isDone) { ticks += step; await send('HeadlessExperimental.beginFrame', { frameTimeTicks: ticks, interval: step }); await rest(5); } return answer; }
 
-for (const one of ['Page', 'Runtime', 'Network']) await send(`${one}.enable`);
+for (const one of ['Page', 'Runtime', 'Network', 'Performance']) await send(`${one}.enable`);
+/** The clock of the film begins where the machine's own stands: a page counts its time from there, and before it nothing would move. */
+const fromNow = async () => { ticks = Math.max(ticks, (await send('Performance.getMetrics')).metrics.find(({ name }) => name === 'Timestamp').value * 1000); };
+await fromNow();
 await send('Page.setBypassCSP', { enabled: true });
 await drawn(send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: width < 600 }));
 if (width < 600) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `${onThatDay(opt('now'))}
+    /* The page knows one time, that of its pictures. While one of them is always asked for, the browser never sets its motions by the machine's clock. */
+    { const own = performance.now.bind(performance); let lately = null; const each = (time) => { lately = time; requestAnimationFrame(each); }; requestAnimationFrame(each); performance.now = () => lately ?? own(); }
+    { const own = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, more) { return own.call(this, kind, /webgl/.test(kind) ? { ...more, preserveDrawingBuffer: true } : more); }; }
     sessionStorage.setItem('premier.token', ${JSON.stringify(token)}); localStorage.setItem('premier.locale', '${locale}'); localStorage.setItem('premier.theme', '${theme}');
     addEventListener('DOMContentLoaded', () => { const hand = document.createElement('i'); hand.id = 'the-hand'; hand.setAttribute('aria-hidden', 'true');
         hand.style.cssText = 'position:fixed;z-index:2147483647;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgb(255 255 255/.5);box-shadow:0 0 0 1.5px rgb(0 0 0/.55),0 0 0 3px rgb(255 255 255/.85);pointer-events:none;opacity:0';
@@ -107,20 +113,21 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `${onThatDay(opt('
 const film = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(rate), '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', ...CODE, OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
 const every = 60 / rate;
 let frames = 0, last = null, turn = 0;
-/** One sixtieth of a second passes, and where it is kept every so many of them are a picture. */
+/** One sixtieth of a second passes, and where it is kept every so many of them are a picture. What changed is told by the browser once,
+ *  with the frame it changed in: every frame is looked at, or a page that comes to rest between two pictures would stay as it was. */
 async function tick(isKept = true) {
     ticks += step;
-    const isPicture = isKept && turn++ % every === 0;
-    const { screenshotData } = await send('HeadlessExperimental.beginFrame', { frameTimeTicks: ticks, interval: step, ...(isPicture ? { screenshot: { format: 'jpeg', quality: 92 } } : {}) });
-    if (!isPicture) return;
+    const { screenshotData } = await send('HeadlessExperimental.beginFrame', { frameTimeTicks: ticks, interval: step, screenshot: { format: 'jpeg', quality: 92 } });
     last = screenshotData ? Buffer.from(screenshotData, 'base64') : last; // Where nothing moved there is no new picture.
+    if (!isKept || turn++ % every !== 0) return;
     if (last && !film.stdin.write(last)) await once(film.stdin, 'drain');
     frames += last ? 1 : 0;
 }
 /** The time that the server takes is not of the film: what is asked for comes first, a frame now and then lets the page go on. */
 async function until(isDone, most = 60_000) { for (const began = Date.now(); !await isDone();) { if (Date.now() - began > most) return false; await tick(false); await rest(16); } return true; }
 const isStill = async () => under.size === 0 && Date.now() - stirred > 60;
-const hasCome = async () => await isStill() && await run(`Boolean(document.querySelector('main, form')?.innerText.trim()) && ![...document.querySelectorAll('[aria-busy="true"]')].some((el) => el.checkVisibility())`);
+/** A page that was walked to asks for its part of the program, and only then for what stands on it: nothing may be on its way for a while. */
+const hasCome = async () => await isStill() && Date.now() - stirred > 450 && await run(`Boolean(document.querySelector('main, form')?.innerText.trim()) && ![...document.querySelectorAll('[aria-busy="true"]')].some((el) => el.checkVisibility())`);
 
 let hand = [width * 0.5, height * 0.62];
 let lately = null;
@@ -161,10 +168,11 @@ for (const { say = '', go, last: long, do: list = [] } of scenes) {
     const [began, end] = [turn, turn + Math.round(long * 60)];
     if (go) {
         await show(false);
-        if (frames === 0) { await drawn(send('Page.navigate', { url: base + go })); await until(hasCome); } else {
+        if (frames === 0) { await fromNow(); await drawn(send('Page.navigate', { url: base + go })); await until(hasCome); } else {
             // Whoever walks through the application leaves the page where they press, and its skeleton is seen for a moment.
             await run(`{ scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('#app').__vue_app__.config.globalProperties.$router.push(${JSON.stringify(go)}); }`);
             for (let one = 0; one < 10; one++) await tick();
+            stirred = Date.now();
             if (!await until(hasCome)) console.log(`  ${go} is still on its way`);
         }
     }

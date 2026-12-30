@@ -1,0 +1,16 @@
+{
+  "part:StatementTable": {
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The balance sheet and the profit statement as an accountant expects them: the number of the account, its name, a bar against the largest under the same heading, the amount to three places, and a white stroke for the period before. A sum closes its group and the great total is a black row. At 390 the bar lies under its line and nothing is cut."
+    }
+  },
+  "part:records/Sides": {
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Two bands of exactly one length, 20.4 million owned over 20.4 million owed and the owners' own, so that the balance is seen before it is read. Each part has its hue and its amount under it; at 390 the parts become a list beside a stroke of the same hue."
+    }
+  }
+}

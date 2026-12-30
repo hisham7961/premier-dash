@@ -67,7 +67,7 @@ const sayOf = (one) => [one.name, one.kind, one.fit === null || one.fit === unde
 <template>
   <div ref="host" class="nears" role="group" :aria-label="label" @pointerleave="near = null">
     <div class="nears__sky" :style="{ blockSize: `${out + 2}px` }">
-      <svg :width="width" :height="out + 2" aria-hidden="true">
+      <svg class="fits" :width="width" :height="out + 2" aria-hidden="true">
         <path class="nears__band" :d="arch(out)" fill="url(#hatch-plain)" />
         <path v-for="ring in rings" :key="ring.fit" class="nears__ring" :d="ring.path" />
         <path class="nears__us" :d="arch(core)" />

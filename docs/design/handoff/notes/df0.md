@@ -35,3 +35,21 @@ was seen with the plan read as approved in the browser alone.
 - On a phone the sheet of "Ask about this" lies over the buttons to the record before and after; the proof names it, and closing the sheet gives them back.
 - `AskButton` on the azure of a payment stands at 4.49 to 1 at its lightest place; its ground is a shared token.
 - `frame` in the earlier proofs belongs to the shell and not to these pages.
+
+## 30 December: judged `finance`, `invoices`, `invoice`, `payments`, `cash-flow`
+
+- `treasury` has no page called `cash`; the page is `cash-flow`.
+- Where the horizon ends at its lowest, the lowest and the closing balance are one figure under both names. On a phone the basis and the case stand over the lead and not past the edge of the bar.
+- The due day of an invoice is open while the server counts no day over and something is owed.
+- A picture taken within a second of opening can show a drawing half laid out while the machine is busy; `document.getAnimations` and a second look tell.
+- Proofs 52637813586 and 52625026097 are read for these pages; 52645410697 holds them as they are now.
+- Left: to a reader without balances the table of `cash-flow` says "not available" in two whole columns.
+
+## 30 December: judged `consolidation` and every page under it
+
+- An amount that goes into the report as the books have it has a line under it and no second block (`parts/47`); one that was turned has both (`parts/49`).
+- The reason of an entry is read once on `consolidation.entries`, beside its proof. Nought is `0` in every row of a statement, totals too.
+- A new structure was pressed while no draft stood: the server is asked with the members and the day, and the reason is in `known/`.
+- In `ReportLead` a class of the page must not be called like the root of a part in it: `whole` took the margins of `Ring`.
+- Ways of a paper that this world does not hold (waiting for me, waiting for others, a draft of the accounts, a reversal in draft) were seen with the answer changed in the browser.
+- Left: with no entry at all `consolidation.entries` says "No entries yet." and no word of what would be one; the act stands over it.

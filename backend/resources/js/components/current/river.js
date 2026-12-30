@@ -31,8 +31,11 @@ export function riverOf({ sources, branches, goal, total }, { width, height, sta
     const trunk = whole * k;
     const top = Math.min(height - trunk, Math.max(0, (height - trunk) * 0.3));
     /** What leaves lets go of the trunk over this length, half of it before its gate and half after. */
-    const ease = Math.min(34, ((xEnd - xT) * (gates > 1 ? 0.44 / (gates - 1) : 0.16)) * 0.42);
-    const xG = (n) => xT + (xEnd - xT) * (0.16 + (0.44 * n) / Math.max(1, gates - 1));
+    const first = (xEnd - xT) * 0.16;
+    /** The last gate leaves what remains the room to swing into its block, however wide that block is. */
+    const last = Math.max(first, Math.min((xEnd - xT) * 0.6, (xEnd - mouth - xT) * 0.76));
+    const ease = Math.min(34, (gates > 1 ? (last - first) / (gates - 1) : first) * 0.42);
+    const xG = (n) => xT + first + ((last - first) * n) / Math.max(1, gates - 1);
 
     let port = 0;
     const inflows = left.map((row) => { const at = { ...row, port, x0, x1: xT }; port += row.amount * k; return at; });

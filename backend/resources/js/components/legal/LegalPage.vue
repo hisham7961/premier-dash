@@ -130,17 +130,17 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
   <PageBody>
     <LegalTrail :whose="owner" :within="within" />
     <InBar v-if="record" place="scope"><ScopePill v-if="!entity || isNarrowed" /></InBar>
-    <RecordHead v-if="record && heads === 0" :kind="record" :name="title" :under="under" :figure-label="figureLabel" :told="told" :stands-in="standsIn" :stands="stands">
+    <RecordHead v-if="record && heads === 0" :kind="record === title ? null : record" :name="title" :under="under" :figure-label="figureLabel" :told="told" :stands-in="standsIn" :stands="stands">
       <template v-if="$slots.figure" #figure><slot name="figure" /></template>
       <template v-if="$slots.says" #says><slot name="says" /></template>
       <template v-if="$slots.course" #course><slot name="course" /></template>
       <template v-if="$slots.standing" #standing><slot name="standing" /></template>
       <template v-if="$slots.actions" #acts><slot name="actions" /></template>
     </RecordHead>
-    <PageHeader v-else-if="!record" :title="title" :show-scope="!entity || isNarrowed">
-      <template #actions><slot name="actions" /></template>
-    </PageHeader>
-    <NoteLine v-if="line.length > 0" class="line" :notes="line" />
+    <div v-else-if="!record" class="named">
+      <NoteLine v-if="line.length > 0" class="named__line" :notes="line" />
+      <PageHeader :title="title" :show-scope="!entity || isNarrowed"><template #actions><slot name="actions" /></template></PageHeader>
+    </div>
 
     <StateBlock
       v-if="waiting"
@@ -169,12 +169,14 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 </template>
 
 <style scoped>
-/* It belongs to the name above it. */
-.line { margin-block-start: calc(-1 * var(--space-2)); }
+/* The sentence belongs to the name above it, and the act of the page stands at the end of its line. */
+.named { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: calc(-1 * var(--space-2)); }
+.named:not(:has(.named__line, .head__side *)) { display: none; }
+.named__line { flex: 1 1 320px; }
 .choices {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     gap: var(--space-2) var(--space-4);
 }
 .choices:not(:has(*)) { display: none; }

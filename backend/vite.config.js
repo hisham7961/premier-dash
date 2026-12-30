@@ -24,11 +24,41 @@ const noticesOfOthers = () => ({
     },
 });
 
+/*
+ * How the program is cut into files. Every file is a question of its own to the server, and every sheet of styles that arrives by itself
+ * has the whole page looked at again, so what many pages share stands in one file, asked for with the first of them and kept. What the
+ * program begins with stays in its own file, and what fewer pages share stays with those that share it.
+ */
+const cut = () => {
+    const [start, alone] = [new Set(), new Set()]; // what stands there before any page, and what is asked for without it
+    const isOurs = (id) => /[\\/]resources[\\/]js[\\/].+[\\/]/.test(id) && !alone.has(id);
+    const groups = [
+        { name: 'start', test: (id) => isOurs(id) && start.has(id) },
+        { name: 'parts', test: (id) => isOurs(id) && !start.has(id) && !/[\\/]pages[\\/]/.test(id), minShareCount: 25 },
+    ];
+
+    return {
+        name: 'premier:cut',
+        config: () => ({ build: { rolldownOptions: { output: { codeSplitting: { includeDependenciesRecursively: false, groups } } } } }),
+        buildEnd() {
+            const follow = (id, seen) => {
+                if (seen.has(id)) return;
+                seen.add(id);
+                this.getModuleInfo(id)?.importedIds.forEach((one) => follow(one, seen));
+            };
+            for (const id of this.getModuleIds()) {
+                if (/[\\/]js[\\/](?:first|outside[\\/]index|i18n[\\/](?:ar|en))\.js$/.test(id)) follow(id, alone);
+                if (/[\\/]js[\\/]app\.js$/.test(id)) follow(id, start);
+            }
+        },
+    };
+};
+
 export default defineConfig({
     build: { license: { fileName: LICENCES } },
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/outside/index.js'],
+            input: ['resources/css/app.css', 'resources/js/first.js', 'resources/js/app.js', 'resources/js/outside/index.js'],
             refresh: true,
         }),
         vue({
@@ -41,6 +71,7 @@ export default defineConfig({
         }),
         tailwindcss(),
         noticesOfOthers(),
+        cut(),
     ],
     server: {
         watch: {

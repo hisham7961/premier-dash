@@ -8,6 +8,7 @@ import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import ChangeRows from '../../../components/strategy/look/ChangeRows.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FactGrid from '../../../components/legal/FactGrid.vue';
+import FactList from '../../../components/legal/FactList.vue';
 import FirstFew from '../../../components/FirstFew.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
@@ -20,6 +21,7 @@ import SeenLanes from '../../../components/strategy/look/SeenLanes.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UseScales from '../../../components/strategy/look/UseScales.vue';
 import WatchedRows from '../../../components/strategy/look/WatchedRows.vue';
@@ -111,6 +113,8 @@ const asks = computed(() => (mayWatch.value && suggested.value.length > 0
 const waiting = computed(() => suggested.value.filter(({ id }) => id !== asks.value[0]?.item?.id));
 const further = computed(() => (lanes.value.length > 0 || moves.value.length > 0 ? waiting.value : waiting.value.slice(3)));
 const stopped = computed(() => of('stopped'));
+/** Whether what is followed has a piece of its own: then the rules stand beside it, and otherwise they have the whole width. */
+const hasFollowed = computed(() => (!isDrawn.value && lanes.value.length > 0) || stopped.value.length > 0 || moves.value.length > 0);
 </script>
 
 <template>
@@ -135,13 +139,14 @@ const stopped = computed(() => of('stopped'));
             <WatchedRows v-if="waiting.length > 0" :items="waiting.slice(0, 3)"><template v-if="mayWatch" #acts="{ item }"><UiButton size="sm" :disabled="busy" @click="answer(item, 'watched')">{{ word('follow') }}</UiButton><UiButton size="sm" variant="ghost" :disabled="busy" @click="answer(item, 'stopped')">{{ word('leave') }}</UiButton></template></WatchedRows>
           </Tile>
         </template>
-        <template #beside="{ grips }">
+        <template v-if="asks.length > 0" #beside="{ grips }">
           <NeedsYou :title="word('suggestions')" :items="asks" :nothing="word('allSeen')" :grips="grips">
             <template #acts="{ item }"><template v-if="item.item"><UiButton variant="primary" :disabled="busy" @click="answer(item.item, 'watched')">{{ word('follow') }}</UiButton><UiButton variant="ghost" :disabled="busy" @click="answer(item.item, 'stopped')">{{ word('leave') }}</UiButton></template></template>
           </NeedsYou>
         </template>
         <Tile :title="word('use')" hue="sky" :wide="12"><UseScales :scales="use" /></Tile>
       </Gripping>
+      <p v-if="asks.length === 0 && lanes.length > 0" class="seen"><UiIcon name="done" :size="16" />{{ word('allSeen') }}</p>
       <RefusalNote :reasons="refusals" />
 
       <CenterRegion v-if="further.length > 0" :title="word('suggestions')" :subtitle="word('suggestionsSubtitle')">
@@ -155,13 +160,15 @@ const stopped = computed(() => of('stopped'));
         </FirstFew>
       </CenterRegion>
 
-      <CenterRegion v-if="(!isDrawn && lanes.length > 0) || stopped.length > 0" :title="word('followed')">
-        <FirstFew v-if="!isDrawn" v-slot="{ rows }" :rows="lanes" :most="20"><SeenLanes :items="rows" :label="word('followed')" /></FirstFew>
-        <FoldedPart v-if="stopped.length > 0" :label="word('stoppedItems', { n: count(stopped.length) })"><WatchedRows :items="stopped" /></FoldedPart>
-      </CenterRegion>
-
-      <CenterRegion v-if="one.latest_changes.length > 0" :title="word('changes')" :subtitle="word('lastOf30')"><ChangeRows :changes="one.latest_changes" /></CenterRegion>
-      <CenterRegion :title="word('rules')"><FactGrid :facts="facts" /></CenterRegion>
+      <div class="beside">
+        <CenterRegion v-if="hasFollowed" :title="word('followed')">
+          <FirstFew v-if="!isDrawn" v-slot="{ rows }" :rows="lanes" :most="20"><SeenLanes :items="rows" :label="word('followed')" /></FirstFew>
+          <!-- What moved leads the page as a drawing: the sentence of each, and what it rests on, is one press away. -->
+          <FoldedPart v-if="moves.length > 0" :label="word('changes')" :open="one.latest_changes.length > moves.length"><ChangeRows :changes="one.latest_changes" /></FoldedPart>
+          <FoldedPart v-if="stopped.length > 0" :label="word('stoppedItems', { n: count(stopped.length) })"><WatchedRows :items="stopped" /></FoldedPart>
+        </CenterRegion>
+        <CenterRegion :title="word('rules')"><component :is="hasFollowed ? FactList : FactGrid" :facts="facts" /></CenterRegion>
+      </div>
       <LegalDialog :dialog="dialog" />
     </StrategyPage>
   </RecordState>
@@ -170,6 +177,10 @@ const stopped = computed(() => of('stopped'));
 <style scoped>
 .stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.beside > :deep(*) { min-inline-size: 0; margin: 0; }
+@media (min-width: 1240px) { .beside:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
+.seen { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
 .calm { display: grid; justify-items: start; gap: var(--space-3); margin-block: auto; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .calm p { margin: 0; }
 </style>

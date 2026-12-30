@@ -157,7 +157,7 @@ async function openForm() {
                 <li v-for="row in rows" :key="row.id">
                   <p><router-link :to="open(row)">{{ name(row) }}</router-link><small v-for="line in about(row)" :key="line"><bdi>{{ line }}</bdi></small></p>
                   <p class="others__left">{{ leftOf(row) }}</p>
-                  <p class="others__when">{{ inLocale(row, 'status_label', locale) }}<template v-if="row.next_filing">{{ locale === 'ar' ? '، ' : ', ' }}<bdi>{{ formatDate(row.next_filing.due_on, locale) }}</bdi></template></p>
+                  <p class="others__when">{{ inLocale(row, 'status_label', locale) }}<template v-if="row.next_filing">{{ locale === 'ar' ? '، ' : ', ' }}{{ t('legal.closing.filedOn', { on: formatDate(row.next_filing.due_on, locale) }) }}</template></p>
                 </li>
               </ul>
             </FirstFew>

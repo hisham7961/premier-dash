@@ -4,7 +4,7 @@
  * person, the versions, and the tables and papers somebody brought. A statement, a version, a table and
  * a paper open in the address, so that each can be handed on.
  */
-import { computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import BroughtPapers from '../../../components/strategy/know/BroughtPapers.vue';
 import BroughtTables from '../../../components/strategy/know/BroughtTables.vue';
 import FactRecord from '../../../components/strategy/know/FactRecord.vue';
@@ -47,6 +47,18 @@ const waiting = computed(() => { const { facts = 0, conflicts = 0 } = profile.da
 const tabs = computed(() => ['known', 'waiting', 'version', ...(know.may.value.profile ? ['brought'] : [])].map((value) => ({
     value, label: value === 'waiting' && waiting.value > 0 ? word('tabs.waitingN', { n: formatNumber(waiting.value, { locale: locale.value }) }) : word(`tabs.${value}`),
 })));
+/** The part that is read under the drawing: the one that was pressed, and before that the first in which something is open. */
+const pressed = ref(null);
+const reading = ref(null);
+const part = computed({
+    get: () => {
+        const { sections = {}, how } = profile.data.value?.data ?? {};
+        const open = how?.sections.find((one) => one.open.some((kind) => kind !== 'missing') && (sections[one.section] ?? []).length > 0);
+
+        return pressed.value ?? open?.section ?? Object.keys(sections)[0] ?? null;
+    },
+    set: async (section) => { pressed.value = section; await nextTick(); reading.value?.scrollIntoView?.({ block: 'nearest' }); },
+});
 /** A link of another page names a state or a version and no tab. */
 const tab = computed((before) => {
     if (route.path !== here) return before ?? 'known';
@@ -84,12 +96,12 @@ async function find({ section, key, market }) {
         <SegmentedTabs :model-value="tab" :options="tabs" :aria-label="word('title')" @update:model-value="go" />
         <ResourceState v-if="tab === 'known'" :resource="profile" :rows="8">
           <div v-if="profile.data.value" class="tabs__parts">
-            <ProfileStanding :profile="profile.data.value.data" />
+            <ProfileStanding v-model:part="part" :profile="profile.data.value.data" />
             <PageSection v-if="profile.data.value.data.version === null" :title="word('firstTitle')">
               <p class="note">{{ word(profile.data.value.data.changes_since.count > 0 ? 'firstReady' : 'firstEmpty') }}</p>
               <p class="ways"><router-link to="/strategy/onboarding">{{ word('toOnboarding') }}</router-link><router-link v-if="profile.data.value.data.changes_since.count > 0" to="/strategy/knowledge?tab=version">{{ word('toDraft') }}</router-link></p>
             </PageSection>
-            <SectionStatements :sections="profile.data.value.data.sections" :withheld="profile.data.value.data.withheld" :how="profile.data.value.data.how.sections" :may="know.may.value.profile" @add="dialog.ask(form.add({ section: $event }))" @find="find" />
+            <div ref="reading" class="reading"><SectionStatements :sections="profile.data.value.data.sections" :withheld="profile.data.value.data.withheld" :how="profile.data.value.data.how.sections" :gaps="profile.data.value.data.how.gaps" :chosen="part" :may="know.may.value.profile" @add="dialog.ask(form.add({ section: $event }))" @find="find" /></div>
           </div>
         </ResourceState>
         <FactTable v-else-if="tab === 'waiting'" @changed="profile.load()" />
@@ -105,6 +117,7 @@ async function find({ section, key, market }) {
 .tabs { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .tabs > :deep(.seg) { align-self: flex-start; }
 .tabs__parts { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.reading { min-width: 0; scroll-margin-block: var(--space-5); }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
 .ways a { color: var(--text); text-decoration-line: underline; }

@@ -310,6 +310,125 @@
       "page": "legal.entities",
       "what": "^\"a row\" to /legal/entities/\\d+",
       "why": "The way to a company is the link on its name, on its bar and on its plate, in place of a link over the whole row that had no name of its own."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(سحب هذا الرصيد|يبقى الرصيد والسبب محفوظين\\.)$",
+      "after": "^سحب هذا الرصيد$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(حسم|اذكر ما آل إليه الأمر\\.)$",
+      "after": "^حسم$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(قبول النقص|يمكن عندها اعتماد الشهر من دونه\\. ويبقى اسمك والسبب إلى جانبه\\.)$",
+      "after": "^قبول النقص$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(اعتماد الاكتمال|يمكن للتقارير بعدها أن تعدّ هذا الشهر نهائياً\\. وإن تغيّرت دفاتره لاحقاً سقط اعتمادك\\.)$",
+      "after": "^اعتماد الاكتمال$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(سحب الاعتماد|يعود الشهر مفتوحاً\\. ويبقى السبب محفوظاً\\.)$",
+      "after": "^سحب الاعتماد$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"إغلاق\", \\d+ times before and \\d+ now$",
+      "why": "It closes a form. The five forms of a month are opened from the month that is open and no longer from every month at once, so the tour met five forms fewer; each has the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"المكان\", 4 times before and 1 now$",
+      "why": "The place is asked as before for the tax classification, the tax residence, a bank account and a request for one. The adding button that comes first on the page is that of another record now, and the tour opened the first."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^POST /legal/entities/\\d+/facts\\?companies\\[\\]=1 with \\{\"effective_from\":\"[\\d-]+\",\"fact_key\":\"tax_classification\"",
+      "why": "The form of the tax classification stands under its heading and sends the same; the adding button that comes first on the page is that of where the books are kept, and the tour filled in the first."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^# of # steps finished, started on #$",
+      "why": "The steps that are finished are the figure that leads the open work of the company, named above it, and the day it was started stands beside."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^(شركة واحدة مخطَّط لها|\\d+ planned compan(y|ies)|1 planned company|# planned compan(y|ies))$",
+      "why": "A company that is only planned stands in its own piece beside those that stand, with its place and the money of its books, and no longer a second time among the plates."
+    },
+    {
+      "page": "legal.entities-compared",
+      "what": "^(التزامات مخالَفة|التزامات فات موعدها|Duties in breach|Duties past their date) #$",
+      "why": "The counts of the company to begin with stand in its row beside this piece, each a way to its rows; the piece names what is late and opens the duties."
+    },
+    {
+      "page": "legal.related-parties",
+      "what": "^(مذكور وغير مؤكَّد|Stated, not confirmed)$",
+      "why": "The parties nobody has checked are named together on the signal beside the register, each with its act, and no longer say it a second time under their names."
+    },
+    {
+      "page": "legal.related-part(y|ies)",
+      "what": "^(تأكيد ما سُجِّل|Confirm what was recorded)$",
+      "why": "The form that confirms a party is headed by the name of that party, so that nobody confirms one for the other."
+    },
+    {
+      "page": "legal.entity-day",
+      "what": "^(من يملكها|Who owns it)$",
+      "why": "The list of the owners on that day says who owned it, as the piece over it does, and no longer who owns it now."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^POST /ai/conversations/ask\\?companies\\[\\]=1 with \\{\"context\":\\{\"id\":\"1\",\"kind\":\"legal_entity\".*\"intent\":\"due\"\\}",
+      "why": "The question what is due stands among the questions the assistant offers about the company, on every part of its record, and asks the same; the tour pressed another of them on this part."
+    },
+    {
+      "page": "legal.data-room",
+      "what": "^(المستلم|For whom)$",
+      "why": "Whom the room is for stands in the line under its name, as \"المستلم: \" or \"For \" with the name after it, in place of a label over a field."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^(الفقرة #|لديك تغييرات لم تُحفظ\\.|بيان ما تستند إليه|اختر مستنداً)$|^\"(نقل إلى أعلى|نقل إلى أسفل|حذف: الفقرة \\d+|إزالة هذا المصدر|بيان ما تستند إليه|إضافة فقرة|الخروج دون حفظ|حفظ كنسخة جديدة|اعتماد هذا المصدر)\" \\(button\\)|^\"(الفقرة 1: نوع الفقرة|النص \\(بالعربية\\)|النص \\(بالإنجليزية\\)|المصدر|المستند)\" \\((choice|long text)\\)",
+      "after": "كتابة الرد",
+      "why": "The reply is written in the same place and opens on the same press; pressed by hand on this letter at 1440 and 390 it shows every paragraph with its kind, both languages, what it rests on, the ways to move and take out, to leave and to save. The round of the run did not have it open here."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^\\d \"(الفقرة|مواضع لم تُكتب بعد)\" stands|^20\\d\\d-\\d\\d-\\d\\d \"بالإشارة إلى كتابكم",
+      "why": "The number of a paragraph of the reply and the two days its first sentence names, read while the reply was open; the round of the run did not have it open here, and by hand it opens with all of them."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^\"المستند\" does not offer ",
+      "after": "اختيار مستنده",
+      "why": "Both releases were opened side by side by hand: the choice offers the same 32 papers in both, beginning with the same ones."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^(With reference to your letter EX/|Our trade licence No\\. EX-|The audited statements for # were signed)",
+      "after": "الإنجليزية",
+      "why": "The English of the reply stands behind the same choice of language; pressed by hand on this letter, all three sentences are there."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^(هذه النسخة # |# مواضع لم تُكتب بعد|السادة مكتب الضرائب|بالإشارة إلى كتابكم رقم|الرسالة التي نرد عليها|طلبتم ما يلي|Please provide the audited financial|لم يُكتب بعد: جوابنا|Kindly submit a copy|نرفق لكم: الرخصة|وتفضلوا بقبول)|^\"العودة إلى الأخيرة\" \\(button\\)",
+      "after": "قراءة",
+      "why": "An older version of the reply is read from the list of versions, as before; opened by hand on this letter it shows its number beside the latest, its sentences with what they rest on, what is not written yet, and the way back."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^(1|2|2025) \"(صفحة سطر|هذه النسخة وآخر نسخة هي|النسخة كتبها Owner في|الفقرة|The audited statements for were signed on time|طلبتم ما يلي «Please provide|القوائم المالية المدققة لعام النسخة|Please provide the audited financial|الرخصة التجارية النسخة)",
+      "why": "The figures inside the reply and its older versions, told again each time one of them is opened; by hand on this letter both open with all of them."
     }
   ]
 }

@@ -8,7 +8,6 @@ import NoteMark from '../../ui/NoteMark.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import PageSection from '../../PageSection.vue';
 import RowList from '../../legal/RowList.vue';
-import SaidLines from '../SaidLines.vue';
 import Tile from '../../layout/Tile.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -22,6 +21,8 @@ const props = defineProps({
     /** What `GET profile` answers. */
     profile: { type: Object, required: true },
 });
+/** The part that is read under it. */
+const part = defineModel('part', { type: String, default: null });
 const { t, tn, locale } = useI18n();
 const know = useKnow();
 const { company } = useStrategyView();
@@ -56,7 +57,7 @@ const BLOCKS = { verified_internal: 'proven', owner_stated: 'said', observed_pub
 const parts = computed(() => know.optionsOf('sections').filter(({ value }) => !props.profile.withheld.includes(value)).map(({ value, label }) => {
     const said = props.profile.sections[value] ?? [];
 
-    return { key: value, name: label, held: n(said.length), says: said.length === 0 ? t('strategy.know.sections.missing') : '', blocks: said.map(({ standing }) => BLOCKS[standing]).sort(), to: null };
+    return { key: value, name: label, held: n(said.length), says: said.length === 0 ? t('strategy.know.sections.missing') : (how.value.sections.find(({ section }) => section === value)?.open ?? []).map((kind) => t(`strategy.know.sections.open.${kind}`)).join(' '), blocks: said.map(({ standing }) => BLOCKS[standing]).sort() };
 }).sort((one, other) => (other.blocks.length > 0) - (one.blocks.length > 0)));
 const legend = computed(() => ['proven', 'said', 'found', 'guess', 'open'].filter((key) => parts.value.some(({ blocks }) => blocks.includes(key))).map((key) => ({ key, name: word(`blocks.${key}`) })));
 
@@ -66,8 +67,6 @@ const ready = computed(() => how.value.ready_for.map((one) => ({
 const doubles = computed(() => props.profile.doubles.map(({ by, number, ids }) => ({
     key: `${by}-${number}`, name: word(`double.${by}`, { number: asWritten(number) }), about: [word('doubleNote')], ids,
 })));
-/** A part with nothing in it is listed with the parts. Here stands what is wrong with what is written. */
-const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missing'));
 </script>
 
 <template>
@@ -75,7 +74,7 @@ const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missin
     <template #lead="{ grips }">
       <Tile rank="lead" :title="word('title')" :wide="12" :grips="grips">
         <p class="share"><b class="num">{{ shareOf(how.percent, locale) }}</b><span>{{ isolateFigures(word('parts', { there: n(how.sections_there), of: n(how.sections_asked) })) }}</span></p>
-        <KnownParts :parts="parts" :legend="legend" :label="word('title')" />
+        <KnownParts v-model="part" :parts="parts" :legend="legend" :label="word('title')" />
         <template #foot><p class="lines">{{ isolateFigures(lines.join(' ')) }}</p></template>
       </Tile>
     </template>
@@ -90,8 +89,6 @@ const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missin
       <template #within="{ row }"><p class="ways"><router-link v-for="(id, index) in row.ids" :key="id" :to="`/strategy/brands?tab=offers&offer=${id}`">{{ word('doubleOpen', { n: n(index + 1) }) }}</router-link></p></template>
     </RowList>
   </PageSection>
-
-  <PageSection v-if="gaps.length > 0" :title="t('strategy.parts.gaps')"><SaidLines :said="gaps" /></PageSection>
 </template>
 
 <style scoped>

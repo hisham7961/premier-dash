@@ -9,6 +9,7 @@ import { useRoute } from 'vue-router';
 import FigureText from '../../../components/ui/FigureText.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import SkillNames from '../../../components/workforce/academy/SkillNames.vue';
 import TaskArc from '../../../components/marks/TaskArc.vue';
@@ -63,6 +64,7 @@ const open = (key) => {
 <template>
   <WorkforcePage :title="title" :subtitle="subtitle">
     <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :rows="[220, 180]" @retry="again" /></template>
       <div v-if="trial" class="trial">
         <Gripping :wide="7" :rows="[220, 180]" :form="trial.is_whole && !runs ? 'step' : 'plain'">
           <template #lead="{ grips }">
