@@ -599,6 +599,11 @@
       "page": "strategy\\.decisions",
       "what": "^POST /strategy/companies/\\d+/views\\?",
       "why": "The same view kept in the same words; the tour comes to the star on another page of the centre first."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "^POST /strategy/companies/\\d+/officer/mandates/\\d+/(approve|refuse)\\?",
+      "why": "The same answers to the same mandate with its fingerprint; the tour sends each form once and does so on the opening of one day."
     }
   ]
 }
