@@ -85,6 +85,8 @@ for (const [name, says, acts] of [
     test(`an account that is "${name}" says how it does and the one next step`, async () => {
         for (const locale of ['en', 'ar']) {
             const page = await open(`${HERE}/accounts/${ACCOUNTS[name]}`, {}, { locale });
+            // What ends an account stands with what is rarely done, behind one button that names it.
+            if (acts.some((act) => ['Pause', 'Disconnect', 'Stop reading'].includes(act)) && locale === 'en') await page.click(`More: ${name}`);
             const said = read(page);
             assert.doesNotMatch(said, CODES);
             if (locale === 'en') [says, ...acts].forEach((text) => assert.ok(said.includes(text), `${name}: ${text}\n${said.slice(0, 1500)}`));
@@ -172,7 +174,7 @@ test('a row that was not taken in is told in words and can be left out with a re
     const page = await open(`${HERE}/accounts/${id}?part=refused`, { [`POST ${at}refused-rows/${row.id}/give-up`]: ({ body }) => { sent = body; return { data: row }; } });
     assert.match(read(page), /Total: Something it cannot do without is not told/);
     assert.doesNotMatch(read(page), CODES);
-    await page.click('Leave out');
+    await page.click(`Leave out: ${row.key}`);
     await page.fill('Why', 'An order of the staff');
     await page.click('Leave out', { nth: -1 });
     assert.deepEqual(sent, { why: 'An order of the staff' });
@@ -356,7 +358,7 @@ test('a word a source uses and nobody described is told, and what it means goes 
         [`${at}builder/proposals/9`]: { data: null }, [`${at}builder/beginnings`]: { data: [] },
     });
     for (const words of ['What nobody has described', 'SENT!', 'Orders of a store', 'the next version of the connector reads it']) assert.ok(read(page).includes(words), words);
-    await page.click('Say what it means');
+    await page.click('Say what it means: SENT!');
     // What is nearly the same word is offered and not taken: a person looks at it.
     assert.match(read(page), /Look whether it is meant/);
     await page.click('Take it into the next version');
