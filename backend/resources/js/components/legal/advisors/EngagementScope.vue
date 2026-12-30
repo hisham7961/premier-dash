@@ -4,6 +4,7 @@
  * says nothing about the rest, and the rest is what somebody who hands out access has to know.
  */
 import { computed } from 'vue';
+import HeldMark from '../../marks/HeldMark.vue';
 import OpenableName from '../../OpenableName.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -42,7 +43,7 @@ const sides = computed(() => [
       <h3>{{ side.title }}</h3>
       <ul v-if="side.parts.length > 0">
         <li v-for="part in side.parts" :key="part.key">
-          <i class="scope__mark" :class="`scope__mark--${over ? 'was' : side.key}`" aria-hidden="true" />
+          <HeldMark :look="over ? 'closed' : side.key" />
           <OpenableName v-if="part.open && pages[part.key]" :to="pages[part.key]">{{ part.name }}</OpenableName>
           <span v-else>{{ part.name }}</span>
         </li>
@@ -56,10 +57,7 @@ const sides = computed(() => [
 .scope { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-5); }
 .scope h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-head); color: var(--text-2); }
 .scope ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.scope li { display: grid; grid-template-columns: var(--space-4) minmax(0, 1fr); align-items: center; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-head); }
-/* The same marks as in the list of engagements: whole where it may be given, a ring where it stays closed. */
-.scope__mark { inline-size: var(--space-4); block-size: var(--space-4); border-radius: var(--corner-pill); background: var(--orchid-hue); }
-.scope__mark:is(.scope__mark--closed, .scope__mark--was) { inline-size: var(--space-2); block-size: var(--space-2); justify-self: center; background: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+.scope li { display: grid; grid-template-columns: var(--space-5) minmax(0, 1fr); align-items: center; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-head); }
 .scope a { color: inherit; font-weight: var(--weight-name); text-underline-offset: 3px; }
 .scope p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 </style>

@@ -7,8 +7,8 @@
  * `engagements`: { key, name, to, about, days, far, waits, isPlan, areas, opens, copies }.
  */
 import { computed } from 'vue';
+import HeldMark from '../../marks/HeldMark.vue';
 import OpenableName from '../../OpenableName.vue';
-import { fillOf } from '../../charts/looks.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { formatNumber } from '../../../lib/format.js';
@@ -64,10 +64,7 @@ const number = (n) => formatNumber(n + 1, { locale: locale.value });
           <tr v-for="row in group.rows" :key="row.key">
             <th scope="row">{{ row.name }}</th>
             <td v-for="one in engagements" :key="one.key" :class="{ 'is-quiet': near !== null && near !== one.key }" @pointerenter="near = one.key">
-              <svg viewBox="0 0 20 20" class="given__mark" aria-hidden="true">
-                <circle v-if="look(one, row) === 'closed'" cx="10" cy="10" r="4" class="given__ring" />
-                <circle v-else cx="10" cy="10" r="8" :fill="look(one, row) === 'ahead' ? fillOf('hatch', 'orchid') : 'var(--orchid-hue)'" />
-              </svg>
+              <HeldMark :look="look(one, row)" />
               <span class="sr-only">{{ t(SAYS[look(one, row)]) }}</span>
             </td>
           </tr>
@@ -76,7 +73,7 @@ const number = (n) => formatNumber(n + 1, { locale: locale.value });
     </div>
     <ul class="given__key" aria-hidden="true">
         <li v-for="key in looks" :key="key">
-          <svg viewBox="0 0 20 20" class="given__mark"><circle v-if="key === 'closed'" cx="10" cy="10" r="4" class="given__ring" /><circle v-else cx="10" cy="10" r="8" :fill="key === 'ahead' ? fillOf('hatch', 'orchid') : 'var(--orchid-hue)'" /></svg>{{ t(SAYS[key]) }}
+          <HeldMark :look="key" />{{ t(SAYS[key]) }}
         </li>
     </ul>
   </div>
@@ -106,8 +103,6 @@ const number = (n) => formatNumber(n + 1, { locale: locale.value });
 .given__col { inline-size: var(--space-7); }
 .given td, .given th[scope='col'] { text-align: center; }
 .given tbody tr + tr > * { border-block-start: 1px solid var(--line); }
-.given__mark { display: inline-block; inline-size: var(--space-5); block-size: var(--space-5); vertical-align: middle; }
-.given__ring { fill: none; stroke: var(--text-3); stroke-width: 1.5; }
 .given__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-0); color: var(--text-2); }
 .given__key li { display: inline-flex; align-items: center; gap: var(--space-1); }
 /* Under the first table the numbers are over the same columns already. */

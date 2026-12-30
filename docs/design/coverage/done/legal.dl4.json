@@ -135,7 +135,20 @@
     "rethought": {
       "by": "dl4",
       "on": "2026-12-30",
-      "why": "The box keeps its place over the notes; each note hangs on a line whose hue says whether we or the adviser wrote it, and the ground is that of its piece"
+      "why": "It was a framed section between two others; it lies on its piece now, before the notes it adds to",
+      "question": "What do I want the other side to read about this engagement?",
+      "leads": "The box to write in, and who may read what is written stands beside its button"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/LinkOnce": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Stands over whatever page made the link until it is put away, for it cannot be shown a second time"
     },
     "seen": {
       "by": "dl4",
@@ -334,6 +347,17 @@
       "by": "dl4",
       "on": "2026-12-30",
       "why": "The row of the four pages holds in its slot what narrows the list of the open one, so that no second row stands over the answer."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/HeldMark": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "New: whole where something is open to somebody, hatched where it will be, a small ring where it stays closed; one mark for the matrix and for the page of an engagement"
     },
     "seen": {
       "by": "dl4",
@@ -568,6 +592,50 @@
       "part:legal/expansion/WhatFollows": "One story, a place a part of its thread, with the act of the place at its name",
       "steps:NextSteps": "Remarks in the order they matter, four of them first, each with its grounds folded",
       "steps:PlaceAnswer": "The steps of leaving a place, numbered in the order they are done, within the opened answer"
+    }
+  },
+  "web:legal.pack": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which version of this law holds today, what replaces it and when, and what does the next one still wait for?",
+      "leads": "Every version along the days it covers, under the word for where the law stands; the next step of the version in hand is on lime for whoever takes it, and where none is in hand what the trial of the open one showed stands there",
+      "why": "A table named the days, a list of eight steps ran down half a window, and the button for the next one hung in the middle of it. Days are drawn now, the way runs along one line, and what is asked for stands in the first window."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.law.raisePair": "Which rule stays, which goes with it and what both ask for, then why; that nothing merges before a second person agreed stands beside the button",
+      "dialog:legal.law.mergeThem": {
+        "words": "Names both rules under the title; a remark is all it asks for",
+        "looked": "dl4 read it in the code of the part; no pair is on record in the invented world"
+      },
+      "dialog:legal.law.keepApart": {
+        "words": "Names both rules and asks why they stay two",
+        "looked": "dl4 read it in the code of the part; no pair is on record in the invented world"
+      },
+      "dialog:legal.law.takeBack": "Names both rules; a reason may be given and need not be",
+      "dialog:legal.law.newVersion": "Opened from lime where nothing is written yet: name and days first, then what changes in both languages",
+      "dialog:legal.law.newFrom": "Says which version it starts from and which law it belongs to, with name and days in one row",
+      "dialog:legal.source.correctOf@PackPage": "The same fields as a new one with what is held filled in, under the name of the law",
+      "dialog:legal.law.withdrawOf": "Names the version and the law, asks why, and says that duties resting on it are looked at again",
+      "filter:PackChanges": "The version it is held against stands at the head of what it changes and nowhere else",
+      "steps:PathSteps": "No list any more: eight stations on one line, done, next and still ahead, each with who and when",
+      "part:legal/law/PackEffect": "What it is worked out on stands above the button; the answer takes its place, a company under the other",
+      "part:legal/law/PackInForce": {
+        "words": "The rules that hold today on one piece, for somebody who is not shown how a version is made",
+        "looked": "dl4 read it in the code of the part; the adviser of the invented world is not given this law and is told so"
+      },
+      "part:legal/law/PackRules": "Each rule with its kind, its cases and what it lacks, beside what trying the version out showed",
+      "part:legal/law/RulePairs": {
+        "words": "Last on the page, with what counting two as one means under its title",
+        "looked": "dl4, as the owner, on the law of sales tax by place"
+      },
+      "part:legal/law/TriedOut": "Its verdict is large, each case a dot and a wrong one a ring; coral where one is wrong, amber where it is out of date, teal where all of it is right",
+      "part:legal/law/NextStep": "New: the sentence of the server for the next step on lime with its button, or on graphite with whose step it is",
+      "part:legal/law/VersionsAlong": "New: whole where a version holds, hatched where it is being prepared, an outline up to the day another took its place"
     }
   },
   "web:legal.product": {

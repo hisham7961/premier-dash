@@ -5,7 +5,7 @@
  * it; time runs from left to right in both languages.
  *
  * `items`: { key, name, to, under, underTo, from, until, looks: standing|not_begun|over, says, days, note, hue, group }. `until` may be missing: it runs
- * to the edge. `says` stands over the days where the state wants a word, and `days` in
+ * to the edge. Without `from` nothing is drawn. `isOpen` marks the one the page has open. `says` stands over the days where the state wants a word, and `days` in
  * their place where what was drawn is not what was agreed. The slot `act` holds what can be done about one. Where
  * `group` is another than in the row before, its name stands over the row: an engagement and the licence it rests on are read on one measure.
  */
@@ -32,7 +32,7 @@ const dayOf = (value) => Math.round(Date.parse(`${value}T00:00:00Z`) / 86_400_00
 const now = computed(() => dayOf(props.today));
 /** At the most a half year is told of what is behind: how long somebody has been here already says less than what is left. */
 const BEHIND = 180;
-const first = computed(() => Math.max(now.value - BEHIND, Math.min(now.value - 14, ...props.items.map(({ from }) => dayOf(from)))));
+const first = computed(() => Math.max(now.value - BEHIND, Math.min(now.value - 14, ...props.items.filter(({ from }) => from).map(({ from }) => dayOf(from)))));
 const last = computed(() => Math.max(now.value + 60, ...props.items.filter(({ until }) => until).map(({ until }) => dayOf(until))) + 4);
 const at = (day) => ((Math.min(last.value, Math.max(first.value, day)) - first.value) / (last.value - first.value)) * 100;
 const stem = computed(() => at(now.value));
@@ -49,7 +49,7 @@ const months = computed(() => {
 });
 
 const rows = computed(() => props.items.map((one, n) => {
-    const [from, until] = [dayOf(one.from), one.until ? dayOf(one.until) : last.value];
+    const [from, until] = [one.from ? dayOf(one.from) : NaN, one.until ? dayOf(one.until) : last.value];
     const parts = one.looks === 'standing'
         ? [{ key: 'gone', x: at(from), to: stem.value }, { key: 'left', x: stem.value, to: at(until) }]
         : [{ key: one.looks === 'not_begun' ? 'ahead' : 'over', x: at(from), to: at(until) }];
@@ -75,12 +75,12 @@ const rows = computed(() => props.items.map((one, n) => {
     </p>
     <ol :aria-label="label">
       <li
-        v-for="row in rows" :key="row.key" :class="{ 'holds--heads': row.heads, 'is-quiet': near !== null && near !== row.key }"
+        v-for="row in rows" :key="row.key" :class="{ 'holds--heads': row.heads, 'is-open': row.isOpen, 'is-quiet': near !== null && near !== row.key }"
         @pointerenter="near = row.key" @pointerleave="near = null" @focusin="near = row.key" @focusout="near = null"
       >
         <p v-if="row.heads" class="holds__group">{{ row.heads }}</p>
         <div class="holds__name">
-          <OpenableName :to="row.to" class="holds__to"><bdi>{{ row.name }}</bdi></OpenableName>
+          <OpenableName :to="row.to" class="holds__to" :aria-current="row.isOpen ? 'true' : undefined"><bdi>{{ row.name }}</bdi></OpenableName>
           <OpenableName v-if="row.underTo" :to="row.underTo" class="holds__under holds__under--to">{{ row.under }}</OpenableName>
           <span v-else-if="row.under" class="holds__under">{{ row.under }}</span>
           <span v-if="row.note" class="holds__under holds__note">{{ row.note }}</span>
@@ -105,6 +105,7 @@ const rows = computed(() => props.items.map((one, n) => {
 .holds p { margin: 0; }
 .holds li, .holds__measure { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); align-items: center; }
 .holds li { padding-block: var(--space-3); transition: opacity var(--time-quick); }
+.is-open .holds__to { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .holds li.is-quiet { opacity: 0.5; }
 .holds p.holds__group { grid-column: 1 / -1; margin-block: var(--space-2) var(--space-1); font-size: var(--type-1); color: var(--text-2); }
 .holds--heads .holds__lane { grid-row: 3; }
