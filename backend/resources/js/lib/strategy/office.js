@@ -4,6 +4,7 @@
 import { decimalsOf } from '../money.js';
 import { formatBucket, formatDate, formatList, formatNumber } from '../format.js';
 import { unavailableText } from '../metric.js';
+import { daysIn } from '../intl.js';
 
 /** The rhythms, in the order the server keeps them. A critical event has none. */
 export const RHYTHMS = ['daily', 'weekly', 'monthly', 'quarterly', 'annual'];
@@ -71,8 +72,8 @@ export function lineOf(points, grain, t, locale) {
 }
 
 /** Sunday is 0, as the server counts them. The first of January 2023 was one. */
-export const weekdayName = (day, locale, long = true) => new Intl.DateTimeFormat(locale, { weekday: long ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + day)));
-export const monthName = (month, locale) => new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, month - 1, 1)));
+export const weekdayName = (day, locale, long = true) => daysIn(locale, { weekday: long ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + day)));
+export const monthName = (month, locale) => daysIn(locale, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, month - 1, 1)));
 /** An hour of a clock, as every clock of the application is written. */
 export const hourName = (hour) => `${String(hour).padStart(2, '0')}:00`;
 

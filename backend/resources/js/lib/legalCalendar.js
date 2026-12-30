@@ -4,6 +4,8 @@
  * A date here is a day on a calendar and never an instant, so everything is reckoned in UTC and
  * nothing moves with the clock of the reader's machine.
  */
+import { daysIn } from './intl.js';
+
 const at = (on) => new Date(`${on}T00:00:00Z`);
 const iso = (date) => date.toISOString().slice(0, 10);
 
@@ -70,7 +72,7 @@ export function weeksOf(month) {
 
 /** The name of a weekday, 1 for Monday to 7 for Sunday, as the server numbers them. */
 export function weekdayName(day, locale, width = 'long') {
-    return new Intl.DateTimeFormat(locale, { weekday: width, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
+    return daysIn(locale, { weekday: width, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
 }
 
 /** The weekday a date falls on, by name. */

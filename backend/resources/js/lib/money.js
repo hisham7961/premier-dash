@@ -8,6 +8,8 @@
  * browser — the API is the single source of every figure.
  */
 
+import { numbersIn } from './intl.js';
+
 /** Split "−1234.5" into sign and absolute digits without touching Number. */
 function splitSign(decimal) {
     const text = String(decimal ?? '').trim();
@@ -68,10 +70,20 @@ function incrementDigits(digits) {
     return '1' + out.join('');
 }
 
+/** What a language writes between the thousands, and before what is less than one: every amount wants both, so they are asked for once. */
+const separators = new Map();
+function separatorsOf(locale) {
+    if (!separators.has(locale)) {
+        const written = (type, number, options) => numbersIn(locale, options).formatToParts(number).find((part) => part.type === type)?.value;
+        separators.set(locale, { group: written('group', 1234567, { useGrouping: true }) ?? ',', decimal: written('decimal', 1.5) ?? '.' });
+    }
+
+    return separators.get(locale);
+}
+
 /** Group the integer part in threes, using the locale's own separators. */
 function groupDigits(intDigits, locale) {
-    const parts = new Intl.NumberFormat(locale, { useGrouping: true }).formatToParts(1234567);
-    const group = parts.find((p) => p.type === 'group')?.value ?? ',';
+    const { group } = separatorsOf(locale);
 
     let out = '';
     for (let i = 0; i < intDigits.length; i += 1) {
@@ -82,10 +94,7 @@ function groupDigits(intDigits, locale) {
     return out;
 }
 
-function decimalSeparator(locale) {
-    const parts = new Intl.NumberFormat(locale).formatToParts(1.5);
-    return parts.find((p) => p.type === 'decimal')?.value ?? '.';
-}
+const decimalSeparator = (locale) => separatorsOf(locale).decimal;
 
 /**
  * Format a decimal string for display.
