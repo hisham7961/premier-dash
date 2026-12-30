@@ -71,7 +71,7 @@ export default {
     emergency: {
         subtitle: 'Put work to rest and let it go on. Nothing is deleted by it, and every other center goes on.',
         standing: 'What rests now', nothingRests: 'Nothing rests. Every employee at work may work.', before: 'What rested before',
-        put: 'Put to rest', putNote: 'You read first what would stand still. It takes your password.', noneOf: 'Of these there is none to pause now: {names}.', restsAlready: 'It rests already.', stopOffice: 'Stop the office', kept: 'Task no. {n}, about a record that is not open to you',
+        put: 'Put to rest', putLead: 'What should stop?', allRun: 'All of them run.', othersRun: 'Whatever says nothing runs.', putNote: 'You read first what would stand still. It takes your password.', noneOf: 'Of these there is none to pause now: {names}.', restsAlready: 'It rests already.', stopOffice: 'Stop the office', kept: 'Task no. {n}, about a record that is not open to you',
         scopes: {
             office: { name: 'The whole office', says: 'A pause can be lifted by whoever may set one. A stop is lifted only by somebody who governs, with a reason.', act: 'Pause the office' },
             department: { name: 'A department', says: 'Its employees, and the departments below it.', act: 'Choose a department', none: 'No department to pause.' },
@@ -87,6 +87,7 @@ export default {
         turnOn: 'Turn on', turnOff: 'Turn off', turnOnTitle: 'Turn on: {name}?', turnOffTitle: 'Turn off: {name}?', turnOnBody: 'Work may use it again from its next step on.', turnOffBody: 'No new call is made. What was sent already is billed.', why: 'Reason', turned: 'Done.',
     },
     hold: {
+        details: 'Details',
         number: 'No. {n}', askedBy: 'Asked for by {name}, {when}', askedByNobody: 'Asked for {when}', still: { one: 'One piece of work has not ended its step yet', other: '{n} pieces of work have not ended their step yet' },
         inFlight: '{amount} is held for calls that were sent already', confirmed: 'Confirmed {when}', liftedBy: 'Let go on by {name}, {when}', liftedByNobody: 'Let go on {when}', lift: 'Let it go on',
         liftedElsewhere: 'This holds for every office. It is lifted by whoever administers the center.', liftedByWhoGoverns: 'Somebody who governs the office lifts this.', liftedByOthers: 'Somebody else lifts this.',

@@ -1,5 +1,5 @@
 <script setup>
-/* What waits for a second person. Whoever asked cannot answer it themselves. */
+/* What waits for a second person, in the piece its page gives it: on lime for whoever may answer. Whoever asked cannot answer it themselves. */
 import { computed } from 'vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate } from '../../../lib/format.js';
@@ -14,22 +14,23 @@ const about = computed(() => [sentenceOf(props.request.what.title, locale.value)
 
 <template>
   <div class="request" role="status">
-    <div class="request__what">
-      <strong>{{ about }}</strong>
-      <span>{{ t('enterprise.ties.askedBy', { name: request.by ?? t('enterprise.ties.somebody'), day: formatDate(request.at, locale) }) }}</span>
-      <bdi v-if="request.why">{{ request.why }}</bdi>
-      <slot />
+    <p class="request__what">{{ about }}</p>
+    <slot />
+    <p v-if="request.why" class="request__why"><span><bdi><q>{{ request.why }}</q></bdi></span></p>
+    <p>{{ t('enterprise.ties.askedBy', { name: request.by ?? t('enterprise.ties.somebody'), day: formatDate(request.at, locale) }) }}</p>
+    <div v-if="request.may_answer" class="request__acts">
+      <UiButton variant="primary" @click="$emit('approve', request)">{{ t('enterprise.ties.approve.act') }}</UiButton>
+      <UiButton variant="secondary" @click="$emit('refuse', request)">{{ t('enterprise.ties.refuse.act') }}</UiButton>
     </div>
-    <template v-if="request.may_answer">
-      <UiButton size="sm" @click="$emit('approve', request)">{{ t('enterprise.ties.approve.act') }}</UiButton>
-      <UiButton size="sm" variant="secondary" @click="$emit('refuse', request)">{{ t('enterprise.ties.refuse.act') }}</UiButton>
-    </template>
-    <span v-else class="request__quiet">{{ t(request.is_mine ? 'enterprise.ties.waitsForOther' : 'enterprise.ties.notYours') }}</span>
+    <p v-else class="request__other">{{ t(request.is_mine ? 'enterprise.ties.askedYourself' : 'enterprise.ties.notYours') }}</p>
   </div>
 </template>
 
 <style scoped>
-.request { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); }
-.request__what { flex: 1 1 260px; display: grid; gap: var(--space-1); min-width: 0; line-height: var(--leading-body); }
-.request__what span, .request__quiet { font-size: var(--type-1); color: var(--text-muted); }
+.request { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.request p { margin: 0; overflow-wrap: anywhere; }
+.request .request__what { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.request .request__why { font-size: var(--type-2); }
+.request__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
+.request__other { font-weight: var(--weight-name); }
 </style>

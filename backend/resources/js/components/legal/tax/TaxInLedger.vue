@@ -54,7 +54,7 @@ const why = computed(() => {
 </script>
 
 <template>
-  <RecordHead :level="3" :name="row.name" :under="row.kind ? inLocale(row.kind, 'label', locale) : null" :figure-label="word('outstanding')" :told="told">
+  <RecordHead :level="2" :name="row.name" :under="row.kind ? inLocale(row.kind, 'label', locale) : null" :figure-label="word('outstanding')" :told="told">
     <template #figure><FigureText :metric="row.outstanding" /></template>
     <template v-if="may" #acts><UiButton size="sm" @click="act.pay(row)">{{ t('legal.taxLedger.pay.record') }}</UiButton></template>
   </RecordHead>

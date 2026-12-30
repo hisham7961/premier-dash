@@ -9,12 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/formats.dart';
 import '../../../../core/money.dart' show Decimal, MoneyFormat;
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/duties.dart' as duties;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
-import '../../legal/compliance_pieces.dart';
 import '../parts/figures.dart' show daysNamed;
 import '../parts/project.dart' show amountSaid;
 import '../parts/said.dart';
@@ -45,34 +43,6 @@ const life = [
   'closed',
   'outcome_measured',
 ];
-
-const _signals = <String, Map<String, Signal>>{
-  'decision': {
-    'open': Signal.warning,
-    'under_review': Signal.info,
-    'awaiting_approval': Signal.info,
-    'approved': Signal.positive,
-    'rejected': Signal.warning,
-    'in_progress': Signal.info,
-    'reopened': Signal.warning,
-  },
-  'session': {'asked': Signal.info, 'sitting': Signal.info, 'failed': Signal.danger},
-  'request': {'pending': Signal.info, 'approved': Signal.positive, 'rejected': Signal.warning},
-  'version': {
-    'waiting': Signal.info,
-    'approved': Signal.positive,
-    'refused': Signal.warning,
-    'void': Signal.warning,
-  },
-  'outcome': {'as_expected': Signal.positive, 'better': Signal.positive, 'worse': Signal.warning},
-  'lesson': {'proposed': Signal.info, 'approved': Signal.positive},
-  'calibration': {'suggested': Signal.info, 'in_force': Signal.warning},
-  'mark': {'useful': Signal.positive, 'wrong': Signal.warning},
-};
-
-/// A state as a chip, said by the server ([words]) or by its code. [of] is what it is a state of.
-Widget stateChip(String of, Object? state, String words) =>
-    StateChip(words, _signals[of]![state] ?? Signal.none);
 
 /// Where a meeting can stand, in the order it goes through them.
 const sessionStates = ['asked', 'sitting', 'heard', 'failed'];
@@ -231,29 +201,6 @@ class BoardWords {
   String basis(Object? code) => strings('strategy.parts.project.bases.$code');
 }
 
-/// Labels with what they say. One that says nothing is left out, a [note] stands under what it is about.
-class BoardFacts extends StatelessWidget {
-  const BoardFacts(this.facts, {super.key});
-
-  final List<({String label, String? value, String? note})> facts;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final fact in facts)
-        if (fact.value case final value? when value.isNotEmpty) ...[
-          FactRow(fact.label, value: value),
-          if (fact.note case final words? when words.isNotEmpty)
-            ProseText(words, style: Theme.of(context).textTheme.bodySmall),
-        ],
-    ],
-  );
-}
-
-({String label, String? value, String? note}) fact(String label, String? value, [String? note]) =>
-    (label: label, value: value, note: note);
-
 /// Parts of a page under one another, as far apart as the parts of the frame.
 class BoardParts extends StatelessWidget {
   const BoardParts(this.parts, {super.key, this.spacing = 14});
@@ -264,19 +211,6 @@ class BoardParts extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: spacing, children: parts);
-}
-
-/// One region of a record under its name.
-class BoardCard extends StatelessWidget {
-  const BoardCard({super.key, required this.title, this.note, required this.children});
-
-  final String title;
-  final String? note;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) =>
-      SectionCard(title: title, subtitle: note, child: BoardParts(children, spacing: 10));
 }
 
 /// Quiet words about what stands above them.

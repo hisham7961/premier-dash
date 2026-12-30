@@ -51,6 +51,7 @@ import { useNarrow } from '../../composables/useNarrow.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
+import { calledBy } from '../../lib/bilingual.js';
 import { inView } from '../../lib/share.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDateTime, formatAge, formatNumber, formatList } from '../../lib/format.js';
@@ -525,7 +526,7 @@ onMounted(async () => {
                                 <p>{{ t(`admin.sync.control.${action.key}`) }}</p>
                                 <p class="quiet">{{ t(`admin.sync.control.${action.key}Hint`) }}</p>
                             </div>
-                            <UiButton size="sm" :loading="running" :disabled="!!activeRun" :aria-label="t(`admin.sync.control.${action.key}`)" @click="control(action)">{{ t('admin.sync.control.start') }}</UiButton>
+                            <UiButton size="sm" :loading="running" :disabled="!!activeRun" :aria-label="calledBy(t('admin.sync.control.start'), t(`admin.sync.control.${action.key}`))" @click="control(action)">{{ t('admin.sync.control.start') }}</UiButton>
                         </li>
                     </ul>
                     <template #foot><p class="quiet">{{ t('admin.sync.control.body') }}</p></template>

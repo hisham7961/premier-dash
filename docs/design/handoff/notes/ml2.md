@@ -19,3 +19,11 @@ SourcesScreen: read in time over the lanes (`laneOf`, `ReadingLane`), the change
 Pictures: `phone.sh ml2 draw '/legal/rules,/legal/jurisdictions,/legal/sources,/legal/rules/versions/1,/legal/jurisdictions/1,/legal/sources/1'`.
 
 A row whose words may be none gives `about: words.ifAny` and not an empty text, or its name stands too high. A panel without a title of its own inside `PartOfPlace` is `RowsCard(title: null)`.
+
+**The changed text, activities and monitoring**
+- ChangeScreen (`change_screen.dart`, `change_steps.dart`, `changed_text.dart`): change 1 waits, change 2 is accepted; without the right to decide there is no lime.
+- IndustriesScreen, IndustryCoverageScreen, MonitoringScreen: company 1 has records, the company they open on has none; both are worth a look.
+- SubjectScreen and an earlier look are one part, `LookInFull` in `look_pieces.dart`: `/legal/monitoring?entity=1&subject=missing_invoices` has looks before the last, `subject=tax_thresholds` one that could not see everything.
+- DiscoveryScreen: `AnswerBand` (`kit/draw/law.dart`) leads and stands in every row; `_CutBy` cuts the same answers by place, company or activity; a place with several companies opens on them, narrowing the page to a place is the pick in the head. `openDuties` opens the duties of a company there.
+- PresenceScreen: `Stays` (same file) on the lead, the country whose answer waits on lime (amber where the reader cannot ask), its records in a panel. `/legal/cross-border/presence?entity=1` has two, the company it opens on none. `AnswerRow(isBare: true)` is the answer on a tile of its own; CrossingScreen, AgreementScreen and TaxStandingScreen still use it as a row.
+- Not seen for both: a tablet for PresenceScreen, the first day, several countries at once.

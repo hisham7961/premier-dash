@@ -32,6 +32,8 @@ const say = (key, words) => t(`workforce.cost.budgets.${key}`, words);
 
 /** What is left of every budget in force, each by its own name, on one measure. */
 const standing = computed(() => now.value.in_force.flatMap((budget) => budget.standing.map((one) => ({ ...one, budget: budget.id, name: budget.name, name_ar: budget.name_ar }))));
+/** What the whole office may spend in a month is the measure of a budget that waits for its yes. */
+const ofOffice = computed(() => now.value.in_force.find(({ scope }) => scope === 'office')?.in_dollars.month ?? null);
 const amountOf = ({ money, currency }) => listed(['month', 'day', 'run'].filter((window) => money[window] !== null).map((window) => say('amount', { amount: written(money[window], currency, locale.value), window: t(`workforce.cost.windows.${window}`) })), locale.value) || null;
 /** Lime is for whoever can say yes to one of them now. */
 const mayDecide = computed(() => now.value.waiting.some(({ may }) => may.includes('approve')));
@@ -88,11 +90,11 @@ async function send(body) {
             <LimitsDrawn :limits="standing" />
           </Tile></template>
           <template v-if="now.waiting.length > 0" #beside="{ grips }"><Tile v-bind="onSignal(mayDecide)" :title="say('waiting')" :grips="grips">
-            <ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" told @act="(what) => act(what, one)" /></ul>
+            <ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" :office="one.scope === 'office' ? null : ofOffice" told @act="(what) => act(what, one)" /></ul>
           </Tile></template>
         </Gripping>
         <template v-else>
-          <Tile v-if="now.waiting.length > 0" v-bind="onSignal(mayDecide)" :title="say('waiting')"><ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" told @act="(what) => act(what, one)" /></ul></Tile>
+          <Tile v-if="now.waiting.length > 0" v-bind="onSignal(mayDecide)" :title="say('waiting')"><ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" :office="one.scope === 'office' ? null : ofOffice" told @act="(what) => act(what, one)" /></ul></Tile>
           <WorkforceRegion :title="say('inForce')" :is-empty="() => true" :empty="say('none')" />
         </template>
         <!-- What each of them allows, whom it pays and who decided it: opened where one is to be changed. -->

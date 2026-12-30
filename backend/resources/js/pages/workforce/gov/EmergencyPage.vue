@@ -5,16 +5,17 @@
  * everything is for whoever reaches every office, and is asked for and lifted for all of them together.
  */
 import { computed, ref } from 'vue';
+import FigureText from '../../../components/ui/FigureText.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import HoldRow from '../../../components/workforce/gov/HoldRow.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PutToRest from '../../../components/workforce/gov/PutToRest.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RestDialog from '../../../components/workforce/shared/RestDialog.vue';
 import SwitchList from '../../../components/workforce/gov/SwitchList.vue';
-import UiButton from '../../../components/UiButton.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { heldAs, nameOf } from '../../../lib/workforce/gov.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -36,6 +37,9 @@ const now = computed(() => read.data.value?.data ?? null);
 const all = useWorkforceResource((ask) => ask('/emergency'), { of: 'center', ready: () => now.value?.everywhere === true });
 const overAll = computed(() => all.data.value?.data ?? null);
 const standing = computed(() => now.value.standing.map((one) => (one.office_id === null ? overAll.value?.standing.find(({ id }) => id === one.id) ?? one : one)));
+/** Whoever may put nothing to rest reads what rests alone. */
+const mayStop = computed(() => now.value.may.length > 0 || mayAll.value);
+const besideOf = computed(() => (mayStop.value ? 'beside' : 'default'));
 const isUnderWay = () => now.value?.standing.some(({ state }) => state === 'stopping') ?? false;
 useWhileUnderWay(isUnderWay, () => read.again());
 
@@ -78,14 +82,17 @@ function turn(one) {
 <template>
   <WorkforcePage :title="t('workforce.gov.pages.emergency')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="6">
+      <template #coming="{ state, closed, again: retry }"><PageComing :state="state" :told="closed" form="step" :rows="[300, 260]" @retry="retry" /></template>
       <div v-if="now" class="parts">
-        <WorkforceRegion :title="word('standing')" :quiet="standing.length === 0" :is-empty="() => standing.length === 0" :empty="word('nothingRests')">
-          <ul class="rows"><HoldRow v-for="one in standing" :key="one.id" :hold="one" @lift="lift(one)" /></ul>
-        </WorkforceRegion>
-        <PutToRest v-if="now.may.length > 0" :may="now.may" :standing="now.standing" @put="put" />
-        <WorkforceRegion v-if="mayAll" :title="word('everything')" :subtitle="word('everythingNote')">
-          <UiButton variant="danger" @click="put('everything', 'stop')">{{ word('stopEverything') }}</UiButton>
-        </WorkforceRegion>
+        <component :is="mayStop ? PutToRest : 'div'" v-bind="mayStop ? { may: now.may, standing: now.standing, all: mayAll } : {}" @put="put">
+          <template #[besideOf]="{ grips = {} } = {}">
+            <Tile v-if="standing.length > 0" hue="amber" :title="word('standing')" :grips="grips">
+              <p class="rests__n"><FigureText :metric="{ state: 'ok', value: String(standing.length) }" kind="count" /></p>
+              <ul class="rows"><HoldRow v-for="one in standing" :key="one.id" :hold="one" short @lift="lift(one)" /></ul>
+            </Tile>
+            <Tile v-else hue="teal" :title="word('standing')" :grips="grips"><p class="rests__none">{{ word('nothingRests') }}</p></Tile>
+          </template>
+        </component>
         <SwitchList v-if="now.switches.length > 0" :switches="now.switches" @turn="turn" />
         <FoldedPart v-if="now.before.length > 0" :label="word('before')"><ul class="rows"><HoldRow v-for="one in now.before" :key="one.id" :hold="one" /></ul></FoldedPart>
       </div>
@@ -96,7 +103,9 @@ function turn(one) {
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-5); }
+.parts { display: flex; flex-direction: column; gap: var(--space-4); }
 .parts > * { min-width: 0; }
 .rows { margin: 0; padding: 0; list-style: none; }
+.rests__n { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.rests__none { margin: auto 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 </style>

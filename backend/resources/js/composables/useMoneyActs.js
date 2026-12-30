@@ -1,4 +1,5 @@
 /* What a person decides about money that does not agree. Each is a form with a reason, and says what it does and what it does not. */
+import { inOneLine } from '../lib/bilingual.js';
 import { bothOf } from '../lib/enterprise/money.js';
 import { sentenceOf } from '../lib/strategy/words.js';
 import { useDialog } from './useDialog.js';
@@ -14,13 +15,13 @@ export function useMoneyActs(after) {
     const ask = (key, address, body = {}, more = {}) => dialog.ask({ title: word(`${key}.title`), action: word(`${key}.act`), body: word(`${key}.means`), said: word('kept'), fields: [why], send: (typed) => api.post(address, { ...body, ...typed }), ...more });
     const end = ({ kind, origin, key }) => ({ kind: kind.key, origin, key });
     const answer = (request, key, how, field) => dialog.ask({
-        title: word(`${key}.title`), action: word(`${key}.act`), body: word(`${key}.means`), said: word('kept'), fields: [field],
+        title: word(`${key}.title`), action: word(`${key}.act`), body: word(`${key}.means`), said: word('kept'), about: inOneLine([request.what, request.about].filter(Boolean).map(({ title }) => sentenceOf(title, locale.value)), locale.value), fields: [field],
         send: ({ note }) => api.post(`/cases/requests/${request.id}/${how}`, { seen_digest: request.digest, ...(note ? { note } : {}) }),
     });
 
     return {
         dialog,
-        accept: (one) => ask('accept', `/cases/${one.id}/accept`, { lock_version: one.lock_version }),
+        accept: (one) => ask('accept', `/cases/${one.id}/accept`, { lock_version: one.lock_version }, { about: one.about.key ? bothOf([one.about], locale.value) : null }),
         confirm: (tie) => ask('confirm', `/money/ties/${tie.id}/confirm`, {}, { about: bothOf([tie.from, tie.to], locale.value) }),
         undo: (tie) => ask('undo', `/money/ties/${tie.id}/undo`, {}, { about: bothOf([tie.from, tie.to], locale.value) }),
         /** @param {{ end: 'from'|'to' }} choice the other side, and which end of the way it is */
