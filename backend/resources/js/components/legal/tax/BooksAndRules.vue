@@ -3,7 +3,7 @@
  * One tax seen twice on one scale: what the books recorded of it stands solid, what the approved rules come to is hatched, because nobody
  * charged it. What the shorter one lacks to the longer is an open outline with the difference in it, or under both where it is narrow.
  *
- *     <BooksAndRules :rows="[{ key, name, metric, open }]" :gap="{ label, metric }" />
+ *     <BooksAndRules :rows="[{ key, name, metric, open }]" :gap="{ label, metric }" :led="metric" />
  *
  * A figure that is not known has a hatched stub without a size, and its word, or the words of the row (`said`).
  */
@@ -15,6 +15,8 @@ import Stretch from '../../marks/Stretch.vue';
 const props = defineProps({
     rows: { type: Array, required: true },
     gap: { type: Object, default: null },
+    /** The figure the piece leads with: the bar of the same one has its name alone, so that no figure stands twice in one piece. */
+    led: { type: Object, default: null },
     hue: { type: String, default: 'sky' },
 });
 
@@ -23,7 +25,9 @@ const most = computed(() => Math.max(...props.rows.map(({ metric }) => sizeOf(me
 const drawn = computed(() => props.rows.map((row) => {
     const size = sizeOf(row.metric);
 
-    return { ...row, isKnown: size !== null, share: size === null ? 0 : (size / most.value) * 100 };
+    const isLed = size !== null && isAvailable(props.led) && props.led.value === row.metric.value && props.led.currency === row.metric.currency;
+
+    return { ...row, isLed, isKnown: size !== null, share: size === null ? 0 : (size / most.value) * 100 };
 }));
 /** The shorter of two known ones, where the difference is large enough to be seen. */
 const short = computed(() => {
@@ -37,7 +41,7 @@ const short = computed(() => {
 <template>
   <div class="twice" :class="`hue-${hue}`">
     <div v-for="row in drawn" :key="row.key" class="twice__one">
-      <p class="twice__head"><span class="twice__name">{{ row.name }}</span><b class="twice__figure"><template v-if="row.said">{{ row.said }}</template><FigureText v-else :metric="row.metric" /></b></p>
+      <p class="twice__head"><span class="twice__name">{{ row.name }}</span><b class="twice__figure" :class="{ 'sr-only': row.isLed }"><template v-if="row.said">{{ row.said }}</template><FigureText v-else :metric="row.metric" /></b></p>
       <div class="twice__track" :style="{ '--share': `${row.share}%` }">
         <Stretch v-if="row.isKnown" class="twice__bar" :look="row.open ? 'open' : 'full'" :hue="hue" />
         <span v-if="row.key === short" class="twice__gap"><template v-if="row.share <= 45"><span>{{ gap.label }}</span> <b><FigureText :metric="gap.metric" /></b></template></span>

@@ -203,6 +203,7 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
 
         <LeadArea v-if="first" form="step" :label="first.name" :period="filingPeriodLabel(period, t)" :metric="first.outstanding" :finding="t('legal.taxLedger.balances.outstanding')">
           <BooksAndRules
+            :led="first.outstanding"
             :rows="[{ key: 'due', name: t('legal.taxLedger.balances.due'), metric: first.due, open: first.basis === 'worked_out' }, { key: 'paid', name: t('legal.taxLedger.balances.paid'), metric: first.paid, said: nonePaid(first) }]"
             :gap="isAvailable(first.paid) ? { label: t('legal.taxLedger.balances.outstanding'), metric: first.outstanding } : null"
           />

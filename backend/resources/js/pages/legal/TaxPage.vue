@@ -73,6 +73,10 @@ const tab = computed({ get: () => current.value?.company_id ?? null, set: (id) =
 watch(companies, (all) => {
     selected.value ??= (all.find(({ waiting }) => waiting?.some((one) => one.may_decide)) ?? all[0])?.company_id ?? null;
 });
+/** Whoever chooses one company for the figures of this page reads the settings of that one. */
+watch(() => filters.companies, (chosen) => {
+    if (chosen.length === 1 && companies.value.some(({ company_id }) => company_id === chosen[0])) selected.value = chosen[0];
+});
 /** Each with the number of changes that wait on it, where any do. */
 const tabs = computed(() => companies.value.map(({ company_id: value, company: label, waiting }) => ({
     value, label: waiting?.length > 0 ? `${label} (${formatNumber(waiting.length, { locale: locale.value })})` : label,

@@ -188,7 +188,7 @@ function remarksOn(shape) {
       <LeadArea
         v-if="saysTax" form="step" :label="leads.label" :period="filingPeriodLabel(period, t)" :metric="leads.metric" :finding="scope.map((line) => line.replace(/[^.]$/u, '$&.')).join(' ')"
       >
-        <BooksAndRules :rows="twice" :gap="gap" />
+        <BooksAndRules :rows="twice" :gap="gap" :led="leads.metric" />
         <template #beside="{ grips }">
           <WhatIsMissing :missing="missing" :grips="grips" />
         </template>
