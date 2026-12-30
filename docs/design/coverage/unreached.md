@@ -2,7 +2,7 @@
 
 Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, and says in `looked` how.
 
-587 surfaces. On 77 pages there was more to press than one visit presses.
+588 surfaces. On 77 pages there was more to press than one visit presses.
 
 ## No press led to it (226)
 
@@ -16,7 +16,7 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - AI assistant and notices: `dialog:assistant.delete`
 - Dashboard and analysis: `dialog:builder.settings`, `dialog:builder.reset`, `filter:SizePicker`, `filter:WidgetSettings`, `filter:WhichPart`, `panel:Workbench`, `phonesheet:sheet`, `phonesheet:kit.day.title`, `phonesheet:SheetFoot.Act`
 - Strategy: `phonesheet:open.title`
-- AI workforce and virtual office: `phonesheet:workforce.academy.state`, `phonesheet:workforce.parts.stop.stopTitle.work`
+- AI workforce and virtual office: `phonesheet:legal.view.everything@led_list`, `phonesheet:workforce.parts.stop.stopTitle.work`
 - Entrance: `phonesheet:filters.companies`
 
 ## Its page has more to press than one visit presses (125)
@@ -26,7 +26,7 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Legal and compliance: `dialog:legal.bank.papers`, `dialog:legal.bank.answer`, `dialog:legal.books.rights.rule`, `dialog:legal.books.hand.*`, `dialog:legal.books.close.*`, `dialog:legal.record.companies.undo`, `dialog:legal.books.complete.*`, `dialog:legal.books.months.takeBack`, `dialog:legal.owners.transfer.title@OwnershipPart`, `dialog:legal.owners.transfer.title@OwnershipPart~2`, `dialog:legal.governance.kind.*`, `dialog:legal.decision.discard`, `dialog:legal.decision.askTitle`, `dialog:legal.decision.recordTitle`, `dialog:legal.decision.request.*`, `dialog:legal.decision.replaced.title`, `dialog:legal.decision.led.title`, `dialog:useDecisionActs.noticed`, `dialog:useLifecycleActs.open`, `dialog:useLifecycleActs.isBlocked`, `dialog:useLifecycleActs.saysWhy`, `dialog:legal.lifecycle.promote.title`, `dialog:useRecordActs.addFact`, `dialog:useRecordActs.changeFact`, `dialog:useRecordActs.changePlace`, `dialog:legal.record.place.close`, `dialog:useRecordActs.changeRegistration`, `dialog:legal.inbox.stopTitle`, `filter:EverybodysWorkPage`
 - Sales: `filter:OrdersPage`
 
-## Its screen was not opened (67)
+## Its screen was not opened (68)
 
 - AI assistant and notices: `phone:screens/_AskSheet`, `phone:AttachmentSheet`
 - Settings and administration: `phone:_BrandSheet`, `phone:_RuleSheet`, `phone:screens/data_quality_screen/_FilterSheet`, `phonesheet:state.inherit`, `phonetabs:PersonPermissionsScreen.build`
@@ -35,7 +35,7 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Legal: audit and closing: `phone:_StartSheet`, `phone:CorrectionSheet`, `phone:_ExplainSheet`, `phone:legal/_FileSheet`, `phone:_LookBackSheet`
 - Dashboard and analysis: `phone:ReauthSheet`, `phone:_TargetSheet`, `phonesheet:finance.accounts`, `phonesheet:reauth_sheet`, `phoneform:reauth_sheet`
 - Strategy: `phone:_RecordSheet`, `phone:strategy/group/_FileSheet`, `phonesheet:group_forms._ask`, `phonesheet:RecordSheet._chosen`, `phonesheet:write.orderTitle`
-- AI workforce and virtual office: `phone:workforce/office/_Sheet`, `phone:MoveSheet`
+- AI workforce and virtual office: `phone:PaperSheet`, `phone:workforce/office/_Sheet`, `phone:MoveSheet`
 - Enterprise center (V7): `phonesheet:undoTitle`, `phonesheet:given`, `phonesheet:KeptScenarioScreen._board`, `phonesheet:KeptScenarioScreen._forget`, `phoneform:file_screen`
 
 ## No address and no press led to it (43)
