@@ -1,8 +1,8 @@
 <script setup>
 /*
  * The related parties of a company, a line each on the piece that leads: who it is and why it is one, and beside it what was
- * done with it in the period by kind, each a band on the scale of the largest of its currency. Whether a person has reviewed it against a
- * paper stands under its name.
+ * done with it in the period by kind, each a band on the scale of the largest of its currency. A party a person has reviewed
+ * against a paper says so under its name; those nobody reviewed are named beside this, each with its act.
  */
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
@@ -36,7 +36,7 @@ const page = (row) => `/legal/cross-border/related-parties/${row.id}`;
         <p>{{ t(`legal.crossBorder.party.basis.${row.basis}`) }}</p>
         <p v-if="row.basis_note" class="under"><bdi>{{ row.basis_note }}</bdi></p>
         <p class="under">{{ isolateFigures(periodText(row, { t, locale })) }}</p>
-        <StatusChip :tone="provenanceTone(row)" :label="t(`legal.shared.${provenanceOf(row)}`)" />
+        <StatusChip v-if="row.is_confirmed" :tone="provenanceTone(row)" :label="t(`legal.shared.${provenanceOf(row)}`)" />
       </div>
       <dl v-if="row.dealings.length > 0" class="done">
         <div v-for="one in row.dealings" :key="`${one.flow}-${one.currency}`">

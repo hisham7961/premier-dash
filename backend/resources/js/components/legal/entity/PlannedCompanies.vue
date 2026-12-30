@@ -4,6 +4,7 @@ import OpenableLink from '../OpenableLink.vue';
 import Stretch from '../../marks/Stretch.vue';
 import Tile from '../../layout/Tile.vue';
 import { nameOf, whereOf } from '../../../lib/entityWords.js';
+import { inOneLine } from '../../../lib/legalDuty.js';
 import { partPath } from '../../../lib/entityParts.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -14,6 +15,8 @@ defineProps({
     grips: { type: Object, default: () => ({}) },
 });
 const { t, locale } = useI18n();
+/** Where it is to be, and the money its books are to be kept in. */
+const aboutOf = (row) => inOneLine([whereOf(row, locale.value), row.functional_currency], locale.value);
 </script>
 
 <template>
@@ -22,7 +25,7 @@ const { t, locale } = useI18n();
       <li v-for="row in companies" :key="row.id">
         <Stretch class="ahead__edge" look="open" hue="graphite" :round="4" />
         <OpenableLink :to="partPath(row.id, 'standing')"><bdi>{{ nameOf(row, locale) }}</bdi></OpenableLink>
-        <span v-if="whereOf(row, locale)">{{ whereOf(row, locale) }}</span>
+        <span v-if="aboutOf(row)">{{ aboutOf(row) }}</span>
       </li>
     </ul>
     <p v-if="about" class="ahead__about">{{ t('legal.entities.plannedBody') }}</p>

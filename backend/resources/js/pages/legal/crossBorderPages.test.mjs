@@ -341,7 +341,8 @@ test('a party is related because somebody declared it, with what is known of it 
 
     assert.match(text, /Related parties on the register 1\n/);
     assert.match(text, /1 of them has not been checked against a document\./);
-    inOrder(text, 'Second Trading FZ', 'Common ownership', 'Stated, not confirmed', 'Sold', '3,150.000');
+    inOrder(text, 'Second Trading FZ', 'Common ownership', 'Sold', '3,150.000', 'Not reviewed yet', '1 of them has not been checked', 'Second Trading FZ', 'Confirm');
+    assert.doesNotMatch(text, /Stated, not confirmed/, 'that nobody checked it is said once, beside the act');
     assert.match(text, /No two entities are linked, so each ledger is shown from one side only\./);
 });
 
