@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 170 | 737 | 247 |
+| Ruled paper (`paper`) | 171 | 737 | 247 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 57 | 105 | 58 |
-| Any of the three | 265 | 927 of 3350 | 341 |
+| Any of the three | 266 | 927 of 3350 | 341 |
 
 ## Where mending reaches furthest
 
@@ -334,13 +334,13 @@ And 29 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:legal.by-country-records`: paper ×2; first components/legal/crossBorder/DealingLedger.vue:63
+- `web:legal.by-country-records`: paper ×2; first components/legal/crossBorder/DealingLedger.vue:68
 - `web:legal.rule.write`: finding ×1; first pages/legal/WriteRulePage.vue:233
 - `web:legal.guardrail-policy-write`: finding ×1; first pages/legal/GuardrailPolicyForm.vue:234
 - `web:legal.rule`: finding ×2; first pages/legal/RuleVersionPage.vue:160
 - `web:legal.change`: paper ×1; first components/legal/source/ReadWords.vue:72
 - `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:143
-- `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:169
+- `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:177
 - `web:legal.guardrail-policy`: paper ×1; first components/legal/guardrails/PolicyWords.vue:83
 - `web:legal.pricing-file`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.filing.report`: paper ×1; first components/layout/LeadArea.vue:143
@@ -354,7 +354,7 @@ Built of the new parts, and not finished:
 - `web:legal.outside`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.industry-coverage`: finding ×1; first pages/legal/IndustryCoveragePage.vue:69
 - `web:legal.supply-kinds`: paper ×1; first components/layout/LeadArea.vue:143
-- `web:legal.by-country`: paper ×4; first pages/legal/DealingsPage.vue:237
+- `web:legal.by-country`: paper ×5; first pages/legal/DealingsPage.vue:241
 - `web:legal.presence`: paper ×1; first components/legal/crossBorder/PresenceRows.vue:54
 - `web:legal.transfer-pricing`: finding ×1, paper ×1; first pages/legal/PricingFilesPage.vue:65
 - `web:legal.treaties`: paper ×1; first components/layout/LeadArea.vue:143
