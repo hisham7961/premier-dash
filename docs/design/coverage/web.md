@@ -187,7 +187,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:consolidation.groups.new` | dialog | in it | |
 | | `part:consolidation/GroupResult` | part | in it | |
 | r·wkj | `web:invoice` | T5 Record | `/invoices/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·kj | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:charts/Statement`, `part:marks/Ages`, `part:marks/Course` | part | in it | |
 | r···j | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:InvoicesPage`* | filter | in it | |

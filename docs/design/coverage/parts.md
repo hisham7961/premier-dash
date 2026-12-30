@@ -879,12 +879,12 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:FileNeeds` | part | components/FileNeeds.vue, on 14 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:FirstFew` | part | components/FirstFew.vue, on 86 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:ForecastChart` | drawing | components/ForecastChart.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `part:FreshnessBanners` | part | components/FreshnessBanners.vue, on 4 pages |  |
-| ····· | `part:FreshnessLine` | part | components/FreshnessLine.vue, on 4 pages |  |
+| ···k· | `part:FreshnessBanners` | part | components/FreshnessBanners.vue, on 4 pages |  |
+| ···k· | `part:FreshnessLine` | part | components/FreshnessLine.vue, on 4 pages |  |
 | ···k· | `part:LeadFigure` | part | components/LeadFigure.vue, on 15 pages |  |
 | ····· | `part:MetricGrid` | table | components/MetricGrid.vue |  |
-| ····· | `part:MetricHint` | part | components/MetricHint.vue, on 6 pages |  |
-| ····· | `part:MetricNotes` | part | components/MetricNotes.vue, on 6 pages |  |
+| ···k· | `part:MetricHint` | part | components/MetricHint.vue, on 6 pages |  |
+| ···k· | `part:MetricNotes` | part | components/MetricNotes.vue, on 6 pages |  |
 | ····· | `part:MetricTile` | part | components/MetricTile.vue |  |
 | ····· | `part:MoneyText` | part | components/MoneyText.vue, on 114 pages |  |
 | ····· | `part:MoreRows` | part | components/MoreRows.vue, on 254 pages |  |
@@ -983,7 +983,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:enterprise/opening/BigFigure` | part | components/enterprise/opening/BigFigure.vue, on 14 pages |  |
 | ····· | `part:frame/BarField` | part | components/frame/BarField.vue, on 138 pages |  |
 | ····· | `part:frame/CenterLight` | part | components/frame/CenterLight.vue |  |
-| ····· | `part:frame/DataState` | part | components/frame/DataState.vue, on 4 pages |  |
+| ···k· | `part:frame/DataState` | part | components/frame/DataState.vue, on 4 pages |  |
 | ····· | `part:frame/InBar` | part | components/frame/InBar.vue, on 423 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:frame/PageAbout` | part | components/frame/PageAbout.vue, on 415 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:frame/PageMap` | part | components/frame/PageMap.vue |  |
@@ -1056,7 +1056,7 @@ A part that only one page uses stands in the line of that page.
 | ····j | `part:marks/Hundred` | part | components/marks/Hundred.vue, on 19 pages |  |
 | ··wk· | `part:marks/Legend` | part | components/marks/Legend.vue, on 3 pages, not reached: no press led to it |  |
 | rs··· | `part:marks/NearField` | part | components/marks/NearField.vue, on 2 pages, not reached: no press led to it |  |
-| ··w·· | `part:marks/Pair` | part | components/marks/Pair.vue, on 2 pages |  |
+| ···k· | `part:marks/Pair` | part | components/marks/Pair.vue, on 2 pages |  |
 | ····· | `part:marks/Posts` | part | components/marks/Posts.vue, on 14 pages |  |
 | ····· | `part:marks/Ranks` | part | components/marks/Ranks.vue, not reached: it is no part of a page |  |
 | ··wk· | `part:marks/Ring` | part | components/marks/Ring.vue, on 2 pages, not reached: no press led to it |  |
@@ -1390,7 +1390,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:ui/Progression` | part | components/ui/Progression.vue |  |
 | ····· | `part:ui/RangeInput` | part | components/ui/RangeInput.vue, not reached: it is no part of a page |  |
 | ····· | `part:ui/StateScene` | part | components/ui/StateScene.vue, on 426 pages |  |
-| ··w·· | `part:ui/Untold` | part | components/ui/Untold.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `part:ui/Untold` | part | components/ui/Untold.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `part:workforce/ClosedOffice` | part | components/workforce/ClosedOffice.vue |  |
 | ····· | `part:workforce/HeldNote` | part | components/workforce/HeldNote.vue, not reached: it is no part of a page |  |
 | ····· | `part:workforce/WorkforceNav` | part | components/workforce/WorkforceNav.vue, not reached: it is no part of a page |  |
