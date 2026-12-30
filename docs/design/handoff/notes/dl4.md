@@ -89,3 +89,10 @@ Stand: portal.review, portal.reviews, portal.notes, portal.log. With them every 
 - The log is sorted by day and side from the lines of the page that is open; the adviser is known in it by name, for the log gives no number of a person.
 - `StandingLead`, `HoldingBar` and `RatesTable` were used by nothing and are gone.
 - `tools/shift.mjs` opens every page as the owner: for the portal its token has to be the adviser's.
+
+## The proofs read (after part 9)
+
+- RUN 52774051535 (portal.review, reviews, notes, log), 52763604379 (the rest of the portal), 52757962976 (the advisers and `pack`), 52749495524 (expansion) and 52747019326 (borders) are worked through: every line has its reason in `coverage/known/legal.dl4.json`, each window that was said to be gone was opened by hand and is whole.
+- Mended on the way: days of the log share a press as wide as a finger; a press on the board of a study leads to that very answer and lights it; the names of places have a ground of their own colour; two ways over each other in `HoldsAlong` stand apart; no ruled lines in the lists of the piece; `Story within` lays no ground inside a piece; `PageComing words` draws lines and no columns where the lead is words (the whole portal).
+- `renamed` in a file of reasons holds for every page: what one page calls otherwise is a reason of that page. `reason.mjs … renamed` writes into the wrong list where the file holds `"renamed": []` on one line, so that key is gone from ours.
+- One line is open: on `product-report` the sentence that named what the report does not say (what happened, who was harmed, the name, the contact, the summary) is to be held against the line that was put back.

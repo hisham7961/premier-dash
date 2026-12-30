@@ -1,5 +1,4 @@
 {
- "renamed": [],
  "reasons": [
   {
    "page": "^legal\\.products$",
@@ -258,14 +257,582 @@
    "why": "These four may be left empty and stand behind one line of the dialog that names all four; a press opens them."
   },
   {
-   "before": "تاريخ البلاغ",
-   "after": "أُبلغ عنه",
+   "page": "^legal\\.portal(\\.\\w+)?$",
+   "what": "^(99 \"(بعد يوماً|In days)\"|بعد # يوماً|In # days)$",
+   "under": "^(التكليفات السارية والمقبلة|Engaged now or soon)$",
+   "why": "The owner who opens an address of the portal is led to the engagements. One that has not begun says there that it has not, with the day it begins and the day it ends beside its bar, and no longer how many days are left of it."
+  },
+  {
+   "page": "^legal\\.(portal(\\.\\w+)?|engagements)$",
+   "what": "^the column \"(ما ينتظر|What waits)\" of the table \"(التكليفات السارية والمقبلة|Engaged now or soon)\"$",
+   "why": "What waits on either side of an engagement stands under the name of its row beside the bar of its days, and only where something waits."
+  },
+  {
+   "page": "^legal\\.engagements$",
+   "what": "^(99 \"(بعد يوماً|In days)\"|بعد # يوماً|In # days)$",
+   "why": "An engagement that has not begun says so with the day it begins and the day it ends beside its bar; the days that are left are told of those that hold today."
+  },
+  {
+   "page": "^legal\\.portal(\\.\\w+)?$",
+   "what": "^(يبقى محجوباً في كل ما اختير أعلاه، ما لم يُختر هنا\\.|يحدد هذا هل يُسلَّم الملف\\. أما ما يُقرأ على الشاشة فيمكن تصويره في الحالين\\.)$",
+   "after": "تكليف مستشار",
+   "why": "The owner is led to the engagements, and in the window of a new one what stays closed and whether copies may be taken lie behind one line that says what is closed now; a press on it opens them with these words."
+  },
+  {
+   "page": "^legal\\.portal(\\.\\w+)?$",
+   "what": "^\"(أرقام الحسابات|الرواتب|الملّاك وغيرهم من الأشخاص المسمَّين|الأوراق السرّية)[^\"]*\" \\(checkbox\\)$",
+   "after": "تكليف مستشار",
+   "why": "The four kinds that stay closed to an adviser stand behind one line of the window of a new engagement, which names what is closed; a press on it opens them to be ticked."
+  },
+  {
+   "page": "^legal\\.portal(\\.\\w+)?$",
+   "what": "^\"النسخ\" \\(choice\\)$",
+   "after": "تكليف مستشار",
+   "why": "Whether copies may be taken stands behind the line that says what stays closed, in the window of a new engagement."
+  },
+  {
+   "page": "^legal\\.portal\\.\\w+$",
+   "what": "^\"a row\" to /legal/advisors/3/engagements/29\\?back=/legal/advisors/engagements$",
+   "why": "The name of the engagement is the way to it now and no longer the whole row; it stands on the register the owner is led to."
+  },
+  {
+   "page": "^legal\\.(portal(\\.\\w+)?|engagements)$",
+   "what": "^GET /legal/(document-vocabulary|entities/3/engagements/29(/assignments)?)\\?companies\\[\\]=1, by a press$",
+   "why": "These are asked by the page of one engagement, which a press on its row opened; its name is a link that is opened as a page of its own."
+  },
+  {
+   "page": "^legal\\.(portal\\.(notes|log|reviews)|portal|engagements)$",
+   "what": "^POST /legal/entities/3/engagements\\?companies\\[\\]=1 with \\{\"adviser_id\":\"20\"",
+   "why": "The window of a new engagement sends the same words to the same address: seen to entity 3 from the register narrowed to one adviser and to entity 6 from the notes of the portal, where the tour had another entity chosen."
+  },
+  {
+   "page": "^legal\\.engagements$",
+   "what": "^the link to /legal/advisors/3/engagements/29\\?back=/legal/advisors/engagements was called \"a row\" and is",
+   "why": "The row was the link before; the name of the adviser in it is the link now and is called by what it opens."
+  },
+  {
+   "page": "^legal\\.engagements$",
+   "what": "^PUT /companies/selection sends \\{\"companies\":\\[2\\]\\} and sent",
+   "why": "The tour pressed one company in the choice of the frame where it had pressed all of them before; the page itself sends nothing there."
+  },
+  {
+   "page": "^legal\\.portal$",
+   "what": "^(سؤالان|2 \"questions\"|# questions)",
+   "why": "The questions are not counted any more but stand one by one: the first of them leads on lime, the others under it, and each is a bar along the days of the engagement."
+  },
+  {
+   "page": "^legal\\.portal$",
+   "what": "^(أقرب موعد للرد # \\.|The first is wanted by # \\.)$",
+   "why": "The lime piece says how many days are left for the first answer, at its largest, with the day it is wanted by under the bar."
+  },
+  {
+   "page": "^legal\\.portal(\\.reviews)?$",
+   "what": "^(بانتظار إجابتك|Waits for your answer|Waits for you)$",
+   "why": "What waits for an answer is the lime piece, called the first thing that is waited for from you, and what comes after it is called next."
+  },
+  {
+   "page": "^legal\\.portal$",
+   "what": "^((من يوم|حتى يوم|From|Until)$|\\d{4}-\\d\\d-\\d\\d \"(من يوم|حتى يوم|From|Until)\")",
+   "why": "The first and the last day of the engagement stand at the two ends of its bar and need no name there."
+  },
+  {
+   "page": "^legal\\.portal(\\.requests)?$",
+   "what": "^(رُدَّ عليه|Answered)$",
+   "why": "A request that was answered shows the answer itself facing it, on teal, with who gave it and on which day."
+  },
+  {
+   "page": "^legal\\.portal$",
+   "what": "^2027-02-07 \"(التزام|تقرير|مستند|إقرار|صفحة عن الكيان كله|An obligation|A report|A document|A return|A page about the whole entity)( .+)?( حتى| Until)\"",
+   "why": "That nearly everything is open to be read only and until the last day of the engagement is said once under the list; a row names only what differs from it."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^2027-02-07 \"(التزام|تقرير|مستند|إقرار|صفحة عن الكيان كله|An obligation|A report|A document|A return|A page about the whole entity)( .+)?( حتى| Until)\"",
+   "why": "What was let out is read until the last day of the engagement: that is said once under the list, and a row names only what differs."
+  },
+  {
+   "page": "^legal\\.portal\\.papers$",
+   "what": "^(بينك وبين المنشأة|Between you and the business)$",
+   "why": "The papers stand on two sides now, those from the business and those from the adviser, each piece called after whose they are."
+  },
+  {
+   "page": "^legal\\.portal\\.papers$",
+   "what": "^GET /legal/portal/entities/1/documents/42/download, by a press$",
+   "why": "Every paper that may be taken is a sheet with its own button to download it; the tour pressed one of the three and not the one it pressed before."
+  },
+  {
+   "page": "^legal\\.portal\\.requests$",
+   "what": "^(مغلق|اكتمل|Closed|Finished with)$",
+   "why": "Requests stand by what became of them: answered, waiting for the business, closed. The piece says the state once for all in it, and what was closed is folded with its names in sight."
+  },
+  {
+   "page": "^legal\\.portal\\.review$",
+   "what": "^(صاحب السؤال|Asked by)$",
+   "why": "Who asked stands with the day it was asked at the beginning of the squares of its days."
+  },
+  {
+   "page": "^legal\\.portal\\.review$",
+   "what": "^(الموعد المطلوب|Wanted by)$",
+   "why": "The day it is wanted by closes the squares of its days and is named there, and how many days are left stands over the question."
+  },
+  {
+   "page": "^legal\\.portal\\.review$",
+   "what": "^(الإجابة|Answer|Waits for you|بانتظارك)$",
+   "why": "The lime piece in which it is answered is called what waits for your answer; the state is that piece and has no word of its own."
+  },
+  {
+   "page": "^legal\\.portal\\.review$",
+   "what": "^\"(قُرئ ولا مأخذ عليه|هناك ما يجب الرد عليه أولاً|مقبول كما هو|التوقيع على هذه القاعدة|Read, with nothing against it|Something has to be answered first|Accepted as it stands|Sign off this rule)[^\"]*\" \\(radio\\)$",
+   "why": "The three answers are cards under their legend with the same sentence each; the browser was asked for them by name on two questions and gave each its name and its sentence."
+  },
+  {
+   "page": "^legal\\.portal\\.log$",
+   "what": "\"(Example Tax Adviser|Owner)\"",
+   "why": "A line of the log stands under its day and on the side it came from: what the adviser did is told once as from you, a day is written once over all its lines, and the same thing done several times in a day is one line that opens on its hours."
+  },
+  {
+   "page": "^legal\\.portal\\.reports$",
+   "what": "^(لم يُسند إليك شيء من هذا النوع\\.|Nothing of this kind has been assigned to you\\.)$",
+   "why": "A report was handed over, so the page shows its sheet and no longer says beside it that nothing is there; the sentence stands when nothing was handed over."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^(الصفة المهنية التي عُرضت عليكم|Professional standing shown to you)$",
+   "why": "Engagements and professional standings share one piece along the same days, called after both; that a standing is what somebody looked at stands under it as before."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^(المهنة|Profession)$",
+   "why": "What the adviser does stands in the row under the name of the page and says what it is without a name before it."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^(صاحب الدعوة|Invited by|تاريخ فتح الحساب|Account opened|الحالة|State|مستخدم|In use)$",
+   "why": "The way of the account has them as stations: invited, with who did it and when, opened, vouched for, and a standing in force. The station it has reached is its state."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^(مكلَّف|Engaged|the column \"(الحالة|State|What for)\" of the table \"(التكليفات|Engagements)\")$",
+   "why": "An engagement is a bar along its days, whole where it holds today and hatched where it has not begun, with what it is for under its name; no table and no word for the usual state."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^20\\d\\d-\\d\\d-\\d\\d \"(الغرض|What for)\" stands under another name",
+   "why": "The day an engagement ends stands beside its bar under the number of days that are left."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^(2026-12-22|10:20) \"(تاريخ فتح الحساب|Account opened)\" stands under another name",
+   "why": "The day the account was opened is told at its station on the way of the account."
+  },
+  {
+   "page": "^legal\\.advisors?$",
+   "what": "^the link to /legal/advisors/(2/engagements/30|20)\\?back=/legal/advisors(/20)? was called \"a row\" and is",
+   "why": "The row was the link before; the name in it is the link now and is called by what it opens."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^GET /(analytics/metrics|legal/document-vocabulary|legal/entities/2/engagements/30/assignments)\\?companies\\[\\]=2, by a press$",
+   "why": "These are asked by the page of one engagement, which a press on its row opened; its name is a link that is opened as a page of its own."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^(سؤالان|# questions|# تكليفات|# engagements)$",
+   "why": "How many wait on either side is a figure of its own with a dot for each, on lime for what waits for the house and on sky for what waits for the advisers."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^(كل المستشارين|Every adviser)$",
+   "why": "The one list of everybody is told apart by what holds today: those engaged stand along their days, those without an engagement and the accounts nobody vouched for each in a piece of their own. Nobody is left out."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^(التدقيق|القانون|الضرائب|Audit|Law|Tax)(، حتى|, until) #$",
+   "why": "The field stands with the house under the name of the adviser, and the day it ends beside the bar under the days that are left."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^(لم يؤكد أحد أنه له|Nobody has confirmed whose it is)$",
+   "why": "The accounts nobody vouched for have a piece of their own that says so in its name and tells what follows."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^(طلب واحد ينتظركم|طلبان ينتظرانكم|# requests wait for you|One request waits for you|سؤالان بانتظار الرد|# questions wait for them|2 \"questions wait for them\" stands under another name.*)$",
+   "why": "What waits for the house stands on lime by adviser with its number, what waits for them on sky; the rows of the days do not repeat it."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^(محاسب خارجي|External accountant)$",
+   "why": "Somebody who is engaged is told by the field and the house of the engagement; what he does by trade stands on his own page and beside those who have no engagement."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^(مستخدم|In use)$",
+   "why": "An account that is used is the usual state and has no word; one that was invited and not opened, or whose link ran out, says so."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^the column \"(المستشار|التكليف|ما ينتظر|الحساب|Adviser|Engaged for|What waits|Account)\" of the table \"(كل المستشارين|Every adviser)\"$",
+   "why": "The table became the days of the engagements with a line for each, two blocks for what waits and two pieces for the accounts that want a step."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^(المجال|Field|القانون|Law)$",
+   "why": "The field stands with the house in the row under the name of the page."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^(السبب|Why|ما الغرض منه|What for)$",
+   "why": "What the engagement is for is the sentence under the days that are left, and needs no name there."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^(مكلَّف|Engaged|بعد # (يوماً|أيام)|In # days)$",
+   "why": "The days that are left are the figure that leads the page, or the word for one that has not begun or has ended, so its state is said by that."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^8 \"(بعد أيام|In days)\" stands under another name",
+   "why": "An engagement that has not begun leads with the day it begins; the tour met another eight on the page and took it for this one."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^\"(سحب|Take back)\"$",
+   "why": "Everything that was let out keeps its own way to take it back; six stand open and the others with theirs behind the line that says how many more there are."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^(على أن يُنجز في موعد أقصاه # ، طلبه Example Tax Adviser في #|To be done by # , asked by Example Tax Adviser on #)",
+   "why": "The request that comes first stands on lime with who asked, on which day and by when it is needed, each named; the others say the same in their lines."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^(أين وصل|Where it stands)$",
+   "why": "Where the law stands is the word that leads the page, and where a version stands is its line of stations."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^(تمت|لم تتم|Done|Not done)$",
+   "why": "A step that was done is a filled station with its tick, its day and who did it; one that was not is hatched up to an open ring."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^the column \"(السريان|أين وصل|ما تنتظره|In force|Where it stands|What it waits for)\" of the table \"(النسخ|Versions)\"$",
+   "why": "The versions stand along the days they were and are in force, with the state and the day beside each bar; what the open one waits for is the next station of its way."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^(لا شيء|Nothing)$",
+   "why": "A version that waits for nothing has all its stations behind it and says no more about it."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^(الغرامات، سوريا|Penalties, Syria|(الجمارك والتجارة|قواعد خاصة بنشاط بعينه)، الكويت\\. # ، من #|(Customs and trade|Rules for a particular trade), Kuwait\\. # , from #)$",
+   "why": "The country stands in the row under the name, what the law is about names the piece that leads, and its version and first day stand at the bar of that version."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^(2026-01-01|2026-12-28|2026\\.01|2026\\.12) \"[^\"]+\" stands under another name",
+   "why": "The number of a version and the day it begins stand at its own bar along the days."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^\\d+ \"القواعد\" stands under another name",
+   "why": "How many rules a version holds stands under its number at its bar."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^\"(جرّبها|Try it out)\"$",
+   "why": "Trying it out is offered once, on the piece that says what the last trial gave, and not a second time in the list of versions."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "\"(by |بواسطة )?Example reviewer( \\d)?\"",
+   "why": "Who did a step and when is said once, at the station of that step; the list of versions said it over again."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^(اتركه فارغاً إن لم يُذكر لها تاريخ انتهاء\\.|البطاقة أو خطاب من الجهة أو صفحة من سجلها\\. لا تتحقق منه هذه المنصة لدى الجهة\\.|\"تسجيلها\" \\(button\\)|\"(الدولة أو المكان الذي أصدرها|الجهة التي أصدرتها|رقمها|تسري من|تسري حتى|ما الذي عُرض عليك)[^\"]*\" \\((choice|text|date)\\))$",
+   "after": "تسجيل صفة مهنية",
+   "why": "The window stands with all eight fields, both hints and its button, opened by hand in Arabic from the piece of the standings; in English the tour read it too."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^GET /legal/(entities/3/engagements|jurisdictions|advisors)\\?companies\\[\\]=1, by a press$",
+   "why": "The places are asked for when the window of a standing opens, and the engagements by their own page; the tour did not press either of them in this round."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^GET /legal/advisors/20\\?companies\\[\\]=1, by a press$",
+   "why": "The page of an adviser asks for it once the name is opened; before, a press anywhere on the row did."
+  },
+  {
+   "page": "^legal\\.advisors$",
+   "what": "^the table \"(كل المستشارين|Every adviser)\" had 5 rows and has 4$",
+   "why": "It counts the four engagements along their days now; the two people without one stand in a piece of their own beside it, so all five advisers are on the page."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^(اتركه فارغاً ليُقرأ السجل كله\\.|اكتب بضعة أحرف من اسمه\\.|ما زال مطلوباً: السجل المقصود\\.|\"إرسال الطلب\" \\(button\\)|\"(الموعد المطلوب|عن|ما تريد معرفته|السجل المقصود)[^\"]*\" \\((date|choice|long text|search)\\))$",
+   "after": "طلب رأي",
+   "why": "The window that asks for an opinion was opened by hand and has what it is about, what one wants to know, the day and its button; the record is asked for once it is said what it is about."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^ينتظر أحد الإقفالات هذا الرد\\. ومن يردّ يكون قد عمل على تلك الفترة",
+   "after": "^رد$",
+   "why": "That a closing waits for the answer stands in the window of the request it is true for, opened by hand from the second request; the first one, which the tour opened, holds no closing up."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^(2027-01-02|2026-12-27) \"على أن يُنجز في موعد أقصاه",
+   "why": "The request that comes first stands on lime, where the day it was asked and the day it is needed by are each said."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^POST /legal/entities/1/engagements/27/requests/5/answer",
+   "why": "The button to answer that comes first on the page belongs to the most pressing request now, and the tour stopped at its window; the request it answered before has its own button and window further down."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^2026\\.(01|12) \"(قواعد خاصة بنشاط بعينه|الجمارك والتجارة) الكويت من\"$",
+   "why": "The number of the version in force stands at its bar along the days and over its stations, and not a third time in a sentence."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^\"كيف يبدأ العمل بقاعدة\"$",
+   "why": "How a rule comes into use is told once, behind one line at the foot of the page."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^POST /legal/packs/9/versions/28/withdraw",
+   "why": "The window that takes a version back was opened by hand with its reason and its button, and names the version and what follows; it is sent once a reason is written."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^(النسخ|Versions)$",
+   "why": "The versions stand along their days inside the piece that leads, which is called after what the law is about."
+  },
+  {
+   "page": "^legal\\.portal(\\.\\w+)?$",
+   "what": "^the link to /legal/advisors/3/engagements/29\\?back=/legal/advisors/engagements was called \"a row\" and is",
+   "why": "On the register the owner is led to, the name of the engagement is the link and no longer the whole row."
+  },
+  {
+   "page": "^legal\\.portal\\.reviews$",
+   "what": "^PUT /companies/selection sends \\{\"companies\":\\[2\\]\\} and sent",
+   "why": "The tour pressed one company in the choice of the frame where it had pressed all of them before; the page itself sends nothing there."
+  },
+  {
+   "page": "^legal\\.cross-border$",
+   "what": "^(توريدات لم يُحسم اتجاهها|Supplies whose direction is not settled|(\\*-\\d\\d-\\d\\d|\\d{4}-\\d\\d-\\d\\d) \"(توريدات لم يُحسم اتجاهها|Supplies whose direction is not settled)\".*)$",
+   "why": "A house without books has nothing to count, so it shows one state instead of a head with nothing in it; where there are documents the piece of this name leads the page and says of which days."
+  },
+  {
+   "page": "^legal\\.cross-border$",
+   "what": "^(غير متاح|Not available|يمكن وصف ما يورّده إلى الخارج أو يتلقاه منه يدوياً، كنوع\\.|What it supplies or receives abroad can be described by hand, as a kind\\.)$",
+   "why": "Without books the one state says that nothing was described yet, why no document can be read, and offers to describe a kind by hand right under it."
+  },
+  {
+   "page": "^legal\\.cross-border$",
+   "what": "^(موصوفة كنوع|Described as a kind|ما يتكرر بلا مستند خاص به، كبيانات محفوظة في الخارج أو خدمة سنوية\\.|What comes again without a paper of its own.*)$",
+   "why": "What was described as a kind has its piece beside the border once there is one; until then the state of the page speaks for it."
+  },
+  {
+   "page": "^legal\\.(cross-border|expansion)$",
+   "what": "^GET /legal/modules\\?companies\\[\\]=1&companies\\[\\]=2&companies\\[\\]=3, by a press$",
+   "why": "This is asked by the frame when all companies are chosen together; the tour chose one of them in this round."
+  },
+  {
+   "page": "^legal\\.(cross-border|expansion)$",
+   "what": "^PUT /companies/selection sends \\{\"companies\":\\[2\\]\\} and sent",
+   "why": "The tour pressed one company in the choice of the frame where it had pressed all of them before; the page itself sends nothing there."
+  },
+  {
+   "page": "^legal\\.cross-border$",
+   "what": "^POST /legal/entities/3/crossings/classes",
+   "why": "The window that describes a kind opens from the state of the page as it did from its head and sends to the same address; the tour did not fill it for this house in this round."
+  },
+  {
+   "page": "^legal\\.crossing-(class|document)$",
+   "what": "^\"[^\"]+\" to /legal/cross-border/(classifications|by-country|presence|related-parties|agreements|transfer-pricing|treaties|entities)$",
+   "why": "A record shows the way back to its list and not the row of the other pages of cross-border; that row stands on the list, one press away, and in the map."
+  },
+  {
+   "page": "^legal\\.crossing-(class|document)$",
+   "what": "^(ما تقوله القواعد|What the rules say)$",
+   "why": "Each answer of the rules is a block called after its question, with the answer at its largest and that the rules settled it; no heading over them is needed."
+  },
+  {
+   "page": "^legal\\.crossing-document$",
+   "what": "^(النوع|Kind)$",
+   "why": "What kind of paper it is names the piece with its amount and its other side, and needs no name before it."
+  },
+  {
+   "page": "^legal\\.crossing-document$",
+   "what": "^(ما الذي ينتقل، وبلد التخزين، وبلد الإرسال، وبلد الوصول|What moves, .*)$",
+   "why": "What is not on record stands as a dashed end of the way itself, each under its own name, and the lime piece names what is missing."
+  },
+  {
+   "page": "^legal\\.crossing-document$",
+   "what": "^\"(تصنيف|Classify)\" is \"(تصنيف|Classify): ",
+   "why": "The same press now holds the name of the product it is for, so that six of them are told apart by whoever listens."
+  },
+  {
+   "page": "^legal\\.crossing-(class|document)$",
+   "what": "^the link to /legal/cross-border was called \"التوريدات\" and is \"عبر الحدود\"$",
+   "why": "The way back carries the name of the page it leads to."
+  },
+  {
+   "page": "^legal\\.crossing-(class|document)$",
+   "what": "^(لا ترتبط بهذا الكيان أي شركة في أودو ولم يُضف أي قيد|هذا التوريد غير موجود هنا|يخص كياناً قانونياً آخر، أو أن الرابط قديم\\.)",
+   "after": "الكيان القانوني",
+   "why": "This came when the tour chose another house while a record of this one was open; the page still says so when a record is not of the chosen house, but the tour did not choose another one in this round."
+  },
+  {
+   "page": "^legal\\.crossing-class$",
+   "what": "^GET /legal/entities/6/crossings/classes/6\\?companies\\[\\]=1, by a press$",
+   "why": "It is asked when another house is chosen while the record is open; the tour did not choose one in this round."
+  },
+  {
+   "page": "^legal\\.expansion$",
+   "what": "^(الكويت|عُمان|دبي|العراق|Kuwait|Oman|Dubai|Iraq)[^\"\\d]*$",
+   "why": "The places of a study stand each as a piece of its own in a column that keeps its place over all studies, and no longer as one sentence."
+  },
+  {
+   "page": "^legal\\.expansion$",
+   "what": "^the column \"(آخر تعديل|Last changed|الدراسة|Study)\" of the table \"(الدراسات|Studies)\"$",
+   "why": "The list became a drawing of the places: a study is a line with its name, and who changed it last and when stands quietly under it."
+  },
+  {
+   "page": "^legal\\.expansion$",
+   "what": "^2026-12-28 \"(آخر تعديل|Last changed)\" stands under another name",
+   "why": "The day a study was changed stands beside who changed it, under the name of the study."
+  },
+  {
+   "page": "^legal\\.expansion$",
+   "what": "^(ما تحتاجه هناك|\"(إقامة|مقر)\" \\(checkbox\\)|\"(أدنى|أعلى) إيراد متوقع في السنة\" \\(text\\)|\"مستودع\" is )",
+   "after": "دراسة جديدة",
+   "why": "The window of a new study has all its twelve fields in one run, what is needed there and the expected revenue among them; it now names the study it changes when there is one."
+  },
+  {
+   "page": "^legal\\.expansion$",
+   "what": "^the link to /legal/expansion/4\\?back=/legal/expansion was called \"a row\" and is",
+   "why": "The name of the study is the link now and no longer the whole row."
+  },
+  {
+   "page": "^legal\\.expansion$",
+   "what": "^GET /legal/expansion-studies/4(/comparison|/recommendations)?\\?",
+   "why": "These are asked by the page of one study, which a press on its row opened; its name is a link that is opened as a page of its own."
+  },
+  {
+   "page": "^legal\\.expansion$",
+   "what": "^POST /legal/expansion-studies\\?companies\\[\\]=1 sends",
+   "why": "The window sends the same fields to the same address; the tour filled in other places and another house this time."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^(13 \"قُرئ بتاريخ|قُرئ بتاريخ # في Example compliance guide|\"(التأخر في تقديم الإقرار|إعفاء الشركة الصغيرة|Fixture authority publication)[^\"]*\" to /legal/(rules/versions|sources)/7[79]$|23 \"قاعدة\"|قاعدتان$|في المسجَّل عن |تمنح القواعد المعتمدة في دبي|وجوب التدقيق في دبي|المسجَّل عن دبي بعملة GBP|لم يتحقق خبير مما يلي عن دبي)",
+   "after": "^عرض الكل",
+   "why": "Every remark about Kuwait and Dubai and every subject of the rules was found on the page by hand once all three lists were shown whole; what a remark rests on opens under it in its own line. The tour opened only the first of them."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^(2026-\\d\\d-\\d\\d|\\d+|2026\\.01|\\d+ KWD) \"(قُرئ بتاريخ في|الإيراد المتوقع من KWD إلى KWD|النسخة 2026 01 \\d+ سارية منذ|Fixture authority publication Article)",
+   "why": "What a remark rests on, the source with its day, its page and the version of the rule, is folded under the remark and opens in place; the tour had fewer of them open than before."
+  },
+  {
+   "page": "^legal\\.crossing-document$",
+   "what": "^GET /legal/entities/6/crossings/documents/(1076|1112)\\?companies\\[\\]=1, by a press$",
+   "why": "It is asked when another house is chosen while the record is open; the tour did not choose one in this round."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^(الحوكمة والإقرارات|قواعد خاصة بنشاط بعينه|الغرامات|لا تقول شيئاً|12 \"قاعدة\"|[45] \"قواعد\"|the table \"ما تشمله القواعد المسجَّلة\" had 14 rows and has 12)",
+   "why": "The table of the rules holds its fourteen subjects once it is shown whole, these three among them: pressed and read by hand. The tour had it half open when it read."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^(العملة التي تُقارَن بها التكاليف: KWD|\"عرض أقل\" \\(button\\))$",
+   "after": "^عرض الكل",
+   "why": "Every long list has its own press to be shown whole and to be shortened again, and the currency of the costs stands with what a remark rests on; both were found by hand once all lists stood open."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^[69] \"الموظفون المتوقعون\"$",
+   "why": "The number of people is told once, in the piece of the question, and not again in each remark that rests on it before that is opened."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^3 \"متطلبات التدقيق يجب التدقيق ابتداءً من إيراد",
+   "why": "The limit from which books are audited stands in the answer of the place and in the remark that rests on it once that is opened."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^(لا مبلغ معروف|ما زال مطلوباً: المبلغ\\.|\"كيف تُعرف التكلفة\" \\(choice\\)|\"المبلغ \\*\" \\(text\\))$",
+   "after": "تسجيل ما وُجد",
+   "why": "How a cost is known and its amount are asked as soon as the subject that was chosen is a cost; opened from the lime piece the window begins with what is to be found first, which is no cost."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^\"إزالة الجزائر\" \\(button\\)$",
+   "after": "تعديل السؤال",
+   "why": "A place that was added has its own press to be taken out again; the tour added another one this time."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^GET /legal/expansion-dimensions\\?companies\\[\\]=1, by a press$",
+   "why": "The subjects are asked for when a finding is written, from the lime piece, the board or the list; in this round the answer was there before the press."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^\\d{4}-\\d\\d-\\d\\d \"تاريخ البلاغ\" stands under another name: \"أُبلغ عنه",
    "why": "The day it was told is a station of the way of the report and carries the name of the station."
   },
   {
-   "before": "تاريخ الحدوث",
-   "after": "حدث الضرر",
+   "page": "^legal\\.product-report$",
+   "what": "^\\d{4}-\\d\\d-\\d\\d \"تاريخ الحدوث\" stands under another name: \"حدث الضرر",
    "why": "The day of the harm is the first station of the way and carries its name."
+  },
+  {
+   "page": "^legal\\.portal\\.review$",
+   "what": "^\\d{4}-\\d\\d-\\d\\d \"الموعد المطلوب\" stands under another name: \"المطلوب حتى",
+   "why": "The day an answer is wanted by is named at the end of the squares of its days."
+  },
+  {
+   "page": "^legal\\.portal$",
+   "what": "^\\d{4}-\\d\\d-\\d\\d \"أقرب موعد للرد\" stands under another name: \"المطلوب حتى",
+   "why": "The first day an answer is wanted by belongs to the question that leads and is named under its bar."
+  },
+  {
+   "page": "^legal\\.portal$",
+   "what": "^\\d{4}-\\d\\d-\\d\\d \"غرفة بيانات للقراءة فقط حتى\" stands under another name: \"غرفة بيانات حتى",
+   "why": "To be read only holds for everything that says nothing else, and is said once under the list."
+  },
+  {
+   "page": "^legal\\.portal$",
+   "what": "^\\d{4}-\\d\\d-\\d\\d \"A data room To be read only Until\" stands under another name: \"A data room Until",
+   "why": "To be read only holds for everything that says nothing else, and is said once under the list."
+  },
+  {
+   "page": "^legal\\.product-reports$",
+   "what": "^\"?(السوق|تاريخ البلاغ ↓|Market|Told on ↓|Told ↓)\"? is no column of the table",
+   "why": "The market stands under the name of the report and the day it was told in the drawing of its days and in its line, so neither needs a column of its own."
+  },
+  {
+   "page": "^legal\\.portal$",
+   "what": "^\"a row\" to /legal/advisors/3/engagements/29\\?back=/legal/advisors/engagements$",
+   "why": "The owner who opens this address is led to the engagements, where the name of one is the way to it and no longer the whole row."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^\"(حالات الاسترداد|Recalls)\" to /legal/products/recalls$|^\"(الأسواق|Markets)\" to /legal/products$",
+   "why": "The record of a report shows the way back to the reports and not the row of the other product pages, which stands on that list and in the map."
+  },
+  {
+   "page": "^legal\\.product-reports?$",
+   "what": "^\"ابحث في المركز\" \\(choice\\)$",
+   "why": "The search of the centre belongs to the frame and opens from the round button of its row; it was closed for this reader when the page was read."
   }
  ]
 }
