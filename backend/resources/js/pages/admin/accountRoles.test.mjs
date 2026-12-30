@@ -107,4 +107,10 @@ test('what the page is for and what the server adds to it are both said, and one
         assert.match(said, /تظهر ضمن «مصروفات أخرى»\./);
         assert.equal(said.split('التصنيف محلي في بريمير').length - 1, 1);
     });
+
+    // A company nothing was copied from yet: what each category means is there to be read before the first account is.
+    await open('/admin/accounts?company=7', { '/admin/expense-categories': { ...answer, data: { ...answer.data, accounts: [] } } }, { locale: 'ar' }, async (page) => {
+        assert.match(page.text(), /ماذا يعني كل تصنيف/);
+        assert.match(page.text(), /مصروفات تشغيلية\s*يومية\./);
+    });
 });

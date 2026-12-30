@@ -39,6 +39,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - What the text begins at: a `bdi` that fills a line of its own takes the side of its own script. `text-align: match-parent` (with `-webkit-match-parent`) belongs into the shared rules of a table and of a field; `<q>` inside a `bdi` and not round it (`SaidRecord`, `LessonRows`, `SaidOnPage`, `BrandLands`, `HeldOut`, `FindPage`, `ResearchPage`, `ReputationPage`, `RoomsPage`; `match-parent` alone in `LifeSpan`).
 - A folded part whose heading draws an icon of its own stands with two: `summary` in `app.css` brings the chevron.
 - On a phone what can be done on a page stands at the end of the row of what it is asked for, where that row holds one choice at most and both have room (`composables/useRoomInRow.js`, `#row-acts`): seen on seven pages, and every other page with an act is looked at once at 390.
+- An empty register keeps the act that fills it, and what the page offers besides (`set/empty.mjs` names what is missing). Mended by it: the first experiment, the empty tables to fill in, the first official source, what each category of accounts means.
 - A page that is closed to its reader says the reasons the server lists (`whyClosed` in `lib/refusals.js` and in the app's `ApiException`).
 
 ## Home, finance, trade and settings (`rh0`)
@@ -55,7 +56,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - Half empty: `/finance/consolidation` with one group (`fills` of `Gripping`), "Where" on `/admin/errors`, "Last read" on `/admin/companies`. The long notes of the server stand unfolded under the lead at a desk and folded in a hand (`what-if` of the books, `budgets`, `outlook`): two lines and `more` on both.
 - A place that waits (`ResourceState`) shows pale bars where a black piece will lead: `form="lead"`, or the shape of what comes (seen on `what-if`).
 - Shared drawings without a word of their builder: AnalysisChart, Columns, HeatScale, SmallMultiples, Spark, Stacks and its windows, DocumentChoice, BookDays, ProofFields, FinishWork, marks/Legend, marks/Ring, RowNotes, audit/RecordLink, `dialog:legal.closing.people.takeBack`.
-- `file:Reconciliation.export`: the mark for its letters stands at the head of the CSV, as in every other CSV of the house (allowed: only that mark; its figures, columns and address stay).
 
 ## The law (`rl0`)
 
@@ -68,7 +68,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - A record whose address carries no `?entity` can stand under the name of the entity in view: a duty says whose it is, others with `:whose="true"` are looked at. The dialogs and answers of the full assistant, a data room, an agreement, letters and documents once more since `LifeSpan`, `Register` and `AskingTalk` changed.
 - Heads that give the band (`RegisterNarrow`) still to take: `legal/ApprovalsPage`, `EverybodysWorkPage`, `InboxPage`. Space of 120 px inside a tile on the pages of `legal.audit` and the closing. Boxes in a box on `legal.officer`.
 - `/legal/entities` at 390: a search box and an act stand before the first figure. `PaperSheets` with `fills` beside a tall neighbour is more than half empty (the papers of `/legal/portal`).
-- `file:FilingDocument.download`: the PHP that lays out the paper may be changed for it, so that its parts stand under their names and its sums are grouped; the csv, the xlsx, every figure, every address and every JSON answer stay as they are, and the tests near it as strict (`FilingRegisterTest`, `ClosingPackageTest`, one at a time).
 
 ## The strategy (`rs0`)
 
@@ -78,7 +77,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
 - `ds2` (at work): not begun or not looked at again are `analyses` (what leads it is thought out in `notes/ds2.md`), the lead of `analysis` beside five suggestions and its empty places, `remedies` (no lime for the approval that waits longest; a due day that has passed is told apart), `opportunities` (`ChanceList` repeats the known share in nearly every row), `forecasts`, `portfolioCompare` and `capitalOption` (figures their proofs call gone), `portfolioCapital` (a tie, a kept comparison, its dialogs), and the lines without a reason of `market`, `entry`, `partners`, `partner`, `papers`, `paper`, `initiatives`, `opportunity`. Of `incident`, `guard`, `guardian` and `site` the failing, coming and first-day states, a late, done or measured way, a page that is paused or left out, and 1920 were not seen; the piece of what an incident led to is large where there is nothing yet.
 - `/strategy/expansion` at 390 has a row of acts and a row with the button of the filter before its first figure.
-- `file:Portfolio.export`: the PHP that lays out the paper may be changed for it: one row a figure and one column a company, each in its own currency; the csv, the xlsx, every figure, every address and every JSON answer stay as they are, and the tests near it as strict.
 
 ## The workforce (`rw0`)
 
@@ -124,8 +122,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - The desk's film anew; the pictures of the guide anew, each held against its words, and the line of `docs/v7/USER_GUIDE.md` that says the look is being worked on taken out.
 - Every test that changed its expectation since V7 is read by an independent reviewer: `python3 tools/release/tests_gone.py` names none that is gone.
 - `look/speed`, `look/access`, `look/films`, `look/room`, `device` and `everything` over the last head.
+- `look/rights` over the last head; `set/empty.mjs` over all addresses with a house where little is written (the web), and the same with the app over `pd_second`; both dictionaries once more (`set/unsaid.mjs`, `set/unsaid-phone.py`: on 30 December every word that no code names any more is said in others).
 - All 71 reports by their address in both releases once more (`node set/reports-like.mjs OUT`).
 - `legal.risks` alone takes 170 minutes of one machine: it has a part of its own.
-- `components/BarList` and `components/Sparkline` stand on no page and only hand on to `charts/Bars` and `charts/Spark`: they go, and what `covers.test.mjs` holds of them moves to those two.
 - The parts no page uses (`FormAndEffect`, `FormSteps`, `RangeInput`, `current/{Laps,Streams}`, `marks/{Capsules,Climb,Ranks}`, `charts/{Radar,Timeline,Treemap,Flow}`): a page that wants them takes them, or they go with their pictures in the gallery.
 - Words no page says any more (`who`, `engagedFor`, `untilDay`, `howItEnded` of the advisers, and what else `unused` names) leave the dictionaries.

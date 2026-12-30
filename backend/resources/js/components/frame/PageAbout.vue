@@ -18,7 +18,7 @@ const bare = (one) => one.replace(/^و(?=ال)/, '').replace(/[.؟?!]+$/, '');
 const said = computed(() => {
     const heard = new Set();
     const isNew = (one) => one.split(' ').length < 4 || (!heard.has(bare(one)) && heard.add(bare(one)));
-    return [props.says].flat().map((one) => one.split(/(?<=[.؟?!])\s+/).filter(isNew).join(' ')).filter(Boolean);
+    return [props.says].flat().filter(Boolean).map((one) => one.split(/(?<=[.؟?!])\s+/).filter(isNew).join(' ')).filter(Boolean);
 });
 
 const { t } = useI18n();

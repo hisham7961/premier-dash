@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'; import { readFileSync } from 'node:
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 const [port, corner, path, deep = '2'] = process.argv.slice(2); const [locale, theme, w] = corner.split('-'); const narrow = Number(w) < 600;
 const tokens = JSON.parse(readFileSync('/tmp/premier-v4/tmp/design/tokens.json', 'utf8'));
-const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: Number(w), height: narrow ? 844 : 900 }, isMobile: narrow, hasTouch: narrow, colorScheme: theme });
+const b = await chromium.launch(); const c = await b.newContext({ bypassCSP: true, viewport: { width: Number(w), height: narrow ? 844 : 900 }, isMobile: narrow, hasTouch: narrow, colorScheme: theme });
 await c.addInitScript(([t, l, th, deep, from]) => { sessionStorage.setItem('premier.token', t); localStorage.setItem('premier.locale', l); localStorage.setItem('premier.theme', th);
   window.__f = []; window.__from = from; let last = '';
   const one = (n) => { const r = n.getBoundingClientRect(); return `${n.tagName.toLowerCase()}.${[...n.classList].slice(0, 3).join('.')}${n.hasAttribute('data-coming') ? '*' : ''}[${Math.round(r.top)}+${Math.round(r.height)}]${getComputedStyle(n).visibility === 'hidden' ? '(h)' : ''}`; };
