@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 197 | 896 | 470 |
+| Ruled paper (`paper`) | 197 | 896 | 471 |
 | A flow in bands (`flow`) | 46 | 1388 | 785 |
 | A heading that states the finding (`finding`) | 72 | 129 | 84 |
-| Any of the three | 315 | 1674 of 3610 | 880 |
+| Any of the three | 315 | 1674 of 3610 | 881 |
 
 ## Where mending reaches furthest
 
@@ -804,6 +804,7 @@ Built of the new parts, and not finished:
 - `phonesheet:legal.view.everything@led_list`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:WentStrip`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:AddedByOffice`: paper ×1; first kit/rows.dart:147
+- `phonepart:ExerciseForm`: paper ×1; first kit/rows.dart:147
 - `phonepart:workforce/academy/LedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:LessonFigures`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:BooksCard`: paper ×1; first kit/rows.dart:147
@@ -814,7 +815,7 @@ Built of the new parts, and not finished:
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:StepsCard`: paper ×1; first kit/rows.dart:147
 
-And 67 that wait for their redesign.
+And 66 that wait for their redesign.
 
 ## Enterprise center (V7) (107 of 238 lines)
 
