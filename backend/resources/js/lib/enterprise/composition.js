@@ -304,7 +304,8 @@ export function composed(blocks, view) {
         lead = { key: 'left', title: to.title, value: to.value, course: [], link: to.link ?? null };
         left = tiles.filter(({ value }) => placeOf(value) !== placeOf(to.value));
     }
-    const named = left.find(({ key }) => key === hint.signal) ?? null;
+    // Nought asks for nobody: it is told among the others.
+    const named = left.find(({ key, value }) => key === hint.signal && placeOf(value) !== 0) ?? null;
     const signal = needs ? null : named ?? left.find(isSignal) ?? null;
     /** The figure of what waits stands with its first rows, or with the sentence that is said of it. */
     const figure = needs !== null && (asked !== null || needs.key === hint.needs) && named !== null && isKnown(named.value) && placeOf(named.value) !== 0 ? named : null;

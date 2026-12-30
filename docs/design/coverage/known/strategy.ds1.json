@@ -322,6 +322,17 @@
       "page": "strategy\\..*",
       "what": "تغيير المعروض|ما هو معروض",
       "why": "The list of the records of the centre opens with the names of its groups; what is shown is chosen in the bar over the page."
+    },
+    {
+      "page": "strategy\\.run",
+      "what": "الخطوات المنجزة|steps done|word: (Finished|تمت)",
+      "why": "How many steps are over is said while some are still ahead; a search whose steps are all over shows its way whole and says nothing more of them."
+    },
+    {
+      "page": "strategy\\.rival",
+      "after": "إدخال عرض لهم",
+      "what": "field: \"الفئة|كما على العبوة|أدق طريقة|مستخدم واحد",
+      "why": "The form of an offer of theirs keeps its fields and hints (useRivalForms); the act stands in the head of the list it adds to and the tour opened it on another rival."
     }
   ]
 }

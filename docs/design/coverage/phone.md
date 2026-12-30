@@ -26,14 +26,14 @@ Counts of everything are in `web.md`.
 | ····· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
 | ····· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
-## Dashboard and analysis (33 lines, 18 surfaces within them)
+## Dashboard and analysis (33 lines, 19 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `phone:LongSheet` | sheet | kit/page/frame.dart, not reached: its screen was not opened | empty |
 | | `phonepart:ThumbBar`*, `phonepart:FigureColumn`* | part | in it | |
-| ····· | `phone:RowsSheet` | sheet | kit/page/grip.dart, not reached: its screen was not opened |  |
-| ····· | `phone:RowSheet` | sheet | kit/rows.dart, not reached: its screen was not opened | empty |
+| rs··· | `phone:RowsSheet` | sheet | kit/page/grip.dart, not reached: its screen was not opened |  |
+| rs··· | `phone:RowSheet` | sheet | kit/rows.dart, not reached: its screen was not opened | empty |
 | r···· | `phone:ConcentrationScreen` | screen | screens/concentration_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | | `phonepart:Carry`* | part | in it | |
 | r···· | `phone:DashboardScreen` | screen | screens/dashboard_screen.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
@@ -41,6 +41,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:DashboardsScreen` | screen | screens/dashboards_screen.dart | loading, error, forbidden, offline, old, empty, sending, refused |
 | | `phonepart:WidgetCard`*, `phonepart:PartOfAView`*, `phonepart:LegalBrief`*, `phonepart:TowerInShort`* | part | in it | |
 | r···· | `phone:screens/DecisionsScreen` | screen | screens/decisions_screen.dart | loading, error, forbidden, offline, old, empty |
+| | `phonepart:LeadWords`* | part | in it | |
 | r···· | `phone:DefinitionsScreen` | screen | screens/definitions_screen.dart | loading, error, forbidden, offline, old, empty |
 | r···· | `phone:ExplorerScreen` | screen | screens/explorer_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | | `phoneform:explorer_screen` | form | in it | |
@@ -64,11 +65,11 @@ Counts of everything are in `web.md`.
 | r···· | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··· | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
 | ····· | `phonesheet:legal.letter.write.leave@steps` | question | kit/page/steps.dart, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonesheet:sheet` | sheet | kit/sheet.dart, on 26 pages, not reached: no press led to it |  |
-| ····· | `phonesheet:SheetFoot.Act` | sheet | kit/sheet.dart, on 26 pages, not reached: no press led to it |  |
+| rs··· | `phonesheet:sheet` | sheet | kit/sheet.dart, on 26 pages, not reached: no press led to it |  |
+| rs··· | `phonesheet:SheetFoot.Act` | sheet | kit/sheet.dart, on 26 pages, not reached: no press led to it |  |
 | rs··· | `phonesheet:TargetSheet._pickStart` | picker | screens/targets_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:AccountChoice.build` | filter | screens/account_pieces.dart, on 3 pages |  |
-| ····· | `phonetabs:CenterFrame.build` | tabs | screens/center/center_frame.dart, on 4 pages |  |
+| rs··· | `phonetabs:CenterFrame.build` | tabs | screens/center/center_frame.dart, on 4 pages |  |
 | rs··· | `phoneform:targets_screen` | form | screens/targets_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:center_nav._choose` | gone | screens/center/center_nav.dart |  |
 | rswkj | `phonesheet:statistics.taxPresentation` | gone | screens/statistics_screen.dart |  |
@@ -87,7 +88,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:WhatIfScreen` | screen | screens/what_if_screen.dart | empty |
 | | `phonepart:BusinessQuestions` | part | in it | |
 
-## Finance (15 lines, 16 surfaces within them)
+## Finance (15 lines, 17 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -112,7 +113,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:GroupPartScreen` | screen | screens/consolidation/part_screen.dart, not reached: no address and no press led to it | empty |
 | rs··· | `phone:consolidation/_AskSheet` | sheet | screens/consolidation/report_asking.dart, not reached: its screen was not opened |  |
 | r···· | `phone:GroupReportScreen` | screen | screens/consolidation/report_screen.dart | empty |
-| | `phonepart:Against`*, `phonepart:ReportPart` | part | in it | |
+| | `phonepart:Against`*, `phonepart:AmountRow`, `phonepart:ReportPart` | part | in it | |
 | r···· | `phone:GroupReportsScreen` | screen | screens/consolidation/reports_screen.dart | empty |
 | r···· | `phone:consolidation/VersionsScreen` | screen | screens/consolidation/versions_screen.dart | empty |
 | r···· | `phone:InvoicesScreen` | screen | screens/list_screens.dart | empty, refused |

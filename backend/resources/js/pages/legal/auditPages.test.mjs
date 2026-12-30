@@ -82,8 +82,8 @@ test('what is open leads, the worst of it first, and what nobody could look at s
     assert.ok(text.indexOf('Check payment_status') < text.indexOf('Check possible_duplicates'), 'the urgent one comes first');
     assert.match(text, /What could not be looked at\nNone of this is reported as right\.\nCheck bank_statements, Check fixed_assets\nBank statements are not mirrored\./);
     assert.equal(times(text, 'Bank statements are not mirrored.'), 1, 'two checks share the reason, and it is said once');
-    assert.match(text, /Check possible_duplicates2 new, 1 explained\nWorth a look\n9\n/);
-    assert.match(text, /Check payment_status\nShould not wait\n3\n/, 'none new and none explained is not said of every row');
+    assert.match(text, /Worth a look1\n(.*\n)*?Check possible_duplicates2 new, 1 explained\n?Open: 9/, 'how grave they are is said once over those that are');
+    assert.match(text, /Should not wait1\n(.*\n)*?Check payment_status\n?Open: 3/, 'none new and none explained is not said of every row');
     assert.match(text, /1 check found nothing/);
     assert.match(text, /1 check had nothing of its kind to look at/);
     assert.match(text, /They are not an audit opinion/);
@@ -550,7 +550,7 @@ test('one year opens on what every check said about it', async () => {
 
     assert.match(text, /^The year 2025$/m, 'a title of figures alone would stand at the wrong side of an Arabic page');
     assert.match(text, /3 of 7 checks could be made in the books of First Trading/);
-    assert.match(text, /What was checked\nUrgency\nFindings\n/);
+    assert.match(text, /What was found\n(.*\n)?Should not wait1\n(.*\n)*?Check payment_status\n?Findings: /, 'the gravest first, and what was counted is said to whoever hears the page');
     assert.match(await read('/legal/audit/years/2011', answers), /This year has not been looked at/);
 });
 
