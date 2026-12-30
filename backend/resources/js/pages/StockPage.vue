@@ -52,6 +52,7 @@ import DataTable from '../components/DataTable.vue';
 import ColumnsMenu from '../components/records/ColumnsMenu.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import MoneyText from '../components/MoneyText.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import StateBlock from '../components/StateBlock.vue';
@@ -246,7 +247,7 @@ const lotColumns = computed(() => [
     { key: 'product', label: terminology.term('product', t('products.name')), primary: true },
     ...(showCompanyChips.value ? [{ key: 'company', label: t('stock.company') }] : []),
     { key: 'expiry', label: t('inventory.expiry'), sortable: true, defaultDirection: 'asc', nowrap: true },
-    { key: 'days_remaining', label: t('inventory.daysRemaining'), align: 'center' },
+    { key: 'days_remaining', label: t('inventory.daysRemaining'), figure: true },
     { key: 'quantity', label: t('stock.quantity'), sortable: true, align: 'end', numeric: true },
 ]);
 
@@ -301,7 +302,7 @@ const on = computed(() => LENSES.value.find((lens) => Object.entries(lens.set)
 const lenses = computed(() => LENSES.value.map((lens) => ({ key: lens.key, label: t(`stock.lenses.${lens.key}`), held: null })));
 
 /** Batches past their date: the one thing in a stock list that wants somebody, on whichever of the three views is read. */
-const expired = useResource((signal) => records.lots({ expired_only: 1, per_page: 1 }, signal));
+const expired = useResource((signal) => records.lots({ expired_only: 1, per_page: 1, sort: 'expiry', direction: 'asc' }, signal));
 const expiredCount = computed(() => expired.data.value?.meta?.total ?? null);
 
 /*
@@ -310,17 +311,26 @@ const expiredCount = computed(() => expired.data.value?.meta?.total ?? null);
  * of the three views holds stands in its name.
  */
 const MOST_PLACES = 8;
+/** A place has one hue on this page, on its shelf and in every row: the first of them is told apart, the others share the grey of the rest. */
+const HUES = ['amber', 'teal', 'sky', 'orchid', 'violet'];
+const inOrder = computed(() => warehouseRows.value.map(({ id }) => Number(id)).sort((a, b) => a - b));
+const hueOf = (place) => HUES[inOrder.value.indexOf(Number(place?.warehouse?.id))] ?? null;
 const all = { items: useCounts(records.stockByItem, { n: {} }), balances: useCounts(records.balances, { n: {} }), lots: useCounts(records.lots, { n: {} }) };
 const views = computed(() => tabs.value.map(({ value, label }) => { const n = all[value].counts.value.n; return { value, label: n === null ? label : `${label} \u2068${formatNumber(n, { locale: locale.value, decimals: 0 })}\u2069` }; }));
 const lies = useResource((signal) => Promise.all(warehouseRows.value.slice(0, MOST_PLACES).map(async ({ id }) => ({ id: String(id), held: (await records.balances({ warehouse_id: id, per_page: 1 }, signal)).meta?.total ?? null }))));
 watch(warehouseRows, (found) => { if (found.length > 0) lies.load(); });
-const shelves = computed(() => (lies.data.value ?? []).map(({ id, held }) => ({ key: id, name: warehouseOptions.value.find(({ value }) => value === id)?.label ?? id, held })));
+const shelves = computed(() => (lies.data.value ?? []).map(({ id, held }) => ({ key: id, hue: hueOf({ warehouse: { id } }), name: warehouseOptions.value.find(({ value }) => value === id)?.label ?? id, held })));
 const shelf = computed({
     get: () => (query.warehouse_id ? String(query.warehouse_id) : null),
     set: (id) => { if (tab.value === 'lots') switchTab('balances'); setFilter('warehouse_id', id); },
 });
 const position = useResource((signal) => analytics.inventory({ ...filters.query, range: 'this_year' }, signal));
 const worth = computed(() => (auth.can('inventory.view_valuation') ? position.data.value?.data?.position?.stock_value ?? null : null));
+
+/** The shelves are the way to one place. Where they do not stand, or not all of them, the list offers the places by name. */
+const byName = computed(() => isNarrow.value || warehouseRows.value.length > MOST_PLACES || (meta.value?.total ?? 0) === 0 || shelves.value.length === 0);
+/** The batch longest past its day comes with the count of all of them. */
+const oldest = computed(() => { const row = expired.data.value?.data?.[0]; return row?.product ? { name: row.product.name, note: daysLeft(row.days_remaining) } : null; });
 
 const isComing = useComing(expired, position, warehouses, lies);
 
@@ -339,15 +349,22 @@ const noun = computed(() => ({
 }[tab.value]));
 
 /*
- * What changes how the rows are read. The scope sentence is the server's own; the sentence about units is ours, and it
- * is here because the count above is the only figure the register states and a reader is entitled to know why.
+ * What changes how the rows are read stands under the count. What holds for every row at all times stands under them: the
+ * scope sentence is the server's own; the sentence about units is ours, because a reader is entitled to know why no
+ * quantity is added up.
  */
 const notes = computed(() => [
-    tab.value === 'lots' ? null : t('stock.unitsNote'),
-    scopeNote.value,
     query.warehouse_id ? t('stock.warehouseNote') : null,
     unvalued.value > 0 ? tn('stock.noValue', unvalued.value) : null,
 ]);
+
+const under = computed(() => [tab.value === 'lots' ? null : t('stock.unitsNote'), scopeNote.value]);
+
+function daysLeft(days) {
+    if (days === 0) return t('inventory.lastDay');
+
+    return tn(days < 0 ? 'inventory.daysPast' : 'inventory.daysLeft', Math.abs(days), { n: formatNumber(Math.abs(days), { locale: locale.value, decimals: 0 }) });
+}
 
 function expiryTone(days) {
     if (days === null || days === undefined) return 'neutral';
@@ -379,7 +396,7 @@ onMounted(() => {
             :noun="noun"
             :held="meta?.total ?? null"
             :notes="notes"
-            :exception="{ key: 'expired', label: t('inventory.pastDate'), held: expiredCount, lens: 'expired' }"
+            :exception="{ key: 'expired', label: t('inventory.pastDate'), held: expiredCount, lens: 'expired', first: oldest }"
             :lenses="lenses"
             :on="on"
             opening="across"
@@ -401,7 +418,7 @@ onMounted(() => {
                             type="search"
                         />
                     </UiField>
-                    <UiField v-if="tab !== 'lots' && warehouseOptions.length > 1" :label="t('stock.warehouse')">
+                    <UiField v-if="tab !== 'lots' && warehouseOptions.length > 1 && byName" :label="t('stock.warehouse')">
                         <UiSelect
                             :model-value="query.warehouse_id ?? ''"
                             :options="warehouseOptions"
@@ -444,6 +461,7 @@ onMounted(() => {
                         :name-label="noun"
                         :currency="isNarrow ? null : itemCurrency"
                         :show-company="showCompanyChips"
+                        :hue-of="hueOf"
                     />
                 </div>
             </template>
@@ -462,7 +480,7 @@ onMounted(() => {
             >
                 <template #nothing><NothingFound :narrowed="isNarrowed" :nothing="t('stock.empty')" @all="letAll" /></template>
                 <template #cell-product="{ row }">
-                    <Party :name="row.product?.name ?? '—'" hue="amber" icon="products" :under="row.product?.sku ?? null" />
+                    <Party :name="row.product?.name ?? '—'" plain :under="row.product?.sku ?? null" />
                 </template>
                 <template #cell-lot="{ row }">{{ row.lot ?? '—' }}</template>
                 <!-- `labelled` off: `DataTable` already gives the column a `<th scope="col">`
@@ -483,17 +501,15 @@ onMounted(() => {
                         :tone="expiryTone(row.days_remaining)"
                         :label="row.days_remaining === null
                             ? '—'
-                            : row.days_remaining < 0
-                                ? t('inventory.expired')
-                                : String(row.days_remaining)"
+                            : daysLeft(row.days_remaining)"
                     />
                 </template>
             </DataTable>
 
             <template #foot>
                 <TablePager :rows="tab !== 'items'" :meta="meta" @page="setPage" @per-page="setPerPage" />
-                <!-- What the three quantities are, once for the screen, behind one mark: each row's own panel repeats
-                     them beside its figures, and this is for a reader who has not opened one. -->
+                <NoteLine :notes="under" />
+                <!-- What the three quantities are, once for the screen, behind one mark. -->
                 <MetricNotes
                     v-if="tab !== 'lots'"
                     :metrics="tab === 'items' && meta?.figures
@@ -508,7 +524,7 @@ onMounted(() => {
 
 <style scoped>
 /* Three choices stand in this bar: they have a line of their own where the views leave them too little. */
-.reg { --bar-least: min(100%, 46rem); }
+.reg { --bar-least: min(100%, 34rem); }
 /* The head and the rows are laid on the same columns; the first is the mark that says which way a row turns. */
 .items { --stock-columns: 1.25rem minmax(0, 1.2fr) minmax(0, 1fr) 13rem; }
 .items--worth { --stock-columns: 1.25rem minmax(0, 1.2fr) minmax(0, 1fr) 9rem 13rem; }

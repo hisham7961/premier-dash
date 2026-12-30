@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 190 | 791 | 301 |
 | A flow in bands (`flow`) | 39 | 364 | 125 |
 | A heading that states the finding (`finding`) | 60 | 115 | 65 |
-| Any of the three | 289 | 985 of 3425 | 398 |
+| Any of the three | 289 | 985 of 3426 | 398 |
 
 ## Where mending reaches furthest
 
@@ -539,7 +539,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (253 of 1345 lines)
+## Between the centers (253 of 1346 lines)
 
 Built of the new parts, and not finished:
 

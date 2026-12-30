@@ -28,7 +28,6 @@ import Columns from '../components/charts/Columns.vue';
 import Share from '../components/records/Share.vue';
 import RecordHead from '../components/layout/RecordHead.vue';
 import Tile from '../components/layout/Tile.vue';
-import TileGrid from '../components/layout/TileGrid.vue';
 import RecordFacts from '../components/records/RecordFacts.vue';
 import FigureText from '../components/ui/FigureText.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
@@ -251,6 +250,10 @@ const earns = computed(() =>
     })),
 );
 
+/** The share of the revenue the cost leaves, where it is a part of a whole; a loss is told in its row and drawn as nothing. */
+const marginRow = computed(() => earns.value.find(({ id }) => id === 'margin_percent') ?? null);
+const left = computed(() => { const share = marginRow.value ? Number(marginRow.value.metric.value) : null; return share !== null && share >= 0 && share <= 100 ? share : null; });
+
 /*
  * Gross profit is earned on the order lines that carry a cost recorded at the time of sale.
  * Where some lines do not, the figure covers less than the whole period and says so: a
@@ -406,6 +409,8 @@ const isOut = computed(() => product.value?.is_storable === true && onHand.value
 /** How much of what is on hand nobody has asked for yet, where the server states both. */
 const freePart = computed(() => (isAvailable(held.value[0].total) && Number(onHand.value) > 0 ? Math.max(0, Number(held.value[0].total.value)) / Number(onHand.value) : null));
 const inWarehouses = computed(() => (warehouses.value?.available ? warehouses.value.rows : []));
+/** All of it in one place, and both figures known: the head has them already and names the place, and no table says them again. */
+const isSpread = computed(() => inWarehouses.value.length > 1 || inWarehouses.value.some((row) => held.value.some((one) => !isAvailable(one.of(row)))));
 
 /** What the catalogue says of it. A price and a cost each carry their own currency. */
 const money = (value, code, decimals) => (value === null || value === undefined ? '—' : figure(formatDecimal(value, { decimals, locale: locale.value }), code));
@@ -418,6 +423,9 @@ const catalogue = computed(() => [
     ...sourceFacts.value,
     { key: 'read', label: t('freshness.lastUpdated'), value: product.value.synced_at ? formatDate(product.value.synced_at, locale.value) : null },
 ].filter(Boolean));
+
+/** Whether there is a wide column at all: a course of the days, or somebody who bought it. */
+const hasSales = computed(() => available.value && (columns.value.length > 0 || Boolean(performance.value.customers?.available)));
 
 const comparisonDates = computed(() => {
     const range = performance.value?.comparison?.range;
@@ -469,6 +477,7 @@ watch(() => route.params.id, () => load());
                         <p v-if="isOut" class="left__says">{{ t('products.soldOut') }}</p>
                         <Share v-else-if="freePart !== null" class="left__free" :of="freePart" hue="teal"><span class="left__unit">{{ t('stock.available') }} <FigureText :metric="held[0].total" kind="quantity" /></span></Share>
                         <OpenableLink :to="`/stock?product_id=${product.id}`" class="left__link">{{ t('products.seeByLocation') }}</OpenableLink>
+                        <bdi v-if="inWarehouses.length === 1 && !isSpread" class="left__where">{{ warehouseName(inWarehouses[0]) }}</bdi>
                     </div>
                 </template>
                 <template #acts>
@@ -479,15 +488,35 @@ watch(() => route.params.id, () => load());
                 </template>
             </RecordHead>
 
-            <TileGrid v-if="available">
-                <Tile v-if="columns.length" rank="lead" :title="t('products.trend')" :period="periodSaid(data?.meta?.range, t, locale)" :wide="earns.length ? 7 : 12">
-                    <Columns v-model:at="atDay" :items="columns" :currency="currency" :decimals="reportingPlaces" :label="t('products.trend')" :height="236" />
-                    <NoteLine :notes="[shortBucketNote, ...unitNotes]" />
-                    <RowNotes :figures="noted(['revenue', ...QUALIFIERS])" missing />
-                </Tile>
-                    <Tile v-if="earns.length" :title="t('products.earns')" :wide="columns.length ? 5 : 12">
+            <!--
+                Two columns, each as long as what it holds: on the wide one what was sold day by day and who bought it, beside it what it
+                leaves, where it lies and the catalogue. A product with one buyer has a short piece for him and no empty half beside a list.
+            -->
+            <div class="two" :class="{ 'two--one': !hasSales }">
+                <div v-if="hasSales" class="two__side">
+                    <Tile v-if="columns.length" rank="lead" :title="t('products.trend')" :period="periodSaid(data?.meta?.range, t, locale)">
+                        <Columns v-model:at="atDay" :items="columns" :currency="currency" :decimals="reportingPlaces" :label="t('products.trend')" :height="236" />
+                        <NoteLine :notes="[shortBucketNote, ...unitNotes]" />
+                        <RowNotes :figures="noted(['revenue', ...QUALIFIERS])" missing />
+                    </Tile>
+                    <Tile v-if="available && performance.customers?.available" :title="t('products.buyers')" :period="buyersOf">
+                        <Bars v-if="buyers.length" :items="buyers" :currency="currency" :decimals="reportingPlaces" :label="t('products.buyers')" ranked bare>
+                            <template #figure="{ item }"><FigureText :metric="item.revenue" /></template>
+                            <template #note="{ item }"><bdi>{{ taken(item) }}</bdi></template>
+                        </Bars>
+                        <p v-else class="none">{{ t('products.noBuyers') }}</p>
+                        <RowNotes :figures="bought" :rows="buyers" :name-of="(row) => row.name" missing />
+                    </Tile>
+                </div>
+                <div class="two__side">
+                    <!-- Of what it was sold for, what is left once its cost is taken: the share as the block, what it comes to under it. -->
+                    <Tile v-if="available && earns.length" :title="t('products.earns')" :hue="left === null ? null : 'violet'">
+                        <template v-if="left !== null">
+                            <p class="kept"><b class="big">{{ marginRow.reading.text }}</b> <span class="kept__of">{{ marginRow.label }} <EstimateMark :metric="marginRow.metric" /></span><ChangeBadge v-if="marginRow.change" v-bind="marginRow.change" /></p>
+                            <span class="kept__bar" aria-hidden="true"><i :class="{ hatched: isEstimate(marginRow.metric) }" :style="{ inlineSize: `${left}%` }" /></span>
+                        </template>
                         <dl class="earns">
-                            <div v-for="item in earns" :key="item.id">
+                            <div v-for="item in earns.filter((one) => left === null || one !== marginRow)" :key="item.id">
                                 <dt>{{ item.label }}</dt>
                                 <dd class="figure-column">
                                     <MoneyText v-if="item.money" :metric="item.metric" />
@@ -499,53 +528,36 @@ watch(() => route.params.id, () => load());
                         <NoteLine class="earns__notes" :notes="[returns.sentence, costCoverage]" />
                         <RowNotes :figures="[...noted(EARNS), ...returns.notes]" missing />
                     </Tile>
-            </TileGrid>
-
-            <StateBlock
-                v-else-if="performance?.reason === 'not_permitted'"
-                state="forbidden"
-                :title="t('products.performanceForbidden')"
-            />
-
-            <TileGrid>
-                <Tile v-if="available && performance.customers?.available" :title="t('products.buyers')" :period="buyersOf" :wide="7">
-                    <Bars v-if="buyers.length" :items="buyers" :currency="currency" :decimals="reportingPlaces" :label="t('products.buyers')" ranked bare>
-                        <template #figure="{ item }"><FigureText :metric="item.revenue" /></template>
-                        <template #note="{ item }"><bdi>{{ taken(item) }}</bdi></template>
-                    </Bars>
-                    <p v-else class="none">{{ t('products.noBuyers') }}</p>
-                    <RowNotes :figures="bought" :rows="buyers" :name-of="(row) => row.name" missing />
-                </Tile>
-
-                <Tile v-if="inWarehouses.length" :title="t('stock.warehouse')" :wide="available && performance.customers?.available ? 5 : 6">
-                    <table class="left__places">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ t('stock.warehouse') }}</th>
-                                <th v-for="one in held" :key="one.id" scope="col">{{ one.label }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="row in inWarehouses" :key="row.keys.warehouse">
-                                <th scope="row"><bdi>{{ warehouseName(row) }}</bdi></th>
-                                <td v-for="one in held" :key="one.id"><FigureText :metric="one.of(row)" kind="quantity" /></td>
-                            </tr>
-                        </tbody>
-                        <tfoot v-if="warehouses.totals && inWarehouses.length > 1">
-                            <tr>
-                                <th scope="row">{{ t('stock.allWarehouses') }}</th>
-                                <td v-for="one in held" :key="one.id"><FigureText :metric="one.total" kind="quantity" /></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                    <RowNotes :figures="held" :rows="inWarehouses" :name-of="warehouseName" missing />
-                    <template #foot>
-                        <NoteLine :notes="[locale === 'ar' ? warehouses.note_ar : warehouses.note]" />
-                    </template>
-                </Tile>
-
-                <Tile :title="t('products.catalogue')" :wide="inWarehouses.length ? (available && performance.customers?.available ? 12 : 6) : (available && performance.customers?.available ? 5 : 12)"><RecordFacts :facts="catalogue" /></Tile>
-            </TileGrid>
+                    <StateBlock v-if="performance?.reason === 'not_permitted'" state="forbidden" :title="t('products.performanceForbidden')" />
+                    <Tile v-if="isSpread" :title="t('stock.warehouse')">
+                        <table class="left__places">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ t('stock.warehouse') }}</th>
+                                    <th v-for="one in held" :key="one.id" scope="col">{{ one.label }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="row in inWarehouses" :key="row.keys.warehouse">
+                                    <th scope="row"><bdi>{{ warehouseName(row) }}</bdi></th>
+                                    <td v-for="one in held" :key="one.id"><FigureText :metric="one.of(row)" kind="quantity" /></td>
+                                </tr>
+                            </tbody>
+                            <tfoot v-if="warehouses.totals && inWarehouses.length > 1">
+                                <tr>
+                                    <th scope="row">{{ t('stock.allWarehouses') }}</th>
+                                    <td v-for="one in held" :key="one.id"><FigureText :metric="one.total" kind="quantity" /></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <RowNotes :figures="held" :rows="inWarehouses" :name-of="warehouseName" missing />
+                        <template #foot>
+                            <NoteLine :notes="[locale === 'ar' ? warehouses.note_ar : warehouses.note]" />
+                        </template>
+                    </Tile>
+                    <Tile :title="t('products.catalogue')"><RecordFacts :facts="catalogue" /></Tile>
+                </div>
+            </div>
 
             <ProductMarketsCard v-if="auth.can('legal.view')" :product-id="product.id" />
         </template>
@@ -556,7 +568,7 @@ watch(() => route.params.id, () => load());
 
 <style scoped>
 /* The signal stands for what wants somebody here; what is now on a chart is bone. */
-:deep(.tile) { --now: var(--bone); --on-now: var(--on-bone); --now-fill: var(--bone); }
+:deep(.tile.tile) { --now: var(--bone); --on-now: var(--on-bone); --now-fill: var(--bone); }
 /* What is noted here is read whole. */
 :deep(.note__lines) { white-space: normal; }
 .left { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 var(--space-6); }
@@ -570,7 +582,18 @@ watch(() => route.params.id, () => load());
 .left__places thead th { color: var(--text-3); font-size: var(--type-0); border-block-end: 1px solid var(--line); }
 .left__places :is(td, thead th:not(:first-child)) { padding-inline-start: var(--space-3); text-align: var(--side-of-figures); }
 .left__places tfoot :is(th, td) { border-block-start: 1px solid var(--line); font-weight: 500; }
-.left__link { display: inline-flex; align-items: center; grid-column: 1 / -1; min-block-size: 36px; color: inherit; font-size: var(--type-1); text-decoration-line: underline; text-underline-offset: 4px; }
+.left__where { color: var(--text-2); font-size: var(--type-1); text-align: end; }
+.left__link { display: inline-flex; align-items: center; min-block-size: 36px; color: inherit; font-size: var(--type-1); text-decoration-line: underline; text-underline-offset: 4px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); }
+.two__side { display: flex; flex-direction: column; gap: var(--frame-gap); min-inline-size: 0; }
+.two__side > :last-child { flex: 1 1 auto; }
+@media (min-width: 1000px) { .two:not(.two--one) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.kept { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; }
+.kept b { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.kept__of { font-size: var(--type-1); }
+.kept__bar { display: block; block-size: 18px; margin-block: var(--space-3) var(--space-2); overflow: hidden; border-radius: var(--corner-pill); background: color-mix(in srgb, var(--on) 22%, transparent); }
+.kept__bar i { display: block; block-size: 100%; --hatch-line: var(--on); border-radius: var(--corner-pill); }
+.kept__bar i:not(.hatched) { background: var(--on); }
 /* A name, its figure and how far it moved: the figures under each other, and the movements too. */
 .earns { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; margin: 0; }
 .earns > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; column-gap: var(--space-4); padding-block: var(--space-3); }
