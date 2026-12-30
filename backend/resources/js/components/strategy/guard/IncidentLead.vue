@@ -80,7 +80,7 @@ const went = computed(() => {
 .found__sure { margin-block-start: var(--space-2); }
 .found .found__none { margin-block-start: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .found__course { min-width: 0; margin: var(--space-4) 0 0; }
-.found__course figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin-block-end: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
+.found__course figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin-block-end: var(--space-5); font-size: var(--type-2); font-weight: var(--weight-name); }
 .found__course small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 /* Time runs from left to right in both languages. */
 .went { position: relative; margin-block-start: auto; padding-block-start: var(--space-4); direction: ltr; }
