@@ -4,16 +4,18 @@
  * them are turned on. It is read while the center is off, because here is where it is turned on.
  */
 import { computed } from 'vue';
-import DataTable from '../../../components/DataTable.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import OfficeDoors from '../../../components/workforce/gov/OfficeDoors.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
+import StateBlock from '../../../components/StateBlock.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { workforce } from '../../../api/workforce.js';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatList } from '../../../lib/format.js';
+import { asWritten, calledBy, inLocale } from '../../../lib/bilingual.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
@@ -63,6 +65,7 @@ const openFor = (office) => dialog.ask({
 
 /** Every company somebody holds completely stands in the list, with an office or without. */
 const companies = computed(() => (answer.value?.offices ?? []).filter((one) => one.kind === 'company' && (one.why ?? null) === null).map((one) => ({ value: one.companies[0].id, label: nameOf(one) })));
+const mayOpenGroup = computed(() => mayGroup.value && isOn.value && companies.value.length > 1);
 const openGroup = () => dialog.ask({
     title: word('openGroup'), body: word('openGroupBody'), action: word('open'), said: word('opened'),
     fields: [
@@ -72,8 +75,13 @@ const openGroup = () => dialog.ask({
     send: ({ name, name_ar: nameAr, companies: chosen }) => workforce.openOffice({ name_en: name, name_ar: nameAr, legal_entities: chosen }),
 });
 
-const columns = computed(() => [...['office', 'kind', 'companies', 'state'].map((key) => ({ key, label: word(key), nowrap: ['kind', 'state'].includes(key), nothing: (row) => key === 'companies' && row.kind !== 'group' })), ...(rows.value.some(({ may }) => may.some((act) => act !== 'enter')) ? [{ key: 'act', label: word('act'), nowrap: true }] : [])]);
 const rows = computed(() => (answer.value?.offices ?? []).map((one) => ({ ...one, key: keyOf(one), called: nameOf(one), may: one.may ?? [] })));
+/** The offices that were opened are the corridor; a company without one is a plan under it, and is the corridor itself until the first is opened. */
+const opened = computed(() => rows.value.filter(({ state }) => state !== 'none'));
+const planned = computed(() => rows.value.filter(({ state }) => state === 'none'));
+
+/** Something stands under the corridor; else it has the window. */
+const hasMore = computed(() => opened.value.length > 0 && (planned.value.length > 0 || mayOpenGroup.value));
 
 const LINKS = { users: '/admin/users', companies: '/admin/companies', ai: '/admin/ai' };
 const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) !== null));
@@ -81,39 +89,61 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
 
 <template>
   <WorkforcePage :title="word('title')" :subtitle="word('subtitle')">
-    <WorkforceRegion :title="word('center')" :subtitle="word('centerNote')" :resource="offices" :rows="1">
-      <div class="whole">
-        <StateMark of="office" :state="isOn ? 'on' : 'off'" />
-        <UiButton v-if="mayTurn" :variant="isOn ? 'secondary' : 'primary'" @click="turnCenter">{{ word(isOn ? 'turnOff' : 'turnOn') }}</UiButton>
-      </div>
+    <WorkforceRegion v-if="!answer" quiet plain :title="word('title')" :resource="offices" :rows="4">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :wide="8" :rows="[260, 150]" @retry="again" /></template>
     </WorkforceRegion>
-
-    <WorkforceRegion v-if="answer" framed :title="word('offices')" :subtitle="word(isOn ? 'officesNote' : 'waits')" :is-empty="() => rows.length === 0" :empty="word('none')">
-      <template v-if="mayGroup && isOn && companies.length > 1" #actions><UiButton size="sm" @click="openGroup">{{ word('openGroup') }}</UiButton></template>
-      <DataTable :columns="columns" :rows="rows" row-key="key">
-        <template #cell-office="{ row }"><bdi>{{ row.called }}</bdi></template>
-        <template #cell-kind="{ row }">{{ word(`kinds.${row.kind === 'group' ? 'group' : 'company'}`) }}</template>
-        <template #cell-companies="{ row }">{{ row.kind === 'group' ? formatList(row.companies.map((one) => asWritten(nameOf(one))), locale) : '' }}</template>
-        <template #cell-state="{ row }"><StateMark of="office" :state="row.state" /></template>
-        <template #cell-act="{ row }">
-          <UiButton v-if="isOn && row.may.includes('open')" size="sm" :aria-label="`${word('open')}: ${row.called}`" @click="openFor(row)">{{ word('open') }}</UiButton>
-          <OpenableLink v-else-if="['paused', 'stopped'].includes(row.state)" :to="`/workforce/emergency?office=${row.id}`">{{ word('toEmergency') }}</OpenableLink>
-          <UiButton v-else-if="row.may.includes('turn') && (isOn || row.state === 'on')" size="sm" :aria-label="`${word(row.state === 'off' ? 'turnOn' : 'turnOff')}: ${row.called}`" @click="turn(row)">
-            {{ word(row.state === 'off' ? 'turnOn' : 'turnOff') }}
-          </UiButton>
+    <template v-else>
+      <!-- Until the center is on there is one thing to do, and it is read before the doors that wait for it. -->
+      <Gripping :wide="8" :reach="150" :rows="[260, 150]" :beside-first="!isOn" :fills="!hasMore">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="word('offices')" :grips="grips">
+            <p v-if="!isOn" class="waits">{{ word('waits') }}</p>
+            <StateBlock v-if="rows.length === 0" state="empty" depth="line" stays :title="word('none')" />
+            <OfficeDoors v-else :offices="opened.length > 0 ? opened : planned" :label="word('offices')">
+              <template #act="{ office }">
+                <UiButton v-if="isOn && office.may.includes('open')" size="sm" variant="primary" :aria-label="calledBy(word('open'), office.called)" @click="openFor(office)">{{ word('open') }}</UiButton>
+                <OpenableLink v-else-if="['paused', 'stopped'].includes(office.state)" :to="`/workforce/emergency?office=${office.id}`">{{ word('toEmergency') }}</OpenableLink>
+                <UiButton
+                  v-else-if="office.may.includes('turn') && (isOn || office.state === 'on')" size="sm" :variant="office.state === 'off' ? 'primary' : 'secondary'"
+                  :aria-label="calledBy(word(office.state === 'off' ? 'turnOn' : 'turnOff'), office.called)" @click="turn(office)"
+                >{{ word(office.state === 'off' ? 'turnOn' : 'turnOff') }}</UiButton>
+              </template>
+            </OfficeDoors>
+          </Tile>
         </template>
-      </DataTable>
-    </WorkforceRegion>
+        <template #beside="{ grips }">
+          <Tile :rank="isOn ? null : 'signal'" :hue="isOn ? 'teal' : null" :title="word('center')" :grips="grips">
+            <div class="whole">
+              <strong class="whole__state">{{ word(isOn ? 'on' : 'off') }}</strong>
+              <p>{{ word('centerNote') }}</p>
+              <UiButton v-if="mayTurn" :variant="isOn ? 'secondary' : 'primary'" @click="turnCenter">{{ word(isOn ? 'turnOff' : 'turnOn') }}</UiButton>
+            </div>
+          </Tile>
+        </template>
+        <Tile v-if="links.length > 0" :title="word('elsewhere')">
+          <ul class="links"><li v-for="[key, to] in links" :key="key"><OpenableLink :to="to">{{ word(`links.${key}`) }}</OpenableLink></li></ul>
+        </Tile>
+      </Gripping>
 
-    <WorkforceRegion v-if="links.length > 0" :title="word('elsewhere')">
-      <ul class="links"><li v-for="[key, to] in links" :key="key"><OpenableLink :to="to">{{ word(`links.${key}`) }}</OpenableLink></li></ul>
-    </WorkforceRegion>
+      <Tile v-if="hasMore" class="planned" :wide="12" :title="word('without')">
+        <template v-if="mayOpenGroup" #acts><UiButton size="sm" @click="openGroup">{{ word('openGroup') }}</UiButton></template>
+        <OfficeDoors v-if="planned.length > 0" :offices="planned" planned :label="word('without')">
+          <template #act="{ office }"><UiButton v-if="isOn && office.may.includes('open')" size="sm" :aria-label="calledBy(word('open'), office.called)" @click="openFor(office)">{{ word('open') }}</UiButton></template>
+        </OfficeDoors>
+        <p v-else class="waits">{{ word('eachHas') }}</p>
+      </Tile>
+    </template>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
 
 <style scoped>
-.whole { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
-.links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.whole { display: flex; flex: 1; flex-direction: column; align-items: start; gap: var(--space-3); }
+.whole p, .waits { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.waits { margin-block-end: var(--space-4); color: var(--text-2); }
+.whole__state { font-size: var(--type-6); line-height: var(--leading-head); font-weight: var(--weight-lead); }
+.whole > :last-child:not(p) { margin-block-start: auto; }
+.links { display: grid; margin: 0; padding: 0; list-style: none; }
+.links a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; text-decoration-line: underline; }
+.planned { margin-block-start: var(--space-2); }
 </style>

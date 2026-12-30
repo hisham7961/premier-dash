@@ -5,6 +5,7 @@
  */
 import { computed, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import DotCount from '../../../components/layout/DotCount.vue';
 import HousePlan from '../../../components/workforce/arrange/HousePlan.vue';
 import ModesPart from '../../../components/workforce/arrange/ModesPart.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -39,6 +40,8 @@ const changed = (now) => { if (now?.layout) house.value = now; else read.load();
 const mayArrange = computed(() => house.value?.may.arrange === true);
 const sets = useWorkforceResource((ask) => ask('/room-sets'), { ready: () => mayArrange.value });
 const names = computed(() => (house.value?.layout ? namesIn(house.value.layout, locale.value) : new Map()));
+/** Nobody works here yet: the free desks are what there is to say, and whom to bring to them. */
+const isUnmanned = computed(() => house.value?.seats.length === 0);
 const notes = computed(() => [
     ...house.value.told.map((one) => ({ text: inLocale(one, 'text', locale.value), at: one.at && formatDateTime(one.at, locale.value) })),
     ...house.value.empty_rooms.map((one) => ({ text: word('empty', { room: asWritten(names.value.get(one.room) ?? inLocale(one, 'label', locale.value)), since: formatDate(one.since, locale.value), until: formatDate(one.until, locale.value) }) })),
@@ -72,7 +75,12 @@ const arrange = () => run(async () => {
             <p class="stands__size">{{ isolateFigures(sizeOf(house.version)) }}</p>
             <q v-if="house.version.note"><bdi>{{ house.version.note }}</bdi></q>
             <ul v-if="notes.length > 0"><li v-for="(one, n) in notes" :key="n">{{ isolateFigures(one.text) }} <small v-if="one.at">{{ isolateFigures(one.at) }}</small></li></ul>
-            <span class="stands__number num" aria-hidden="true">{{ formatNumber(house.version.number) }}</span>
+            <div v-if="isUnmanned" class="stands__nobody">
+              <DotCount :count="0" :of="house.version.desks" large />
+              <p>{{ t('workforce.arrange.seats.nobody') }}</p>
+              <OpenableLink class="stands__bring" to="/workforce/studio/new">{{ t('workforce.studio.begin') }}</OpenableLink>
+            </div>
+            <span v-else class="stands__number num" aria-hidden="true">{{ formatNumber(house.version.number) }}</span>
           </div>
           <div class="stands__draft" :class="{ 'stands__draft--open': house.draft }">
             <p v-if="house.draft" role="note">{{ isolateFigures(word('draft', { when: formatDateTime(house.draft.updated_at, locale) })) }}</p>
@@ -81,9 +89,10 @@ const arrange = () => run(async () => {
         </div>
       </section>
       <template v-if="house?.layout">
-        <SeatsPart :house="house" :names="names" @changed="changed" />
+        <SeatsPart v-if="!isUnmanned" :house="house" :names="names" @changed="changed" />
         <ModesPart :house="house" :names="names" @changed="changed" />
         <WorkforceRegion v-if="!sets.data.value" :title="t('workforce.arrange.sets.title')" :resource="sets" :rows="2" />
+        <p v-else-if="sets.data.value.data.length === 0" class="nosets">{{ t('workforce.arrange.sets.none') }}</p>
         <RoomSetsPart v-else :sets="sets.data.value.data" @changed="sets.load()" />
       </template>
     </template>
@@ -107,6 +116,9 @@ const arrange = () => run(async () => {
 .stands__version ul { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); font-weight: 500; }
 /* The number of the version, as large as the block has room. */
 .stands__number { margin-block: auto calc(-1 * var(--space-4)); padding-block-start: var(--space-3); font-size: calc(var(--type-7) * 1.9); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.stands__nobody { display: grid; justify-items: start; gap: var(--space-4); margin-block-start: auto; font-size: var(--type-4); line-height: var(--leading-head); }
+.stands__bring { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--corner-pill); font-size: var(--type-1); text-decoration: none; color: var(--bone); background: var(--hq-on-day); }
+.nosets { margin: 0; padding: var(--space-2) var(--space-5) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .stands__draft { display: grid; gap: var(--space-3); }
 .stands__draft--open { padding: var(--space-5); border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: var(--weight-name); background: var(--hq-need); color: var(--hq-on-need); }
 .stands__go { min-height: 48px; padding: var(--space-2) var(--space-5); font: inherit; font-size: var(--type-2); font-weight: var(--weight-lead); border: 0; border-radius: var(--corner-pill); cursor: pointer; color: var(--hq-on-need); background: var(--hq-need); transition: scale var(--time-quick); }
