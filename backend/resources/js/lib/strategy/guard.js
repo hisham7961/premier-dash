@@ -6,8 +6,10 @@ import { formatDate, formatDateRange, formatNumber, quantityDecimals } from '../
 import { formatPercent, formatPoints } from '../money.js';
 import { inLocale } from '../bilingual.js';
 
+import { SEVERITIES } from './incidents.js';
+
 export const GUARDIANS = ['revenue', 'profit', 'customer', 'inventory', 'supplier', 'cash', 'market', 'operational', 'sources', 'marketing', 'commerce', 'treasury', 'supply', 'technology', 'excellence', 'enterprise'];
-export const SEVERITIES = ['critical', 'high', 'medium', 'low'];
+export { SEVERITIES };
 export const INCIDENT_STATES = ['open', 'taken', 'snoozed', 'muted', 'settled', 'closed'];
 export const REMEDY_STATES = ['waiting', 'approved', 'underway', 'done', 'measured', 'refused', 'dropped'];
 export const VERDICTS = ['right', 'false_alarm', 'known', 'not_worth_it'];
