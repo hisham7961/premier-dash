@@ -158,7 +158,7 @@ export default {
         nothingKnown: 'لا يُعرف بعد شيء مما يُحتسب عن:',
         noneKnows: 'لا يُعرف عن أي سوق منها: {parts}.',
         scoreOrKnown: 'النتيجة',
-        isKnown: 'معروف مما يُحتسب',
+        order: 'كيف يُحدَّد الترتيب',
         knownIs: 'المعروف مما يُحتسب {share}.',
         isOpen: 'مفتوح',
         whyOf: 'سبب ترتيب {market}',
