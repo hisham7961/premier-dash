@@ -15,7 +15,6 @@ import LackList from '../../components/legal/entity/LackList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import Tile from '../../components/layout/Tile.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import Paper from '../../components/legal/Paper.vue';
 import ParticularsSection from '../../components/legal/entity/ParticularsSection.vue';
 import PlaceSection from '../../components/legal/entity/PlaceSection.vue';
 import RegistrationSection from '../../components/legal/entity/RegistrationSection.vue';
@@ -142,11 +141,9 @@ const missing = computed(() => onboarding.error.value?.status === 404);
             <FactSection v-for="kind in kinds" :key="kind" :kind="kind" />
           </ResourceState></CompanyHere>
 
-          <Paper v-if="step.lacks.length > 0" :title="t('legal.onboarding.lacks')">
-            <LackList :findings="step.lacks" />
-          </Paper>
-
           <Tile rank="signal" :title="t('legal.folder.nextStep')" :wide="12">
+            <!-- What a part still lacks is read before it is said to be done, so it stands over that button. -->
+            <section v-if="step.lacks.length > 0" class="entering__lacks"><h3>{{ t('legal.onboarding.lacks') }}</h3><LackList :findings="step.lacks" /></section>
             <div class="entering__foot">
               <UiButton v-if="step.state !== 'done'" variant="primary" @click="done">{{ t('legal.onboarding.done') }}</UiButton>
               <UiButton v-if="allGone && data.finished_at === null" :variant="step.state === 'done' ? 'primary' : 'secondary'" @click="finish">{{ t('legal.onboarding.finish') }}</UiButton>
@@ -173,6 +170,8 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 .gone .is-here { background: var(--signal); box-shadow: none; }
 .entering__of { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .entering__later { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.entering__lacks { margin-block-end: var(--space-4); }
+.entering__lacks h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); }
 .entering__foot { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .rail { display: none; padding: var(--space-3); border-radius: var(--corner-tile); background: var(--tile); }
 .rail ol { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }

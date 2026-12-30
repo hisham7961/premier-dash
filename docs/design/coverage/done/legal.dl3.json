@@ -1,4 +1,123 @@
 {
+  "dialog:legal.crossBorder.link.ask": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Two companies and the purpose, no more; the foot says that somebody else approves and that a link joins no accounts."
+    }
+  },
+  "dialog:legal.crossBorder.link.revoke": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "One reason is asked and the act is red; what stops from the next reading on stands beside it."
+    }
+  },
+  "dialog:legal.crossBorder.party.addFact": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Kind, country and day first, the copy and what it was checked against after them, each with the sentence that says what happens when it is left empty."
+    }
+  },
+  "dialog:legal.crossBorder.party.correct": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The entry of a party opens filled in, contact and reason of the relation in reach, what may be added folded under one line; the foot says that a name alike proves nothing."
+    }
+  },
+  "dialog:legal.record.companies.link": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "One choice of the company in Odoo, and under it that a second person confirms before any figure is read."
+    }
+  },
+  "dialog:legal.record.companies.undo": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Asks why and says that the figures stop here and nothing changes in Odoo; the act is red and apart from cancel."
+    }
+  },
+  "dialog:legal.record.end.title": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The last day it held and the source, with the promise that the entry stays for its time; small enough to be read in one look."
+    }
+  },
+  "dialog:legal.record.never.title@useRecordActs": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The title says it was never true, the foot tells when to end an entry instead, and only the act itself is red."
+    }
+  },
+  "dialog:legal.record.particulars.change": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Names at full width, the rest in threes, the form scrolling under a foot that says a change needs its decision and a mistake only its reason."
+    }
+  },
+  "dialog:legal.record.particulars.fillIn": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "For the planned company in dark: only what is missing is asked, seven fields in rows of three, and since when it is so."
+    }
+  },
+  "dialog:legal.record.place.close": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The closing day is filled in with today, document and source under it with what to write there; the foot says that the place stays for the time it was open."
+    }
+  },
+  "dialog:legal.record.place.title": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "A place of work on a phone: a sheet with one field under the other, the marks of what must be filled in, and the act held at the foot while the form is scrolled."
+    }
+  },
+  "dialog:legal.record.registration.title": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Kind, number and standing in one row, place and days in the next, how often it files in the third; what is not proven may stay empty and it says so."
+    }
+  },
+  "dialog:useRecordActs.addFact": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Seen for directors in dark and for what a company does not have in Arabic: the fields a subject has stand in threes, document and source under them at full width."
+    }
+  },
+  "dialog:useRecordActs.changeFact": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Two large choices, it changed or it was written down wrong, each saying what becomes of the entry before; the day follows and the rest is folded away."
+    }
+  },
+  "dialog:useRecordActs.changePlace": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Headed by the name of the place that is changed, so two stores are not mixed up; kind and place are filled in and the address waits behind one line."
+    }
+  },
+  "dialog:useRecordActs.changeRegistration": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Opened for the chamber, the trade register and the tax on sales: each headed by its own name with its number and days in place and the same two choices of what happened over them."
+    }
+  },
   "web:legal.agreement": {
     "rethought": {
       "by": "dl3",
@@ -258,35 +377,45 @@
   "web:legal.entities": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which companies do I have, and which of them has little on record?",
       "leads": "How many stand, with a bar for what is on record of each; the company somebody began to enter stands on the signal, and the one only planned under it.",
-      "why": "What is planned was a count among the counts of the companies that stand; it is counted with none of them, so it has a place of its own that says so."
+      "why": "What is planned was a count among the counts of the companies that stand; it is counted with none of them, so it has a place of its own and stands nowhere else on the page."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "part:legal/entity/CompanyPlates": "A plate for each company under the place it is registered in, with what runs out first.",
       "part:legal/entity/PlannedCompanies": "The companies only planned, with where, and that they owe nothing yet."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The count of companies leads, the half entered one stands on lime with its next step, and the one only planned is set apart by its hatch and told once. The search and the act to add share a foot line. A single company, a slow answer and a refused server were seen too."
     }
   },
   "web:legal.entities-compared": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which of my companies owes what, and with which one do I begin?",
-      "leads": "Each company that has counts, with its four counts as dots; the one to begin with stands on the signal, and how the page is read beside it.",
-      "why": "Companies nothing is known of took a column and a row of missing figures each; they are now named together once, so the table holds only companies with amounts."
+      "leads": "Each company that has counts, with its four counts as dots; the one to begin with stands on the signal with what is late in it and the way to its duties, and how the page is read under it.",
+      "why": "Companies nothing is known of took a column and a row of missing figures each; they are now named together once, so the table holds only companies with amounts. The counts stand once, in the row of their company."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "part:legal/crossBorder/EntityColumns": "The five amounts, a column for each company that has any.",
       "part:legal/crossBorder/OpenByEntity": "What is open at each company as dots, and the companies without a count named in one line."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Two companies with their four counts as dots in one black piece, the rest named in one line instead of empty columns; the lime names the company to begin with, what is late in it and opens its duties. The amounts follow with their currency at each company; on a phone the counts stand two by two."
     }
   },
   "web:legal.entity": {
@@ -397,6 +526,11 @@
       "part:legal/entity/TimelineSection": "Everything that happened, on one line down the sheet.",
       "part:legal/entity/WhoPart": "Its particulars as a plate with the registration number large; what waits for approval on the signal.",
       "part:legal/entity/YearOfMonths": "The year as twelve months, the one that is open marked."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Seen part by part, from the overview to the life of the company: each has its own lead (the registration number, who may sign as bands, the owners as shares, the year as months), what waits for approval is on lime, and the months of the year read without touching each other in Arabic."
     }
   },
   "web:legal.entity-access": {
@@ -414,6 +548,11 @@
     "with": {
       "dialog:legal.access.give": "Somebody is let into the records of this company: who, for what purpose and until which day.",
       "dialog:legal.access.takeBack": "A leave to open the company is taken back, with the reason."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Twenty people as one figure, split into who works here and who advises from outside; the advisers whose access ends stand on a line from today with the days left. The form to let somebody in opens from the head of the page."
     }
   },
   "web:legal.entity-day": {
@@ -427,6 +566,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The bar over the page says at once that this is a day of the past and that nothing can be changed. Who it was, with the day marked on its life, stands beside who owned it and who could sign, and the two columns under it end nearly level."
     }
   },
   "web:legal.entity-file": {
@@ -446,6 +590,11 @@
         "words": "What each kind of record needs of a file, a row for each kind.",
         "looked": "dl3, in the pictures of the page, wide in English and dark, narrow in both languages."
       }
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "I handed in a file of two lines with one fault: the page said one line needs a look, that nothing is entered by halves, and listed the line, its column and the reason in a table over the record that was right."
     }
   },
   "web:legal.letter": {
@@ -520,19 +669,24 @@
     },
     "with": {
       "part:legal/entity/AlikeCompanies": "Companies that look like the one being added, shown before it is made."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "One company that was begun, how far it came as marks and the way back into it, over the short form that begins another one; it warns of a company alike before a second one is made."
     }
   },
   "web:legal.onboarding.steps": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which part am I at, and what does it still lack?",
       "leads": "The part that is open by its name, with its place among the parts and the marks of how far each came; the next step stands on the signal.",
-      "why": "The parts stand as a rail beside the sheet, and what the part still lacks is a sheet under its records."
+      "why": "The parts stand as a rail beside the sheet. What the part still lacks is read on the signal, right over the button that says the part is done, and is no sheet of its own any more."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:legal.onboarding.done": {
@@ -542,6 +696,11 @@
       "dialog:legal.onboarding.later": "A part is put off, with what it waits for.",
       "dialog:legal.onboarding.finish": "The adding of the company is finished; the question says what is still missing and that it can be filled in later in its record.",
       "steps:OnboardingStepsPage": "The parts as a rail beside the sheet, each with how far it came."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The nine parts stand as a rail at the side, the open one is named large over its nine marks, and the lime says what it still lacks right over the two buttons, done and put off. It all fits one window."
     }
   },
   "web:legal.redacted-copy": {
@@ -565,18 +724,23 @@
   "web:legal.related-parties": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Who is related to us, what was done with each, and whom has nobody checked?",
       "leads": "Each party with why it is one and what was sold, bought, received and paid with it as bands on one scale; those nobody checked stand on the signal, each with its act.",
-      "why": "The lead was a count over dots with the parties as plates under it; the parties are the answer and now stand in it, and a party is confirmed where it is named as not checked."
+      "why": "The lead was a count over dots with the parties as plates under it; the parties are the answer and now stand in it. A party is confirmed where it is named as not checked, and the links between the companies stand under that in the first window."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "part:legal/crossBorder/LinkRows": "The links between our own entities, a row for each with its purpose.",
       "part:legal/crossBorder/PartyPlates": "The parties in the lead, a line each with the bands of what was done with it."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The parties are the answer: each with why it is related and four coloured bands of what passed. The two nobody checked stand on lime with their act, the links between the companies under them. A role without the right gets one calm sentence."
     }
   },
   "web:legal.related-party": {
@@ -595,19 +759,24 @@
       "part:legal/crossBorder/LedgerTable": "The two accounts side by side inside the lead.",
       "part:legal/crossBorder/LedgerTotals": "What one side recorded of one movement, for each set of books and each currency.",
       "part:legal/crossBorder/PairRows": "What does not agree, a row for each pair with what is missing on which side."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "How many entries do not agree leads, beside the two ledgers read side by side; what is not known in theirs is said in words and not as zero. The state of the party and its acts are on the lime corner. A number that is not in the register gets a page of its own words."
     }
   },
   "web:legal.settings": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which decisions take two people, how often is each subject looked at, and which parts are on?",
-      "leads": "How many kinds of decision take two people, with a dot for each; the parts that are on stand on teal and how often the subjects are looked at on sky.",
-      "why": "The switches, the choices of how often, the parts of the centre and what is needed from outside are sheets under the lead; their rows stand without rules between them."
+      "leads": "How many kinds of decision take two people, and under it those that always do and those that do by the owner's choice, each among its own dots; the parts that are on stand on teal and how often the subjects are looked at on sky.",
+      "why": "The switches, the choices of how often, the parts of the centre and what is needed from outside are sheets under the lead; their rows stand without rules between them. The dots tell what is fixed from what can be chosen."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:PartsOfTheCenter": "Before a part of the centre is switched off, the question says what stops and what stays owed; a part that keeps records shows what is still open in it.",
@@ -616,6 +785,11 @@
       "part:legal/settings/PartsOfTheCenter": "The parts of the centre with whether each is on, and those that are always on.",
       "part:legal/settings/TwoPeople": "A switch for each kind of decision, with how many may take it.",
       "part:legal/settings/WhatStaysOwed": "What stays owed, shown before a register that keeps records is turned off."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The black piece says 64 of 101 and shows them as two rows of dots, what always takes two people and what may be chosen; the parts that are on and how often subjects are looked at stand beside it, the switches with how many may decide under it."
     }
   }
 }

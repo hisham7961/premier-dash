@@ -1,6 +1,6 @@
 <script setup>
 /* A row of choices, of which one stands: a period, a view, a state. The chosen one is bone, and its mark goes from one to the next. */
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useSlidingMark } from '../composables/useSlidingMark.js';
 
 const props = defineProps({
@@ -23,8 +23,10 @@ function look() {
     const gone = Math.abs(el.scrollLeft), more = el.scrollWidth - el.clientWidth;
     goesOn.value = { before: gone > 4, after: more - gone > 4 };
 }
-onMounted(() => { look(); if (typeof ResizeObserver !== 'undefined') { watching = new ResizeObserver(look); watching.observe(row.value); } });
+onMounted(() => { look(); if (typeof ResizeObserver !== 'undefined') { watching = new ResizeObserver(look); [row.value, ...row.value.children].forEach((one) => watching.observe(one)); } });
 onBeforeUnmount(() => watching?.disconnect());
+// The mark is laid again once the letters have come, and where it lay before can reach past the edge until then.
+watch(place, look, { flush: 'post' });
 
 /** The arrows go along the row in the direction it is read in, as people expect of a row of tabs. */
 function along(event) {
@@ -74,8 +76,10 @@ function along(event) {
 .seg--before { --start: 56px; }
 .seg--after { --end: 56px; }
 .seg:dir(rtl) { --way: 270deg; }
+/* It is where it is at once; the way there is drawn by `useSlidingMark`. */
 .seg__mark {
     position: absolute;
+    transition-property: none;
     background: var(--bone);
     border-radius: var(--corner-pill);
     transform-origin: 0 0;

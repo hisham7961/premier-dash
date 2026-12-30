@@ -67,7 +67,7 @@ export function usePartyActs(dialog, entity) {
             send: (body) => api.recordParty(entity.value, { ...body, ...(held ? { replaces_id: held.id } : {}) }),
         }), 'party'),
 
-        confirm: (party) => dated.confirm((body) => api.confirmParty(entity.value, party.id, body)),
+        confirm: (party) => dated.confirm((body) => api.confirmParty(entity.value, party.id, body), party.name),
         end: (party) => dated.end((body) => api.endParty(entity.value, party.id, body)),
         refuse: (party) => dated.refuse(party, (body) => api.endParty(entity.value, party.id, body)),
 

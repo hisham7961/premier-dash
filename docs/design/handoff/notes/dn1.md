@@ -24,7 +24,15 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). Not judged; `judged` is not mine to
 - Sources that stand alike for one reason stand under one head (`SourcesCovered.vue`).
 - Seen in pictures: all 43 views Arabic, light, 1440; a part of them English dark 1440, both languages on a phone, and three as the reader of marketing. Not seen by eye in this round: the same views while loading, offline or refused (not touched), 768 and 1920.
 
+## Proof 52625026097, worked through as far as it had come (30 December, 01:00 UTC)
+- Read: the parts 8a4850b9, ae76b22a, 70d6c0ae, 61362844 (integrations, weights, settings, excellence, treasury, data, technology and their like). Compared again with the reasons: every opening of integrations and weights whole; of data, technology and treasury 163 of 164, and the last one has its reason since. excellence was compared once with nothing gone or changed. settings was not compared again.
+- Tried by hand: the sources of one provider, the proposal of other weights, the switch of the center and of one company, the ages of what is missing on a phone.
+- Not come yet and so not read: 0388b569, af133b41, 8f264237.
+- Handed over with the five pages: 52637509982. The last changes after it (nought off the lime, the button that connects a system at the end on a phone, no lines between the rows of sources) are joined and not in that proof.
+
 ## Weak still
+- Names of systems end with a code of the server ("Dalil Ads example, invented_ads"): the sentence is written by the server.
+- On a phone the first figure of a view stands at about 300 to 440 of 812 points, under the frame, the areas, the company, the contents and the choices.
 - commerce.leaks: nothing is missing in the invented business, so the page is four times nought; how it stands with something missing was not seen.
 - The composition lands on treasury, supply, technology and excellence too. They were not gone through here.
 - The settings page says "Company by company" on the teal block and again over the table.

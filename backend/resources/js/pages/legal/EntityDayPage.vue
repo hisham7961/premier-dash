@@ -43,8 +43,8 @@ import { USUAL_OF_THE_PAGE, usualOfAll } from '../../composables/useUsualState.j
 
 /** The parts of the record in the order they are read, after who it was. What is not here has a place of its own above. */
 /** The parts of the record as they lie beside each other: what it did and where, and who it did it with and through what. */
-const LONG = ['activities', 'presence', 'licences'];
-const SHORT = ['people', 'registrations', 'tax', 'money'];
+const LONG = ['activities', 'presence', 'licences', 'registrations'];
+const SHORT = ['people', 'tax', 'money'];
 /** What a register above already shows, and is not said twice. */
 const IN_A_REGISTER = ['shareholder'];
 
@@ -198,7 +198,7 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
                 </Paper>
               </template>
               <template #side>
-                <Paper v-if="owners.length + through.length + beneficial.length > 0" :title="t('legal.owners.title')">
+                <Paper v-if="owners.length + through.length + beneficial.length > 0" :title="t('legal.onADay.sections.ownership')">
                   <OpeningRows v-if="owners.length > 0" v-slot="{ row }" :rows="owners" class="after"><FactList :facts="row.facts" /></OpeningRows>
                   <template v-if="through.length > 0">
                     <h3 class="within">{{ t('legal.owners.through.title') }}</h3>

@@ -9,8 +9,9 @@ export function useDatedRecordActs(dialog) {
     const { t } = useI18n();
 
     return {
-        confirm: (send) => dialog.ask({
-            title: t('legal.shared.confirmTitle'),
+        /** With a name it says whose record is confirmed, where several stand under each other. */
+        confirm: (send, name = null) => dialog.ask({
+            title: name ? `${t('legal.shared.confirm')}: ${name}` : t('legal.shared.confirmTitle'),
             body: t('legal.shared.confirmIntro'),
             action: t('legal.shared.confirm'),
             fields: [{ key: 'checked_against', type: 'text', label: t('legal.shared.checkedAgainst'), required: true, wide: true }],

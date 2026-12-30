@@ -17,7 +17,8 @@ What holds now:
 
 Left:
 
-- RUN 52625026097: `phone-dashboard-6989f46b`, `phone-finance-72c048b7`, `-b9ece70b`, `-0f93085f`, `phone-treasury-aadf09d0` had not come when this was written. Read them against the pages as they are now.
+- RUN 52625026097: `phone-dashboard-6989f46b` and `phone-finance-b9ece70b` had not come when this was written. The other six parts are read, their reasons are in `known/`.
+- RUN 52639520200 (the ten pages of this round: home, findings, decisions, subscriptions; finance, invoices, pairs, account kinds; payments, cash flow) is handed over and not read.
 - `prove.mjs --compare` walks through the release before again where its says are missing: on a loaded machine it does not end. Reading `whole.md` against the patterns of `known/` told the same.
 - Without a line: `LongSheet`, `ReauthSheet`, `Gauge`, `Dots`, `FlowDown`, `Spark`, `Reach` (not met on a page of these three centres), and the parts of sign-in and accounts, which still stand in their old look and belong to whoever builds those pages.
 - Looked at and not touched: Statistics, Explorer (half empty before a question), Definitions, Concentration, Targets, Dashboards (seen only without one of the owner's own), Reports, Exports, Search, CashFlow, AccountKinds, Groups, Group, Entries, GroupReport(s). Not looked at: Panel, FinancePage by itself, RecordDetail, GroupPart, GroupLine, Paper, Versions.

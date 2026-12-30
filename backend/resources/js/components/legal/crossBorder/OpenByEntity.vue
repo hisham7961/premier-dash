@@ -45,7 +45,7 @@ const count = (metric) => Number(metric.value);
 </template>
 
 <style scoped>
-.open { container-type: inline-size; display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.open { container-type: inline-size; display: grid; align-content: space-between; min-block-size: 100%; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .open li { display: grid; gap: var(--space-3) var(--space-5); min-width: 0; }
 .open__who { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .open__who :deep(a) { color: inherit; }

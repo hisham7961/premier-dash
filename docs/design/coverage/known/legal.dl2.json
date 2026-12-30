@@ -40,6 +40,76 @@
       "page": "legal.sources",
       "what": "البلدان والأماكن|Countries and places|عرض الكل \\(\\d+\\)|Show all \\d+",
       "why": "The table of places holds those that have something on record; the places with nothing on record are named in one line under it and no longer fill rows, so there is nothing more to show."
+    },
+    {
+      "page": "legal.controls|legal.technology",
+      "what": "لا موعد آخر خلال|more falls? due within|the column \"(المجال|هل ينطبق هنا|يحتاج إلى متابعة|Area|Needs attention)\"|لا موعد آخر خلال يوماً|due within days",
+      "why": "How many days come within ninety days stands at the foot of the line of days now, and the areas left their table for ranked rows under what is known of them; read by hand on both, the sentence and every area are there."
+    },
+    {
+      "page": "legal.controls|legal.technology",
+      "what": "\"(المسجَّل|On file)\"|table \"(ما ينطبق على هذا الكيان|What applies to this entity)\" had",
+      "why": "An area where nothing waits is named in one line with the others like it, so the nought it held on file is not repeated in a row of its own."
+    },
+    {
+      "page": "legal.controls",
+      "what": "Not known Nothing on record decides this yet",
+      "why": "The reason several areas share is said once under the word they stand under, no more beside each of them."
+    },
+    {
+      "page": "legal.jurisdictions",
+      "what": "القائمة|The list|غير موقّع|Nothing held|/legal/jurisdictions/\\d+|/legal/rules/in-force\\?",
+      "why": "The table of places became a piece for each country with its own places under it; those with nothing held are named together, and that nobody signed any of them is said once in the lead. A place opens by its name, where the tour pressed a row."
+    },
+    {
+      "page": "legal.jurisdictions",
+      "what": "أضف مكاناً|Add a place|مثل USD|such as USD|بتوقيته|نص رسمي، ومعها اليوم",
+      "why": "The dialog folds what need not be filled under one line that names each of them: currency, time zone, the month and the day its tax year begins, notes. A press opens them with their hints."
+    },
+    {
+      "page": "legal.scenarioCompare",
+      "what": "had \\d+ rows and has|the column \"|stands under another name|\"(قواعد|Rules of)\"|A container of dressings through Jebel Ali",
+      "why": "Only the lines on which scenarios differ stand in the table; what is the same under each, the day of the rules with it, is said once on the block beneath."
+    },
+    {
+      "page": "legal.scenarioCompare",
+      "what": "Which company this is about is not stated|These amounts are in different currencies",
+      "why": "The notes under the comparison show their first lines and the rest on a touch of the same line; read by hand in English, both sentences are there."
+    },
+    {
+      "page": "legal.controls.module|legal.technology.module",
+      "what": "المواعيد|Dates|\"(متى|When)\"",
+      "why": "The days of an area left their table for the line of days and the two blocks beside it, each with what happens, its day and how far off it is."
+    },
+    {
+      "page": "legal.rule",
+      "what": "تحديد حالتها|اذكر النص الذي تستند إليه|/status\\?|/simulate\\?",
+      "why": "The acts of a rule moved from the head of the page into the part of the sheet each belongs to. Opened by hand on the draft: both dialogs hold the same fields and words, and the trial stands at the foot."
+    },
+    {
+      "page": "legal.jurisdictions",
+      "what": "\"(العملة|المنطقة الزمنية|الشهر الذي تبدأ فيه سنته الضريبية|اليوم من ذلك الشهر|ملاحظات)\"|POST /legal/jurisdictions\\?",
+      "why": "These fields need not be filled and stand behind the line of the dialog that names all five; the press opens them, and what is left empty is sent as nothing."
+    },
+    {
+      "page": "legal.jurisdictions",
+      "what": "جزء من|Part of ",
+      "why": "A place stands inside the piece of the country it is a part of, so what it belongs to is no longer written under each."
+    },
+    {
+      "page": "legal.rule",
+      "what": "لا يُعتمد شيء بهذا|لا يُذكر إلا نص قبله شخص|ما زال مطلوباً: النص المعتمد|\"أين وصل|\"النص المعتمد|\"المادة أو الموضع|^اختر$|^\"حفظ\"",
+      "why": "Both dialogs open from the part of the sheet they belong to. Opened by hand on the draft in Arabic: the same fields, the same words, the same button. The tour found their buttons in another order and stopped before them."
+    },
+    {
+      "page": "legal.controls",
+      "what": "GET /legal/modules\\?",
+      "why": "The tour reached another page of the centre by a row it pressed here; that row is a line with a link now and the page is proven at its own address."
+    },
+    {
+      "page": "legal.controls.module",
+      "what": "/legal/sources/changes/1|column \"(النص|ما الذي تغيّر|Text|What changed)\"|GET /legal/changes/1",
+      "why": "A changed text left its table for a line that opens by its name; the page behind it is proven at its own address."
     }
   ]
 }

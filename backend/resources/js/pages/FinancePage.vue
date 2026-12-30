@@ -216,7 +216,7 @@ const cameIn = computed(() => {
 });
 
 /** What came in, period by period, for the block that says its sum. */
-const taken = computed(() => received.course('collections').map(({ value }) => value));
+const taken = computed(() => received.course('collections'));
 
 /* What the balance is expected to do in the thirty days ahead: today is known, the rest is not and is drawn so. */
 const opens = useOpenable();
@@ -522,7 +522,8 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
             <TileGrid>
                 <Tile class="came" :hue="isAvailable(cash?.collections) ? 'azure' : null" :wide="seesLatePayers ? 4 : 12" :title="t('finance.collections')" :period="period">
                     <p class="capital__in big"><FigureText :metric="cash?.collections" reason /></p>
-                    <Tiny v-if="isAvailable(cash?.collections) && taken.length > 1" class="capital__course" :values="taken" hue="chalk" :height="narrow ? 168 : 300" :label="t('finance.collections')" />
+                    <Tiny v-if="isAvailable(cash?.collections) && taken.length > 1" class="capital__course" :values="taken.map(({ value }) => value)" hue="chalk" :height="narrow ? 168 : 300" :label="t('finance.collections')" />
+                    <p v-if="isAvailable(cash?.collections) && taken.length > 1" class="capital__days"><bdi>{{ taken[0].short ?? taken[0].name }}</bdi><bdi>{{ taken.at(-1).short ?? taken.at(-1).name }}</bdi></p>
                     <template #foot><MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position', 'receivables_ageing']" /></template>
                 </Tile>
             <Sheet v-if="seesLatePayers" class="slow" :title="t('payment.slowest')">
@@ -666,7 +667,9 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .slow { min-inline-size: 0; margin: 0; }
 /* Beside each other only where the table keeps its columns. */
 @media (max-width: 1319px) { .slow, .came.came { grid-column: 1 / -1; } }
-.capital__course { margin-block: auto var(--space-4); }
+.capital__course { margin-block: auto 0; }
+/* Time runs from the left in both languages, and the two days stand under the ends of it. */
+.capital__days { direction: ltr; display: flex; justify-content: space-between; margin: var(--space-2) 0 var(--space-3); font-size: var(--type-0); }
 .capital__in { margin: 0 0 var(--space-5); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 @media (max-width: 719px) { .capital__in { font-size: var(--type-5); } }
 
