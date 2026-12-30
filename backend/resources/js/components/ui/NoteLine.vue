@@ -61,7 +61,7 @@ watch(said, measure, { flush: 'post' });
   <div v-if="said.length > 0" class="note" :class="{ 'note--open': isOpen }">
     <UiIcon v-if="marked" name="info" :size="16" class="note__mark" />
     <div ref="lines" class="note__lines">
-      <p v-for="({ note, goesOn }, at) in said" :key="at" :class="{ 'note__later': !isOpen && at >= room, 'note__goesOn': goesOn }"><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
+      <p v-for="({ note, goesOn }, at) in said" :key="at" :class="{ 'note__later': !isOpen && at >= room, 'note__goesOn': goesOn }"><template v-if="goesOn">{{ ' ' }}</template><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
       <button v-if="isCut || isOpen" type="button" class="note__more" :aria-expanded="isOpen ? 'true' : 'false'" @click="isOpen = !isOpen">
         {{ t(isOpen ? 'app.less' : 'app.more') }}
       </button>

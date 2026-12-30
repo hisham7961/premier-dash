@@ -36,8 +36,11 @@ import { scopeSummary } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
 import UiIcon from './UiIcon.vue';
 
-/** Pages whose rows and figures are not those of the chosen companies: settings, words, and centers with a choice of their own. */
-const HAS_NONE = /^\/(admin|strategy|workforce|enterprise|settings|definitions|notifications|exports|dashboards)(\/|$)/;
+/**
+ * Pages whose rows and figures are not those of the chosen companies: settings, words, and centers with a choice of their own. A board
+ * answers for the chosen companies and a file is made of them, so both say whose they are.
+ */
+const HAS_NONE = /^\/(admin|strategy|workforce|enterprise|settings|definitions|notifications)(\/|$)/;
 
 const filters = useFilterStore();
 const auth = useAuthStore();

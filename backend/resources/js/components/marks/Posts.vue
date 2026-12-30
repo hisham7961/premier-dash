@@ -56,7 +56,8 @@ const thick = computed(() => Math.min(76, Math.max(2, slot.value - (slot.value >
 const short = (v) => (props.kind === 'count' ? formatNumber(v, { locale: locale.value, decimals: 0 }) : formatDecimal(String(v), { decimals: 0, locale: locale.value, compact: true }));
 const full = (v) => (v === null || v === undefined ? '–' : props.kind === 'count' ? formatNumber(v, { locale: locale.value, decimals: 0 }) : `${formatDecimal(String(v), { decimals: props.decimals, locale: locale.value })} ${props.currency ?? ''}`);
 const nowAt = computed(() => props.now ?? props.items.length - 1);
-const at = computed(() => near.value ?? (nowAt.value >= 0 ? nowAt.value : null));
+/** At rest the one that stands now says its figure. A nought says nothing there: beside a tall neighbour it would read as the neighbour's. */
+const at = computed(() => near.value ?? (nowAt.value >= 0 && numbers.value[nowAt.value] !== 0 ? nowAt.value : null));
 const posts = computed(() => props.items.map((one, i) => {
     const v = numbers.value[i], x = box.value.left + slot.value * i + (slot.value - thick.value) / 2;
     const from = v === null ? box.value.top + 20 : Math.min(y(v), y(0)), tall = v === null ? box.value.bottom - from : v === 0 ? 0 : Math.max(3, Math.abs(y(v) - y(0)));

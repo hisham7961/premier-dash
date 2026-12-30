@@ -44,13 +44,17 @@ test('a version is made by the seal of what was read, and a seal that is late is
 test('what the profile knows stands with how it is known, and a part with nothing in it says so', async () => {
     const view = await open('/strategy/knowledge?entity=7');
     const text = view.text();
+    const part = (name) => view.all('button').find((one) => 'aria-pressed' in one.props && one.text().includes(name)).text().trim();
 
     assert.match(text, /Version 1, made on/);
-    assert.match(text, /Kuwait/);
+    assert.match(text, /Activities\s*Retail/);
     assert.match(text, /Stated by the company/);
     assert.match(text, /What waits for you/);
-    assert.match(text, /Parts with nothing in them/);
-    assert.match(text, /Nothing is said\. The company may have none\./);
+    await view.click(part('Markets'));
+    assert.match(view.text(), /Kuwait/);
+    // A part is pressed in the drawing and is read under it; one with nothing in it says so there.
+    await view.click(part('Exclusions'));
+    assert.match(view.text(), /Nothing is said\. The company may have none\./);
     view.close();
 });
 
@@ -119,10 +123,12 @@ test('a role of a brand is said with its country and its proof, and a role witho
     const view = await open('/strategy/brands/1?entity=7', { [`${at}/brands/1`]: fixture('brands-one') });
     const text = view.text();
 
-    assert.match(text, /Agent, Kuwait/);
-    assert.match(text, /Proven by: .*Agency agreement for the Gulf/);
-    assert.match(text, /Distributor, United Arab Emirates/);
-    assert.match(text, /No proof named/);
+    // Each place is a field: the role that leads is the head of all of them, and another one is named in its own.
+    assert.match(text, /What the company is to this brand\nAgent/);
+    assert.match(text, /Kuwait\s*Proven[^\n]*[\s\S]*Proven by: .*Agency agreement for the Gulf/);
+    assert.match(text, /United Arab Emirates\s*Not proven\s*Distributor/);
+    // What waits names the role that no document proves.
+    assert.match(text, /Not proven\s*Distributor, United Arab Emirates/);
     view.close();
 });
 

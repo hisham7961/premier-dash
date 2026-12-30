@@ -35,7 +35,7 @@ const rows = computed(() => props.skill.versions.map((one) => ({
     <SaidLines v-if="!skill.check.passed" tone="danger" :title="word('found')" :said="skill.check.found" />
     <p v-else>{{ word('passed') }}</p>
     <p>{{ word('tested', { tests }) }}</p>
-    <RowList v-if="rows.length > 0" :rows="rows" />
+    <RowList v-if="rows.length > 0" bare :rows="rows" />
     <p v-else>{{ word('none') }}</p>
   </div>
 </template>

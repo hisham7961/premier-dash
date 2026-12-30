@@ -102,7 +102,7 @@ function tick(field, value, on) {
           <div class="several__all">
             <label v-for="option in optionsOf(field)" :key="option.value" class="several__one">
               <input type="checkbox" :checked="values[field.key].includes(option.value)" @change="tick(field, option.value, $event.target.checked)" />
-              <span>{{ option.label }}</span>
+              <bdi>{{ option.label }}</bdi>
             </label>
           </div>
           <p v-if="field.hint" class="t-body-sm several__hint">{{ field.hint }}</p>

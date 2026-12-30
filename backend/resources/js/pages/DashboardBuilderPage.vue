@@ -90,7 +90,8 @@ const comparisons = computed(() => catalogue.data.value?.data?.comparisons ?? []
 const limits = computed(() => catalogue.data.value?.meta ?? { max_widgets: 24, max_width: 4, max_height: 3 });
 const metrics = computed(() => metricCatalogue.data.value?.data ?? []);
 
-const answer = computed(() => rendered.data.value?.data ?? null);
+/** The answer of the dashboard that is chosen, and never the figures of the one before under its name. */
+const answer = computed(() => { const said = rendered.data.value?.data ?? null; return said && said.id === selectedId.value ? said : null; });
 /** The hues of the plans, one after another: a plan is of no matter yet. */
 const PLAN_HUES = ['violet', 'violet', 'azure', 'amber', 'orchid', 'teal', 'sky', 'graphite', 'petrol'];
 const nameIn = (template) => (template ? (locale.value === 'ar' ? template.label_ar : template.label) : '');
@@ -225,10 +226,11 @@ async function choose(id) {
 async function openDashboard(id) {
     selectedId.value = id;
     editing.value = false;
+    const answered = rendered.load(id);
     const payload = await api.show(id);
     savedLayout.value = payload?.data?.widgets ?? [];
     draft.value = JSON.parse(JSON.stringify(savedLayout.value));
-    await rendered.load(id);
+    await answered;
 }
 
 async function reloadList({ keep = true } = {}) {
@@ -548,11 +550,11 @@ async function destroy() {
             <button type="button" class="board board--new" @click="openCreate"><UiIcon name="plus" :size="16" />{{ t('builder.create') }}</button>
         </nav>
 
-        <PageComing v-if="list.blocked.value || (list.isLoading.value && !all.length)" :state="list.state.value" :rows="[120, 260]" @retry="list.load" />
+        <PageComing v-if="list.blocked.value || (list.state.value !== 'ready' && !all.length)" :state="list.blocked.value ? list.state.value : 'loading'" :rows="[120, 260]" @retry="list.load" />
 
         <!-- Nothing built yet: what each template brings, as so many parts, and one press makes it. -->
         <TileGrid v-else-if="!all.length" class="starts">
-            <Tile v-for="(template, index) in templates" :key="template.key" class="start" :class="{ 'start--none': !template.widget_count }" :rank="index === 0 ? 'lead' : null" :wide="index === 0 ? 6 : 3" :tall="index === 0 ? 2 : 1" :title="nameIn(template)">
+            <Tile v-for="(template, index) in templates" :key="template.key" class="start" :class="{ 'start--none': !template.widget_count, 'start--row': index > 0 }" :rank="index === 0 ? 'lead' : null" :wide="index === 0 ? 6 : 3" :tall="index === 0 ? 2 : 1" :title="nameIn(template)">
                 <p v-if="index === 0" class="start__first">{{ t('builder.noneBody') }}</p>
                 <PlanCells :count="template.widget_count" :hue="PLAN_HUES[index % PLAN_HUES.length]" />
                 <p class="start__what">{{ locale === 'ar' ? template.description_ar : template.description }}</p>
@@ -567,7 +569,7 @@ async function destroy() {
             <!-- Said, not hidden: how much of this dashboard is closed to whoever is reading it. -->
             <AlertBanner v-if="!editing && refusedCount > 0" tone="info" :title="tn('builder.refusedTitle', refusedCount, { n: refusedCount })" :body="t('builder.refusedBody')" />
 
-            <PageComing v-if="rendered.blocked.value || (rendered.isLoading.value && !answer)" :state="rendered.state.value" :rows="[120, 260]" @retry="rendered.load(selectedId)" />
+            <PageComing v-if="rendered.blocked.value || !answer" :state="rendered.blocked.value ? rendered.state.value : 'loading'" :rows="[120, 260]" @retry="rendered.load(selectedId)" />
 
             <!-- Arranging: what can be added at one side, the dashboard as it will be in the middle, and the settings of the chosen part at the other. -->
             <component :is="editing ? Workbench : 'div'" v-else class="canvas" v-bind="editing ? { label: t('builder.editingTitle'), toolsLabel: t('builder.addWidget'), handLabel: kindLabel(configuredSpec) || t('builder.configure'), hand: configured !== null } : {}" @update:hand="configIndex = null">
@@ -636,7 +638,7 @@ async function destroy() {
                     <UiButton v-if="!selected?.is_default" variant="secondary" size="sm" @click="makeDefault">
                         {{ t('builder.makeDefault') }}
                     </UiButton>
-                    <UiButton variant="danger" size="sm" @click="asked = 'delete'">{{ t('builder.delete') }}</UiButton>
+                    <UiButton variant="danger-quiet" size="sm" @click="asked = 'delete'">{{ t('builder.delete') }}</UiButton>
                 </div>
             </div>
 
@@ -675,7 +677,7 @@ async function destroy() {
             </div>
             <template #footer>
                 <UiButton variant="ghost" @click="createOpen = false">{{ t('builder.cancel') }}</UiButton>
-                <UiButton variant="signal" :loading="saving" @click="create">{{ t('builder.create') }}</UiButton>
+                <UiButton variant="signal" :loading="saving" @click="create">{{ t('builder.start') }}</UiButton>
             </template>
         </UiModal>
 
@@ -741,4 +743,12 @@ async function destroy() {
 /* The one already chosen is said, and no longer asked. */
 .choices--one { grid-template-columns: minmax(0, 1fr); }
 .choices--one .choice { box-shadow: none; cursor: default; pointer-events: none; }
+/* In a small window a pattern is a row: its parts small at the end of it, its words beside them, and its act under both. */
+@media (max-width: 640px) {
+    .start--row > :deep(.tile__body) { display: grid; grid-template-columns: minmax(0, 1fr) 88px; align-items: start; }
+    .start--row :deep(.plan) { order: 2; min-block-size: 48px; }
+    .start--row :deep(.plan i), .choice :deep(.plan i) { min-block-size: 20px; }
+    .choice { grid-template-columns: minmax(0, 1fr) 88px; column-gap: var(--space-3); }
+    .choice > :deep(.plan) { grid-column: 2; grid-row: 1 / span 2; min-block-size: 48px; align-self: start; }
+}
 </style>

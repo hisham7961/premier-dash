@@ -243,8 +243,12 @@ const sources = computed(() => {
     return Object.values(described).map((source) => (locale.value === 'ar' ? source.ar : source.en));
 });
 
+/** Whether some gap of this table has more to say than its cell. */
+const hasReasons = computed(() => shown.value.some(({ of }) => rows.value.some((row) => { const metric = of(row); return metric && !isAvailable(metric) && metric.detail; })));
+
 function cellText(metric, column) {
-    if (!isAvailable(metric)) return unavailableText(metric, t, locale.value);
+    // The whole reason stands once under the table, with the names of the rows it is true of.
+    if (!isAvailable(metric)) return metric?.detail ? t(`metric.reason.${metric.reason}`, {}, t('metric.unavailable')) : unavailableText(metric, t, locale.value);
     if (column.kind === 'percent') return formatPercent(metric.value, { locale: locale.value });
     return formatNumber(metric.value, {
         locale: locale.value,
@@ -336,7 +340,7 @@ function onSort(event) {
             <p v-if="orderNote" class="analysis__note">{{ orderNote }}</p>
 
             <!-- A cell says why it is empty and a chart only leaves a gap, so there the note says it. -->
-            <RowNotes :figures="shown" :rows="rows" :name-of="nameOf" :missing="view !== 'table' || (figures && tableRows.length === 1)" />
+            <RowNotes :figures="shown" :rows="rows" :name-of="nameOf" :missing="view !== 'table' || hasReasons || (figures && tableRows.length === 1)" />
 
             <dl v-if="conditions" class="conditions">
                 <div>

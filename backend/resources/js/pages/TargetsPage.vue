@@ -248,7 +248,7 @@ onMounted(() => {
         <UiModal :open="open" :title="editing ? t('targets.editTarget') : t('targets.setTarget')" @close="open = false">
             <div class="form">
                 <template v-if="!editing">
-                    <UiField class="is-wide" :label="t('orders.company')" :error="errors.company_id" required>
+                    <UiField :label="t('orders.company')" :error="errors.company_id" required>
                         <UiSelect v-model="form.company_id" :options="companyOptions" />
                     </UiField>
                     <UiField :label="t('targets.metric')" :error="errors.metric" required>
@@ -265,7 +265,7 @@ onMounted(() => {
                 <UiField :label="t('targets.amount')" :error="errors.target_amount" required>
                     <UiInput v-model="form.target_amount" inputmode="decimal" numeric />
                 </UiField>
-                <UiField :label="t('filters.currency')" :error="errors.currency_code" required>
+                <UiField :label="t('definitions.currency')" :error="errors.currency_code" required>
                     <UiSelect v-model="form.currency_code" :options="currencyOptions" />
                 </UiField>
                 <UiField class="is-wide" :label="t('admin.audit.context')" :error="errors.note">
@@ -299,7 +299,7 @@ onMounted(() => {
 .row__days p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .row__days b { font-weight: var(--weight-name); color: var(--text); }
 .row__bar { display: block; block-size: 10px; margin-block-start: var(--space-2); overflow: hidden; border-radius: var(--corner-pill); background: var(--rest); }
-.row__bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--violet-hue); }
+.row__bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--text-3); }
 .row__amount { font-size: var(--type-4); text-align: end; }
 .row__acts { display: flex; gap: var(--space-1); }
 .leaving { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-2); }
