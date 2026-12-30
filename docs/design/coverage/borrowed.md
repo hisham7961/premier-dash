@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 188 | 791 | 303 |
 | A flow in bands (`flow`) | 40 | 1332 | 544 |
 | A heading that states the finding (`finding`) | 58 | 113 | 63 |
-| Any of the three | 286 | 1595 of 3430 | 599 |
+| Any of the three | 286 | 1595 of 3431 | 599 |
 
 ## Where mending reaches furthest
 
@@ -443,9 +443,9 @@ Built of the new parts, and not finished:
 - `web:legal.document`: paper ×4, flow ×1; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.product`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.data-room`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.controls.record`: paper ×2, flow ×1; first components/legal/compliance/NoticeList.vue:123
+- `web:legal.controls.record`: paper ×2, flow ×1; first components/legal/compliance/NoticeList.vue:126
 - `web:legal.controls.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:245
-- `web:legal.technology.record`: paper ×2, flow ×1; first components/legal/compliance/NoticeList.vue:123
+- `web:legal.technology.record`: paper ×2, flow ×1; first components/legal/compliance/NoticeList.vue:126
 - `web:legal.technology.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:245
 - `web:legal.controls.module`: finding ×1, paper ×5, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.technology.module`: finding ×1, paper ×5, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
@@ -487,7 +487,7 @@ Built of the new parts, and not finished:
 - `filter:RequirementsOfEvery`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:CasesPanel`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:ChangesPanel`: finding ×1, paper ×1, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
-- `panel:ControlsPanel`: paper ×1, flow ×1; first components/legal/compliance/panels/ControlsPanel.vue:252
+- `panel:ControlsPanel`: paper ×1, flow ×1; first components/legal/compliance/panels/ControlsPanel.vue:253
 - `filter:CostBudget`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:CostPanel`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:InvoicePanel`: flow ×1; first components/ui/FirstShape.vue:43
@@ -501,7 +501,7 @@ Built of the new parts, and not finished:
 - `filter:ComplianceModulePage`: finding ×1, paper ×5, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `part:legal/EachCompany`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/LegalRegister`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:legal/compliance/NoticeList`: paper ×1; first components/legal/compliance/NoticeList.vue:123
+- `part:legal/compliance/NoticeList`: paper ×1; first components/legal/compliance/NoticeList.vue:126
 - `part:legal/compliance/RegistersOfEvery`: paper ×1, flow ×1; first components/legal/compliance/RegisterSection.vue:171
 - `part:legal/entity/ParticularsSection`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/filings/PublishedFiles`: flow ×1; first components/ui/FirstShape.vue:43
@@ -669,7 +669,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (590 of 1349 lines)
+## Between the centers (590 of 1350 lines)
 
 Built of the new parts, and not finished:
 

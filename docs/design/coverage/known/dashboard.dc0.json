@@ -2,6 +2,11 @@
   "renamed": [],
   "reasons": [
     {
+      "page": "^(statistics|explorer|reports|definitions)$",
+      "what": "\\b(Kuwait|United Arab Emirates|Oman)\\b",
+      "why": "On an Arabic page a country of the figures is called by its Arabic name, as everywhere else in the house; on an English page it is called what it was. Read by hand on the three countries the invented company sells to."
+    },
+    {
       "page": "^insights$",
       "what": "POST /insights/decisions sends .*follow_up_on",
       "why": "A day is chosen on the page itself, beside the finding, where the release before asked for it in a window of the browser that the tour closes. A day that nobody chose is not sent, as before."

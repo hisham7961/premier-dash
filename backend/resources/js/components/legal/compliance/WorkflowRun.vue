@@ -57,12 +57,14 @@ const complete = (step) => props.actions.ask({
 const settle = (step) => props.actions.act(`settle-${step.id}`, () => api.completeStep(props.entity, step.id, {}));
 const attach = (step) => props.actions.ask({
     title: t('legal.compliance.evidence.add'),
+    about: said(step, locale.value, 'title'),
     note: step.evidence_wanted,
     fields: evidenceFields(t),
     save: (values) => api.attach(props.entity, `compliance-workflows/run-steps/${step.id}`, values),
 });
 const stop = () => props.actions.ask({
     title: t('legal.compliance.workflow.stop'),
+    about: said(run.value.workflow, locale.value, 'title'),
     fields: stopFields(t),
     save: (values) => api.stopRun(props.entity, props.run, values),
     saveLabel: t('legal.compliance.workflow.stop'),

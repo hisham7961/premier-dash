@@ -91,6 +91,7 @@ const months = computed(() => [
 /** `set` is what is written down already, or null for the first one. */
 const write = (book, set = null) => props.actions.ask({
     title: word(set ? 'change' : 'setFor', { year: answer.value.year }),
+    about: book.company.name,
     note: word('setNote'),
     fields: budgetFields(t, set?.cadence),
     held: budgetHeld(set, book.currency),
@@ -109,12 +110,14 @@ const write = (book, set = null) => props.actions.ask({
 });
 const changeMonth = (book, month) => props.actions.ask({
     title: word('changeMonth', { month: formatBucket(month.period.start, 'month', locale.value, { long: true }) }),
+    about: book.company.name,
     fields: [budgetAmount(t, 'amountMonth')],
     held: budgetHeld(month.set_in, book.currency),
     save: (values) => budgets.update(month.id, { ...budgetPayload(values), companies: [book.company.id] }),
 });
 const remove = (book, set) => props.actions.ask({
     title: word('remove'),
+    about: `${book.company.name} ${answer.value.year}`,
     note: word('removeNote'),
     fields: [],
     save: () => (set.via === 'plan' ? budgets.removePlan : budgets.remove)(set.id, { companies: [book.company.id] }),

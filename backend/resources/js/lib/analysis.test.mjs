@@ -118,6 +118,14 @@ test('a code the engine sent no word for is printed as it stands', () => {
     assert.equal(rowLabel(row, { meta: taxMeta, locale: 'ar' }), 'withheld');
 });
 
+test('a country is named in the language of the page, and by the name of the books where nothing else is known', () => {
+    const row = { keys: { country: 'AE' }, labels: { country: 'United Arab Emirates' } };
+    assert.equal(rowLabel(row, { locale: 'ar' }), 'الإمارات العربية المتحدة');
+    assert.equal(rowLabel(row, { locale: 'en' }), 'United Arab Emirates');
+    assert.equal(rowLabel({ keys: { country: '7' }, labels: { country: 'Kuwait' } }, { locale: 'ar' }), 'Kuwait');
+    assert.equal(rowLabel({ keys: { country: null }, labels: { country: null } }, { locale: 'ar', unnamed: 'none' }), 'none');
+});
+
 test('a grouping that carries a real name is never looked up', () => {
     const row = { labels: { customer: 'collected' } };
 
