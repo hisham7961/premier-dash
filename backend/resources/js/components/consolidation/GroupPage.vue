@@ -46,8 +46,8 @@ const tabs = computed(() => {
 
 <template>
   <PageBody>
-    <LegalTrail :whose="props.title === null ? null : name" />
     <PageHeader :title="props.title ?? name" :subtitle="subtitle" :purpose="purpose" :show-scope="false">
+      <template #way><LegalTrail :whose="props.title === null ? null : name" /></template>
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <ModuleTabs v-if="props.title === null" :tabs="tabs" :label="name" />

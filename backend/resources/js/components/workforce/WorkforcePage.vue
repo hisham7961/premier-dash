@@ -21,8 +21,8 @@ provide('table.named', computed(() => ({ 'aria-label': props.title })));
 
 <template>
   <PageBody>
-    <LegalTrail :whose="whose" :within="within" :title="title" />
     <PageHeader :title="title" :subtitle="subtitle">
+      <template #way><LegalTrail :whose="whose" :within="within" :title="title" /></template>
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <slot />

@@ -56,7 +56,7 @@ const grid = useTellApart(columns, rows, { keep: ['question', 'called'] });
       <OpenableLink class="way" to="/strategy/decisions?view=decisions">{{ word('toDecisions') }}</OpenableLink>
       <UiButton v-if="mayPrepare" variant="primary" @click="dialog.ask(() => forms.begin())">{{ t('strategy.board.form.begin') }}</UiButton>
     </template>
-    <CenterRegister :label="word('list')" :list="list" :exception="unsettled" :notes="[word('listNote'), ...grid.notes]" :lenses="lenses" :on="filters.state || 'all'" @lens="set({ state: $event === 'all' ? '' : $event })">
+    <CenterRegister opening="band" :label="word('list')" :list="list" :exception="unsettled" :notes="[word('listNote'), ...grid.notes]" :lenses="lenses" :on="filters.state || 'all'" @lens="set({ state: $event === 'all' ? '' : $event })">
       <NothingYet v-if="rows.length === 0" :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.board.showAll') }}</UiButton>
       </NothingYet>

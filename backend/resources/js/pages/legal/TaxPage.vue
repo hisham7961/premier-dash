@@ -45,6 +45,7 @@ import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { asWritten, inLocale, saidIn } from '../../lib/bilingual.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useDialog } from '../../composables/useDialog.js';
+import { onSignal } from '../../lib/signal.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
@@ -227,12 +228,12 @@ const decide = (row) => dialog.ask({
         <LeadArea form="step" :label="current.company" :period="current.currency" :statement="t(`admin.tax.states.${current.settings.registration_state}`)" :finding="current.settings.configured ? inLocale(current.registration_kind, 'label', locale) : t('admin.tax.notConfigured')">
           <ReturnLines :lines="lines" :undecided="undecided.map(({ name }) => name)" :title="t('admin.tax.enabledCategories')" :open="t('admin.tax.unassigned')" />
           <template #beside="{ grips }">
-            <Tile v-if="undecided.length > 0" rank="signal" :title="t('admin.tax.unassigned')" :grips="grips">
+            <Tile v-if="undecided.length > 0" v-bind="onSignal(may.settings === true)" :title="t('admin.tax.unassigned')" :grips="grips">
               <p class="large">{{ tn('admin.tax.uncategorisedCount', undecided.length) }}</p>
               <p class="says">{{ t('admin.tax.uncategorisedWarning') }}</p>
               <UiButton v-if="may.settings === true" class="act" size="sm" @click="decide(undecided[0])">{{ t('admin.tax.assign') }}</UiButton>
             </Tile>
-            <Tile v-else :rank="isUnsaid ? 'signal' : null" :hue="isUnsaid ? null : 'graphite'" :title="t('admin.tax.registration')" :grips="grips">
+            <Tile v-else v-bind="onSignal(asksHere)" :title="t('admin.tax.registration')" :grips="grips">
               <p v-if="isUnsaid" class="asks">{{ isolateFigures(t('legal.taxRegister.findings.unsaid', { company: asWritten(current.company) })) }}</p>
               <p v-else class="large">{{ current.settings.registration_number ?? t(`admin.tax.states.${current.settings.registration_state}`) }}</p>
               <UiButton v-if="asksHere" class="act" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
@@ -273,7 +274,7 @@ const decide = (row) => dialog.ask({
           <template #margin><FactList :facts="declared" /></template>
         </Sheet>
         <Sheet v-if="earlier.length > 0" :title="t('legal.taxRegister.before.title')" :notes="[t('legal.taxRegister.before.note')]"><SheetPart flush><EarlierRegistrations :registrations="earlier" /></SheetPart></Sheet>
-        <p v-if="notShown" class="note">{{ isolateFigures(notShown) }}</p>
+        <p v-if="notShown" class="unshown">{{ isolateFigures(notShown) }}</p>
       </template>
     </ResourceState>
 
@@ -297,7 +298,7 @@ const decide = (row) => dialog.ask({
 .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
 .counts > div { display: flex; flex-direction: column; justify-content: space-between; }
 .counts dd { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.unshown { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .quiet { font-size: var(--type-1); color: var(--text-2); }
 bdi + .quiet { display: block; }
 </style>

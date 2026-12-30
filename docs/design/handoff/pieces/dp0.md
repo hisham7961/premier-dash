@@ -22,3 +22,5 @@ What to watch: the pages of every centre stand on these; run the web tests of th
 - In `RowList` the word of the state stands 4 px higher than the buttons beside it.
 - A ruled line in `layout/SheetPart` and a corner of 5 px in `GateLine` are of the clothes before.
 - A field says its label once: many pages write the same words into the field as well. A button that is pressed before its form is whole says what is missing at the field.
+- On an English phone four names of pages take three lines in the row of pages: `/strategy/budget`, `/strategy/knowledge`, `/strategy/partners`, `/workforce/governance`. Two marks and two choosers share 358 px there.
+- `Register opening="band"` stands the count and the filters on one black piece. A register that draws nothing in its head opens so, or as a `line` where another piece leads.

@@ -106,6 +106,7 @@ A drawing fills its piece. Where a block is half empty the drawing is too small 
 | **Instrument leads** | a page about one course: sales, cash | `LeadArea form="bay"` | `/sales`, `/finance` |
 | **Step** | one figure leads and one thing waits | `Gripping form="step"` | `/`, `/legal/calendar` |
 | **Register** | many rows are worked through; the drawing over them is of the same rows, and the row that is pointed at lights in it | `LeadArea` over `DataTable` or `Register` | `/inventory` |
+| **Band** | a register with nothing to draw: the count and what narrows the rows stand on one low black piece, and the rows begin under it. A band 1,320 px wide never holds a count alone | `Register opening="band"` | `/workforce/results`, `/strategy/plans` |
 | **Split** | a list is read one by one: the chosen one in full beside it | `SplitView`, `ListAndReading` | `/enterprise` |
 | **Story** | one paper or one time read from top to foot | `Story`, `StoryPart` | `/legal/calendar` |
 | **Bench** | the reader asks and the answer changes beside the question | `LeadArea beside-first`, `Workbench` | `/outlook` |
