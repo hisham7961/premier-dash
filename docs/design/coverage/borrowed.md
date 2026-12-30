@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 184 | 771 | 291 |
-| A flow in bands (`flow`) | 38 | 361 | 121 |
+| Ruled paper (`paper`) | 186 | 773 | 293 |
+| A flow in bands (`flow`) | 39 | 361 | 121 |
 | A heading that states the finding (`finding`) | 60 | 115 | 65 |
-| Any of the three | 282 | 967 of 3419 | 390 |
+| Any of the three | 285 | 967 of 3419 | 390 |
 
 ## Where mending reaches furthest
 
@@ -61,6 +61,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/access/Outlets.vue:68`: a shape with edges that curve (3 lines)
 - finding, `components/access/RoleRecord.vue:68`: "{n} permissions" (1 lines)
 - flow, `components/access/WayThrough.vue:25`: a shape with edges that curve (1 lines)
+- flow, `components/access/WhoAnswers.vue:41`: a shape with edges that curve (1 lines)
 - flow, `components/charts/flow.js:136`: a shape with edges that curve (1 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
@@ -111,7 +112,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/AccountKindsPage.vue:184`: "What was said before ({n})" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:295`: "No corpus is installed" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:296`: "No model is enabled" (1 lines)
-- finding, `pages/admin/ErrorsPage.vue:283`: "The last {count} times" (1 lines)
+- finding, `pages/admin/ErrorsPage.vue:353`: "The last {count} times" (1 lines)
 - finding, `pages/admin/PermissionCenterPage.vue:337`: "Companies this person may read" (1 lines)
 - finding, `pages/admin/ReconciliationPage.vue:371`: "The comparison did not begin" (1 lines)
 - finding, `pages/admin/SyncPage.vue:456`: "This account is not synchronised for now" (1 lines)
@@ -527,12 +528,12 @@ Built of the new parts, and not finished:
 - `web:admin.sync`: finding ×2, flow ×1; first pages/admin/SyncPage.vue:456
 - `web:admin.brands`: paper ×1; first pages/admin/BrandsPage.vue:294
 - `web:admin.thresholds`: finding ×1; first pages/admin/ThresholdsPage.vue:220
-- `web:admin.ai`: flow ×1; first components/access/WayThrough.vue:25
+- `web:admin.ai`: paper ×1, flow ×2; first components/access/WhoAnswers.vue:96
 - `web:admin.benchmarks`: finding ×2; first pages/admin/BenchmarksPage.vue:295
 - `web:admin.dataQuality`: paper ×1; first components/access/FiguresTouched.vue:43
 - `web:admin.reconciliation`: finding ×1; first pages/admin/ReconciliationPage.vue:371
 - `web:admin.audit`: paper ×1; first pages/admin/AuditLogPage.vue:217
-- `web:admin.errors`: finding ×1; first pages/admin/ErrorsPage.vue:283
+- `web:admin.errors`: paper ×1, finding ×1; first pages/admin/ErrorsPage.vue:421
 
 And 8 that wait for their redesign.
 
