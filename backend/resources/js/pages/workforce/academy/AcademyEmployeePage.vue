@@ -54,6 +54,7 @@ const missing = computed(() => {
 
     return one.value.skills.map(({ skill }) => skill).filter(({ key }) => !covered.includes(key));
 });
+/** That the version is still a draft is said on the signal, beside the way to hand it in. */
 const says = computed(() => {
     const { holds, trial, skills } = one.value;
 
@@ -62,7 +63,6 @@ const says = computed(() => {
         holds.was_tried && !trial ? word('earlier') : null,
         trial?.why?.[locale.value] ?? null,
         holds.was_tried && skills.length > 0 && missing.value.length === 0 ? word('allOfIt') : null,
-        isDraft.value ? word('draft') : null,
     ].filter((line, at, all) => line && all.indexOf(line) === at);
 });
 const right = (exercises) => exercises.filter(({ last }) => last?.state.key === 'right').length;

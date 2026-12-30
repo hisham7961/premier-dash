@@ -66,8 +66,8 @@ const holders = computed(() => (skill.value?.holders ?? []).map((one) => ({ ...o
           </ul>
           <OpenableLink class="ask" to="/workforce/work">{{ word('holders.toWork') }}</OpenableLink>
         </WorkforceRegion>
-        <WorkforceRegion :title="word('uses.title')"><SkillUses :uses="skill.uses" :version="skill.version" /></WorkforceRegion>
-        <WorkforceRegion :title="word('versions.title')" :subtitle="word('versions.note')" :resource="shared" :rows="2"><SkillVersions v-if="known" :skill="known" /></WorkforceRegion>
+        <WorkforceRegion class="uses" :title="word('uses.title')"><SkillUses :uses="skill.uses" :version="skill.version" /></WorkforceRegion>
+        <WorkforceRegion class="versions" :title="word('versions.title')" :subtitle="word('versions.note')" :resource="shared" :rows="2"><SkillVersions v-if="known" :skill="known" /></WorkforceRegion>
       </div>
     </RecordState>
     <LegalDialog :dialog="dialog" />
@@ -82,5 +82,13 @@ const holders = computed(() => (skill.value?.holders ?? []).map((one) => ({ ...o
 .holders li { display: grid; justify-items: start; gap: var(--space-1); }
 .ask { display: inline-flex; align-items: center; min-height: 40px; margin-block-start: var(--space-3); color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; }
 /* Whether it can be used here is read first on a handset, and stands beside what it does where there is room. */
-@media (min-width: 1100px) { .parts { grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto 1fr; } .here, .has { grid-column: 2; } .does { grid-column: 1; grid-row: 1 / span 2; } }
+@media (min-width: 1100px) {
+    /* The two columns run each on their own: what is spare goes to the row that both share, so that no hole stands under the shorter one. */
+    .parts { grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto auto 1fr auto; }
+    .does { grid-column: 1; grid-row: 1 / span 3; align-self: stretch; }
+    .uses { grid-column: 1; grid-row: 4; }
+    .here { grid-column: 2; grid-row: 1; }
+    .has { grid-column: 2; grid-row: 2; }
+    .versions { grid-column: 2; grid-row: 3 / span 2; }
+}
 </style>
