@@ -109,6 +109,13 @@ test('what is refused in the form is what was read when it was opened', async ()
     }, { takesTwo: true });
 });
 
+test('the form that refuses a request names the product and what was asked for it', async () => {
+    await withRow(suggestion({ waiting: asks() }), null, null, async (page) => {
+        await page.click('Refuse');
+        assert.match(page.text(), /Refuse this request\s+Example Hand Gel 50ml\s+[^\n]*46\.774[^\n]*\s+Why, for whoever asked/);
+    });
+});
+
 test('a reader who may not decide sees that something waits, what is missing, and nothing to press', async () => {
     const missing = 'It needs the permission “Decide on reorder recommendations”.';
     const theirs = suggestion({ waiting: asks({ asked: null, request_note: null, may_decide: false, may_withdraw: false, why_not_yours: { en: missing, ar: 'يحتاج إلى صلاحية.' } }) });

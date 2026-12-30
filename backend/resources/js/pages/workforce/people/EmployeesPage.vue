@@ -49,7 +49,7 @@ const rows = computed(() => list.rows.value.map((one) => ({ ...one, who: whoOf({
 
 <template>
   <WorkforcePage :title="t('workforce.people.pages.employees')" :subtitle="word('subtitle')">
-    <Register :label="t('workforce.people.pages.employees')" :noun="t('workforce.people.pages.employees')" :held="list.meta.value?.total ?? null">
+    <Register :label="t('workforce.people.pages.employees')" :noun="t('workforce.people.pages.employees')" :held="list.meta.value?.total ?? null" opening="band">
       <template #acts>
         <OpenableLink class="way" to="/workforce/organisation">{{ word('organisation') }}</OpenableLink>
         <OpenableLink class="way" to="/workforce/studio">{{ word('studio') }}</OpenableLink>

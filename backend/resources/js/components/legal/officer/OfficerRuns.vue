@@ -33,7 +33,7 @@ defineExpose({ load: () => resource.load() });
 </script>
 
 <template>
-  <PageSection :title="t('legal.officer.runs.title')" framed>
+  <PageSection :title="t('legal.officer.runs.title')">
     <ResourceState :resource="resource" :rows="4">
       <DataTable :columns="columns" :rows="rows" :row-to="(row) => row.to">
         <template #cell-started_at="{ row }">
@@ -51,5 +51,5 @@ defineExpose({ load: () => resource.load() });
 </template>
 
 <style scoped>
-.under { padding: 0 var(--space-5) var(--space-4); }
+.under { padding: 0 var(--space-5); }
 </style>

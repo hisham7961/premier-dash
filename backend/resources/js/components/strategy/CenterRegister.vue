@@ -33,7 +33,7 @@ const props = defineProps({
     withheld: { type: Boolean, default: false },
     perPage: { type: Array, default: () => [25, 50, 100] },
     rows: { type: Number, default: 6 },
-    /** As `Register` takes it: `line` where another piece of the page leads. */
+    /** As `Register` takes it: `line` where another piece of the page leads, `band` where nothing is drawn in the head. */
     opening: { type: String, default: 'corner' },
     drawn: { type: String, default: null },
     hue: { type: String, default: 'ink' },

@@ -153,6 +153,8 @@ const namedOne = computed(
 .pill:hover {
     background: var(--up);
 }
-.pill__caret { color: var(--text-3); }
+/* Where there is little room the name gives way, and the mark of the list keeps its place in the pill. */
+.pill > .company { min-inline-size: 0; }
+.pill__caret { flex: none; color: var(--text-3); }
 @media (max-width: 899px) { .pill { min-height: 44px; gap: var(--space-1); padding-inline: var(--space-3); } .pill > :first-child { display: none; } }
 </style>

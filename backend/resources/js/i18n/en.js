@@ -1195,6 +1195,9 @@ export default {
             },
             control: {
                 working: 'Controls that worked when last tested',
+                failedLast: 'Controls that failed when last tested',
+                testedOnce: 'Controls tested at least once',
+                ofAll: 'of {n}',
                 defined: { one: '1 control is defined.', other: '{n} controls are defined.' },
                 unfinished: {
                     one: '1 is not fully described, and counts neither as working nor as failing.',
@@ -5111,6 +5114,7 @@ export default {
                     on_record: 'On record',
                     nothing_recorded: 'Nothing recorded',
                 },
+                missing: 'Missing records',
                 rules: { one: '1 approved rule', other: '{n} approved rules' },
                 rule: '{title}, {place}',
                 contested: 'two versions are in force',
@@ -5316,6 +5320,7 @@ export default {
                 refused: 'Turned down',
                 taken_back: 'Taken back',
             },
+            waited: { title: 'How long they have waited', day: 'Less than a day', week: '1 to 7 days', month: '8 to 30 days', older: 'More than 30 days' },
             // What the list of requests says of each one.
             forYou: 'For you to decide',
             forOthers: 'For somebody else to decide',
@@ -7492,6 +7497,7 @@ export default {
             duty: 'Duty',
             due: 'Due',
             statusLabel: 'Status',
+            periodBegins: 'Its period begins',
             restsOn: 'Rests on',
             heldBy: 'Held by',
             givenBy: 'Given by {name} on {date}',
@@ -8858,6 +8864,7 @@ export default {
         everybody: {
             title: 'Everybody’s work',
             subtitle: 'Who has each piece of work and by when, and what nobody has yet.',
+            eachBox: { one: 'Each box is one piece of work', other: 'Each box stands for {n} pieces of work' },
             stillToDo: 'Still to do',
             count: {
                 unassigned: { one: '1 is with nobody', other: '{n} are with nobody' },
@@ -8988,6 +8995,7 @@ export default {
             finding: '{what}: {n}',
             findingNew: '{what}: {n}, {new} of them new',
             findingAllNew: '{what}: {n}, all new',
+            allNew: 'All of it is new',
             nothing: 'Nothing found',
             notYet: 'Not looked at yet',
             withheld: { one: '1 finding is withheld from you', other: '{n} findings are withheld from you' },
@@ -11821,6 +11829,7 @@ export default {
             runs: {
                 title: 'When it was worked out',
                 once: '{date}, under the rules of {rules}',
+                notHere: 'This working is not on record',
                 several: '{times}, last on {date}, under the rules of {rules}',
                 times: { one: 'Once', other: '{n} times' },
                 shown: 'Shown now',

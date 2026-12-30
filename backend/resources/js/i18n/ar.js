@@ -1337,6 +1337,9 @@ export default {
             },
             control: {
                 working: 'ضوابط نجحت في آخر اختبار',
+                failedLast: 'ضوابط فشلت في آخر اختبار',
+                testedOnce: 'ضوابط اختُبرت مرة على الأقل',
+                ofAll: 'من {n}',
                 defined: { zero: 'لا ضوابط معرَّفة.', one: 'ضابط واحد معرَّف.', two: 'ضابطان معرَّفان.', few: '{n} ضوابط معرَّفة.', many: '{n} ضابطاً معرَّفاً.', other: '{n} ضابط معرَّف.' },
                 unfinished: {
                     zero: 'كلها موصوفة بالكامل.',
@@ -5373,6 +5376,7 @@ export default {
                     on_record: 'مسجَّلة',
                     nothing_recorded: 'لا شيء مسجَّلاً',
                 },
+                missing: 'السجلات الناقصة',
                 rules: { one: 'قاعدة معتمدة واحدة', two: 'قاعدتان معتمدتان', few: '{n} قواعد معتمدة', many: '{n} قاعدة معتمدة', other: '{n} قاعدة معتمدة' },
                 rule: '{title}، {place}',
                 contested: 'نسختان ساريتان',
@@ -5573,6 +5577,7 @@ export default {
                 refused: 'رُدّ',
                 taken_back: 'سُحبت الموافقة عليه',
             },
+            waited: { title: 'منذ متى تنتظر', day: 'أقل من يوم', week: 'من يوم إلى 7 أيام', month: 'من 8 إلى 30 يوماً', older: 'أكثر من 30 يوماً' },
             // What the list of requests says of each one.
             forYou: 'بانتظار قرارك',
             forOthers: 'بانتظار قرار غيرك',
@@ -7921,6 +7926,7 @@ export default {
             duty: 'الالتزام',
             due: 'الاستحقاق',
             statusLabel: 'الحالة',
+            periodBegins: 'تبدأ فترته',
             restsOn: 'يستند إلى',
             heldBy: 'المسؤول',
             givenBy: 'الإسناد من {name} بتاريخ {date}',
@@ -9347,6 +9353,7 @@ export default {
         everybody: {
             title: 'أعمال الجميع',
             subtitle: 'من لديه كل عمل ومتى موعده، وما لم يتولَّه أحد بعد.',
+            eachBox: { zero: 'لا مربعات', one: 'كل مربع عمل واحد', two: 'كل مربع يمثل عملين', few: 'كل مربع يمثل {n} أعمال', many: 'كل مربع يمثل {n} عملاً', other: 'كل مربع يمثل {n} عمل' },
             stillToDo: 'لم يُنجز بعد',
             count: {
                 unassigned: { one: 'واحد ليس لدى أحد', two: 'اثنان ليسا لدى أحد', few: '{n} ليست لدى أحد', many: '{n} ليست لدى أحد', other: '{n} ليست لدى أحد' },
@@ -9483,6 +9490,7 @@ export default {
             finding: '{what}: {n}',
             findingNew: '{what}: {n}، منها {new} جديدة',
             findingAllNew: '{what}: {n}، كلها جديدة',
+            allNew: 'كل ما وُجد جديد',
             nothing: 'لم يُعثر على شيء',
             notYet: 'لم يُفحص بعد',
             withheld: { one: 'نتيجة واحدة محجوبة عنك', two: 'نتيجتان محجوبتان عنك', few: '{n} نتائج محجوبة عنك', many: '{n} نتيجة محجوبة عنك', other: '{n} نتيجة محجوبة عنك' },
@@ -12360,6 +12368,7 @@ export default {
             runs: {
                 title: 'متى احتُسب',
                 once: '{date}، وفق قواعد {rules}',
+                notHere: 'هذا الاحتساب غير مسجَّل',
                 several: '{times}، آخرها في {date}، وفق قواعد {rules}',
                 times: { one: 'مرة واحدة', two: 'مرتان', few: '{n} مرات', many: '{n} مرة', other: '{n} مرة' },
                 shown: 'المعروض الآن',

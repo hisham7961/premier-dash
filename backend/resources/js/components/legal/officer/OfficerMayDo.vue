@@ -34,15 +34,17 @@ const person = computed(() => props.operations.filter((one) => !isAlone(one))
 
 <template>
   <Sheet>
-    <SheetPart :title="t('legal.officer.may.alone')" :note="t('legal.officer.may.aloneBody')" :level="2" beside><RowList :rows="alone" bare /></SheetPart>
+    <SheetPart :title="t('legal.officer.may.alone')" :note="t('legal.officer.may.aloneBody')" :level="2" beside><div class="may"><RowList :rows="alone" bare /></div></SheetPart>
     <SheetPart :title="t('legal.officer.may.person')" :note="t('legal.officer.may.personBody')" :level="2" beside>
-      <RowList :rows="person" bare />
+      <div class="may"><RowList :rows="person" bare /></div>
       <p class="see"><router-link :to="{ name: 'legal.outside' }">{{ t('legal.officer.may.see') }}</router-link></p>
     </SheetPart>
   </Sheet>
 </template>
 
 <style scoped>
+/* Two beside each other where the sheet has the room: a list to look something up in, not one to read down. */
+@media (min-width: 1240px) { .may > :deep(.rows) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-7); } }
 .see { margin: var(--space-3) 0 0; font-size: var(--type-1); }
 .see a { color: var(--text-2); }
 </style>

@@ -396,7 +396,7 @@
       "why": "The companies of an area are chosen in its bar and stand in its address. The bar of the days does not ask for them a second time, so nothing is kept for all pages by a press here."
     },
     {
-      "page": "enterprise.(marketing|commerce|technology)",
+      "page": "enterprise.(marketing|commerce|technology|excellence|treasury|supply)",
       "what": "^\"(من|إلى|From|To)\"(, 2 times|$)|^\"(خيارات أخرى( 1)?|عرض الأرقام في جدول|السابق|التالي|إلغاء التصفية)\"( \\(button\\))?(, 2 times|$)|^\"لكل صفحة\"|^\\d+ \"(صفحة من|خيارات أخرى|ملاحظات مهمة)\"",
       "why": "What belongs to the table alone stands once: its pages at its foot, the days compared with and the filters behind the sign that counts them, the notes behind the mark in the bar."
     },
@@ -472,7 +472,7 @@
     },
     {
       "page": "enterprise",
-      "what": "^(\\S+|4 figures called) ?\"(سابقاً|البيع: |المالية: |الخزينة: |التسويق: )|^3242351|^سابقاً: # USD$",
+      "what": "^\\S+( [A-Z]{3})? \"(سابقاً|البيع: |المالية: |الخزينة: |التسويق: )|^3242351|^سابقاً: # USD$",
       "after": "^(المقارنة|العملة)$",
       "why": "The walk before chose the days before and the dollar one after the other on this address. Both were chosen on 2026-12-30 and every area told its figure in dollars and what it was before."
     },
@@ -485,11 +485,6 @@
       "page": "enterprise",
       "what": "^1 \"(Grow at home begin in Oman النسخة|Invoiced sales in a month)|^\"خيارات أخرى 1\"",
       "why": "A plan, a version or a way of working out that is alike in every row is said once under the table."
-    },
-    {
-      "page": "enterprise",
-      "what": "^\\d+ figures called \"سابقاً",
-      "why": "What each area was before stands under its figure as \"Before\". The walk before chose other days to compare with on this address; they were chosen on 2026-12-30 and every area told its own."
     },
     {
       "page": "enterprise",
@@ -525,6 +520,94 @@
       "page": "enterprise.data",
       "what": "^(لم يحدث شيء في هذه الأيام|قُرئت كل المصادر ولا يوجد فيها ما يخص هذه الفترة.*|Nothing happened in these days|Every source was read and there is nothing for them.*)$",
       "why": "The reports kept are of no days, so choosing other days could never bring one. The page says that none is kept yet and leads to where a report is made."
+    },
+    {
+      "page": "enterprise.marketing",
+      "what": "^(paid_search|paid_social|organic|direct|email|referral|\\d+d_click(_\\d+d_view)?|any_touch|last_click)$",
+      "why": "The code of a channel or of a way of counting is said in words now: a paid search, a direct visit, a click within seven days or a view within one. Read in both tables on 2026-12-30."
+    },
+    {
+      "page": "enterprise.excellence",
+      "what": "^(127500\\.94|187081\\.4) USD \"|^من # USD إلى # USD$",
+      "after": "^العملة$",
+      "why": "The walk before chose the dollar on this address. Chosen on 2026-12-30, the value stands there from 127,500.94 USD to 187,081.40 USD."
+    },
+    {
+      "page": "enterprise.(treasury|supply|technology|excellence)",
+      "what": "^.+$",
+      "after": "^a row$",
+      "why": "A row leads to the page of that one thing, which has an address of its own: a payment opened from the list on 2026-12-30 told its amount, fee and net, where it stands, its refunds and its order. The walk leaves for that address now."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^(لا يوجد ما يُعرض هنا لهذه الأيام\\.|There is nothing to show here for these days\\.)$",
+      "why": "A list of no days, of payments or of papers, does not say that these days hold nothing. It says that there is nothing to show here."
+    },
+    {
+      "page": "enterprise.treasury",
+      "what": "^24\\.36 \"المبلغ\"",
+      "why": "The amount of a payment stood as a figure and again as the whole of its own bars. It stands once in the window."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^(يستحق المتابعة|Worth watching)$|^(وُعد بالطلب PUR-|Order PUR-)",
+      "why": "The lime names the four that press most and leads to the others by \"and 7 more\". An order that is late stands in the list under it as well, with its supplier, the day it was promised for and the days since, read on 2026-12-30."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^\"(المجالات|Areas)\" to /enterprise$",
+      "why": "The areas open from one button in the bar as a list, each with its own address."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^\\S+ \"|^(كاملة في موعدها لا يوجد|لم يتغير سعر، أو)|^\\S+ [A-Z]{3} \"",
+      "after": "^(المورّد|العملة|Supplier|Currency)$",
+      "why": "The walk before chose one supplier and one currency on this address. A supplier has an address of its own that is walked by itself, and in dollars the page told every figure on 2026-12-30."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^\\S+ \"(تكلفة الطريق|Cost of the way|يوماً|من مئة|أيام|عُدّ في|منها بلا مبلغ بهذه العملة[^\"]*|Value|القيمة|of them has no amount in this currency[^\"]*)\"",
+      "why": "A figure stands once in a window: what the opening tells of a consignment, a store or a supplier is not in the row of figures under it as well, and what is alike in all rows is said once."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^(غير معروف|Not known)$",
+      "why": "What nobody told is named once under the table with what it is true of, and not in every row."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
+      "why": "The companies of an area are chosen in its bar and stand in its address. The bar of the days does not ask for them a second time, so nothing is kept for all pages by a press here."
+    },
+    {
+      "page": "enterprise.integrations",
+      "what": "[،,] invented_[a-z]+$",
+      "why": "The code of the server behind the name of a system says nothing to its reader and is left out. Every one of these systems stands in the list by its name, read on 2026-12-30."
+    },
+    {
+      "page": "enterprise.(integrations|weights)",
+      "what": "^\"(المجالات|Areas)\" to /enterprise$",
+      "why": "The areas open from one button in the bar as a list, each with its own address."
+    },
+    {
+      "page": "enterprise.integrations",
+      "what": "^(الملفات|Files|Nothing|لا شيء|Needs you|كل مبلغ بعملته|من دون ضريبة|Without tax|Each amount in its own currency)$|^\"إغلاق\", 3|^\"إغلاق\"$",
+      "why": "Who needs something stands first with the next step, so a system that needs nothing does not say so in its row. What is told by file is named as an area in the row that is opened, and the currency and the tax stand behind the mark in the bar."
+    },
+    {
+      "page": "enterprise.settings",
+      "what": "^(تُضبط في مكان آخر|Set elsewhere)$",
+      "why": "The pages that hold the other settings stand in the bar over this one as in every page of the settings, so a list of the same links under it is not there."
+    },
+    {
+      "page": "enterprise.(settings|alert|weights)",
+      "what": "^الشركات$",
+      "why": "The companies are chosen in the bar of the center and stand in the address. The bar of the days does not ask for them a second time."
+    },
+    {
+      "page": "enterprise.weights",
+      "what": "^the link to /enterprise/settings was called |^\"(اقتراح أوزان أخرى|Propose other weights)\"",
+      "why": "The settings are one of the areas in the bar and the link says where it leads. Other weights are proposed at each company they are of, nine here, and not once more over them."
     }
   ]
 }

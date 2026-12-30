@@ -26,6 +26,8 @@ import Tile from '../../components/layout/Tile.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { legal as api } from '../../api/endpoints.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
+import { onSignal } from '../../lib/signal.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { inLocale } from '../../lib/bilingual.js';
@@ -36,6 +38,7 @@ import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { leadRow, taxRows } from '../../lib/otherTaxes.js';
 
 const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
 /** Where kinds of supply are answered for, for a reader who can open it. */
 const opens = useOpenable();
 const classifying = opens({ name: 'legal.supply-kinds' });
@@ -130,12 +133,12 @@ function whyNone(row) {
         <RateOfBase v-if="only" :rate="only.rate" :name="t('legal.otherTax.base')" :base="lead.base" />
         <p v-else class="base">{{ t('legal.otherTax.base') }} <b><FigureText :metric="lead.base" /></b></p>
         <template #beside="{ grips }">
-          <Tile v-if="lead.excluded" rank="signal" :title="t('legal.otherTax.leftOut')" :grips="grips">
+          <Tile v-if="lead.excluded" v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="t('legal.otherTax.leftOut')" :grips="grips">
             <p class="figure"><FigureText :metric="lead.excluded.amount" /></p>
             <p class="said">{{ tn('legal.otherTax.excludedDocuments', lead.excluded.documents) }}</p>
             <p class="said">{{ inThisLanguage(lead.excluded.reason, lead.excluded.reasonAr) }}</p>
           </Tile>
-          <Tile v-else-if="waiting.length > 0" rank="signal" :title="waiting[0].tax" :grips="grips">
+          <Tile v-else-if="waiting.length > 0" v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="waiting[0].tax" :grips="grips">
             <p v-for="one in waiting" :key="one.key" class="asks">{{ isolateFigures(one.text) }}</p>
             <p v-if="classifying" class="way"><router-link :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
           </Tile>

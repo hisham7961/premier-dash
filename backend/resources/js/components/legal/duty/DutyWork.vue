@@ -16,7 +16,7 @@ import { isolateFigures } from '../../figureText.js';
 import { useResource } from '../../../composables/useResource.js';
 import { asWritten, calledApart } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { inOneLine, optionsOf } from '../../../lib/legalDuty.js';
+import { inOneLine, optionsOf, said } from '../../../lib/legalDuty.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -129,7 +129,7 @@ const form = computed(() => {
         <UiButton variant="ghost" size="sm" @click="start('close')">{{ t('legal.duty.work.close') }}</UiButton>
       </div>
     </div>
-    <ActForm v-if="form" open :title="t(`legal.duty.work.${doing.act}`)" v-bind="form" @close="doing = null" @done="emit('changed')" />
+    <ActForm v-if="form" open :title="t(`legal.duty.work.${doing.act}`)" v-bind="form" :about="said(duty.title, locale)" @close="doing = null" @done="emit('changed')" />
     <HandOver :work="work" @close="handing = null" @done="handed" />
   </SheetPart>
 </template>

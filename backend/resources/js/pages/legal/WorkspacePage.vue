@@ -85,7 +85,7 @@ function another() {
       <Tile :title="words('title', { name: asWritten(name) })" :wide="8">
         <template v-if="messages.length > 0" #acts><button type="button" class="link" @click="another">{{ words('start') }}</button></template>
         <AskingTalk :asking="asking" :closed="closed" :placeholder="words('placeholder')" :gone="{ title: words('notHere'), body: words('notHereBody') }" @again="goOn(named)">
-          <template #start><p class="body">{{ words('body') }}</p></template>
+          <template #start><p class="told">{{ words('body') }}</p></template>
         </AskingTalk>
         <template #foot><OpenableLink to="/assistant" class="link">{{ words('full') }}</OpenableLink></template>
       </Tile>
@@ -93,7 +93,7 @@ function another() {
       <Tile :title="t('legal.workspace.earlier.title')" :wide="4">
         <ResourceState :resource="earlier" :rows="3">
           <RowList v-if="before.length > 0" :rows="before" bare />
-          <p v-else class="body">{{ t('legal.workspace.earlier.none') }}</p>
+          <p v-else class="told">{{ t('legal.workspace.earlier.none') }}</p>
         </ResourceState>
         <template #foot><router-link to="/legal/workspace/history" class="link">{{ t('legal.workspace.earlier.all') }}</router-link></template>
       </Tile>
@@ -102,7 +102,7 @@ function another() {
 </template>
 
 <style scoped>
-.body { margin: 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
+.told { margin: 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
 .link { padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; cursor: pointer; }
 .link:hover { color: var(--text); }
 </style>

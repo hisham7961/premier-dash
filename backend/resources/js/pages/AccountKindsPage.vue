@@ -173,7 +173,7 @@ function propose(account) {
                 <p class="kind big">{{ row.name }}</p>
                 <p v-for="line in row.about.filter(Boolean)" :key="line" class="of">{{ line }}</p>
                 <blockquote v-if="row.quote" class="why"><bdi>{{ row.quote }}</bdi></blockquote>
-                <template v-if="row.said.waiting" #foot><WaitingRequest :waiting="row.said.waiting" :send="sendTo(item, row.said)" :dialog="dialog" @changed="sheet.load()" /></template>
+                <template v-if="row.said.waiting" #foot><WaitingRequest :waiting="row.said.waiting" :send="sendTo(item, row.said)" :dialog="dialog" :about="[nameOf(item), row.name]" @changed="sheet.load()" /></template>
               </Tile>
 
               <Tile v-if="item.mayPropose" :rank="item.now.length === 0 ? 'signal' : null" :wide="12" :title="t(item.now.length === 0 ? 'accountKinds.open' : 'accountKinds.another')">

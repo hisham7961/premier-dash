@@ -50,7 +50,7 @@ const lines = computed(() => props.rows.map((one) => {
     <FirstFew v-slot="{ rows: shown }" :rows="lines" :most="6">
       <RowList :rows="shown">
         <template v-if="may" #acts="{ row }">
-          <UiButton size="sm" :disabled="busy" :aria-label="t('strategy.know.decide.confirmOf', { name: row.name })" @click="decide(path, [row.key], 'confirm')">{{ t('strategy.know.decide.isSo') }}</UiButton>
+          <UiButton size="sm" :variant="lines.length === 1 ? 'primary' : 'secondary'" :disabled="busy" :aria-label="t('strategy.know.decide.confirmOf', { name: row.name })" @click="decide(path, [row.key], 'confirm')">{{ t('strategy.know.decide.isSo') }}</UiButton>
           <UiButton size="sm" variant="ghost" :disabled="busy" :aria-label="t('strategy.know.decide.refuseOf', { name: row.name })" @click="decide(path, [row.key], 'refuse')">{{ t('strategy.know.decide.isNotSo') }}</UiButton>
         </template>
       </RowList>

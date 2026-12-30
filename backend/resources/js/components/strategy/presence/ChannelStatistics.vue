@@ -67,8 +67,8 @@ const bring = () => dialog.ask({
       </template>
       <p v-else class="note">{{ word('noOwn') }}</p>
       <p v-if="unknown" class="note">{{ unknown }}</p>
-      <FoldedPart :label="word('history')">
-        <ResourceState :resource="history" :rows="2"><RowList v-if="tables.length > 0" :rows="tables" /><p v-else class="note">{{ word('noTable') }}</p></ResourceState>
+      <FoldedPart v-if="tables.length > 0 || history.error.value !== null" :label="word('history')">
+        <ResourceState :resource="history" :rows="2"><RowList v-if="tables.length > 0" :rows="tables" /></ResourceState>
       </FoldedPart>
     </div>
     <LegalDialog :dialog="dialog" />

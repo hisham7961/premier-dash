@@ -15,3 +15,5 @@ What to watch:
 - A finding from outside always carries its source, its day and how sure anybody is, in one quiet line and never as three chips; words of others are quoted, ours are not.
 - A list of what is watched says first what moved, then the rest by name.
 - Nothing is looked up, sent or spent by a drawing: a run that costs says what it will cost beside its button. No right, no limit and no step of approval changes.
+
+Half empty at 1440 or 1920 (`look/room` over the whole release, how much of the piece holds nothing): `strategy.channels` "Not there" 57% of 731×339 plain; `strategy.finds` "You said yes to" 54% of 555×185 teal; `strategy.budget` "Common ceilings" 51% of 1680×216 plain; `strategy.exclusions` "ما الذي يعنيه" 50% of 611×334 lime; `strategy.coverage` "تتعذر متابعته" 49% of 611×224 plain; `strategy.coverage` "Cannot be followed" 48% of 731×235 plain; `strategy.accountability` "Lessons" 48% of 1680×342 sheet. A piece is as large as what it says, or it says more: a drawing of its own rows, or it stands beside another.

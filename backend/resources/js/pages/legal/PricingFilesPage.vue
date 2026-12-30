@@ -19,6 +19,7 @@ import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
 import { usePricingActs } from '../../components/legal/crossBorder/usePricingActs.js';
+import { onSignal } from '../../lib/signal.js';
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -70,7 +71,7 @@ const columns = computed(() => [
           </li>
         </ul>
         <template #beside="{ grips }">
-          <Tile v-if="drafts.length > 0" class="fills" rank="signal" :title="t('legal.crossBorder.pricing.state.draft')" :to="`/legal/cross-border/transfer-pricing/${drafts[0].id}`" :grips="grips">
+          <Tile v-if="drafts.length > 0" class="fills" v-bind="onSignal(mayWrite || auth.can('tax.review_calculations'))" :title="t('legal.crossBorder.pricing.state.draft')" :to="`/legal/cross-border/transfer-pricing/${drafts[0].id}`" :grips="grips">
             <p class="large"><bdi>{{ party(drafts[0]) }}</bdi></p>
             <p class="says">{{ formatDateRange(drafts[0].period_from, drafts[0].period_to, locale) }}</p>
             <p v-if="drafts[0].drafted_by" class="says">{{ isolateFigures(t('legal.crossBorder.pricing.draftedBy', { who: asWritten(drafts[0].drafted_by), on: formatDate(drafts[0].drafted_at, locale) })) }}</p>
@@ -111,7 +112,7 @@ const columns = computed(() => [
           <NothingYet :text="t('legal.crossBorder.pricing.none')">
             <UiButton v-if="mayWrite" size="sm" :loading="opening === 'draft'" @click="acts.draft(period)">{{ t('legal.crossBorder.pricing.draft') }}</UiButton>
           </NothingYet>
-          <p class="note">{{ inLocale(meta, 'note', locale) }}</p>
+          <p class="basis">{{ inLocale(meta, 'note', locale) }}</p>
         </SheetPart>
       </Sheet>
     </ResourceState>
@@ -126,8 +127,8 @@ const columns = computed(() => [
 .ranges__what { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
 .ranges__what b { font-size: var(--figure-middle); font-weight: var(--weight-lead); }
 .large { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-head); }
-.says, .note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.note { margin-block-start: var(--space-3); color: var(--text-2); }
+.says, .basis { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.basis { margin-block-start: var(--space-3); color: var(--text-2); }
 .name { color: var(--text); font-weight: var(--weight-name); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }

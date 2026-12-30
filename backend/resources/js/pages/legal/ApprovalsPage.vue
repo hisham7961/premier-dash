@@ -12,6 +12,7 @@ import { useRoute, useRouter } from 'vue-router';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import ApprovalTabs from '../../components/legal/approvals/ApprovalTabs.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import PartsBand from '../../components/records/PartsBand.vue';
 import Register from '../../components/layout/Register.vue';
 import RequestList from '../../components/legal/approvals/RequestList.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -53,6 +54,13 @@ const lenses = computed(() => STATUSES.map((key) => ({ key, label: t(`legal.appr
 /** Those that are this reader's to decide, among the ones on this page of the queue. */
 const yours = computed(() => ({ key: 'mine', label: t('legal.approval.forYou'), held: rows.value.filter((row) => row.status === 'pending' && row.may_decide).length }));
 const count = (number) => formatNumber(number, { locale: locale.value });
+/** How long they have waited, the newest first: a day, a week, a month, and what was left lying. */
+const AGES = [['day', 0, 'chalk'], ['week', 7, 'sky'], ['month', 30, 'amber'], ['older', Infinity, 'coral']];
+const waited = computed(() => {
+    const days = rows.value.filter((row) => row.status === 'pending' && row.requested_at).map((row) => Math.floor((Date.now() - new Date(row.requested_at)) / 864e5));
+
+    return AGES.map(([key, most, hue], n) => ({ key, hue, name: t(`legal.approval.waited.${key}`), value: days.filter((past) => past <= most && (n === 0 || past > AGES[n - 1][1])).length }));
+});
 const groups = computed(() => {
     const part = (key, those, title = null, note = null) => (those.length === 0 ? [] : [{ key, rows: those, title: title && t(title), note: note && t(note) }]);
     const waiting = rows.value.filter((row) => row.status === 'pending');
@@ -75,10 +83,15 @@ const groups = computed(() => {
       :held="queue.data.value ? rows.length : null"
       :notes="[meta?.note, meta?.more && t('legal.approval.newestOnly', { n: count(rows.length) })].filter(Boolean)"
       :exception="yours.held > 0 ? yours : null"
+      opening="across"
+      :drawn="t('legal.approval.waited.title')"
       :lenses="lenses"
       :on="status"
       @lens="status = $event"
     >
+      <template v-if="status === 'pending' && waited.filter(({ value }) => value > 0).length > 1" #drawing>
+        <PartsBand :label="t('legal.approval.waited.title')" :items="waited" :say="count" />
+      </template>
       <ResourceState :resource="queue">
         <StateBlock
           v-if="rows.length === 0"

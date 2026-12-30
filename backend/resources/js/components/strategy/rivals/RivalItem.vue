@@ -62,7 +62,7 @@ const readings = computed(() => [...one.value.history].reverse().map((price) => 
 
 const grid = useTellApart(columns, readings, { keep: ['day', 'price'] });
 
-const enterPrice = () => dialog.ask(() => ({ title: word('enterPrice'), body: word('enterPriceNote'), size: 'lg', action: word('enterPrice'), fields: fields.price.value, held: { currency: one.value.history.at(-1)?.amount.currency ?? '' }, send: (body) => center.post(`${at.value}/prices`, body) }));
+const enterPrice = () => dialog.ask(() => ({ title: word('enterPrice'), about: inLocale(one.value, 'name', locale.value), body: word('enterPriceNote'), size: 'lg', action: word('enterPrice'), fields: fields.price.value, held: { currency: one.value.history.at(-1)?.amount.currency ?? '' }, send: (body) => center.post(`${at.value}/prices`, body) }));
 /** Our offers are asked for when somebody wants to lay one beside it. */
 const ours = useStrategyResource((ask) => ask('/rival-comparisons'), { ready: () => false });
 const matchByHand = () => dialog.ask(async () => {
@@ -70,7 +70,7 @@ const matchByHand = () => dialog.ask(async () => {
     if (answer === null) throw ours.error.value;
 
     return {
-        title: word('match'), body: word('matchNote'), action: t('app.save'),
+        title: word('match'), about: inLocale(one.value, 'name', locale.value), body: word('matchNote'), action: t('app.save'),
         fields: [
             { key: 'offer', type: 'choice', label: word('ourOffer'), required: true, options: answer.meta.offers_to_choose.map((offer) => ({ value: offer.key, label: inLocale(offer, 'name', locale.value) })) },
             { key: 'verdict', type: 'choice', label: word('verdict'), required: true, options: named('verdicts', ['exact', 'substitute', 'refused']) },

@@ -49,12 +49,12 @@ const groups = computed(() => props.feedback.map((one) => ({
 h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .groups p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .groups h4 { margin: var(--space-3) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-3); }
-.tones { display: flex; gap: 4px; block-size: 34px; margin-block: var(--space-2); }
+.tones { display: flex; gap: var(--space-1); block-size: 34px; margin-block: var(--space-2); }
 .tones i { flex: 1 1 0; border-radius: var(--corner-mark); background: var(--hue); }
 .tones .is-unclear { background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 6px); }
 .says, .themes { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .says li { display: inline-flex; align-items: center; gap: var(--space-2); }
-.says i { inline-size: 11px; block-size: 11px; border-radius: 4px; background: var(--hue); }
+.says i { inline-size: 11px; block-size: 11px; border-radius: var(--corner-mark); background: var(--hue); }
 .themes { display: grid; gap: var(--space-2); margin-block-start: var(--space-2); }
-.themes i { display: block; block-size: 8px; min-inline-size: 8px; border-radius: 4px; background: var(--orchid-hue); }
+.themes i { display: block; block-size: 8px; min-inline-size: 8px; border-radius: var(--corner-pill); background: var(--orchid-hue); }
 </style>

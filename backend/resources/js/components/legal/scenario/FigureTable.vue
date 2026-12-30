@@ -69,7 +69,7 @@ const notes = computed(() => {
       </thead>
       <tbody>
         <tr v-for="(row, at) in table.rows" :key="row.key">
-          <td v-for="(column, n) in columns" :key="column.key"><TableCell :row="row" :column="column" /><Stretch v-if="lengths && n === 0" class="pair__bar" :look="row.supposed ? 'full' : 'open'" :round="5" :style="{ inlineSize: `${lengths[at] * 100}%` }" /></td>
+          <td v-for="(column, n) in columns" :key="column.key" :class="{ 'is-figure': column.numeric }"><TableCell :row="row" :column="column" /><Stretch v-if="lengths && n === 0" class="pair__bar" :look="row.supposed ? 'full' : 'open'" :round="5" :style="{ inlineSize: `${lengths[at] * 100}%` }" /></td>
         </tr>
       </tbody>
       <tfoot v-if="table.total">
@@ -85,10 +85,11 @@ const notes = computed(() => {
 
 <style scoped>
 .pair { width: 100%; border-collapse: collapse; font-size: var(--type-2); }
-.pair th { padding: 0 0 var(--space-2); font-size: var(--type-0); font-weight: 400; text-align: start; color: var(--text-2); }
+.pair th { padding: 0 0 var(--space-2); font-size: var(--type-0); font-weight: var(--weight-text); text-align: start; color: var(--text-2); }
 .pair td { padding: var(--space-2) 0; line-height: var(--leading-body); text-align: start; vertical-align: baseline; color: var(--text); }
 .pair :is(th, td):not(:first-child) { padding-inline-start: var(--space-4); text-align: var(--side-of-figures); }
-.pair tfoot td { padding-block-start: var(--space-4); font-weight: 500; }
+.pair .is-figure { white-space: nowrap; }
+.pair tfoot td { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
 .pair__bar { block-size: 10px; margin-block-start: var(--space-2); }
 .after { margin: 0; padding-block-start: var(--space-3); }
 </style>
