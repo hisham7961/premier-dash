@@ -240,6 +240,111 @@
       "page": "^abc$",
       "what": "^(الفئة أ|الفئة ب|الفئة ج|بلا مساهمة|مساهمة سالبة|غير مقاس|Class A|Class B|Class C|No contribution|Negative contribution|Not measured)\\s?[\\u0600-\\u06FFA-Z]",
       "why": "What each class means opens by its question beside the ranking, \"What each class means\", in the same words, a line for each."
+    },
+    {
+      "page": "explorer",
+      "what": "^\"طريقة العرض\" \\(choice\\)$",
+      "why": "A way of drawing is chosen where the answer can be drawn in more than one. The list that offered nothing but the table is not on the page."
+    },
+    {
+      "page": "explorer",
+      "what": "^\"عدد الطلبات\"$",
+      "why": "The figure is chosen once, by its name. The second time was the head of a column of the answer the tour had asked for before."
+    },
+    {
+      "page": "reports",
+      "what": "^/reports\\?report=(receivables_ageing|sales_by_product|sales_over_time)$",
+      "why": "Each stands at the same address and opens there; the tour of the page of the reports does not go to them."
+    },
+    {
+      "page": "reports",
+      "what": "^GET /(reports/(tax_\\w+|zero_rated_sales|company_comparison|connection_overview)\\?|ai/capabilities\\?companies)|^POST /(exports with .*\"tax_working_paper\"|ai/conversations/ask\\?companies)",
+      "why": "The tour presses ninety things on this page and met other reports with them. Each of these was opened by hand at its address, in Arabic, over two companies and in AED, and asks for the same."
+    },
+    {
+      "page": "reports",
+      "what": "^the column \".*\" of the table \"(مقارنة الشركات|ملخص الضريبة|الضريبة (حسب|كما|المحصَّلة|المدفوعة).*|سجل السطور الضريبية|ورقة العمل الضريبية)\"$|^\".*\" is no column of the table \".*\" any more, and is still said$|^the table \"(مقارنة الشركات|ورقة العمل الضريبية)\" had \\d+ rows and has 1$",
+      "why": "A column of a report the tour did not open this time, or not in AED. Opened by hand each report has all of them."
+    },
+    {
+      "page": "reports",
+      "what": "^-?[\\d.]+%?( AED)? \".*(\\((AED|بعملة الشركة)\\)|^الضريبة المحصَّلة)\"$|^-?[\\d.]+%?( AED)? \"(الضريبة المحصَّلة|الوعاء|الضريبة|الضريبة على المستند|رقم القيد في أودو|رقم السطر في أودو|سعر الصرف في ذلك اليوم|السعر في القيد|هامش الربح \\(حسب أوامر البيع\\))\"$|^\\d+%? \"(إجمالي الربح حسب|محسوب على من).*\"$",
+      "why": "A figure of a tax report or of the comparison of the companies in AED, which the tour did not open this time. The rows and the columns are there when it is opened; the figures are those of its invented world."
+    },
+    {
+      "page": "reports",
+      "what": " stands under another name: ",
+      "why": "The same number stands elsewhere on the page by chance; the report it belongs to was not opened by the tour this time, and has it where it was."
+    },
+    {
+      "page": "reports",
+      "what": "^\"(INV|BILL)/[\\d-]+/\\d+\" to /invoices/\\d+$|^BILL/[\\d-]+/\\d+$",
+      "why": "A document in a row of the tax working paper. Every row there leads to its document; which documents there are is the invented world of the day."
+    },
+    {
+      "page": "reports",
+      "what": "^\".* (غير متاح|Not available)\" is \".*\" now",
+      "why": "What cannot be answered stands in its group under the words \"Not available\", said once for all of them, and each name is described by them for whoever listens."
+    },
+    {
+      "page": "reports",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is ",
+      "why": "The companies are chosen in the command bar, and what is chosen stands there. The tour had all of them chosen before, and one now."
+    },
+    {
+      "page": "reports",
+      "what": "^\".*\" is \".*\" now",
+      "why": "The head of a column by which a tax report or the comparison in AED is put in order. The report was not open now; opened by hand it has it."
+    },
+    {
+      "page": "reports",
+      "what": "^\"التجميع حسب\" does not offer ",
+      "why": "What a tax report can be grouped by is offered in that report, as it was; the tour did not open it this time."
+    },
+    {
+      "page": "reports",
+      "what": "^\"(الإيراد المفوتر|المدفوعات المحصَّلة|الرصيد المستحق|الضريبة المحصَّلة|وعاء الضريبة المحصَّلة|وعاء الضريبة المدفوعة|صافي المركز الضريبي|الوعاء الخاضع للضريبة) \\(AED\\)\" \\(button\\)$|^\"(محصَّلة أم مدفوعة|مجموعة الضريبة|ما سجَّله أودو|المستند|التاريخ|النسبة المسجَّلة|XML|JSON)\" \\(button\\)$",
+      "why": "A press in a report the tour did not open this time. Opened by hand, the heads put it in order and the working paper is given as XML and JSON."
+    },
+    {
+      "page": "reports",
+      "what": "^كل تقرير في القائمة يوضّح|^Every report on the left states",
+      "why": "The same is said over the shelf in fewer words, and no longer says where the list is, which on a phone was not beside it."
+    },
+    {
+      "page": "reports",
+      "what": "^الضريبة المحصَّلة والضريبة المدفوع|^السطور الضريبية التي رحَّلها أودو |^محصَّلة من العملاء$|^مدفوعة للموردين$|^الأرقام الثلاثة نفسها موزّعة على ف|^موزّعة على تاريخ المستند، وهو التا|^الضريبة المحصَّلة \\(AED\\)$|^كل ضريبة احتسبها أودو، مع وعائها و|^مجمَّعة حسب الضريبة المسجَّلة في ا|^مجموعات الضريبة في أودو نفسه، وهي |^الضريبة التي لا تنتمي إلى مجموعة ت|^مجمَّعة حسب الفئة التي أسندتها لكل|^الفئات إسنادك أنت لا إسناد أودو\\. و|^غير مصنّف$|^مجمَّعة حسب ما يقوله سجل الضريبة ن|^هذا دليل لا تفسير\\. فالنسبة الصفرية|^خاضع لنسبة$|^ضريبة المخرجات حسب العميل الذي احت|^مستندات العملاء وحدها — هذا التقري|^ضريبة المدخلات حسب المورّد الذي اح|^مستندات الموردين وحدها\\. والفاتورة |^الوضع الضريبي الذي طبَّقه أودو على|^المستند بلا وضع ضريبي يُعرض بلا وض|^Domestic \\(UAE\\)$|^None recorded$|^توريدات العملاء التي تحمل ضريبة مس|^التوريد الذي عليه ضريبة بنسبة صفر |^لا يوجد شيء هنا بعد$|^لا توجد صفوف تطابق هذا السؤال في ه|^كل سطر ضريبي رحَّله أودو في الفترة|^الأرقام موقَّعة: فإشعار الدائن سال|^محتسبة بنسبة$|^الاحتساب الواقع خلف ضريبة الفترة: |^المبالغ كما رحَّلها أودو بعملة الد|^الإجمالي على المبيعات$|^الإجمالي على المشتريات$|^المبيعات ناقص المشتريات$",
+      "why": "What a tax report says of itself and the names of its rows. The tour did not open these reports this time; opened by hand each says all of it: what it is, on what it rests, and its rows."
+    },
+    {
+      "page": "reports",
+      "what": "^VAT # \\(Purchases\\)$|^Khaleej Clinics Group$|^Sawa Clinics Group$|^محمد القحطاني$|^Orion Clinics Group$|^Gulfline Distribution$|^طارق الحربي$|^محمد الدوسري$|^Vitalis Distribution$|^Pearl Bay Manufacturing$|^Sawa Supplies$|^AlNahda Logistics$",
+      "why": "A customer, a supplier or a tax of the invented world of the earlier tour, in a report this tour did not open. The tables name every one the server sends."
+    },
+    {
+      "page": "reports",
+      "what": "^(\"(اسأل عن هذا|حفظ الإعداد|إرسال دوري|CSV|XLSX|PDF|السابق|التالي|يُعرض كـ|لكل صفحة|(الإيراد شاملاً الضريبة|ضريبة المبيعات المسجَّلة) \\(حسب أوامر البيع\\) \\(KWD\\))\"|[\\d-]+ \"(إجمالاً|المدفوعات المحصَّلة \\(KWD\\)|احتُسب)\")$",
+      "why": "It stands once in every report that is open, and the tour opened fewer of them one after the other."
+    },
+    {
+      "page": "statistics",
+      "what": "^\"(الإيراد|إجمالي الربح|هامش الربح|متوسط قيمة الطلب|عدد العملاء|ضريبة المبيعات المسجَّلة|الرصيد المستحق).*\"( \\(button\\)| is \".*\" now, without .*)?$",
+      "why": "The head of a column puts the rows in order. An answer of one row stands as figures under their names, where there is nothing to put in order; one of several rows has its heads."
+    },
+    {
+      "page": "definitions",
+      "what": "^31 \"عملة الشركة محوَّلة مرة واحدة",
+      "why": "How old a rate may be stands in the definition of a balance, which opens by its name. The tour opened other definitions this time."
+    },
+    {
+      "page": "exports",
+      "what": "^\"الشركات المعروضة: كل الشركات\" \\(button\\)$",
+      "why": "The companies are chosen in the command bar, and what is chosen stands there. The tour had all of them chosen before, and one now."
+    },
+    {
+      "page": "subscriptions",
+      "what": "^GET /analytics/subscriptions/(coverage|cohorts)\\?.*currency=AED",
+      "why": "The page asks for the same over the companies and in the currency that are chosen; the tour chose others this time."
     }
   ]
 }
