@@ -1,4 +1,60 @@
 {
+  "dialog:legal.contractText.begin.draft": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "On a phone it begins from the contract already in the register, from which party, value and dates are taken, then the template and the name; the foot tells that what is not recorded stays open and is said by name."
+    }
+  },
+  "dialog:legal.contractText.begin.template": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Kind and language, both names, and whether to begin from the usual headings, already answered yes; the foot tells what a template is for once approved."
+    }
+  },
+  "dialog:legal.crossBorder.agreement.attach": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "What it proves, what is attached and its copy in the archive follow one another; opened on a phone in dark, with the act at the foot and a line saying only what is already kept can be attached."
+    }
+  },
+  "dialog:legal.crossBorder.agreement.change": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Name across the top, then party, role, amount, rate and days in threes, all filled as they stand; the foot tells that the figures are worked out again."
+    }
+  },
+  "dialog:legal.crossBorder.agreement.detachTitle": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "A black act and not a red one, rightly: only the tie goes, and the sentence says the paper or the bill stays where it is."
+    }
+  },
+  "dialog:legal.crossBorder.agreement.enter": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Drawn or repaid, the day set to today, the amount with its currency in the label, a note; it says this is a record of what happened and no entry in the books."
+    }
+  },
+  "dialog:legal.crossBorder.agreement.record": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The kind stands first and the fields under it are those of a loan when a loan is chosen, in threes with long words full width; the foot stays put and says that nothing is posted, invoiced or paid."
+    }
+  },
+  "dialog:legal.crossBorder.agreement.removeTitle": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Two lines and a red Take out: the figures change without the entry, and the audit trail keeps that it was there."
+    }
+  },
   "dialog:legal.crossBorder.link.ask": {
     "judged": {
       "by": "judge-dl3",
@@ -25,6 +81,97 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "The entry of a party opens filled in, contact and reason of the relation in reach, what may be added folded under one line; the foot says that a name alike proves nothing."
+    }
+  },
+  "dialog:legal.crossBorder.withhold.work": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Day of payment and amount before tax, with a line saying what an empty amount uses; the foot names where the rate comes from and that nothing is paid or filed."
+    }
+  },
+  "dialog:legal.decision.askTitle": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Tells that the second person reads it as it stands now and that a change after this needs a new request, beside the act itself."
+    }
+  },
+  "dialog:legal.decision.back.proof": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The reason has room for a sentence, and the foot tells the answer is kept with it although it proves nothing any more."
+    }
+  },
+  "dialog:legal.decision.back.title": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "A reason and a request; on a phone the sentence under it says the decision is kept as taken back, with the reason, and that a second person has to agree."
+    }
+  },
+  "dialog:legal.decision.discard": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Red act, one sentence: a draft decides nothing, so only its words are lost. Enough and no more."
+    }
+  },
+  "dialog:legal.decision.led.title": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "A single choice, what the decision led to, with a line saying it may be a planned company, a place or a registration; dark is as clear as light."
+    }
+  },
+  "dialog:legal.decision.proof.title": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "One column in the order the certificate is read: what was done, by whom, when, whether it had to be registered, the paper; it counts only once a second person has checked."
+    }
+  },
+  "dialog:legal.decision.recordTitle": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Opened on an approved draft: it cannot be edited from then on, and what can still be done, replace or take back, is said beside the black act."
+    }
+  },
+  "dialog:legal.decision.replaced.title": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Asks only why; the foot says which one gives way, that it can still be read and that it stands no longer."
+    }
+  },
+  "dialog:legal.decision.request.*": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "What a second person agreed to is carried out from here: who agreed and what no longer holds stand in one line beside the red act."
+    }
+  },
+  "dialog:legal.decision.write": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Kind first, since it decides the rest; dates and choices in threes, long words full width, and the foot stays put saying it remains a draft until a second person agrees."
+    }
+  },
+  "dialog:legal.document.upload.newer": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The place for the file is the whole of it, size and kinds beneath; details are folded, since they are read from the file."
+    }
+  },
+  "dialog:legal.governance.kind.*": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Headed by the kind itself, change of a director in the one opened, with what the draft holds; fields left empty are folded under a line that names them."
     }
   },
   "dialog:legal.record.companies.link": {
@@ -118,6 +265,62 @@
       "words": "Opened for the chamber, the trade register and the tax on sales: each headed by its own name with its number and days in place and the same two choices of what happened over them."
     }
   },
+  "filter:DocumentFields": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Search and kind stand open over the register on a wide screen, the other choices behind one button; on a phone it folds to the search and a round button beside it."
+    }
+  },
+  "part:legal/LifeSpan": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "From first day to last with today as a post; seen running, late, and closed early, where the days not used are hatched. Both ends keep their dates at phone width."
+    }
+  },
+  "part:legal/QuoteText": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The words of the paper in marks that fit their own language, page and line quietly under them; where the words are read elsewhere only the place is left."
+    }
+  },
+  "part:legal/ReadRow": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "What was read on one side, the passage it was read from on the other and the acts at the end; without a passage the name has the row to itself."
+    }
+  },
+  "part:legal/RecordLead": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "One head for a record: name, one answer, what bears on it, a drawing under them and the next step gripping its corner. Seen with a number, a date, a sum and words, and on a phone with the answer before the acts."
+    }
+  },
+  "part:legal/documents/DayDialog": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "One day and nothing else, in the smallest window; the act stays grey until a day is there. Seen from the time a file is kept."
+    }
+  },
+  "part:legal/documents/DocumentRows": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Name and kind first, end date and state after, one link a row; a count of things to check shows only where there is one."
+    }
+  },
+  "part:legal/documents/UploadDialog": {
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The file is the first and for most people the only thing asked for; what it is and what it says are left to the reading, and the details wait behind one line."
+    }
+  },
   "web:legal.agreement": {
     "rethought": {
       "by": "dl3",
@@ -134,6 +337,11 @@
       "part:legal/crossBorder/EvidenceTable": "What proves it, against what was kept of each.",
       "part:legal/crossBorder/ReliefHere": "Whether a treaty lowers the tax here.",
       "part:legal/crossBorder/WithholdingAnswer": "What was worked out of the tax withheld."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The amount of the period is the answer, on the dark head with its currency beside it; terms, entries, proofs and the tax withheld each have a sheet, and a missing proof is marked without shouting."
     }
   },
   "web:legal.agreements": {
@@ -151,6 +359,11 @@
     "with": {
       "part:legal/crossBorder/AgreementPlates": "A plate for each agreement with its terms and what it lacks.",
       "part:legal/crossBorder/LacksBars": "A bar for each thing agreements lack."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "What each agreement is worth in the period stands on plates by size, the bars show which proofs are lacking, and the lime names the worst of them and now leads there by its round way."
     }
   },
   "web:legal.contractText": {
@@ -187,6 +400,11 @@
       "part:legal/contracts/ClauseWords": "The words of the text with what is still to fill in marked.",
       "part:legal/contracts/ContractAside": "Approval and versions in the margin.",
       "part:legal/contracts/ContractStanding": "Where the text stands; the step that waits beside it, or what the text belongs to."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Stations show how far the text has come, the next step is on lime, and both languages run side by side with the open places in amber. The versions and the approval stay in the side column."
     }
   },
   "web:legal.contractTexts": {
@@ -218,6 +436,11 @@
         "words": "The texts of one kind on a paper, with what to do first where there are none.",
         "looked": "dl3, in the browser at 1440: beside the drafts, and both empty on the company that has none."
       }
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Drafts stand on their way from writing to signing, those that wait for a yes on lime beside them, and templates are a plain list below. With nothing written there are two quiet sheets, each with its line."
     }
   },
   "web:legal.correspondence": {
@@ -239,6 +462,11 @@
       "filter:CorrespondencePage": "What is typed and the kind stand in the bar; the other choices are behind one button.",
       "part:legal/letters/LetterDialog": "The form of a new letter; what can be added stands behind one line that names it.",
       "part:legal/letters/LetterRows": "A letter a row with its answer day and how pressing it is."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The letter that is late or soonest due is told from the rest at the head, and the list under it gives the authority, the day and where the answer stands. A company with no letter gets a line and the way to record one."
     }
   },
   "web:legal.data-room": {
@@ -284,6 +512,11 @@
       "part:legal/rooms/RoomLog": "The log of the room, folded under the sheets.",
       "part:legal/rooms/RoomPapers": "The papers of the room, each with what it allows and the act that takes it out.",
       "part:legal/rooms/WhoSaw": "A paper a line and a guest a column: looked, took a copy, or never opened it, read off the log of the room; a list by paper on a phone."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Who it is for and how long it stays open lead, and who came in stands beside as dots out of the links given. An ended room says so in words, its unused days hatched, none of it drawn as lateness."
     }
   },
   "web:legal.data-rooms": {
@@ -301,6 +534,11 @@
     "with": {
       "dialog:legal.room.make.title": "A room is made: its name, for whom, what for, and from which day until which.",
       "part:legal/rooms/RoomSpans": "Every room on one line of days."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Rooms lie on one line of days, so the one that closes first is found at a glance; the room that waits for release stands on lime and opens from there."
     }
   },
   "web:legal.decision": {
@@ -327,6 +565,11 @@
       "part:legal/governance/DividendSection": "What was paid of a dividend against what was decided.",
       "part:legal/governance/MeetingSection": "The meeting it was decided at.",
       "part:legal/governance/ProofSection": "What the authority did, with its papers."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The day it was decided is the largest thing, its facts in two short columns beside it, and the ground of the tile next to them tells a draft from one that has effect. What the authority did follows on its own sheet."
     }
   },
   "web:legal.document": {
@@ -359,6 +602,11 @@
       "part:legal/documents/DocumentUses": "Where it is used as proof.",
       "part:legal/documents/DocumentValues": "What was read from it and waits to be confirmed.",
       "part:legal/documents/DocumentVersions": "Its versions, the newest first."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Days left stand large over the span of the paper, and the lime beside it names the one thing still to check. What the file says is laid against its own passage, page and line; long side column accepted."
     }
   },
   "web:legal.documents": {
@@ -372,6 +620,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The count that ended leads on coral gripping the head, and the fourteen to check stand beside it with their dots; the register below keeps a zero to itself. A failure names itself under the head and offers to try again."
     }
   },
   "web:legal.entities": {
@@ -653,6 +906,11 @@
       "part:legal/letters/ReplyWords": "The words of the answer with their sources.",
       "part:legal/letters/SourceDialog": "The same form as before, in the dialog of the centre, opened from its act where that act stands now. Not thought anew.",
       "part:legal/letters/SourceList": "What the answer rests on."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Days left or days late open the page over the line from arrival to answer, and the passage that set the day is read once. One lime step says what to do next; the reply opens in its place with every paragraph and source."
     }
   },
   "web:legal.onboarding": {
@@ -719,6 +977,11 @@
       "form:RedactedCopyPage": "What to take out: a kind, words marked in the text, or words typed.",
       "form:RedactedCopyPage~2": "Why they are taken out and the name of the copy.",
       "filter:RedactedCopyPage": "Whether the words are shown as the copy will read."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The sheet reads like the paper it is: words run from their own side, a passage taken out leaves a bar over it, and as copied it leaves only blocks. What still shows is said before the copy is made."
     }
   },
   "web:legal.related-parties": {

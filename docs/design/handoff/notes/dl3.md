@@ -15,8 +15,6 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
   `composables/useLegalScope.js`, `registerOf` in `lib/legalTrail.js`). `ComplianceRequirementPage` and `ComplianceModulePage` do not use it.
 - Still open, plainly:
   - The contrast of the centre's name in `components/SideNav.vue` (1.02 to 1) is of the frame.
-  - `documents`: the column of what waits to be checked says 0 in most rows, quietly.
-  - A letter whose demand is the passage that sets the day says that passage in its head and again under what it asks for.
 - Pictures while at work: `bash /tmp/premier-v4/tools/xserve.sh dl3 8502`, then `node /tmp/premier-v4/tools/snap.mjs --port=8502 --out=DIR --type=jpg "name|/address|ar-light-1440|full"`.
 
 ## What the judge of the companies mended (30 December)
@@ -26,6 +24,15 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
 - Pages: entities, entities-compared, entity-day, related-parties (links beside the parties, `LinkRows` draws its own sheet), onboarding.steps,
   settings, the year on the money part of a company. The form that confirms a party is headed by its name (`useDatedRecordActs.confirm(send, name)`).
 - A full page picture of `related-party` in dark can show the lime piece too tall: that is the picture and not the page (measured, 150 high).
+
+## What the judge of the papers mended (30 December)
+
+- `app.css` (shared): quotation marks follow the direction of the words they stand around, so an English passage on an Arabic page keeps its own.
+- `RecordLead`: facts stand from 7.5rem (`--fact`, read by `FactGrid`, 11rem elsewhere); a state told in words begins clear of its label; on a phone the
+  answer comes before the acts. `LifeSpan` takes `over`, the day it was closed: the days after it are hatched, none is late. `ReadRow` without a passage
+  gives its name the row and the acts the end. `LegalPage` leaves out the kind of a record where it is its title as well.
+- Pages: documents (what ended grips the lead, what waits for a check stands beside it, none in a row is said to a screen reader alone), letter (once its
+  day is settled a passage it also asks for is read once), redacted-copy (the sheet runs with its words), agreements and data-rooms (one that waits is a way).
 
 ## What was changed by the second builder
 
@@ -54,7 +61,7 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
 | 52528888148 | entities, documents, document, letter, entity-day, entity-access, agreement (after the changes) | 165 of 170 whole; 6 faults: the 404 above four times, the frame twice |
 | 52538089516 | entities, entity, contractText, contractTexts, data-room, onboarding.steps, settings, redacted-copy (after the changes) | see below |
 | 52625026097 | all 23 before this round, in five parts | three parts read (cd25b681, 1f5d9ad5, 1bacf92e): no fault; the row links and the folded bar of documents and entities have their reasons since (written, not held against the proof again); left without one: two tabs and one act of agreement, which was built anew since, one line at the foot of documents told 2 times in place of 3, and the frame; e9a55845 and bd72ad35 had not come |
-| 52635221411 | all 23 after this round, in five parts | handed over, nobody has read it yet |
+| 52635221411 | all 23 after this round, in five parts | read by the judge of the papers for the twelve pages of papers: no fault; the reply of a letter was opened by hand in both releases, where nothing is missing, and has its reasons |
 
 What is not whole in each run is the frame: its buttons, its menu and the counts in it.
 

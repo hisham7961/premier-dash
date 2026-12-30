@@ -90,7 +90,7 @@ const others = computed(() => props.items.slice(1));
 .needs__says { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; }
 /* The reading of a figure stands under its figure; what else the matter carries keeps the foot of the block. */
 .needs__says:has(> .needs__title--under) { justify-content: flex-start; }
-.needs__says:has(> .needs__title--under) > :not(.needs__title, .needs__note) { margin-block-start: auto; }
+.needs__title--under ~ :not(.needs__title, .needs__note) { margin-block-start: auto; }
 .needs__note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-3); }
 .needs__way { flex: none; inline-size: 52px; block-size: 52px; }
@@ -113,7 +113,7 @@ a.needs__row:hover .needs__rowName { text-decoration: underline; }
 @media (min-width: 720px) and (max-width: 1099px) {
     .needs { grid-column: 1 / -1; }
     .needs:not(.needs--grips):has(> .needs__first + .needs__rest) { flex-direction: row; }
-    .needs:not(.needs--grips):has(> .needs__first + .needs__rest) > * { flex: 1 1 0; min-inline-size: 0; }
+    .needs__first:has(+ .needs__rest), .needs__first + .needs__rest { flex: 1 1 0; min-inline-size: 0; }
 }
 
 /* In the tongue: the head stands over the shoulder of what leads, and the rest keeps to its own side. */

@@ -58,7 +58,7 @@ const MARKS = { success: 'done', warning: 'watch', danger: 'alert' };
 html[dir='rtl'] .toast { padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); }
 /* Over an open sheet it stands at the top of a phone, so that it covers no button at the foot of the sheet. */
 @media (max-width: 640px) {
-    body:has([aria-modal='true']) .toasts { inset-block: var(--space-4) auto; }
+    .is-under-a-dialog .toasts { inset-block: var(--space-4) auto; }
 }
 .toast__mark { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; margin-inline-start: calc(-1 * var(--space-2)); border-radius: var(--corner-pill); background: var(--sign); color: var(--on-signal); }
 .toast--success { --sign: var(--good); }

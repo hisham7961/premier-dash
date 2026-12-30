@@ -79,7 +79,7 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
     </details>
   </figure>
   <figure v-else :class="{ 'weave--slim': slim }" class="weave" :style="{ blockSize: `${woven.height}px` }" :aria-label="label" @pointerleave="near = null; nearState = null">
-    <svg :width="width" :height="woven.height" :viewBox="`0 0 ${width} ${woven.height}`" aria-hidden="true">
+    <svg class="fits" :width="width" :height="woven.height" :viewBox="`0 0 ${width} ${woven.height}`" aria-hidden="true">
       <g :transform="isRtl ? `translate(${width} 0) scale(-1 1)` : null">
         <g v-for="(one, n) in woven.paths" :key="one.key" class="weave__thread" :class="{ 'is-quiet': quiet(one), 'is-lit': one.key === near }" :style="{ '--n': n }" @pointerenter="near = one.key">
           <path :d="one.d" :stroke="`var(--${one.gate.hue}-hue)`" :stroke-width="woven.thick - (slim ? 1.5 : 2.5)" :stroke-dasharray="one.gate.isUnsure ? '3 5' : null" />
