@@ -26,6 +26,7 @@ import ListNotes from '../../components/legal/ListNotes.vue';
 import MissingPieces from '../../components/legal/duty/MissingPieces.vue';
 import NameCell from '../../components/legal/NameCell.vue';
 import PageSection from '../../components/PageSection.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RestsOn from '../../components/legal/duty/RestsOn.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -161,7 +162,9 @@ function open(id) {
 <template>
   <LegalPage :title="t('legal.duty.title')" :subtitle="t('legal.duty.subtitle')" entity several :follows="['place', 'activity', 'form']">
     <template v-if="entityId && !every" #actions><AddDuty :entity="entityId" /></template>
-    <ResourceState v-if="report === null" :resource="list.resource" :rows="6" />
+    <ResourceState v-if="report === null" :resource="list.resource">
+      <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 330px" :state="state" :told="closed" form="plain" :rows="[232, 236]" @retry="again" /></template>
+    </ResourceState>
     <template v-else>
       <div ref="top" class="head">
         <template v-if="every">

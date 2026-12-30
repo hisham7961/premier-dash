@@ -9442,7 +9442,7 @@ export default {
             saving: 'Changes to save',
         },
         tower: {
-            standsOf: 'How each duty stands', dutyNo: 'Duty {n}', late: 'Past its day', soon: 'Waits or comes soon',
+            standsOf: 'How each duty stands', dutyNo: 'Duty {n}', late: 'Past its day', soon: 'Waiting and coming up',
             applies: 'Apply',
             scoreLabel: 'Compliance',
             scoreUnknown: 'Unknown',
