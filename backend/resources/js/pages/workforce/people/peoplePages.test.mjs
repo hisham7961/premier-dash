@@ -118,7 +118,7 @@ test('a part that fails, is closed or is not there yet never takes the page with
     assert.match(page.text(), /Read the books/);
     page.close();
     const told = await open('/workforce/employees/13?part=learned');
-    assert.match(clean(told.text()), /Right results\s*98.4%[\s\S]*Accepted the first time\s*90%[\s\S]*2 of 9\s*Too few to give a share[\s\S]*Finished on time\s*92.5%[\s\S]*Not known yet\s*Nothing was forecast/);
+    assert.match(clean(told.text()), /Right results\s*98.4%[\s\S]*Accepted the first time\s*90%[\s\S]*Finished on time\s*92.5%[\s\S]*2 of 9\s*Too few to give a share[\s\S]*Not known yet\s*Nothing was forecast/);
     told.close();
     const later = await open('/workforce/employees/13?part=learned', { [`${O}/performance/13`]: refusal(404) });
     assert.match(later.text(), /Majed/);
@@ -209,6 +209,16 @@ test('work is handed over with a name for each respect there is some in, and for
     await page.fill('What is done so far', 'Handed in');
     await page.click('Hand over');
     assert.deepEqual(sent(page), [['POST', `${O}/people/30/hand-over`, { reviews: 'u1', done: 'Handed in' }]]);
+    page.close();
+});
+
+test('work that could not be handed over is told with its reason once the form has closed', async () => {
+    const page = await open('/workforce/people/3', { [`${O}/colleagues/3`]: oneColleague({ in_hand: 0, answered_for: 0, to_review: 1, open_orders: 1 }), [`POST ${O}/people/30/hand-over`]: { data: { handed: 0, left: [{ order: { title: 'Count the shelves', title_ar: null }, why: [{ en: 'It is being reviewed.', ar: 'قيد المراجعة.' }] }] } } });
+    await page.click('Hand over their work');
+    await page.fill('Who reviews from now on what they were to review', 'u1');
+    await page.fill('What is done so far', 'Handed in');
+    await page.click('Hand over');
+    assert.match(clean(page.text()), /This stayed[\s\S]*Count the shelves: It is being reviewed\./);
     page.close();
 });
 

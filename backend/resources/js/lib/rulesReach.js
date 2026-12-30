@@ -23,7 +23,7 @@ function subjectsByPlace(missing, { t, locale }) {
 
 /** What to call one thing no rule reaches: the place itself, or a kind of company or an activity in it. */
 const called = (one, reader) => {
-    const what = one.form ?? one.label ?? null;
+    const what = one.form ?? reader.activity?.(one.activity) ?? one.label ?? null;
 
     if (what === null) return named(one.place ?? one.company, reader.locale);
 
@@ -35,6 +35,7 @@ const called = (one, reader) => {
  *
  * @param {'places'|'company_kinds'|'activities'|'subjects'} reach
  * @param {{missing: Array<object>}} block
+ * @param {{t: Function, locale: string, activity?: (code: string) => ?string}} reader  `activity` names one in the reader's language, where it is known
  */
 export function whatIsLeftOut(reach, block, reader) {
     const without = block.missing.filter(({ state }) => state === 'uncovered');

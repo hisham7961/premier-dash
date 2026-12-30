@@ -1,0 +1,91 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "strategy\\.expansion$",
+      "what": "سبب ترتيب|stands where it does",
+      "why": "The name of a market is the press now: each stands in the drawing and among those nothing is known of, and what it stands for is read beside it on the signal under its name. The one read first, Oman or Qatar by the filter, is pressed by its own name as well."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "^(المعروف قليل جداً|Too little known)$",
+      "why": "Where a score is missing the share that is known stands large in its place, 35% of what counts, with the server's own sentence on why there is no score under it."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "عروضنا المطلوبة هناك: لم يسجل أحد بعد|Our offers.*asked for there: nobody",
+      "why": "It is one of the reasons under what the score is made of, which belongs to the market that is pressed; pressing another market brings its own."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "column \"(موضوع المقارنة|What is compared)\"",
+      "why": "The numbers beside each other are a field each, with its name as the heading, and the markets it is not known for named once in it."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "بحسب ما قُرئ في|ضريبة القيمة المضافة|جرى بحثه في|من (KWD|# KWD) إلى|التسجيل في ضريبة المبيعات|حد العطر|سداد مسجَّل|السداد المسجَّل|الضريبة المحتسبة عن الفترة|^(49%|1450) |\\(مثال\\)|رسم جمركي على المستلزمات الطبية|التزامات متأخرة على هذه الشركة هناك|\"عرض الكل\"",
+      "after": "سبب ترتيب الكويت",
+      "why": "The law of a market comes with the press on its name: pressing Kuwait brings what is allowed there, what founding and renewing cost and the taxes not yet paid by the records, in the piece on what the law asks for, with the rest of the conditions at a press."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "بلا منطقة مسجلة|الشرائح والأسواق الإلكترونية|No region on record|Segments and online markets",
+      "why": "The markets stand by how the company stands to them, where it sells first. The region of one and whether it is a niche or an online market are said under its own name, and the filter on regions is among the other options."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "\"(الفجوات|Gaps)\"",
+      "why": "A gap is a ring in the lane of its market and is counted in words at its end. A market without one has no ring and no zero, and the suggested and folded ones are counted on their own page."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "\"المعلومات المسجلة\"",
+      "why": "The number of things known of a market is said at the end of its lane, one thing known or 9 things known, beside its dots."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "\"a row\" to /strategy/markets/1",
+      "why": "A market is opened by its name, which is a link in its lane; the row of a table that led there as well is gone with the table."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "GET /strategy/companies/1/markets/1(/|\\?)",
+      "why": "These are asked by the page of the market Kuwait, which the tour reached by pressing the row of the table. Its name leads there now, and that page is gone through on its own round."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "POST /strategy/companies/1/markets/37/decision",
+      "why": "The tour set another suggested market aside this time. Each suggestion has its own press for setting aside, which asks for the reason and sends the same."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "^\"(العروض المحفوظة|الشركة)\"",
+      "why": "The saved views are the star at the end of the row of the centre, and the company is chosen at the top of every page, where it stands for the whole application."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "\"(نوع السوق|Kind of market|من يشتري|Who buys)\" does not offer",
+      "why": "Compared with the field of the same name in the dialog that adds a market, where all is no answer. The filter stands behind the other options and offers all of them first, as before."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "(figure: |^)(20%|2026-08-30|2026-12-29) \"(المعروف مما يُحتسب فقط|تكلفة التأسيس|تكاليف التشغيل والتجديد|حتى)",
+      "why": "The tour opened two markets one after the other before; now the law and the share that is known belong to the one that is pressed, and the next press brings those of the next."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "^\"ممَّ تتكون النتيجة\"",
+      "why": "What the score is made of stands once, under the law of the market that is pressed, and no longer once for each row that was opened."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "^\"(نوع السوق|من يشتري|كيف ستبيع الشركة|Kind of market|Who buys|How the company would sell)\" \\(choice\\)",
+      "why": "On a small screen the filters stand behind one round press under the acts of the page: it opens the offer and the standing, and the other options beside them open these with the same choices. The tour opened what is folded on the page and not the filters."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "\"(المصدر|عملة أخرى|يُدفع بعد كم شهراً)\"",
+      "why": "Each line of money in the dialog that writes a paper still asks for its source, another currency and how much later it is paid. The tour adds a second line and names only what is new under it, so they are counted once and not twice."
+    }
+  ]
+}

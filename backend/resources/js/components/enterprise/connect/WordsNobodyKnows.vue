@@ -7,11 +7,12 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
-import RowList from '../../legal/RowList.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
+import { calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { say } from '../../../lib/enterprise/hub.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -37,9 +38,26 @@ const mean = (one) => dialog.ask({
 
 <template>
   <ResourceState v-if="told.error.value || rows.length > 0" :resource="told" :rows="2">
-    <PageSection :title="word('title')" :subtitle="word(isWritten ? 'subtitle' : 'shipped')">
-      <RowList :rows="rows"><template #acts="{ row }"><UiButton v-if="row.one.can_be_taken" size="sm" @click="mean(row.one)">{{ word('means') }}</UiButton></template></RowList>
-    </PageSection>
+    <Tile hue="amber" :title="word('title')" :wide="12">
+      <p class="says">{{ word(isWritten ? 'subtitle' : 'shipped') }}</p>
+      <ul>
+        <li v-for="row in rows" :key="row.key">
+          <bdi class="word">{{ row.one.word }}</bdi>
+          <span class="about">{{ isolateFigures(row.name) }}<span class="from">{{ isolateFigures(inOneLine(row.about, locale)) }}</span></span>
+          <UiButton v-if="row.one.can_be_taken" size="sm" :aria-label="calledBy(word('means'), row.one.word)" @click="mean(row.one)">{{ word('means') }}</UiButton>
+        </li>
+      </ul>
+    </Tile>
     <LegalDialog :dialog="dialog" />
   </ResourceState>
 </template>
+
+<style scoped>
+.says { margin: 0; max-width: 84ch; font-size: var(--type-1); line-height: var(--leading-body); }
+ul { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+li { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-5); }
+.word { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.about { font-size: var(--type-1); line-height: var(--leading-body); }
+.from { display: block; }
+@media (max-width: 760px) { li { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+</style>

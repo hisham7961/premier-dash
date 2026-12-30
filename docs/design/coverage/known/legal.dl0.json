@@ -583,6 +583,93 @@
       "page": "legal.approvals",
       "what": "^\"فتح السجل\"|^\"مستندات طلبها مستشار، الطلب رقم \\d+\"|^FY\\d+-Q\\d+|^The board meets in Kuwait and every decision is taken there \\(example\\)\\.|^أفاد به أحدهم|^أين تُعدّ الشركة مقيمة ضريبياً|^إعادة فتح فترة إقفال معتمدة|^الجهة|^الخلاصة|^الرقم|^السؤال|^الموظفون والرواتب: \\# أشخاص بأجر \\# AED سنوياً، شخصان بأجر \\# AED سنوياً|^النتيجة المحسوبة|^تاريخ التسجيل|^تغيير مدير|^تفعيل الرفض في سياسة ضوابط أو تغييره أو إلغاؤه|^توظيف موظفين في دولة جديدة|^تُستبدل بـ|^حالة التسجيل|^سؤال لمستشار رقم \\#|^سارٍ|^صلاحيات إضافية لمدة محددة: سعد|^صوت يعارضه: المخاطر|^عرض تقييم المخزون|^غير مقيمة ضريبياً هناك|^كيف عُرف|^لا يمكن التوصية بأي خيار بعد: يتقدم With one distributor ووضعه القانون|^لم يُستوفَ بعد|^ما قاله المجلس|^مشاركة مستند مع جهة خارجية|^معرّض للمخالفة|^هيئة ضرائب \\(مثال\\)|^يسري اعتباراً من|^يُضاف إلى تسجيلات الشركة\\.",
       "why": "The register shows the first that wait and the rest with Show all, each with what is asked, why, whose it is and who asked on which day; a press on its end opens the whole request. The tour did not open the rest in its time, and which come first changes with the day."
+    },
+    {
+      "page": "legal.workspace",
+      "what": "^(Asked before|أسئلة سابقة)$",
+      "why": "An entity that has not been asked about says so in one sentence with the way to its history; the piece with that name stands where there are earlier questions."
+    },
+    {
+      "page": "legal.workspace",
+      "what": "^GET /legal/modules\\?companies\\[\\]=1&companies",
+      "why": "The same is asked with one company in view; the tour chose every company at another address."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^موعدان من # إلى #$|^\"حد أدنى للشراء: اتفاقية التوزيع، للمؤجر\" to /enterprise/agreements/",
+      "why": "The date of the agreement stands in its month, January 2027, and in the kind it belongs to; which days fall into the view moves with the day the tour walks on."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^\\d+ \"\"",
+      "why": "A day of the drawn months has its number; which days are drawn moves with the day the tour walks on."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^GET /legal/calendar\\?companies\\[\\]=1&(entity=\\d+|from=[\\d-]+&to=[\\d-]+|kinds\\[\\]=agreed_term), by a press$",
+      "why": "The menus of the entity, the days and the kind ask the same; the tour chose another entry of each."
+    },
+    {
+      "page": "legal.risk",
+      "what": "^(GET|POST) /legal/(entities/\\d+/risks/\\d+/(fine|remediation|actions|closure-approval)|risk-vocabulary|tasks/people)\\?companies\\[\\]=1&companies",
+      "why": "The acts of a risk ask and send the same with one company in view; the tour had every company chosen when it pressed them before."
+    },
+    {
+      "page": "legal.risk",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is \"الشركات\"",
+      "why": "The choice of companies in the command bar, which the frame names by what it chooses."
+    },
+    {
+      "page": "frame",
+      "what": "تأخر تجديد بلدي رقم",
+      "why": "A notice of the invented world under the bell; which come first there changes from one world to the next."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^# have no date$",
+      "why": "The lens No date carries the count, and is the way to those rows."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"حفظ\", 2 times before",
+      "why": "The dialogs of recurring work are saved with it; the tour opened one of them, and two before."
+    },
+    {
+      "page": "legal.approvals",
+      "what": "^GET /legal/approvals/\\d+\\?companies\\[\\]=1, by a press$",
+      "why": "A press on the end of a row asks for its request; the tour opened other rows of the same list."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"(مسح الاختيارات|Clear filters)\" to /legal/risks",
+      "why": "The same name is a button now, in the bar of the filters, and lets go of the same choices."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"(الخطورة|الثبوت|الاحتمال|Severity|Standing|Likelihood)\" \\(choice\\)|^\"خيارات أخرى \\d+\" \\(button\\)",
+      "why": "On a phone the menus stand on the sheet of the Filters button, with every choice they had."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^the table \"الغرامات التي قد تُفرض، بحسب شهر اكتشاف المخاطرة\" had \\d+ rows",
+      "after": "أشهر|شهراً",
+      "why": "The table grows with the months that are pressed as before, once the answer has come; the tour read it sooner."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^GET /legal/entities/\\d+/penalty-forecast\\?.*, by a press$",
+      "why": "The months ahead are asked for with the same press; the tour pressed them with other choices in the address."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"تسجيل\" is \"تسجيل مخاطرة\"",
+      "why": "The act is named by what it records."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"الدولة\" does not offer \"اختر\"",
+      "after": "تسجيل مخاطرة",
+      "why": "The menu of the form offers every country once they have come; the tour read it sooner."
     }
   ],
   "faults": [

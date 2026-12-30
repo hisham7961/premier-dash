@@ -51,6 +51,78 @@
       "on": "2026-12-30"
     }
   },
+  "dialog:legal.products.recalls.add": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Name and reason come first; the kind is two cards that say what becomes of the product, and markets and batches may wait.",
+      "question": "What is taken back or put right, and why?",
+      "leads": "The product, the name of the case and its reason."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.products.recalls.addTask": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Names the case, report or file the work is for under its title; task, who and until when as before.",
+      "question": "Who is to do what about this case, and by when?",
+      "leads": "The case it is for, then the task in one line."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.products.reports.add": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "What happened comes right after the product and before severity, market and day; batch and who it was about are folded.",
+      "question": "What happened, with which product, and how bad was it?",
+      "leads": "The product and what happened with it, in the words of whoever tells it."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/products/CaseFollows": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Two sections with an empty box each became two pieces that stand only where there is a duty or a letter; the rest is a line at the foot of the page."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/products/CaseList": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "No table of its own any more: it holds the row of the pages, the choice of open or all, the states and the pages of the list, and each register draws its rows."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/products/CaseNext": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "New: what comes next in a case, on lime where this reader can do it, on graphite where not, and on teal how it ended and in whose words."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "part:legal/products/CaseWork": {
     "rethought": {
       "by": "dl4",
@@ -89,6 +161,19 @@
       "by": "dl4",
       "on": "2026-12-30",
       "why": "The row of the four pages holds in its slot what narrows the list of the open one, so that no second row stands over the answer."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:CaseList.query.show": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Open or all joined the row of the pages, so that one row stands over the first figure and not two.",
+      "question": "Do I read what is still open, or everything that was ever recorded?",
+      "leads": "The open ones, because they are what somebody has to work on."
     },
     "seen": {
       "by": "dl4",
@@ -207,6 +292,115 @@
       "dialog:legal.products.parties.withdrawTitle": "Names certificate, number and site over the one day it asks for, since the row lies under the window.",
       "part:legal/products/SitesWhere": "New: a dot for each site beside its country, so that makers who all stand in one place are seen without counting."
     }
+  },
+  "web:legal.product-recall": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "How long has this recall been open, whom do I have to tell next, and what of its batches can I still hold back?",
+      "leads": "How long it has been open, over its steps with the day each was taken; on lime the authority whose day comes first, or the step the case can take.",
+      "why": "State beside five facts became the course of the case. The act left the head for the lime with where it leads; what still lies with us of each batch was on another page and stands on amber, with the server's own word that the way of a batch is not known. Tasks and decisions stand over each other beside the texts, and what holds nothing is one quiet piece at the foot."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.products.recalls.move": "Names the case, then the next step and the reason; it is opened from the lime that says where the case can go.",
+      "dialog:legal.products.recalls.widen": "Opened from the piece of the batches it adds to, names the case, and offers only markets that are not on it.",
+      "dialog:legal.products.recalls.addText": "Whom it is for and its language before the words, under the name of the case.",
+      "dialog:legal.shared.askApproval@ProductRecallPage": "Shows for whom the text is and how it begins, since the draft lies under the window.",
+      "dialog:legal.products.recalls.useApproval": {
+        "words": "Says whose text it is and its first words before it is marked, with the reminder that nothing is sent.",
+        "looked": "dl4 pressed it on an invented case with an approved request, Arabic wide and English at 390, 30 December"
+      },
+      "dialog:legal.products.recalls.withdrawText": "Whom the text was for and its beginning stand over the red act, so that no other draft is taken back.",
+      "part:legal/products/CaseBatches": {
+        "words": "New: a batch with what is on hand and where; one that is gone or that the books do not know is said in words.",
+        "looked": "dl4 looked at one batch, at three and at none, 30 December"
+      },
+      "part:legal/products/CaseTexts": {
+        "words": "Four who can be told stand over the texts, full where approved, hatched where drafted, open where nothing is written; the words themselves are larger.",
+        "looked": "dl4 looked at drafts, an approved and a withdrawn text, 30 December"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a stretch of time in words at the size of a figure; the first figure in digits is the stock of its batches, which stands beside it and at 390 under the steps."
+      }
+    ]
+  },
+  "web:legal.product-recalls": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which recalls are open, how far has each come and since when, and which batches and countries are they about?",
+      "leads": "How many are open, over a lane for each on the one way all of them go: solid as far as it came, hatched for what is still ahead.",
+      "why": "The table of five columns is gone: a case is its own drawing now, with its name at one end and how long it has been open at the other, and the two sortable columns became the names over the lanes. Batches and markets left the rows for a coral and a sky piece beside them, where a case that names no batch or one the books do not hold is said."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/products/RecallBatches": {
+        "words": "New: the batches as the figure itself while there are few, counted once there are more than three.",
+        "looked": "dl4 looked at one case and at five invented ones, 30 December"
+      },
+      "part:legal/products/RecallWays": {
+        "words": "New: lanes over shared stations; pointed at, the others step back here and among the batches.",
+        "looked": "dl4 looked at one case and at five in every state, wide and at 390, 30 December"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "At 390 the lanes are the answer, each with its state in words; the count over them follows the act of the page, its parts and the choice between open and all."
+      }
+    ]
+  },
+  "web:legal.product-report": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "How bad was it, how far is it judged, and what does it ask of me next?",
+      "leads": "The severity as one large word, over the way from the day it happened to the day it is closed; beside it the next step, or the authority to be told.",
+      "why": "State was large and severity a chip under it; they changed places. Both days became stations of the way instead of facts, the act stands on lime with where it leads, and a recall that came of the report is a coral piece beside it and no longer the last line of the page. What happened is read as a text, the people beside it, and the conclusion of a closed report is its end on teal."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.products.reports.move": "Names product and number; the conclusion is asked for only once the chosen step needs it.",
+      "dialog:legal.products.reports.correct": "Says which report is put right; its seven answers stand in pairs and the reason last over its consequence."
+    }
+  },
+  "web:legal.product-reports": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which harm is the worst that still waits for somebody, and how long has it waited?",
+      "leads": "How many reports are open, over a line for each measure of harm along the days, every open report dragging its bar up to today.",
+      "why": "The table opened the page and said severity in the third column. Now the days and the severity are the drawing, the worst that waits stands beside it on coral with its product and leads to its page, and the table under them lost a column: market, batch and who reported it are read under the name, and how long ago beside the day."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/products/HarmDays": {
+        "words": "New: solid where nobody looked yet, hollow while it is assessed, a quiet mark once it is done, with its key under it.",
+        "looked": "dl4 looked at two reports and at six invented ones over every severity, 30 December"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The drawing of severity along the days leads at 390, and the count over it comes after the act of recording, the parts of the page and the choice of open or all."
+      }
+    ]
   },
   "web:legal.products": {
     "rethought": {
