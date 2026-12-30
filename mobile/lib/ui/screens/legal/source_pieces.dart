@@ -55,21 +55,6 @@ Color? changeTone(BuildContext context, Object? code) {
   };
 }
 
-/// Several rows of a card that has its heading elsewhere, a line between each two.
-class Ruled extends StatelessWidget {
-  const Ruled(this.rows, {super.key});
-
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (index, row) in rows.indexed) ...[if (index > 0) const Divider(), row],
-    ],
-  );
-}
-
 /// A part of a page that is only there when there is something in it, clear of what stands above.
 class OptionalPart extends StatelessWidget {
   const OptionalPart({

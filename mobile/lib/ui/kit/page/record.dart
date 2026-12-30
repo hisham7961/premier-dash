@@ -123,7 +123,8 @@ class SubjectHead extends StatelessWidget {
   }
 }
 
-/// What is known of one thing: small names over their answers, two beside each other where both are short.
+/// What is known of one thing: small names over their answers, two beside each other where both are short. One that
+/// comes to stand alone has the whole line.
 class Pairs extends StatelessWidget {
   const Pairs(this.known, {super.key});
 
@@ -151,15 +152,22 @@ class Pairs extends StatelessWidget {
         return fits;
       }
 
+      final halves = [
+        for (final (_, answer) in known)
+          answer is! String || isShort(answer, context.type.titleSmall!),
+      ];
+      // Whether it begins a line and nothing comes beside it.
+      bool isAlone(int at) =>
+          (at + 1 == known.length || !halves[at + 1]) &&
+          halves.take(at).toList().reversed.takeWhile((one) => one).length % parts == 0;
+
       return Wrap(
         spacing: gap,
         runSpacing: Space.four,
         children: [
-          for (final (name, answer) in known)
+          for (final (at, (name, answer)) in known.indexed)
             SizedBox(
-              width: answer is! String || isShort(answer, context.type.titleSmall!)
-                  ? own
-                  : room.maxWidth,
+              width: halves[at] && !isAlone(at) ? own : room.maxWidth,
               child: MergeSemantics(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
