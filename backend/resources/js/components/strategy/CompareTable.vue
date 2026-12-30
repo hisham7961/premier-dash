@@ -51,7 +51,7 @@ const usual = provideUsual(() => grid.value.flatMap((line) => (slots[`cell-${lin
 <template>
   <div class="compare">
     <div class="compare__open" tabindex="0" role="group" :aria-label="caption">
-      <table :style="{ '--things': things.length }">
+      <table :class="{ 'is-few': things.length < 4 }" :style="{ '--things': things.length }">
         <caption class="sr-only">{{ caption }}</caption>
         <thead>
           <tr>
@@ -107,7 +107,7 @@ const usual = provideUsual(() => grid.value.flatMap((line) => (slots[`cell-${lin
 
 <style scoped>
 .compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--box-inset, var(--space-5)); background: var(--box-ground, var(--tile)); border-radius: var(--corner-tile); }
-.compare__open { overflow-x: auto; }
+.compare__open { container-type: inline-size; overflow-x: auto; }
 .compare__open:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-inner); }
 /* Columns of one width: what is wider would seem to weigh more. */
 table { width: 100%; min-width: calc(10rem + var(--things) * 11rem); border-collapse: separate; border-spacing: 0; table-layout: fixed; }
@@ -118,6 +118,9 @@ a.compare__name { text-decoration: underline; text-decoration-color: var(--edge)
 a.compare__name:hover { text-decoration-color: currentColor; }
 /* What a line is about stays in view while the columns are moved. */
 .compare__line { position: sticky; inset-inline-start: 0; z-index: 1; width: 11rem; padding-inline-start: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-2); background: var(--tile); }
+/* Where all the columns have room nothing passes under it, and the ground of the piece shows. */
+@container (min-width: 43rem) { .is-few .compare__line { background: none; } }
+@container (min-width: 65rem) { .compare__line { background: none; } }
 .compare__note { display: block; white-space: pre-line; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
 .compare__group { padding-block: var(--space-5) var(--space-2); padding-inline-start: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .compare__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }

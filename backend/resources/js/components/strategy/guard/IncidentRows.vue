@@ -62,7 +62,7 @@ const about = computed(() => [usual.value ? word('usualHolder', { said: usual.va
 .row__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .row__name::after { content: ''; position: absolute; inset: 0; }
 .rows li:hover { background: var(--control); }
-.row__what p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-block-start: var(--space-1); max-inline-size: 90ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.row__what p { margin-block-start: var(--space-1); max-inline-size: 90ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .row__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .row__about strong { font-weight: var(--weight-name); color: var(--text); }
 .rows .rows__usual { font-size: var(--type-1); color: var(--text-3); }
