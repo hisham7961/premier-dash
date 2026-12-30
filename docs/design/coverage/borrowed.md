@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 792 | 302 |
-| A flow in bands (`flow`) | 40 | 1332 | 543 |
+| Ruled paper (`paper`) | 188 | 791 | 303 |
+| A flow in bands (`flow`) | 40 | 1332 | 544 |
 | A heading that states the finding (`finding`) | 58 | 113 | 63 |
-| Any of the three | 288 | 1596 of 3430 | 598 |
+| Any of the three | 286 | 1595 of 3430 | 599 |
 
 ## Where mending reaches furthest
 
@@ -18,7 +18,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (166 lines)
-- paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (104 lines)
+- paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (105 lines)
 - paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (95 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (62 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (47 lines)
@@ -388,7 +388,7 @@ Built of the new parts, and not finished:
 
 And 33 that wait for their redesign.
 
-## Legal and compliance (348 of 799 lines)
+## Legal and compliance (348 of 800 lines)
 
 Built of the new parts, and not finished:
 
@@ -441,6 +441,7 @@ Built of the new parts, and not finished:
 - `web:legal.case`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.scenario`: finding ×1, flow ×1; first pages/legal/ScenarioPage.vue:226
 - `web:legal.document`: paper ×4, flow ×1; first components/legal/documents/DocumentKeeping.vue:140
+- `web:legal.product`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.data-room`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.controls.record`: paper ×2, flow ×1; first components/legal/compliance/NoticeList.vue:123
 - `web:legal.controls.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:245
@@ -519,7 +520,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 222 that wait for their redesign.
+And 221 that wait for their redesign.
 
 ## Strategy (187 of 287 lines)
 
@@ -668,7 +669,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (591 of 1350 lines)
+## Between the centers (590 of 1349 lines)
 
 Built of the new parts, and not finished:
 
@@ -864,4 +865,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 400 that wait for their redesign.
+And 399 that wait for their redesign.
