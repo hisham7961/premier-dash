@@ -42,5 +42,5 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). Not judged; `judged` is not mine to
 - Names of systems end with a code of the server ("Dalil Ads example, invented_ads"): the sentence is written by the server.
 - commerce.leaks: nothing is missing in the invented business, so the page is four times nought; how it stands with something missing was not seen.
 - "How it was worked out" and "What this does not know" stand behind the button of the coverage; no walk presses it on every view.
-- Shared drawings with sizes that are no tokens: Split (gap 20), Weave (14), Course (corner 1.5), CompareTable (5), Falls (9).
+- Shared drawings with sizes that are no tokens: Course (corner 1.5) and CompareTable (5), marks and a share of the width.
 - `components/marks/marks.test.mjs` fails for GateLine, a mark of the guardrails (legal) that is not held there yet. Not this piece.

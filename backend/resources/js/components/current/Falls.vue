@@ -137,7 +137,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .falls__goal.is-out.is-listed { inset-block: auto; inset-block-start: 0; translate: none; display: none; }
 .falls__list { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
 .falls__list li.is-first { margin-block-start: var(--space-2); }
-.falls__list li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+.falls__list li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
 .falls__list svg { display: block; }
 .falls__list b { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); }
 .falls__well b { text-align: center; }
