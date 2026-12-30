@@ -32,3 +32,12 @@
 RUN 52731799877 (markets, expansion) is worked through, its reasons in `known/strategy.ds2.json`. RUN 52737530329 (market, entry) was handed over and nobody has read its words yet.
 RUN 52743012526 (partners, partner, opportunities) was handed over; nobody has read its words yet. Its likely lines: the columns `owner` and `places` of the two lists and the board of cards.
 RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 on still want reading; the first two have finished. The window `outcome` (looking back at an abandoned or finished chance) has no words yet: the invented world has no such chance to open it on.
+
+## Several companies (`strategy.portfolio…`, five pages)
+
+- Lines over several companies stand in `LinesBeside`, which draws through `CompareTable` (a line's `group` names what it and those after it are about).
+- Uses of capital: `AskedFor` lays them on a scale for each currency, `LaidOrder` lets each begin where the one before it ended. A kept comparison draws with the same two.
+- A record leads with the matter of its kind and takes `RecordStanding` in its slot `beside`; it is lit only where one step leads on. Quiet acts go to the foot in a hand.
+- `lib/strategy/performance.js` tells the books of a company apart; no length holds two currencies.
+- The proof 52752750979 holds the five; its words, and those of 52747068502, 52743012526 and 52737530329, are still to be worked through. Meant to be gone: the line "الشركات المعروضة" (they are named in what leads), the folded list of companies by country and work (`WhoTheyAre` draws it), the way back "عدة شركات" on the sister pages (`is-part`), the count of options asked for on the overview (its sums stand there).
+- Not looked at yet: the dialogs for an order, a tie and its removal; the pages while they load or fail; five companies in the grid after it moved into `CompareTable`.
