@@ -51,7 +51,7 @@ subject. `FirstToFind` is the first remark the server gives. Costs have no scale
 
 **Next: the advisers** (`advisors`, `advisor`, `engagements`, `engagement`, `pack`) and the portal. Not read yet.
 
-**Handed over:** RUN 52747019326 holds `cross-border`, `crossing-class`, `crossing-document` (52746567722 holds the same with a way that did not load: not to be read). RUN 52742405369 holds
+**Handed over:** RUN 52749495524 holds `expansion`, `expansionStudy`, its words are not read. RUN 52747019326 holds `cross-border`, `crossing-class`, `crossing-document` (52746567722 holds the same with a way that did not load: not to be read). RUN 52742405369 holds
 `product-recalls`, `product-recall`, `product-reports` and `product-report`: fetched as `legal-639df078`, its words are not worked through. Look first at the fields
 gone from the form of a report (batch, who was harmed, name, contact), at the letter to an authority and the correction that were not sent any more. Those of
 52737398057 (`product-file`, `product-parties`, `product`), 52733210950 (`product`) and 52731719640 (`products`) are worked through; the reasons stand in
