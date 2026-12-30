@@ -12,6 +12,7 @@ export default {
     settled: 'Settled',
     what: 'What',
     everything: 'Everything',
+    seeSettled: 'Show what was settled',
     noConflicts: 'Nothing contradicts anything else.',
     noDrifts: 'No source changed what it tells.',
     noneFits: 'Nothing fits this choice.',

@@ -35,6 +35,8 @@ const may = computed(() => data.value?.may_improve === true);
 const choices = computed(() => processes.value.map(({ key, name }) => ({ value: key, label: sentenceOf(name, locale.value) })));
 const targets = computed(() => (data.value?.targets ?? []).filter(({ process }) => process === its.value?.key));
 const thoughts = computed(() => (thought.data.value?.data ?? []).filter(({ process }) => process.key === its.value?.key));
+/** Nothing was written about it yet: one sentence speaks for its three parts, and what begins each stands with it. */
+const isUnwritten = computed(() => Boolean(its.value) && !its.value.stands && !its.value.waits && its.value.before.length === 0 && targets.value.length === 0 && Boolean(thought.data.value) && thoughts.value.length === 0);
 const { dialog, agree, stop, aim, stopAim, except, exceptNoMore, think, evidence, tested, drop } = useProcessActs(() => data.value, () => Promise.all([told.load(), thought.load()]));
 </script>
 
@@ -46,6 +48,14 @@ const { dialog, agree, stop, aim, stopAim, except, exceptNoMore, think, evidence
         <FilterBar><UiField :label="word('process')" for-id="processes-which"><UiSelect id="processes-which" :model-value="its?.key ?? ''" :options="choices" @update:model-value="set({ process: $event })" /></UiField></FilterBar>
         <p v-if="data.closed > 0" class="note">{{ tn('enterprise.ops.closed', data.closed) }}</p>
         <NothingYet v-if="!its" :text="word('notThere')"><UiButton size="sm" @click="set({ process: '' })">{{ word('showFirst') }}</UiButton></NothingYet>
+        <NothingYet v-else-if="isUnwritten" :text="word('nothingAgreed')" :means="word('unwritten')" shape="columns">
+          <template v-if="may">
+            <UiButton @click="agree(its)">{{ word('agree.act') }}</UiButton>
+            <UiButton variant="ghost" @click="aim(its)">{{ word('aim.act') }}</UiButton>
+            <UiButton variant="ghost" @click="think(its)">{{ word('think.act') }}</UiButton>
+          </template>
+          <p v-else>{{ word('whoWrites') }}</p>
+        </NothingYet>
         <template v-else>
           <PageSection :title="word('agreedOn')" :subtitle="word(its.is_told ? 'toldSay' : 'recordsSay')" framed>
             <template v-if="may && !its.waits" #actions>
@@ -65,8 +75,8 @@ const { dialog, agree, stop, aim, stopAim, except, exceptNoMore, think, evidence
             <template v-if="may" #actions><UiButton size="sm" variant="secondary" @click="think(its)">{{ word('think.act') }}</UiButton></template>
             <ResourceState :resource="thought" :rows="2"><ThoughtRows :thoughts="thoughts" :may="may" @evidence="evidence" @tested="tested" @drop="drop" /></ResourceState>
           </PageSection>
-          <OpenableLink :to="`/enterprise/excellence?view=excellence.process&process=${encodeURIComponent(its.key)}`">{{ word('howItRuns') }}</OpenableLink>
         </template>
+        <OpenableLink v-if="its" :to="`/enterprise/excellence?view=excellence.process&process=${encodeURIComponent(its.key)}`">{{ word('howItRuns') }}</OpenableLink>
       </template>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
