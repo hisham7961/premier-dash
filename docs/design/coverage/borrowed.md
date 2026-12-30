@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 174 | 812 | 316 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 57 | 106 | 59 |
-| Any of the three | 269 | 990 of 3348 | 398 |
+| Any of the three | 269 | 990 of 3349 | 398 |
 
 ## Where mending reaches furthest
 
@@ -17,7 +17,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:496`: a shape with edges that curve (248 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (163 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (154 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (155 lines)
 - paper, `components/layout/NeedsYou.vue:103`: .needs__others li + li has a line of its own (99 lines)
 - paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (91 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
@@ -359,7 +359,7 @@ Built of the new parts, and not finished:
 
 And 29 that wait for their redesign.
 
-## Legal and compliance (273 of 796 lines)
+## Legal and compliance (273 of 797 lines)
 
 Built of the new parts, and not finished:
 
@@ -415,7 +415,7 @@ Built of the new parts, and not finished:
 - `web:legal.calendar`: paper ×2; first components/legal/calendar/AgendaDays.vue:117
 - `web:legal.settings`: paper ×2; first components/legal/WaitingChanges.vue:62
 - `web:legal.rules`: paper ×1; first components/layout/LeadArea.vue:132
-- `web:legal.sources`: paper ×4; first components/legal/source/DisagreeingRules.vue:69
+- `web:legal.sources`: paper ×5; first components/legal/source/DisagreeingRules.vue:69
 - `web:legal.tax`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:legal.taxPosition`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:legal.otherTaxes`: paper ×1; first components/layout/LeadArea.vue:132
