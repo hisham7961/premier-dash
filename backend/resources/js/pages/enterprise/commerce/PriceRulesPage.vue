@@ -1,38 +1,33 @@
 <script setup>
 /*
- * What is meant about prices (T3 register).
+ * What is meant about prices. What did we say of our prices, where does it hold, and does one of it wait for somebody? The rules in force lead,
+ * store by store: the least prices as dots and how far a price may differ along one line. Beside them the rule that waits for a second person,
+ * or the one that ends next. Under both every rule is a sentence with its number first.
  *
- * **The question.** Of everything this company has said about its prices, which of it wants me?
- *
- * **What leads.** How many rules stand, and on the signal the ones waiting for a second person — which is the only
- * thing on this page anybody has to do something about. Three headed lists one under another led it before, and the
- * one rule that was waiting stood under whichever heading came first.
- *
- * **What moves.** The three headings become lenses, each a narrowing of the same list. The state chip that stood on
- * every row — inside a list whose heading already said that state — is said once under the rows, and a row carries a
- * word only where it is not the usual one. What a rule is about, who proposed it and who answered stay exactly as
- * they were, and so does every act.
- *
- * The count is this page's own and not the server's `meta.total`, because the endpoint has none: it answers with
- * every rule of the company at once, newest first, up to two hundred. Where it reaches that bound the register says
- * so rather than letting a reader take a capped list for the whole of it.
+ * The counts are this page's own, because the server answers with every rule of the company at once, newest first, up to two hundred. Where it
+ * reaches that bound the list says so.
  */
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
+import FigureText from '../../../components/ui/FigureText.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
-import RowList from '../../../components/legal/RowList.vue';
+import RuleList from '../../../components/enterprise/commerce/RuleList.vue';
+import RuleWaits from '../../../components/enterprise/commerce/RuleWaits.vue';
 import StateBlock from '../../../components/StateBlock.vue';
+import StoresOfRules from '../../../components/enterprise/commerce/StoresOfRules.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
-import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
-import { formatDate } from '../../../lib/format.js';
+import { byStore, endsNext, standingOf } from '../../../lib/enterprise/priceRules.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
-import { theUsual } from '../../../lib/sameForAll.js';
+import { today } from '../../../lib/legalRisk.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -41,51 +36,27 @@ const { t, locale } = useI18n();
 const route = useRoute();
 const word = (key, values) => t(`enterprise.commerce.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
-const day = (value) => formatDate(value, locale.value);
 const api = useEnterpriseApi();
 const answer = useEnterpriseResource((ask) => ask('/price-rules'));
 const meta = computed(() => answer.data.value?.meta ?? {});
-const TONES = { holds: 'success', proposed: 'warning' };
-const lines = computed(() => (answer.data.value?.data ?? []).map((one) => ({
-    key: one.id, one, name: one.article?.name ?? word('everyArticle'), quote: one.why, state: say(one.state.title), tone: TONES[one.state.value] ?? 'neutral',
-    about: [
-        [say(one.kind.title), one.store?.name ?? word('everyStore'), say(one.reason.title)].join(' · '), one.percent ? word('upTo', { percent: one.percent }) : null, one.until ? word('untilDay', { day: day(one.until) }) : null,
-        [word('proposedBy', { name: one.proposed_by, day: day(one.proposed_at) }), one.decided_by ? word('decidedBy', { name: one.decided_by, day: day(one.decided_at) }) : null].filter(Boolean).join(' · '), one.version > 1 ? word('version', { n: one.version }) : null,
-    ],
-})));
-/* The most the endpoint answers with. Beyond it the register says what it is showing. */
+const all = computed(() => answer.data.value?.data ?? []);
+/* The most the server answers with. Beyond it the list says what it is showing. */
 const MOST = 200;
 
-const standing = (one) => (['proposed', 'holds'].includes(one.state.value) ? one.state.value : 'over');
+const lanes = computed(() => byStore(all.value));
+const holding = computed(() => all.value.filter((one) => standingOf(one) === 'holds'));
+const waiting = computed(() => all.value.filter((one) => standingOf(one) === 'proposed'));
+const ending = computed(() => endsNext(all.value, today()));
+const isBoth = computed(() => waiting.value.length > 0 && ending.value !== null);
 
-/* The narrowings worth a press. They are of the whole answer, which is why a count of them would be honest — and
-   they still carry none, so that the one count on the screen is the one in the largest type. */
+/* The narrowings worth a press, of the whole answer: the standing by a lens, and the store by its lane in the drawing. */
 const LENSES = ['all', 'proposed', 'holds', 'over'];
 const on = ref('all');
+const store = ref(null);
 const lenses = computed(() => LENSES.map((key) => ({ key, label: word(`lenses.${key}`), held: null })));
-const shown = computed(() => (on.value === 'all' ? lines.value : lines.value.filter(({ one }) => standing(one) === on.value)));
-
-/*
- * The standing most of the rows shown share is said once under them, and those rows carry no word. A word repeated on
- * row after row hides the one row that differs, which on this page is the rule somebody still has to answer.
- */
-const usual = computed(() => theUsual(shown.value.map(({ one }) => one.state.value)));
-const usualSaid = computed(() => {
-    const found = shown.value.find(({ one }) => one.state.value === usual.value);
-
-    return found ? t('enterprise.ground.usualRow', { label: word('state'), value: found.state }) : null;
-});
-const rows = computed(() => shown.value.map((row) => (row.one.state.value === usual.value ? { ...row, state: null } : row)));
-
-const waiting = computed(() => lines.value.filter(({ one }) => one.state.value === 'proposed').length);
-const notes = computed(() => [
-    word('subtitle'),
-    usualSaid.value,
-    lines.value.length >= MOST ? word('atMost', { n: MOST }) : null,
-]);
-
+const shown = computed(() => all.value.filter((one) => (on.value === 'all' || standingOf(one) === on.value) && (store.value === null || String(one.store?.id ?? '') === store.value)));
+const notes = computed(() => [store.value === null ? null : word('ofStore', { name: lanes.value.find(({ key }) => key === store.value)?.name ?? word('everyStore') }), word('subtitle'), all.value.length >= MOST ? word('atMost', { n: MOST }) : null]);
 const entity = computed(() => (route.query.entity ? { entity: route.query.entity } : {}));
-const waits = computed(() => lines.value.some(({ one }) => one.approval_id));
 
 const dialog = useDialog(answer.load);
 const named = (list) => (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? title : say(title) }));
@@ -102,57 +73,53 @@ const propose = (kind) => dialog.ask({
     ],
     send: (typed) => api.post('/price-rules', { kind, ...typed }),
 });
-const end = (one) => dialog.ask({ title: word('endTitle'), action: word('end'), body: word('endMeans'), said: word('ended'), fields: [], send: () => api.post(`/price-rules/${one.id}/end`, {}) });
+/* Each name is held together, so that a number at its end stays there between words of the other script. */
+const end = (one) => dialog.ask({
+    title: word('endTitle'), about: inOneLine([one.article?.name ?? word('everyArticle'), one.store?.name ?? word('everyStore')].map((name) => `\u2068${name}\u2069`), locale.value), note: say(one.kind.title),
+    action: word('end'), body: word('endMeans'), said: word('ended'), fields: [], send: () => api.post(`/price-rules/${one.id}/end`, {}),
+});
 </script>
 
 <template>
   <EnterprisePage :title="t('enterprise.commerce.pages.priceRules')">
-    <ResourceState :resource="answer" :rows="5">
-      <!-- With no price said, the page's one purpose is to say the first: the acts stand here, not only over a register. -->
-      <NothingYet v-if="lines.length === 0" :text="word('none')" :means="word('noneMeans')">
+    <template v-if="meta.may_propose && all.length > 0" #actions>
+      <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
+      <UiButton variant="secondary" @click="propose('floor')">{{ word('floor') }}</UiButton>
+    </template>
+    <ResourceState :resource="answer" page>
+      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[300]" @retry="again" /></template>
+      <!-- With no price said, the page's one purpose is to say the first. -->
+      <NothingYet v-if="all.length === 0" :text="word('none')" :means="word('noneMeans')">
         <template v-if="meta.may_propose">
-          <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
           <UiButton @click="propose('floor')">{{ word('floor') }}</UiButton>
+          <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
         </template>
       </NothingYet>
-      <Register
-        v-else
-        :label="word('rules')"
-        :noun="word('rules')"
-        :held="shown.length"
-        :notes="notes"
-        :exception="{ key: 'proposed', label: word('waiting'), held: waiting, lens: 'proposed' }"
-        :lenses="lenses"
-        :on="on"
-        @lens="on = $event"
-      >
-        <template v-if="meta.may_propose" #acts>
-          <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
-          <UiButton @click="propose('floor')">{{ word('floor') }}</UiButton>
-        </template>
-
-        <!-- A lens that holds nothing says so where the rows would be: the lenses stay pressable above it. -->
-        <StateBlock v-if="rows.length === 0" state="empty" depth="line" :body="word('noneHere')" :retryable="false" />
-        <RowList v-else :rows="rows" bare>
-          <template #aside="{ row }"><span v-if="row.one.amount" class="least">{{ word('notBelow') }} <ViewFigure :metric="row.one.amount" /></span></template>
-          <template #acts="{ row }">
-            <UiButton v-if="meta.may_propose && row.one.state.value === 'holds'" size="sm" variant="secondary" @click="end(row.one)">{{ word('end') }}</UiButton>
+      <template v-else>
+        <Gripping v-if="lanes.length > 0" form="step" :stacked="isBoth" :wide="8" :rows="isBoth ? [170, 110] : [240]">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="word('inForce')" :wide="12" :grips="grips">
+              <div class="force"><p><FigureText :value="holding.length" kind="count" /></p><StoresOfRules v-model="store" :lanes="lanes" /></div>
+            </Tile>
           </template>
-        </RowList>
-
-        <template #foot>
-          <div class="ways">          <ApprovalsLink v-if="waits" />
-          <OpenableLink :to="{ path: '/enterprise/commerce', query: { view: 'commerce.audit', ...entity } }">{{ word('openAudit') }}</OpenableLink>
-          </div>
-        </template>
-      </Register>
+          <template #beside="{ grips }"><RuleWaits :waiting="waiting" :ending="waiting.length > 0 ? null : ending" :grips="grips" /></template>
+          <RuleWaits v-if="isBoth" :waiting="[]" :ending="ending" />
+        </Gripping>
+        <Register class="under" opening="line" :label="word('rules')" :noun="word('rules')" :held="shown.length" :notes="notes" :lenses="lenses" :on="on" @lens="on = $event">
+          <!-- A lens that holds nothing says so where the rows would be: the lenses stay in reach over it. -->
+          <StateBlock v-if="shown.length === 0" state="empty" depth="line" :body="word('noneHere')" :retryable="false" />
+          <RuleList v-else :rules="shown" :may-end="meta.may_propose" @end="end" />
+          <template #foot><OpenableLink :to="{ path: '/enterprise/commerce', query: { view: 'commerce.audit', ...entity } }">{{ word('openAudit') }}</OpenableLink></template>
+        </Register>
+      </template>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
   </EnterprisePage>
 </template>
 
 <style scoped>
-/* The ways on stand apart from one another: two links in a row read as one word without it. */
-.ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
-.least { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.force { display: grid; grid-template-columns: auto minmax(0, 1fr); flex: 1 1 auto; gap: var(--space-3) var(--space-7); }
+.force p { margin: var(--space-2) 0 0; font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+@media (max-width: 640px) { .force { grid-template-columns: minmax(0, 1fr); } .force p { font-size: var(--type-6); } }
+.under { margin-block-start: var(--space-4); }
 </style>
