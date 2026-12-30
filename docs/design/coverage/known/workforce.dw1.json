@@ -334,17 +334,37 @@
         {
             "page": "workforce\\.feedback",
             "what": "it is on /workforce/academy/feedback\\?office=1 now$",
-            "why": "On a handset a remark opens in its place in the list when it is pressed, with the employee and the result it speaks of. The tour pressed the rows of the whole list and not again those of the open ones."
+            "why": "On a handset a remark opens in its place in the list when it is pressed, with the employee and the result it speaks of. The rows of the open ones were pressed by hand and say the same; the tour met them in the whole list."
         },
         {
             "page": "workforce\\.employee\\.look",
             "what": "^\"(الهيئة كلها|The whole figure|Whole figure)\" \\(button\\)",
-            "why": "The button that brings the figure nearer is called so once it is pressed. It waits for the figure to be drawn; the tour pressed it for one employee and went on before the other's stood."
+            "why": "The button that brings the figure nearer is called so once it is pressed. It waits for the figure to be drawn; the tour met it with one employee and not with the other."
         },
         {
             "page": "workforce\\.rooms$",
             "what": "^PUT /workforce/offices/1/deployments/13/place",
-            "why": "Moving to another department is opened from the row of whoever moves and sends the same to the same address. The rows after the eighth stand behind \"Show all\", and the tour wrote the form of another row."
+            "why": "Moving to another department is opened from the row of whoever moves and sends the same to the same address. The rows after the eighth stand behind \"Show all\", and the tour did not come to this one; it was sent by hand from another row."
+        },
+        {
+            "page": "workforce\\.studio\\.template$",
+            "what": "أين يعمل ومن المسؤول عنه|المسؤول عنه هو من يُسأل|إن لم تختر شيئاً فلكل|لهذه (العلامات|الأنشطة)|القسم ليس في القائمة|تجارة وتوزيع المنتجات|\\(checkbox\\)$|^\"افتح قسماً\"|^فتح قسم$|يحصل القسم على غرفة|^\"القسم \\*\"|^\"إلغاء\", 2 times|^POST /workforce/offices/1/departments",
+            "why": "Whom a template is made for closes the paper and opens in its place, with the department, the activities, the brands and the dialog that opens a department, which sends the same. It was opened by hand and all of it is there; the tour did not come to it."
+        },
+        {
+            "page": "workforce\\.studio\\.template$",
+            "what": "من يراجع عمله|كلما زاد أثر|العمل (المعتاد|متوسط|الحساس)|^\"احفظ\" is ",
+            "why": "Who looks at its work opens in its place under \"Training and review\", with the same three choices. Saving goes on to the next step and says so."
+        },
+        {
+            "page": "workforce\\.studio\\.version$",
+            "what": "^POST /workforce/offices/1/versions/\\d+/moves\\?.*\"to\":\"testing\"",
+            "why": "Handing a draft over for testing stands in the head of the version, asks in its dialog and sends the same. It was pressed by hand on this draft; the tour did not come to it."
+        },
+        {
+            "page": "workforce\\.studio\\.new$",
+            "what": "^مراجع العقود$",
+            "why": "The title of the colleague one begins from stands in the field of the title and on the black piece once the answer has come; the tour went on while it was being fetched."
         }
     ]
 }

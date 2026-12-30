@@ -79,6 +79,10 @@ In the workshop of the office: publish and drop. Not pictured there: take a piec
 - Renaming a template says what the server does: title and purpose hold at once, make no new version, and are shown with whoever began from it (`Templates::change`, `StudioAnswer::begunFrom`).
 - To be judged anew: `studio.new`, `studio.version`, `studio.template`, `dialog:workforce.studio.templates.rename`, `dialog:workforce.academy.lessons.act.changeTitle`. For the first time: `Story`, `StoryPart`, `TaskArc`, `PlanDrawing`, `NarrowBy`.
 
+- In the whole window of `rooms.arrange` the picture takes what the lines over it leave (`.shop--whole`), so the floors stay in sight; a pressed button of the bar is dark (`StageBar`), else its light sign stands on white.
+- 52661962480 is worked through: what it names on these pages has its reason, each looked at by hand. What it names under "frame" belongs to the frame.
+- `near.mjs` prints "fail 0" where tests were cancelled; look at its exit and at `not ok`.
+
 ## Still to do
 
 - `yes_no` is a select in every centre; as `cards` it reads better. It belongs to `legal/FormFields` and to the lead.
