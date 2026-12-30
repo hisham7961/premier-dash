@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 171 | 737 | 247 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
-| A heading that states the finding (`finding`) | 57 | 105 | 58 |
-| Any of the three | 266 | 927 of 3352 | 341 |
+| A heading that states the finding (`finding`) | 56 | 104 | 57 |
+| Any of the three | 265 | 927 of 3352 | 341 |
 
 ## Where mending reaches furthest
 
@@ -123,7 +123,6 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/RuleVersionPage.vue:160`: "{n} versions of it" (1 lines)
 - finding, `pages/legal/ScenarioPage.vue:226`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `pages/legal/SourcePage.vue:128`: "{n} changes waiting" (1 lines)
-- finding, `pages/legal/TaxMattersPage.vue:104`: "A record is missing" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:157`: "Tax on purchases, by what it was declared to be" (1 lines)
 - finding, `pages/legal/TaxWithholdingPage.vue:135`: "Tax to hold back" (1 lines)
 - finding, `pages/legal/WhatAppliesPage.vue:109`: "Nobody can say yet" (1 lines)
@@ -350,7 +349,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxAlternatives`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:135
 - `web:legal.taxStanding`: paper ×1; first components/layout/LeadArea.vue:143
-- `web:legal.taxMatters`: finding ×1, paper ×1; first pages/legal/TaxMattersPage.vue:104
+- `web:legal.taxMatters`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.outside`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.industry-coverage`: finding ×1; first pages/legal/IndustryCoveragePage.vue:69
 - `web:legal.supply-kinds`: paper ×1; first components/layout/LeadArea.vue:143
