@@ -110,6 +110,8 @@ const rows = computed(() => props.items.map((one, n) => {
 .holds p.holds__group { grid-column: 1 / -1; margin-block: var(--space-2) var(--space-1); font-size: var(--type-1); color: var(--text-2); }
 .holds--heads .holds__lane { grid-row: 3; }
 .holds__name, .holds__on { display: grid; justify-items: start; line-height: var(--leading-body); }
+/* Two ways over each other stand far enough apart for a finger. */
+.holds__name:has(.holds__under--to) { gap: var(--space-2); }
 .holds__to { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .holds__to:hover { text-decoration: underline; text-underline-offset: 3px; }
 .holds__under { font-size: var(--type-0); color: var(--text-2); }
@@ -130,6 +132,7 @@ const rows = computed(() => props.items.map((one, n) => {
 @container (min-width: 600px) {
     .holds li, .holds__measure { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 9rem; }
     .holds li { padding-block: var(--space-2); }
+    .holds__name:has(.holds__under--to) { gap: 0; }
     .holds__days { grid-column: 2; }
     .holds__lane { grid-area: 1 / 2; block-size: 100%; min-block-size: var(--space-7); }
     .holds__today { inset-block: calc(var(--space-2) * -1); }

@@ -102,7 +102,6 @@ const number = (n) => formatNumber(n + 1, { locale: locale.value });
 .given tbody th { padding-inline-end: var(--space-3); color: var(--text); }
 .given__col { inline-size: var(--space-7); }
 .given td, .given th[scope='col'] { text-align: center; }
-.given tbody tr + tr > * { border-block-start: 1px solid var(--line); }
 .given__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-0); color: var(--text-2); }
 .given__key li { display: inline-flex; align-items: center; gap: var(--space-1); }
 /* Under the first table the numbers are over the same columns already. */
