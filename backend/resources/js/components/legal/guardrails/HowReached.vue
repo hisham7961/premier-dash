@@ -107,7 +107,7 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
     <AlertBanner v-if="answer.softens_a_firmer_policy" tone="warning" :title="t('legal.guardrail.softens')" :body="t('legal.guardrail.softensBody')" />
 
     <section v-if="questions.length > 0">
-      <h4>{{ t('legal.guardrail.compared') }}</h4>
+      <h3>{{ t('legal.guardrail.compared') }}</h3>
       <DataTable :columns="columns" :rows="questions">
         <template #cell-wanted="{ row }"><span :class="{ how__any: row.any }">{{ isolateFigures(row.wanted) }}</span></template>
         <template #cell-had="{ row }"><bdi>{{ row.had }}</bdi></template>
@@ -115,7 +115,7 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
     </section>
 
     <section v-if="answer.overruled.length > 0">
-      <h4>{{ t('legal.guardrail.others') }}</h4>
+      <h3>{{ t('legal.guardrail.others') }}</h3>
       <ul class="how__list">
         <li v-for="other in answer.overruled" :key="other.policy_id">
           <span class="how__name"><bdi>{{ titleOf(other) }}</bdi></span>
@@ -126,7 +126,7 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
     </section>
 
     <section v-if="read.length > 0">
-      <h4>{{ t('legal.guardrail.recordsRead') }}</h4>
+      <h3>{{ t('legal.guardrail.recordsRead') }}</h3>
       <DataTable :columns="recordColumns" :rows="shown">
         <template #cell-name="{ row }">
           <router-link v-if="row.to" :to="row.to" class="how__link">{{ row.name }}</router-link>
@@ -150,7 +150,7 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
 <style scoped>
 .how__under { display: block; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-2); }
 .how { display: grid; gap: var(--space-6); min-width: 0; }
-.how h4 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
+.how h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
 .how__any { color: var(--text-2); }
 .how__list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .how__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }

@@ -40,7 +40,7 @@ watch(under, again, { flush: 'post' });
 
 const MORE = 104;
 
-/** What a link takes with its name in full, also where it stands shortened. */
+/** What a link takes with its name in full in one line, also where it stands in two. */
 function widthOf(link) {
     const name = link.querySelector?.('.pages__name');
 
@@ -64,7 +64,9 @@ function fit() {
     const gap = Number.parseFloat(globalThis.getComputedStyle?.(row.value)?.columnGap) || 4;
     const beside = [...outer.value.children].filter((one) => one !== row.value && one.dataset?.more === undefined)
         .reduce((sum, one) => sum + one.offsetWidth + 8, 0);
+    row.value.classList.add('pages__row--measured');
     const widths = all.map((one) => widthOf(one) + gap);
+    row.value.classList.remove('pages__row--measured');
     const room = wide - beside - 8;
     if (!isApart.value.includes(true) && widths.reduce((sum, one) => sum + one, 0) <= room) { under.value = []; return; }
 
@@ -178,6 +180,12 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
 .pages--tabs .pages__row { gap: var(--space-4); }
 .pages--tabs .pages__page { padding: 0; }
 .pages--tabs .pages__page--now, .pages--tabs .pages__page--now:hover { color: var(--text); }
+/* The name of the page being read stands in two lines where one has no room, and is measured in one. */
+.pages--tabs .pages__page--now { min-width: min-content; white-space: normal; }
+.pages--tabs .pages__page--now .pages__name { padding-block: 0; line-height: var(--leading-head); text-wrap: balance; }
+.pages--tabs .pages__row--measured .pages__page--now { white-space: nowrap; }
+/* The way to the rest stands as far from the last name as the names from each other. */
+.pages--tabs .pages__more :deep(.drop__opener) { padding-inline: var(--space-2); }
 .pages--tabs .pages__page--bare { background: none; box-shadow: inset 0 -2px 0 var(--bone); }
 .pages--tabs .pages__mark { border-radius: 0; background: linear-gradient(var(--bone), var(--bone)) bottom / 100% 2px no-repeat; }
 </style>
