@@ -23,6 +23,7 @@ import FreshnessLine from '../components/FreshnessLine.vue';
 import PageComing from '../components/layout/PageComing.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
 import Gripping from '../components/layout/Gripping.vue';
+import Later from '../components/layout/Later.vue';
 import RoundWay from '../components/layout/RoundWay.vue';
 import Piece from '../components/layout/Piece.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
@@ -85,7 +86,8 @@ follow(useRoute());
 onBeforeRouteUpdate(follow);
 
 const filterOpen = ref(false);
-const { data, state, load, blocked } = useResource((signal) => analytics.finance(filters.query, signal));
+// The first question of the page: what leads it waits for nothing that is asked for the pieces beside it.
+const { data, state, load, blocked } = useResource((signal) => analytics.finance(filters.query, signal), { immediate: true });
 
 const payload = computed(() => data.value?.data ?? null);
 const meta = computed(() => payload.value?.meta ?? null);
@@ -352,10 +354,7 @@ const covered = computed(() => {
 
 const seesLatePayers = computed(() => !auth.closedPartOf('finance', 'latePayers'));
 
-onMounted(() => {
-    load();
-    if (opens('/cash-flow')) ahead.load();
-});
+onMounted(() => { if (opens('/cash-flow')) ahead.load(); });
 
 // Settlement history is not scoped to the period, so it is fetched once rather than on every filter change. It stands at the end of the
 // page, and is asked for once the page has its first answer: the server is not busy with it while somebody waits for the first figure.
@@ -390,8 +389,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 </template>
                 <template #beside><Tile :wide="12" :title="t('finance.withheld')"><Untold :groups="withheld" /></Tile></template>
             </LeadArea>
-            <template v-else>
-            <Gripping form="bay" :wide="4" :reach="falls ? 262 : 114" :rows="falls ? [492, 236] : [286, 250]">
+            <Gripping v-else form="bay" :wide="4" :reach="falls ? 262 : 114" :rows="falls ? [492, 236] : [286, 250]">
               <template #lead="{ grips }">
               <!-- The end of the way, and the band every booked dinar went along. The balance grips into its corner. -->
               <Piece as="section" hue="ink" class="end tile--row" :grips="grips" aria-labelledby="end-name">
@@ -463,7 +461,8 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
             </Gripping>
 
-            <TileGrid>
+            <Later>
+            <TileGrid v-if="!seesLittle">
               <!-- What is owed to the business, by how long it has been owed: every band with its amount to the last figure and its share. -->
               <Piece v-if="ageing" as="section" :hue="isAvailable(capital?.receivables) ? 'coral' : null" class="owed tile--row" :cuts="opens('/invoices') ? { te: [62, 62] } : {}" aria-labelledby="owed-name">
                 <div class="owed__says">
@@ -516,7 +515,6 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 </template>
               </Tile>
             </TileGrid>
-            </template>
 
             <!--
                 The statement. Every figure that was a tile is a line here, with its change against the period before
@@ -596,7 +594,6 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 </template>
             </Sheet>
             </TileGrid>
-        </template>
 
         <!--
             The reporting currency and the tax basis in force. `FinanceMetrics::netInvoicedSales()` reads
@@ -612,6 +609,8 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
             <!-- The way in for whoever works with tax and has nothing to do in the compliance center. -->
             <OpenableLink class="page__go" :to="{ name: 'legal.tax' }">{{ t('admin.tax.title') }}</OpenableLink>
         </p>
+            </Later>
+        </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>
