@@ -32,6 +32,5 @@ const { t } = useI18n();
 .names__name { font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .names__name.is-hidden { font-weight: var(--weight-text); }
 .names__origin { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
-.is-again { opacity: .72; }
-.is-again .names__name { font-weight: var(--weight-text); }
+.is-again .names__name { font-weight: var(--weight-text); color: var(--text-2); }
 </style>

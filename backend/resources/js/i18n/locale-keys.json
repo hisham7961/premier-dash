@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36510,
-    "web_count": 33634,
+    "count": 36512,
+    "web_count": 33636,
     "handset_count": 22753,
     "keys": [
         "abc.bandCount",
@@ -6052,7 +6052,9 @@
         "enterprise.files.file.holds",
         "enterprise.files.file.keptUntil",
         "enterprise.files.file.letGo",
+        "enterprise.files.file.letGoBody",
         "enterprise.files.file.letGoSaid",
+        "enterprise.files.file.letGoTitle",
         "enterprise.files.file.line",
         "enterprise.files.file.lookAgain",
         "enterprise.files.file.moved",

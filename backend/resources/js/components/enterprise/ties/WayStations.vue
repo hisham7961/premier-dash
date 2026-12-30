@@ -78,6 +78,8 @@ details.way__sides[open] { display: grid; gap: var(--space-4); }
 .way__name { overflow-wrap: anywhere; font-weight: var(--weight-word); }
 a.way__name { text-decoration-line: underline; text-underline-offset: 4px; }
 .way__quiet { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+/* Beside a taller neighbour the way stands in the middle of its piece. */
+@media (min-width: 901px) { .way { margin-block: auto; padding-block: var(--space-6) var(--space-4); } }
 @media (max-width: 900px) {
     .way { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .way__one { padding-inline-start: var(--space-7); padding-block-end: var(--space-6); }

@@ -60,9 +60,12 @@ const hasFirstLines = computed(() => (file.value.sample?.rows.length ?? 0) > 0);
 const again = (body) => doing(() => center.put(at, body));
 const confirmShape = (body) => doing(async () => { const answer = await center.put(`${at}/shape`, { ...body, ...(file.value.shape.used ? { instead: file.value.shape.used.id } : {}) }); showsShape.value = false; return answer; }, t('enterprise.files.shape.confirmed'));
 const take = (body) => doing(() => center.post(`${at}/take`, { digest: file.value.digest, ...body }));
-const letGo = () => doing(() => center.delete(at), word('letGoSaid'));
 
 const dialog = useDialog((answer) => { answered.value = answer; });
+/** The file goes for good, so it is asked once and named. */
+const letGo = () => dialog.ask({
+    title: word('letGoTitle', { name: asWritten(file.value.name) }), body: word('letGoBody'), action: word('letGo'), danger: true, said: word('letGoSaid'), send: () => center.delete(at),
+});
 const undo = () => dialog.ask({
     title: word('undoTitle', { name: asWritten(file.value.name) }), body: word('undoBody'), action: word('undo'), danger: true, said: null,
     fields: [{ key: 'because', type: 'long', required: true, label: word('undoWhy') }], send: (body) => center.post(`${at}/undo`, body),
