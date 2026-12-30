@@ -4582,7 +4582,7 @@
 {"id":"phonepart:LinkLine","kind":"part","name":"LinkLine","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":212},
 {"id":"phonepart:LinksBeside","kind":"part","name":"LinksBeside","file":"screens/legal/compliance_pieces.dart","center":"legal","on":["BrandScoreScreen","RivalChangesScreen","EffectScreen","RivalAnswerScreen","strategy/rivals/CompareScreen","StudioScreen"]},
 {"id":"phonepart:Folded","kind":"part","name":"Folded","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":485},
-{"id":"phonepart:FirstFew","kind":"part","name":"FirstFew","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":61},
+{"id":"phonepart:FirstFew","kind":"part","name":"FirstFew","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":62},
 {"id":"phonepart:FewRows","kind":"part","name":"FewRows","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":39},
 {"id":"phonepart:FootButton","kind":"part","name":"FootButton","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":21},
 {"id":"phonepart:DateDue","kind":"part","name":"DateDue","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":11},
