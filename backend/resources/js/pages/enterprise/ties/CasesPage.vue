@@ -31,6 +31,7 @@ import { listOver } from '../../../composables/centerList.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { written } from '../../../lib/enterprise/figures.js';
@@ -47,6 +48,9 @@ const kinds = computed(() => [{ value: '', label: word('everyKind') }, ...(meta.
 const states = computed(() => (meta.value?.states ?? []).map(({ key, title }) => ({ value: key === 'unsettled' ? '' : key, label: sentenceOf(title, locale.value) })));
 const currencies = computed(() => [{ value: '', label: word('anyCurrency') }, ...[...new Set([filters.value.currency, ...(meta.value?.open ?? []).map(({ amount }) => amount.currency)].filter(Boolean))].sort().map((value) => ({ value, label: value }))]);
 const sorts = computed(() => ['', 'age', 'moved'].map((value) => ({ value, label: word(`sorts.${value || 'amount'}`) })));
+/** The amounts that may pass are a page of their own with a right of its own. */
+const opens = useOpenable();
+const mayPass = computed(() => opens({ path: '/enterprise/cases/tolerances', query: entityOf(route) }) !== null);
 const pages = computed(() => (meta.value && meta.value.total > 25 ? { ...meta.value, per_page: 25 } : null));
 const nameOf = ({ about }) => (about.key ? about.name : tn('enterprise.ties.ofADay', about.number, { day: formatDate(about.day, locale.value) }));
 const to = ({ id }) => ({ path: `/enterprise/cases/${id}`, query: entityOf(route) });
@@ -86,7 +90,7 @@ async function look() {
 <template>
   <EnterprisePage :title="t('enterprise.ties.pages.cases')" :subtitle="word('subtitle')">
     <template #actions>
-      <UiButton variant="ghost" :to="{ path: '/enterprise/cases/tolerances', query: entityOf(route) }">{{ word('pages.tolerances') }}</UiButton>
+      <UiButton v-if="mayPass" variant="ghost" :to="{ path: '/enterprise/cases/tolerances', query: entityOf(route) }">{{ word('pages.tolerances') }}</UiButton>
       <UiButton v-if="mayDecide" variant="secondary" :loading="looking" @click="look">{{ word('look') }}</UiButton>
     </template>
     <ResourceState :resource="list.resource" :rows="6" page>
