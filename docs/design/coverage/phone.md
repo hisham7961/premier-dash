@@ -740,15 +740,15 @@ Counts of everything are in `web.md`.
 | | `phonepart:KnownPart`*, `phonepart:KnownRow`*, `phonepart:PreviewPart`* | part | in it | |
 | ····· | `phone:PreferencesScreen` | screen | screens/workforce/memory/preferences_screen.dart | empty |
 | ····· | `phone:PublicKnowledgeScreen` | screen | screens/workforce/memory/public_screen.dart | refused, waiting |
-| ····· | `phone:EmployeeLookScreen` | screen | screens/workforce/office/look_screens.dart |  |
-| ····· | `phone:MyLookScreen` | screen | screens/workforce/office/look_screens.dart | empty, sending, refused |
+| r···· | `phone:EmployeeLookScreen` | screen | screens/workforce/office/look_screens.dart |  |
+| r···· | `phone:MyLookScreen` | screen | screens/workforce/office/look_screens.dart | empty, sending, refused |
 | ····· | `phone:workforce/office/_Sheet` | sheet | screens/workforce/office/office_plan.dart, not reached: its screen was not opened | empty |
 | ····· | `phone:workforce/office/OfficeScreen` | screen | screens/workforce/office/office_screen.dart | empty |
 | | `phonesheet:workforce.parts.stop.stopTitle.work`* | sheet | in it | |
 | | `phonepart:OfficeStage`, `phonepart:FigureCard`*, `phonepart:OfficeList`*, `phonepart:PeopleCard`, `phonepart:MeetingsNow`, `phonepart:RoomCard`*, `phonepart:RoomsHere`, `phonepart:FloorsRow`, `phonepart:HousesCard`*, `phonepart:CountsCard`, `phonepart:OfficePlan`* | part | in it | |
-| ····· | `phone:RoomsScreen` | screen | screens/workforce/office/rooms_screen.dart | empty |
+| r···· | `phone:RoomsScreen` | screen | screens/workforce/office/rooms_screen.dart | empty |
 | | `phonesheet:seats.title` | sheet | in it | |
-| ····· | `phone:workforce/office/VersionsScreen` | screen | screens/workforce/office/versions_screen.dart | empty |
+| r···· | `phone:workforce/office/VersionsScreen` | screen | screens/workforce/office/versions_screen.dart | empty |
 | ····· | `phone:CountScreen` | screen | screens/workforce/ops/count_screen.dart | empty |
 | | `phonepart:CountedRow` | part | in it | |
 | ····· | `phone:DayScreen` | screen | screens/workforce/ops/day_screen.dart | empty |
@@ -829,7 +829,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:WorkforcePage` | screen | screens/workforce/workforce_page.dart | refused |
 | | `phonesheet:OfficeBar.setState`, `phonesheet:workforce.shell.saved` | sheet | in it | |
 | | `phonepart:ClosedOffice`*, `phonepart:HeldNote`*, `phonepart:OfficeBar`, `phonepart:WorkforceNav` | part | in it | |
-| ····· | `phonesheet:legal.view.everything@led_list` | sheet | screens/workforce/academy/led_list.dart, on 34 pages, not reached: no press led to it |  |
+| ····· | `phonesheet:legal.view.everything@led_list` | sheet | screens/workforce/academy/led_list.dart, on 35 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:CountsCard.SignMark` | sheet | screens/workforce/office/office_pieces.dart, on 5 pages |  |
 | ····· | `phonesheet:workforce.parts.stop.reason` | sheet | screens/workforce/parts/put_to_rest.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:leftOver` | sheet | screens/workforce/people/hand_over.dart, not reached: it is on no screen that is known |  |

@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 203 | 895 | 459 |
+| Ruled paper (`paper`) | 203 | 895 | 460 |
 | A flow in bands (`flow`) | 44 | 1377 | 771 |
 | A heading that states the finding (`finding`) | 72 | 129 | 84 |
-| Any of the three | 319 | 1667 of 3606 | 862 |
+| Any of the three | 319 | 1667 of 3606 | 863 |
 
 ## Where mending reaches furthest
 
@@ -20,7 +20,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (164 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:109`: .needs__others li + li has a line of its own (97 lines)
-- paper, `kit/rows.dart:147`: a line between one row and the next (84 lines)
+- paper, `kit/rows.dart:147`: a line between one row and the next (85 lines)
 - paper, `screens/legal/paper_pieces.dart:638`: a line between one row and the next (61 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
@@ -770,6 +770,7 @@ Built of the new parts, and not finished:
 - `phone:workforce/academy/PaperScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 - `phone:workforce/academy/PapersScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:TrialScreen`: paper ×2, flow ×2; first kit/rows.dart:147
+- `phone:workforce/office/VersionsScreen`: paper ×2; first kit/rows.dart:147
 - `phone:SkillReviewsScreen`: paper ×1, flow ×3; first kit/rows.dart:147
 - `phone:SkillScreen`: paper ×1, flow ×3; first kit/rows.dart:147
 - `phone:SkillsScreen`: paper ×1, flow ×2; first kit/rows.dart:147
@@ -793,7 +794,7 @@ Built of the new parts, and not finished:
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:StepsCard`: paper ×1; first kit/rows.dart:147
 
-And 68 that wait for their redesign.
+And 67 that wait for their redesign.
 
 ## Enterprise center (V7) (106 of 238 lines)
 
