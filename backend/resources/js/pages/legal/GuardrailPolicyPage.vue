@@ -246,7 +246,7 @@ const mayGoBackTo = (version) => may.value.may_write && proposed.value === null 
       :body="doing ? t(`legal.guardrail.acts.${doing.act}.does`, { n: doing.version?.version_number ?? '' }) : null"
       :action="doing ? t(`legal.guardrail.acts.${doing.act}.act`) : ''"
       :danger="['refuse', 'end', 'finish'].includes(doing?.act)"
-      :disabled="needsWords"
+      :missing="needsWords"
       :busy="busy"
       :refusals="refusals"
       @close="doing = null"

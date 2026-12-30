@@ -65,6 +65,7 @@ const STEP = { done: 'check', wrong: 'alert', unknown: 'definitions' };
 .tracks__name { display: grid; justify-items: start; gap: 0; min-inline-size: 0; padding-inline: var(--space-4) var(--space-2); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .tracks__name > button { padding: 0; border: 0; background: none; color: var(--text); font-family: inherit; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; cursor: pointer; }
 /* The whole row is the press. */
+.tracks__name > button { position: static; }
 .tracks__name > button::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-tile); }
 .tracks__name > button:focus-visible { outline: none; }
 .tracks__name > button:focus-visible::after { outline: 2px solid var(--text); outline-offset: -2px; }

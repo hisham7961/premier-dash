@@ -93,12 +93,13 @@ const rows = computed(() => {
     :action="t(read?.may ? 'legal.law.bringInIt' : 'legal.law.readFile')"
     size="lg"
     :busy="busy"
-    :disabled="file === null || (read !== null && !read.may)"
+    :missing="file === null"
+    :disabled="read !== null && !read.may"
     :refusals="refusals"
     @close="$emit('close')"
     @done="next"
   >
-    <FileChoice v-model:file="file" accept=".json" />
+    <FileChoice v-model:file="file" accept=".json" required />
     <UiField :label="t('legal.law.nameHere')" for-id="pack-label" :hint="t('legal.law.nameHereHint')"><UiInput id="pack-label" v-model="label" /></UiField>
     <div v-if="read" class="read">
       <StatusChip v-if="read.pack.test_only" tone="info" :label="t('legal.law.invented')" />

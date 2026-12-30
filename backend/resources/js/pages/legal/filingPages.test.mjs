@@ -371,14 +371,15 @@ test('whoever has neither a number nor a receipt says so before it is recorded',
 
     await visit('/legal/filings/1?view=authority', answers, {}, async (page) => {
         const neither = 'I have neither a number from the authority nor its receipt';
-        const button = () => openForm(page).all('button').find((piece) => piece.text().trim() === 'Record that it was handed in');
+        const unsaid = 'Something is still missing here.';
 
         await page.click('Record that it was handed in');
         await page.fill('Handed in on', '2026-12-15');
-        assert.ok(openForm(page).text().includes(neither) && button().props.disabled, 'a day alone shows nothing');
+        await press(page, 'Record that it was handed in');
+        assert.ok(openForm(page).text().includes(neither) && openForm(page).text().includes(unsaid) && written(page).length === 0, 'a day alone shows nothing');
 
         await page.fill('Reference', 'EX-77');
-        assert.ok(!openForm(page).text().includes(neither) && !button().props.disabled, 'the number is enough');
+        assert.ok(!openForm(page).text().includes(neither) && !openForm(page).text().includes(unsaid), 'the number is enough');
 
         await page.fill('Reference', '');
         await page.fill(neither, true);
@@ -440,11 +441,11 @@ test('a rejection needs the authority’s reason, and its paper unless somebody 
         await page.fill('The answer', 'rejected');
         await page.fill('Dated', '2026-12-20');
         await page.fill('The reason the authority gave', 'The name is wrong.');
-        const button = () => openForm(page).all('button').find((piece) => piece.text().trim() === 'Record the answer');
-        assert.ok(button().props.disabled, 'read from a paper that is not named');
+        await press(page, 'Record the answer');
+        assert.ok(openForm(page).text().includes('Choose a file first.') && written(page).length === 0, 'read from a paper that is not named');
         await page.fill('How it is known', 'manual_entry');
         assert.ok(!openForm(page).text().includes('The authority’s document'));
-        assert.ok(!button().props.disabled);
+        assert.ok(!openForm(page).text().includes('Choose a file first.'));
         await page.fill('How it is known', 'authority_evidence');
         await page.fill('The authority’s document', '80');
         await press(page, 'Record the answer');

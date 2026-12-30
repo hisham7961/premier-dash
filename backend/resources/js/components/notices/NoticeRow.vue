@@ -81,6 +81,7 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 .notice--unread:not(.notice--follows) .notice__title { font-weight: var(--weight-name); }
 .notice__title a { color: inherit; text-decoration: none; }
 /* The whole notice is the way to its page; what can be pressed on it lies above that. */
+.notice__title a { position: static; }
 .notice__title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }
 .notice:not(.notice--asks):has(a:hover) { border-radius: var(--corner-inner); background: var(--up); }
 .notice__title a:hover { text-decoration: underline; }
