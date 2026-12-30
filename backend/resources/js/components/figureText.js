@@ -53,7 +53,9 @@ const WORD = /[A-Za-z][A-Za-z\d]*(?:[-\/._][A-Za-z\d]+)*/;
 const PART = /[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-\/._][A-Za-z\d]+)*/;
 const SHORT = /(?:[A-Za-z]\.){2,}/;
 const SIZE = / \d[\d.,]*(?: \d[\d.,]*)* (?:[A-Za-z][a-z]+|[glmL])(?![A-Za-z])/;
-const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:[?!]?[,:;]? (?:& )?(?:${SHORT.source}|${PART.source}|(?<= of )\\d+)|${SIZE.source})+[?!]?)`);
+/** The full stop of a shortened word at the end of a name is part of the name: "Cedarline Medical Supplies Co.". */
+const POINT = /(?:(?<= (?:Co|Ltd|Inc|Corp|Est|Bros))\.)?/;
+const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:[?!]?[,:;]? (?:& )?(?:${SHORT.source}|${PART.source}|(?<= of )\\d+)|${SIZE.source})+${POINT.source}[?!]?)`);
 /* A whole address, or the beginning of one: its strokes and its colon stay on the side they were written on. */
 const ADDRESS = /https?:\/\/(?:[^\s\u0590-\u08ff\u2066-\u2069«»"']*[A-Za-z\d\/])?/;
 const WORD_OR_FIGURE = new RegExp(`${ADDRESS.source}|${WORD.source}|${FIGURE.source}`, 'g');
