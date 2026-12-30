@@ -350,9 +350,9 @@ Built of the new parts, and not finished:
 - `web:legal.rule.write`: finding ×1; first pages/legal/WriteRulePage.vue:233
 - `web:legal.guardrail-policy-write`: finding ×1; first pages/legal/GuardrailPolicyForm.vue:234
 - `web:legal.rule`: finding ×2; first pages/legal/RuleVersionPage.vue:160
-- `web:legal.change`: paper ×1; first components/legal/source/ReadWords.vue:72
+- `web:legal.change`: paper ×1; first components/legal/source/ReadWords.vue:74
 - `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:143
-- `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:177
+- `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:194
 - `web:legal.review`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.officerRun`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.guardrail-policy`: paper ×1; first components/legal/guardrails/PolicyWords.vue:83
