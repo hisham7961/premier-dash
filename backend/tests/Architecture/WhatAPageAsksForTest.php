@@ -72,7 +72,7 @@ final class WhatAPageAsksForTest extends TestCase
     private function said(string $name): array
     {
         self::assertSame(1, preg_match('/export const '.$name.' = \\{(.*?)\\n\\};/s', (string) file_get_contents(base_path(self::WANTS)), $body), self::WANTS." says {$name}.");
-        preg_match_all("/^    ([a-z_]+): \\[([^\\]]*)\\],\$/m", $body[1], $lines, PREG_SET_ORDER);
+        preg_match_all('/^    ([a-z_]+): \\[([^\\]]*)\\],$/m', $body[1], $lines, PREG_SET_ORDER);
         $said = [];
         foreach ($lines as [, $id, $list]) {
             preg_match_all("/'([a-z_.]+)'/", $list, $rights);
