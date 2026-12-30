@@ -47,7 +47,7 @@ const BENDS = new Set(['work.needs_answer', 'work.needs_approval', 'projects.stu
 .counts__sign--bad, .counts__number--bad { color: var(--critical); }
 .counts__sign--waits, .counts__number--waits { color: var(--watch); }
 .counts__words { font-size: var(--type-2); line-height: var(--leading-body); }
-.counts__dots { display: flex; flex: 1 1 0; flex-wrap: wrap; align-self: center; justify-content: flex-end; gap: 3px; min-width: 70px; max-width: 166px; margin-inline-start: auto; }
+.counts__dots { display: flex; flex: 1 1 0; flex-wrap: wrap; align-self: center; justify-content: flex-end; gap: var(--space-1); min-width: 70px; max-width: 178px; margin-inline-start: auto; }
 .counts__dots i { inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: currentcolor; }
 .counts--small .counts__one { min-height: 44px; gap: var(--space-2); align-items: center; }
 .counts--small .counts__number { font-size: var(--type-3); line-height: var(--leading-head); }

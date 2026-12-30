@@ -64,7 +64,7 @@ take is in the `README.md` there.
 | `/workforce/employees/:id` | Who is it, what is it at, can it be relied on | Face and state, with its open work and its quality | Manager, reviewer and who answers for it share a tile beside it |
 | `/workforce/people`, `/workforce/people/:id` | Which colleagues belong here, and what may they do | How many; for one, face and standing | Former ones are behind one press |
 | `/workforce/my-work` | What do I do first | The first thing asked of me, with its act on the signal | Each group says its name once |
-| `/workforce/day` | How did the day go | How many were finished, with the sentence of the day | Tomorrow and what is due stand beside what was finished, failed and is open |
+| `/workforce/day` | How did the day go, and what is still to come | How much was finished with the sentence of the day, and the open work by the day it is due; what the day after brings grips into it, hour by hour, on sky | What is open stands by its state, that first which waits for a person; what goes on by itself is folded. What was finished is a teal block, and not there where nothing was |
 | `/workforce/approvals`, `/:id` | What do I decide | The first request on the signal; for one, what it is and where it stands | Decided ones are behind the filters; `waits for a decision` is not said on every row |
 | `/workforce/work`, `/:id` | Where does the work stand | What waits for me, then the board; for one, the state with the way out of it | The answer to a question is written in the tile that asks it |
 | `/workforce/results`, `/:id` | What came out, and may I rely on it | How many; for one, whether it is a draft or final and the way to its review | How much a finding matters is said once for all of its weight |

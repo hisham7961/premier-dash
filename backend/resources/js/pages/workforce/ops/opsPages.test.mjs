@@ -215,7 +215,7 @@ test('what was heard of says what came of it, and no fact of it is printed raw',
 
 test('a day says its sentence first, what a person closed without a result, and how many more there are', async () => {
     const page = await open('/workforce/day?office=21');
-    says(page, /Finished: 3\. Did not succeed: 1\./, /Until now/, /Finished\s*3\s*The week of sales/, /Closed by a person, without a result/, /Failed\s*1\s*Read the price lists[\s\S]*It went wrong three times/, /and 58 more\s*See all/, /Tomorrow[\s\S]*By schedule[\s\S]*Due\s*1\s*Renew the licence/, /Work you may not see/);
+    says(page, /Finished: 3\. Did not succeed: 1\./, /Until now\s*3/, /Finished\s*The week of sales/, /Closed by a person, without a result/, /Failed\s*1\s*Read the price lists[\s\S]*It went wrong three times/, /and 58 more\s*See all/, /Tomorrow[\s\S]*By schedule[\s\S]*Due\s*Renew the licence/, /Work you may not see/);
     await page.click('The day before');
     assert.equal(page.where().query.on, '2026-12-21');
     says(page, /The whole day/, /As it is now, not as it was on that day/, /The day after it\s*What was set for the day after is not kept/);
