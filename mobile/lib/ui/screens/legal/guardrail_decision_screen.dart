@@ -11,11 +11,13 @@ import '../../../l10n/strings.dart';
 import '../../../models/guardrails.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'approval_sheet.dart';
+import 'guardrail_gate.dart';
 import 'guardrail_pieces.dart';
+import 'guardrail_why.dart';
 import 'paper_pieces.dart';
 import 'work_pieces.dart';
 
@@ -38,14 +40,6 @@ class GuardrailDecisionScreen extends StatelessWidget {
         title: strings('legal.guardrail.notHere'),
         body: strings('legal.guardrail.notHereBody'),
       ),
-      next: (context, decision, words) => answersTo(decision).isEmpty
-          ? null
-          : RecordAct.asking(
-              strings('legal.guardrail.answer'),
-              () => AnswerSheet(desk, words, decision),
-              // One nobody waits for can still be put right.
-              primary: decision['asked'] != null,
-            ),
       regions: _parts,
     );
   }
@@ -53,35 +47,38 @@ class GuardrailDecisionScreen extends StatelessWidget {
   List<Widget> _parts(BuildContext context, Json decision, GuardrailWords words) {
     final strings = Strings.of(context);
 
+    final waits =
+        decision['effect'] == 'held' &&
+        decision['asked'] != null &&
+        rowsOf(decision['releases']).isEmpty;
+    AtTheGate lead(Cuts? grip) => AtTheGate(
+      name: words.subject(strings, decision),
+      about: decision['what'] == null ? null : words.operation(strings, decision['operation']),
+      at: atGateOf(decision['effect']),
+      isTried: true,
+      says: words.word(strings, 'effect', decision['effect']),
+      because: [
+        inLanguage(strings, decision['reason_en'], decision['reason_ar']),
+        words.maybe(strings, 'what_to_do', decision['finding']),
+      ],
+      grip: grip,
+    );
+    Widget below(Cuts? grip) => waits
+        ? _answer(context, strings, decision, words, grip)
+        : _tried(context, strings, decision, words, grip);
+
     return [
-      RecordHead(
-        title: words.subject(strings, decision),
-        lines: [if (decision['what'] != null) words.operation(strings, decision['operation'])],
-      ),
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: OutcomeChip(words, 'effect', decision['effect']),
-              ),
-              ProseText(
-                inLanguage(strings, decision['reason_en'], decision['reason_ar']) ?? '',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              if (words.maybe(strings, 'what_to_do', decision['finding']) case final toDo?)
-                ProseText(toDo, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-      ),
-      _since(context, strings, decision, words),
-      WorkOn(rowsOf(decision['work']), auth: desk.auth),
-      _tried(context, strings, decision, words),
+      Sides([
+        if (Gripping.isFor(context))
+          Gripping(above: lead, below: below)
+        else ...[
+          lead(null),
+          below(null),
+        ],
+        if (waits) Aside(_tried(context, strings, decision, words, null)),
+        Aside(_since(context, strings, decision, words)),
+        WorkOn(rowsOf(decision['work']), auth: desk.auth),
+      ]),
       HowReached(
         desk: desk,
         words: words,
@@ -93,147 +90,171 @@ class GuardrailDecisionScreen extends StatelessWidget {
     ];
   }
 
+  /// The person it waits for: who stands there since when, and the answer. On the signal where this reader may give it.
+  Widget _answer(
+    BuildContext context,
+    Strings strings,
+    Json decision,
+    GuardrailWords words,
+    Cuts? grip,
+  ) {
+    String t(String key) => strings('legal.guardrail.$key');
+    final isMine = answersTo(decision).isNotEmpty;
+    final mayAskMore = desk.mayAskMore && decision['escalated'] != true;
+
+    return Tile(
+      rank: isMine ? Rank.signal : Rank.usual,
+      block: isMine ? null : (hues) => hues.orchid,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(t('waitingHere'))),
+            ProseText(
+              whoAndSince(context, words, decision).join('\n'),
+              style: context.type.bodyMedium,
+            ),
+            ActRow([
+              if (isMine)
+                RecordAct.asking(
+                  t('answer'),
+                  () => AnswerSheet(desk, words, decision),
+                  primary: true,
+                ),
+              if (mayAskMore)
+                RecordAct(t('askMore'), () async {
+                  await desk.guardrails.askMorePeople(id);
+
+                  return true;
+                }, quiet: isMine),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// What was tried, by whom, and for whom.
-  Widget _tried(BuildContext context, Strings strings, Json decision, GuardrailWords words) {
+  Widget _tried(
+    BuildContext context,
+    Strings strings,
+    Json decision,
+    GuardrailWords words,
+    Cuts? grip,
+  ) {
     String t(String key) => strings('legal.guardrail.$key');
     final formats = formatsOf(context);
     final summary = mapOf(decision['summary']);
     final companies = rowsOf(decision['companies']);
 
-    return Panel(
-      title: t('whatWasDone'),
-      rows: [
-        PanelRow(
+    return Tile(
+      block: (hues) => hues.sky,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
-            if (formats.range('${summary['from'] ?? ''}', '${summary['to'] ?? ''}')
-                case final period?)
-              Fact(t('period'), period),
-            if (summary['format'] case final format?) Fact(t('format'), '$format'.toUpperCase()),
-            Fact(t('who'), named(whoTried(strings, words, decision))),
-            Fact(t('when'), formats.dateTime('${decision['decided_at']}')),
-            if (nameOf(strings, decision['entity']) case final entity?)
-              Fact(t('entity'), named(entity)),
-            if (companies.isNotEmpty) Fact(t('companies'), namesOf(context, companies)),
+            BesideGrip(grip, child: Headline(t('whatWasDone'))),
+            Pairs([
+              if (formats.range('${summary['from'] ?? ''}', '${summary['to'] ?? ''}')
+                  case final period?)
+                (t('period'), period),
+              if (summary['format'] case final format?) (t('format'), '$format'.toUpperCase()),
+              (t('who'), named(whoTried(strings, words, decision))),
+              (t('when'), formats.dateTime('${decision['decided_at']}')),
+              if (nameOf(strings, decision['entity']) case final entity?)
+                (t('entity'), named(entity)),
+              if (companies.isNotEmpty) (t('companies'), namesOf(context, companies)),
+            ]),
           ],
         ),
-      ],
+      ),
     );
   }
 
-  /// What people did about it: the request to let it go ahead, and what was given and taken back.
+  /// What people did about it: the request to let it go ahead, and what was given and taken back. Where nothing did, one
+  /// line says so; one nobody waits for can still be put right.
   Widget _since(BuildContext context, Strings strings, Json decision, GuardrailWords words) {
     String t(String key) => strings('legal.guardrail.$key');
-    final theme = Theme.of(context);
     final approvals = rowsOf(decision['approvals']);
     final releases = rowsOf(decision['releases']);
-    final waits = decision['effect'] == 'held' && decision['asked'] != null && releases.isEmpty;
-    final next = waits ? nextIfNobodyAnswers(context, decision) : null;
-    final own = waits && mapOf(decision['may'])['own'] == true && answersTo(decision).isEmpty;
-    final mayAskMore = waits && desk.mayAskMore && decision['escalated'] != true;
+    final isAnswered = decision['effect'] != 'held' || releases.isNotEmpty;
+    final putRight = (isAnswered || decision['asked'] == null) && answersTo(decision).isNotEmpty
+        ? ActRow([RecordAct.asking(t('answer'), () => AnswerSheet(desk, words, decision))])
+        : null;
 
-    return Panel(
+    return RowPanel(
       title: t('becameOf'),
-      note: approvals.isEmpty && releases.isEmpty ? t('nothingSince') : null,
-      rows: [
+      about: approvals.isEmpty && releases.isEmpty ? t('nothingSince') : null,
+      foot: putRight,
+      children: [
         for (final asked in approvals) _asked(context, strings, asked),
         for (final release in releases) _released(context, strings, release, words),
       ],
-      foot: next == null && !own && !mayAskMore
-          ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [
-                if (own) ProseText(t('yourOwn'), style: theme.textTheme.bodyMedium),
-                if (next != null) ProseText(next, style: theme.textTheme.bodyMedium),
-                if (mayAskMore)
-                  ActRow([
-                    RecordAct(t('askMore'), () async {
-                      await desk.guardrails.askMorePeople(id);
-
-                      return true;
-                    }),
-                  ]),
-              ],
-            ),
     );
   }
 
-  Widget _asked(BuildContext context, Strings strings, Json asked) {
-    final theme = Theme.of(context);
-
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(strings('legal.guardrail.releaseOnce'), style: theme.textTheme.labelLarge),
-          end: ApprovalChip(asked['status']),
-        ),
-        ProseText(
-          together(strings, [
-            named(nameOf(strings, asked['decided_by'])),
-            isolated(formatsOf(context).dateTime('${asked['decided_at'] ?? asked['asked_at']}')),
-          ]),
-          style: theme.textTheme.bodySmall,
-        ),
-      ],
-    );
-  }
+  Widget _asked(BuildContext context, Strings strings, Json asked) => EntryRow(
+    name: strings('legal.guardrail.releaseOnce'),
+    about: together(strings, [
+      named(nameOf(strings, asked['decided_by'])),
+      isolated(formatsOf(context).dateTime('${asked['decided_at'] ?? asked['asked_at']}')),
+    ]),
+    figure: ApprovalChip(asked['status']),
+  );
 
   Widget _released(BuildContext context, Strings strings, Json release, GuardrailWords words) {
     String t(String key, [Json? args]) => strings('legal.guardrail.$key', args);
     String at(Object? moment) => isolated(formatsOf(context).dateTime('${moment ?? ''}'));
-    final theme = Theme.of(context);
     final stands = release['standing'] == true;
     final to = nameOf(strings, release['granted_to']);
 
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(
-            words.word(strings, 'release_kind', release['kind']),
-            style: theme.textTheme.labelLarge,
-          ),
-          end: StatusChip(
-            t(
-              release['revoked_at'] != null
-                  ? 'takenBack'
-                  : stands
-                  ? 'stillLasts'
-                  : 'ranOut',
-            ),
-            tone: stands ? PremierColors.of(context).positive : null,
-          ),
+    return EntryRow(
+      name: words.word(strings, 'release_kind', release['kind']),
+      about: words.maybe(strings, 'basis', release['basis']),
+      state: NewsMark(
+        t(
+          release['revoked_at'] != null
+              ? 'takenBack'
+              : stands
+              ? 'stillLasts'
+              : 'ranOut',
         ),
-        if (words.maybe(strings, 'basis', release['basis']) case final basis?)
-          ProseText(basis, style: theme.textTheme.bodyMedium),
-        QuoteText('${release['reason']}'),
-        ProseText(
-          t(to == null ? 'givenToAll' : 'givenTo', {
-            'by': named(nameOf(strings, release['granted_by'])),
-            'to': named(to),
-            'at': at(release['granted_at']),
-            'until': at(release['expires_at']),
-          }),
-          style: theme.textTheme.bodySmall,
-        ),
-        if (release['revoked_at'] != null) ...[
+        news: stands ? News.good : News.calm,
+      ),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          QuoteText('${release['reason']}'),
           ProseText(
-            t('takenBackBy', {
-              'by': named(nameOf(strings, release['revoked_by'])),
-              'at': at(release['revoked_at']),
+            t(to == null ? 'givenToAll' : 'givenTo', {
+              'by': named(nameOf(strings, release['granted_by'])),
+              'to': named(to),
+              'at': at(release['granted_at']),
+              'until': at(release['expires_at']),
             }),
-            style: theme.textTheme.bodySmall,
+            style: context.type.bodySmall,
           ),
-          QuoteText('${release['revoked_reason']}'),
-        ],
-        if (stands && desk.mayTakeBack)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: ActRow([
-              RecordAct.asking(t('takeBack'), () => takeBackSheet(context, desk, release)),
+          if (release['revoked_at'] != null) ...[
+            ProseText(
+              t('takenBackBy', {
+                'by': named(nameOf(strings, release['revoked_by'])),
+                'at': at(release['revoked_at']),
+              }),
+              style: context.type.bodySmall,
+            ),
+            QuoteText('${release['revoked_reason']}'),
+          ],
+          if (stands && desk.mayTakeBack)
+            ActRow([
+              RecordAct.asking(t('takeBack'), () => takeBackSheet(context, desk, words, release)),
             ]),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

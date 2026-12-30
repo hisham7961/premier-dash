@@ -90,7 +90,7 @@ const about = computed(() => [
 .lanes__key .lanes__late::before { background: var(--amber); }
 .lane__off { display: block; }
 .lanes ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-.lanes li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 11rem); align-items: center; gap: 0 var(--space-5); padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
+.lanes li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 11rem); align-items: center; gap: 0 var(--space-5); padding-block: var(--space-4); }
 .lane__who { min-width: 0; }
 .lane__who strong { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .lane__who small, .lane__told, .lane__found small { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

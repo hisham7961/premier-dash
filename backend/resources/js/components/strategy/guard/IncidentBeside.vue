@@ -39,5 +39,5 @@ const groups = computed(() => [...new Set(props.incident.connected.map(({ how })
 .beside + .beside { margin-block-start: var(--space-4); }
 .beside h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .beside ul { margin: 0; padding: 0; list-style: none; }
-.beside li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); border-block-start: 1px solid var(--line); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.beside li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
 </style>
