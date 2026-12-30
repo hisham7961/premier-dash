@@ -6,6 +6,17 @@ export const TONES = { looking: 'info', looked: 'warning', taking: 'info', taken
 
 export const isUnderWay = (file) => ['looking', 'taking', 'undoing'].includes(file?.state.key);
 
+/** How a file is drawn: taken in is whole, taken back or never taken in is broken, and the rest waits. */
+export const LOOKS = { taken: 'in', undone: 'back', let_go: 'back' };
+
+/** The sources as they want a hand: one whose file waits, then by how far it is brought, then those whose files name no days, and last what nothing came for. */
+export function byReach(sources, files) {
+    const waits = new Set(files.filter(({ state }) => ['looked', 'stopped'].includes(state.key)).map(({ source }) => source?.id));
+    const rank = (one) => (waits.has(one.id) ? 0 : one.covered_to ? 1 : one.has_files ? 2 : 3);
+
+    return [...sources].sort((one, other) => rank(one) - rank(other) || String(one.covered_to ?? '').localeCompare(String(other.covered_to ?? '')));
+}
+
 const FIGURES = ['money', 'rate', 'quantity', 'decimal', 'integer'];
 
 export const isFigure = ({ type }) => FIGURES.includes(type);

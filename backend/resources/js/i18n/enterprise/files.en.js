@@ -17,8 +17,12 @@ export default {
     history: {
         title: 'Files', none: 'No file has been brought for this company yet.', more: 'Show older files', name: 'File', about: 'About', holds: 'Holds', days: 'Days', rows: 'Rows', state: 'State', when: 'Brought', fresh: { one: '1 new', other: '{n} new' }, refused: { one: '1 left out', other: '{n} left out' },
     },
+    reach: { of: { one: 'of 1 source has a file taken in', other: 'of {n} sources have a file taken in' }, noDays: 'Names no days: the day it was brought', today: 'Today', every: 'Every source' },
+    next: { last: 'Last taken in', title: 'To be brought next', look: 'See what it holds' },
+    tables: 'What tables say',
     templates: { title: 'Empty tables to fill in', note: 'Fill one in and bring it. Its columns are understood at once.', kind: 'Kind of table', get: 'Download' },
     shapes: {
+        many: { one: '1 table, read without asking again', other: '{n} tables, read without asking again' },
         title: 'Tables that are understood', note: 'Files with these columns are read without asking again.', none: 'No table has been explained yet.', version: 'Version {n}', by: 'Confirmed by {name} on {day}', end: 'Ask again next time', endTitle: 'Ask about "{name}" again?', endBody: 'What was taken in by it stays. The next file with these columns has to be explained anew.', ended: 'It will be asked again.',
     },
     file: {

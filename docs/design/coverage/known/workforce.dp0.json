@@ -1,0 +1,49 @@
+{
+  "reasons": [
+    {
+      "page": "^workforce\\.quality\\.rules$",
+      "what": "العروض المحفوظة|\"المكتب\" \\(choice\\)|\"name\":\"Written by the tour to be compared\"",
+      "why": "Both stand in the head: the office is chosen in the bar over the page, and the star beside the search opens the saved views. The tour was at another address when it looked for them in this one window; the English window found both."
+    },
+    {
+      "page": "^workforce\\.quality\\.rules$",
+      "what": "عرض الكل|عرض أقل|Show all|Show less|\"الفحوص\"|\"Checks\"|\"الفحص\"|\"Check\"|إن لم يُجتز|If it does not hold",
+      "why": "The twenty-one checks were a table of ten with a button for the others. They stand now all at once in three columns by how much each weighs, and under each weight who may pass over it, so there is nothing to unfold and no column to name."
+    },
+    {
+      "page": "^workforce\\.quality\\.rules$",
+      "what": "^(20|15|25)%",
+      "why": "How many are drawn for a second look is the same for every kind of work, so it was said five times one below the other. It is said once under each risk, with a bar as long as the share."
+    },
+    {
+      "page": "^workforce\\.settings$",
+      "what": "\"(المكاتب|Offices)\"|ترى الشركات|You see the companies|شركة واحدة|One company|لم يُفتح|Not opened",
+      "why": "Offices are doors on a corridor: an open office an open door, a group a double one. The five companies without an office stand in their own piece below, under that heading, each with the act that opens it; what the columns said is said by the door, its word and the heading."
+    },
+    {
+      "page": "^workforce\\.settings$",
+      "what": "PUT /workforce/center/switch",
+      "why": "The whole center is turned off in the piece at the head of the page, which asks for a reason as before. The tour pressed the first button with that word, and the doors with theirs come first in the page."
+    },
+    {
+      "page": "^workforce\\.trail$",
+      "what": "\"(سجل الإجراءات|Trail)\"|\"(متى|When|بشأن|About|ما تغيّر|What changed)\"",
+      "why": "The trail is a score: a line for each person, their acts as notes on it by the hour, and under a day all of them in words with the time and what became different. The day is a heading over its acts instead of a column that repeats it."
+    },
+    {
+      "page": "^workforce\\.trail$",
+      "what": "\\((date|choice)\\)$|POST /workforce/offices/1/views",
+      "why": "In a hand the choices and the two days stand together behind the button of choices over the trail, so that the acts come first; one press shows them. A saved view keeps the name of the page it was saved on, which is this one."
+    },
+    {
+      "page": "^workforce\\.quality\\.rules$",
+      "what": "^GET /workforce/(offices/1/search|mine/look)\\?.*by a press$",
+      "why": "The search of the office opens from the sign beside the pages and asks once a word is typed; in this window the tour opened it and typed none."
+    },
+    {
+      "page": "^workforce\\.trail$",
+      "what": "إجمالاً",
+      "why": "How many acts the choice leaves was a total at the foot of the table. It leads the page now as the figure of the score: chosen by messages it read 8 where it was looked at."
+    }
+  ]
+}
