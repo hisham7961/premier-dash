@@ -179,6 +179,7 @@ function record(direction, rule = null) {
 }
 
 const takeOut = (row) => dialog.ask({
+    about: row.name,
     title: t('legal.filing.adjustments.takeOut'),
     action: t('legal.filing.adjustments.takeOut'),
     body: t('legal.filing.adjustments.takeOutBody'),
