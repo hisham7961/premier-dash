@@ -90,7 +90,7 @@ const parts = computed(() => props.groups.map((group) => ({ ...group, rows: grou
 .ask__act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 @media (min-width: 900px) {
     /* The same measures in every row, so that a column can be read down. */
-    .ask { grid-template-columns: minmax(0, 1fr) 18rem 8.5rem; align-items: start; }
+    .ask { grid-template-columns: minmax(0, 1fr) 21rem 8.5rem; align-items: start; }
     .ask__act { justify-content: flex-end; }
 }
 </style>

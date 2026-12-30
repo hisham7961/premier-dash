@@ -4,7 +4,7 @@ import { computed, watch } from 'vue';
 import ActForm from '../ActForm.vue';
 import { expansion as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
-import { inLanguage } from '../../../lib/legalRisk.js';
+import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
 import { placesByCoverage } from '../../../lib/legalPlaces.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useLegalEntityStore } from '../../../stores/legalEntities.js';
@@ -87,6 +87,7 @@ function send({ title, title_ar, legal_entity_id: company, jurisdiction_ids, rep
   <ActForm
     :open="open"
     size="lg"
+    :about="study ? nameIn(inLanguage(locale, study.title, study.title_ar)) : null"
     :title="t(study ? 'legal.expansion.form.change' : 'legal.expansion.start')"
     :action="t(study ? 'legal.expansion.form.saveVersion' : 'legal.expansion.form.save')"
     :body="t(study ? 'legal.expansion.form.changeNote' : 'legal.expansion.form.intro')"

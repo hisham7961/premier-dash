@@ -41,7 +41,7 @@ class _PartOfPlaceState extends State<PartOfPlace> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.five),
+          padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
           child: Semantics(
             expanded: _isOpen,
             child: EntryRow(
@@ -56,7 +56,7 @@ class _PartOfPlaceState extends State<PartOfPlace> {
           widget.child,
           if (widget.act case (final words, final press)?)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.five, 0, Space.five, Space.four),
+              padding: EdgeInsets.fromLTRB(Tile.room.left, 0, Tile.room.right, Space.four),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Act(words, onPressed: press),

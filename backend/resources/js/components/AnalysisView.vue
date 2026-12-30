@@ -447,7 +447,7 @@ function onSort(event) {
     max-width: 100%;
 }
 .conditions dt {
-    font-weight: 500;
+    font-weight: var(--weight-word);
     /* "Calculated on" is two words in Arabic, and at 390px the flex row squeezed the label
        until it broke between them — a lone "على" under "محسوب", reading as a stray word in
        the sentence beside it. The label never wraps; the value does. */

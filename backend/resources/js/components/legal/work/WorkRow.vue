@@ -155,7 +155,7 @@ const finished = computed(() => {
 .work__line a { color: var(--text-2); }
 .work__holder { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .work__holder--none { color: var(--watch); }
-.work__detail { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.work__detail { max-width: 46rem; text-wrap: pretty; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .work__when { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .work__steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 @media (max-width: 719px) {
