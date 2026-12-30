@@ -8,20 +8,22 @@
  */
 import { computed, ref } from 'vue';
 import AdvisorTabs from '../../components/legal/advisors/AdvisorTabs.vue';
-import DataTable from '../../components/DataTable.vue';
-import FactList from '../../components/legal/FactList.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import FigureText from '../../components/ui/FigureText.vue';
+import HoldsAlong from '../../components/legal/advisors/HoldsAlong.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LinkOnce from '../../components/legal/LinkOnce.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import OpenableName from '../../components/OpenableName.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { asWritten, inLocale, inOneLine } from '../../lib/bilingual.js';
 import { counted } from '../../lib/legalRisk.js';
-import { ENGAGEMENT_TONES, INVITATION_TONES } from '../../lib/advice.js';
 import { formatDate, formatDateTime } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalAdvisers as api } from '../../api/endpoints.js';
@@ -38,40 +40,44 @@ const name = (row) => inLocale(row, 'name', locale.value);
 
 /** An engagement that stands or is about to. What is over is on the adviser's own page. */
 const current = ({ engagements }) => engagements.filter(({ state }) => ['standing', 'not_begun'].includes(state));
-const engagements = computed(() => people.value.flatMap(current));
-const sum = (what) => engagements.value.reduce((all, { waiting }) => all + waiting[what], 0);
-const askedOfUs = computed(() => sum('requests'));
-const facts = computed(() => [
-    { key: 'reviews', label: t('legal.adviser.lead.reviews'), value: tn('legal.adviser.questions', sum('reviews')), sentence: true },
-    { key: 'engaged', label: t('legal.adviser.lead.engaged'), value: tn('legal.adviser.engagements', engagements.value.filter(({ state }) => state === 'standing').length), sentence: true },
-]);
+const engaged = computed(() => people.value.flatMap((person) => current(person).map((one) => ({ ...one, person }))).sort((a, b) => (a.until < b.until ? -1 : 1)));
+const standing = computed(() => engaged.value.filter(({ state }) => state === 'standing').length);
 
-const columns = computed(() => [
-    { key: 'who', label: t('legal.adviser.who'), primary: true, prose: true },
-    { key: 'engaged', label: t('legal.adviser.engagedFor'), prose: true },
-    { key: 'waiting', label: t('legal.adviser.waiting'), prose: true },
-    { key: 'account', label: t('legal.adviser.account') },
-]);
 const open = (row) => ({ name: 'legal.advisor', params: { advisor: row.id } });
 const toEngagement = (one) => ({ name: 'legal.engagement', params: { entity: one.entity.id, engagement: one.id } });
 
-const waits = (row) => {
-    const those = current(row);
-    const reviews = those.reduce((all, { waiting }) => all + waiting.reviews, 0);
-    const requests = those.reduce((all, { waiting }) => all + waiting.requests, 0);
+/** Each engagement along its days, the first to end first. An account that was stopped keeps its engagement and opens nothing. */
+const along = computed(() => engaged.value.map((one) => ({
+    key: one.id,
+    name: one.person.name,
+    to: open(one.person),
+    under: inOneLine([name(one.discipline_label), name(one.entity)], locale.value),
+    underTo: toEngagement(one),
+    note: one.person.active ? null : t('legal.adviser.blocked'),
+    from: one.from,
+    until: one.until,
+    looks: one.state,
+    says: one.state === 'standing' ? null : name(one.state_label),
+})));
 
-    return [
-        requests > 0 && { text: tn('legal.adviser.waitsForUs', requests), ours: true },
-        reviews > 0 && { text: tn('legal.adviser.waitsForThem', reviews), ours: false },
-    ].filter(Boolean);
-};
-/** An account in use says nothing about itself. */
-const account = (row) => {
-    if (!row.active) return { label: t('legal.adviser.blocked'), tone: 'warning' };
-    if (row.invitation === null || row.invitation.state === 'accepted') return null;
+/** What waits, by the engagement it waits under: what they ask of us, and what we asked them. */
+const waits = (what) => {
+    const rows = engaged.value.filter(({ waiting }) => waiting[what] > 0).map((one) => ({ key: one.id, name: one.person.name, under: name(one.entity), count: one.waiting[what], to: toEngagement(one) })).sort((a, b) => b.count - a.count);
 
-    return { label: inLocale(row.invitation.state_label, 'name', locale.value), tone: INVITATION_TONES[row.invitation.state] };
+    return { rows, count: rows.reduce((all, { count }) => all + count, 0) };
 };
+const ofUs = computed(() => waits('requests'));
+const ofThem = computed(() => waits('reviews'));
+
+/** Everybody who does nothing for us today, with what is so about their account. An account in use says nothing about itself. */
+const idle = computed(() => people.value.filter((row) => current(row).length === 0).map((row) => ({
+    row,
+    account: !row.active ? t('legal.adviser.blocked') : row.invitation === null || row.invitation.state === 'accepted' ? null : inLocale(row.invitation.state_label, 'name', locale.value),
+    isDue: row.active && ['expired', 'ended'].includes(row.invitation?.state),
+    until: row.active && row.invitation?.state === 'open' ? t('legal.adviser.untilWhen', { date: formatDate(row.invitation.expires_at, locale.value) }) : null,
+})));
+/** In use, and nobody has said that it is theirs: nothing of theirs counts as signed. */
+const unsure = computed(() => people.value.filter((row) => row.active && !row.vouched && (row.invitation === null || row.invitation.state === 'accepted')));
 
 /* ── Inviting ──────────────────────────────────────────────────────────────────────────── */
 
@@ -104,49 +110,62 @@ const invite = () => ({
     </template>
     <AdvisorTabs />
 
-    <ResourceState :resource="list" :rows="6">
+    <ResourceState :resource="list">
+      <template #coming="{ state, closed }"><PageComing :state="state" :told="closed" form="step" @retry="list.load()" /></template>
       <NothingYet v-if="people.length === 0" :text="t('legal.adviser.none')" />
       <template v-else>
-        <LeadFigure
-          :label="t('legal.adviser.lead.requests')"
-          :metric="askedOfUs > 0 ? counted(askedOfUs) : null"
-          :statement="askedOfUs > 0 ? null : t('legal.adviser.lead.nothing')"
-          kind="count"
+        <LeadArea
+          form="step" :label="t('legal.adviser.lead.engaged')" kind="count" :rows="[170, 150]"
+          :metric="engaged.length > 0 ? counted(standing) : null" :statement="engaged.length > 0 ? null : t('legal.adviser.lead.nobody')"
+          :finding="ofUs.count === 0 ? t('legal.adviser.lead.nothing') : null"
         >
-          <FactList :facts="facts" />
-        </LeadFigure>
+          <HoldsAlong v-if="along.length > 0" :items="along" :today="meta.today" :label="t('legal.adviser.tabs.engagements')" />
+          <template v-if="ofUs.count > 0" #beside="{ grips }">
+            <Tile rank="signal" :title="t('legal.adviser.lead.requests')" :grips="grips" :wide="12">
+              <div class="waits__top"><FigureText class="waits__count" :metric="counted(ofUs.count)" kind="count" /><DotCount :count="ofUs.count" :lines="1" large /></div>
+              <ul class="waits">
+                <li v-for="one in ofUs.rows" :key="one.key">
+                  <OpenableName :to="one.to" class="waits__to"><bdi>{{ one.name }}</bdi></OpenableName>
+                  <span v-if="ofUs.rows.length > 1" class="waits__how">{{ isolateFigures(tn('legal.adviser.askedCount', one.count)) }}</span>
+                  <span class="waits__under">{{ one.under }}</span>
+                </li>
+              </ul>
+            </Tile>
+          </template>
+          <template v-if="ofThem.count > 0" #others>
+            <Tile hue="sky" :title="t('legal.adviser.lead.reviews')" :wide="12">
+              <div class="waits__top"><FigureText class="waits__count" :metric="counted(ofThem.count)" kind="count" /><DotCount :count="ofThem.count" :lines="1" large /></div>
+              <ul class="waits">
+                <li v-for="one in ofThem.rows" :key="one.key">
+                  <OpenableName :to="one.to" class="waits__to"><bdi>{{ one.name }}</bdi></OpenableName>
+                  <span v-if="ofThem.rows.length > 1" class="waits__how">{{ isolateFigures(tn('legal.adviser.questions', one.count)) }}</span>
+                  <span class="waits__under">{{ one.under }}</span>
+                </li>
+              </ul>
+            </Tile>
+          </template>
+        </LeadArea>
 
-        <PageSection :title="t('legal.adviser.everybody')" framed>
-          <DataTable :columns="columns" :rows="people" :row-to="open">
-            <template #cell-who="{ row }">
-              <router-link :to="open(row)" class="name" @click.stop><bdi>{{ row.name }}</bdi></router-link>
-              <span v-if="row.role" class="under">{{ name(row.role) }}</span>
-            </template>
-            <template #cell-engaged="{ row }">
-              <span v-if="current(row).length === 0" class="quiet">{{ t('legal.adviser.notEngaged') }}</span>
-              <span v-else class="stack">
-                <span v-for="one in current(row)" :key="one.id">
-                  <router-link :to="toEngagement(one)" class="link" @click.stop><bdi>{{ name(one.entity) }}</bdi></router-link>
-                  <StatusChip v-if="one.state !== 'standing'" :tone="ENGAGEMENT_TONES[one.state]" :label="name(one.state_label)" />
-                  <span class="under">{{ isolateFigures(t('legal.adviser.untilDay', { field: name(one.discipline_label), date: formatDate(one.until, locale) })) }}</span>
-                </span>
-              </span>
-            </template>
-            <template #cell-waiting="{ row }">
-              <span v-if="waits(row).length > 0" class="stack">
-                <span v-for="line in waits(row)" :key="line.text" :class="line.ours ? 'ours' : 'quiet'">{{ isolateFigures(line.text) }}</span>
-              </span>
-              <span v-else class="quiet" aria-hidden="true">—</span>
-            </template>
-            <template #cell-account="{ row }">
-              <StatusChip v-if="account(row)" :tone="account(row).tone" :label="account(row).label" />
-              <span v-else class="quiet">
-                {{ t('legal.adviser.inUse') }}
-                <span v-if="!row.vouched" class="under">{{ t('legal.adviser.vouch.missing') }}</span>
-              </span>
-            </template>
-          </DataTable>
-        </PageSection>
+        <TileGrid v-if="idle.length + unsure.length > 0">
+          <Tile v-if="idle.length > 0" :title="t('legal.adviser.notEngaged')" :wide="unsure.length > 0 ? 6 : 12">
+            <ul class="people">
+              <li v-for="one in idle" :key="one.row.id">
+                <OpenableName :to="open(one.row)" class="people__to"><bdi>{{ one.row.name }}</bdi></OpenableName>
+                <span v-if="one.account" class="people__is" :class="{ 'people__is--due': one.isDue }">{{ one.account }}</span>
+                <span v-if="one.row.role || one.until" class="people__under">{{ isolateFigures(inOneLine([one.row.role && name(one.row.role), one.until], locale)) }}</span>
+              </li>
+            </ul>
+          </Tile>
+          <Tile v-if="unsure.length > 0" :title="t('legal.adviser.vouch.missingAll')" :wide="idle.length > 0 ? 6 : 12">
+            <ul class="people">
+              <li v-for="row in unsure" :key="row.id">
+                <OpenableName :to="open(row)" class="people__to"><bdi>{{ row.name }}</bdi></OpenableName>
+                <span v-if="row.role" class="people__under">{{ name(row.role) }}</span>
+              </li>
+            </ul>
+            <template #foot><p class="people__why">{{ t('legal.adviser.vouch.missingWhy') }}</p></template>
+          </Tile>
+        </TileGrid>
       </template>
     </ResourceState>
 
@@ -162,15 +181,18 @@ const invite = () => ({
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
-.name:hover { text-decoration: underline; }
-.link { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.link + .chip { margin-inline-start: var(--space-2); }
-.stack { display: inline-grid; gap: var(--space-2); }
-.quiet { color: var(--text-muted); }
-.ours { font-weight: 500; color: var(--warning-text); }
-@media (max-width: 640px) {
-    .stack { justify-items: end; text-align: end; }
-}
+.waits__top { display: flex; align-items: center; gap: var(--space-4); }
+.waits__count { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.waits, .people { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.waits { margin-block-start: auto; padding-block-start: var(--space-3); }
+.waits li, .people li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--space-4); }
+.waits__to, .people__to { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+:is(.waits__to, .people__to):hover { text-decoration: underline; text-underline-offset: 3px; }
+.waits__how { font-size: var(--type-1); font-weight: var(--weight-name); }
+.waits__under { grid-column: 1; font-size: var(--type-1); line-height: var(--leading-body); }
+.people__is { font-size: var(--type-1); font-weight: var(--weight-name); }
+.people__is--due { color: var(--amber-ink); }
+.people__under, .people__why { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.people__under { grid-column: 1; }
+.people__why { margin: 0; }
 </style>

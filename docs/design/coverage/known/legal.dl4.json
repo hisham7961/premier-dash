@@ -171,6 +171,101 @@
    "page": "^legal\\.product-file$",
    "what": "^the column \"(النوع|الكمية)\" of the table \"قيود الاستيراد\"",
    "why": "One limit is a short piece: its quantity large, its kind beside it, the rule and its days under it."
+  },
+  {
+   "page": "^legal\\.product-recall$",
+   "what": "^\"?(المنتج|Product)\"?$",
+   "why": "The product stands by its name under the days of the case, over the reason it was opened for; its name needs no label there."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^\"?المنتج\"?$",
+   "why": "The product stands by its name under how serious the harm is, in the first piece."
+  },
+  {
+   "page": "(^legal\\.product-recall$|^legal\\.product-report$)",
+   "what": "^\"(المصنّعون والمواقع|Makers and sites)\" to /legal/products/parties$",
+   "why": "A record leads back to its list, and the four lists of products stand as tabs over that list, one press away."
+  },
+  {
+   "page": "^legal\\.product-recall$",
+   "what": "^the column \"المهمة\" of the table \"الإجراءات التصحيحية\"$",
+   "why": "Corrective work is a short list: the task is the line itself, its person and its day under it."
+  },
+  {
+   "page": "^legal\\.product-recall$",
+   "what": "^\"سحب\"$",
+   "why": "The act of each draft names the draft it takes back; it stands under the words of that draft."
+  },
+  {
+   "page": "^legal\\.product-recall$",
+   "what": "^يبقى النص ضمن الحالة ولا يجوز استخدامه بعد ذلك",
+   "why": "It is said in the dialog that takes a draft back, which opens from the act that names the draft."
+  },
+  {
+   "page": "^legal\\.product-recall$",
+   "what": "^POST /legal/product-recalls/\\d+/letters",
+   "why": "The act is at the foot under what is not recorded yet and still asks for the letter; the tour did not press it under its new place. Pressed by hand on the page of the recall."
+  },
+  {
+   "page": "^legal\\.product-recalls$",
+   "what": "^\"الحالة\" \\(button\\)$",
+   "why": "The names over the drawing of the ways sort the register: by how far a case came, or by the day it was opened."
+  },
+  {
+   "page": "^legal\\.product-recalls$",
+   "what": "^the column \"(الحالة|العنوان|المنتج)\" of the table \"حالات الاسترداد\"$",
+   "why": "Each recall is a row of the drawing: its title and product are its name, and its state is the station it has reached."
+  },
+  {
+   "page": "^legal\\.product-recalls$|^legal\\.product-report$",
+   "what": "^\"النوع \\*\" \\(choice\\)$",
+   "why": "The two kinds are cards with what each means in the same dialog, and one of them has to be chosen."
+  },
+  {
+   "page": "^legal\\.product-recalls$",
+   "what": "was called \"a row\"",
+   "why": "The arrow in the corner of the piece leads to the recall it is about."
+  },
+  {
+   "page": "^legal\\.product-recalls$",
+   "what": "^GET /legal/product-recalls/\\d+",
+   "why": "The recall is read when its page is opened; the row leads there."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^POST /legal/product-recalls",
+   "why": "The kind is a card and no menu, and the tour fills no cards, so the dialog waited for one. Opened by hand from the report: product, reason, markets and batches are there."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^POST /legal/product-adverse-events/\\d+/corrections",
+   "why": "The dialog of a correction stands with all its fields, opened by hand; it is sent only once a reason is given."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^(مسجَّل|تاريخ البلاغ|تاريخ الحدوث)$",
+   "why": "The way of the report has them as stations: when the harm happened, when it was told, and where it stands now."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^(السوق، والدفعة، وتاريخ الحدوث|Market, Batch, Happened)$",
+   "why": "Market, batch and day each stand in their own place in the first piece and say there that nothing is recorded."
+  },
+  {
+   "page": "^legal\\.product-reports$",
+   "what": "^\"(الدفعة|المتضرر|اسم المُبلِّغ|وسيلة التواصل)\" \\((long )?text\\)$",
+   "why": "These four may be left empty and stand behind one line of the dialog that names all four; a press opens them."
+  },
+  {
+   "before": "تاريخ البلاغ",
+   "after": "أُبلغ عنه",
+   "why": "The day it was told is a station of the way of the report and carries the name of the station."
+  },
+  {
+   "before": "تاريخ الحدوث",
+   "after": "حدث الضرر",
+   "why": "The day of the harm is the first station of the way and carries its name."
   }
  ]
 }

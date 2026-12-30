@@ -8,7 +8,7 @@ import ResultValue from './ResultValue.vue';
 import Tile from '../../layout/Tile.vue';
 import Untold from '../../ui/Untold.vue';
 import { formatDate } from '../../../lib/format.js';
-import { inLocale, saidIn } from '../../../lib/bilingual.js';
+import { inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { tableOf } from '../../../lib/workforce/resultSays.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -28,18 +28,21 @@ const kindOf = (kind) => t(`workforce.work.result.sourceKind.${kind}`, {}, '') |
 const drawn = computed(() => props.tables.map((table) => tableOf(table, locale.value, props.reasons)));
 const day = (value) => formatDate(value, locale.value);
 /** The day most of them hold for is said once; one of another day keeps its own. */
-const usual = computed(() => { const days = props.figures.map(({ as_of: at }) => at); return days.length > 1 && days.every((one) => one && one === days[0]) ? days[0] : null; });
+const ofAll = (days) => (days.length > 1 && days.every((one) => one && one === days[0]) ? days[0] : null);
+const usual = computed(() => ofAll(props.figures.map(({ as_of: at }) => at)));
+const usualBefore = computed(() => (usual.value ? ofAll(props.figures.filter(({ was }) => was).map(({ was }) => was.as_of)) : null));
+const period = computed(() => (usual.value ? isolateFigures(inOneLine([`${word('asOf')} ${day(usual.value)}`, usualBefore.value ? `${word('before').toLocaleLowerCase('en')} ${day(usualBefore.value)}` : null].filter(Boolean), locale.value)) : null));
 </script>
 
 <template>
-  <Tile :title="title" :period="usual ? isolateFigures(`${word('asOf')} ${day(usual)}`) : null" :wide="12">
+  <Tile :title="title" :period="period" :wide="12">
     <div class="part">
       <ul v-if="figures.length > 0" class="part__figures">
         <li v-for="one in figures" :key="one.id">
           <span class="part__name">{{ isolateFigures(saidIn(one.label, locale)) }}</span>
           <span class="part__value big"><ResultValue :value="one" /></span>
           <Pair v-if="one.was" :now="one.value" :before="one.was.value" :hue="one.hue" :open="one.estimated" />
-          <small v-if="one.was">{{ word('before') }} <ResultValue :value="one.was" /></small>
+          <small v-if="one.was">{{ word('before') }} <ResultValue :value="one.was" />{{ ' ' }}<span v-if="one.was.as_of && !usualBefore">{{ isolateFigures(day(one.was.as_of)) }}</span></small>
           <small v-if="one.as_of && !usual">{{ isolateFigures(`${word('asOf')} ${day(one.as_of)}`) }}</small>
           <small v-if="one.said">{{ isolateFigures(inLocale(one.said, 'text', locale)) }}</small>
         </li>

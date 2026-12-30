@@ -6,6 +6,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import ActDialog from '../ActDialog.vue';
+import FoldedPart from '../FoldedPart.vue';
 import NothingYet from '../NothingYet.vue';
 import ResourceState from '../../ResourceState.vue';
 import TickList from '../TickList.vue';
@@ -61,6 +62,16 @@ const setAreas = (areas) => {
     chosen.value = true;
     asked.value.areas = areas;
 };
+
+/** What is withheld as it stands now and whether a file is handed over, in one line, so that nobody has to open it to know. */
+const closed = computed(() => {
+    const withheld = props.meta.choices.categories.filter(({ key }) => !asked.value.opens?.includes(key)).map((row) => inLocale(row, 'name', locale.value));
+
+    return [
+        withheld.length > 0 ? t('legal.adviser.engage.closedNow', { what: formatList(withheld, locale.value) }) : t('legal.adviser.nothingClosed'),
+        t(`legal.adviser.engage.${asked.value.copies === 'yes' ? 'mayCopy' : 'readOnly'}`),
+    ].join(' ');
+});
 
 const missing = computed(() => [
     [asked.value.adviser_id, 'who'], [asked.value.discipline, 'field'], [asked.value.purpose?.trim(), 'purpose'],
@@ -120,11 +131,15 @@ async function send() {
           </UiField>
         </div>
         <TickList :model-value="asked.areas" :legend="t('legal.adviser.engage.parts')" :hint="hint('partsHint', meta.choices.areas)" :options="ticks(meta.choices.areas)" @update:model-value="setAreas" />
-        <TickList v-model="asked.opens" :legend="t('legal.adviser.engage.kinds')" :hint="hint('kindsHint', meta.choices.categories)" :options="ticks(meta.choices.categories)" />
-        <p v-if="asked.opens.includes('accounting')" class="note">{{ inLocale(meta.notes.accounts, 'text', locale) }}</p>
-        <UiField :label="t('legal.adviser.engage.copies')" for-id="engage-copies" :hint="hint('copiesHint', [{ key: 'copies' }], 'noCopies')">
-          <UiSelect id="engage-copies" v-model="asked.copies" :options="[{ value: 'no', label: t('legal.adviser.engage.readOnly') }, { value: 'yes', label: t('legal.adviser.engage.mayCopy'), disabled: beyondThem('copies') }]" />
-        </UiField>
+        <FoldedPart :label="t('legal.adviser.engage.closed')" :says="closed">
+          <div class="within">
+            <TickList v-model="asked.opens" :legend="t('legal.adviser.engage.kinds')" :hint="hint('kindsHint', meta.choices.categories)" :options="ticks(meta.choices.categories)" />
+            <p v-if="asked.opens.includes('accounting')" class="note">{{ inLocale(meta.notes.accounts, 'text', locale) }}</p>
+            <UiField :label="t('legal.adviser.engage.copies')" for-id="engage-copies" :hint="hint('copiesHint', [{ key: 'copies' }], 'noCopies')">
+              <UiSelect id="engage-copies" v-model="asked.copies" :options="[{ value: 'no', label: t('legal.adviser.engage.readOnly') }, { value: 'yes', label: t('legal.adviser.engage.mayCopy'), disabled: beyondThem('copies') }]" />
+            </UiField>
+          </div>
+        </FoldedPart>
         <p v-if="meta.needs_a_second_person" class="note">{{ t('legal.adviser.engage.second') }}</p>
       </template>
     </ResourceState>
@@ -133,6 +148,7 @@ async function send() {
 
 <style scoped>
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-3); }
+.within { display: grid; gap: var(--space-4); }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .invite { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>
