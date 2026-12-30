@@ -10,6 +10,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Opened from the lime piece of a finding at 390 in Arabic: a sheet with the wish first, then who takes it with nobody yet as its usual value, then the day. Over the buttons it says that the request becomes a task and nothing goes to Odoo."
     }
   },
   "file:ClosingDocument.download": {
@@ -33,6 +38,11 @@
       "by": "dc0",
       "on": "2026-12-30",
       "words": "dc0, 2026-12-30: both documents of the invented world were downloaded by their names and opened"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Fetched from a closing over its own address it comes back as the text that was handed in, under its own type and with nothing put around it."
     }
   },
   "file:ClosingFigures.taxWorkingPaper": {
@@ -90,6 +100,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Three fields one under another in a sheet that leaves the finding dimly in sight behind it. Only the first is marked as needed, and its button stays quiet until something is written in it."
     }
   },
   "part:legal/audit/AuditOutcomes": {
@@ -101,6 +116,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Under 990 open findings the checks stand by how grave they are, the two that should not wait first with their bars, and what could not be looked at stands beside them under the sentence that this does not make it sound."
     }
   },
   "part:legal/audit/ChecksSkyline": {
@@ -112,6 +132,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Forty-one checks from the coral pair over the amber hill with its 371 at the peak to the flat blue ones that found nothing and the hatched three at the end. The highest of each colour has its number, the key counts every kind."
     }
   },
   "part:legal/audit/FactValue": {
@@ -123,6 +148,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "In the comparison of the quarters the tax recorded and the tax by the rule stand as amounts with two places and AED quiet beside them; the date of a finding is a day of the reader's language in both tongues."
     }
   },
   "part:legal/audit/FinishRequest": {
@@ -156,6 +186,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The check asked for a company without such findings answers in one quiet line that none of them is open, right under its three states, with no picture and no button that leads nowhere."
     }
   },
   "part:legal/audit/PeriodCells": {
@@ -167,6 +202,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Seven quarters from left to right: four hatched ones that no rule reaches, then three with what was recorded in blue beside what the rule asks in hatched amber. The three and the four are the same numbers the lead says."
     }
   },
   "part:legal/audit/ReasonList": {
@@ -178,6 +218,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Four quarters of 2025 share one reason and it is said once under their names, that no approved version of the rule holds for them, and that this does not call them sound."
     }
   },
   "part:legal/audit/RequestList": {
@@ -233,6 +278,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The coral piece gripped into the lead names two checks with 15 and 2 in large figures and nothing else, so the way to the bank statement is the second thing read after the total."
     }
   },
   "part:legal/closing/CheckCells": {
@@ -244,6 +294,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Six cells in one row for a company with its own books: one coral with two found, one hatched because it has no invoices, four blue. Each says its result in words under its name; at 390 the cells stand upright in two rows of columns beside their words."
     }
   },
   "part:legal/closing/CheckEvidence": {
@@ -266,6 +321,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "The check with two findings lies open with its 14,300 and its rows, the one that had nothing to look at says why in a sentence, and the four without findings do not lengthen the page."
     }
   },
   "part:legal/closing/ClosingTabs": {
@@ -277,6 +337,11 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dc0",
+      "on": "2026-12-30",
+      "words": "Two words under a fine line, the periods and who closes the books, the open one underlined. They are quieter than the pills of the centre over them, so the two rows are not taken for each other."
     }
   },
   "web:legal.audit": {

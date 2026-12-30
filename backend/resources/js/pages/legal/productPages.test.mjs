@@ -75,9 +75,11 @@ test('a product nobody opened a file for is not recorded anywhere, and that is n
 
     assert.match(text, /Products with a market file\n1/);
     assert.match(text, /83 are not recorded in any market\. That does not mean they may be sold\./);
-    // One product is registered in one of two markets: the other three squares say that nothing is known.
-    assert.equal(times(text, 'Not recorded'), 3);
-    assert.equal(text.match(/^Registered$/gm).length, 1);
+    // One product is registered in one of two markets. The markets looked at are named under the list, and what is not named beside a product is not recorded.
+    assert.match(text, /The markets looked at are Kuwait, Oman\. One that is not named beside a product is not recorded: no file of it is open there, and that is not permission to sell it\./);
+    assert.doesNotMatch(text, /Oman\s*(Registered|Not recorded)/);
+    assert.equal(text.match(/Kuwait\s*Registered$/gm).length, 1);
+    assert.equal(times(text, 'Registered'), 2, 'the word over the count of files, and the one product');
     assert.doesNotMatch(text, /allowed|compliant/i);
 });
 
