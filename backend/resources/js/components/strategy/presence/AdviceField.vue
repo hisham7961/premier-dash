@@ -15,6 +15,8 @@ const near = ref(null);
 const priorities = computed(() => [...new Set(props.items.map(({ priority }) => priority))].sort((one, other) => one - other));
 const cell = (priority, effort) => props.items.filter((one) => one.priority === priority && one.effort === effort);
 const areas = computed(() => [...new Map(props.items.map((one) => [one.area, one.areaName]))].map(([key, name]) => ({ key, name, hue: HUES[key] ?? 'graphite', held: props.items.filter(({ area }) => area === key).length })));
+/** What a ring and a ball say, where both are in the field. */
+const states = computed(() => { const some = [...new Map(props.items.filter(({ state }) => ['proposed', 'taken'].includes(state)).map((one) => [one.state, one.stateName]))]; return some.length > 1 ? some : []; });
 const said = computed(() => props.items.find(({ id }) => id === near.value) ?? null);
 </script>
 
@@ -30,7 +32,7 @@ const said = computed(() => props.items.find(({ id }) => id === near.value) ?? n
       <span class="field__row" />
       <span v-for="effort in efforts" :key="effort.value" class="field__effort">{{ effort.name }}</span>
     </div>
-    <p class="field__says"><template v-if="said"><b>{{ isolateFigures(said.name) }}</b> {{ said.stateName }}</template><template v-else><span v-for="one in areas" :key="one.key" :class="`hue-${one.hue}`"><i aria-hidden="true" />{{ one.name }} <b class="num">{{ one.held }}</b></span></template></p>
+    <p class="field__says"><template v-if="said"><b>{{ isolateFigures(said.name) }}</b> {{ said.stateName }}</template><template v-else><span v-for="one in areas" :key="one.key" :class="`hue-${one.hue}`"><i aria-hidden="true" />{{ one.name }} <b class="num">{{ one.held }}</b></span><span v-for="[state, name] in states" :key="state" class="field__state" :class="{ 'is-open': state === 'proposed' }"><i aria-hidden="true" />{{ name }}</span></template></p>
   </div>
 </template>
 
@@ -48,6 +50,8 @@ const said = computed(() => props.items.find(({ id }) => id === near.value) ?? n
 .field__says b { font-weight: var(--weight-name); color: var(--text); }
 .field__says span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .field__says i { inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--hue); }
+.field__says .field__state i { background: var(--text-2); }
+.field__says .is-open i { background: none; box-shadow: inset 0 0 0 3px var(--text-2); }
 @media (max-width: 560px) { .field__grid { grid-template-columns: repeat(var(--across), minmax(0, 1fr)); } .field__row { grid-column: 1 / -1; } .field__row:empty { display: none; } .field__effort { padding-inline: 0; } .field__cell { padding: var(--space-2); } }
 @media (prefers-reduced-motion: reduce) { .field__cell a { transition: none; } }
 </style>

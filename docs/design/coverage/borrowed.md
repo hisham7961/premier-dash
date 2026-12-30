@@ -30,7 +30,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (30 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
-- paper, `components/strategy/rivals/MatchRows.vue:66`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
+- paper, `components/strategy/rivals/MatchRows.vue:68`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
 - paper, `components/strategy/look/SeenLanes.vue:68`: .lanes__track .is-late lies on ruled paper (23 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (23 lines)
@@ -49,7 +49,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
 - paper, `kit/rows.dart:147`: a line between one row and the next (17 lines)
-- finding, `pages/strategy/fetch/ReadPage.vue:97`: "The last {n} versions" (17 lines)
+- finding, `pages/strategy/fetch/ReadPage.vue:100`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
 - paper, `components/enterprise/opening/OpeningDrawing.vue:283`: .drawn__way section + section has a line of its own (13 lines)
@@ -128,7 +128,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/TaxWithholdingPage.vue:135`: "Tax to hold back" (1 lines)
 - finding, `pages/legal/WhatAppliesPage.vue:109`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/WriteRulePage.vue:233`: "Cases it has to pass" (1 lines)
-- finding, `pages/strategy/fetch/ReadPage.vue:97`: "The last {n} versions" (17 lines)
+- finding, `pages/strategy/fetch/ReadPage.vue:100`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - finding, `pages/SubscriptionsPage.vue:382`: "No movement can be measured yet" (1 lines)
@@ -419,7 +419,7 @@ And 176 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:strategy.readPage`: finding ×1, paper ×1; first pages/strategy/fetch/ReadPage.vue:97
+- `web:strategy.readPage`: finding ×1, paper ×1; first pages/strategy/fetch/ReadPage.vue:100
 - `web:strategy.find`: flow ×1; first components/current/Rose.vue:28
 - `web:strategy.watchlist`: paper ×2; first components/layout/NeedsYou.vue:105
 - `web:strategy.watched`: paper ×1; first components/strategy/look/SeenLanes.vue:68

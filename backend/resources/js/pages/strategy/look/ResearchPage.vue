@@ -6,6 +6,7 @@
  */
 import { computed, ref } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import DotCount from '../../../components/layout/DotCount.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
@@ -102,7 +103,7 @@ const { isSaid, usual } = useUsualState(() => rows.value);
         </Tile>
         <Tile v-else :title="word('newOne')" :wide="12" :grips="grips"><p class="ask__cost">{{ word('mayNotAsk') }}</p></Tile>
       </template>
-      <Tile :title="word('waysTitle')" hue="sky" :wide="12" to="/strategy/sources" :loading="known.data.value === null && known.error.value === null"><p class="ways"><b class="num">{{ count(working) }}</b><span>{{ isolateFigures(word('waysOf', { all: count(searching.length) })) }}</span></p></Tile>
+      <Tile :title="word('waysTitle')" hue="sky" :wide="12" to="/strategy/sources" :loading="known.data.value === null && known.error.value === null"><p class="ways"><b class="num">{{ count(working) }}</b><span>{{ isolateFigures(word('waysOf', { all: count(searching.length) })) }}</span></p><DotCount :count="working" :of="searching.length" :lines="2" /></Tile>
     </Gripping>
 
     <ResearchAsk v-if="mayAsk && known.data.value" :open="isOpen" :known="known.data.value.data" @begun="(id) => router.push(`/strategy/research/runs/${id}`)" />

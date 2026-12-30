@@ -59,7 +59,7 @@ const nothing = computed(() => [one.value.beside_peers.length === 0 ? word('noPe
   <OpenedRecord :resource="channel" :back="word('back')" @back="emit('back')">
     <section class="head">
       <div><h2><bdi>{{ inLocale(one, 'name', locale) ?? one.host }}</bdi></h2><p>{{ labelOf(one.kind, locale) }}. {{ t(`strategy.presence.looks.${look.key}`) }}. <WebLink :address="one.address" /></p></div>
-      <LookNow :place="one.id" />
+      <LookNow v-if="one.rhythm === null" :place="one.id" />
     </section>
     <Tile v-if="one.rhythm === null" rank="lead" :title="word('rhythm')" :wide="12">
       <div class="unread"><span aria-hidden="true" /><p>{{ word('noPosts') }}</p><SaidLines :said="one.why_not_read" /></div>
@@ -75,7 +75,7 @@ const nothing = computed(() => [one.value.beside_peers.length === 0 ? word('noPe
         </Tile>
       </template>
       <template #beside="{ grips }">
-        <Tile rank="signal" :title="word('lastPost')" :wide="12" :grips="grips"><p class="last"><b>{{ isolateFigures(dayOf(one.rhythm.last_on, locale) ?? t('strategy.presence.notKnown')) }}</b><span>{{ isolateFigures(`${word('pause')}: ${tn('strategy.presence.channels.pauseDays', one.rhythm.longest_pause_days)}`) }}</span></p></Tile>
+        <Tile rank="signal" :title="word('lastPost')" :wide="12" :grips="grips"><p class="last"><b>{{ isolateFigures(dayOf(one.rhythm.last_on, locale) ?? t('strategy.presence.notKnown')) }}</b><span>{{ isolateFigures(`${word('pause')}: ${tn('strategy.presence.channels.pauseDays', one.rhythm.longest_pause_days)}`) }}</span></p><template #foot><LookNow :place="one.id" main /></template></Tile>
       </template>
       <Tile :title="word('about')" :wide="12"><FactList :facts="facts" /></Tile>
     </Gripping>

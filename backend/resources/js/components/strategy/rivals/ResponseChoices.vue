@@ -14,6 +14,8 @@ const props = defineProps({
     /** `{ change: 3 }` or `{ outlook: 3 }` */
     about: { type: Object, required: true },
     suppose: { type: Object, default: null },
+    /** The change or the outlook in its own words, for the window that asks lies over it. */
+    said: { type: String, default: null },
 });
 /** `chosen`: with the answer that is on record now. */
 defineEmits(['chosen']);
@@ -45,7 +47,7 @@ const act = (chosen, body) => center.post('/rival-responses', { ...props.about, 
         <li v-for="one in responses" :key="one.key">
           <div class="choices__name"><h3>{{ sentenceOf(one.title, locale) }}</h3><p>{{ sentenceOf(one.what, locale) }}</p></div>
           <p v-for="key in says" :key="key" class="choices__say"><span class="choices__label">{{ word(key) }}</span>{{ isolateFigures(sentenceOf(one[key], locale) ?? '') }}</p>
-          <DecisionBar :acts="actsOn(one)" :act="act" @done="(answer) => $emit('chosen', answer.data)" />
+          <DecisionBar :acts="actsOn(one)" :act="act" :about="said" @done="(answer) => $emit('chosen', answer.data)" />
         </li>
       </ol>
     </div>

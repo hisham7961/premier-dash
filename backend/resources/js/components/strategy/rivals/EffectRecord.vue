@@ -118,7 +118,7 @@ const suppose = [
         </template>
       </SaidRecord>
 
-      <ResponseChoices :about="{ [of]: about.id }" :responses="one.responses" :suppose="supposed" @chosen="$emit('chosen', $event)" />
+      <ResponseChoices :about="{ [of]: about.id }" :responses="one.responses" :suppose="supposed" :said="sentenceOf(about.said, locale)" @chosen="$emit('chosen', $event)" />
       <LawCard v-if="one.law" :standing="one.law.standing" :title="word('law', { country: countryName(one.law.country, locale) })" />
     </template>
   </RecordState>

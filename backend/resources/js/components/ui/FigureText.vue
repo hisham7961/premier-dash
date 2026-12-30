@@ -48,7 +48,7 @@ const code = computed(() => (props.kind === 'money' && props.showCurrency ? prop
 const places = computed(() => props.decimals ?? props.metric?.decimals ?? decimalsOf(amount.value));
 
 function written(value, { decimals = places.value } = {}) {
-    if (props.kind === 'percent') return formatPercent(value, { locale: locale.value, signed: props.signed });
+    if (props.kind === 'percent') return formatPercent(value, { locale: locale.value, signed: props.signed, ...(props.decimals === null ? {} : { decimals: props.decimals }) });
     if (props.kind === 'count') return formatNumber(value, { locale: locale.value, decimals: 0 });
     if (props.kind === 'quantity' || props.kind === 'decimal') return formatNumber(value, { locale: locale.value, decimals: quantityDecimals(value) });
 

@@ -47,7 +47,7 @@ const named = computed(() => { const title = first.value?.title ?? ''; return /^
       <div class="needs__top">
         <div class="needs__kind"><h2 class="needs__name"><UiIcon v-if="first.icon" :name="first.icon" :size="16" />{{ first.kind ?? title }}</h2><strong v-if="first.when"><bdi>{{ first.when }}</bdi></strong></div>
         <p v-if="first.title && !first.figure" class="needs__title" :class="{ 'needs__title--long': first.title.length > 40 }"><RouterLink v-if="openable(first.to)" :to="openable(first.to)"><template v-for="(part, at) in named" :key="at"><wbr v-if="at > 0">{{ part }}</template></RouterLink><template v-for="(part, at) in named" v-else :key="at"><wbr v-if="at > 0">{{ part }}</template></p>
-        <p v-else-if="first.figure" class="needs__figure big"><FigureText :metric="first.figure.metric" :kind="first.figure.kind ?? 'money'" /></p>
+        <p v-else-if="first.figure" class="needs__figure big"><FigureText :metric="first.figure.metric" :kind="first.figure.kind ?? 'money'" :decimals="first.figure.decimals ?? null" /></p>
       </div>
       <div class="needs__under">
         <div class="needs__says">
@@ -66,7 +66,7 @@ const named = computed(() => { const title = first.value?.title ?? ''; return /^
           <!-- A matter under the first keeps its name and its figure: the line is a row of the same register, not a sentence. -->
           <component :is="openable(item.to) ? RouterLink : 'span'" v-bind="openable(item.to) ? { to: openable(item.to) } : {}" class="needs__row">
             <span class="needs__rowName">{{ item.kind ?? item.title }}</span>
-            <span v-if="item.figure" class="needs__rowFigure"><FigureText :metric="item.figure.metric" :kind="item.figure.kind ?? 'money'" /></span>
+            <span v-if="item.figure" class="needs__rowFigure"><FigureText :metric="item.figure.metric" :kind="item.figure.kind ?? 'money'" :decimals="item.figure.decimals ?? null" /></span>
             <span v-else-if="item.when" class="needs__when" :class="{ 'needs__when--late': item.isLate }"><bdi>{{ item.when }}</bdi></span>
           </component>
           <p v-if="item.kind && item.title" class="needs__rowSays">{{ item.title }}</p>

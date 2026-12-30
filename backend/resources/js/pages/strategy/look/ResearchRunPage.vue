@@ -84,6 +84,8 @@ const flow = computed(() => {
         { key: 'found', name: word('finds'), count: count(total), of: total > 0 ? formatList(found.value.map(({ label }) => label), locale.value) : null, beads: one.value.found.flatMap(({ strength, count: n }) => Array(Math.min(12, n)).fill(strength.code)) },
     ];
 });
+/** Finds to read or a search that can be stopped or begun again want a hand; a search that found nothing leaves nothing waiting here. */
+const waits = computed(() => found.value.length > 0 || acts.value.length > 0 || isUnderWay.value);
 const isUnderWay = computed(() => ['waiting', 'running', 'paused'].includes(one.value.state.code));
 
 /** What is so for nearly every step is said once, over them; a step says only what is its own. */
@@ -122,13 +124,14 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
       <Gripping form="step" :rows="[176, 176]" :wide="8">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('way')" :period="one.steps_over < one.steps ? word('steps', { over: count(one.steps_over), all: count(one.steps) }) : null" :wide="12" :grips="grips"><RunFlow :parts="flow" :label="word('way')" /></Tile></template>
         <template #beside="{ grips }">
-          <Tile rank="signal" :title="word('next')" :wide="12" :grips="grips">
+          <Tile :rank="waits ? 'signal' : null" :title="word('next')" :wide="12" :grips="grips">
             <div class="next">
               <p class="next__state">{{ said(one.state, locale) }}</p>
               <p v-if="one.reason">{{ said(one.reason, locale) }}</p>
               <p v-if="one.again_at">{{ isolateFigures(word('againAt', { when: at(one.again_at) })) }}</p>
               <p v-if="found.length === 0">{{ word(isUnderWay ? 'nothingYet' : 'nothingFound') }}</p>
               <UiButton v-else-if="opens('/strategy/finds')" variant="primary" :to="{ path: '/strategy/finds', query: { run_id: String(one.id) } }">{{ word('toFinds') }}</UiButton>
+              <UiButton v-if="!waits && opens('/strategy/research')" to="/strategy/research">{{ t('strategy.look.ask.title') }}</UiButton>
               <DecisionBar :acts="acts" :act="act" @done="run.load()" />
             </div>
           </Tile>
