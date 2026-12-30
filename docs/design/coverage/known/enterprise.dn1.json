@@ -472,7 +472,7 @@
     },
     {
       "page": "enterprise",
-      "what": "^(\\S+|4 figures called) ?\"(سابقاً|البيع: |المالية: |الخزينة: |التسويق: )|^3242351|^سابقاً: # USD$",
+      "what": "^\\S+( [A-Z]{3})? \"(سابقاً|البيع: |المالية: |الخزينة: |التسويق: )|^3242351|^سابقاً: # USD$",
       "after": "^(المقارنة|العملة)$",
       "why": "The walk before chose the days before and the dollar one after the other on this address. Both were chosen on 2026-12-30 and every area told its figure in dollars and what it was before."
     },
@@ -485,11 +485,6 @@
       "page": "enterprise",
       "what": "^1 \"(Grow at home begin in Oman النسخة|Invoiced sales in a month)|^\"خيارات أخرى 1\"",
       "why": "A plan, a version or a way of working out that is alike in every row is said once under the table."
-    },
-    {
-      "page": "enterprise",
-      "what": "^\\d+ figures called \"سابقاً",
-      "why": "What each area was before stands under its figure as \"Before\". The walk before chose other days to compare with on this address; they were chosen on 2026-12-30 and every area told its own."
     },
     {
       "page": "enterprise",
