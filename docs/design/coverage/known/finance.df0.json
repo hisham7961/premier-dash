@@ -8,7 +8,7 @@
     },
     {
       "page": "consolidation(\\..*)?",
-      "what": "^the column \"(About|Amount|Asked for by|Code|Credit|Date|Decided by|How it is taken in|In the group|Of what|Partner|Period|Share taken|Stands under|State|Type in Odoo|التاريخ|التحقق|الحالة|الحساب|الحصة المأخوذة|الرمز|السيطرة|الشريك|الفرق الباقي|القيد|المبلغ|المدين ناقص الدائن|النوع في أودو|بتّ فيه|تغيّر بعد ذلك|حساب المجموعة|دائن|طريقة الضم|طلبه|في المجموعة|ما تملكه المجموعة|من عملة إلى أخرى|يخص|يشمل|يقع تحت)\" of the table \"(Accounts of the group|Assets|Cedarline group \\(example\\)|Companies of the group|Every version|Latest reports|Lines|What these entries come to|Where each company’s accounts stand|أحدث التقارير|أسعار الصرف المستخدمة|الأصول|السطور|حسابات المجموعة|دفاتر كل شركة على حدة|شركات المجموعة|كل الإصدارات|مجموع هذه القيود|مجموعة خط الأرز \\(مثال\\)|من الشركات إلى المجموعة|موضع حسابات كل شركة)\"$|^\"(Choose|Company accounts on it|Dealings taken out|Difference|Group entries|Name|Why they belong together|اختيار|الاسم|الفرق|حسابات الشركات عليه|دفاتر|قيود المجموعة|لماذا يتقابلان|معاملات مستبعدة)\" is no column of the table \"(Accounts of the group|Cedarline group \\(example\\)|Line by line|أسعار الصرف المستخدمة|حسابات المجموعة|سطراً بسطر|مجموعة خط الأرز \\(مثال\\)|من الشركات إلى المجموعة)\" any more, and is still said$",
+      "what": "^the column \"(About|Account|Amount|Asked for by|Code|Credit|Date|Decided by|How it is taken in|In the group|Of what|Partner|Period|Share taken|Stands under|State|Type in Odoo|التاريخ|التحقق|الحالة|الحساب|الحصة المأخوذة|الرمز|السيطرة|الشريك|الفرق الباقي|القيد|المبلغ|المدين ناقص الدائن|النوع في أودو|بتّ فيه|تغيّر بعد ذلك|حساب المجموعة|دائن|طريقة الضم|طلبه|في المجموعة|ما تملكه المجموعة|من عملة إلى أخرى|يخص|يشمل|يقع تحت)\" of the table \"(Accounts of the group|Assets|Cedarline group \\(example\\)|Companies of the group|Every version|Latest reports|Lines|What these entries come to|Where each company’s accounts stand|أحدث التقارير|أسعار الصرف المستخدمة|الأصول|السطور|حسابات المجموعة|دفاتر كل شركة على حدة|شركات المجموعة|كل الإصدارات|مجموع هذه القيود|مجموعة خط الأرز \\(مثال\\)|من الشركات إلى المجموعة|موضع حسابات كل شركة)\"$|^\"(Choose|Company accounts on it|Dealings taken out|Difference|Group entries|Name|Why they belong together|اختيار|الاسم|الفرق|حسابات الشركات عليه|دفاتر|قيود المجموعة|لماذا يتقابلان|معاملات مستبعدة)\" is no column of the table \"(Accounts of the group|Cedarline group \\(example\\)|Line by line|أسعار الصرف المستخدمة|حسابات المجموعة|سطراً بسطر|مجموعة خط الأرز \\(مثال\\)|من الشركات إلى المجموعة)\" any more, and is still said$",
       "why": "What was a table of few rows is read as pieces, bands, bars of the calendar or rows now. Each thing its columns named stands with the row it belongs to: the state as a chip, who asked and when in one line, the share as the length of a band, the amount as the figure of the row."
     },
     {
@@ -220,6 +220,31 @@
       "page": "^finance$",
       "what": "^(لم تستحق بعد|أكثر من [\\d#]+ يوماً|Not yet due|Over [\\d#]+ days)$|^(1|31|90) \"(يوماً|أكثر من يوماً|days|Over days)\" stands under another name: |^the table \"(أعمار الذمم المدينة|Receivables ageing)\" had 5 rows and has 3$",
       "why": "A role that may see neither the profit, nor the cash, nor what is owed read five bands of days with the words not available beside each. It reads the ages of what is owed by their name now, among all that is withheld, with the reason once over them. Whoever may see them has every band with its amount and its share, and a band whose amount were lost there is named by that amount."
+    },
+    {
+      "page": "^invoices$",
+      "what": "^\"(الفاتورة|Invoice)\" \\(button\\)$|^\"(الكل|All)\" \\(choice\\)$|^the column \"(الفاتورة|السداد|Invoice|Payment)\" of the table |^\"(العميل|الإجمالي|Customer|Total)\" is \"(العميل|Customer) ",
+      "why": "In a hand both choices, of the kind of paper and of how far it is paid, stand behind the one button of the filters with every entry they had, and the order of the register offers the number beside the other five. A row names its customer, its total, its number and its days; how far it is settled stands in it where something is."
+    },
+    {
+      "page": "^consolidation\\.line$",
+      "what": "^(لا يوجد شيء هنا بعد|Nothing here yet)$",
+      "why": "Where a choice leaves no part of the line, the page says that nothing fits these choices and lets everything in again. It no longer says over it that there is nothing yet, for there is."
+    },
+    {
+      "page": "^consolidation\\.entry$",
+      "what": "^\"(ملاحظة لمن سيبتّ فيه|A note for whoever decides)\" \\(long text\\)$|^2 \"(قيد المجموعة رقم رفع للاعتماد|Group entry .*)\"|^\"(رفع للاعتماد|Put up for approval)\"$|^(POST|PUT) /finance/consolidation/groups/\\d+/entries/\\d+(/put-up)?\\?companies",
+      "why": "Putting an entry up was pressed on both releases on 2026-12-30: the window has the same name, the same field for a note, the same sentence that somebody else decides and the same two acts. The entry can be put up once, and the tour of this round met it when that was done."
+    },
+    {
+      "page": "^invoice$",
+      "what": "^(لا يوجد شيء هنا بعد|لا توجد نتائج\\.|Nothing here yet|No results\\.)$",
+      "why": "A document without lines says that it carries none. The words before said that nothing was found, as if somebody had searched."
+    },
+    {
+      "page": "^consolidation\\.group$",
+      "what": "^\"(Take .* out of the group\\?|إخراج .* من المجموعة؟)\" \\(button\\)$",
+      "why": "The act is called what it does, \"Take out\", with the name of the company behind it. The question it asks stands at the head of its window, word for word as before."
     }
   ]
 }
