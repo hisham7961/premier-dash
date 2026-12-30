@@ -35,7 +35,8 @@ const wrong = computed(() => props.error ?? (isAsked.value ? t('legal.compliance
         </label>
         <slot />
         <p v-if="wrong" class="t-body-sm field__error" role="alert"><UiIcon name="alert" :size="15" class="field__sign" /><span>{{ wrong }}</span></p>
-        <p v-else-if="hint" class="t-body-sm field__hint">{{ isolateFigures(hint) }}</p>
+        <!-- How it is filled in stays in sight while it is only empty. -->
+        <p v-if="hint && !error" class="t-body-sm field__hint">{{ isolateFigures(hint) }}</p>
     </div>
 </template>
 
