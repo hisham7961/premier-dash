@@ -18,6 +18,7 @@ export default {
         instead_of: '{one} would take the place of {other}', helps: '{one} helps {other}',
     },
     options: {
+        noNeed: 'No sum yet', unsaid: 'Where no month or no worse sum stands, nobody has written it.',
         subtitle: 'What the company would put money into, what each takes and what became of it.',
         title: 'All of them', toGroup: 'Compare across companies', new: 'New use of capital', state: 'State',
         option: 'What for', company: 'Company', need: 'It takes', atWorst: 'If it goes worse', supposed: 'These amounts are what plans and people say it takes. They are no figures of the books.', begins: 'Begins', notSaid: 'Not said',
@@ -39,10 +40,17 @@ export default {
         aheadBody: 'This notes what was decided. It pays nothing, reserves nothing and moves no money.',
     },
     portfolio: {
+        health: 'Strategic health',
         subtitle: 'How your companies stand beside one another, and where they meet.',
         beside: 'How they stand', ground: 'Where they meet', groundNote: 'Found in what each company\'s profile and lists say. Each is a question for you and no result.',
         file: 'Download', keep: 'Keep this choice', fileTitle: 'Download these companies', fileBody: 'The file holds what you see here, company by company.', fileAct: 'Make the file', format: 'Kind of file',
         formats: { xlsx: 'Excel', csv: 'CSV', pdf: 'PDF' },
+    },
+    stand: {
+        healthOf: '{company}: {value} of 100', noHealth: '{company}: its health was not worked out', toDecisions: 'See the decisions', decisionsOf: 'decisions of {company}',
+        matters: { plans: 'Plans', markets: 'Markets and opportunities', outside: 'Sites and competitors', profile: 'Company profile', other: 'Other' },
+        noughtOfAll: 'None of them has any of these: {what}.',
+        sells: 'sells here', plans: 'means to go', notThere: 'not there', noPlaceWritten: 'No country is written down for it.', noPlaceKnown: 'Where it works is not known.', lacks: 'Not written yet: {what}.',
     },
     lines: {
         unknown: 'Not known about any of them', caption: 'Companies side by side', who: 'Who they are', isPlanned: 'planned, not founded yet', asOf: 'as of {day}',
@@ -59,6 +67,7 @@ export default {
     },
     planning: { title: 'Before you plan with them', note: 'What is still missing in each profile.', ready: 'Everything planning needs is written down.', fill: 'Fill it in' },
     compare: {
+        margin: 'Of every 100', left: 'left as profit', spent: 'spent', holds: 'In hand, and owed', allCountries: 'All countries', inMonth: 'in {month}', between: 'Most likely between {low} and {high}',
         model: 'Companies that earn with', everyModel: 'All of them',
         subtitle: 'The same days for every company, each in the currency of its own books.', caption: 'Figures side by side',
         days: 'Days', spans: { year: 'Last twelve whole months', quarter: 'Last three whole months', month: 'Last whole month', own: 'Other days' }, from: 'From', to: 'To', show: 'Show',
@@ -76,6 +85,7 @@ export default {
         outside: { result: 'Of the result, for owners outside the group', net_worth: 'Of the net worth, for owners outside the group' }, open: 'Open the report', toGroups: 'Go to the groups',
     },
     capital: {
+        weighed: 'What it is weighed by', first: 'Which comes first?', weighedNote: 'Five things weigh on each use, every one with its own weight. An order is a proposal and moves no money.',
         subtitle: 'What each company asks for, and an order you can weigh. It moves no money.',
         asked: 'Asked for and in draft', none: 'None of these companies has written down what it would use capital for.', order: 'Lay in an order', orderAgain: 'Weigh differently',
         laid: 'The order as it comes out', keep: 'Keep this order', close: 'Close the order', nothingToLay: 'There is nothing to lay in an order yet.',
@@ -103,10 +113,13 @@ export default {
         tieTitle: 'How do these two belong together?', tieBody: 'Whoever orders the uses of capital sees it, and it counts in the order.', tieAct: 'Save', first: 'This one', tie: 'How', second: 'The other one', tieWhy: 'Why', untieTitle: 'Remove that these belong together', untie: 'Remove', untied: 'It was removed.',
     },
     records: {
+        begin: 'What would you write down?', latest: 'Changed last', others: 'Before that', of: 'On {companies}',
+        answers: { selection: 'Companies you want to see together each time.', comparison: 'Which use takes the money first.', scenario: 'Whether the cash carries what you think of.', collaboration: 'What each company gives and gets.' },
         subtitle: 'Choices, orders, what ifs and shared work over several companies.', title: 'All of them', kind: 'Kind', everyKind: 'Every kind', which: 'Show', inUse: 'In use', withAside: 'Set aside as well', changed: 'Changed on {day}',
         none: 'Nothing is written down about these companies yet.', noneFound: 'Nothing of this kind is written down.', whoSees: 'Each is seen by whoever may see every company in it, and by nobody else.',
     },
     record: {
+        stands: 'How far it came',
         missing: 'This is not here', missingBody: 'It may hold a company you may not see or one that is not in this view, or the link is old.', show: 'Show these companies', change: 'Change', about: 'What it is', kind: 'Kind', companies: 'Companies', note: 'Note', written: 'Written', by: 'by {by}, {day}',
         steps: { proposed: 'Propose', draft: 'Back to draft', reopen: 'Reopen as a draft', idea: 'Back to an idea', under_review: 'Begin the review', agreed: 'Note that it is agreed', running: 'Note that it runs', ended: 'Note that it ended', set_aside: 'Set aside', kept: 'Take back into use' },
         stepBody: 'This notes how far it came. It moves no money.', togetherBody: 'This notes what the companies decided. It signs nothing and moves no money.',
@@ -117,6 +130,7 @@ export default {
         since: { gone: '{option} is no longer there.', over: '{option} was decided or withdrawn.', changed: '{option} was changed.', stands_otherwise: '{option} stands otherwise in the order now.', new: '{option} was not in it then.' }, now: 'As it comes out now', nowNote: 'Worked out again from what each says today.', order: 'The order as it comes out',
     },
     scenario: {
+        carries: 'Does the cash of each carry it?', done: 'What would be done',
         need: 'It takes at most', later: { one: 'one month later', other: '{n} months later' }, atStart: 'At the start', month: 'Month', inMonth: 'In the month ({currency})', soFar: 'So far ({currency})',
         cashOn: 'Cash at the end of {day}:', cash: 'Cash:', nothing: 'Nothing chosen would be done here, so this company stays as it is.', caption: 'What would be done in {company}', together: 'All of it together, in {currency}', most: 'Money needed at the deepest point', byMonth: 'Month by month',
         leftOut: 'What is not in this sum',

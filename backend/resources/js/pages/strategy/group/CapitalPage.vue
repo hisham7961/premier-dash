@@ -1,21 +1,27 @@
 <script setup>
 /*
- * What several companies ask capital for, and the same laid in an order by criteria somebody weighed. The order
- * stands in the address and is written down nowhere until it is kept as a comparison.
+ * Where the next sum should go: what several companies ask capital for leads, and beside it what an order of them is weighed by. Once somebody lays
+ * it, the order leads. It stands in the address and is written down nowhere until it is kept as a comparison.
  */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import AskedFor from '../../../components/strategy/group/AskedFor.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import GroupHead from '../../../components/strategy/group/GroupHead.vue';
+import GroupNotes from '../../../components/strategy/group/GroupNotes.vue';
 import LaidOptions from '../../../components/strategy/group/LaidOptions.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
-import PageSection from '../../../components/PageSection.vue';
-import OptionRows from '../../../components/strategy/group/OptionRows.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TablePager from '../../../components/TablePager.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
+import WeighedBy from '../../../components/strategy/group/WeighedBy.vue';
 import { callsBy, laidIn, laidOut } from '../../../lib/strategy/group.js';
+import { onSignal } from '../../../lib/signal.js';
 import { refusalsOf } from '../../../lib/refusals.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useGroupForms } from '../../../composables/useGroupForms.js';
@@ -50,30 +56,50 @@ const likely = computed(() => {
 
     return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 });
+const weights = computed(() => laidBy.value?.weights ?? list.resource.data.value?.data.weights ?? null);
+const called = computed(() => callsBy(scope.value, locale.value));
+const mayKeep = computed(() => writes.value && (laid.data.value?.data.rows.length ?? 0) > 0);
 const order = () => forms.order(laidBy.value ?? { currency: likely.value }, list.resource.data.value?.data.weights, show);
 const keep = () => forms.begin('comparison', { ...laidBy.value, option_ids: laid.data.value.data.rows.map(({ option }) => option.id) }, (answer) => router.push(`/strategy/portfolio/records/${answer.data.id}`));
 </script>
 
 <template>
-  <StrategyPage :title="t('strategy.group.pages.portfolioCapital')" :subtitle="word('subtitle')">
-    <template v-if="options.length > 0" #actions><UiButton variant="primary" @click="order">{{ word(laidBy ? 'orderAgain' : 'order') }}</UiButton></template>
-    <GroupHead :scope="scope" />
-    <PageSection v-if="laidBy && refused" :title="word('laid')">
-      <template #actions><UiButton size="sm" @click="show(null)">{{ word('close') }}</UiButton></template>
-      <NothingYet :text="refused" />
-    </PageSection>
-    <CenterRegion v-else-if="laidBy" :title="word('laid')" :resource="laid" :rows="8">
-      <template #actions>
-        <UiButton v-if="writes && laid.data.value?.data.rows.length > 0" size="sm" :loading="forms.dialog.opening.value === 'comparison'" @click="keep">{{ word('keep') }}</UiButton>
-        <UiButton size="sm" @click="show(null)">{{ word('close') }}</UiButton>
-      </template>
-      <template #default="{ answer }"><LaidOptions v-if="answer.data.rows.length > 0" :worked="answer.data" :scope="answer.scope" :forms="writes ? forms : null" /><NothingYet v-else :text="word('nothingToLay')" /></template>
-    </CenterRegion>
-    <CenterRegion :title="word('asked')" :resource="list.resource" :rows="6">
-      <OptionRows v-if="options.length > 0" :options="options" :called="callsBy(scope, locale)" />
+  <StrategyPage is-part :title="t('strategy.group.pages.portfolioCapital')" :subtitle="word('subtitle')">
+    <GroupHead />
+    <NothingYet v-if="laidBy && refused" :text="refused" />
+    <ResourceState v-else-if="laidBy" :resource="laid" :rows="8">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :wide="8" :rows="[420, 0]" @retry="again" /></template>
+      <LaidOptions v-if="laid.data.value?.data.rows.length > 0" :title="word('laid')" :worked="laid.data.value.data" :scope="laid.data.value.scope" :forms="writes ? forms : null">
+        <template #beside="{ grips }">
+          <Tile v-bind="onSignal(true)" :title="word('weighed')" :wide="12" :grips="grips">
+            <WeighedBy :weights="weights">
+              <UiButton v-if="mayKeep" variant="primary" :loading="forms.dialog.opening.value === 'comparison'" @click="keep">{{ word('keep') }}</UiButton>
+              <UiButton :variant="mayKeep ? 'secondary' : 'primary'" @click="order">{{ word('orderAgain') }}</UiButton>
+              <UiButton @click="show(null)">{{ word('close') }}</UiButton>
+            </WeighedBy>
+          </Tile>
+        </template>
+      </LaidOptions>
+      <NothingYet v-else :text="word('nothingToLay')" />
+    </ResourceState>
+    <CenterRegion v-if="laidBy && !refused" :title="word('asked')" :resource="list.resource" :rows="6">
+      <AskedFor v-if="options.length > 0" :options="options" :called="called" />
       <NothingYet v-else :text="word('none')" />
-      <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
     </CenterRegion>
+    <ResourceState v-else :resource="list.resource" :rows="6">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :wide="8" :rows="[420, 0]" @retry="again" /></template>
+      <Gripping v-if="options.length > 0" form="step" :wide="8" :rows="[420, 0]">
+        <template #lead="{ grips }"><Tile rank="lead" :title="word('asked')" :wide="12" :grips="grips"><AskedFor :options="options" :called="called" /></Tile></template>
+        <template #beside="{ grips }">
+          <Tile v-bind="onSignal(true)" :title="word('first')" :wide="12" :grips="grips">
+            <WeighedBy :weights="weights"><UiButton variant="primary" @click="order">{{ word(laidBy ? 'orderAgain' : 'order') }}</UiButton><UiButton v-if="laidBy" @click="show(null)">{{ word('close') }}</UiButton></WeighedBy>
+          </Tile>
+        </template>
+      </Gripping>
+      <NothingYet v-else :text="word('none')" />
+    </ResourceState>
+    <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
+    <GroupNotes :scope="scope" />
     <LegalDialog :dialog="forms.dialog" />
   </StrategyPage>
 </template>
