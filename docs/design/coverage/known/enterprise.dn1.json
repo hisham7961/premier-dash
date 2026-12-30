@@ -495,6 +495,36 @@
       "page": "enterprise",
       "what": "^(متوسطة|medium)$",
       "why": "How grave a decision is, is said once under a list whose rows are all alike: \"Severity: Medium, on every row here\", read on 2026-12-30."
+    },
+    {
+      "page": "enterprise.excellence",
+      "what": "^1 \"(النسخة|Version)\"",
+      "why": "Which version holds is the first one of all but the procedures that have none, so it is said once under the table: \"Version: 1, where a row does not say otherwise\". Who has none says it under its name."
+    },
+    {
+      "page": "enterprise.excellence",
+      "what": "^0 \"Approvals at ",
+      "why": "The case stands in the list with its numbers: \"73 of 152 cases stand after Asked for, usually for 0 days so far\", read on 2026-12-30. The opening tells the gravest three by name and not this one a second time."
+    },
+    {
+      "page": "enterprise.treasury",
+      "what": "^(Captured|حُصّلت)$",
+      "why": "Every payment in the list was captured, and that is said once under it: \"State: Captured, on every row here\"."
+    },
+    {
+      "page": "enterprise.treasury",
+      "what": "^GET /enterprise/views\\?area=commerce",
+      "why": "The order a payment belongs to still leads to its own page in commerce: opened from a row of the list on 2026-12-30 and found there. The walk now presses another link first."
+    },
+    {
+      "page": "enterprise.data",
+      "what": "^POST /reports/schedules with ",
+      "why": "The form for a regular file stands at the foot of the figures and sends the same: filled and saved on 2026-12-30, it asked for the view of the figures, monthly, on the first at seven, with the company and the days."
+    },
+    {
+      "page": "enterprise.data",
+      "what": "^(لم يحدث شيء في هذه الأيام|قُرئت كل المصادر ولا يوجد فيها ما يخص هذه الفترة.*|Nothing happened in these days|Every source was read and there is nothing for them.*)$",
+      "why": "The reports kept are of no days, so choosing other days could never bring one. The page says that none is kept yet and leads to where a report is made."
     }
   ]
 }
