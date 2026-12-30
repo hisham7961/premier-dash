@@ -58,3 +58,9 @@ export function courseDays(incident, now, most = 5) {
 const WAYS_ON = ['approved', 'underway', 'waiting', 'done'];
 export const chosenOf = ({ remedies }) => remedies.filter(({ state, weight }) => state !== 'offered' && weight !== 'nothing');
 export const nextWay = (incident) => chosenOf(incident).filter(({ state }) => WAYS_ON.includes(state)).sort((one, other) => WAYS_ON.indexOf(one.state) - WAYS_ON.indexOf(other.state))[0] ?? null;
+
+/** Remedies with `hasGone` on one whose day went by before anybody approved it or began. The server calls late only what is under way. */
+export const withDaysGone = (remedies, today) => remedies.map((one) => ({ ...one, hasGone: ['waiting', 'approved'].includes(one.state) && one.due_on !== null && one.due_on < today }));
+
+/** What waits for a yes, the earliest day at the front; what names no day comes last. */
+export const remediesThatWait = (remedies) => remedies.filter(({ state }) => state === 'waiting').sort((one, other) => (one.due_on ?? '9999').localeCompare(other.due_on ?? '9999') || one.id - other.id);

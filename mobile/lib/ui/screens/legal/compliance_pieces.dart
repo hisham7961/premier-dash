@@ -167,6 +167,14 @@ Color? signalColor(BuildContext context, Signal signal) {
   };
 }
 
+/// How much of a news a state of this center is.
+News newsOf(Object? state) => switch (signalOf(state)) {
+  Signal.positive => News.good,
+  Signal.danger => News.critical,
+  Signal.warning => News.watch,
+  Signal.info || Signal.none => News.calm,
+};
+
 /// A state in words, tinted by how much it wants attention.
 class StateChip extends StatelessWidget {
   const StateChip(this.words, this.signal, {super.key});
