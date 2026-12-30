@@ -11,6 +11,7 @@ import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import OfficerStep from '../../components/legal/officer/OfficerStep.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
@@ -89,7 +90,8 @@ const undoneLine = ({ step, what, count }) => {
 <template>
   <LegalPage :title="isolateFigures(title)">
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="words('notHere')" :body="words('notHereBody')" :retryable="false" />
-    <ResourceState v-else :resource="record" :rows="6">
+    <ResourceState v-else :resource="record">
+      <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 300px" :state="state" :told="closed" form="plain" @retry="again" /></template>
       <LeadArea :label="words('label')" :statement="said(run.state, locale)" :finding="run.why === null ? null : said(run.why, locale)" :facts="counts">
         <template v-if="notes.length > 0" #change><span v-for="line in notes" :key="line">{{ isolateFigures(line) }}</span></template>
         <!-- Which of its steps left something behind, and how much. -->

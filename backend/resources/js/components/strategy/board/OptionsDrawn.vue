@@ -79,8 +79,8 @@ const options = computed(() => props.version.options.filter((one) => !one.is_not
 .drawn dd strong { font-size: var(--type-2); font-weight: var(--weight-figure); }
 .risk { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: center; gap: var(--space-4); }
 .drawn .risk__is { font-size: var(--type-2); color: var(--text); overflow-wrap: anywhere; }
-.field { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
-.field i { display: flex; align-items: center; justify-content: center; gap: 2px; block-size: 28px; border-radius: var(--corner-mark); background: var(--control); }
+.field { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+.field i { display: flex; align-items: center; justify-content: center; gap: var(--space-1); block-size: 28px; border-radius: var(--corner-mark); background: var(--control); }
 .field i.is-3 { background: color-mix(in srgb, var(--amber-hue) 45%, var(--control)); }
 .field i.is-4 { background: color-mix(in srgb, var(--coral-hue) 55%, var(--control)); }
 .field b { inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--text); }

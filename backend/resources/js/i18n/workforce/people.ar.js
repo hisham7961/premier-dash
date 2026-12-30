@@ -10,7 +10,7 @@ export default {
         reviewedBy: 'يراجع عمله', gone: 'لم يعد يصل إلى هذا المكتب', left: 'انتهى آخر يوم له هنا', owner: 'المالك', byDepartment: 'بحكم القسم', officer: 'مسؤول',
         noDepartment: 'بلا قسم', nobodyHere: 'لا أحد يعمل في هذا القسم بعد.', leads: 'يقوده', managedBy: 'يديره',
         move: 'نقل {name}', moveShort: 'نقل',
-        gaps: 'أماكن تحتاج إلى من يشغلها', gapsNone: 'لكل مكان من يشغله.',
+        gaps: 'أماكن تحتاج إلى من يشغلها', noReviewer: 'بلا مراجع', mostReviewed: 'ومن لم يُذكر مراجعه يراجع عمله', gaps_of: { nobody_leads: 'لا أحد يقودها', nobody_works_there: 'لا أحد يعمل فيها', manager_is_gone: 'مديرهم لم يعد هنا', reviewer_is_gone: 'مراجعهم لم يعد هنا', nobody_answers: 'لا أحد مسؤول عنهم', nobody_reviews: 'لا أحد يراجع عملهم' }, gapsNone: 'لكل مكان من يشغله.',
         gap: {
             nobody_leads: 'لا أحد يقود قسم {department}', nobody_works_there: 'لا أحد يعمل في قسم {department}', manager_is_gone: 'مدير {who} لم يعد في هذا المكتب', reviewer_is_gone: 'مراجع {who} لم يعد في هذا المكتب',
             nobody_answers: 'لا أحد مسؤول عن {who}', nobody_reviews: 'لا أحد يراجع عمل {who}', officer_without_a_place_legal: 'مسؤول القانون يعمل لهذه الشركة وليس له مكان هنا', officer_without_a_place_strategy: 'مسؤول الاستراتيجية يعمل لهذه الشركة وليس له مكان هنا',
@@ -28,6 +28,7 @@ export default {
 
     employees: {
         now: 'يعمل الآن على', good: 'جودة عمله', subtitle: 'من يعمل هنا من تلقاء نفسه، ولصالح من، وإلى أي مدى.', find: 'الاسم أو المسمى', state: 'الوضع', anyState: 'كل الأوضاع', none: 'لا يعمل هنا أي موظف ذكاء اصطناعي بعد.',
+        inOffice: 'في المكتب الآن', fellShort: 'جودة تستحق المتابعة', allHeld: 'كل ما قيس من عملهم جيد.', usual: 'ما لم يُذكر غيره: {what}.',
         name: 'الموظف', department: 'القسم', manager: 'المدير', level: 'المستوى', stands: 'الوضع', since: 'منذ', studio: 'تعيين موظف', organisation: 'الهيكل التنظيمي', held: 'لا يعمل اليوم',
     },
     employee: {
@@ -39,7 +40,7 @@ export default {
         shared: 'يعمل في عدة مكاتب، ولكل مكتب مكانه وعمله وذاكرته الخاصة به.', assistantOf: 'مساعد', heldBack: 'لا يعمل اليوم',
         duties: 'ما يقوم به', goals: 'ما يُقاس به',
         work: 'العمل الذي بين يديه', workNone: 'لا عمل بين يديه.', workAll: 'كل أعماله', results: 'النتائج', resultsNone: 'لا نتائج بعد.', resultsAll: 'كل نتائجه', closedWork: 'غير متاح لك',
-        skills: 'المهارات', skillsNone: 'لا مهارات له بعد.', ready: 'جاهزة', notReady: 'غير جاهزة',
+        skills: 'المهارات', skillsNone: 'لا مهارات له بعد.', ready: 'جاهزة', allReady: 'كلها جاهزة.', withWhom: 'يعمل مع', notReady: 'غير جاهزة',
         limits: 'المستوى والحدود', version: 'الشروط', approvedBy: 'وافق عليها {name} في {day}', openVersion: 'الإصدار {n} قيد الإعداد', noTerms: 'لا شروط سارية له بعد، لذلك لا يعمل.', model: 'النموذج الذي يعمل به', models: { none: 'بلا نموذج، خطوات ثابتة فقط', thrifty: 'أقلها كلفة مما يكفي', balanced: 'بحسب ما تحتاجه كل خطوة', careful: 'أدقها' }, escalate: 'يرجع إلى',
         limit: { at_once: 'أعمال في وقت واحد', depth: 'مستويات الإسناد', children: 'أجزاء العمل الواحد', attempts: 'المحاولات', seconds: 'دقائق لكل تشغيل', pages: 'صفحات عامة لكل عمل', tokens: 'وحدات النماذج للعمل الواحد' },
         budget: { run: 'المبلغ لكل تشغيل', day: 'المبلغ في اليوم', month: 'المبلغ في الشهر' }, noMoney: 'لا يحق له إنفاق أي مبلغ.',
@@ -69,7 +70,7 @@ export default {
     parts: { manager: 'مدير', reviewer: 'مراجع', member: 'عضو', expert: 'خبير' },
     standing: { available: 'متاح', busy: 'مشغول', away: 'بعيد', off: 'لا يعمل', until: 'حتى {when}', saidAt: 'حدده {when}' },
     person: {
-        gone: 'هذا الزميل ليس هنا', goneBody: 'ليس له دور في هذا المكتب، أو أن المكتب غير متاح لك.', noColleague: 'يصل إلى هذا المكتب وليس له دور فيه بعد.', lost: 'لم يعد يصل إلى هذا المكتب، وعمله ينتظر من يستلمه.', leftOn: 'عمل هنا حتى {day}.', beginsOn: 'يبدأ في {day}.', stillTheirs: 'ما زال له ما ينتظر من يستلمه.',
+        gone: 'هذا الزميل ليس هنا', goneBody: 'ليس له دور في هذا المكتب، أو أن المكتب غير متاح لك.', notSaidYet: 'لم يحدد وضعه بعد', carries: { in_hand: 'عليه إنجازه', to_review: 'عليه مراجعته', answered_for: 'مسؤول عنه' }, withThem: 'من يعمل معه', noColleague: 'يصل إلى هذا المكتب وليس له دور فيه بعد.', lost: 'لم يعد يصل إلى هذا المكتب، وعمله ينتظر من يستلمه.', leftOn: 'عمل هنا حتى {day}.', beginsOn: 'يبدأ في {day}.', stillTheirs: 'ما زال له ما ينتظر من يستلمه.',
         stand: 'تحديد وضعك', standBody: 'أنت وحدك من يحدد ذلك. لا شيء يُقاس أو يُخمَّن.', standField: 'أنا', untilField: 'حتى', say: 'حفظ', said: 'تم الحفظ',
         change: 'تغيير مكانه', changed: 'تم التغيير', leave: 'مغادرة المكتب', leaveTitle: 'مغادرة {name} للمكتب', leaveBody: 'ينتقل عمله وما هو مسؤول عنه إلى غيره أولاً، وينتهي معه مساعد يعمل له وحده، ويبقى سجله.', leaveAct: 'تأكيد المغادرة', left: 'غادر المكتب',
         handOver: 'تسليم عمله', handTitle: 'تسليم عمل {name}', handBody: 'ما هو قيد التنفيذ يصل إلى نقطة آمنة أولاً.', to: 'من يعمل عليه من الآن', answers: 'من المسؤول عنه من الآن', reviewsIt: 'من يراجع من الآن ما كان ينتظر مراجعته', done: 'ما أُنجز حتى الآن', open: 'ما بقي', handAct: 'تسليم', handed: 'تم التسليم', leftOver: 'هذا بقي كما هو', reason: 'السبب',
@@ -86,7 +87,7 @@ export default {
     load: { open: 'عمل مفتوح', late: 'متأخر', in_review: 'قيد المراجعة', stuck: 'متعثر' },
     mine: {
         subtitle: 'ما أُسند إليك في مكاتبك وما ينتظر كلمتك. مهام القانون والاستراتيجية في صفحة العمل.', none: 'لا شيء ينتظرك.', group: { asks_you: 'لا أحد يسألك عن شيء.', to_review: 'لا شيء للمراجعة.', yours: 'لا عمل بين يديك.', declined: 'لم يُعتذر عن أي عمل.', stands_still: 'لا شيء متوقف.' },
-        accepted: 'قُبل {when}', office: 'المكتب', more: 'عرض الكل ({n})', of: '{n} من {of}', open: 'فتح',
+        asked: 'مطلوب منك', first: 'ابدأ بهذا', then: 'ثم', accepted: 'قُبل {when}', office: 'المكتب', more: 'عرض الكل ({n})', of: '{n} من {of}', open: 'فتح',
     },
     act: {
         accept: 'قبول', decline: 'اعتذار', ask_back: 'سؤال', answer: 'جواب', attach: 'إضافة إثبات', done_outside: 'تم خارج المنصة', finish: 'إنهاء', reassign: 'إسناد إلى غيره', close: 'إغلاق', more: 'خطوات أخرى',

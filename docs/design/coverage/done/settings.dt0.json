@@ -1,0 +1,292 @@
+{
+  "part:access/Outlets": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "One account of Odoo and a stream to each of its companies, in the company's own colour, and what is switched off is held at a bar before its end"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:recovery/WayBack": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "The hours of one recovery from left to right: hatched until the link opens, now as a white mark, so that somebody sees how long is left without working it out from three dates"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:admin.audit": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Is the log whole, and who did what?",
+      "leads": "Whether the log was read through and what was found, as the sentence itself, with the rope of its seals beside it",
+      "why": "The number of entries and the latest of them stood in a coloured piece over a list that begins with that same entry; the count is in the opening line of the list now. The same act of one person several times on end is one row that says how often, and its reading holds every one of them."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:AuditLogPage": "Act, from and to in one line over the list",
+      "part:access/SealedRope": {
+        "words": "Two strands and a seal at every turn, dashed where nobody has read the log yet, parted where it was changed",
+        "looked": "seen dashed; whole and parted were read in the part, since the invented log has not been through a night"
+      }
+    }
+  },
+  "web:admin.brands": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Which products belong to which brand, and how many to none?",
+      "leads": "A shelf for each brand with a point for each of its products, its rules and its acts, and the open points of those that belong to none",
+      "why": "The brands were drawn in one piece and listed again in another; the shelf is both, and all shelves share one measure. Before there is a brand the open products fill the drawing and adding the first one stands on lime."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:app.edit@BrandsPage": "Two names, colour and order, in pairs",
+      "dialog:admin.brands.addMapping": "What is looked at first, since it changes the field under it, and beside the act when the rule begins to count",
+      "part:access/WhatBelongs": {
+        "words": "The points of one shelf, full in the colour of the brand or open",
+        "looked": "seen with three invented brands at 1440 and 390, and with none"
+      }
+    }
+  },
+  "web:admin.companies": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Which companies does the house know, and which of them come from which account of Odoo?",
+      "leads": "The accounts of Odoo and the streams that run from each into its companies",
+      "why": "The last reading and the currencies of the books were two coloured pieces of one line each and are one. That a company comes from Odoo was said twice on the page and is said once."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:app.edit@CompaniesPage": "Only what is ours to change: names, colour, order and whether it is shown"
+    }
+  },
+  "web:admin.files": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Is every file looked at, and does one wait for me?",
+      "leads": "The scanner and what becomes of the files that pass it; the file that has waited longest grips into it on lime with its two acts",
+      "why": "The file that waits stood on lime and again as the first row of the list, with the same acts; the list holds the others now and is not there while there are none. What the page is for went behind the mark in the head, and what is known of the scanner stands with its state."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:filesAside.destroyTitle": "What was found, where it came in and its fingerprint before the reason is asked, and that nobody can bring it back",
+      "part:access/Sieve": {
+        "words": "Files run in, what is found falls out, and a hatched ring where nothing looks",
+        "looked": "seen with no scanner connected and one file waiting; the other two states were read"
+      }
+    }
+  },
+  "web:admin.permissions": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What may this person do, and which of it could do harm?",
+      "leads": "The person and how much of everything opens for them, a bead for each permission, with the sensitive ones they hold by name beside it",
+      "why": "The sensitive ones were a number that had to be looked for in the list; they stand by name on coral. Parts in which somebody has something come first with their beads, and shut parts are small outlined names after them. A permission is found by typing. Who may decide was a list of sentences with the same names in each; it is a table of people by permission."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:PermissionCenterPage.filter": "All, held, decided here, sensitive: the four things asked of one person",
+      "dialog:permissions.byCompany.give": "What, from when, until when and what for, and beside the act that it can be taken back",
+      "filter:PermissionCenterPage": "One field over the parts, and a part with something found opens by itself",
+      "panel:PermissionCenterPage": "A part opens over the whole width, so its permissions stand beside one another",
+      "part:access/CompanyGrants": "What is given for named companies only, under the permissions it adds to",
+      "part:access/PermissionDots": {
+        "words": "Full where it is held, half for some companies, hatched where it opens nothing yet, coral where sensitive",
+        "looked": "seen on every picture of the page, with its key under the search"
+      },
+      "part:access/WhoDecides": {
+        "words": "People across and decisions down, so one look finds a decision nobody or only one person may take",
+        "looked": "seen at 1440 as a table and at 390 as a list"
+      }
+    }
+  },
+  "web:admin.recoveries": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Who is locked out and waits, and what does it wait for?",
+      "leads": "Whoever waits, by name, with the hours of their recovery drawn from its opening to its end and now upon it",
+      "why": "The rule about waiting led while a person waited in a row beneath it. The person leads now, and the rule is a small piece with the act that changes it; it leads only while nobody waits. Beside it stands what the reader has to do first, or the act that opens a recovery."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:recovery.open": {
+        "words": "Who it is, then how they were checked, then what they still have",
+        "looked": "read: it opens for somebody whose own second step is on, and the invented reader has none"
+      },
+      "dialog:recovery.one.withdrawTitle": "Says what stops working and that they come in again as before",
+      "dialog:recovery.terms.change": "Two waits, each with the least it can be, and why there is a least beside the act",
+      "part:recovery/OpenRecovery": {
+        "words": "The steps in the order they are done, on one sheet",
+        "looked": "read, for the same reason as its dialog"
+      },
+      "part:recovery/WaitGate": {
+        "words": "The two waits as lengths of one line",
+        "looked": "read: it leads only while nobody waits, and in the invented world somebody does"
+      }
+    }
+  },
+  "web:admin.recovery": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What does this recovery wait for, and is it for me to do?",
+      "leads": "The person, the state in a word and the hours of the recovery with now upon them; beside it the next step with its acts",
+      "why": "The next step was under a list of facts. It stands beside the person, on lime only where this reader can take it. Opened, opens from and has to be agreed by left the facts for the drawing, where the distance between them is seen."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:RecoveryPage.agree@RecoveryPage": {
+        "words": "Whoever agrees proves once more who they are, at the press and not before",
+        "looked": "read: agreeing takes a second step that the invented reader has not set up"
+      },
+      "dialog:RecoveryPage.agree@RecoveryPage~2": {
+        "words": "The same proof is asked before a link is made",
+        "looked": "read, for the same reason"
+      },
+      "dialog:RecoveryPage": "One dialog for not agreeing and for withdrawing, in the words of the one that was pressed"
+    }
+  },
+  "web:admin.roles": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What does each role open, and what is open to nobody but the owner?",
+      "leads": "Every role as a column across every part of the house, a full mark where all of a part is open and a ring where some of it is",
+      "why": "The list of the roles and the matrix said the same names twice. The matrix is the list now: a pressed column lights up and is read under it in the full width. Until one is pressed it is the role that most people hold and that opens something. A narrow window has a row for each role with its marks as a strip, which opens in its place."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:app.edit@RolesPage": "The two names, then the permissions by part, each part with how many of it are ticked",
+      "dialog:app.delete@RolesPage": "Named after the role, and offered only for a role somebody added",
+      "form:RolesPage": "The permissions stand under the parts of the house, in the order of the matrix",
+      "part:access/RoleMatrix": {
+        "words": "Parts down, roles across, the chosen column on lime",
+        "looked": "a column was pressed at 1440 and its role was read under the table"
+      },
+      "part:access/RoleRecord": "Who holds it and how many in the black head, what it opens by part beside it",
+      "part:access/RoleStrip": {
+        "words": "One role on a line for a narrow window, its marks in the order of the parts, a point where nothing opens",
+        "looked": "seen at 390 in both languages, closed and open"
+      }
+    }
+  },
+  "web:admin.users": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Who can come in, and who among them needs me?",
+      "leads": "Everybody as a bead, heaped by the role they hold; a pressed heap becomes the list under it",
+      "why": "Beside the heaps those without a company, or locked out, stand by name and open from there, where only a count and a button stood. Adding somebody left its own coloured block for the row of the pages. The role that nearly all have is said once under the list, and twelve names are in view until the others are asked for."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:UsersPage.lens": "Only the lenses that hold somebody, each with how many, in the head of the list they narrow",
+      "dialog:app.edit@UsersPage": "The name and the way in first, then the role, then the companies; the same sheet adds somebody",
+      "dialog:admin.users.setPasswordTitle": "One password and one switch, and says that every open session closes",
+      "dialog:admin.users.remove": "The name in the question, and that what they did stays recorded under it",
+      "dialog:admin.users.restoredTitle": {
+        "words": "The new password once, with the person's name over it",
+        "looked": "read in the page: nobody in the invented world has been removed"
+      },
+      "form:UsersPage": "In the order somebody is described: who, how they come in, what they may do, where",
+      "form:UsersPage~2": "The password alone with the switch that asks for a new one at the first sign-in",
+      "part:access/PeopleByRole": {
+        "words": "A heap for a role, a bead for a person, and a press makes the heap the list",
+        "looked": "a heap was pressed and the list followed"
+      },
+      "part:access/PersonRecord": "Name and role in the head, the facts under them, and the acts in the order of how much they change"
+    }
+  },
+  "web:settings": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Is my way in safe, and where am I signed in?",
+      "leads": "The word that says whether the second step is on, over two gates and everything that wants through them, with the one act that puts it on",
+      "why": "The count of the devices and the list of them were two pieces with one name; they are one, the beads beside the browsers and the act that ends them all in its head. The Google and Apple accounts moved in with the password, since both open this account. Theme and language are chosen by looking at small pages of them."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:settings.enableTwoFactor": "Asks for the password alone, since nothing counts before a code was right",
+      "dialog:settings.regenerate": {
+        "words": "Password and code, and says that the old codes stop",
+        "looked": "read in SecondFactor.vue: the act `codes` of the same form, offered once a second step is on"
+      },
+      "dialog:settings.secondFactor.offTitle": {
+        "words": "Says what closes with it beside the button, in the colour of an end",
+        "looked": "read in SecondFactor.vue: the act `off` of the same form"
+      },
+      "dialog:auth.changePassword": {
+        "words": "Three fields in the order they are thought of, nothing beside them",
+        "looked": "opened at 1440 in Arabic and 390 in English, dark"
+      },
+      "dialog:settings.federated.removeOf": {
+        "words": "One sentence: that way in closes and the password still works",
+        "looked": "read in the page: nobody in the invented world has linked an account"
+      },
+      "dialog:settings.revokeOf": "Under its name it says when this sign-in began and was last used, for one browser holds a hundred of one name",
+      "dialog:settings.revokeAll": "Says that this browser is among them before it is meant",
+      "part:access/AuthenticatorSetup": {
+        "words": "The picture to scan first, the key to type folded beside it",
+        "looked": "read: it comes after the password was right"
+      },
+      "part:access/QrPicture": {
+        "words": "Drawn in the page, so the key goes to no other service",
+        "looked": "read: it stands inside the setting up"
+      },
+      "part:access/RecoveryCodes": {
+        "words": "The codes once, with copy and keep, in the place of the gates",
+        "looked": "read: it comes once the second step is on"
+      },
+      "part:access/SecondFactor": "State, drawing and act are one black piece, and what follows the act takes the place of the drawing",
+      "part:access/SignedInDevices": "One line for a browser with how often and when last, which opens into its sign-ins",
+      "part:access/TwoGates": {
+        "words": "The missing gate is hatched and open, and all that passes the first is inside",
+        "looked": "seen on every picture of the page"
+      },
+      "part:access/WordsAndTheme": "Two rows of small pages drawn in the look they stand for"
+    }
+  }
+}

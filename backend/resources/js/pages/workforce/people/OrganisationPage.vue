@@ -1,23 +1,23 @@
 <script setup>
 /*
- * The organisation of the office: people and AI employees in one tree, by whoever manages them or by department, the
- * places nobody has, the departments as records, and who was here before. Moving somebody says first what it changes.
+ * The organisation of the office: whoever stands at the top with the teams under them leads, by whoever manages them or by department.
+ * The places nobody has grip into it, each with the act that fills it. Under them the departments as records, and who was here before.
+ * Moving somebody says first what it changes.
  */
 import { computed, ref } from 'vue';
 import ByDepartment from '../../../components/workforce/people/ByDepartment.vue';
 import DepartmentsPart from '../../../components/workforce/people/DepartmentsPart.vue';
 import FormerPart from '../../../components/workforce/people/FormerPart.vue';
+import GapsPart from '../../../components/workforce/people/GapsPart.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import MoveDialog from '../../../components/workforce/shared/MoveDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
-import LineRows from '../../../components/workforce/shared/LineRows.vue';
-import OneLine from '../../../components/workforce/shared/OneLine.vue';
 import OrgNode from '../../../components/workforce/people/OrgNode.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
-import UiButton from '../../../components/UiButton.vue';
-import UiIcon from '../../../components/UiIcon.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { inLocale } from '../../../lib/bilingual.js';
 import { isEmployee, numberOf, treeOf } from '../../../lib/workforce/staff.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -28,6 +28,14 @@ const read = useWorkforceResource((ask) => ask('/organisation'));
 const office = computed(() => read.data.value?.data ?? null);
 const top = computed(() => treeOf(office.value?.nodes ?? []));
 const everybody = computed(() => Object.fromEntries((office.value?.nodes ?? []).map((one) => [one.id, one])));
+/** Whoever reviews the most employees, where they are more than a few. */
+const usual = computed(() => {
+    const reviewed = (office.value?.nodes ?? []).filter(({ being, reviewer }) => being === 'ai' && everybody.value[reviewer]);
+    const [most] = [...Map.groupBy(reviewed, ({ reviewer }) => reviewer)].sort(([, one], [, other]) => other.length - one.length);
+
+    return most && most[1].length > 3 ? most[0] : null;
+});
+const hasBeside = computed(() => office.value.nodes.length > 0);
 const staffs = computed(() => office.value?.may.includes('staff') ?? false);
 
 const way = ref('lines');
@@ -36,7 +44,6 @@ const ways = computed(() => ['lines', 'departments'].map((value) => ({ value, la
 const moving = ref(null);
 const departments = ref(null);
 const move = (id) => { moving.value = { deployment: numberOf(id) }; };
-const says = (one) => word(`gap.${one.what}`, { who: asWritten(inLocale(one.who, 'name', locale.value) ?? ''), department: asWritten(inLocale(one.department, 'name', locale.value) ?? '') });
 /** What fills the place, where there is an act for it: a department gets its lead, an employee its lines. */
 const fills = (one) => {
     if (!staffs.value) return null;
@@ -52,29 +59,39 @@ function moved() {
 
 <template>
   <WorkforcePage :title="t('workforce.people.pages.organisation')" :subtitle="word('subtitle')">
-    <WorkforceRegion :title="word('tree')" :plain="way !== 'lines'" :resource="read" :is-empty="(answer) => answer.data.nodes.length === 0" :empty="word('empty')" :rows="6">
-      <template #actions><SegmentedTabs v-model="way" :options="ways" :aria-label="word('view')" /></template>
-      <ul v-if="way === 'lines'" class="tree"><OrgNode v-for="one in top" :key="one.id" :node="one" :everybody="everybody" :movable="staffs" @move="move($event.id)" /></ul>
-      <ByDepartment v-else :nodes="office.nodes" :departments="office.departments" />
-    </WorkforceRegion>
-    <template v-if="office">
-      <WorkforceRegion :title="word('gaps')">
-        <LineRows v-if="office.empty.length > 0" :label="word('gaps')" two>
-          <OneLine v-for="(one, index) in office.empty" :key="index" :name="says(one)">
-            <template #mark><UiIcon name="alert" :size="18" class="gap" /></template>
-            <template v-if="fills(one)" #acts><UiButton size="sm" :aria-label="`${word('fill')}: ${says(one)}`" @click="fills(one)()">{{ word('fill') }}</UiButton></template>
-          </OneLine>
-        </LineRows>
-        <NothingYet v-else :text="word('gapsNone')" />
-      </WorkforceRegion>
-      <DepartmentsPart ref="departments" :tree="office" @changed="read.load()" />
-      <FormerPart :former="office.former" />
-    </template>
+    <ResourceState :resource="read" :rows="8">
+      <div v-if="office" class="house">
+        <Gripping :form="hasBeside ? 'step' : 'plain'" :wide="7" :rows="[150, 300]" beside-first>
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="word('tree')" :wide="12" :grips="grips">
+              <template v-if="office.nodes.length > 0" #acts><SegmentedTabs v-model="way" :options="ways" :aria-label="word('view')" /></template>
+              <NothingYet v-if="office.nodes.length === 0" :text="word('empty')" />
+              <template v-else-if="way === 'lines'">
+                <ul class="tree"><OrgNode v-for="one in top" :key="one.id" :node="one" :everybody="everybody" :usual="usual" :movable="staffs" @move="move($event.id)" /></ul>
+                <p v-if="usual" class="usual">{{ word('mostReviewed') }} <bdi>{{ inLocale(everybody[usual], 'name', locale) }}</bdi></p>
+              </template>
+              <ByDepartment v-else :nodes="office.nodes" :departments="office.departments" />
+            </Tile>
+          </template>
+          <template v-if="hasBeside" #beside="{ grips }">
+            <Tile :title="word('gaps')" :hue="office.empty.length === 0 ? 'teal' : staffs ? 'lime' : 'amber'" :grips="grips">
+              <GapsPart v-if="office.empty.length > 0" :gaps="office.empty" :fills="fills" />
+              <p v-else class="full">{{ word('gapsNone') }}</p>
+            </Tile>
+          </template>
+          <DepartmentsPart ref="departments" :tree="office" @changed="read.load()" />
+        </Gripping>
+        <FormerPart :former="office.former" />
+      </div>
+    </ResourceState>
     <MoveDialog v-if="moving" :deployment="moving.deployment" to="place" @close="moving = null" @done="moved" />
   </WorkforcePage>
 </template>
 
 <style scoped>
-.tree { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.gap { margin-block-start: var(--space-1); color: var(--watch); }
+.house { display: flex; flex-direction: column; gap: var(--space-2); }
+.house > * { min-width: 0; }
+.tree { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.usual { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.full { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
 </style>

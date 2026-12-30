@@ -3,8 +3,8 @@
  * The audit log: who did what and when, and whether the log itself is whole.
  *
  * That it was read through and found whole is what makes the rest worth reading, so it leads, and on the signal as soon as it
- * is not so. An act is a row under its written name, with who and when; what it was done to, from where and what changed
- * stand in its reading, beside the list.
+ * is not so. An act is a row under its written name, with who and when, and the same act done by the same person several times on end is
+ * one row that says how often. What it was done to, from where and what changed stand in its reading, beside the list.
  *
  * Read-only on purpose — the API offers no edit or delete, and neither does this page. The
  * `changes` and `context` columns went through the redactor before they were stored, so what
@@ -12,18 +12,15 @@
  * raw JSON blob in a table cell makes the rest of the row unreadable.
  */
 import { computed, onMounted, ref } from 'vue';
-import FigureText from '../../components/ui/FigureText.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FactList from '../../components/legal/FactList.vue';
-import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
 import RowLine from '../../components/layout/RowLine.vue';
 import SealedRope from '../../components/access/SealedRope.vue';
-import Sheet from '../../components/layout/Sheet.vue';
-import SheetPart from '../../components/layout/SheetPart.vue';
+import Register from '../../components/layout/Register.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import Tile from '../../components/layout/Tile.vue';
 import UiField from '../../components/UiField.vue';
@@ -35,7 +32,7 @@ import { useResource } from '../../composables/useResource.js';
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { saidIn } from '../../lib/bilingual.js';
-import { formatDateTime, formatList, formatNumber } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 
 const { t, tn, locale } = useI18n();
@@ -101,6 +98,16 @@ const rope = computed(() => (alarm.value?.tone === 'danger' ? 'parted' : check.v
 
 const chosen = ref(null);
 
+/** The same act of the same person on the same day, one after another: one row, with how often. The log itself keeps every one of them. */
+const runs = computed(() => rows.value.reduce((all, row) => {
+    const last = all.at(-1);
+    if (last && last.action === row.action && whoOf(last.of[0]) === whoOf(row) && dayOf(last.of[0]) === dayOf(row)) last.of.push(row);
+    else all.push({ id: row.id, action: row.action, of: [row] });
+
+    return all;
+}, []));
+const dayOf = (row) => formatDate(row.created_at, locale.value);
+
 function detailOf(row) {
     const payload = {};
     if (row.changes && Object.keys(row.changes).length) payload.changes = row.changes;
@@ -145,25 +152,20 @@ onMounted(load);
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
         <template v-else>
-            <div class="first">
-                <Tile :title="alarm ? isolateFigures(alarm.title) : t('admin.audit.isWhole')" rank="lead" :wide="12">
-                    <div class="whole">
-                        <SealedRope :state="rope" class="whole__rope" />
-                        <div>
-                            <p v-if="alarm" class="tells" role="alert">{{ isolateFigures(alarm.body) }}</p>
-                            <p v-else-if="checked" class="tells">{{ isolateFigures(checked) }}</p>
-                            <StateBlock v-else state="loading" :rows="1" />
-                            <p class="quiet">{{ t('admin.audit.readOnly') }}</p>
-                        </div>
+            <Tile :title="alarm ? isolateFigures(alarm.title) : t('admin.audit.isWhole')" rank="lead" :wide="12">
+                <div class="whole">
+                    <div>
+                        <p v-if="alarm" class="tells" role="alert">{{ isolateFigures(alarm.body) }}</p>
+                        <p v-else-if="checked" class="tells">{{ isolateFigures(checked) }}</p>
+                        <StateBlock v-else state="loading" :rows="1" />
+                        <p class="quiet">{{ t('admin.audit.readOnly') }}</p>
                     </div>
-                </Tile>
-                <Tile hue="petrol" :title="t('admin.audit.entries')" :wide="12">
-                    <div class="held"><p class="held__many"><FigureText v-if="meta?.total !== undefined && meta?.total !== null" :value="meta.total" kind="count" /></p><p v-if="rows.length > 0" class="held__last"><span>{{ actionLabel(rows[0].action) }}</span><bdi>{{ formatDateTime(rows[0].created_at, locale) }}</bdi></p></div>
-                </Tile>
-            </div>
+                    <SealedRope :state="rope" class="whole__rope" />
+                </div>
+            </Tile>
 
-            <Sheet :title="t('admin.audit.entries')">
-                <SheetPart>
+            <Register opening="line" :label="t('admin.audit.entries')" :noun="t('admin.audit.entries')" :held="meta?.total ?? null">
+                <template #bar>
                     <FilterBar>
                         <UiField :label="t('admin.audit.action')">
                             <UiSelect :model-value="query.action ?? ''" :options="actionOptions" @update:model-value="setFilter('action', $event)" />
@@ -175,44 +177,44 @@ onMounted(load);
                             <UiInput :model-value="query.to ?? ''" type="date" @update:model-value="setFilter('to', $event)" />
                         </UiField>
                     </FilterBar>
-                </SheetPart>
-                <SheetPart flush>
-                    <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
-                    <InSheet v-else>
-                    <ListAndReading v-model:chosen="chosen" :items="rows" :label="t('admin.audit.entries')" :name-of="(row) => actionLabel(row.action)">
-                        <template #nothing><StateBlock state="empty" depth="line" :body="t('admin.audit.empty')" /></template>
-                        <template #item="{ item: row }">
-                            <RowLine :name="actionLabel(row.action)" :when="formatDateTime(row.created_at, locale)">
-                                <template #under><bdi>{{ whoOf(row) }}</bdi></template>
-                            </RowLine>
-                        </template>
-                        <template #reading="{ item: row }">
-                            <RecordHead :level="3" :name="actionLabel(row.action)" />
-                            <FactList class="facts" :facts="factsOf(row)" />
+                </template>
+                <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
+                <ListAndReading v-else v-model:chosen="chosen" :items="runs" :label="t('admin.audit.entries')" :name-of="(run) => actionLabel(run.action)">
+                    <template #nothing><StateBlock state="empty" depth="line" :body="t('admin.audit.empty')" /></template>
+                    <template #item="{ item: run }">
+                        <RowLine :name="actionLabel(run.action)" :when="formatDateTime(run.of[0].created_at, locale)">
+                            <template #under><bdi>{{ whoOf(run.of[0]) }}</bdi></template>
+                            <span v-if="run.of.length > 1" class="times num"><span aria-hidden="true">{{ formatNumber(run.of.length, { locale }) }} ×</span><span class="sr-only">{{ tn('admin.audit.times', run.of.length) }}</span></span>
+                        </RowLine>
+                    </template>
+                    <template #reading="{ item: run }">
+                        <div class="reading">
+                        <RecordHead :level="3" :name="actionLabel(run.action)" :under="run.of.length > 1 ? tn('admin.audit.times', run.of.length) : null" />
+                        <section v-for="row in run.of" :key="row.id" class="entry">
+                            <FactList :facts="factsOf(row)" />
                             <template v-if="detailOf(row)">
                                 <h4>{{ t('admin.audit.context') }}</h4>
                                 <pre class="detail" dir="ltr">{{ detailOf(row) }}</pre>
                             </template>
-                        </template>
-                        <template #foot><TablePager :meta="meta" :per-page-options="[25, 50, 100, 200]" @page="setPage" @per-page="setPerPage" /></template>
-                    </ListAndReading>
-                    </InSheet>
-                </SheetPart>
-            </Sheet>
+                        </section>
+                        </div>
+                    </template>
+                </ListAndReading>
+                <template #foot><TablePager v-if="meta" :meta="meta" :per-page-options="[25, 50, 100, 200]" @page="setPage" @per-page="setPerPage" /></template>
+            </Register>
         </template>
     </PageBody>
 </template>
 
 <style scoped>
-.first { display: grid; gap: var(--space-2); }
-@media (min-width: 1000px) { .first { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } .first > :deep(*) { grid-column: auto; } }
-.whole { display: grid; align-content: space-between; gap: var(--space-5); block-size: 100%; }
-.held { display: grid; align-content: space-between; gap: var(--space-5); block-size: 100%; }
-.held__many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.held__last { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); }
-.tells { margin: 0; max-width: 60rem; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
-.quiet { margin: var(--space-1) 0 0; font-size: var(--type-1); opacity: 0.8; }
-.facts { margin-block-start: var(--space-4); }
-h4 { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
+.whole { display: grid; align-items: center; gap: var(--space-5) var(--space-7); }
+@media (min-width: 1000px) { .whole { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); } }
+.tells { margin: 0; max-width: 60rem; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.quiet { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.times { color: var(--text-2); font-size: var(--type-2); font-weight: var(--weight-name); }
+.reading { display: grid; gap: var(--space-5); }
+.entry { padding-inline: var(--space-4); }
+.entry + .entry { padding-block-start: var(--space-5); border-block-start: 1px solid var(--edge); }
+h4 { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); }
 .detail { margin: 0; font-family: var(--font-mono); font-size: var(--type-0); line-height: var(--leading-body); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); }
 </style>

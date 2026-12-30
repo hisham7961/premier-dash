@@ -10,6 +10,7 @@ import { computed } from 'vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ReviewStep from '../../components/legal/workspace/ReviewStep.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -68,6 +69,7 @@ const facts = computed(() => {
 <template>
   <LegalPage :title="isolateFigures(title)" whose>
     <RecordState :resource="record" :title="words('notHere')" :body="words('notHereBody')">
+      <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 300px" :state="state" :told="closed" form="plain" @retry="again" /></template>
       <LeadArea :label="words('label')" :statement="lead.standing" :finding="lead.why" :facts="counts">
         <!-- What was found open, the most of one kind first. What was found once is as long as one. -->
         <template v-if="open.length > 0" #default>

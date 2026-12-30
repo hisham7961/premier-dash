@@ -52,19 +52,20 @@ const makeFile = () => props.work.takeAlong('pdf', async ({ id }) => {
 
 <template>
   <Tile :title="word('reports')" :wide="5">
-    <template #acts>
-      <UiButton v-if="opens({ name: 'exports' })" size="sm" :loading="dialog.opening.value !== null" @click="add">{{ word('addReport') }}</UiButton>
-      <UiButton v-if="work.mayTakeAlong.value" size="sm" :loading="work.fetching.value === 'pdf'" @click="makeFile">{{ word('makeFile') }}</UiButton>
-    </template>
     <RowList v-if="rows.length > 0" :rows="rows" />
     <NothingYet v-else :text="word('noReports')" />
     <p v-if="meeting.reports_gone > 0" class="gone">{{ isolateFigures(tn('strategy.office.office.reportsGone', meeting.reports_gone)) }}</p>
     <OpenableLink v-if="rows.length > 0" class="way" to="/exports">{{ word('toReports') }}</OpenableLink>
+    <div class="acts">
+      <UiButton v-if="opens({ name: 'exports' })" size="sm" :loading="dialog.opening.value !== null" @click="add">{{ word('addReport') }}</UiButton>
+      <UiButton v-if="work.mayTakeAlong.value" size="sm" :loading="work.fetching.value === 'pdf'" @click="makeFile">{{ word('makeFile') }}</UiButton>
+    </div>
     <LegalDialog :dialog="dialog" />
   </Tile>
 </template>
 
 <style scoped>
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-3); }
 .gone { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 </style>

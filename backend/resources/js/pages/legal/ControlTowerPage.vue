@@ -69,8 +69,10 @@ const held = computed(() => [
     figures.value.obligations_on_record && { key: 'on_record', label: t('legal.tower.onRecord'), metric: figures.value.obligations_on_record, kind: 'count' },
 ].filter(Boolean));
 const attention = computed(() => (answer.value.attention?.rows ?? []));
-const late = computed(() => attention.value.filter(({ pressing }) => pressing === 'late'));
-const soon = computed(() => attention.value.filter(({ pressing }) => pressing !== 'late'));
+const pressing = computed(() => [
+    { title: t('legal.tower.late'), hue: 'coral', rows: attention.value.filter((row) => row.pressing === 'late') },
+    { title: t('legal.tower.soon'), hue: 'amber', rows: attention.value.filter((row) => row.pressing !== 'late') },
+].filter(({ rows }) => rows.length > 0));
 
 /* A year of every company's books is behind these, so they are kept until something they rest on changes. */
 const workedOut = computed(() => {
@@ -105,11 +107,10 @@ const notes = computed(() => [
           <ScoreLead :score="figures.compliance_score" :scope="answer.scope" :as-of="answer.as_of" :facts="held" :stands="duties" :all="figures.obligations_on_record">
             <!-- Beside the share: one of ninety-eight says nothing about the breach it left out. -->
             <template v-if="answer.confirmed_critical?.count > 0" #beside><ConfirmedFindings :findings="answer.confirmed_critical" named /></template>
-            <template v-if="attention.length > 0" #others>
-              <Waits v-if="late.length > 0" :title="t('legal.tower.late')" hue="coral" :rows="late" />
-              <Waits v-if="soon.length > 0" :title="t('legal.tower.soon')" hue="amber" :rows="soon" />
-            </template>
+            <!-- What is past its day stands beside the breach, and what comes under both: each is as tall as what it says. -->
+            <template v-if="pressing.length > 0" #others><Waits v-bind="pressing[0]" /></template>
           </ScoreLead>
+          <TileGrid v-if="pressing.length > 1"><Waits v-bind="pressing[1]" :wide="12" /></TileGrid>
           <p v-if="answer.scope?.of_the_whole_company" class="note">{{ inLocale(answer.scope, 'of_the_whole_company', locale) }}</p>
 
           <TileGrid>

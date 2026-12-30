@@ -32,7 +32,8 @@ const title = computed(() => (isShown.value && version.value.state.value === 'dr
 
 <template>
   <Tile :rank="isAnswered ? 'signal' : null" :hue="isAnswered ? null : 'amber'" :title="title" :wide="wide" :grips="grips">
-    <p v-if="told?.because" class="asks__why"><bdi>{{ told.because }}</bdi></p>
+    <p v-if="told?.origin?.value === 'review' && !told.made_by" class="asks__why">{{ word('fromReview') }}</p>
+    <p v-else-if="told?.because" class="asks__why"><bdi>{{ told.because }}</bdi></p>
     <p v-if="told?.made_by">{{ isolateFigures(word('madeBy', { name: asWritten(told.made_by), at: formatDateTime(told.made_at, locale) })) }}</p>
     <template v-if="isShown">
       <p v-if="version.withheld">{{ word('withheld') }}</p>
