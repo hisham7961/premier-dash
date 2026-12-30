@@ -859,7 +859,7 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:recovery/RecoveryLink` | part | components/recovery/RecoveryLink.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:recovery/WayBack` | part | components/recovery/WayBack.vue, on 2 pages, not reached: no press led to it |  |
 
-## Between the centers (882 lines, 0 surfaces within them)
+## Between the centers (883 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1010,7 +1010,7 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `part:layout/Related` | part | components/layout/Related.vue, on 6 pages |  |
 | ····· | `part:layout/RoundWay` | part | components/layout/RoundWay.vue, on 307 pages |  |
 | ····· | `part:layout/RowLine` | part | components/layout/RowLine.vue, on 31 pages |  |
-| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 120 pages |  |
+| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 119 pages |  |
 | rs··j | `part:layout/Story` | part | components/layout/Story.vue, on 9 pages |  |
 | rs··j | `part:layout/StoryPart` | part | components/layout/StoryPart.vue, on 9 pages |  |
 | ····· | `part:layout/Tile` | part | components/layout/Tile.vue, on 252 pages |  |
@@ -1102,6 +1102,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:records/Share` | part | components/records/Share.vue, on 208 pages |  |
 | rs··j | `part:records/Shelves` | part | components/records/Shelves.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | ····j | `part:records/Sides` | part | components/records/Sides.vue, on 2 pages |  |
+| ····· | `part:records/Slabs` | part | components/records/Slabs.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:records/Sums` | part | components/records/Sums.vue, on 6 pages |  |
 | ·s··· | `part:records/Tally` | part | components/records/Tally.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:records/Way` | part | components/records/Way.vue, on 15 pages |  |

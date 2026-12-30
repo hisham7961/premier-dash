@@ -14487,6 +14487,7 @@ export default {
         why: 'Why, for whoever asked',
     },
     reorder: {
+        howNear: 'How near each is to running out',
         orderBy: 'Order it by {day}',
         title: 'Reorder suggestions',
         subtitle: 'What is running down, how fast, and how much would cover it. Nothing is ordered from here.',
