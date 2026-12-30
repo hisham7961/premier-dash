@@ -148,7 +148,7 @@ const standing = computed(() => (props.item?.has_unplaced_stock ? [t('stock.some
 
 .item__shelf { display: grid; gap: var(--space-1); min-width: 0; }
 /* A piece for each place, its solid part free and the end of it hatched: what orders hold there. */
-.item__bar { display: flex; gap: 3px; block-size: 14px; }
+.item__bar { display: flex; gap: var(--space-1); block-size: 14px; }
 .item__bar i { flex: 1 1 0; min-inline-size: 6px; overflow: hidden; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--hue, var(--text-3)) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px var(--hue, var(--text-3)); }
 .item__bar i:first-child { border-start-start-radius: var(--corner-pill); border-end-start-radius: var(--corner-pill); }
 .item__bar i:last-child { border-start-end-radius: var(--corner-pill); border-end-end-radius: var(--corner-pill); }

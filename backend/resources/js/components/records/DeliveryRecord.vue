@@ -52,10 +52,17 @@ const sourceFacts = computed(() => {
     return rows;
 });
 
+/** What decides about a movement is a day: how late it is, or the day it was carried out, or the one it is booked for. The others stand beside it. */
+const day = computed(() => {
+    if (props.shipment.is_late) return { key: 'late', label: null, said: tn('deliveries.daysLate', props.shipment.days_late ?? 0) };
+    const key = props.shipment.completed_at ? 'completed' : 'scheduled';
+
+    return { key, label: t(`deliveries.${key}`), said: formatDateTime(props.shipment[`${key}_at`], locale.value) ?? '\u2014' };
+});
 const told = computed(() => [
-    { key: 'scheduled', label: t('deliveries.scheduled'), value: formatDateTime(props.shipment.scheduled_at, locale.value), late: props.shipment.is_late ? tn('deliveries.daysLate', props.shipment.days_late ?? 0) : null },
+    { key: 'scheduled', label: t('deliveries.scheduled'), value: formatDateTime(props.shipment.scheduled_at, locale.value) },
     { key: 'completed', label: t('deliveries.completed'), value: props.shipment.completed_at ? formatDateTime(props.shipment.completed_at, locale.value) : t('deliveries.notYet') },
-]);
+].filter(({ key }) => key !== day.value.key));
 
 /** What has been carried out is in order; what has not is goods to be watched, and what is late is at risk. */
 const hue = computed(() => (props.shipment.is_late ? 'coral' : (props.shipment.state === 'done' ? 'teal' : 'amber')));
@@ -99,7 +106,8 @@ const steps = computed(() => {
 const columns = computed(() => [
     { key: 'product', label: terminology.term('product', t('orders.product')), primary: true, prose: true },
     { key: 'quantity_demanded', label: t('deliveries.demanded'), align: 'end', numeric: true },
-    { key: 'quantity_done', label: t('deliveries.moved'), align: 'end', numeric: true, sentence: true },
+    // Before anything has moved the column would stand empty in every row: that nothing has is said in the head.
+    ...(lines.value.some((row) => moved(row) || row.state === 'done') ? [{ key: 'quantity_done', label: t('deliveries.moved'), align: 'end', numeric: true, sentence: true }] : []),
 ]);
 
 /** Nothing is said to have moved before it has, nor where Odoo does not say how much did. */
@@ -121,9 +129,11 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
       :under="shipment.partner?.name ?? null"
       :level="inList ? 2 : 1"
       :alone="inList ? `/deliveries/${shipment.id}` : null"
+      :figure-label="day.label"
       :told="told"
       :hue="hue"
     >
+      <template #figure><bdi class="ship__day">{{ day.said }}</bdi></template>
       <template #standing><Way :label="t('record.standing')" :steps="steps" :hue="hue" /></template>
     </RecordHead>
 
@@ -166,8 +176,9 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
 /* What is noted here is read whole. */
 :deep(.note__lines) { white-space: normal; }
 .ship { display: grid; gap: var(--frame-gap); min-width: 0; }
+.ship__day { font-size: var(--type-5); line-height: var(--leading-head); }
 .ship__none { padding: var(--space-4) var(--table-inset); }
-.line__sku { display: block; font-family: var(--font-mono); font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
+.line__sku { display: block; font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
 .line__word { display: block; font-size: var(--type-0); color: var(--text-2); margin-top: var(--space-1); }
 .line__sign { margin-inline-end: var(--space-1); vertical-align: -2px; }
 .line__none { color: var(--text-3); }

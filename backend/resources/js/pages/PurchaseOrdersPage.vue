@@ -14,6 +14,7 @@
 import { computed, onMounted } from 'vue';
 import NothingFound from '../components/records/NothingFound.vue';
 import RecordAway from '../components/records/RecordAway.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -38,6 +39,7 @@ import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
 import { useCounts } from '../composables/useCounts.js';
 import { useCompanyChips } from '../composables/companyChips.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatList } from '../lib/format.js';
 import { moneyDecimals } from '../lib/money.js';
@@ -66,16 +68,20 @@ const meta = computed(() => data.value?.meta ?? null);
  * count comes back. Odoo keeps three receipt states and only one of them can be asked for at a time, so the lead
  * states the one it asked for in those words and does not add two counts into a figure nobody served.
  */
-const waiting = useResource((signal) => records.purchaseOrders({ receipt_status: 'partial', per_page: 1 }, signal));
+const waiting = useResource((signal) => records.purchaseOrders({ receipt_status: 'partial', per_page: 1, sort: 'expected', direction: 'asc' }, signal));
 const waitingCount = computed(() => waiting.data.value?.meta?.total ?? null);
+/** The one of them that was expected first comes with their count. */
+const longest = computed(() => { const row = waiting.data.value?.data?.[0]; return row?.supplier?.name ? { name: row.supplier.name, note: said('expectedOn', row.expected_date) } : null; });
 
 /*
  * How far the goods of all of them have come, as Odoo's own three words, each asked for by itself: what has arrived is solid, what arrived in
- * part is hatched and what nobody has seen yet is an outline. Pressed, one of them is what the list is narrowed to.
+ * part is hatched and what nobody has seen yet is an outline. Under each stands how
+ * many of them have no bill yet: goods nobody has asked money for are owed without a paper that says so. Pressed, one of them is what the
+ * list is narrowed to.
  */
 const CAME = [['full', 'teal', 'done'], ['partial', 'amber', 'part'], ['pending', 'amber', 'none']];
-const came = useCounts(records.purchaseOrders, { ...Object.fromEntries(CAME.map(([key]) => [key, { receipt_status: key }])), toBill: { invoice_status: 'to invoice' } });
-const parts = computed(() => CAME.map(([key, hue, at]) => ({ key, hue, at, name: t(`purchases.receiptStates.${key}`), held: came.counts.value[key] })).filter(({ held }) => held !== null));
+const came = useCounts(records.purchaseOrders, { ...Object.fromEntries(CAME.map(([key]) => [key, { receipt_status: key }])), ...Object.fromEntries(CAME.map(([key]) => [`${key}ToBill`, { receipt_status: key, invoice_status: 'to invoice' }])), toBill: { invoice_status: 'to invoice' } });
+const parts = computed(() => CAME.map(([key, hue, at]) => ({ key, hue, at, name: t(`purchases.receiptStates.${key}`), held: came.counts.value[key], part: { held: came.counts.value[`${key}ToBill`], name: t('purchases.lenses.toBill'), hue: 'coral' } })).filter(({ held }) => held !== null));
 const receipt = computed({ get: () => query.receipt_status ?? null, set: (key) => setFilter('receipt_status', key) });
 
 /*
@@ -103,6 +109,8 @@ function choose(key) {
     const lens = LENSES.find((one) => one.key === key);
     if (!lens) return;
     Object.entries(lens.set).forEach(([field, value]) => setFilter(field, value));
+    // The signal names the one that was expected first, and pressed it opens the list on it.
+    if (key === 'partial') setSort({ sort: 'expected', direction: 'asc' });
 }
 
 /** The orders the endpoint takes. The rows are lines, so what was a heading to press stands in the bar. */
@@ -152,6 +160,8 @@ const goneOf = (row) => (['purchase', 'done'].includes(row.state) ? [
 const byExpected = computed(() => query.sort === 'expected');
 const said = (word, day) => (day ? t(`purchases.${word}`, { when: formatDate(day, locale.value) }) : null);
 const isComing = useComing(came, waiting);
+/** The slabs narrow the list by what has arrived; where they do not stand, the bar offers it by name. */
+const isNarrow = useNarrow();
 
 const opened = useOpened('open', (id) => records.purchaseOrder(id));
 const order = computed(() => opened.data.value?.data ?? null);
@@ -174,8 +184,7 @@ onMounted(() => {
             :label="t('purchases.title')"
             :noun="t('purchases.title')"
             :held="meta?.total ?? null"
-            :notes="notes"
-            :exception="{ key: 'partial', label: t('purchases.waiting'), held: waitingCount, lens: 'partial' }"
+            :exception="{ key: 'partial', label: t('purchases.waiting'), held: waitingCount, lens: 'partial', first: longest }"
             :lenses="lenses"
             :on="on"
             opening="across"
@@ -193,7 +202,7 @@ onMounted(() => {
                     <UiField :label="t('purchases.state')">
                         <UiSelect :model-value="query.state ?? ''" :options="stateOptions" @update:model-value="setFilter('state', $event)" />
                     </UiField>
-                    <UiField :label="t('purchases.receiptStatus')">
+                    <UiField v-if="isNarrow || parts.length === 0 || meta?.total === 0" :label="t('purchases.receiptStatus')">
                         <UiSelect :model-value="query.receipt_status ?? ''" :options="receiptOptions" @update:model-value="setFilter('receipt_status', $event)" />
                     </UiField>
                     <SortField :sort="query.sort" :direction="query.direction" :fields="sorts" @sort="setSort" />
@@ -238,8 +247,12 @@ onMounted(() => {
                     <PurchaseOrderRecord v-else :order="order" in-list />
                 </template>
 
-                <template #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
+                <template #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /><NoteLine class="under" :notes="notes" /></template>
             </ListAndReading>
         </Register>
     </PageBody>
 </template>
+
+<style scoped>
+.under { padding-inline: var(--space-3); }
+</style>
