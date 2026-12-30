@@ -1,4 +1,113 @@
 {
+  "dialog:enterprise.marketing.change.title": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "Asks in the same order as writing one, so that a missing first day or a missing word on who is left out is found in sight.",
+      "question": "What has to change in the plan before it can begin?",
+      "leads": "The name of the experiment and its question as it was written"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:enterprise.marketing.write.title": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "The fields stand in the order of thinking: what to know, what is changed, what would show it, who is left out and how, then the days; only the place waits folded.",
+      "question": "What do I want to know, and what would show it?",
+      "leads": "The question, before the name"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useExperimentActs.change": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "Which experiment's plan is this, and what is still open in it?",
+      "leads": "The name under the title, then the plan as it stands",
+      "why": "The window that changes a plan names whose it is, because it is opened from the lime piece as well as from the plan itself."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useExperimentActs.step@useExperimentActs": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What happens when I mark it as begun, as over, or bring it before the board?",
+      "leads": "The name of the experiment, and for its end the one day that is asked",
+      "why": "The three short steps name their experiment under the title, ask at most one thing, and say what they do beside the button."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useExperimentActs.step@useExperimentActs~2": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What was counted of each group, and what does it not show?",
+      "leads": "The groups, each with its people and how many of them did it",
+      "why": "What it does not show is asked right after the counts because it has to be written; the conclusion follows it and stays in sight."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "web:enterprise.experiment": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "Did it work, how far may that be believed, and what is to be done now?",
+      "leads": "The question it was begun with, and under it the verdict, the difference and its span on both sides of nought; before it is read, its days",
+      "why": "The table of groups became two bars on one scale, and a list of nine facts was split: the answer and its span lead, what limits the trust in it stands in one piece with what it does not show, and the plan is last with the act that changes it. The next step moved from the head to lime with what is missing for it in words."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Before it is read the page is led by the question in words and the drawing of its days, for there is no figure yet."
+      }
+    ],
+    "with": {
+      "part:enterprise/marketing/GroupsOfTrial": {
+        "words": "The two groups as bars on one scale with the people they were counted of, in place of a table of four columns",
+        "looked": "dn3 opened an experiment that was read, by a changed answer"
+      }
+    }
+  },
+  "web:enterprise.experiments": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What did our tries in advertising show, and which of them wants me now?",
+      "leads": "The experiments that were read, each as the span its difference lies in, on one scale around nought",
+      "why": "A list of titles with the verdict in a grey line became a drawing: more in teal, less in coral, hatched where chance did not decide. The one that is over and unread stands beside it on lime and is entered from here; the one that runs is drawn along its days. The register under both joins days, way of comparing and verdict in one line."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a drawing of spans and not by one figure; before the first is read by a question along its days."
+      }
+    ]
+  },
   "web:enterprise.improvement": {
     "rethought": {
       "by": "dn3",
