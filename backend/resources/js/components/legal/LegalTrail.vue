@@ -1,11 +1,12 @@
 <script setup>
 /*
  * Where a record belongs and how its reader came to it: the list it is in, then the page before.
- * `lib/legalTrail.js` says which two they are. Beside them stands whose record it is.
+ * `lib/legalTrail.js` says which two they are. Beside them stands whose record it is, where the title does not say it.
  */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import UiIcon from '../UiIcon.vue';
+import { asTyped } from '../../lib/bilingual.js';
 import { trailOf } from '../../lib/legalTrail.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
@@ -33,6 +34,7 @@ const steps = computed((drawn) => (route.path !== here && drawn
 const alone = (words) => words.charAt(0).toUpperCase() + words.slice(1);
 const says = ({ name, isBefore }) => (isBefore ? t('legal.trail.backTo', { place: t(name) }) : props.within?.label ?? alone(t(name)));
 const shown = computed(() => steps.value.filter((step) => step.isBefore || says(step) !== props.title));
+const owner = computed(() => (props.whose && asTyped(props.title ?? '').includes(asTyped(props.whose)) ? null : props.whose));
 </script>
 
 <template>
@@ -40,7 +42,7 @@ const shown = computed(() => steps.value.filter((step) => step.isBefore || says(
     <router-link v-for="step in shown" :key="step.to" :to="step.to" class="trail__step">
       <UiIcon v-if="!step.isBefore" name="chevron" :size="14" class="trail__mark" /><bdi>{{ says(step) }}</bdi>
     </router-link>
-    <p v-if="whose" class="trail__whose"><bdi>{{ whose }}</bdi></p>
+    <p v-if="owner" class="trail__whose"><bdi>{{ owner }}</bdi></p>
   </nav>
 </template>
 
