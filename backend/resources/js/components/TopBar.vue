@@ -180,7 +180,7 @@ async function signOut() {
     .bar:has(.bar__state .rests) { --others: 610px; }
 }
 @media (min-width: 1240px) and (max-width: 1359px) { .bar:has(.bar__scope > :nth-child(3)) { --others: 450px; } }
-@media (min-width: 1360px) { .bar:has(.bar__state .rests) { --others: 740px; } }
+@media (min-width: 1560px) { .bar:has(.bar__state .rests) { --others: 740px; } }
 /* Where there is no room for a name in two lines beside what the answer rests on, the companies take a line of their own. */
 @media (min-width: 900px) and (max-width: 1023px) { .bar:has(.bar__state .rests) .bar__scope.bar__scope { order: 1; flex: 0 1 auto; max-inline-size: 100%; } }
 @media (min-width: 900px) and (max-width: 1239px) {
@@ -190,11 +190,16 @@ async function signOut() {
     .bar__name :deep(h1), .bar__called { font-size: var(--figure-middle); }
     .bar__page--under { min-block-size: calc((var(--figure-middle) + var(--type-0)) * var(--leading-head) + var(--space-1)); }
 }
-/* Where the companies stand in the bar with what is to be known of the answer, or with two choices more, the search is its mark, and the bar stays one row. */
+/* Where the companies stand in the bar with what is to be known of the answer, or with two choices more, the search is its mark: the bar stays one row, and the name of the page has its room. */
+@media (min-width: 1240px) and (max-width: 1559px) {
+    .bar:has(.bar__state .rests) .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
+    .bar:has(.bar__state .rests) .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .bar:has(.bar__state .rests) .bar__find > kbd { display: none; }
+}
 @media (min-width: 1240px) and (max-width: 1359px) {
-    .bar:has(.bar__state .rests, .bar__scope > :nth-child(3)) .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
-    .bar:has(.bar__state .rests, .bar__scope > :nth-child(3)) .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .bar:has(.bar__state .rests, .bar__scope > :nth-child(3)) .bar__find > kbd { display: none; }
+    .bar:has(.bar__scope > :nth-child(3)) .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
+    .bar:has(.bar__scope > :nth-child(3)) .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .bar:has(.bar__scope > :nth-child(3)) .bar__find > kbd { display: none; }
 }
 @media (max-width: 899px) {
     .bar { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
