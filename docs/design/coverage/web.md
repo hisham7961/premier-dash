@@ -20,17 +20,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 234 | 123 | 0 |
 | Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1616 | 880 | 1724 | 5 |
+| Parts | 1616 | 886 | 1728 | 5 |
 | Tables | 34 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3394 | 1692 | 3531 | 41 |
+| All | 3394 | 1698 | 3535 | 41 |
 
 7 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 18 | 18 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 49 | 157 | 167 |
+| Dashboard and analysis (`dashboard`) | 36 | 49 | 160 | 170 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 9 | 2 | 17 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
-| Legal and compliance (`legal`) | 579 | 293 | 760 | 811 |
+| Legal and compliance (`legal`) | 579 | 293 | 763 | 812 |
 | Strategy (`strategy`) | 77 | 126 | 138 | 291 |
 | AI workforce and virtual office (`workforce`) | 73 | 110 | 158 | 259 |
 | Enterprise center (V7) (`enterprise`) | 217 | 72 | 129 | 235 |

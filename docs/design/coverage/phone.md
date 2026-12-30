@@ -228,7 +228,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (210 lines, 184 surfaces within them)
+## Legal and compliance (210 lines, 186 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -236,7 +236,7 @@ Counts of everything are in `web.md`.
 | | `phonetabs:AccountRolesScreen.build` | tabs | in it | |
 | | `phonetabs:AccountRolesScreen.number` | filter | in it | |
 | ····· | `phone:ActSheet` | sheet | screens/legal/act_sheet.dart | empty, sending, refused |
-| ····· | `phone:FormSheet` | sheet | screens/legal/act_sheet.dart | sending, refused |
+| ····· | `phone:FormSheet` | sheet | screens/legal/act_sheet.dart | empty, sending, refused |
 | ····· | `phone:ActivityScreen` | screen | screens/legal/activity_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:legal/ReviewScreen` | screen | screens/legal/advice_screens.dart | empty |
 | ····· | `phone:legal/RequestScreen` | screen | screens/legal/advice_screens.dart |  |
@@ -440,11 +440,11 @@ Counts of everything are in `web.md`.
 | | `phonesheet:Register.record`, `phonesheet:filters.title@risks_screen` | sheet | in it | |
 | | `phonetabs:RiskForecast.build`, `phonetabs:Register.build` | filter | in it | |
 | | `phonepart:RiskForecast`, `phonepart:RiskGrid` | part | in it | |
-| r···· | `phone:RuleVersionScreen` | screen | screens/legal/rule_version_screen.dart | empty |
+| ····· | `phone:RuleVersionScreen` | screen | screens/legal/rule_version_screen.dart | empty |
 | | `phonesheet:legal.law.tryIt` | sheet | in it | |
-| | `phonepart:Clause`*, `phonepart:WayMarks`*, `phonepart:StepsTaken`* | part | in it | |
+| | `phonepart:StepsTaken`*, `phonepart:RuleTexts`* | part | in it | |
 | ····· | `phone:RulesScreen` | screen | screens/legal/rules_screen.dart | empty, waiting |
-| | `phonepart:Dots`*, `phonepart:BringPack`*, `phonepart:RulesInForce`, `phonepart:HeldFields`* | part | in it | |
+| | `phonepart:Dots`*, `phonepart:HeldFields`*, `phonepart:BringPack`*, `phonepart:RulesInForce` | part | in it | |
 | ····· | `phone:ScenarioCompareScreen` | screen | screens/legal/scenario_compare_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:KindSheet` | sheet | screens/legal/scenario_forms.dart, not reached: its screen was not opened | empty |
 | ····· | `phone:ScenarioScreen` | screen | screens/legal/scenario_screen.dart | empty, waiting |
@@ -452,11 +452,12 @@ Counts of everything are in `web.md`.
 | ····· | `phone:SimulatorScreen` | screen | screens/legal/simulator_screen.dart | empty, refused |
 | | `phonesheet:finance.view`, `phonesheet:legal.scenario.compare` | sheet | in it | |
 | ····· | `phone:TextScreen` | screen | screens/legal/source_pieces.dart | loading, error, forbidden, offline, old, empty |
+| | `phonepart:ReadingLane`* | part | in it | |
 | ····· | `phone:legal/SourceScreen` | screen | screens/legal/source_screen.dart | empty, refused, waiting |
-| | `phonepart:FoundSource`* | part | in it | |
+| | `phonepart:FoundSource`*, `phonepart:SourceTexts`* | part | in it | |
 | ····· | `phone:legal/SourcesScreen` | screen | screens/legal/sources_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@sources_screen` | sheet | in it | |
-| | `phonepart:Ruled` | part | in it | |
+| | `phonepart:LineBetween`* | part | in it | |
 | ····· | `phone:StatusScreen` | screen | screens/legal/status_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@status_screen` | sheet | in it | |
 | ····· | `phone:SupplyKindsScreen` | screen | screens/legal/supply_kinds_screen.dart | empty |
@@ -489,9 +490,9 @@ Counts of everything are in `web.md`.
 | | `phonesheet:filters.title@what_applies_screen` | sheet | in it | |
 | ····· | `phone:legal/WorkspaceScreen` | screen | screens/legal/workspace_screen.dart | empty, sending, refused, waiting |
 | | `phoneform:workspace_screen@workspace_screen` | form | in it | |
-| ····· | `phone:WriteRuleScreen` | screen | screens/legal/write_rule_screen.dart | empty, sending, refused |
+| r···· | `phone:WriteRuleScreen` | screen | screens/legal/write_rule_screen.dart | empty, sending, refused |
 | | `phonesheet:legal.law.addCondition`*, `phonesheet:legal.law.addLook`, `phonesheet:legal.law.caseOf` | sheet | in it | |
-| | `phonepart:ConditionEditor`* | part | in it | |
+| | `phonepart:ConditionEditor`*, `phonepart:RuleSoFar`* | part | in it | |
 | ····· | `phonesheet:legal.letter.write.leave` | question | screens/legal/act_sheet.dart, on 2 pages |  |
 | ····· | `phonesheet:UnderWay.build` | sheet | screens/legal/act_sheet.dart, on 2 pages |  |
 | ····· | `phonesheet:DayField._choose` | picker | screens/legal/act_sheet.dart, on 2 pages |  |
