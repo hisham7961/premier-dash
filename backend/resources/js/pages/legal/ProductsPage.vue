@@ -206,11 +206,11 @@ const onFile = (row) => row.markets.filter(({ state }) => state !== 'not_recorde
 .told { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .open li { display: grid; align-content: start; justify-items: start; gap: var(--space-2); }
-.open__count { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: 1; }
+.open__count { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .open__to { font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; text-decoration: none; }
 .open__to:hover { text-decoration: underline; text-underline-offset: 3px; }
 .held { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3) var(--space-5); }
-.held__count { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: 1; }
+.held__count { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .held__files { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .held__of { margin-block-start: var(--space-2); }
 .held__dots { margin-block: var(--space-4) var(--space-3); }
