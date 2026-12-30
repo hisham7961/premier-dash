@@ -3,11 +3,12 @@
 import { computed } from 'vue';
 import LimitRows from './LimitRows.vue';
 import StatusChip from '../../StatusChip.vue';
+import Stretch from '../../marks/Stretch.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
-import { limitSays, limitsOf, written } from '../../../lib/workforce/cost.js';
+import { limitSays, limitsOf, shareOf, written } from '../../../lib/workforce/cost.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -19,6 +20,8 @@ const props = defineProps({
     /** What is left of it is drawn beside those of the others, and it stands under a heading that says how it stands. */
     told: { type: Boolean, default: false },
     /** Its name and its amount stand over it already. */
+    /** What the whole office may spend in a month, in dollars: the measure of one that waits. */
+    office: { type: [String, Number], default: null },
     named: { type: Boolean, default: false },
     /** The act whose form is being fetched. */
     opening: { type: String, default: null },
@@ -54,6 +57,8 @@ const history = computed(() => {
         one.ended_at ? say('endedAt', { day: day(one.ended_at) }) : null,
     ].filter(Boolean);
 });
+/** How much of the month of the whole office it could take. */
+const share = computed(() => (Number(props.office) > 0 && props.budget.in_dollars?.month ? Math.min(100, shareOf(props.budget.in_dollars.month, props.office)) : null));
 const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.mayChange && props.budget.state === 'in_force' ? ['change'] : [])]));
 </script>
 
@@ -64,6 +69,10 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
       <StatusChip v-if="!told" :tone="tones[budget.state] ?? 'neutral'" :label="say(`states.${budget.state}`)" />
     </div>
     <p v-if="!named" class="budget__amount"><span v-for="line in amounts" :key="line">{{ line }}</span></p>
+    <p v-if="share !== null" class="budget__share">
+      <span class="budget__bar" aria-hidden="true"><Stretch look="inked" :round="7" :style="{ inlineSize: `max(6px, ${share}%)` }" /></span>
+      {{ isolateFigures(say('ofOffice', { amount: written(budget.in_dollars.month, 'USD', locale, 2), limit: written(office, 'USD', locale, 2) })) }}
+    </p>
     <ul class="budget__lines"><li v-for="line in lines" :key="line">{{ isolateFigures(line) }}</li></ul>
     <LimitRows v-if="!plain && !told && budget.standing.length > 0" class="budget__standing" :limits="budget.standing" named />
     <p class="budget__why"><bdi>{{ budget.because }}</bdi></p>
@@ -82,6 +91,9 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
 .budget__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .budget .budget__amount { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-block: var(--space-1) var(--space-2); font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; font-variant-numeric: tabular-nums; }
 .budget__lines { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.budget .budget__share { inline-size: 100%; margin-block-end: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.budget__bar { display: block; block-size: 40px; margin-block-end: var(--space-2); border: 2px solid currentColor; border-radius: var(--corner-small); overflow: hidden; }
+.budget__bar > * { block-size: 100%; }
 .budget__standing { margin-block: var(--space-3); }
 .budget .budget__why { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .budget__who { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
