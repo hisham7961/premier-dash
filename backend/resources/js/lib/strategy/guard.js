@@ -96,3 +96,21 @@ export function stepOf(incident) {
 
     return came ? FURTHEST[came] : 'diagnose';
 }
+
+/** What a guardian found, the gravest first; one that is off or found nothing comes last. */
+export const gravestOf = (one) => (one.is_on && openOf(one.open).length > 0 ? SEVERITIES.indexOf(openOf(one.open)[0].severity) : SEVERITIES.length);
+
+/**
+ * Where each guardian that is on stands between its last look and its next, on one scale of time with now on it. `last` and `next` are places in
+ * percent, null where there is none. Places only: the times themselves are said in the row.
+ */
+export function watchesOf(guardians, now) {
+    const on = guardians.filter((one) => one.is_on).sort((one, other) => gravestOf(one) - gravestOf(other));
+    const time = Date.parse(now);
+    const known = on.flatMap((one) => [one.looked_at, one.next_look_at]).filter(Boolean).map((value) => Date.parse(value));
+    const from = Math.min(time, ...known);
+    const until = Math.max(time, ...known);
+    const at = (value) => (value ? ((Date.parse(value) - from) / Math.max(1, until - from)) * 100 : null);
+
+    return { now: at(now), from: new Date(from).toISOString(), until: new Date(until).toISOString(), rows: on.map((one) => ({ one, last: at(one.looked_at), next: one.heard_since || one.is_waiting_to_look ? null : at(one.next_look_at) })) };
+}

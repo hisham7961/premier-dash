@@ -1,9 +1,13 @@
 {
   "dialog:exclude": {
-    "judged": {
-      "by": "judge-ds2",
+    "rethought": {
+      "by": "ds2",
       "on": "2026-12-30",
-      "words": "Opened on tax.example.gov, dark at 1440 and Arabic at 390, where the sheet hides the page: it names the site, asks one reason, and says beside the red button that nothing is asked of it any more and what was read stays with its day. The name was put there by the judge."
+      "why": "One question, why, with the name of the site under the title and beside the button that nothing is asked of it from now on while what was read stays"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "dialog:strategy.chances.form.begin": {
@@ -176,31 +180,47 @@
     }
   },
   "dialog:strategy.fetch.site.change": {
-    "judged": {
-      "by": "judge-ds2",
+    "rethought": {
+      "by": "ds2",
       "on": "2026-12-30",
-      "words": "Opened on tax.example.gov, Arabic at 1440 and English at 390: the site stands under the title, kind, publisher and what may be kept come first with the closed paths, and licence, terms and the four numbers wait behind one line that names each. The judge folded them."
+      "why": "What kind of site it is and who publishes it come first, the numbers that are usual stay empty, and the name of the site stands under the title"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "dialog:strategy.guard.guardian.limits": {
-    "judged": {
-      "by": "judge-ds2",
+    "rethought": {
+      "by": "ds2",
       "on": "2026-12-30",
-      "words": "Opened on the guardian of cash, Arabic dark: sensitivity, days back and ahead and the questions left out decide, the six limits are folded unless one was set here, the range they may take is said once and no longer six times, and beside the button that it goes through an approval. Mended by the judge."
+      "why": "How keen it is and the days compared first, the questions left out as boxes, each limit folded by name; that it needs a yes is said beside the button"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "dialog:strategy.guard.guardian.settings": {
-    "judged": {
-      "by": "judge-ds2",
+    "rethought": {
+      "by": "ds2",
       "on": "2026-12-30",
-      "words": "Opened on the guardian of cash, both languages and grounds: whether it is on, how often, from which severity and whom it tells are in sight; rest, quiet days, tasks and its place stand behind a line with their present values, 12, 7, no. What a look costs stands beside Save. Folded by the judge."
+      "why": "Whether it is on, how often and from what gravity it tells come first; what it takes a day is said beside the button that holds at once"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "dialog:strategy.guard.ways.chooseTitle": {
-    "judged": {
-      "by": "judge-ds2",
+    "rethought": {
+      "by": "ds2",
       "on": "2026-12-30",
-      "words": "Opened on the incident of the cash that runs short, English dark: the title says which way, under it which incident, then why, who and by when, each empty box with what it means (you, in 14 days), and that a task is opened stands beside the white button. Not sent."
+      "why": "Why this way comes first, then who and by when with what holds if they stay empty; that a task opens or a yes is asked for stands beside the button"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "dialog:strategy.plans.points.form.changeTitle": {
@@ -258,6 +278,17 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "One pill in the bar beside the company says All, so the first sheet begins right under the frame at 1440 and at 390."
+    }
+  },
+  "part:charts/DayThreads": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Beads of a few days at their true places on one line, each led by a thread to its column of words, so that two days close together keep room for what is told"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/chances/ChanceBasis": {
@@ -436,6 +467,28 @@
       "words": "Violet from 30,000 to 52,000 over coral of 14,000 on one measure: that it brings more than it costs is seen, and cash is said to be unknown."
     }
   },
+  "part:strategy/fetch/SiteStanding": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What nobody has said of a site yet, or that it rests, beside the three acts that change how it stands, which stood in two rows"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/fetch/SiteVisits": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Ten rows of visits became one column each on a strip, and equal ones are gathered under it with how often and when last"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:strategy/group/OptionStanding": {
     "rethought": {
       "by": "ds2",
@@ -498,6 +551,193 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "Full dots for periods within the range and rings for those outside, two for each figure, the chosen one on lime."
+    }
+  },
+  "part:strategy/guard/GuardFirst": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "One incident to begin with and the way to it; what may follow from it is a count that opens, so fourteen links no longer stand under each other"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/GuardianHistory": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The looks are drawn in the lead already, so the table of them and the earlier settings lie behind their names with how many there are"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/GuardianLearned": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What people said of its incidents stays a short list after how it watches, and limits the center suggests stand over it with their two answers"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/GuardianNext": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The day of the next look large with what brings it about and the act that has it look now; one that is off says what turning it on takes"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/GuardianQuestions": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What a look came to leads each question as a mark and a word; its limits are beads on a scale with the usual one in the middle, so a moved one is seen"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentBeside": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What may have led here and what may follow stand apart under those words, and a gravity all of them share is said once in the heading"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentFindings": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Ten findings with method and limits are looked up and not read first: they stand behind their count, divided by a line and in no box of their own"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentHistory": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What was done is drawn on its days in the lead; here is who did it, at what hour and with which note, behind the number of steps"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentLead": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The sentence of what was found, the figure behind it by month, and each day something was done as a bead at its place with a thread to what it was"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentParts": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Other guardians that see the same matter keep a piece of their own under the reasons, for each tells it in words that differ"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentTold": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Guardian, how often it was found, when it is over and how old the data are: the facts of the old head that are asked once, folded together"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentWays": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What each way brings, costs and risks and whether it needs a yes comes first; what is assumed, who does it and how it is measured lie behind one press"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentWhy": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Two sides of one line, for and against, each clue led by how far it moved; what stood still or is not known is named once under both"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/OpenCounts": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "In a lane each open incident is a dot before its number in the hue of its gravity; over the lanes the same counts stay marks that lead to those rows"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/RemedyResult": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Before, after and the change stand under the steps of the work they belong to, with what else happened in those days so it is not all put down to it"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/RemedyWork": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A chosen way in one row: why, who and by when at the start, its steps and what came of it beside them; its next step stands on lime above"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/WatchLanes": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Each guardian is a lane from its last look over now to its next; one that is behind has the hue of what is watched, and its finds end the lane as dots"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/plans/CapitalOptions": {
@@ -591,6 +831,17 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "Seven steps on one thread, the approval large with its 12,000 KWD and who answered, the others a line each and the day once."
+    }
+  },
+  "steps:IncidentNext": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Six steps as short bars over the act that waits, only the one it stands at named; the others are read out and are named once it is there"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "tabs:LaidOptions.by": {

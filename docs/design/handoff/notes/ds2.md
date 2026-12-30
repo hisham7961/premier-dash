@@ -121,3 +121,13 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `site` (`/strategy/sources/sites/1`): leads with whether it is read and how its last visits went, as a strip of visits; only the rules that differ from every site stand open; ten equal visits are gathered; the three acts stand together.
 - Passed, and kept whatever the pages become: the five windows `site.change`, `exclude`, `guardian.settings`, `guardian.limits`, `ways.chooseTitle`. They want the maker's words (`line.mjs shared ds2 --same`) and the proof of their pages. The parts under `guard/` that belong to `guardian` and `incident` were not judged: they change with their pages.
 - Mended in `FormFields`: the line of folded boxes says a number and yes or no as it said a day.
+
+## Mended after the four judges (30 December): incident, guard, guardian, site
+
+- `incident`: `IncidentLead` (figure by month, under it `courseDays` as beads on the days of the matter), `IncidentNext` on lime by state (take, choose, the next step of the chosen way, rest), `useIncidentActs` holds what can be done, `lib/strategy/remedyActs.js` the steps of a way. In a hand and once a way is chosen the comparison is folded. Look: `/33` nobody has it, `/6` a way is to be chosen, `/94` two ways at work, `/14` settled.
+- `guard`: `WatchLanes` with `watchesOf`, `GuardFirst` on lime, `SourceTable` says the usual once and lists only what differs (it serves both pages).
+- `guardian`: `GuardianQuestions`, `GuardianNext`. The server sends no measured figure for a question, so how near it is to its limit cannot be drawn: the bead shows the limit against the usual one (`/market`, `/supplier` is off, `--as=onlooker` sees no answers).
+- `site`: `SiteVisits`, `SiteStanding`. The addresses of the server for it are `/strategy/center/...` and not under a company.
+- `PageComing` in the slot `coming` cannot stand where `ResourceState` is the root of a page (the page moves in and out as one element): there the state of the page serves.
+- Not seen: failing, coming, the first day, a remedy that is done or late on `incident`, a paused site, a guardian that is off as somebody who may turn it on, 1920.
+- **Left, in this order:** `analyses` (not begun), `analysis` (one suggestion in full, the empty places named once), `remedies` (the approval that waits longest on lime beside `RemedyTracks`, a due day that has passed told apart while it waits), `opportunities` list (`useUsual`), `portfolioCompare`, `portfolioCapital`, words for the parts and dialogs `mine.mjs ds2` names, and the older proofs.
