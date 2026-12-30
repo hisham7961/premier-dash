@@ -21,13 +21,13 @@ const gone = computed(() => props.lands.filter(({ isWithdrawn }) => isWithdrawn)
       <div class="lands__says">
         <b v-if="one.role">{{ one.role }}</b>
         <span v-for="line in one.about" :key="line">{{ isolateFigures(line) }}</span>
-        <q v-if="one.quote"><bdi>{{ asWritten(one.quote) }}</bdi></q>
+        <bdi v-if="one.quote"><q>{{ asWritten(one.quote) }}</q></bdi>
         <div class="lands__acts"><slot name="acts" :land="one" /></div>
       </div>
     </li>
   </ul>
   <ul v-if="gone.length > 0" class="lands__gone">
-    <li v-for="one in gone" :key="one.id"><b>{{ one.place }}</b><span>{{ one.role ?? one.name }}</span><span>{{ one.says }}</span><span v-for="line in one.about" :key="line">{{ isolateFigures(line) }}</span><q v-if="one.quote"><bdi>{{ asWritten(one.quote) }}</bdi></q><slot name="acts" :land="one" /></li>
+    <li v-for="one in gone" :key="one.id"><b>{{ one.place }}</b><span>{{ one.role ?? one.name }}</span><span>{{ one.says }}</span><span v-for="line in one.about" :key="line">{{ isolateFigures(line) }}</span><bdi v-if="one.quote"><q>{{ asWritten(one.quote) }}</q></bdi><slot name="acts" :land="one" /></li>
   </ul>
 </template>
 
