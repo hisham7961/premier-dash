@@ -26,6 +26,7 @@ import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { listOver } from '../../../composables/centerList.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { sameForAll } from '../../../lib/sameForAll.js';
@@ -66,6 +67,7 @@ const grid = computed(() => sameForAll(COLUMNS.value, creatives.value, {
 /* How many carry no word yet: the server's own count, under the filter the endpoint takes. */
 const none = useEnterpriseResource((ask) => ask('/creative-themes', { without: 1, per_page: 1 }));
 const noneCount = computed(() => none.data.value?.meta?.total ?? null);
+const isComing = useComing(none);
 watch(() => list.resource.data.value, () => none.load(), { immediate: true });
 
 const on = computed(() => (filters.without === '1' ? 'without' : 'all'));
@@ -94,6 +96,7 @@ const say = (one) => dialog.ask({
         :held="meta?.total ?? rows.length"
         :notes="notes"
         :exception="{ key: 'without', label: word('withoutOne'), held: noneCount, lens: 'without' }"
+        :awaits="isComing"
         :lenses="lenses"
         :on="on"
         @lens="choose"
