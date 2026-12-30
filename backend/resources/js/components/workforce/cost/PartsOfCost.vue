@@ -29,17 +29,17 @@ const drawn = computed(() => {
 </script>
 
 <template>
-  <div class="parts">
-    <div v-if="drawn.length > 0" class="parts__band" aria-hidden="true"><Stretch v-for="one in drawn" :key="one.key" :look="one.look" hue="coral" :style="{ flexGrow: one.share }" /></div>
+  <div class="made">
+    <div v-if="drawn.length > 0" class="made__band" aria-hidden="true"><Stretch v-for="one in drawn" :key="one.key" :look="one.look" hue="coral" :style="{ flexGrow: one.share }" /></div>
     <dl><div v-for="one in parts" :key="one.key"><dt>{{ one.label }}</dt><dd><FigureText :metric="one.metric" /></dd></div></dl>
   </div>
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-3); min-inline-size: 0; }
-.parts__band { display: flex; gap: var(--space-1); block-size: 40px; }
-.parts__band > * { flex: 1 1 0; min-inline-size: 14px; block-size: 100%; }
-.parts dl { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; }
-.parts dt { font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
-.parts dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); }
+.made { display: grid; gap: var(--space-3); min-inline-size: 0; }
+.made__band { display: flex; gap: var(--space-1); block-size: 40px; }
+.made__band > * { flex: 1 1 0; min-inline-size: 14px; block-size: 100%; }
+.made dl { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; }
+.made dt { font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
+.made dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); }
 </style>

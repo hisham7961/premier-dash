@@ -64,6 +64,9 @@ test('a question the reader may not have answered is not put to the server, and 
     assert.deepEqual([chief.panels.length, chief.questions], [7, 1]);
     const bookkeeper = await asks('/finance', ['dashboard.view', 'finance.view']);
     assert.deepEqual([bookkeeper.panels, bookkeeper.questions], [['collection_trend', 'invoicing_trend'], 1]);
+    // The engine itself has a door: who may see the money and may not open the engine is not sent to it.
+    const accountant = await asks('/finance', ['finance.view', 'finance.view_expenses', 'finance.view_profit']);
+    assert.deepEqual([accountant.panels, accountant.questions], [[], 0]);
     const lawyer = await asks('/finance', ['dashboard.view', 'legal.view']);
     assert.deepEqual([lawyer.panels, lawyer.questions], [[], 0]);
 });
