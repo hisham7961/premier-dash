@@ -1150,73 +1150,73 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `web:admin.recovery` | T5 Record | `/admin/recoveries/:recovery` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.recovery` | T5 Record | `/admin/recoveries/:recovery` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:RecoveryPage.agree@RecoveryPage`*, `dialog:RecoveryPage.agree@RecoveryPage~2`* | question | in it | |
 | | `dialog:RecoveryPage` | dialog | in it | |
-| r···· | `web:admin.users` | T3 Register | `/admin/users` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.users` | T3 Register | `/admin/users` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:UsersPage.lens` | tabs | in it | |
 | | `dialog:app.edit@UsersPage`, `dialog:admin.users.setPasswordTitle`, `dialog:admin.users.remove`, `dialog:admin.users.restoredTitle`* | dialog | in it | |
 | | `form:UsersPage`, `form:UsersPage~2` | form | in it | |
 | | `part:access/PeopleByRole`*, `part:access/PersonRecord` | part | in it | |
-| r···· | `web:admin.permissions` | T9 Settings | `/admin/permissions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:admin.permissions` | T9 Settings | `/admin/permissions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `tabs:PermissionCenterPage.filter` | tabs | in it | |
 | | `dialog:permissions.byCompany.give` | dialog | in it | |
 | | `filter:PermissionCenterPage` | filter | in it | |
 | | `panel:PermissionCenterPage` | panel | in it | |
 | | `part:access/CompanyGrants`, `part:access/PermissionDots`*, `part:access/WhoDecides`* | part | in it | |
-| r···· | `web:admin.recoveries` | T3 Register | `/admin/recoveries` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:admin.recoveries` | T3 Register | `/admin/recoveries` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:recovery.open`*, `dialog:recovery.one.withdrawTitle`, `dialog:recovery.terms.change` | dialog | in it | |
 | | `part:recovery/OpenRecovery`*, `part:recovery/WaitGate`* | part | in it | |
-| r···· | `web:admin.files` | T3 Register | `/admin/files` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:admin.files` | T3 Register | `/admin/files` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:filesAside.destroyTitle` | dialog | in it | |
 | | `part:access/Sieve`* | part | in it | |
-| r···· | `web:admin.roles` | T9 Settings | `/admin/roles` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.roles` | T9 Settings | `/admin/roles` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.edit@RolesPage`, `dialog:app.delete@RolesPage` | dialog | in it | |
 | | `form:RolesPage` | form | in it | |
 | | `part:access/RoleMatrix`* | table | in it | |
 | | `part:access/RoleRecord`, `part:access/RoleStrip`* | part | in it | |
-| r···· | `web:admin.companies` | T9 Settings | `/admin/companies` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:admin.companies` | T9 Settings | `/admin/companies` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:app.edit@CompaniesPage` | dialog | in it | |
-| r···· | `web:admin.odoo` | T9 Settings | `/admin/odoo` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.odoo` | T9 Settings | `/admin/odoo` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:admin.odoo.addAccount`, `dialog:admin.odoo.keyEndTitle`, `dialog:admin.odoo.removeAccount`, `dialog:admin.odoo.clearKey`, `dialog:admin.odoo.setup.act.goLive`* | dialog | in it | |
 | | `form:AuthorizedHosts`, `form:KeyDialog`, `form:PrivateDestination`, `form:ProtocolCard`, `form:OdooPage`, `form:OdooPage~2` | form | in it | |
 | | `steps:PrivateDestination`, `steps:SetupGuide` | steps | in it | |
 | | `part:odoo/AddConnectionDialog`, `part:odoo/ConnectionCompanies`, `part:odoo/ReleaseDifferences`, `part:odoo/RemoveConnectionDialog` | part | in it | |
-| r···· | `web:admin.sync` | T9 Settings | `/admin/sync` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.sync` | T9 Settings | `/admin/sync` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:SyncPage` | filter | in it | |
 | | `part:access/DataLoom`*, `part:odoo/FirstReading`, `part:odoo/InvoiceLines` | part | in it | |
-| r···· | `web:admin.brands` | T9 Settings | `/admin/brands` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:admin.brands` | T9 Settings | `/admin/brands` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:app.edit@BrandsPage`, `dialog:admin.brands.addMapping` | dialog | in it | |
 | | `part:access/WhatBelongs`* | part | in it | |
-| r···· | `web:admin.thresholds` | T9 Settings | `/admin/thresholds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.thresholds` | T9 Settings | `/admin/thresholds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.edit@ThresholdsPage` | dialog | in it | |
 | | `part:access/WhoIsAsked`* | part | in it | |
 | ····· | `web:admin.ai` | T9 Settings | `/admin/ai` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:AiPage@AiPage`*, `dialog:AiPage@AiPage~2`* | dialog | in it | |
 | | `form:ConversationsKept`, `form:AiPage` | form | in it | |
 | | `part:access/WayThrough`* | part | in it | |
-| r···· | `web:admin.benchmarks` | T10 Comparison | `/admin/benchmarks` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.benchmarks` | T10 Comparison | `/admin/benchmarks` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:access/QuestionField`* | part | in it | |
-| r···· | `web:admin.dataQuality` | T3 Register | `/admin/data-quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.dataQuality` | T3 Register | `/admin/data-quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:access/FiguresTouched`*, `part:access/FoundHeaps`* | part | in it | |
-| r···· | `web:admin.reconciliation` | T6 Paper | `/admin/reconciliation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.reconciliation` | T6 Paper | `/admin/reconciliation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ReconciliationPage` | filter | in it | |
 | | `part:access/MeasureField`*, `part:access/TwoBooks`* | part | in it | |
-| r···· | `web:admin.accounts` | T9 Settings | `/admin/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.accounts` | T9 Settings | `/admin/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:AccountCategoriesPage.side` | tabs | in it | |
 | | `filter:AccountCategoriesPage` | filter | in it | |
 | | `part:AccountRoleSheet`, `part:access/MeaningDrawers`* | part | in it | |
-| r···· | `web:admin.audit` | T12 Calendar and timeline | `/admin/audit` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:admin.audit` | T12 Calendar and timeline | `/admin/audit` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:AuditLogPage` | filter | in it | |
 | | `part:access/SealedRope`* | part | in it | |
 | ····· | `web:admin.errors` | T3 Register | `/admin/errors` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ErrorsPage` | filter | in it | |
 | | `part:legal/work/LegalWorkHealth` | part | in it | |
-| r···· | `web:admin.integrations` | T9 Settings | `/admin/integrations` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:admin.integrations` | T9 Settings | `/admin/integrations` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:IntegrationsPage.label`* | dialog | in it | |
 | | `steps:ServiceTracks`* | steps | in it | |
 | | `part:access/ServiceHeld`*, `part:access/ServiceNext`* | part | in it | |
-| r···· | `web:settings` | T9 Settings | `/settings` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:settings` | T9 Settings | `/settings` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:settings.enableTwoFactor`, `dialog:settings.regenerate`*, `dialog:settings.secondFactor.offTitle`*, `dialog:auth.changePassword`*, `dialog:settings.federated.removeOf`*, `dialog:settings.revokeOf`, `dialog:settings.revokeAll` | dialog | in it | |
 | | `part:access/AuthenticatorSetup`*, `part:access/QrPicture`*, `part:access/RecoveryCodes`*, `part:access/SecondFactor`, `part:access/SignedInDevices`, `part:access/TwoGates`*, `part:access/WordsAndTheme` | part | in it | |
 | ····· | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
