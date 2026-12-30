@@ -14,10 +14,11 @@
  *
  * The page gives it the name, the kind and the acts (`record.head`), and leaves its own head away while this one stands.
  */
-import { computed, inject, onScopeDispose, ref, watch } from 'vue';
+import { computed, inject, onScopeDispose } from 'vue';
 import FigureText from '../ui/FigureText.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import { isolateFigures } from '../figureText.js';
+import { useCornerHeight } from '../../composables/useCornerHeight.js';
 
 const props = defineProps({
     label: { type: String, default: null },
@@ -41,18 +42,7 @@ const props = defineProps({
 const head = inject('record.head');
 onScopeDispose(head.take());
 
-/* The corner is as tall as what stands in it, with its own padding and the gap to the head. */
-const LEAST = 134;
-const corner = ref(null);
-const stands = ref(LEAST);
-let measuring = null;
-watch(corner, (element) => {
-    measuring?.disconnect();
-    if (!element || typeof ResizeObserver === 'undefined') return;
-    measuring = new ResizeObserver(() => { stands.value = Math.max(LEAST, Math.ceil(element.offsetHeight) + 42); });
-    measuring.observe(element);
-}, { flush: 'post' });
-onScopeDispose(() => measuring?.disconnect());
+const [corner, stands] = useCornerHeight();
 
 const isWords = computed(() => props.statement !== null && !props.large);
 </script>

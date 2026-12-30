@@ -1,175 +1,374 @@
 {
-  "web:legal.overview": {
+  "dialog:legal.duty.add.open": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
-      "question": "Does the law stand well with the company today, and where does it not?",
-      "leads": "The share of duties shown to be met, with the duties by standing beside it; what is confirmed wrong stands on the signal and is read first.",
-      "why": "The two boxes of what waits for the reader and what is pressing among the companies became two panels side by side; readiness, amounts, work in hand and what nobody measured were four framed blocks and are parts of one sheet with their names at the side. A company that owes nothing no longer has a row of noughts, it is named under the table. The places without law on file stand last in one line."
+      "on": "2026-12-30",
+      "why": "The duty and why it applies are all that is asked; a duty no rule raised keeps the name of who added it, and that is said beside the button.",
+      "question": "Which duty is this company under that no rule here names?",
+      "leads": "The duty to choose, and why it applies."
     },
     "seen": {
       "by": "dl0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Two boxes and the sentence that no rule raised this duty; nothing in it could be left out."
     }
   },
-  "web:legal.status": {
+  "part:legal/DueDay": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
-      "question": "Which duties are shown to be met, which are not, and which come next?",
-      "leads": "The share met with each standing a press away; confirmed breaches on the signal, read before the share.",
-      "why": "The menu of days became lenses over the list, because it is what the list is asked for daily; standing and subject stayed menus. Who holds a duty and what it rests on are said once under the list where nearly every row says the same, and a reason two duties share is said once with its standing. Missing pieces, earlier periods and subjects without a rule were three boxes and are one sheet."
+      "on": "2026-12-30",
+      "why": "The day and how far off it is stand under each other at the end edge, coral once it has passed and amber when it is near."
     },
     "seen": {
       "by": "dl0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {
-      "filter:StatusPage": "The days are lenses in the row over the list, standing and subject the two menus after them, and what clears them stands in the same row."
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Late, tomorrow, in 31 days and no date were each seen in rows, and large in the head of a duty."
     }
   },
-  "web:legal.duty": {
+  "part:legal/LegalRegister": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
-      "question": "When is this due, and what shows that it was met?",
-      "leads": "The day of the duty in its head, and under it the standing with its reason.",
-      "why": "The sheet follows how a duty is handled: what is missing, the evidence, who has it, whether it applies, somebody's judgement, how the standing came about. What the date is counted from, the rule that dates it and the state of the work went into the margin, because they are looked up and not read."
+      "on": "2026-12-30",
+      "why": "Count, exception, lenses, bar, rows and pages in one order for every list of the centre; where another piece leads its head is one line."
     },
     "seen": {
       "by": "dl0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {
-      "dialog:legal.duty.evidence.replace": "What kind of proof it is and what it shows stand first, because they decide whether a paper, an entry of the books or a reference is asked for; its days and how it was come by wait behind one line. What replacing it takes away is said beside the button.",
-      "dialog:DutyEvidence": "One box for the reason, with what the answer does to the duty beside the button.",
-      "dialog:legal.duty.judgement.ask": "How it should read first, until when after it, and the reason last; that somebody else decides is said beside the button."
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Looked at on status with a line for a head and on cases and risks with its full one; count, lenses and rows keep one order."
     }
   },
-  "web:legal.calendar": {
+  "part:legal/NameCell": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
-      "question": "What binds us next, and what passed with nothing done?",
-      "leads": "The next date as large as a figure with the record it belongs to; how many passed stand on the signal beside it.",
-      "why": "The months are the margin of the agenda and every day is the darker the more falls on it, so that a busy week is seen before it is read; on a phone they are drawn along by a finger. How far off a day is was written on each row and stands once with the day. What a date rests on is said only where it differs from the rest, and why dates are uncertain once under all of them."
+      "on": "2026-12-30",
+      "why": "The name opens the row, and one quiet line under it tells two of the same name apart."
     },
     "seen": {
       "by": "dl0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {
-      "filter:CalendarPage": "Entity, days and record are menus over the agenda and what is settled is a switch; two days of one's own appear only when they are asked for, with what is wrong at the box it is about.",
-      "dialog:legal.calendar.weekendTitle": "The seven days to tick, where it was read under them.",
-      "dialog:legal.calendar.holidaysTitle": "The list on record opens filled in, a row to a holiday; whether the year is complete is asked after the days and not before them.",
-      "dialog:WorkingDays": "Carries the name of the place and the year it is about, and says beside the button that it replaces the list on record."
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Long Arabic names of duties break to a second line and keep place and period under them, at 390 as well."
     }
   },
-  "web:legal.inbox": {
+  "part:legal/approvals/ApprovalTabs": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
-      "question": "What do I do first?",
-      "leads": "The list itself with the late ones first, and their number on the signal.",
-      "why": "When something is due was a menu and is a row of lenses with how much each holds; kind stays beside them, state and company are behind the button. How far along most of the work is, is said once under the list. What was a box of alerts of the center and one of recurring work are quiet parts under the list, since neither is what the reader came for."
+      "on": "2026-12-30",
+      "why": "Requests and what is to be done outside are two pages of one matter, one press apart."
     },
     "seen": {
       "by": "dl0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {
-      "dialog:legal.inbox.recurring.changeOf": "What is done and by whom first, then how often; which day is asked only as the round that was chosen needs it.",
-      "dialog:legal.inbox.recurring.removeTitle": "Says what stops and what stays open before the button."
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Two words over the black piece, the open one underlined, the same row on both pages in both languages."
     }
   },
-  "web:legal.inbox.everybody": {
+  "part:legal/duty/AddDuty": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
-      "question": "Who has the work, and what has nobody?",
-      "leads": "The list, with what nobody has on the signal.",
-      "why": "Nobody, late, next and stopped were found through a menu and are lenses. The person is the second menu because the page is asked for a person or for nobody. A row says who has it under its name, and handing it on is a quiet act at its end."
+      "on": "2026-12-30",
+      "why": "Two acts at the end of the row of pages, one duty or a list of them, in place of a panel over the figures."
     },
     "seen": {
       "by": "dl0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {
-      "filter:EverybodysWorkPage": "Lenses for what is wrong with the work, menus for whose it is and what kind, the rest behind the button."
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Seen at the end of the row of pages on the desk and under it at 390, a quiet act beside a quieter one, and absent over all companies."
+    }
+  },
+  "part:legal/duty/ConfirmedFindings": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "why": "What is confirmed wrong is the one lime block of its page, read before any share, each with its place, proof and day."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Lime on both pages that carry it, two findings for one company and three across all, spread over the width where nothing leads beside it."
+    }
+  },
+  "part:legal/duty/UncoveredSubjects": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "why": "Subjects without a rule are one sentence for each place and no column of chips."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "For the American company eleven subjects of two places are two sentences, where chips would have filled a window."
+    }
+  },
+  "part:legal/work/DueGroups": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "why": "Rows under the name of when they fall due, late first; long groups fold and say how many they hold."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Late in coral, then the week, then 69 without a date folded to ten; the fold says how many."
+    }
+  },
+  "part:legal/work/WorkRow": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "why": "What it is, for what and from whom in the wide column, the acts that come next, and its day at the edge."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Three acts, the next one filled, the others bare; a decision has none and opens by its name. The line of the officer stays quiet."
+    }
+  },
+  "part:legal/work/WorkTabs": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "why": "One's own work and everybody's are two sides of the same list and change in place."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Changes between 83 of one's own and 83 of everybody without the frame moving."
+    }
+  },
+  "part:legal/workspace/WorkspaceTabs": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "why": "Asking, the reviews and the legal history in one row; whoever may not ask begins with the reviews."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Three parts for the owner, two for the reader who may not ask, who lands on the reviews."
     }
   },
   "web:legal.approvals": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What waits for my decision?",
-      "leads": "The requests that are the reader's to decide, counted on the signal.",
-      "why": "The menu of states became lenses. What is for others stands under what is for the reader with the reason said once over it, and only a request the reader can decide carries a button; any other opens by its name. Whose it is and who asked moved to the end of the row, out of the sentence that says what is asked."
+      "leads": "The requests as one band by how long they have waited, and on the lime how many of them are the reader's.",
+      "why": "A black strip held a count and a rule. The band shows the few that were left lying for a month among those of today. The menu of states became lenses, and only what the reader may decide carries a button."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:ApprovalsPage@ApprovalsPage": "The states are the lenses of the register, the opening one first.",
+      "part:legal/approvals/RequestList": "What is asked and under it the reason, whose it is and who asked beside it; those for others follow with one sentence why."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The band sets six requests older than a month against 52 of today, with 66 for the reader gripped into its corner. The reader who may decide none has no lime and no button, and the row says which permission it needs."
+    }
+  },
+  "web:legal.calendar": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "question": "What binds us next, and what passed with nothing done?",
+      "leads": "The next date large, over the months ahead with each day the brighter the more falls on it; what passed grips into its shoulder on the lime.",
+      "why": "A strip of counts and four months under the list became one piece: the day, what it is, and where the others lie. The list is a story in three parts, passed, dated and without a day, with a line at its side; how late a day is stands once with the day."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:CalendarPage": "Entity, days and record in one row with the switch for what is settled; on a phone all behind one button.",
+      "dialog:legal.calendar.weekendTitle": "Seven days to tick and where it was read, named for the country it holds for.",
+      "dialog:legal.calendar.holidaysTitle": "A year of a country, a holiday a row; whether the list is whole decides if a day counts as worked.",
+      "dialog:WorkingDays": "One window for the weekend and one for a year, opened from the line that lacks it.",
+      "part:legal/calendar/AgendaDays": "A day is a figure with its entries beside it in two columns; later months are folded with their count.",
+      "part:legal/calendar/DatedItem": "The name, and one quiet line for what it is, where and by whom.",
+      "part:legal/calendar/MonthsAhead": "Four small months in the lead, one at a time on a phone, a press on a day going to it.",
+      "part:legal/calendar/WorkingDays": "A country a row group with weekend and years, and one act at the end of each."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The measure of the centre still: 30 December over four months, 32 passed in dots on the lime, 11 without a day on sky. Folded months and the coloured side line keep 117 dates readable at 390."
+    }
+  },
+  "web:legal.case": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-28",
+      "question": "Where does it stand, and what comes next?",
+      "leads": "The next day in the head of the case, over what was decided.",
+      "why": "What was decided comes before what it is about, since a decided case is opened for that. Claims, the whole matter, papers, costs and hearings were boxes and are parts of one sheet; court, references and who is responsible are the margin."
     },
     "seen": {
       "by": "dl0",
       "on": "2026-12-28"
     },
     "with": {
-      "filter:ApprovalsPage@ApprovalsPage": "The states are the lenses of the register, the opening one first."
+      "dialog:legal.case.move.title": "Where it moves to first, then what that stage asks for and nothing else.",
+      "dialog:legal.case.papers.mark": "The paper, then why it is privileged; who still sees it is said beside the button.",
+      "dialog:legal.case.link.title": "The risk first and how it hangs together with the case after it.",
+      "dialog:legal.case.contest.title": "One question: which earlier step this case contests."
     }
   },
-  "web:legal.outside": {
+  "web:legal.cases": {
     "rethought": {
       "by": "dl0",
       "on": "2026-12-28",
-      "question": "What was approved here and is still to be done outside?",
-      "leads": "How many approved things wait for somebody to do them, with what waits for a word and what ran out beside it.",
-      "why": "Four boxes became one sheet: what is open, what was done, what was tried and what can reach the outside at all, the last with its explanation at the side. Steps that hold nothing are left out and no longer stand there as noughts."
+      "question": "Which hearing or answer comes next?",
+      "leads": "The next day of any case as large as a figure, with the case it belongs to.",
+      "why": "Kind, side, court and reference were columns of their own; they are a line under the name, and between the name and the day only stage and who is responsible are left. Open, late and closed are lenses."
     },
     "seen": {
       "by": "dl0",
       "on": "2026-12-28"
     },
     "with": {
-      "dialog:legal.outside.ask": "Which act it is stands first and only what that act needs is asked after it; what an approval allows and that nothing is sent by it is said beside the button."
+      "filter:CasesPage@CasesPage~2": "Lenses for what is open, late or closed, menus for kind and stage, side and court behind the button.",
+      "dialog:legal.case.form.revise": "What kind of case and which side we are on first, the decision it contests only for an objection or an appeal, then its name and what it is about; who hears it follows, and the boxes nobody has to fill wait behind one line."
     }
   },
-  "web:legal.workspace": {
+  "web:legal.duty": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
-      "question": "What do I want to ask about this company?",
-      "leads": "The question with four beginnings to press, and the answer under it.",
-      "why": "What was asked before stood under the answer and stands beside the question, where it is found without leaving it. A new question is the act of that panel. That the assistant is off is said over it in one line with where to turn it on."
+      "on": "2026-12-30",
+      "question": "When is this due, and what shows that it was met?",
+      "leads": "Its day, on the band from the first day of its period to the day it is due with today upon it; how it stands and why in the corner.",
+      "why": "The day stood beside four facts in a box. It leads now with the days that are left drawn under it, red where it passed; what the day was worked out from is the margin, and evidence is the first part of the sheet because it alone changes the standing."
     },
     "seen": {
       "by": "dl0",
-      "on": "2026-12-28"
-    }
-  },
-  "web:legal.reviews": {
-    "rethought": {
-      "by": "dl0",
-      "on": "2026-12-28",
-      "question": "What did the last review conclude?",
-      "leads": "The register with the conclusion beside each day.",
-      "why": "Why a review was made stands under its day and the days its figures cover are a column, because that is what tells two reviews apart. Asking for one is the only act on the page."
-    },
-    "seen": {
-      "by": "dl0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
-      "dialog:legal.workspace.reviews.askTitle": "The days the figures cover first and how far to look ahead after them, both filled in with the usual; beside the button stands that it makes work for nobody."
+      "dialog:legal.duty.evidence.replace": "Opens with the words of the piece it corrects, which stands by name under the title.",
+      "dialog:DutyEvidence": "What it is and what it shows come first; the paper chosen gives the piece its name, so no reference need be typed.",
+      "dialog:legal.duty.judgement.ask": "The standing asked for and until when, then the reason; beside the button what a judgement can never say.",
+      "dialog:legal.duty.judgement.*": {
+        "words": "Which standing would replace which is said under the title before anybody approves, refuses or ends it.",
+        "looked": "dl0 pressed Approve and Refuse on the return of the fourth quarter, whose judgement waits"
+      },
+      "dialog:legal.duty.work.*": {
+        "words": "Each act asks for two things at most, names the duty, and says beside the button what it does not do.",
+        "looked": "dl0 pressed all four acts of a duty in work: give, say how far, step in, close"
+      },
+      "part:legal/duty/DutyEvidence": "A piece a row: what it is, what it is worth today, its day; accept is the one dark button while a piece waits.",
+      "part:legal/duty/DutyHistory": "The day before what the standing became, with the reason under it and the way to work it out again.",
+      "part:legal/duty/DutyJudgement": {
+        "words": "Empty it is one sentence with its act beside it; filled, the two standings, the reason in quotes and who asked.",
+        "looked": "dl0 looked at one that waits and at a duty without any"
+      },
+      "part:legal/duty/DutyRules": "The answer first, whether it applies, then the rule by name and version, and how it was reached behind a press.",
+      "part:legal/duty/DutyWork": "Who holds it, then the tasks given, then four acts in a row, closing the quietest of them.",
+      "part:legal/duty/EvidencePiece": "The entry or the paper itself is the name where nobody typed one, and what it is stands under it."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Dec 31 stands large and the band under it is nearly used up; on the audited accounts it runs red for 360 days. The corner grows with six lines of standing in Arabic and in English. No date is said as large as a date."
     }
   },
-  "web:legal.review": {
+  "web:legal.inbox": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
-      "question": "What does this review conclude, and what could it not find out?",
-      "leads": "The conclusion in words, with the reason for it.",
-      "why": "What could not be known and what was found open come before the six steps and no longer after them. When, by whom and over which days are the margin. The company the findings of a step belong to is said once with the step; a step that went well has no mark."
+      "on": "2026-12-30",
+      "question": "What do I do first?",
+      "leads": "How much waits for the reader as beads by what is asked, decisions or work; how many are late on the lime in the corner, and the late ones first in the list.",
+      "why": "The head was a count beside an empty band. The beads say that most of it is decisions, and a press brings them alone. What comes this week moved into the head; alerts and recurring work are under the list, each alert on a piece of its own."
     },
     "seen": {
       "by": "dl0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.inbox.recurring.changeOf": "What is done and by whom first, then how often; the day is asked as the round that was chosen needs it.",
+      "dialog:legal.inbox.recurring.removeTitle": "The title names what goes, and under it that what it opened before stays.",
+      "dialog:legal.inbox.stopTitle": {
+        "words": "The work stands by name under the question, and one reason is all it asks.",
+        "looked": "dl0 opened it on work set to be in progress in the answer of the server"
+      },
+      "part:legal/work/CenterAlerts": "Each alert is a piece with its hour, its weight and one act; the mark of what is unread stands clear of the edge.",
+      "part:legal/work/RecurringWork": "What comes round, how often and for whom in two lines, with its next day at the end."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "66 violet beads of 83 tell the owner that decisions wait and not work, which the old count hid. Late stays in the corner, the week above it, and a reader with one piece of work gets a low head and no empty drawing."
+    }
+  },
+  "web:legal.inbox.everybody": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "question": "Who has the work, and what has nobody?",
+      "leads": "Everything still to do on five shelves by when it falls due, a box for a piece; what nobody has on the lime.",
+      "why": "Four sentences of counts became shelves that are pressed to see what lies on them, and what is stopped stands beside them. The act of each row is to give the work out, and a row nobody holds says so in amber."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:EverybodysWorkPage": {
+        "words": "Entity, person and kind stand open, day, state and company behind one button that counts what is set.",
+        "looked": "dl0 opened it with work without a date chosen, at 1440 and at 390"
+      }
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Five shelves show 37 pieces without a date before a row is read, and 12 with nobody stand on the lime. Pressed, a shelf keeps its light and the filter says what is on. It no longer looks like one's own list."
     }
   },
   "web:legal.legalHistory": {
@@ -221,24 +420,99 @@
       "on": "2026-12-28"
     }
   },
-  "web:legal.risks": {
+  "web:legal.outside": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "question": "What was approved and is still to be done outside?",
+      "leads": "How many wait to be done, in one line with those that wait for a word, those that ran out and those done.",
+      "why": "The four counts are the way an act takes, so all four stand there, nought too, where only what held something was shown. What was asked is the first part of the sheet; the seven acts that reach outside are its last."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.outside.ask": "One choice first; the boxes that act needs follow it.",
+      "dialog:legal.outside.recordTitle": {
+        "words": "The paper that proves it comes first, for nothing counts as done without it.",
+        "looked": "dl0 opened it on a request shown as approved in the answer of the server"
+      },
+      "dialog:legal.outside.doItTitle": {
+        "words": "What leaves, by name, and that it is handed over once and as approved.",
+        "looked": "dl0 opened it on an act shown as connected in the answer of the server"
+      }
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Nought to do is an answer here, and the four counts beside it show the way an act takes. With an act approved its row carries both buttons; the quietest page of the front rooms, and rightly so."
+    }
+  },
+  "web:legal.overview": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "question": "Does the law stand well with us today, and where does it not?",
+      "leads": "The share of duties shown to be met over the duties themselves, each a bead on the rows it stands in; what is confirmed wrong rises on the lime into its foot.",
+      "why": "The share, the counts of breaches, lateness and risk were four boxes and are one drawing: a column is a duty, so one that is late and at risk is seen as one. What wants somebody was one long list and is two blocks, past its day and waiting or coming, each matter counted in dots."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/tower/AmountParts": "An amount opens in its row into what it is made of, so that the page shows one line for each.",
+      "part:legal/tower/AmountRows": "Amounts lie under each other with their basis and day; an amount nobody recorded has no figure in its line.",
+      "part:legal/tower/CompaniesOwing": "A line for a company with the counts in columns; those that owe nothing are named together below.",
+      "part:legal/tower/CountedList": "What stands behind a count opens under it as names that lead to their records.",
+      "part:legal/tower/NeedsYou": "Only the work of the reader, the longest late first, with the day at the end of the line.",
+      "part:legal/tower/PlacesInScope": "Places with their companies under the name; the one without approved rules is said in a mark.",
+      "part:legal/tower/ScoreLead": "The figure, the beads and what was left out of the share are one black piece that leads to the duties.",
+      "part:legal/tower/ShareRow": "A bar under each share, hatched where the figure is an estimate, opened for what holds it back.",
+      "part:legal/tower/Waits": {
+        "words": "A block of coral for what is late and one of amber for what waits; few things are drawn large, and the lines share the height.",
+        "looked": "dl0 looked at both blocks at 1440 and 390, light and dark, as owner and as reader"
+      },
+      "part:legal/tower/WorkRows": "Four kinds of open work, a line each with its count, opened for what is behind it.",
+      "part:marks/Abacus": {
+        "words": "Every duty is a bead on each row it belongs to, joined by its stem, where the page had seven counts side by side.",
+        "looked": "dl0 looked at it at 1440 and 390 in both languages and grounds"
+      }
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The beads carry the page: one glance shows a duty that is late and at risk at once, and lime, coral and amber under it are three matters and not three boxes. On a phone the breach comes first. Few late things are drawn large and fill their block."
+    }
+  },
+  "web:legal.review": {
     "rethought": {
       "by": "dl0",
       "on": "2026-12-28",
-      "question": "What could this cost us, and what of it is confirmed?",
-      "leads": "The penalties that could be imposed, from the least to the most; what is grave and confirmed stands on the signal.",
-      "why": "How grave against how likely was a coloured table and is a panel of cells that are the darker the more they hold and narrow the list when pressed. Penalties of which only one can fall are named beside it instead of in a note. Late is a lens; how a risk is handled and who has it are said once where all agree."
+      "question": "What does this review conclude, and what could it not find out?",
+      "leads": "The conclusion in words, with the reason for it.",
+      "why": "What could not be known and what was found open come before the six steps and no longer after them. When, by whom and over which days are the margin. The company the findings of a step belong to is said once with the step; a step that went well has no mark."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-28"
+    }
+  },
+  "web:legal.reviews": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-28",
+      "question": "What did the last review conclude?",
+      "leads": "The register with the conclusion beside each day.",
+      "why": "Why a review was made stands under its day and the days its figures cover are a column, because that is what tells two reviews apart. Asking for one is the only act on the page."
     },
     "seen": {
       "by": "dl0",
       "on": "2026-12-28"
     },
     "with": {
-      "filter:RisksPage": "Open, late, closed and all are lenses, how grave and whether it is confirmed are menus, how likely is behind the button because the panel over the list asks it better.",
-      "dialog:legal.risk.correct": "What it is called and what happened first, how grave and how likely after it, then the day, the fine and who has it; the last boxes nobody has to fill wait behind one line that names them.",
-      "part:legal/risk/RiskGrid": "Cells of one ink, darker for more, each with its number and a press that narrows the list; the figures stand in a table under it for whoever cannot see the ink.",
-      "part:legal/risk/RiskTable": "The name with where it was found under it, how grave as a word with a mark only where it is grave, the day at the end edge.",
-      "tabs:PenaltyForecast.ahead": "The three spans are lenses over the one amount they change."
+      "dialog:legal.workspace.reviews.askTitle": "The days the figures cover first and how far to look ahead after them, both filled in with the usual; beside the button stands that it makes work for nobody."
     }
   },
   "web:legal.risk": {
@@ -261,40 +535,66 @@
       "dialog:legal.risk.fine.record": "What the fine stands on first where there is a choice, then the amount, the day it was decided and the day it is due, the reason last; what is known already is filled in."
     }
   },
-  "web:legal.cases": {
+  "web:legal.risks": {
     "rethought": {
       "by": "dl0",
       "on": "2026-12-28",
-      "question": "Which hearing or answer comes next?",
-      "leads": "The next day of any case as large as a figure, with the case it belongs to.",
-      "why": "Kind, side, court and reference were columns of their own; they are a line under the name, and between the name and the day only stage and who is responsible are left. Open, late and closed are lenses."
+      "question": "What could this cost us, and what of it is confirmed?",
+      "leads": "The penalties that could be imposed, from the least to the most; what is grave and confirmed stands on the signal.",
+      "why": "How grave against how likely was a coloured table and is a panel of cells that are the darker the more they hold and narrow the list when pressed. Penalties of which only one can fall are named beside it instead of in a note. Late is a lens; how a risk is handled and who has it are said once where all agree."
     },
     "seen": {
       "by": "dl0",
       "on": "2026-12-28"
     },
     "with": {
-      "filter:CasesPage@CasesPage~2": "Lenses for what is open, late or closed, menus for kind and stage, side and court behind the button.",
-      "dialog:legal.case.form.revise": "What kind of case and which side we are on first, the decision it contests only for an objection or an appeal, then its name and what it is about; who hears it follows, and the boxes nobody has to fill wait behind one line."
+      "filter:RisksPage": "Open, late, closed and all are lenses, how grave and whether it is confirmed are menus, how likely is behind the button because the panel over the list asks it better.",
+      "dialog:legal.risk.correct": "What it is called and what happened first, how grave and how likely after it, then the day, the fine and who has it; the last boxes nobody has to fill wait behind one line that names them.",
+      "part:legal/risk/RiskGrid": "Cells of one ink, darker for more, each with its number and a press that narrows the list; the figures stand in a table under it for whoever cannot see the ink.",
+      "part:legal/risk/RiskTable": "The name with where it was found under it, how grave as a word with a mark only where it is grave, the day at the end edge.",
+      "tabs:PenaltyForecast.ahead": "The three spans are lenses over the one amount they change."
     }
   },
-  "web:legal.case": {
+  "web:legal.status": {
     "rethought": {
       "by": "dl0",
-      "on": "2026-12-28",
-      "question": "Where does it stand, and what comes next?",
-      "leads": "The next day in the head of the case, over what was decided.",
-      "why": "What was decided comes before what it is about, since a decided case is opened for that. Claims, the whole matter, papers, costs and hearings were boxes and are parts of one sheet; court, references and who is responsible are the margin."
+      "on": "2026-12-30",
+      "question": "Which duties are shown to be met, which are not, and which come next?",
+      "leads": "The share met, and under it every duty that applies as a bead of its standing; confirmed breaches beside it on the lime.",
+      "why": "Five counts beside an empty half became the beads, and a press on a standing brings its duties. The count of the list was a second black band and is a line over the rows. Days are lenses; what most rows share is said once below them."
     },
     "seen": {
       "by": "dl0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
-      "dialog:legal.case.move.title": "Where it moves to first, then what that stage asks for and nothing else.",
-      "dialog:legal.case.papers.mark": "The paper, then why it is privileged; who still sees it is said beside the button.",
-      "dialog:legal.case.link.title": "The risk first and how it hangs together with the case after it.",
-      "dialog:legal.case.contest.title": "One question: which earlier step this case contests."
+      "filter:StatusPage": "The days are lenses, standing and subject two menus in the same row, and one press lets go of all.",
+      "part:legal/duty/DutiesOfEach": "Companies about which nobody can say anything are named in one line and leave the table.",
+      "part:legal/duty/EarlierPeriods": "What earlier periods asked for is one part of the sheet with a way to its rows, no list of its own.",
+      "part:legal/duty/RestsOn": "One line in the row: the paper a standing rests on, or how many wait for a decision."
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Sixteen beads under 12.50 % say at once that most duties are unproven, not broken. Pressing pending lights nine and leaves nine rows. One black piece now, the list under it with a line for its head; at 390 the breach is read first."
+    }
+  },
+  "web:legal.workspace": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "question": "What do I want to ask about this company?",
+      "leads": "The question about the company by name, with five that are ready to press and the box under them.",
+      "why": "Question and earlier questions stood in half a page beside nothing, and take its whole width now. What was asked before is beside the question, and the way to files and voice is one line at its foot."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "The question has the width of the page, five ready questions on one line, the box under them, earlier ones at the side. That it is switched off stands over it with the reason and the box closed."
     }
   }
 }
