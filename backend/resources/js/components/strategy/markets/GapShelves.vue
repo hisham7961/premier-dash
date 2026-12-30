@@ -38,7 +38,7 @@ const tall = (days) => `${Math.round(LEAST + ((MOST - LEAST) * days) / longest.v
 .shelf p { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
 .shelf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 .shelf a { display: block; inline-size: clamp(20px, 2.6vw, 34px); border-radius: 7px 7px 0 0; }
-.shelf a:hover { filter: brightness(1.2); transform: translateY(-3px); }
+.shelf a:hover { box-shadow: inset 0 0 0 2px currentColor; transform: translateY(-3px); }
 .shelves .is-waits { box-shadow: inset 0 0 0 3px var(--sky-hue); background: color-mix(in srgb, var(--sky-hue) 12%, transparent); }
 .shelves .is-yes { background: linear-gradient(var(--teal-lit), var(--teal-deep)); }
 .shelves .is-no { background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 6px); }

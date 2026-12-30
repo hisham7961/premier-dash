@@ -165,6 +165,7 @@ export default {
         mapPages: 'صفحات {area}',
         more: 'المزيد',
         toPage: 'إلى الصفحة',
+        about: 'لِمَ هذه الصفحة',
         person: 'أنت وإعداداتك',
         ofCenter: 'كل صفحات هذا المركز',
         unreached: 'الخادم لا يستجيب',
@@ -12728,6 +12729,7 @@ export default {
         },
     },
     reports: {
+        noteUnder: 'الملاحظة {n} تحت القائمة',
         title: 'مركز التقارير',
         subtitle: 'اختر تقريراً؛ يُحتسب بالمحرك نفسه الذي تُحتسب به لوحة المعلومات.',
         catalogue: 'التقارير',

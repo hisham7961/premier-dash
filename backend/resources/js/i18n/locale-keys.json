@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35449,
-    "web_count": 32664,
+    "count": 35451,
+    "web_count": 32666,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -20407,6 +20407,7 @@
         "metricGroup.subscriptions",
         "metricGroup.tax",
         "nav.abc",
+        "nav.about",
         "nav.accountKinds",
         "nav.admin",
         "nav.adminAccounts",
@@ -22015,6 +22016,7 @@
         "reports.noSavedBody",
         "reports.notOpen",
         "reports.notRun",
+        "reports.noteUnder",
         "reports.pause",
         "reports.pickBody",
         "reports.pickTitle",

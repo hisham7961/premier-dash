@@ -41,6 +41,8 @@ const dayOptions = Array.from({ length: 28 }, (_, index) => ({ value: index + 1,
 </template>
 
 <style scoped>
-.when { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); margin-block-start: var(--space-3); }
+/* Which file and how often, and under them on which day and at which hour. Of three, the hour has a line of its own. */
+.when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-block-start: var(--space-3); }
+.when > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .when__note { margin: var(--space-3) 0 0; color: var(--text-muted); }
 </style>
