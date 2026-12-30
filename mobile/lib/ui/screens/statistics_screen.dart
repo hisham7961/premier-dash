@@ -6,6 +6,8 @@
 /// how to draw a panel without knowing which panels exist.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
@@ -267,7 +269,7 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
               );
         final note = AnalysisConditionsNote(
           result: result,
-          shown: isCourse ? null : result.rows.length,
+          shown: isCourse ? null : math.min(widget.previewRows, result.rows.length),
           plotted: isCourse ? result.metrics.firstOrNull : null,
           saysScope: false,
           andSources: true,
