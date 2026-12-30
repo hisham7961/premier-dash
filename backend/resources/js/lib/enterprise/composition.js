@@ -248,7 +248,7 @@ export function byCurrency(tiles) {
  */
 export function composed(given, view) {
     const hint = OPENINGS[view] ?? {};
-    const isLast = (block) => hint.last?.includes(block.key) && block.kind === 'said';
+    const isLast = (block) => hint.last?.includes(block.key) && (block.kind === 'said' || block.rows?.length === 1);
     const blocks = hint.last ? [...given.filter((block) => !isLast(block)), ...given.filter(isLast)] : given;
     const full = blocks.filter((block) => !holdsNothing(block));
     const asked = hint.waits ? askedOf(full, hint.waits) : null;

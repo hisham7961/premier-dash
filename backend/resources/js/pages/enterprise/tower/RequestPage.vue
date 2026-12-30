@@ -14,6 +14,7 @@ import ResourceState from '../../../components/ResourceState.vue';
 import RequestSummary from '../../../components/legal/RequestSummary.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
+import WaitingOpening from '../../../components/enterprise/opening/WaitingOpening.vue';
 import { historyOf } from '../../../lib/legalRequests.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { saidIn } from '../../../lib/bilingual.js';
@@ -27,6 +28,8 @@ const { scope } = useEnterpriseView();
 const api = useEnterpriseApi();
 const read = useEnterpriseResource((ask) => ask(`/tower/requests/${request}`));
 const one = computed(() => read.data.value?.data ?? null);
+/** What comes is waited for in its own shape. */
+const isWaiting = computed(() => read.data.value === null && ['idle', 'loading'].includes(read.state.value));
 const opened = ref(null);
 const waiting = computed(() => (read.data.value?.waiting ?? []).map((line) => {
     const act = t(line.may_decide ? 'legal.approval.decide' : 'legal.approval.look');
@@ -48,7 +51,8 @@ const desk = {
 </script>
 
 <template>
-  <ResourceState v-if="one === null" :resource="read" page />
+  <EnterprisePage v-if="isWaiting" :title="word('pages.request')"><WaitingOpening pair /></EnterprisePage>
+  <ResourceState v-else-if="one === null" :resource="read" page />
   <EnterprisePage v-else :title="one.operation_label ?? word('pages.request')">
     <Gripping v-for="line in waiting" :key="line.id" form="step" :wide="7" :rows="[200, 160]" class="request">
       <template #lead="{ grips }">

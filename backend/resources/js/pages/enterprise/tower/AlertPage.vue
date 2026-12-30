@@ -18,6 +18,7 @@ import StatusChip from '../../../components/StatusChip.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import TileGrid from '../../../components/layout/TileGrid.vue';
 import UiButton from '../../../components/UiButton.vue';
+import WaitingOpening from '../../../components/enterprise/opening/WaitingOpening.vue';
 import { formatDate, formatDateTime, formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -37,6 +38,8 @@ const { scope } = useEnterpriseView();
 const api = useEnterpriseApi();
 const read = useEnterpriseResource((ask) => ask(`/tower/alerts/${alert}`));
 const one = computed(() => read.data.value?.data ?? null);
+/** What comes is waited for in its own shape. */
+const isWaiting = computed(() => read.data.value === null && ['idle', 'loading'].includes(read.state.value));
 /** Closed here and gone from the list: there is nothing left to read again. */
 const isGone = ref(false);
 const dialog = useDialog(({ data } = {}) => (data === null ? (isGone.value = true) : read.load()));
@@ -86,6 +89,7 @@ async function press(act) {
   <EnterprisePage v-if="isGone" :title="word('pages.alert')">
     <StateBlock state="empty" :title="word('gone')"><OpenableLink class="way" :to="all">{{ word('toAll') }}</OpenableLink></StateBlock>
   </EnterprisePage>
+  <EnterprisePage v-else-if="isWaiting" :title="word('pages.alert')"><WaitingOpening pair /></EnterprisePage>
   <ResourceState v-else-if="one === null" :resource="read" page />
   <EnterprisePage v-else :title="say(one.title)" :subtitle="say(one.says)" :whose="inLocale(one.company, 'name', locale)">
     <Gripping form="step" :wide="7" :rows="hasLine ? [200, 200] : [150, 110]" class="matter">

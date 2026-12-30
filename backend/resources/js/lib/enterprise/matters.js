@@ -30,7 +30,7 @@ export function hueOfFigure(key, taken = []) {
  * drawn by one of its columns, and `asks` one whose first rows wait for somebody; `isCounted`
  * where nothing of its rows can be drawn but how many they are. `waits` is a table whose rows, or those of one state or tone, stand on
  * the block of lime by name, with `signal` as their figure; `needs` a part of sentences that waits although its name says it is read. `row` is a table of which a single row is told by its figures, and
- * `last` names parts that say only that nothing was found: they follow what was found.
+ * `last` names parts that say only that nothing was found, or a single row whose figures the opening told: they follow what is read.
  * `quiet` names figures that are told in small and never as a block, for the drawing shows them already;
  * `currencies` one with a currency to a row, of which the figures `of` stand beside each other.
  */
@@ -94,7 +94,7 @@ export const OPENINGS = {
     'excellence.hangs_on': { lead: 'most_by_one', quiet: ['things'], waits: { of: 'weak', says: ['share'] }, drawn: { table: 'things', by: 'share', says: 'share_of', isOfHundred: true, most: 8 } },
     'excellence.continuity': { lead: 'never_tried', signal: 'without', waits: { of: 'without' }, drawn: { kind: 'among', of: 'plans' } },
     'excellence.procedures': { lead: 'in_force', signal: 'waiting', waits: { of: 'procedures', said: 'waiting', says: ['kind', 'owner'] }, drawn: { kind: 'parts', tiles: ['in_force', 'waiting', 'draft'] } },
-    'excellence.capacity': { row: 'seats', lead: 'seats_used', quiet: ['used'], drawn: { kind: 'among', within: 'seats', other: 'figures' }, last: ['could_be_moved'] },
+    'excellence.capacity': { row: 'seats', lead: 'seats_used', quiet: ['used'], drawn: { kind: 'among', within: 'seats', other: 'figures' }, last: ['seats', 'could_be_moved'] },
     'excellence.unused': { waits: { of: 'unused', says: ['why', 'unused'] } },
     'excellence.recurring': { register: 'renewals', drawn: { kind: 'along', of: 'renewals', day: 'renews' }, last: ['by_service'] },
     'excellence.twice': { row: 'steps_twice', lead: 'times', drawn: 'figures', last: ['tools_twice', 'payments_twice'] },

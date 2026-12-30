@@ -86,6 +86,12 @@ const line = computed(() => [
   <Teleport v-if="isRare" defer to="#view-acts">
     <button type="button" class="filters__way" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" :aria-label="t('enterprise.ground.filters')" :title="t('enterprise.ground.filters')" @click="isOpen = !isOpen"><UiIcon name="sliders" :size="18" /><span v-if="set > 0" class="filters__count num">{{ formatNumber(set, { locale }) }}</span></button>
   </Teleport>
+  <!-- On a phone the days stand in the row of the views, and pressed open what else there is to choose: the answer begins one line higher. -->
+  <Teleport v-else-if="folded && beside" defer to="#view-acts">
+    <button type="button" class="filters__days" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">
+      <UiIcon name="sliders" :size="16" /><span class="sr-only">{{ t('enterprise.ground.filters') }}</span><span class="filters__short figures" :class="{ 'sr-only': !view.is_of_days && set === 0 }">{{ isolateFigures(line) }}</span>
+    </button>
+  </Teleport>
   <UiButton v-else-if="folded" variant="secondary" class="filters__line" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">
     <span class="filters__word">{{ t('enterprise.ground.filters') }}</span><span class="filters__is figures">{{ isolateFigures(line) }}</span>
   </UiButton>
@@ -121,6 +127,10 @@ const line = computed(() => [
 .filters__way { position: relative; display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); cursor: pointer; }
 .filters__way:hover, .filters__way[aria-expanded='true'] { background: var(--up); color: var(--text); }
 .filters__count { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; min-inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: var(--leading-tight); }
+.filters__days { display: flex; align-items: center; gap: var(--space-2); min-block-size: 44px; max-inline-size: 132px; padding: 0 var(--space-2); border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
+.filters__days[aria-expanded='true'] { color: var(--text); font-weight: var(--weight-name); }
+.filters__days > svg { flex: none; }
+.filters__short { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filters__word { color: var(--text-muted); font-weight: 500; }
 .filters__is { min-width: 0; text-align: end; }
 </style>

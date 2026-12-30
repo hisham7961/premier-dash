@@ -16,6 +16,7 @@ import StateBlock from '../../../components/StateBlock.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import TileGrid from '../../../components/layout/TileGrid.vue';
 import UiButton from '../../../components/UiButton.vue';
+import WaitingOpening from '../../../components/enterprise/opening/WaitingOpening.vue';
 import { formatDate } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { strategy } from '../../../api/strategy.js';
@@ -31,6 +32,8 @@ const { scope } = useEnterpriseView();
 /** They are kept where all scores of a company are, so they are read and proposed there. */
 const read = useEnterpriseResource((ask, signal) => strategy.get(scope.value, '/score-models', {}, signal));
 const scores = computed(() => (read.data.value?.data ?? []).filter(({ key }) => key.startsWith('tower.')));
+/** What comes is waited for in its own shape. */
+const isWaiting = computed(() => read.data.value === null && ['idle', 'loading'].includes(read.state.value));
 const mayPropose = computed(() => useAuthStore().can('strategy.administer'));
 const dialog = useDialog(() => read.load());
 
@@ -72,7 +75,8 @@ const propose = (one) => dialog.ask({
 </script>
 
 <template>
-  <ResourceState v-if="read.data.value === null" :resource="read" page />
+  <EnterprisePage v-if="isWaiting" :title="word('pages.weights')" :subtitle="word('weightsSay')"><WaitingOpening pair /></EnterprisePage>
+  <ResourceState v-else-if="read.data.value === null" :resource="read" page />
   <EnterprisePage v-else :title="word('pages.weights')" :subtitle="word('weightsSay')">
     <StateBlock v-if="scores.length === 0" state="empty" :title="word('noScores')" />
     <TileGrid v-else>

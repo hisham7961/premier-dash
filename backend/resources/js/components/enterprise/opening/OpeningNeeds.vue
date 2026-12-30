@@ -107,7 +107,7 @@ const hidden = computed(() => all.value.length - 1 - props.most);
 .needs-of__more { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 /* Beside a tall drawing its rows part the height among them. */
 .needs-of__others { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 72px); display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.needs-of__others li { padding-block-start: var(--space-2); border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); overflow-wrap: anywhere; }
+.needs-of__others li { padding-block-start: var(--space-2); overflow-wrap: anywhere; }
 .needs-of__all { align-self: flex-start; min-block-size: 36px; margin-block-start: var(--space-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; }
 .needs-of__says { margin: auto 0 0; padding-block-start: var(--space-3); color: inherit; font-size: var(--type-0); line-height: var(--leading-body); }
 .needs-of__says :deep(button) { color: inherit; text-decoration-color: currentColor; }

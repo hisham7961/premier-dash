@@ -42,6 +42,8 @@ const drawn = computed(() => props.rows.map((row) => {
         end: props.asked ? row.parts.find(({ key }) => key === props.asked)?.value ?? null : row.whole,
     };
 }));
+/** A figure stands in its part where all of it has room, and is never cut. */
+const roomOf = (text) => (text.length > 13 ? 'is-widest' : text.length > 9 ? 'is-wide' : text.length > 5 ? 'is-middling' : null);
 function parts(row) { return row.parts.map((one, at) => ({ ...one, hue: props.hues[at % props.hues.length], place: placeOf(one.value) ?? 0 })); }
 /** Only what has a length in some row has a colour to be told by. */
 const keys = computed(() => (props.rows[0]?.parts ?? []).map(({ key, title }, at) => ({ key, name: words(title), hue: props.hues[at % props.hues.length] })).filter(({ key }) => drawn.value.some((row) => row.parts.some((one) => one.key === key))));
@@ -54,7 +56,7 @@ const keys = computed(() => (props.rows[0]?.parts ?? []).map(({ key, title }, at
       <li v-for="row in drawn" :key="row.key">
         <p class="bands__name"><OpenableName :to="row.link"><bdi>{{ row.name }}</bdi></OpenableName><span v-if="asked && row.whole" class="bands__whole"><ViewFigure :metric="row.whole" /></span></p>
         <p class="bands__band" :style="{ inlineSize: `${Math.max(4, row.long)}%` }">
-          <span v-for="one in row.parts" :key="one.key" class="bands__part" :class="[`hue-${one.hue}`, { 'is-quiet': near && near !== one.key }]" :style="{ flexGrow: one.place }" :title="`${words(one.title)}: ${say(one.value)}`"><span class="sr-only">{{ words(one.title) }}: </span><b class="num">{{ say(one.value) }}</b></span>
+          <span v-for="one in row.parts" :key="one.key" class="bands__part" :class="[`hue-${one.hue}`, { 'is-quiet': near && near !== one.key }]" :style="{ flexGrow: one.place }" :title="`${words(one.title)}: ${say(one.value)}`"><span class="sr-only">{{ words(one.title) }}: </span><b class="num" :class="roomOf(say(one.value))">{{ say(one.value) }}</b></span>
         </p>
         <p v-if="row.end" class="bands__end big"><ViewFigure :metric="row.end" /></p>
         <p v-if="row.note" class="bands__none">{{ t('enterprise.ground.notKnownOf', { names: row.note }) }}</p>
@@ -81,6 +83,9 @@ const keys = computed(() => (props.rows[0]?.parts ?? []).map(({ key, title }, at
 .bands__part:last-child { border-start-end-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); }
 .bands__part b { font-size: var(--type-1); font-weight: var(--weight-figure); white-space: nowrap; }
 @container (max-width: 40px) { .bands__part b { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
+@container (max-width: 68px) { .bands__part .is-middling { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
+@container (max-width: 96px) { .bands__part .is-wide { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
+@container (max-width: 132px) { .bands__part .is-widest { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
 .is-quiet { opacity: 0.35; }
 .bands__end { font-size: var(--type-3); font-weight: var(--weight-figure); text-align: var(--side-of-figures); white-space: nowrap; }
 .bands__none { grid-column: 2 / -1; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
