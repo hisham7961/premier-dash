@@ -19,6 +19,7 @@ import 'compliance_pieces.dart' show FirstFew, LinkLine, RowTile, RowsCard, rest
 import 'law_pieces.dart' show unlessGone;
 import 'law_search_screen.dart';
 import 'paper_pieces.dart';
+import 'place_parts.dart';
 import 'source_screen.dart';
 
 /// How a search that is waited for stands, in the colour its state has everywhere in the center.
@@ -80,6 +81,7 @@ class _PlaceWalksState extends State<PlaceWalks> {
           desk: widget.desk,
           place: widget.place,
           answer: answer,
+          isNamed: _chosen != null || _asked > 0,
           onOpen: (id) => setState(() => _chosen = id),
           onMore: () => setState(() {
             _chosen = answer['open_id'] as int?;
@@ -103,11 +105,15 @@ class _Card extends StatelessWidget {
     required this.onOpen,
     required this.onMore,
     required this.onAsked,
+    required this.isNamed,
   });
 
   final Desk desk;
   final Json place;
   final Json answer;
+
+  /// Somebody chose the search that is open, or a link named it.
+  final bool isNamed;
   final ValueChanged<int> onOpen;
   final VoidCallback onMore;
   final VoidCallback onAsked;
@@ -142,87 +148,94 @@ class _Card extends StatelessWidget {
         place['is_active'] == true &&
         !walks.any((one) => one['is_under_way'] == true);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: w('title'),
-          note: w('note'),
-          most: 5,
-          action: mayAsk ? (w('ask'), () => _ask(context, strings)) : null,
-          head: [if (sites.isNotEmpty) ProseText(w('sites'), style: small)],
-          rows: [for (final site in sites) _site(context, strings, site)],
-          empty: w('noSite'),
-          foot: [
-            if (sites.isEmpty)
-              LinkLine(
-                w('nameSite'),
-                () => openPage<void>(
-                  context,
-                  LawSearchScreen(auth: desk.auth, filters: desk.filters),
-                ),
-              ),
-            if (sites.isNotEmpty && answer['open_id'] == null) ProseText(w('never')),
-          ],
-        ),
-        if (answer['open_id'] != null)
-          FirstFew(
-            count: finds.length,
-            most: _atFirst,
-            builder: (context, shown, more) => RowsCard(
-              title: walk == null ? w('gone') : _nameOf(context, strings, walk),
-              head: [if (walk != null) ..._about(context, strings, walk)],
-              rows: [
-                for (final (at, find) in finds.take(shown).indexed) ...[
-                  if (at == 0 ||
-                      mapOf(find['state'])['code'] != mapOf(finds[at - 1]['state'])['code'])
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-                      child: Semantics(
-                        header: true,
-                        child: ProseText(w('${mapOf(find['state'])['code']}'), style: small),
-                      ),
-                    ),
-                  _find(context, strings, find),
-                ],
-              ],
-              // Where no site was read there is nothing to say of what they hold, and why stands above.
-              empty: over && _count(walk, 'sites_known') > _count(walk, 'sites_not_read')
-                  ? w('nothing')
-                  : null,
-              foot: [
-                ...more,
-                if (earlier.isNotEmpty) ...[
-                  ProseText(w('earlier'), style: small),
-                  for (final one in earlier)
-                    LinkLine(
-                      _nameOf(context, strings, one),
-                      () => onOpen(idOf(one['id'])),
-                      below: one['is_under_way'] == true
-                          ? null
-                          : ProseText(
-                              together(strings, [
-                                w('counts', {
-                                  'observed': _number(context, one['observed']),
-                                  'refused': _number(context, one['refused']),
-                                }),
-                                ..._notWhole(context, strings, one),
-                              ]),
-                              style: small,
-                            ),
-                    ),
-                  ...restOf(
+    return PartOfPlace(
+      name: w('title'),
+      stands: walk == null
+          ? (sites.isEmpty ? w('noSite') : w('never'))
+          : together(strings, [_nameOf(context, strings, walk), saidOf(strings, walk['state'])]),
+      act: mayAsk ? (w('ask'), () => _ask(context, strings)) : null,
+      isOpen: isNamed || walk?['is_under_way'] == true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          RowsCard(
+            title: null,
+            note: w('note'),
+            most: 5,
+            head: [if (sites.isNotEmpty) ProseText(w('sites'), style: small)],
+            rows: [for (final site in sites) _site(context, strings, site)],
+            empty: w('noSite'),
+            foot: [
+              if (sites.isEmpty)
+                LinkLine(
+                  w('nameSite'),
+                  () => openPage<void>(
                     context,
-                    shown: walks.length,
-                    total: (_meta['total'] as num?)?.toInt() ?? 0,
-                    onMore: onMore,
+                    LawSearchScreen(auth: desk.auth, filters: desk.filters),
                   ),
-                ],
-              ],
-            ),
+                ),
+              if (sites.isNotEmpty && answer['open_id'] == null) ProseText(w('never')),
+            ],
           ),
-      ],
+          if (answer['open_id'] != null)
+            FirstFew(
+              count: finds.length,
+              most: _atFirst,
+              builder: (context, shown, more) => RowsCard(
+                title: walk == null ? w('gone') : _nameOf(context, strings, walk),
+                head: [if (walk != null) ..._about(context, strings, walk)],
+                rows: [
+                  for (final (at, find) in finds.take(shown).indexed) ...[
+                    if (at == 0 ||
+                        mapOf(find['state'])['code'] != mapOf(finds[at - 1]['state'])['code'])
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                        child: Semantics(
+                          header: true,
+                          child: ProseText(w('${mapOf(find['state'])['code']}'), style: small),
+                        ),
+                      ),
+                    _find(context, strings, find),
+                  ],
+                ],
+                // Where no site was read there is nothing to say of what they hold, and why stands above.
+                empty: over && _count(walk, 'sites_known') > _count(walk, 'sites_not_read')
+                    ? w('nothing')
+                    : null,
+                foot: [
+                  ...more,
+                  if (earlier.isNotEmpty) ...[
+                    ProseText(w('earlier'), style: small),
+                    for (final one in earlier)
+                      LinkLine(
+                        _nameOf(context, strings, one),
+                        () => onOpen(idOf(one['id'])),
+                        below: one['is_under_way'] == true
+                            ? null
+                            : ProseText(
+                                together(strings, [
+                                  w('counts', {
+                                    'observed': _number(context, one['observed']),
+                                    'refused': _number(context, one['refused']),
+                                  }),
+                                  ..._notWhole(context, strings, one),
+                                ]),
+                                style: small,
+                              ),
+                      ),
+                    ...restOf(
+                      context,
+                      shown: walks.length,
+                      total: (_meta['total'] as num?)?.toInt() ?? 0,
+                      onMore: onMore,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 

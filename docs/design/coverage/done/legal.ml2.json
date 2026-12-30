@@ -1,4 +1,47 @@
 {
+  "phone:JurisdictionScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What does the law of this place consist of, and what of it is missing?",
+      "leads": "The seal of the place, a field for each subject around the number in force, with what that is worth in words; what is being prepared or what nobody recorded grips into it",
+      "why": "The list of subjects and the list of all rules were two; a subject now opens on its own rules, each with what it lays down, and the version and the day of comparison nearly all share are said once. The searches, the drafts and the exchange rates were four long panels and are one, a line each with how it stands, open where something waits. An authority opens on its site, its text and its acts."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:ask@drafts_from_texts": "asked from the line of the drafts once it is open: the subject first, then which texts",
+      "phonesheet:ask@place_walks": "asked under the sites it reads, with the subject to narrow it by or all of them",
+      "phonesheet:ask@sources_looked_for": "asked from the line on where its law is published: the subject and the language to look in",
+      "phonepart:BesideTheLaw": {
+        "words": "what a draft would change in the approved rule, under the passage it stands on",
+        "looked": "legal_law_search_test opens a place with a draft beside its rule"
+      },
+      "phonepart:DraftsFromTexts": "one line with the last request and how it went; it stands open while it runs or has drafts",
+      "phonepart:FormsOfPlace": "the forms a company may take there, after the law by subject, and nothing at all where no rule describes one",
+      "phonepart:PlaceWalks": "one line with the last search of the public sites and how it ended, the sites and the finds under it",
+      "phonepart:PublishedRates": "one line that names the newest list of rates, open where one waits for an approval",
+      "phonepart:SourcesLookedFor": "one line with the last search of the web, open where a proposal waits for an answer"
+    }
+  },
+  "phone:JurisdictionsScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "For which places is any law held here, and how much of it?",
+      "leads": "How many places have rules in force, beside a seal for each of them with a field for every subject; the fullest is drawn large and each seal opens its place",
+      "why": "Twenty-four rows of four lines each became the seals and one list by country. A country opens on the places in it; those with nothing recorded are names under their country, or in one line after all of them. The word most places share and that they are places at all is no longer said on every row, and the search is a pick beside the list."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:PlacesActs": "adding a place stands at the foot of the list, and leads where no place is recorded yet"
+    }
+  },
   "phone:RulesScreen": {
     "rethought": {
       "by": "ml2",
