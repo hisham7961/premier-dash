@@ -166,7 +166,7 @@ const keep = () => dialog.ask({
         <CaseBlocks v-if="against" is-tried :blocks="[against]" />
       </div>
 
-      <div class="ask__form" role="group" :aria-busy="isBusy ? 'true' : null" :aria-label="word('levers')">
+      <div class="ask__form" role="group" :aria-label="word('levers')">
         <Tile class="ask__question" :rank="outcome ? null : 'lead'" :title="outcome ? word('levers') : said(told.title)" :period="day ? word('asOf', { day: formatDate(day, locale) }) : null" :wide="12">
           <template v-if="!inHand" #acts><UiButton variant="signal" :loading="isBusy" @click="run">{{ isBusy ? word('running') : word('run') }}</UiButton></template>
           <RefusalNote v-if="!inHand" :reasons="refused" />
