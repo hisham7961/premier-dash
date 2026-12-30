@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import OpenableName from '../../OpenableName.vue';
 import DueDay from '../shared/DueDay.vue';
+import UiButton from '../../UiButton.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -16,6 +17,8 @@ defineProps({
     all: { type: Number, required: true },
     /** Some may need a right its reader lacks. They are neither listed nor counted. */
     mayBeMore: { type: Boolean, default: false },
+    /** Whether this reader may ask for the money. */
+    mayAsk: { type: Boolean, default: false },
 });
 const { t, locale } = useI18n();
 const say = (key, words) => t(`workforce.cost.waits.${key}`, words);
@@ -25,7 +28,7 @@ const columns = computed(() => ['task', 'who', 'why', 'since', 'due'].map((key) 
 
 <template>
   <WorkforceRegion :title="say('title')" :subtitle="mayBeMore ? t('workforce.cost.load.more') : null" :is-empty="() => orders.length === 0" :empty="say('none')" framed>
-    <template #actions><slot name="actions" /></template>
+    <template v-if="mayAsk" #actions><UiButton variant="signal" to="/workforce/costs/budgets">{{ t('workforce.cost.off.set') }}</UiButton></template>
     <DataTable :columns="columns" :rows="orders" row-key="order" :most="5">
       <template #cell-task="{ row }"><OpenableName :to="pageOfOrder(row.order)"><bdi>{{ row.title ?? t('workforce.cost.numbered.order', { n: row.order }) }}</bdi></OpenableName></template>
       <template #cell-who="{ row }"><OpenableName v-if="row.deployment" :to="pageOfEmployee(row.deployment)"><bdi>{{ inLocale(row, 'employee', locale) }}</bdi></OpenableName><bdi v-else-if="row.person">{{ row.person }}</bdi><template v-else>{{ say('nobody') }}</template></template>

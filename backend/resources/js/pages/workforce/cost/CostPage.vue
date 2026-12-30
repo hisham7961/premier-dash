@@ -1,20 +1,24 @@
 <script setup>
 /*
- * One month of what the office cost: what was charged, estimated and held apart, what waits for money, the
- * limits, what the month may come to, where it went, and what was done without paying.
+ * One month of what the office cost, and whether what it may spend will last: the amount leads over the limits of the month, each a bar
+ * against how much of the month is over, and the one nearest its end stands beside it. Then what waits for money, what the month may come
+ * to, what was done without paying, and where it went.
  */
 import { computed } from 'vue';
 import AlertBanner from '../../../components/AlertBanner.vue';
 import CostTabs from '../../../components/workforce/cost/CostTabs.vue';
 import DivisionPart from '../../../components/workforce/cost/DivisionPart.vue';
-import LeadFigure from '../../../components/LeadFigure.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
+import LeadArea from '../../../components/layout/LeadArea.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import LimitRows from '../../../components/workforce/cost/LimitRows.vue';
+import LimitsDrawn from '../../../components/workforce/cost/LimitsDrawn.vue';
 import MonthPicker from '../../../components/workforce/cost/MonthPicker.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OutlookPart from '../../../components/workforce/cost/OutlookPart.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PartsOfCost from '../../../components/workforce/cost/PartsOfCost.vue';
 import ResourceState from '../../../components/ResourceState.vue';
+import RoomLeft from '../../../components/workforce/cost/RoomLeft.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
 import SavingsPart from '../../../components/workforce/cost/SavingsPart.vue';
 import StateBlock from '../../../components/StateBlock.vue';
@@ -23,8 +27,7 @@ import UiButton from '../../../components/UiButton.vue';
 import WaitingForMoney from '../../../components/workforce/cost/WaitingForMoney.vue';
 import WhereItWent from '../../../components/workforce/cost/WhereItWent.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { WAYS, digitsOfSpent, inDollars, written } from '../../../lib/workforce/cost.js';
+import { WAYS, digitsOfSpent, inDollars, shareOf, written } from '../../../lib/workforce/cost.js';
 import { exportsApi } from '../../../api/endpoints.js';
 import { formatBucket, formatDate } from '../../../lib/format.js';
 import { saidIn } from '../../../lib/bilingual.js';
@@ -49,7 +52,7 @@ const lead = computed(() => {
 
     return Number(spent.total) === 0 ? { label, statement: say('lead.nothing') } : { label, metric: inDollars(spent.total, digitsOfSpent(spent)) };
 });
-const isBare = computed(() => isThisMonth.value && !now.value.pays_for_something && !now.value.division && Number(now.value.spent.total) === 0 && now.value.used.calls === 0 && now.value.waits_for_a_budget.length + now.value.limits.length === 0);
+const isBare = computed(() => now.value !== null && isThisMonth.value && !now.value.pays_for_something && !now.value.division && Number(now.value.spent.total) === 0 && now.value.used.calls === 0 && now.value.waits_for_a_budget.length + now.value.limits.length === 0);
 const asides = computed(() => {
     const { beside, not_billed: open, billed_late: late } = now.value.spent;
 
@@ -59,6 +62,9 @@ const asides = computed(() => {
         late > 0 ? tn('workforce.cost.lead.billedLate', late) : null,
     ].filter(Boolean);
 });
+/** The limit most of which is used: it is the one that stops work first. */
+const nearest = computed(() => now.value.limits.filter((one) => one.share !== null && one.begins_again !== null).sort((one, other) => shareOf(other.taken, other.limit) - shareOf(one.taken, one.limit))[0] ?? null);
+const waits = computed(() => isThisMonth.value && now.value.waits_for_a_budget.length > 0);
 const notes = computed(() => [
     saidIn(now.value.watching, locale.value), say('notes.apart'), say('notes.late'), say('notes.ledger'),
     ...now.value.not_measured.map((key) => say(`notes.not_measured.${key}`)), say('notes.digits'),
@@ -87,8 +93,10 @@ const takeFile = () => {
 <template>
   <WorkforcePage :title="say('pages.cost')" :subtitle="say('subtitle')">
     <template v-if="now?.may.includes('file') && !isBare" #actions><UiButton @click="takeFile">{{ say('file.title') }}</UiButton></template>
+    <MonthPicker v-if="!isBare" bar :period="now?.period ?? null" @choose="(chosen) => set({ month: chosen })" />
     <CostTabs />
     <ResourceState :resource="costs" :rows="6">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[200, 260]" @retry="again" /></template>
       <!-- Nobody may be paid, nothing was spent and nothing waits: the first budget is the first step. The months before stay one press away. -->
       <div v-if="now && isBare" class="parts parts--first"><StateBlock state="empty" leads :title="say('off.title')" :body="`${say('off.body')} ${say('lead.nothing')}.`" :retryable="false">
         <OpenableLink to="/workforce/costs/budgets">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink>
@@ -99,30 +107,31 @@ const takeFile = () => {
           <template #actions><OpenableLink to="/workforce/costs/budgets" class="way">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink></template>
         </AlertBanner>
 
-        <MonthPicker :period="now.period" @choose="(chosen) => set({ month: chosen })" />
+        <WaitingForMoney v-if="waits" :orders="now.waits_for_a_budget" :all="now.waits_for_a_budget_in_all" :may-be-more="now.may_be_more" :may-ask="now.may.includes('ask')" />
 
-        <section class="spent" :aria-label="lead.label">
-          <LeadFigure :label="lead.label" :metric="lead.metric" :statement="lead.statement">
-            <template v-if="asides.length > 0" #answer><SaidLines :said="asides" /></template>
-            <template v-if="now.used.calls > 0" #default><UsedLine :used="now.used" /></template>
-          </LeadFigure>
-          <PartsOfCost v-if="Number(now.spent.total) > 0" :spent="now.spent" />
-        </section>
-
-        <WaitingForMoney v-if="isThisMonth" :orders="now.waits_for_a_budget" :all="now.waits_for_a_budget_in_all" :may-be-more="now.may_be_more">
-          <template v-if="now.may.includes('ask') && now.waits_for_a_budget.length > 0" #actions><OpenableLink to="/workforce/costs/budgets" class="way">{{ say('off.set') }}</OpenableLink></template>
-        </WaitingForMoney>
-        <WorkforceRegion v-if="isThisMonth" :title="say('limits.title')" :is-empty="() => now.limits.length === 0" :empty="say('limits.none')">
-          <LimitRows :limits="now.limits" />
-          <p class="more">{{ say('limits.others') }}</p>
-        </WorkforceRegion>
-        <OutlookPart v-if="isThisMonth" :outlook="now.outlook" />
+        <LeadArea :label="lead.label" :metric="lead.metric" :statement="lead.statement" form="step" stacked>
+          <template v-if="asides.length > 0" #change><SaidLines :said="asides" /></template>
+          <div class="lead">
+            <PartsOfCost v-if="Number(now.spent.total) > 0" :spent="now.spent" />
+            <section v-if="isThisMonth" :aria-label="say('limits.title')">
+              <h2 class="lead__title">{{ say('limits.title') }}</h2>
+              <LimitsDrawn v-if="now.limits.length > 0" :limits="now.limits" />
+              <p v-else>{{ say('limits.none') }}</p>
+              <p class="more">{{ say('limits.others') }}</p>
+            </section>
+            <UsedLine v-if="now.used.calls > 0" :used="now.used" />
+          </div>
+          <template v-if="isThisMonth && nearest" #beside="{ grips }"><RoomLeft :limit="nearest" :grips="grips" /></template>
+          <template #others>
+            <OutlookPart v-if="isThisMonth" :outlook="now.outlook" />
+            <SavingsPart :savings="now.savings" />
+          </template>
+        </LeadArea>
 
         <WhereItWent :month="month" :way="filters.by" @way="(by) => set({ by })" />
         <DivisionPart v-if="now.division" :division="now.division" :may-divide="now.may.includes('divide')" @changed="costs.load()" />
-        <SavingsPart :savings="now.savings" />
-
-        <WorkforceRegion :title="say('notes.title')"><SaidLines :said="notes" /></WorkforceRegion>
+        <p v-if="isThisMonth && !waits" class="more">{{ say('waits.none') }}{{ now.may_be_more ? ` ${say('load.more')}` : '' }}</p>
+        <FoldedPart :label="say('notes.title')"><SaidLines :said="notes" /></FoldedPart>
       </div>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
@@ -130,10 +139,11 @@ const takeFile = () => {
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-5); }
+.parts { display: grid; gap: var(--space-4); }
 .parts > * { min-width: 0; }
 .parts--first { gap: var(--space-2); }
-.spent { display: grid; gap: var(--space-3); }
+.lead { display: grid; gap: var(--space-5); }
+.lead__title { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
 .more { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .way { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

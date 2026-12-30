@@ -29,6 +29,7 @@ export default {
         title: 'Limits in force', none: 'No limit is in force.',
         left: '{amount} left until {day}.', eachRun: 'Each run may take up to this.', near: 'More than four fifths are used.',
         overBy: 'It opens again on {day}.', leftOver: '{amount} left.', usedUp: 'Nothing is left of it.', notShown: 'It has limits of its own. They are shown to whoever may read that task.',
+        today: 'Today', opensAgain: 'Opens again on {day}', overWord: 'Used up', leftWord: '{amount} left', ofAll: 'of {limit}', hatched: 'Hatched is an estimate', nearest: 'Nearest its end', leftUntil: 'left until {day}', change: 'Look at the budget',
         others: 'An AI employee or a task can have limits of its own as well. They stand on its page.',
     },
     windows: { month: 'a month', day: 'a day', run: 'for one run' },
@@ -42,7 +43,7 @@ export default {
         assumes: { work_goes_on_as_before: 'Work goes on as it did in these days.', prices_stay: 'Prices stay as they are.', part_of_it_is_estimated: 'Part of what was spent is itself an estimate, because its bill has not come.' },
     },
     by: {
-        title: 'Where it went', choose: 'Told apart by', none: 'Nothing was spent in this month.',
+        title: 'Where it went', choose: 'Told apart by', course: 'Of the whole', none: 'Nothing was spent in this month.',
         note: 'One call is counted once in each of these ways.',
     },
     ways: {
