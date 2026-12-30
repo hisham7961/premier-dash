@@ -840,22 +840,6 @@
       "words": "The last figure hangs on the end of the line, below it where the head has no room; pushed far off by two hundred days it is now tied by a stem. A gap stays open and a single month stands on nought."
     }
   },
-  "part:charts/Flow": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Shows into what an amount divides; bands keep one scale from left to right, and pointing at one lets the bands of the others fade while their names stay legible."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Three doors into revenue and four ways out, thickness on one scale, net profit the only lime. On white and black every plate is read; a link without a figure is hatched and the note now calls it so."
-    }
-  },
   "part:charts/FrameActs": {
     "rethought": {
       "by": "dp0",
@@ -936,22 +920,6 @@
       "words": "Goal and middle part the field; circle, square and diamond tell the groups without a hue. A name of sixty letters is left to the pointer and the table rather than laid over its neighbour."
     }
   },
-  "part:charts/Radar": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Seven qualities of one thing against last time. Names of the sides stand outside the web with the score under them, and with fewer than three axes it turns into bars."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Two teams over six measures, one solid and one dashed, both scores written at each corner so no length has to be guessed; the missing score breaks the web, two measures become plain bars."
-    }
-  },
   "part:charts/RangeStrip": {
     "rethought": {
       "by": "dp0",
@@ -1016,22 +984,6 @@
       "words": "Eight parts in twelve piles keep their order and hue, the month that still runs is hatched through; margins stand beside each other, and in a hand turn into strokes at their height."
     }
   },
-  "part:charts/Timeline": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Undertakings as bars from start to finish with today as a line through all of them; what is done is solid, the remainder hatched, the undated listed below."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Today cuts through all five undertakings; what is done is solid even where it ran ahead of the day, what is agreed is hatched, a signature is a dot and the one without a date is named beneath."
-    }
-  },
   "part:charts/Treemap": {
     "rethought": {
       "by": "dp0",
@@ -1046,22 +998,6 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The first customer is a third of the field and looks it. Names on the paler tiles were white at 2.8 to 1 on chalk and are black now at 4.5 and more; the smallest speak when pointed at."
-    }
-  },
-  "part:current/Laps": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "More than a hundred per cent goes round again on an inner lap, so 423% is visibly four times round and not just a full circle; an unknown one is a dashed ring."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "64 stops short, 100 closes in teal, 423 lies as four rings with a black end on the fifth, nought is an empty groove and the unknown a ring of strokes: five states nobody mixes up."
     }
   },
   "part:current/Streams": {
@@ -1647,38 +1583,6 @@
       "words": "Who, in which state, what and by when: the name leads, the task is under it and the words of the request are quieter. An English name inside an Arabic line keeps its place."
     }
   },
-  "part:marks/Capsules": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Companies down, goals across, and how full each capsule is. The percentage sits on the fill or next to it by room, an overshoot earns a second outline."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Five companies against four goals in one look: 7% is a sliver with its figure outside, 118% wears a second rim in lime or black, and the unmeasured one is hatched with its word on a plate."
-    }
-  },
-  "part:marks/Climb": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "How a year adds up month on month: every step starts at the height of the one before, coral steps lead down, last year runs behind as a dashed stair."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "A year comes together from the corner up and leaves the dashed stair of last year behind from June on; with losses it steps down in coral, and a month without a figure floats hatched at its place."
-    }
-  },
   "part:marks/DoorMark": {
     "rethought": {
       "by": "dp0",
@@ -1709,22 +1613,6 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "In a violet block the month now is white, on black it is lime with waves, and the line of what was collected runs over the posts; a loss hangs under nought with a stem from its figure."
-    }
-  },
-  "part:marks/Ranks": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Places over four quarters as ways that cross. The final place is a numbered disc beside the name with its rise or fall; whoever vanished is named at the foot."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Four quarters read from left to right with the names at the end where the race ended; every crossing is followed without a finger, a shop that dropped out in the last quarter is named at the foot."
     }
   },
   "part:marks/Stretch": {
@@ -2028,22 +1916,6 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A tick for what is whole, a white mark with its number for where one is, and under it how much is missing. A row on a desk, a column on a phone."
-    }
-  },
-  "steps:Funnel": {
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "41,200 visits narrow to 6,180 through a wedge that says 15 per cent of the step before; the step nobody counted is a hatched bar, and the one after it claims no share. Stands in both grounds."
-    },
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Between two steps stands what stayed behind and what part went on, so the largest loss is seen without counting; every step keeps its own count and its share of the first."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
     }
   },
   "steps:Stations": {

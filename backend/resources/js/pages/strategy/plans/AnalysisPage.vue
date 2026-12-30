@@ -83,6 +83,8 @@ const lacks = computed(() => {
 });
 const byPlace = computed(() => (isPlaced.value && one.value.items.length === 0 ? one.value.drawn.places.map((place) => ({ key: place.key, name: sentenceOf(place.name, locale.value), says: sentenceOf(place.missing, locale.value) })).filter(({ says }) => says) : []));
 const wants = computed(() => one.value.state.value !== 'ended' && (one.value.suggestions.length > 0 || mayLook.value || lacks.value.length > 0));
+/** What a product takes before it can be drawn stands beside the act that adds one. */
+const needs = computed(() => (kind.value === 'bcg' && wants.value && one.value.suggestions.length === 0 ? one.value.drawn?.missing ?? [] : []));
 const isEmpty = computed(() => !isPlaced.value && one.value.items.length === 0);
 /** The sums of the drawing open where they are drawn. What has no sum in it, and what is drawn as a place, is a row beneath. */
 const laid = computed(() => (isPlaced.value ? [] : { scenarios: one.value.drawn?.cases, capital: one.value.drawn?.options }[kind.value] ?? []).map(({ item_id: its }) => its));
@@ -117,13 +119,13 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
               <PointBody v-if="chosen" :key="chosen.id" :analysis="one" :point="chosen" :change="change" is-under @done="again" />
             </PointField>
             <p v-else-if="isEmpty && kind !== 'bcg'" class="empty"><KindShape :kind="kind" is-open /><span>{{ t(`strategy.plans.kinds.${kind}.for`) }}</span></p>
-            <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" v-bind="kind === 'scenarios' ? { changes } : kind === 'capital' ? { opens: true } : {}">
+            <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" v-bind="kind === 'scenarios' ? { changes } : kind === 'capital' ? { opens: true } : kind === 'bcg' ? { isToldBeside: needs.length > 0 } : {}">
               <template #opened="{ id: its }"><PointBody v-if="pointOf(its)" :analysis="one" :point="pointOf(its)" :change="change" is-under read-already @done="again" /></template>
             </component>
           </Tile>
         </template>
         <template v-if="wants || isPlaced" #beside="{ grips }">
-          <PointsWait v-if="wants" :analysis="one" :look="mayLook ? look : null" :lacks="lacks" :by-place="byPlace" :add="add ? () => add(emptyPlace?.key) : null" :looked="one.looked_at ? word('lookedAt', { at: formatDateTime(one.looked_at, locale) }) : null" :may-decide="mayWrite" :grips="grips" @done="again" />
+          <PointsWait v-if="wants" :analysis="one" :look="mayLook ? look : null" :lacks="lacks" :needs="needs" :by-place="byPlace" :add="add ? () => add(emptyPlace?.key) : null" :looked="one.looked_at ? word('lookedAt', { at: formatDateTime(one.looked_at, locale) }) : null" :may-decide="mayWrite" :grips="grips" @done="again" />
           <Tile v-else-if="chosen" :title="sentenceOf(chosen.place.label, locale)" :wide="12" :grips="grips"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
         </template>
         <Tile v-if="isPlaced && wants && chosen && !narrow" :title="sentenceOf(chosen.place.label, locale)" :wide="12"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>

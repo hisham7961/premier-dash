@@ -313,6 +313,16 @@ class _Change extends StatelessWidget {
     };
   }
 
+  /// The same on a strip of its own, where the house's own words begin as a line does. Words of somebody stay as typed.
+  static String _alone(BuildContext context, Object? value) {
+    final said = _says(context, value);
+
+    return switch (value) {
+      null || '' || [] => '${said[0].toUpperCase()}${said.substring(1)}',
+      _ => said,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -352,8 +362,8 @@ class _Change extends StatelessWidget {
               if (isFirst)
                 ProseText(_says(context, part['to']))
               else ...[
-                _Said(_says(context, part['from']), means: word('from'), isNow: false),
-                _Said(_says(context, part['to']), means: word('to')),
+                _Said(_alone(context, part['from']), means: word('from'), isNow: false),
+                _Said(_alone(context, part['to']), means: word('to')),
               ],
             ],
           ),

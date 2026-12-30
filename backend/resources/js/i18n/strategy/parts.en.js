@@ -121,6 +121,7 @@ export default {
         bases: { verified: 'Verified', quoted: 'Quoted', observed: 'Observed', assumed: 'Assumed' },
         rests: 'Lines by how they are known: {of}.',
         rate: 'Later money is counted at {percent} a year ({source}).',
+        supposed: 'Every figure here is an estimate.',
         noRate: 'No yearly rate was given, so its worth in today\'s money is not worked out.',
         noSource: 'no source given',
         ratesOf: 'Other currencies are counted at the rates of {day}.',

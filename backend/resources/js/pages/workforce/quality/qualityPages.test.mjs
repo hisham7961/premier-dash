@@ -215,7 +215,7 @@ test('advice says what speaks for it and leads to where it is decided, and only 
     const answers = { [`${HERE}/quality/advice`]: advice(), [`${HERE}/quality/advice/carried-out`]: carriedOut(), '/workforce/center/advice/sharing': sharing() };
     const page = await open('/workforce/performance/advice', answers);
     all(page, /Train.*Nour.*The same finding on 4 of 12 reviewed/, /Move work to another.*Nour.*to.*Salem.*14 open pieces/, /Between your offices.*The same role in 2 offices/);
-    all(page, /Choose the work/, /Carried out.*Pause until the reason is mended.*Paused.*3 pieces of work with a critical finding/);
+    all(page, /Choose the work/, /Carried out.*Paused.*Pause until the reason is mended.*Nour.*3 pieces of work with a critical finding.*Salem/);
     assert.equal(leads(page, `/workforce/academy/employees/12?advice=${'a1'.repeat(10)}`), true);
     page.close();
 
@@ -230,11 +230,23 @@ test('advice says what speaks for it and leads to where it is decided, and only 
     const meant = await open('/workforce/performance/advice?done=4', { [`${HERE}/quality/advice`]: advice([]), [`${HERE}/quality/advice/carried-out`]: carriedOut() });
     assert.deepEqual(askedOf(meant, '/quality/advice/carried-out').map(({ done }) => done), ['4']);
     meant.close();
+
+    // That one leads, with the way to what came of it, and what is advised now comes under it.
+    const told = await open('/workforce/performance/advice?done=5', answers);
+    all(told, /AI employees.*Carried out ?Paused.*Pause until the reason is mended.*Open what was done.*Move work to another/);
+    assert.equal(leads(told, '/workforce/employees/12?part=history'), true);
+    told.close();
 });
 
 test('the models of each kind of work say whether they fit, on what cases, and what may not be handed to a cheaper one', async () => {
     const page = await open('/workforce/models', { [`${HERE}/quality/models`]: models() });
     all(page, /Law and tax.*95/, /Example Small.*Not good enough.*It answered too few cases right/, /House Model.*It was never evaluated/, /That two models give the same answer proves nothing/);
+    // The first kind that a model is good enough for is told beside, and the one that is pressed after it.
+    all(page, /Example Large.*Good enough.*96\.6%.*58 of 60.*2\.3 seconds.*23 of 25 accepted/);
+    const kinds = () => page.all('button').filter((piece) => piece.props['aria-pressed'] !== undefined);
+    assert.deepEqual(kinds().map((piece) => piece.props['aria-pressed']), [false, true, false]);
+    await page.fire(kinds()[0], 'click');
+    assert.deepEqual(kinds().map((piece) => piece.props['aria-pressed']), [true, false, false]);
     page.close();
     const none = await open('/workforce/models', { [`${HERE}/quality/models`]: models({ none: true, may: [] }) });
     all(none, /No model is approved yet/);

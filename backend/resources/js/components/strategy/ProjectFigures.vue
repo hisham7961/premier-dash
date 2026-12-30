@@ -14,6 +14,7 @@ import { formatPercent } from '../../lib/money.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { isAvailable, isRange, unavailableText } from '../../lib/metric.js';
 import { isolateFigures } from '../figureText.js';
+import { figuresAreSupposed, sayFiguresAreSupposed } from '../../composables/useEstimates.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -22,6 +23,10 @@ const props = defineProps({
     /** What the project is called, for whoever hears the table. */
     name: { type: String, required: true },
 });
+
+/** The months of a plan have not happened: every figure of it is an estimate. That is said once, by the page around it or beneath the grid. */
+const saidAbove = figuresAreSupposed();
+sayFiguresAreSupposed();
 
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.parts.project.${key}`, values);
@@ -45,6 +50,7 @@ const notes = computed(() => {
     const why = new Set(cases.value.flatMap((key) => LINES.map(([line]) => figureOf(key, line)).filter((one) => one && !isAvailable(one)).map((one) => unavailableText(one, t, locale.value))));
 
     return [
+        saidAbove ? null : word('supposed'),
         tn('strategy.parts.project.runs', months, { from: formatBucket(start, 'month', locale.value, { long: true }) }),
         rests ? word('rests', { of: formatList(Object.entries(rests).map(([basis, count]) => `${word(`bases.${basis}`)} ${number(count)}`), locale.value) }) : null,
         rate ? word('rate', { percent: formatPercent(rate.percent, { locale: locale.value, decimals: Number(rate.percent) % 1 === 0 ? 0 : 2 }), source: rate.source ?? word('noSource') }) : word('noRate'),

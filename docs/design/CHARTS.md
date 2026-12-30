@@ -16,34 +16,31 @@ One question, one drawing. Where two stand in a row the first is for a page and 
 | The question | The drawing |
 |---|---|
 | How much in each period; against the plan, the period before, or a second measure | `Columns` / `Posts` |
-| How did the sum come together | `Climb`: every step stands on the ones before it |
+| How did the sum come together | `Waterfall`: every step stands on the ones before it |
 | Where is it going; two or three things over time; a forecast with its range | `Course` / `marks/Course` |
-| What made up each period | `Stacks`; `Streams` where the shape over time is the matter and every part is known and not under nought |
+| What made up each period | `Stacks`; `Streams` (the area of several groups in `AnalysisChart`) where the shape over time is the matter and every part is known and not under nought |
 | How long does the money last | `Balance`: the water line of the cash, with what came in above and what went out below |
 | Of what was sold, where did it go and what was left | `River` where the shares matter, `Falls` where the order of the costs does, `Statement` where every amount is read, `Waterfall` for the steps alone |
-| Who hands what to whom, both ends known | `Flow` where the amounts matter, `Network` where the ways do |
+| Who hands what to whom, both ends known | `Network`; money from where to where, `River` |
 | Every matter from its question to how it stands | `Weave` |
 | What presses round one figure | `Orbit` |
 | What is ours above the line and owed below it | `Blocks` |
 | Who or what is largest | `Bars` (`ranked`), `Bubbles` for the feeling of many |
 | What each brought and how much of it was left | `Twin` |
-| Who went up and who fell over some periods | `Ranks` |
-| Parts of one whole | `Ring` or `Split`; `Hundred` with `parts` for "of every hundred"; `Hills` for four parts of very unlike size; `Treemap` for many |
+| Parts of one whole | `Ring` or `Split`; `Hundred` with `parts` for "of every hundred"; `Hills` for four parts of very unlike size; `Treemap` for more than seven, where there is room for their names (over 560) |
 | How many, one by one | `DotField` over periods, `Dots` for work, `Hundred` for a share, `Seal` for how many of a few named things are held, begun or not there (a field of a ring for each, or a row of them in a line of a list) |
-| Is it on plan | `Bullet` for several, `Gauge` / `Dial` for one with a goal cut across, `Units` for one far beyond it, `Laps` where a ring has gone round more than once, `Reaches` for a few shares of a hundred, `TaskArc` where the goal is a set of tasks and each is right, wrong or not judged |
+| Is it on plan | `Bullet` for several, `Gauge` / `Dial` for one with a goal cut across, `Units` for one far beyond it, `Reaches` for a few shares of a hundred, `TaskArc` where the goal is a set of tasks and each is right, wrong or not judged |
 | Who stands near us | `NearField`, with a band of its own for whoever is not worked out |
 | What it was at each visit, and since when nobody looked | `ValueCourse`, hatched from the last visit to today |
 | How one thing stands, before its name | `StandMark` for what is followed, `VisitMark` for the last visit to a place |
 | Whether an office is open | `DoorMark`: open with the light on, shut, barred while it rests, a plan where none was opened; two leaves for a group. The state stands in words beside it |
-| How far each of these is in each of those | `Capsules` |
+| How far each of these is in each of those | `HeatGrid` |
 | How strong is each part of one score, and how heavy | `Rose` |
 | How old is what is owed | `Ages` |
 | Now and before, small | `Pair`, `Tiny`, `Spark` |
-| Where do they drop out | `Funnel` |
-| The shape of one or two things over three to six measures of one scale | `Radar` |
 | Between what and what will it lie | `Range` |
 | Which days, which hours, who with whom | `HeatCalendar`, `HeatGrid`; with `dots` where the when matters more than the amount |
-| When does what run; where does it stand on its way | `Timeline`; `Stations` |
+| When does what run; where does it stand on its way | bars over one line of days, as `strategy/plans/PlansInTime` has them; `Stations` |
 | Do two measures go together; who are the many customers | `Points`; `Shoal`, by days, balance and worth |
 | The same course for many | `SmallMultiples` |
 
@@ -120,7 +117,6 @@ Time runs from left to right in both languages, everything else with the reading
 <Statement :rows="[{ key: 'rent', name: 'Rent', value: '118250.500', sign: -1, change: '4.1', isBetter: false, parts: [] }]" against="on 2025" share-of="rev" share-name="of revenue" />
 
 <!-- only where the server sent both ends of every link; tone in, out, end or the name of a hue; a link without a figure is named under it -->
-<Flow :nodes="[{ key: 'shop', name: 'Online store' }]" :links="[{ from: 'shop', to: 'revenue', value: '812000', tone: 'in' }]" hue="teal" />
 <Network :nodes="[{ key: 'sara', name: 'Sara', note: 'Purchasing', to }]" :links="[{ from: 'sara', to: 'omar', count: 12 }]" />
 
 <!-- shares only where these are all; whole for parts of a whole; first=8 puts the others behind a button; slots mark, name, figure, note -->
@@ -131,16 +127,13 @@ Time runs from left to right in both languages, everything else with the reading
 <Gauge name="Quality" value="91.4" goal="95" low="80" high="100" kind="percent" />   <!-- is-limit: more than the goal is worse -->
 <Dots name="Tasks" :done="14" :all="21" :late="3" late-name="late" />                 <!-- beyond 60 a dot stands for several, and says so -->
 
-<Funnel :steps="[{ key, name: 'Visits', value: 41200 }]" />
 <Treemap :items="[{ key, name, value, isRest, to }]" />
-<Radar :measures="[{ key, name: 'Speed' }]" :lines="[{ key, name: 'Sidra', values: ['80', '92', null] }]" :low="0" :high="100" kind="percent" />
 <Range :rows="[{ key, name: 'As now', low: '210000', middle: '248000', high: '290000', actual: '262000', isChosen: true }]" :goals="[{ value: '200000', name: 'Least' }]" />
 
 <!-- a day left out is a day nobody has a figure for -->
 <HeatCalendar :days="[{ date: '2026-12-01', value: '5306.289', to }]" />
 <HeatGrid :rows="[{ key, name }]" :columns="[{ key, name }]" :values="[['50', null]]" :to="(row, column) => address" is-time />
 
-<Timeline :items="[{ key, name: 'Open the shop', start: '2026-09-01', end: '2027-02-15', done: 0.45, state: 'late', to }]" today="2026-12-22" />
 <Points :items="[{ key, name, across: '84', up: '27.5', group: 'ours', to }]" :across="{ name: 'Orders' }" :up="{ name: 'Margin', kind: 'percent', line: 20, lineName: 'Goal' }" :groups="[{ key: 'ours', name: 'Ours' }]" />
 <SmallMultiples :steps="steps" :items="[{ key, name, values, to }]" />                <!-- one scale for all of them -->
 <Spark :values="['4', null, '6']" label="Orders over twelve weeks" />
@@ -149,15 +142,12 @@ Time runs from left to right in both languages, everything else with the reading
 ### Without a frame
 
 A mark takes `label` (what it shows, for whoever cannot see it), `currency` and `decimals` for money, and `to` on an item for its records.
-Pointer, finger and arrow keys move over it, Enter opens. `v-model:near` ties a `Ring`, `Split`, `Hundred` or `Ranks` to the `Legend` beside it.
+Pointer, finger and arrow keys move over it, Enter opens. `v-model:near` ties a `Ring`, `Split` or `Hundred` to the `Legend` beside it.
 
 ```vue
 <Posts :items="[{ key, name, short, value, to }]" :line="{ name, values }" hue="violet" :height="250" />   <!-- :axis="false" in a small block -->
-<Climb :items="[{ key, name, short, value, isOpen }]" total="2451032.750" :before="runningSumsOfLastYear" />
 <Blocks :items="[{ key, name, value, hue, down }]" />                              <!-- down: owed, under the line. Up to 6 -->
 <Twin :items="[{ key, name, first, second, share }]" :names="['Sold', 'Profit']" hue="violet" inner="azure" />   <!-- up to 7 stand, more lie -->
-<Ranks :items="[{ key, name, places: [2, 1, null, 3], say }]" :periods="[{ key, name, short }]" />             <!-- up to 8 -->
-<Capsules :rows="[{ key, name }]" :columns="[{ key, name, hue }]" :cells="{ [row]: { [column]: { share: 92, say: '92%' } } }" />  <!-- up to 6 columns, 4 on a phone -->
 <Stations :items="[{ key, name, when, state: 'done', stateName, note, to }]" hue="teal" />    <!-- done, now, late, ahead, unknown. Runs down where narrow -->
 <Orbit :groups="[{ key, name, items: [{ key, name, state, count, say, to }] }]" :states="[{ key, name, hue }]"><Dial … /></Orbit>  <!-- 2 to 5 groups of about 8 -->
 <Ring :parts="[{ key, name, value, hue, open }]"><b>5</b></Ring> <Split :parts="parts" /> <Hills :items="parts" /> <Legend :items="parts" />   <!-- open: hatched -->
@@ -177,7 +167,6 @@ Pointer, finger and arrow keys move over it, Enter opens. `v-model:near` ties a 
 <Weave label="What presses" :groups="[{ key, name, hue, rows: [{ key, name, held, state, says, to }] }]" :states="[{ key, name, hue, isUnsure }]" />
 <Shoal label="The customers" :bodies="[{ key, name, along, up, worth, hue, to }]" :say="short" :say-along="days" />
 <Rose label="The score" :parts="[{ key, name, weight, value }]">63.7</Rose>          <!-- the width of a petal is its weight, its length its value -->
-<Laps label="Of the goal" :share="4.23">423%</Laps>
 <Streams label="Made of" :steps="[{ key, name, short }]" :parts="[{ key, name, hue, values, isRest }]" :open="1" currency="KWD" :totals="asSent" />   <!-- open: periods at the end that still run -->
 ```
 

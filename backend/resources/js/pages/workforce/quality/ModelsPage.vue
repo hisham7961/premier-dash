@@ -1,79 +1,71 @@
 <script setup>
 /*
- * Which approved model is good enough for which kind of work: first the answer for each kind, then the cases it
- * rests on. A model that was not asked enough is not called bad, and two that agree prove nothing.
+ * Which approved model is good enough for which kind of work: every kind on one scale with where good enough begins and where each model stands, and
+ * beside it what the answer for the chosen kind rests on. A model that was not asked enough is not called bad, and two that agree prove nothing.
  */
 import { computed } from 'vue';
-import DataTable from '../../../components/DataTable.vue';
-import SegmentedTabs from '../../../components/SegmentedTabs.vue';
-import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import ModelEvidence from '../../../components/workforce/quality/ModelEvidence.vue';
+import ModelLevels from '../../../components/workforce/quality/ModelLevels.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
+import ResourceState from '../../../components/ResourceState.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { countsOf, markOf, shareText } from '../../../lib/workforce/quality.js';
-import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
-import { inLocale, saidIn } from '../../../lib/bilingual.js';
+import { formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
+import { saidIn } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
-import { written } from '../../../lib/workforce/cost.js';
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.quality.models.${key}`, values);
-// The kind that is read is a word of the address and asks the server for nothing: it answers for all of them.
+const isNarrow = useNarrow('row');
+// The kind that is read is a word of the address: the answer holds all of them.
 const list = useWorkforceList((ask) => ask('/quality/models'), ['kind']);
-const kinds = computed(() => list.rows.value.map((one) => ({ ...one, id: one.kind.code, good: one.models.filter(({ state }) => state.code === 'good_enough') })));
-const shown = computed(() => kinds.value.find(({ id }) => id === list.filters.value.kind) ?? kinds.value[0] ?? null);
-const tabs = computed(() => kinds.value.map((one) => ({ value: one.id, label: saidIn(one.kind, locale.value) })));
+const kinds = computed(() => list.rows.value);
+const isBare = computed(() => kinds.value.every(({ models }) => models.length === 0));
+const asked = computed(() => kinds.value.find(({ kind }) => kind.code === list.filters.value.kind) ?? null);
+/** On a desk one of them is always told beside: the chosen, else the first that a model is good enough for. In a hand only the pressed one opens. */
+const shown = computed(() => asked.value ?? (isNarrow.value ? null : kinds.value.find(({ models }) => models.some(({ state }) => state.code === 'good_enough')) ?? kinds.value[0] ?? null));
 const mayCost = computed(() => list.meta.value?.may.includes('view_costs') === true);
-const never = computed(() => list.meta.value?.never_cheaper ?? []);
-const nameOf = (one) => inLocale(one, 'name', locale.value);
 const count = (value) => formatNumber(value, { locale: locale.value });
-const missing = computed(() => t('strategy.parts.notKnown'));
-
-const overview = computed(() => [{ key: 'kind', label: word('kind') }, { key: 'good', label: word('fits') }, { key: 'floor', label: word('floor'), numeric: true, align: 'end' }]);
-const columns = computed(() => [
-    { key: 'name', label: word('model') }, { key: 'state', label: word('fit') }, { key: 'share', label: word('right'), numeric: true, sentence: true, align: 'end' },
-    { key: 'work', label: word('reviewed'), sentence: true }, { key: 'milliseconds', label: word('time'), numeric: true, sentence: true }, { key: 'is_local', label: word('where') },
-    ...(mayCost.value ? [{ key: 'cost', label: word('cost'), numeric: true, align: 'end' }] : []), { key: 'evaluated_on', label: word('asked'), nowrap: true },
-]);
-const seconds = (milliseconds) => t('workforce.quality.models.seconds', { n: formatNumber(String(milliseconds / 1000), { locale: locale.value, decimals: 1 }) });
+const least = computed(() => shown.value && isolateFigures(word('least', { n: count(shown.value.least_cases), days: count(list.meta.value.most_days) })));
+const choose = (kind) => list.set({ kind: isNarrow.value && asked.value?.kind.code === kind ? '' : kind });
 </script>
 
 <template>
   <WorkforcePage :title="t('workforce.quality.pages.models')" :subtitle="word('subtitle')">
-    <WorkforceRegion :title="word('overview')" :resource="list.resource" :is-empty="(answer) => answer.data.every((one) => one.models.length === 0)" :empty="word('none')" :rows="8">
-      <div class="parts">
-        <DataTable :columns="overview" :rows="kinds">
-          <template #cell-kind="{ row }"><span class="lines"><strong>{{ saidIn(row.kind, locale) }}</strong><small v-if="never.includes(row.id)">{{ word('neverCheaper') }}</small></span></template>
-          <template #cell-good="{ row }">{{ row.good.length > 0 ? formatList(row.good.map(nameOf), locale) : word('noneFits') }}</template>
-          <template #cell-floor="{ row }">{{ shareText(row.floor, locale) }}</template>
-        </DataTable>
-        <p class="note">{{ word('agreeing') }}</p>
-        <template v-if="shown">
-          <h3>{{ word('rests') }}</h3>
-          <SegmentedTabs :model-value="shown.id" :options="tabs" :aria-label="word('kind')" @update:model-value="(kind) => list.set({ kind })" />
-          <p class="note">{{ isolateFigures(word('least', { n: count(shown.least_cases), days: count(list.meta.value.most_days) })) }}</p>
-          <DataTable :columns="columns" :rows="shown.models">
-            <template #cell-name="{ row }"><span class="lines"><bdi>{{ nameOf(row) }}</bdi><small v-if="row.provider"><bdi>{{ row.provider }}</bdi></small></span></template>
-            <template #cell-state="{ row }"><StateMark :told="markOf('fit', row.state)" :why="row.why ? { text: row.why.en, text_ar: row.why.ar } : null" /></template>
-            <template #cell-share="{ row }"><span class="lines lines--end"><strong class="figures">{{ shareText(row.share, locale) ?? missing }}</strong><small v-if="row.cases > 0">{{ isolateFigures(countsOf({ numerator: row.right, denominator: row.cases }, t, locale)) }}</small><small v-if="row.broke > 0">{{ isolateFigures(word('broke', { n: count(row.broke) })) }}</small></span></template>
-            <template #cell-work="{ row }">{{ row.work.looked_at > 0 ? isolateFigures(word('accepted', { n: count(row.work.accepted), all: count(row.work.looked_at) })) : word('notReviewed') }}</template>
-            <template #cell-milliseconds="{ row }">{{ row.milliseconds === null ? missing : isolateFigures(seconds(row.milliseconds)) }}</template>
-            <template #cell-is_local="{ row }">{{ word(row.evaluated_on === null ? 'whereUnknown' : row.is_local ? 'inside' : 'outside') }}</template>
-            <template #cell-cost="{ row }">{{ row.cost_micros === null ? missing : isolateFigures(written(String(row.cost_micros / 1000000), 'USD', locale)) }}</template>
-            <template #cell-evaluated_on="{ row }">{{ row.evaluated_on ? formatDate(row.evaluated_on, locale) : word('never') }}</template>
-          </DataTable>
+    <ResourceState :resource="list.resource" :rows="8">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[240, 240]" @retry="again" /></template>
+      <NothingYet v-if="isBare" shape="rows" :text="word('noneApproved')" :means="word('noneMeans')"><OpenableLink to="/admin/ai">{{ t('nav.adminAi') }}</OpenableLink></NothingYet>
+      <Gripping v-else form="step">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="word('overview')" :grips="grips">
+            <ModelLevels :kinds="kinds" :chosen="shown?.kind.code ?? null" :guarded="list.meta.value.never_cheaper ?? []" @choose="choose">
+              <template v-if="isNarrow" #told><div class="told"><ModelEvidence :models="shown.models" :least="shown.least_cases" :may-cost="mayCost" /><p class="note">{{ least }}</p></div></template>
+            </ModelLevels>
+            <p v-if="isNarrow" class="note">{{ word('agreeing') }}</p>
+          </Tile>
         </template>
-      </div>
-    </WorkforceRegion>
+        <template v-if="!isNarrow" #beside="{ grips }">
+          <Tile hue="sky" :title="saidIn(shown.kind, locale)" :grips="grips">
+            <div class="told">
+              <ModelEvidence :models="shown.models" :least="shown.least_cases" :may-cost="mayCost" />
+              <div class="told__foot"><p class="note">{{ least }} {{ word('agreeing') }}</p><OpenableLink class="told__way" to="/admin/benchmarks">{{ t('nav.adminBenchmarks') }}</OpenableLink></div>
+            </div>
+          </Tile>
+        </template>
+      </Gripping>
+    </ResourceState>
   </WorkforcePage>
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.parts h3 { margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
-.note { margin: 0; max-width: 60rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.lines { display: grid; }
-.lines small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
-.lines--end { justify-items: end; }
+.told { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-4); flex: 1 1 auto; padding-block-end: var(--space-3); }
+.told__foot { display: grid; justify-items: start; gap: var(--space-2); }
+.told__way { display: inline-flex; align-items: center; min-block-size: 44px; font-size: var(--type-2); font-weight: var(--weight-name); color: inherit; }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

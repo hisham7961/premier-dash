@@ -47,11 +47,16 @@
       "on": "2026-12-30",
       "question": "What does this AI employee look like to everybody who meets them?",
       "leads": "The employee standing in what was chosen for them, each colour beside them changing it at once",
-      "why": "Fifteen faces stand in three whole rows, no fourth one with a gap; the colours moved out of two lists to the side of the figure, so that figure, choice and the button that saves are seen together"
+      "why": "Fifteen faces stand in three whole rows, no fourth one with a gap; the colours moved out of two lists to the side of the figure, so that figure and choice are seen together, with the button that saves right under them"
     },
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Khalid in charcoal with a sky blue shirt: the name of each colour is written over its swatches and the chosen one is ringed, so the choice is made with the figure in sight. The figure and the ground it stands on are the ones of the office, untouched"
     }
   },
   "phone:ExercisesScreen": {
@@ -173,11 +178,16 @@
       "on": "2026-12-30",
       "question": "How do my colleagues see me when they look into the office?",
       "leads": "Myself at full height, with the colours of my clothes beside me",
-      "why": "The figure filled a wide box alone and the colours were words in two closed lists far below it; now cloth and shirt are chosen by their colour next to whoever wears them, and saving stands in the same window with the offices it holds for"
+      "why": "The figure filled a wide box alone and the colours were words in two closed lists far below it; now cloth and shirt are chosen by their colour next to whoever wears them, and saving stands right under the choice with the offices it holds for"
     },
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The person stands beside the colours they are dressed in and fifteen faces lie five abreast under both, so the first window holds every choice with its effect; in which offices it holds is said right over the button, a short way further down. Before, the figure alone took the window and both colours were lists behind a press"
     }
   },
   "phone:NewEmployeeScreen": {
@@ -196,6 +206,11 @@
       "phonesheet:new.whose": "Asked only for a role made for one person, right after it was chosen",
       "phonesheet:roles.department": "One pick under the search instead of a box in the head of the list",
       "phonepart:BeginWith": "The five ways on the black piece and the rows of the chosen one under it"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Whom do you need stands large on black with the five ways as lines and the chosen one on lime, saying what comes with it; the roles begin in the first window with a search and one pick of the department. The same fields go to the same address as before"
     }
   },
   "phone:PreviewScreen": {
@@ -212,6 +227,11 @@
     },
     "with": {
       "phonepart:ReachField": "The table of acts and occasions, drawn once for each group that reaches equally far"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Thirteen acts on demand, eight on a day, none by itself: three figures head three groups of bars, amber hatching where an approval comes first. What was a column of yes and no for every act lies folded act by act, and what never happens stands beside the lead"
     }
   },
   "phone:RoomsScreen": {
@@ -228,6 +248,11 @@
     },
     "with": {
       "phonesheet:seats.title": "The desk in one choice, free ones before those somebody would have to leave, and what happens to both said over it"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The house keeps its drawing and comes first, both floors in one window. Somebody's row opens the choice of a desk; what they are here stands under the name again and the desk on its own line, and the rows lie on no ruled paper any more, both mended in this judgement"
     }
   },
   "phone:SkillReviewsScreen": {
@@ -306,6 +331,11 @@
         "words": "One drawing for each step on the head of its question, following what is typed before it is saved",
         "looked": "mw1 opened each of the ten steps by its address and looked at its head"
       }
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Each question carries its own answer as a drawing on black: three duties and one goal as dots, the level as rising steps with one piece of work of three, the face with the name as it is typed. The strip of ten says where one stands and what comes then, and what is rarely asked is folded under its name"
     }
   },
   "phone:StudioScreen": {
@@ -327,6 +357,11 @@
       },
       "phonepart:ProposalsPart": "Each proposal is a face and what it would bring; why, cost and acts open under it, and the day all were counted on is said once",
       "phonepart:ApproversPart": "A field with the name of whoever approves it, or that nobody is named; the reason, the end and the naming open under it"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Four tabs with counts became one road with the faces standing over their stop, and Joud, whom this reader can move on now, leads on lime with the act itself and is not repeated below. Read in office 1 and in office 4, where two drafts and three empty stops hold the same drawing; at one and a half times the letters it unfolds in one column, on a tablet the proposals stand beside it"
     }
   },
   "phone:TemplateScreen": {
@@ -341,7 +376,12 @@
       "by": "mw1",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Counts of skills, sight and dates as dots on black, then on lime whether all it needs is here, with the needs named once. The nine steps follow with a full or an empty dot, one line and one figure each instead of paragraphs; on a tablet its versions stand beside it"
+    }
   },
   "phone:TemplatesScreen": {
     "rethought": {
@@ -355,7 +395,12 @@
       "by": "mw1",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "An empty dashed place of a colleague, hatched because nobody is in it, leads with the name of the template, and beginning from it is the one act on lime. In the office without any, the same place says that the roles of the house suffice and offers to write the first"
+    }
   },
   "phone:TrialScreen": {
     "rethought": {
@@ -430,6 +475,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The version in force stands on sky with its number as the largest thing of the page, who arranged it and why; nineteen earlier ones are number, reason and day. Pressing 19 laid its two floors beside those of 20 in the row itself with what changed over them"
     }
   },
   "phone:workforce/studio/CompareScreen": {
@@ -445,8 +495,19 @@
       "on": "2026-12-30"
     },
     "with": {
-      "phonesheet:compare.beside": "The other version is chosen in a sheet from the foot of the lead, with its state beside its number",
-      "phonepart:VersionsMeet": "Two sides with their number and state, and the face over the seam where they meet"
+      "phonesheet:compare.beside": {
+        "words": "The other version is chosen in a sheet from the foot of the lead, with its state beside its number",
+        "looked": "judge-mw1 pressed The one in force or before on the comparison of version 77, in English and light: two choices, the present one ticked"
+      },
+      "phonepart:VersionsMeet": {
+        "words": "Two sides with their number and state, and the face over the seam where they meet",
+        "looked": "judge-mw1 looked at it on version 77 in both languages and grounds and at one and a half times the letters"
+      }
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Version 1 and version 2 meet at Rana's face, amber says that it is tested anew and for which field, and what stood is a strip over what stands. What stayed is one sentence. The other version is chosen in a sheet from the foot; an empty value begins with a capital now"
     }
   },
   "phone:workforce/studio/VersionScreen": {
@@ -466,6 +527,11 @@
         "words": "New: the five stops of one version side by side, whole where it has been, and under each other with their days where letters are large",
         "looked": "mw1: opened versions 2, 66 and 77 in the app, and 66 with letters at one and a half"
       }
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The way of one version is five stops, and for Shahad the empty stop of the tests between written and reviewed tells the matter at once; lime names what is in the way and where it is settled. Its reach is drawn and stands clear of the line under the head since this judgement"
     }
   },
   "phonepart:AskHead": {
@@ -541,6 +607,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The person is drawn as in the office, on its own light and dark ground, and at the width of a person leaves the other half of the window to the colours"
     }
   },
   "phonepart:FullOrEmpty": {
@@ -552,6 +623,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The difference between written and as it began is a filled dot against a ring, told once in words under the head of the steps, and holds in both grounds"
     }
   },
   "phonepart:HoldsNow": {
@@ -579,6 +655,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Both floors with their names, legible at the full width of a phone and still at half of it, where version 19 stands beside version 20 floor by floor"
     }
   },
   "phonepart:InFoot": {
@@ -622,6 +703,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Four rising steps filled as far as the level goes: small it stands at the end of a row like a figure, large it answers the question of the level, and it reads on black, on white and on the chosen blue"
     }
   },
   "phonepart:LookField": {
@@ -633,17 +719,27 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Eight cloths and six shirts as round swatches a thumb hits, the chosen one ringed, ticked and named in words; without the figure, in the studio, the faces come first"
     }
   },
   "phonepart:LookForm": {
     "rethought": {
       "by": "mw1",
       "on": "2026-12-30",
-      "why": "On a phone the figure, its colours, the faces, the sentence of where it holds and the button are one window; from 620 points on the figure stands beside all of them, as it did"
+      "why": "On a phone the figure, its colours and the faces are one window, with the sentence of where it holds and the button right under it; from 620 points on the figure stands beside all of them, as it did"
     },
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Figure, colours, faces, one sentence and the button in one piece, the same for oneself and for an employee; nothing is scrolled between choosing and seeing, only the button lies a thumb's way below"
     }
   },
   "phonepart:Mould": {
@@ -655,6 +751,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "A dashed square with the hatched outline of a person says template without a word and cannot be taken for the photograph of an employee who exists"
     }
   },
   "phonepart:NamesHeld": {
@@ -725,11 +826,16 @@
     "rethought": {
       "by": "mw1",
       "on": "2026-12-30",
-      "why": "New: what somebody may do as bars over the three occasions, whole for yes and an outline where an approval comes first; the preview and the page of a version read the same drawing"
+      "why": "New: what somebody may do as bars over the three occasions, whole for yes and hatched in amber where an approval comes first; the preview and the page of a version read the same drawing"
     },
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Acts that reach equally far share one bar over the three occasions, so thirteen acts are three lines; the hatched bar has its words beside it and is never told by colour alone"
     }
   },
   "phonepart:RightAnswer": {
@@ -757,6 +863,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Where nothing is missing a tick and one quiet sentence suffice; what lacks has a line of its own, so a gap is the only thing that draws the eye"
     }
   },
   "phonepart:SaysPart": {
@@ -768,6 +879,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The sentences of the server stay whole for whoever wants to read the drawing in words, one press away under The same in words"
     }
   },
   "phonepart:SkillTerms": {
@@ -827,6 +943,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Ten steps in rows of one line and one figure; a writer is led on into the step by an arrow, a reader of a closed version opens it in place, and the sentence under the head says which of both it is"
     }
   },
   "phonepart:TakesAndGives": {

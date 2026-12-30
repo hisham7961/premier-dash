@@ -5,6 +5,7 @@
 library;
 
 import '../core/formats.dart';
+import '../l10n/countries.dart';
 import '../l10n/strings.dart';
 import 'duties.dart';
 import 'json.dart';
@@ -115,7 +116,7 @@ List<TextPart> besideTheWords(Strings strings, Json text) {
 }
 
 /// The place a source speaks for, or its country where nobody named a place. [places] are the ones
-/// on record, whose countries have a name; one that is not among them stands as its code.
+/// on record, by the name they have there; a country that is not among them has the name everybody calls it by.
 String placeOfSource(Strings strings, Json source, [List<Json> places = const []]) {
   final code = source['country_code'];
 
@@ -124,7 +125,8 @@ String placeOfSource(Strings strings, Json source, [List<Json> places = const []
         for (final place in places)
           if (place['level'] == 'country' && place['country_code'] == code) nameOf(strings, place),
       ].firstOrNull ??
-      '${code ?? ''}';
+      countryName(strings, code) ??
+      '';
 }
 
 /// Who has a change now, or who settled it and how.

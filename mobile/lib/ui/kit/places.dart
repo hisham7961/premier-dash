@@ -288,8 +288,11 @@ class AreaSwitch extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     child: Row(
                       children: [
-                        Icon(Signs.layers, size: 18, color: shades.text2),
-                        const SizedBox(width: 10),
+                        // Beside a choice of the page a small window has no room for the sign: the words come first.
+                        if (held == null || MediaQuery.sizeOf(context).width >= 380) ...[
+                          Icon(Signs.layers, size: 18, color: shades.text2),
+                          const SizedBox(width: 10),
+                        ],
                         Expanded(
                           child: Wrap(
                             spacing: Space.two,
@@ -321,7 +324,7 @@ class AreaSwitch extends StatelessWidget {
         ),
         if (held != null)
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.35),
             child: held,
           ),
         ?beside,

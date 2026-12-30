@@ -11,8 +11,8 @@ import { asksOf, PAGES } from './testing/pages.mjs';
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const files = readdirSync(new URL('.', import.meta.url), { recursive: true }).filter((name) => name.endsWith('.vue') && !/(^|\/)(legal|outside)\//.test(name));
 const LEADS = /<(router-link|RouterLink)\b|<(UiButton|RoundWay)\b[^>]*\s:?to=|'router-link'|:is="[^"]*\bRouterLink\b|router\.push\(/;
-/** `useOpening` of the drawings is `useOpenable` with the way to go there. */
-const ASKS = /import \{ useOpenable \}|import \{ [^}]*\buseOpening\b[^}]*\} from|import (OpenableName|OpenableLink) from/;
+/** `useOpening` of the drawings is `useOpenable` with the way to go there, and `useApprovalsWay` is `useOpenable` for the one way to an answer. */
+const ASKS = /import \{ useOpenable \}|import \{ [^}]*\buseOpening\b[^}]*\} from|import \{ useApprovalsWay \}|import (OpenableName|OpenableLink) from/;
 
 /** A page and the pages it leads to, each of which asks for nothing the first does not. */
 const NO_MORE_THAN_ITSELF = {
@@ -98,6 +98,7 @@ const ASKED_ANOTHER_WAY = {
     'components/frame/PagesRow.vue': 'given its pages by the shell, a centre or a module, each of which has asked',
     'components/enterprise/connect/StreamList.vue': 'to another part of the page it stands on',
     'components/enterprise/connect/WordsNobodyKnows.vue': 'to what its reader has just added a word to, beside the server\'s word on whether they may',
+    'pages/enterprise/assure/LeakPage.vue': 'to the improvement just begun: the server offers to follow it only to whoever may see improvements (LeakTold)',
     'pages/enterprise/builder/VersionPage.vue': 'to what its reader has just begun to write, beside the server\'s word on what they may do',
     'pages/enterprise/keep/ProcedurePage.vue': 'to writing the procedure being read, beside the server\'s word on whether its reader keeps it',
     'components/assistant/SourcesRead.vue': 'given its ways by the answer, which has asked',
@@ -124,6 +125,13 @@ test('whatever leads somewhere asks whether its reader may follow it', () => {
     const silent = files.filter((name) => LEADS.test(read(name)) && !ASKS.test(read(name)));
 
     assert.deepEqual(silent.sort(), [...Object.keys(NO_MORE_THAN_ITSELF), ...Object.keys(ASKED_ANOTHER_WAY)].sort());
+});
+
+test('the one way to an answer asks before it gives an address', () => {
+    const way = read('composables/useApprovalsWay.js');
+
+    assert.match(way, /import \{ useOpenable \}/);
+    assert.match(way, /return computed\(\(\) => opens\([^;]*\?\? opens\(/);
 });
 
 test('a page that leads on without asking leads to pages that ask for no more than it does', () => {
