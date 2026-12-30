@@ -27,3 +27,4 @@ resources/js/components/marks/marks.test.mjs
 resources/js/lib/importsLead.test.mjs
 resources/js/i18n/i18n.test.mjs
 resources/js/i18n/manifest.test.mjs
+resources/js/lib/motion.test.mjs
