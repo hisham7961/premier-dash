@@ -39,7 +39,7 @@ const pointed = computed(() => laid.value.flatMap(({ beads }) => beads).find(({ 
 </script>
 
 <template>
-  <figure class="rounds" role="group" :aria-label="label">
+  <div class="rounds" role="group" :aria-label="label">
     <div class="rounds__field" @pointerleave="near = null">
       <template v-for="ring in laid" :key="ring.key">
         <OpenRing class="rounds__ring" :open="ring.open" :style="{ inlineSize: `${ring.radius * 2}%`, blockSize: `${ring.radius * 2}%` }" />
@@ -50,8 +50,8 @@ const pointed = computed(() => laid.value.flatMap(({ beads }) => beads).find(({ 
         ><i aria-hidden="true"><template v-if="bead.look === 'found'">{{ formatNumber(bead.found, { locale }) }}</template></i><span class="sr-only">{{ bead.name }}: {{ isolateFigures(bead.says) }}</span></router-link>
       </template>
     </div>
-    <figcaption class="rounds__near" aria-hidden="true"><template v-if="pointed"><b>{{ pointed.name }}</b> {{ isolateFigures(pointed.says) }}</template></figcaption>
-  </figure>
+    <p class="rounds__near" aria-hidden="true"><template v-if="pointed"><b>{{ pointed.name }}</b> {{ isolateFigures(pointed.says) }}</template></p>
+  </div>
 </template>
 
 <style scoped>
@@ -70,5 +70,5 @@ const pointed = computed(() => laid.value.flatMap(({ beads }) => beads).find(({ 
 .bead--stopped i::before { content: '×'; font-weight: var(--weight-lead); }
 .bead--blind i { outline: 2px dashed currentColor; outline-offset: 2px; }
 .bead--near i { transform: scale(1.25); }
-.rounds__near { min-block-size: 2.6em; font-size: var(--type-1); line-height: var(--leading-head); text-align: center; }
+.rounds__near { min-block-size: 2.6em; margin: 0; font-size: var(--type-1); line-height: var(--leading-head); text-align: center; }
 </style>
