@@ -59,8 +59,8 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 a.steps__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .steps__one strong { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .steps__one small { color: var(--text-3); font-size: var(--type-0); }
-.steps__rail { display: block; block-size: 40px; border-radius: 16px; background: color-mix(in srgb, var(--ring-rest) 40%, transparent); }
-.steps__rail i { display: block; block-size: 100%; border-radius: 16px; }
+.steps__rail { display: block; block-size: 40px; border-radius: var(--corner-small); background: color-mix(in srgb, var(--ring-rest) 40%, transparent); }
+.steps__rail i { display: block; block-size: 100%; border-radius: var(--corner-small); }
 .steps__between { position: relative; display: flex; align-items: center; block-size: 38px; margin-block-end: 6px; }
 /* What stayed behind: the ground narrows from the width of the one to the width of the next. */
 .steps__between i { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--b) 30%, transparent), color-mix(in srgb, var(--b) 8%, transparent)); clip-path: polygon(0 0, var(--w1) 0, var(--w2) 100%, 0 100%); }

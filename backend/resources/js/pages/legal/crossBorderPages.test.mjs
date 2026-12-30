@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { legalChoices, legalEntities, estimate, money, unavailable } from '../../testing/legal.mjs';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 
 const KUWAIT = { id: 1, code: 'KW', level: 'country', country_code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
@@ -580,6 +581,20 @@ test('a pricing file explains what the books hold, and what nobody stated is sai
     const text = await read('/transfer-pricing/21', { [`${FILES}/21`]: wholeFile() });
     inOrder(text, 'Goods with Second Trading FZ', 'A draft', 'Drawn up by Owner on Dec 20, 2026.');
     inOrder(text, 'Result tested', '22.5%', 'Conclusion', 'Not stated', '18% to 26%', 'Resale price', 'Side tested', 'Not stated', 'A file for related prices', 'A file is required', 'INV/SYN/51', '3,000.000');
+});
+
+test('a row that opens on a phone goes by the name the page draws, though no field of it is called so', async () => {
+    const isSmall = useNarrow('row');
+    isSmall.value = true;
+    try {
+        await read('/transfer-pricing', { [FILES]: { data: [file()], meta: note } }, {}, async (page) => {
+            const names = page.all('td').filter((cell) => String(cell.props.class ?? '').includes('td--name')).map((cell) => cell.text());
+            assert.equal(names.length, 1);
+            inOrder(names[0], 'Goods', 'Second Trading FZ');
+        });
+    } finally {
+        isSmall.value = false;
+    }
 });
 
 /* Whoever typed the name of an agreement often named the other side in it. */

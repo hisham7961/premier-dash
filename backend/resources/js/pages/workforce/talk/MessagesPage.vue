@@ -46,7 +46,7 @@ const write = useWriting();
 <template>
   <WorkforcePage :title="t('workforce.talk.pages.messages')" :subtitle="word('subtitle')">
     <template v-if="meta?.may?.includes('write')" #actions><UiButton variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(write({ may: meta.may }))">{{ t('workforce.talk.write.open') }}</UiButton></template>
-    <Register :label="word(`box.${box}`)" :noun="word(`box.${box}`)" :held="meta?.total ?? null">
+    <Register :label="word(`box.${box}`)" :noun="word(`box.${box}`)" :held="meta?.total ?? null" opening="band">
       <template #bar>
         <div class="bar">
           <SegmentedTabs :model-value="box" :options="boxes" :aria-label="word('boxes')" @update:model-value="set({ box: $event === 'inbox' ? '' : $event })" />

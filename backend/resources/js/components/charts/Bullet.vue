@@ -72,10 +72,10 @@ watch(drawn, (now, was) => nextTick(() => list.value?.querySelectorAll('[data-ba
 .goals strong { font-weight: var(--weight-name); font-size: var(--type-3); line-height: var(--leading-tight); }
 .goals__name { min-inline-size: 0; color: var(--text); overflow-wrap: anywhere; }
 a.goals__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
-.goals div { position: relative; block-size: 32px; border-radius: 16px; background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }
+.goals div { position: relative; block-size: 32px; border-radius: var(--corner-pill); background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }
 .goals small { display: block; margin-block-start: var(--space-1); color: var(--text-3); font-size: var(--type-0); }
 .goals i { position: absolute; }
-.goals__plan { inset-block: 0; inset-inline-start: 0; border-radius: 16px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--rest-lit); opacity: 0.8; }
+.goals__plan { inset-block: 0; inset-inline-start: 0; border-radius: var(--corner-pill); background: var(--hatching); box-shadow: inset 0 0 0 1px var(--rest-lit); opacity: 0.8; }
 .goals__bar { inset-block: 5px; inset-inline-start: 5px; margin-inline-end: var(--space-1); max-inline-size: calc(100% - 5px); border-radius: var(--corner-small); }
 .is-short { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
 .goals__bar.is-on { border-start-end-radius: 0; border-end-end-radius: 0; mask-image: linear-gradient(to right, black 88%, transparent); }

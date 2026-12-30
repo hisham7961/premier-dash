@@ -74,7 +74,7 @@ const formats = computed(() => formatList([...new Set(reports.value.flatMap((rep
       <NothingYet v-if="book === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.filing.reports.noBooks')" />
       <template v-else>
         <template v-if="kinds.length > 0">
-          <LeadArea form="step" :label="t(`legal.filing.reports.kinds.${kinds[0].kind}.title`)" :statement="filingPeriodLabel(period, t)" :finding="t(`legal.filing.reports.kinds.${kinds[0].kind}.body`)">
+          <LeadArea class="papers" form="step" :label="t(`legal.filing.reports.kinds.${kinds[0].kind}.title`)" :statement="filingPeriodLabel(period, t)" :finding="t(`legal.filing.reports.kinds.${kinds[0].kind}.body`)">
             <PaperShelf :papers="kinds[0].rows" :draft="kinds[0].kind === 'draft'" />
             <template v-if="kinds.length > 1" #beside="{ grips }"><Tile :title="t(`legal.filing.reports.kinds.${kinds[1].kind}.title`)" hue="sky" :grips="grips"><ReportNames :kind="kinds[1]" /></Tile></template>
             <template v-if="kinds.length > 2" #others><Tile :title="t(`legal.filing.reports.kinds.${kinds[2].kind}.title`)" hue="graphite"><ReportNames :kind="kinds[2]" /></Tile></template>
@@ -94,6 +94,8 @@ const formats = computed(() => formatList([...new Set(reports.value.flatMap((rep
 </template>
 
 <style scoped>
+/* The papers are as tall as the two blocks beside them leave room for. */
+.papers :deep(.area__drawing) { display: grid; flex: 1 1 auto; margin-block-start: 0; }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .go { font-weight: var(--weight-name); color: inherit; }
 </style>

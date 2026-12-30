@@ -22,7 +22,7 @@ const isShort = computed(() => lines.value.length > 5 && lines.value.every((line
 </script>
 
 <template>
-  <div v-if="lines.length > 0" class="said" :class="`said--${tone}`">
+  <div v-if="lines.length > 0" class="said-lines" :class="`said-lines--${tone}`">
     <p v-if="title" class="said__title"><UiIcon v-if="tone === 'danger'" name="alert" :size="16" />{{ title }}</p>
     <p v-if="lines.length === 1" class="said__line"><bdi :dir="directionOf(lines[0], locale)">{{ isolateFigures(lines[0]) }}</bdi></p>
     <ul v-else :class="{ 'said__short': isShort }">
@@ -32,13 +32,13 @@ const isShort = computed(() => lines.value.length > 5 && lines.value.every((line
 </template>
 
 <style scoped>
-.said { max-width: 70ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.said-lines { max-width: 70ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .said__title { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-1); font-weight: 500; color: var(--text); }
 .said__line { margin: 0; overflow-wrap: anywhere; }
-.said ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.said .said__short { display: block; columns: 14rem 2; column-gap: var(--space-4); }
+.said-lines ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.said-lines .said__short { display: block; columns: 14rem 2; column-gap: var(--space-4); }
 .said__short li { break-inside: avoid; }
 /* What stands in the way: its mark and its name in the colour, the sentences in full ink. */
-.said--danger { color: var(--text); }
-.said--danger .said__title { color: var(--critical); }
+.said-lines--danger { color: var(--text); }
+.said-lines--danger .said__title { color: var(--critical); }
 </style>

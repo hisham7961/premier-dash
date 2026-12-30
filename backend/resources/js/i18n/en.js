@@ -839,6 +839,7 @@ export default {
             addWord: 'Type one and press Enter',
             addAnother: 'Add another',
             change: 'Change',
+            held: 'Written already: {names}.',
             rest: 'Can be added: {names}',
             typeToSearch: 'Type a name or a code',
             needed: 'Still needed: {fields}.',
@@ -3064,7 +3065,7 @@ export default {
                 settledWhy: 'Each has an approved rule and an amount.',
                 unsettled: { one: '1 still unsettled', other: '{n} still unsettled' },
                 unsettledWhy: 'Until each has an approved rule and an amount, the taxable profit is unknown.',
-                elsewhere: 'Recorded for other periods:',
+                elsewhere: 'Recorded for other periods',
                 open: 'Not answered',
                 unanswered: 'Nobody has recorded what it comes to in this period. If it comes to nothing, record nought.',
                 under: 'Under: {rule}',
@@ -3235,7 +3236,6 @@ export default {
                 codeHint: 'The authority’s own name for it.',
                 anotherBody: 'It starts with the places of this version. Change what the authority changed. A place that took a field the chosen version of the form does not have is left empty.',
                 form: 'Of the form',
-                toForm: 'Open the form',
                 kind: 'Kind of file',
                 kinds: { xml: 'XML', fixed: 'Text in which everything has its position', sheet: 'Sheet with columns' },
                 withoutAPlace: { one: '1 field of the form has no place in this file', other: '{n} fields of the form have no place in this file' },
@@ -5316,6 +5316,7 @@ export default {
                 refused: 'Turned down',
                 taken_back: 'Taken back',
             },
+            waited: { title: 'How long they have waited', day: 'Less than a day', week: '1 to 7 days', month: '8 to 30 days', older: 'More than 30 days' },
             // What the list of requests says of each one.
             forYou: 'For you to decide',
             forOthers: 'For somebody else to decide',
@@ -7492,6 +7493,7 @@ export default {
             duty: 'Duty',
             due: 'Due',
             statusLabel: 'Status',
+            periodBegins: 'Its period begins',
             restsOn: 'Rests on',
             heldBy: 'Held by',
             givenBy: 'Given by {name} on {date}',
@@ -8858,6 +8860,7 @@ export default {
         everybody: {
             title: 'Everybody’s work',
             subtitle: 'Who has each piece of work and by when, and what nobody has yet.',
+            eachBox: { one: 'Each box is one piece of work', other: 'Each box stands for {n} pieces of work' },
             stillToDo: 'Still to do',
             count: {
                 unassigned: { one: '1 is with nobody', other: '{n} are with nobody' },
@@ -11013,6 +11016,7 @@ export default {
                     received: 'Received from outside {country}',
                     paid: 'Paid outside {country}',
                 },
+                otherParty: 'The other party',
                 leadAbroad: {
                     sales: 'Sold abroad',
                     received: 'Received from abroad',

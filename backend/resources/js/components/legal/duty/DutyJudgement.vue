@@ -13,7 +13,7 @@ import UiButton from '../../UiButton.vue';
 import { duties as api } from '../../../api/endpoints.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { inOneLine, optionsOf } from '../../../lib/legalDuty.js';
+import { inOneLine, optionsOf, said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -96,6 +96,6 @@ const form = computed(() => {
         <UiButton v-for="act in actsOn(row.row)" :key="act" :variant="act === 'approve' ? 'primary' : 'secondary'" size="sm" @click="doing = { act, row: row.row }">{{ t(`legal.duty.judgement.${act}`) }}</UiButton>
       </template>
     </RowList>
-    <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
+    <ActForm v-if="form" open v-bind="form" :about="said(duty.title, locale)" :note="doing.row ? t('legal.duty.judgement.instead', { status: word(doing.row.status), before: word(doing.row.overridden_from) }) : null" @close="doing = null" @done="emit('changed')" />
   </SheetPart>
 </template>

@@ -115,7 +115,7 @@ const remove = (row) => dialog.ask({
         <LeadArea form="step" :label="word('lead')" :statement="standing.word" :finding="standing.why">
           <Sockets :authorities="rows" />
           <template v-if="waits || !isOpen" #beside="{ grips }">
-            <Tile :rank="waits ? 'signal' : null" :hue="waits ? null : 'graphite'" :title="waits ? waits.state : word('lead')" :grips="grips">
+            <Tile :rank="waits && stepOf(waits) ? 'signal' : null" :hue="waits && stepOf(waits) ? null : 'graphite'" :title="waits ? waits.state : word('lead')" :grips="grips">
               <template v-if="waits">
                 <p class="large"><bdi>{{ waits.name }}</bdi></p>
                 <p class="says">{{ waits.place }}</p>

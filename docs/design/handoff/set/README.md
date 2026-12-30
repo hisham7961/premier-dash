@@ -1,0 +1,23 @@
+# The scripts, as they lie in `/tmp/premier-v4/tools`
+
+Each says at its head how it is asked. `KEY` is a piece, `RUN` a run on GitHub, `RUNFOLDER` the folder in which a workflow keeps what its agents say.
+
+| To | Script |
+|---|---|
+| make the machine anew | `after-world.sh`, `mkdesign.sh`, `finish-tree.sh`, `fresh.sh`, `ready.sh` with `ready.php` |
+| see a tree without a build | `dev.sh KEY PORT` (web, from its source), `phone.sh KEY PORT` (the app), `xserve.sh KEY PORT` (what is built), `before.sh` (the release before, port 8400) |
+| take pictures | `snap.mjs` (named pages in named corners, `--sheet` for one picture of all), `sheet.py`, `pair.py`, `pairs.mjs` (before and after for the owner), `seen.py RUN` (out of a proof) |
+| run what a change touches | `near.mjs` (web), `near-phone.py` (app), `t.sh DB PATHS` (server); all of it on GitHub over each new head: `whole.py` |
+| hand over and prove | `proof.sh KEY 'SPECS'`, `proof.sh --join KEY`, `proof.sh --wait RUN`; `specs.py KEY` writes the specs; `away.sh` for everything; `join.sh`, `dship.sh` under them |
+| read what a proof says | `told.sh RUN`, `left.py PART` (what has no reason yet, once), `shared.py HEAD` (what several pages share), `frameopen.mjs CENTER` (the frame) |
+| keep the register | `mine.mjs` (whose every line is, what it wants), `line.mjs` (read and write lines), `standing.mjs` (how many of each mark), `surfaces.fast.mjs` |
+| find old clothes and empty room | `marks.mjs PORT PATH`, `rooms.mjs FILE.tsv KEY` over a run of `look/room`, `heads.mjs` (how far down a page begins), `names390.mjs` (names in three lines on a phone), `leak.mjs` (a page's class that falls on a part) |
+| lead a wave | `waves.py` (the pieces cut into parts), `wave.py OUT.js LANES KEY…` out of `design-wave.js`; `await.sh`, `heard.py`, `peek.py`, `spent.py` over its RUNFOLDER |
+| share one machine | `loud.sh CMD` (three heavy things at once), `turn.mjs`, `first.py` (what somebody waits for goes first), `busy.py` |
+
+What was learnt with them:
+
+- A piece whose context has grown long costs more with every step: a builder does a part of a piece and hands over, the next one begins with `notes/KEY.md`.
+- Time is lost waiting: a proof runs on GitHub while the next page is thought anew here.
+- The measure of the clock is worth nothing while eight people work on four processors; paint and frame times are taken on GitHub (`look/speed`, `device`).
+- What the tour and the invented world are made of (`tools/screens/proof`, `tools/screens/tour`, `tools/screens/demo`, `tools/v7/world`, `backend/database`, `mobile/test/live_*.dart`) stays as it is until the end: the pictures of the release before are kept under a mark of these files.

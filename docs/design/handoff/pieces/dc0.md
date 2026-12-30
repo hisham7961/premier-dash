@@ -12,3 +12,5 @@ What to watch:
 - `explorer` and `statistics` are instruments: the question stands as a sentence ("orders by company, by week, this year") whose words are pressed to change them, and the answer beside it in the form that fits.
 - A month that is being closed is a line of steps with who holds each; what keeps it open leads; the last act (closing, opening again) says what follows beside its button and asks once.
 - No calculation, no definition, no right and no step of approval changes.
+
+Half empty at 1440 or 1920 (`look/room` over the whole release, how much of the piece holds nothing): `reports` "Finance" 55% of 555×630 plain; `reports` "Sales" 55% of 555×395 plain; `abc` "How the classes are drawn" 54% of 555×548 plain; `legal.audit` "Days looked at" 51% of 555×388 sky; `reports` "Tax" 50% of 555×661 plain; `reports` "Inventory" 50% of 555×212 plain; `legal.audit` "الأيام المفحوصة" 49% of 435×409 sky. A piece is as large as what it says, or it says more: a drawing of its own rows, or it stands beside another.

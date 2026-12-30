@@ -23,6 +23,8 @@ const props = defineProps({
     asks: { type: String, default: null },
     /** A line among lines: its count stands at the end and no piece of colour before the name. */
     line: { type: Boolean, default: false },
+    /** The heading over the cards says how all of them stand already. */
+    told: { type: Boolean, default: false },
 });
 
 const TONES = { watch: 'warning', act: 'danger' };
@@ -40,7 +42,7 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
   <article class="tower" :class="[`tower--${card.state}`, { 'tower--opens': to, 'tower--mute': !holds, 'tower--line': line }]">
     <header>
       <h3><router-link v-if="to" :to="to">{{ sentenceOf(card.title, locale) }}</router-link><template v-else>{{ sentenceOf(card.title, locale) }}</template></h3>
-      <StatusChip v-if="TONES[card.state] && !line" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
+      <StatusChip v-if="TONES[card.state] && !line" :class="{ 'sr-only': told }" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
       <span v-else-if="['good', 'unknown'].includes(card.state)" class="tower__quiet">{{ t(`strategy.parts.tower.${card.state}`) }}</span>
     </header>
     <span v-if="!holds || line" class="tower__mark" aria-hidden="true" />
@@ -65,7 +67,7 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 .tower header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; }
 .tower h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-figure); color: var(--text); }
 .tower h3 a { color: inherit; text-decoration: none; }
-.tower > :deep(.said) { font-size: var(--type-0); line-height: var(--leading-body); }
+.tower > :deep(.said-lines) { font-size: var(--type-0); line-height: var(--leading-body); }
 /* All of it is the way in, and its name is what a keyboard and a screen reader find. Under the hand it stands on a ground. */
 .tower--opens { isolation: isolate; }
 .tower h3 a::after { content: ''; position: absolute; inset: -6px -8px; z-index: -1; border-radius: var(--corner-inner); }

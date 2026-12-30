@@ -156,10 +156,12 @@ async function takeBack() {
           </Tile>
         </template>
         <template v-if="signals || isMore" #default>
-          <Tile hue="sky" :title="t('legal.guardrail.whatWasDone')">
-            <dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div></dl>
-          </Tile>
-          <SinceThen v-if="signals && isMore" :decision="decision" :notes="saysOf" :may-ask="mayAskMore && !signals" :asking="asking.busy.value" :may-take-back="mayTakeBack" @ask="askMore" @takeBack="askToTakeBack" @changed="resource.load()" />
+          <div class="since">
+            <Tile hue="sky" :title="t('legal.guardrail.whatWasDone')">
+              <dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div></dl>
+            </Tile>
+            <SinceThen v-if="signals && isMore" :decision="decision" :notes="saysOf" :may-ask="mayAskMore && !signals" :asking="asking.busy.value" :may-take-back="mayTakeBack" @ask="askMore" @takeBack="askToTakeBack" @changed="resource.load()" />
+          </div>
         </template>
       </Gripping>
 
@@ -193,6 +195,9 @@ async function takeBack() {
 .who { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 /* The one that waits, before the gate. */
 .stands { box-sizing: border-box; inline-size: 44px; block-size: 44px; margin-inline: var(--space-1); border: 5px solid transparent; border-radius: 50%; background: var(--text) padding-box; }
+/* What was tried and what came of it, each over the whole of their place, so that neither is a narrow pillar. */
+.since { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-2); min-inline-size: 0; }
+.since > :only-child { grid-row: 1 / -1; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .facts dd { margin: 0; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }

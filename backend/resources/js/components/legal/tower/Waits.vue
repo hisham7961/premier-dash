@@ -26,6 +26,9 @@ const opens = useOpenable();
 const named = computed(() => props.rows.flatMap(({ companies }) => companies));
 /** The one company all of the lines are about, or null: then each line names its own. */
 const one = computed(() => (named.value.length > 0 && props.rows.every(({ companies }) => companies.length === 1) && new Set(named.value.map(({ id }) => id)).size === 1 ? inLocale(named.value[0], 'name', locale.value) : null));
+/** So few of everything that each can be drawn large. */
+const FEW = 12;
+const isFew = computed(() => props.rows.every(({ count }) => Number(count ?? 0) <= FEW));
 const lines = computed(() => props.rows.map((row) => ({
     key: row.key, count: Number(row.count ?? 0), says: isolateFigures(said(row.said, locale.value)), about: row.about ? isolateFigures(said(row.about, locale.value)) : null, to: opens(row.link),
     companies: one.value !== null ? [] : row.companies.map((company) => ({ id: company.id, to: opens(company.link), name: inLocale(company, 'name', locale.value), count: row.companies.length > 1 ? formatNumber(company.count, { locale: locale.value }) : null })),
@@ -33,7 +36,7 @@ const lines = computed(() => props.rows.map((row) => ({
 </script>
 
 <template>
-  <Tile :title="title" :hue="hue">
+  <Tile :title="title" :hue="hue" class="waits__tile" :class="{ 'is-few': isFew }">
     <p v-if="one" class="waits__one"><bdi>{{ one }}</bdi></p>
     <ul class="waits">
       <li v-for="line in lines" :key="line.key">
@@ -47,13 +50,17 @@ const lines = computed(() => props.rows.map((row) => ({
 </template>
 
 <style scoped>
-.waits { display: grid; margin: 0; padding: 0; list-style: none; }
-.waits li { display: grid; gap: var(--space-1); padding-block: var(--space-2); }
+/* As tall as its neighbours: the lines share the room, and few things are drawn large. */
+.waits__tile :deep(.tile__body) { display: flex; flex-direction: column; }
+.waits { flex: 1 1 auto; display: grid; grid-auto-rows: 1fr; margin: 0; padding: 0; list-style: none; }
+.waits li { display: grid; align-content: center; gap: var(--space-1); padding-block: var(--space-2); }
 .waits li + li { border-block-start: 1px solid var(--line); }
 .waits__says { color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); text-decoration: none; }
 a.waits__says:hover { text-decoration: underline; text-underline-offset: 3px; }
 .waits__dots { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .waits__dots i { inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--text); }
+.is-few .waits__says { font-size: var(--type-2); }
+.is-few .waits__dots i { inline-size: 18px; block-size: 18px; }
 .waits__one, .waits__about { margin: 0; color: var(--text-2); font-size: var(--type-0); line-height: var(--leading-body); }
 .waits__one { margin-block-end: var(--space-1); }
 .waits__about a { color: inherit; }

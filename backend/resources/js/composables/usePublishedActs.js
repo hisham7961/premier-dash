@@ -40,9 +40,13 @@ export function usePublishedActs(kind, one = () => null) {
         { key: 'effective_to', type: 'date', label: t('legal.filing.published.to') },
     ];
 
+    /** Which version it is done to, under the name of the act. */
+    const its = () => versionName(one(), { t, locale: locale.value });
+
     /** What another version of the one at hand has in common with it, and what of it is kept to start from. */
     const next = (before, fields, send, held = {}) => ({
         title: t('legal.filing.published.another'),
+        about: its(),
         action: t('legal.filing.published.another'),
         body: word('anotherBody'),
         size: 'lg',
@@ -119,6 +123,7 @@ export function usePublishedActs(kind, one = () => null) {
 
         change: () => ({
             title: t('legal.filing.published.change'),
+            about: its(),
             size: 'lg',
             fields: about(),
             held: one(),
@@ -127,6 +132,7 @@ export function usePublishedActs(kind, one = () => null) {
 
         ask: () => ({
             title: t('legal.filing.published.ask'),
+            about: its(),
             action: t('legal.filing.published.ask'),
             body: t('legal.filing.published.askBody'),
             said: t('legal.filing.signing.askedSaid'),
@@ -135,6 +141,7 @@ export function usePublishedActs(kind, one = () => null) {
 
         withdraw: () => ({
             title: t('legal.filing.published.withdraw'),
+            about: its(),
             action: t('legal.filing.published.withdraw'),
             body: t('legal.filing.published.withdrawBody'),
             danger: true,
@@ -144,6 +151,7 @@ export function usePublishedActs(kind, one = () => null) {
 
         discard: () => ({
             title: t('legal.filing.published.discard'),
+            about: its(),
             action: t('legal.filing.published.discard'),
             body: t('legal.filing.published.discardBody'),
             danger: true,

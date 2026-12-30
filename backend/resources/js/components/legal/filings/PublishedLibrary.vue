@@ -28,6 +28,7 @@ import { usePublishedActs } from '../../../composables/usePublishedActs.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { periodsOf } from '../../../lib/filings.js';
 import { formatDate } from '../../../lib/format.js';
+import { onSignal } from '../../../lib/signal.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -80,7 +81,7 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
         <LeadArea form="step" :label="t(`legal.filing.tabs.${kind}`)" :statement="tn('legal.filing.published.inUse', inUse)">
           <VersionSpans :versions="spans" />
           <template #beside="{ grips }">
-            <Tile :rank="waits ? 'signal' : null" :hue="waits ? null : 'graphite'" :title="waits ? said(waits, 'status_label') : t('legal.filing.published.places')" :to="waits ? acts.page(waits.id) : null" :grips="grips">
+            <Tile v-bind="onSignal(waits && (mayWrite || auth.can('legal.approve_rules')))" :title="waits ? said(waits, 'status_label') : t('legal.filing.published.places')" :to="waits ? acts.page(waits.id) : null" :grips="grips">
               <template v-if="waits">
                 <p class="large"><bdi>{{ said(waits, 'title') }}</bdi></p>
                 <p class="says">{{ t('legal.filing.versionOf', { n: waits.version }) }}</p>

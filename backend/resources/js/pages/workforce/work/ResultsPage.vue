@@ -36,7 +36,7 @@ const withheld = computed(() => meta.value?.withheld ?? 0);
 
 <template>
   <WorkforcePage :title="t('workforce.work.pages.results')" :subtitle="word('subtitle')">
-    <Register :label="word('title')" :noun="word('title')" :held="meta?.total ?? null">
+    <Register :label="word('title')" :noun="word('title')" :held="meta?.total ?? null" opening="band">
       <template #bar>
         <FilterBar :hidden="['form', 'from', 'to'].filter((name) => filters[name] !== '').length">
           <SearchField id="results-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />

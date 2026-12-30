@@ -45,6 +45,8 @@ const years = computed(() => {
 .spans ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .spans p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .spans p :deep(a) { font-weight: var(--weight-name); color: var(--text); }
+/* Time runs from left to right in both languages, the bars as much as the years under them. */
+.spans__way, .spans__years { direction: ltr; }
 .spans__way { position: relative; block-size: 32px; margin-block-start: var(--space-1); }
 .spans__bar { position: absolute; inset-block: 0; overflow: clip; background: var(--sky-fill); border-radius: var(--corner-small); }
 .spans__bar.is-open { background: none; }

@@ -89,7 +89,7 @@ const read = computed(() => props.answer.considered.map((one) => ({
 const recordColumns = computed(() => [
     { key: 'name', label: t('legal.guardrail.record'), primary: true, prose: true },
     { key: 'counted', label: t('legal.guardrail.countedAs'), prose: true },
-    { key: 'severityName', label: t('legal.guardrail.severity') },
+    ...(read.value.some(({ severityName }) => severityName) ? [{ key: 'severityName', label: t('legal.guardrail.severity') }] : []),
     { key: 'sinceDay', label: t('legal.guardrail.onRecordSince') },
 ]);
 

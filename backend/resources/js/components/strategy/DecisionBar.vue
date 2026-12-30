@@ -15,6 +15,7 @@ import StatusChip from '../StatusChip.vue';
 import UiButton from '../UiButton.vue';
 import { inLocale } from '../../lib/bilingual.js';
 import { useAct } from '../../composables/useAct.js';
+import { useActedOn } from '../../composables/useActedOn.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -26,10 +27,10 @@ const props = defineProps({
      * `body` it is asked about once more. `approval` says that it opens a request and does nothing itself.
      */
     acts: { type: Array, default: () => [] },
-    /** What the acts are about, by name: the window that asks once more lies over it, and says it under its title. */
-    about: { type: String, default: null },
     /** `(key, body) => Promise`: the request to the server. */
     act: { type: Function, required: true },
+    /** What is acted on, by its name: said under the title of the window that asks. Without it that is the record these acts stand under. */
+    about: { type: [String, Array], default: null },
     /** The request that stands, `{ id, status, may_decide }`, or null. */
     approval: { type: Object, default: null },
     /** Where the request is read and decided: `{ approval, approveRequest, rejectRequest, withdrawRequest }`. Without it a link leads to its page in the decision center. */
@@ -41,6 +42,7 @@ const emit = defineEmits(['done']);
 const { t, locale } = useI18n();
 const { busy, refusals, run } = useAct();
 const dialog = useDialog((answer) => emit('done', answer));
+const actedOn = useActedOn();
 const doing = ref(null);
 const opened = ref(null);
 
@@ -52,7 +54,7 @@ async function press(one) {
     if (one.reason || one.fields || one.body) {
         dialog.ask({
             title: one.title ?? one.label,
-            about: one.about ?? props.about,
+            about: one.about ?? props.about ?? actedOn?.value,
             action: one.action ?? one.label,
             body: one.body,
             danger: one.danger,
