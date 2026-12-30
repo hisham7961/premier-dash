@@ -52,6 +52,9 @@ final class PageWidth
 
     private int $tables = 0;
 
+    /** How much wider the sheet has to be for the drawing beside the columns. */
+    private float $beside = 1.0;
+
     private float $widest = 0.0;
 
     /** What the widest of them would like to have. */
@@ -66,6 +69,12 @@ final class PageWidth
         // A heading may take three lines, and no more.
         $this->long = array_map(static fn (string $header, float $least): float => max($least, self::ems($header) / 2.6), array_values($headers), $this->columns);
         $this->tables++;
+    }
+
+    /** A drawing takes this share of the sheet, of a hundred, beside the columns of the table being written. */
+    public function besides(int $drawing): void
+    {
+        $this->beside = 100 / (100 - $drawing);
     }
 
     /** The place of the table being written among those of the document. */
@@ -140,8 +149,9 @@ final class PageWidth
 
     private function close(): void
     {
-        $this->widest = max($this->widest, array_sum(array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, $this->columns)));
-        $this->calmest = max($this->calmest, $this->widest, array_sum(array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, $this->calm)));
+        $this->widest = max($this->widest, $this->beside * array_sum(array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, $this->columns)));
+        $this->calmest = max($this->calmest, $this->widest, $this->beside * array_sum(array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, $this->calm)));
+        $this->beside = 1.0;
         $this->columns = [];
         $this->calm = [];
     }

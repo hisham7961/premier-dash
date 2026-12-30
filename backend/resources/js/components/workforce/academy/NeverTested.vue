@@ -32,6 +32,7 @@ const MOST = 12;
 .never li { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; }
 .never__is { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .never__name { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-word); text-decoration: none; }
+.never__name { position: static; }
 .never__name::after { content: ''; position: absolute; inset: -6px; border-radius: var(--corner-small); }
 .never__name:hover { text-decoration: underline; }
 .never__role { color: var(--text-3); overflow-wrap: break-word; }

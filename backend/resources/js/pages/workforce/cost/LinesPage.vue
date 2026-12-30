@@ -20,6 +20,7 @@ import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import { comma } from '../../../lib/bilingual.js';
 import { WAYS, calledIn, digitsFor, written } from '../../../lib/workforce/cost.js';
 import { theUsual } from '../../../lib/sameForAll.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -46,7 +47,7 @@ const digits = computed(() => digitsFor(list.rows.value.map(({ amount }) => amou
 /** Whom nearly all of them were paid to is said once under the list. */
 const usual = computed(() => (list.rows.value.length < 4 ? null : theUsual(list.rows.value.map(({ provider, model }) => JSON.stringify([provider?.id ?? null, model?.id ?? null])))));
 const isUsual = (row) => usual.value != null && JSON.stringify([row.provider?.id ?? null, row.model?.id ?? null]) === usual.value;
-const paidTo = (row) => [calledIn({ of: row.provider?.id ?? null, ...row.provider }, 'provider', t, locale.value), row.model && calledIn({ of: row.model.id, ...row.model }, 'model', t, locale.value)].filter(Boolean).join(' · ');
+const paidTo = (row) => [calledIn({ of: row.provider?.id ?? null, ...row.provider }, 'provider', t, locale.value), row.model && calledIn({ of: row.model.id, ...row.model }, 'model', t, locale.value)].filter(Boolean).join(comma(locale.value));
 const usualSaid = computed(() => { const one = list.rows.value.find(isUsual); return one ? say('usual', { name: paidTo(one) }) : null; });
 /** So is the kind of research. */
 const usualSource = computed(() => (list.rows.value.length < 4 ? null : theUsual(list.rows.value.map(({ source }) => source?.id ?? null)) ?? null));

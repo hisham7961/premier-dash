@@ -136,6 +136,7 @@ test('an area with nothing in it says which first step is missing, a closed one 
     const connected = await open('/enterprise/marketing?entity=7', { sources: { 7: 2 }, states: { 7: 'stopped' } });
     assert.match(connected.text(), /nothing in this area is worked out from them yet/);
     assert.match(connected.text(), /Work for this company is stopped: .?Rosalie Trading/);
+    assert.ok(connected.all('a').some((one) => one.text() === 'Stopped now' && one.getAttribute('href').startsWith('/enterprise/settings/stops?entity=7')), 'it leads to who stopped it and why');
     connected.close();
 
     const ending = enterpriseCenter({ sources: { 7: 2 }, states: { 7: 'stopped' } });

@@ -221,7 +221,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .pile i { inline-size: 13px; block-size: 13px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 1.5px 0 -0.5px var(--shine); }
 .aims { gap: var(--space-3); }
 .aims li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); }
-.aims span { line-height: var(--leading-head); overflow-wrap: anywhere; text-align: start; }
+.aims span { line-height: var(--leading-head); overflow-wrap: anywhere; }
 .aims b { color: var(--text); }
 .aims__way { grid-column: 1 / -1; block-size: 13px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 8%, transparent); }
 .aims__way.is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 6px); }
@@ -236,7 +236,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .decide li { position: relative; display: grid; gap: var(--space-1); padding-block: var(--space-2); padding-inline-start: var(--space-5); }
 .decide li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 11px; inline-size: 11px; block-size: 11px; border-radius: var(--corner-pill); background: linear-gradient(180deg, var(--a), var(--b)); }
 .decide li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 5px; inset-block: 25px -8px; inline-size: 1.5px; background: var(--line); }
-.decide :is(a, li > span) { color: var(--text); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; text-align: start; }
+.decide :is(a, li > span) { color: var(--text); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; }
 .decide a:hover { text-decoration: underline; }
 .decide small { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--type-0); color: var(--text-3); }
 .decide .is-dated { color: var(--watch); font-weight: var(--weight-name); }

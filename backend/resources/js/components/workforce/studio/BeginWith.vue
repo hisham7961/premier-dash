@@ -90,6 +90,7 @@ const NOTHING = { skills: [], permissions: [], schedules: [] };
 .with__ways { display: grid; gap: var(--space-1); min-width: 0; margin: 0 calc(var(--space-3) * -1); padding: 0; border: 0; }
 .with__way { position: relative; display: grid; gap: var(--space-1); align-content: center; min-height: 48px; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); line-height: var(--leading-body); cursor: pointer; }
 .with__way button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--weight-name); text-align: start; cursor: pointer; outline: 0; }
+.with__way button { position: static; }
 .with__way button::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }
 .with__way span { font-size: var(--type-1); color: var(--text-2); }
 .with__way:hover { background: var(--up); }

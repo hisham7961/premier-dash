@@ -270,10 +270,14 @@ class EntryRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ?state,
-                if (about != null)
-                  Text(
-                    isRight ? isolateFiguresInProse(about!) : about!,
-                    style: context.type.bodySmall,
+                if (about case final words?)
+                  // Words of several lines begin under the state: beside it they would be a column of their own.
+                  SizedBox(
+                    width: state != null && words.contains('\n') ? double.infinity : null,
+                    child: Text(
+                      isRight ? isolateFiguresInProse(words) : words,
+                      style: context.type.bodySmall,
+                    ),
                   ),
               ],
             ),

@@ -39,7 +39,7 @@ const month = computed(() => (props.limit.window === 'month' ? monthGone(props.l
       <p class="room__name"><bdi>{{ name }}</bdi></p>
       <div class="room__used">
         <b>{{ formatPercent(limit.share, { locale, decimals: 1 }) }}</b>
-        <span class="room__bar" :class="{ 'room__bar--timed': month !== null }"><span class="room__track" aria-hidden="true"><i v-if="sure > 0" :style="{ inlineSize: `${sure}%` }" /><Stretch v-if="share > sure" look="inked" :round="10" :style="{ inlineSize: `${share - sure}%` }" /></span><span v-if="month !== null" class="room__now" :style="{ insetInlineStart: `${month}%` }"><b>{{ say('today') }}</b></span></span>
+        <span class="room__bar" :class="{ 'room__bar--timed': month !== null }"><span class="room__track" aria-hidden="true"><i v-if="sure > 0" :style="{ inlineSize: `${sure}%` }" /><Stretch v-if="share > sure" look="inked" :round="10" :style="{ inlineSize: `${share - sure}%` }" /></span><span v-if="month !== null" class="room__now" :class="{ 'is-early': month < 30 }" :style="month < 30 ? { insetInlineStart: `${month}%` } : { insetInlineEnd: `${100 - month}%` }">{{ say('today') }}</span></span>
         <small>{{ isolateFigures(`${writtenLimit(limit, limit.taken, locale, tn)} ${say('ofAll', { limit: writtenLimit(limit, limit.limit, locale, tn) })}`) }}<template v-if="share > sure">. {{ say('hatched') }}</template></small>
       </div>
       <p class="room__left">
@@ -62,8 +62,8 @@ const month = computed(() => (props.limit.window === 'month' ? monthGone(props.l
 .room__used small { font-size: var(--type-1); }
 .room__bar { position: relative; display: block; }
 .room__bar--timed { padding-block-start: var(--space-5); }
-.room__now { position: absolute; inset-block: 0; inline-size: 2px; background: currentColor; }
-.room__now b { position: absolute; inset-block-start: 0; inset-inline-end: var(--space-2); font-size: var(--type-1); line-height: var(--leading-tight); font-weight: var(--weight-name); white-space: nowrap; }
+.room__now { position: absolute; inset-block: 0; padding-inline-end: var(--space-2); border-inline-end: 2px solid currentColor; font-size: var(--type-1); line-height: var(--leading-tight); font-weight: var(--weight-name); white-space: nowrap; }
+.room__now.is-early { padding-inline: var(--space-2) 0; border-inline: 2px solid currentColor; border-inline-end: 0; }
 .room__track > * { flex: none; block-size: 100%; }
 .room__track i { background: currentColor; }
 .room__left { display: grid; font-size: var(--type-2); }

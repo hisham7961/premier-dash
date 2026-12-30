@@ -9,8 +9,8 @@
  *
  * It prints one line for each reader and page where the two differ in more than their looks, and what differs: `closed` nothing but a refusal is
  * left, `opened` the other way round, `fields` nothing can be filled in or chosen any more, `acts` nothing can be done, `figures` most amounts are
- * gone, `words` most of what was said is gone, `refused` a question the server refuses now and was not asked before. The owner is not asked, whom
- * the tour follows everywhere.
+ * gone, `words` most of what was said is gone, `refused` a question the server refuses now and was not asked before, `raised` a fault of the page
+ * itself, by its own words, that it did not have before. The owner is not asked, whom the tour follows everywhere.
  */
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -43,22 +43,34 @@ const found = () => {
     };
 };
 
+/** What the page tells the server of a fault of its own: the words of the fault. */
+function saidOf(body) {
+    try { const said = JSON.parse(body); return String(said.message ?? said.title ?? said.kind ?? 'a fault').split('\n')[0].slice(0, 120); } catch { return 'a fault'; }
+}
+
 async function look(context, port, path) {
-    const page = await context.newPage(), refused = new Set();
-    page.on('response', (answer) => { if (answer.status() === 403) refused.add(new URL(answer.url()).pathname.replace(/\d+/g, 'N')); });
+    const page = await context.newPage(), refused = new Set(), raised = new Set();
+    page.on('response', (answer) => {
+        const { pathname } = new URL(answer.url());
+        if (answer.status() === 403) refused.add(pathname.replace(/\d+/g, 'N'));
+        if (answer.status() >= 500) raised.add(`${answer.status()} ${pathname.replace(/\d+/g, 'N')}`);
+    });
+    // The page tells the server of what went wrong in it, and hears of nothing it has caught itself.
+    page.on('request', (asked) => { if (asked.method() === 'POST' && asked.url().endsWith('/client-errors')) raised.add(saidOf(asked.postData())); });
+    page.on('pageerror', (error) => raised.add(error.message.split('\n')[0].slice(0, 120)));
     try {
         await page.goto(`http://127.0.0.1:${port}${path}`, { waitUntil: 'networkidle', timeout: 60_000 });
         await page.waitForFunction(isThere, null, { timeout: 30_000 });
 
-        return { ...await page.evaluate(found), refused: [...refused] };
-    } catch (error) { return { failed: error.message.split('\n')[0].slice(0, 120) }; } finally { await page.close(); }
+        return { ...await page.evaluate(found), refused: [...refused], raised: [...raised] };
+    } catch (error) { return { failed: error.message.split('\n')[0].slice(0, 120), raised: [...raised] }; } finally { await page.close(); }
 }
 
 /** Nothing but a refusal: few words, no amount, nothing to fill in. */
 const isShut = (one) => one.refused.length > 0 && one.words < 45 && one.figures.length === 0 && one.fields === 0;
 function differs(was, is) {
-    if (was.failed || is.failed) return was.failed === is.failed ? [] : [`did not open: ${was.failed ?? 'before it did'} / ${is.failed ?? 'now it does'}`];
-    const all = [];
+    const all = is.raised.filter((one) => !was.raised.includes(one)).map((one) => `raised ${one}`);
+    if (was.failed || is.failed) return was.failed === is.failed ? all : [`did not open: ${was.failed ?? 'before it did'} / ${is.failed ?? 'now it does'}`, ...all];
     if (was.at !== is.at) all.push(`led to ${was.at}, now to ${is.at}`);
     if (!isShut(was) && isShut(is)) all.push('closed');
     if (isShut(was) && !isShut(is) && is.figures.length > 0) all.push('opened');

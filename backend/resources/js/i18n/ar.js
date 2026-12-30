@@ -107,6 +107,7 @@ export default {
     app: {
         leaving: { title: 'الخروج دون حفظ؟', lostIn: 'ما كتبته في «{name}» لم يُحفظ بعد وسيضيع.', lost: 'ما كتبته هنا لم يُحفظ بعد وسيضيع.', stay: 'متابعة الكتابة', go: 'الخروج دون حفظ' },
         stillNeeded: 'ما زال هنا ما ينقص.',
+        fileNeeded: 'اختر ملفاً أولاً.',
         themes: { dark: 'داكن', light: 'فاتح', system: 'كما الجهاز' },
         more: 'المزيد',
         less: 'أقل',

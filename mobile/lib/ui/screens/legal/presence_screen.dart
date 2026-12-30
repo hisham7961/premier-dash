@@ -392,6 +392,13 @@ class _Acts {
         title: _said(held == null ? 'record' : 'correct'),
         body: _said('recordIntro'),
         action: strings('app.save'),
+        // The country, what it is and since when make a record. How many and how long is what a rule asks for first.
+        mayWait: const {
+          'description',
+          'has_premises',
+          'agent_concludes_contracts',
+          'checked_against',
+        },
         held: {
           'effective_from': today,
           for (final name in const [
@@ -421,12 +428,12 @@ class _Acts {
             asking.named(presenceKinds, 'legal.crossBorder.presence.kind'),
             required: true,
           ),
+          FormAsk.day('effective_from', strings('legal.crossBorder.supply.since'), required: true),
           FormAsk.words('description', _said('what')),
           FormAsk.words('personnel_count', _field('personnel_count'), number: true),
           FormAsk.words('days_present', _field('days_present'), number: true),
           yesNoAsk(strings, 'has_premises', _field('has_premises')),
           yesNoAsk(strings, 'agent_concludes_contracts', _field('agent_concludes_contracts')),
-          FormAsk.day('effective_from', strings('legal.crossBorder.supply.since'), required: true),
           FormAsk.words(
             'checked_against',
             strings('legal.shared.checkedAgainst'),

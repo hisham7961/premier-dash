@@ -11,6 +11,7 @@ const props = defineProps({
     /** The kinds offered: ".pdf,.csv". The server decides from the bytes, whatever is chosen. */
     accept: { type: String, default: null },
     hint: { type: String, default: null },
+    required: { type: Boolean, default: false },
 });
 const emit = defineEmits(['update:file', 'update:files']);
 
@@ -26,5 +27,5 @@ function picked(all) {
 </script>
 
 <template>
-  <FileDrop :id="id" :files="chosen" :several="files !== null" :accept="accept" :hint="hint" :choose="t('legal.frame.fileChoose')" :again="t('legal.frame.fileAgain')" @chosen="picked" />
+  <FileDrop :id="id" :files="chosen" :several="files !== null" :accept="accept" :hint="hint" :required="required" :choose="t('legal.frame.fileChoose')" :again="t('legal.frame.fileAgain')" @chosen="picked" />
 </template>
