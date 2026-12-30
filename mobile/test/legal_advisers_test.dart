@@ -155,7 +155,7 @@ void main() {
     await page.tap('Law');
     await page.enter(en('legal.adviser.engage.purpose'), why);
     await page.tap(en('legal.adviser.engage.until'));
-    await page.tap('OK');
+    await page.tap('Take this day');
     await page.tap(en('legal.adviser.engage.ask'));
 
     // What such an adviser usually reads was filled in, and nothing that is withheld was opened.

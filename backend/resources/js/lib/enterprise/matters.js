@@ -31,7 +31,7 @@ export function hueOfFigure(key, taken = []) {
  * where nothing of its rows can be drawn but how many they are. `waits` is a table whose rows, or those of one state or tone, stand on
  * the block of lime by name, with `signal` as their figure; `needs` a part of sentences that waits although its name says it is read. `row` is a table of which a single row is told by its figures, and
  * `last` names parts that say only that nothing was found, or a single row whose figures the opening told: they follow what is read.
- * `quiet` names figures that are told in small and never as a block, for the drawing shows them already;
+ * `within` says which figure lies in which, `{ part: whole }`; `begins` names the figure of today a line of the days to come starts from; `hues` gives a figure a colour of its own where a neighbour has taken the one of its matter; `quiet` names figures that are told in small and never as a block, for the drawing shows them already;
  * `currencies` one with a currency to a row, of which the figures `of` stand beside each other.
  */
 export const OPENINGS = {
@@ -44,7 +44,7 @@ export const OPENINGS = {
     'integrations.connected': { lead: 'well', signal: 'to_do', waits: { of: 'to_do' }, drawn: { kind: 'weave', of: 'connected', by: 'area', state: 'state', tiles: ['gaps', 'unknown', 'silent'], other: 'figures' } },
     'integrations.sources_today': { lead: 'old', signal: 'never', waits: { of: 'sources', said: 'never', says: [] }, drawn: { kind: 'parts', tiles: ['answering', 'old', 'never'] } },
     'data.trust': { lead: 'below', drawn: { kind: 'among', of: 'matrix' } },
-    'marketing.budget': { needs: 'says', signal: 'left' },
+    'marketing.budget': { needs: 'says', signal: 'left', within: { by_now: 'planned' } },
     'marketing.campaigns': { waits: { of: 'changed' }, points: { across: 'ad_spend', up: 'platform_roas' } },
     'marketing.claims': { drawn: 'figures' },
     'marketing.creatives': { waits: { of: 'tired', tone: 'watch', says: ['often', 'clicks', 'cost'] } },
@@ -64,6 +64,7 @@ export const OPENINGS = {
     'commerce.product_360': { isChosenFrom: true },
     'commerce.products': { drawn: 'articles' },
     'treasury.payment_360': { isChosenFrom: true },
+    'treasury.ahead': { begins: 'opening' },
     'treasury.committed': { register: 'by_kind', asks: 'commitments', says: ['who', 'amount', 'day'], bands: { of: 'by_kind', parts: ['late', 'this_month', 'next_month', 'later', 'no_day'], also: ['currency'], isOwn: true } },
     'treasury.outlook': { drawn: { kind: 'targets', of: 'outlooks', now: 'seen', goal: 'planned_whole', isPast: true }, waits: { of: 'outlooks', tone: 'watch', says: ['against_plan'] } },
     'treasury.position': { waits: { of: 'companies', tone: 'act', name: 'enough' } },
@@ -86,9 +87,9 @@ export const OPENINGS = {
     'supply.agreements': { drawn: { kind: 'along', of: 'due', day: 'day', name: 'kind', other: 'figures' } },
     'technology.projects': { lead: 'uptime', drawn: { kind: 'stands', of: 'projects' } },
     'technology.clouds': { lead: 'cost', waits: { of: 'idle', says: ['seems', 'a_month'] } },
-    'technology.interfaces': { drawn: 'interfaces' },
+    'technology.interfaces': { quiet: ['failed'], drawn: 'interfaces' },
     'technology.licences': { lead: 'seats_used', drawn: { kind: 'among', within: 'seats', other: 'figures' } },
-    'technology.services': { lead: 'uptime', signal: 'down', quiet: ['services'], drawn: { kind: 'along', of: 'incidents', other: 'percent' } },
+    'technology.services': { lead: 'uptime', beside: ['down', 'watched'], hues: { errors: 'amber' }, quiet: ['services'], drawn: { kind: 'along', of: 'incidents', other: 'percent' } },
     'excellence.process': { drawn: 'map' },
     'excellence.plans': { row: 'plans', lead: 'actual', beside: ['planned', 'committed', 'free'], waits: { of: 'plans', tone: 'watch', says: ['standing', 'difference'] }, drawn: { kind: 'targets', of: 'plans', now: 'actual', goal: 'planned', isPast: true, other: 'figures' } },
     'excellence.improvements': { register: 'improvements', asks: 'ideas', says: ['cause'], isCounted: true, drawn: { kind: 'cut', of: 'stages', whole: 'improvements' } },
@@ -100,7 +101,7 @@ export const OPENINGS = {
     'excellence.recurring': { register: 'renewals', drawn: { kind: 'along', of: 'renewals', day: 'renews' }, last: ['by_service'] },
     'excellence.twice': { row: 'steps_twice', lead: 'times', drawn: 'figures', last: ['tools_twice', 'payments_twice'] },
     'excellence.today': { register: 'processes', drawn: { kind: 'targets', of: 'processes', now: 'open', goal: 'cases', most: 6 } },
-    'excellence.holdups': { register: 'holdups', by: 'share', isCounted: false },
+    'excellence.holdups': { register: 'holdups', by: 'share', isCounted: false, waits: { of: 'waiting_now', says: ['after', 'open', 'usual_since'] } },
 };
 
 /** Tables whose rows are worked through one by one: words to read, and not figures to hold against each other. */

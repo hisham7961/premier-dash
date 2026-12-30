@@ -25,7 +25,7 @@ import UiIcon from '../../components/UiIcon.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
-import { amidLine, asWritten, inLocale } from '../../lib/bilingual.js';
+import { amidLine, asWritten, calledBy, inLocale } from '../../lib/bilingual.js';
 import { asCell, companyOptions, GOVERNS, inSentence, PAPER_PAGES, said } from '../../lib/consolidation.js';
 import { formatDate, formatDateRange, formatFacts, formatList, formatNumber } from '../../lib/format.js';
 import { useDialog } from '../../composables/useDialog.js';
@@ -232,7 +232,7 @@ const keysLacking = computed(() => formatList((may.value.lacks ?? []).map((one) 
       <SheetPart>
         <HeldCompanies :label="word('companies')" :items="companies" thin>
           <template v-if="prepares" #acts="{ item }">
-            <UiButton v-if="!item.isHead" size="sm" variant="ghost" :aria-label="word('removeTitle', { company: item.plain })" @click="removeCompany(item)">{{ word('remove') }}</UiButton>
+            <UiButton v-if="!item.isHead" size="sm" variant="ghost" :aria-label="calledBy(word('remove'), word('removeTitle', { company: item.plain }), item.plain)" @click="removeCompany(item)">{{ word('remove') }}</UiButton>
           </template>
         </HeldCompanies>
       </SheetPart>

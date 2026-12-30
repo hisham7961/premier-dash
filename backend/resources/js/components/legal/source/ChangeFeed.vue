@@ -37,7 +37,7 @@ const rows = computed(() => (feed.data.value?.data ?? []).filter(({ state }) => 
 </script>
 
 <template>
-  <Tile :rank="shown === 'open' && rows.length > 0 ? 'signal' : null" :wide="5" :title="t('legal.change.title')">
+  <Tile class="feed" :rank="shown === 'open' && rows.length > 0 ? 'signal' : null" :wide="5" :title="t('legal.change.title')">
     <div class="head">
       <p v-if="waiting !== null && waiting > 0" class="held big"><span class="sr-only">{{ t('legal.source.waiting') }}{{ ' ' }}</span><FigureText :metric="counted(waiting)" kind="count" /></p>
       <SegmentedTabs :model-value="shown" :options="FEEDS.map((value) => ({ value, label: t(`legal.change.feed.${value}`) }))" :aria-label="t('legal.change.title')" @update:model-value="which = $event" />
@@ -52,5 +52,11 @@ const rows = computed(() => (feed.data.value?.data ?? []).filter(({ state }) => 
 <style scoped>
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); margin-block-end: var(--space-5); }
 .held { margin: 0; font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+/* One change alone fills the piece: what it says at the head, and its day, whom it concerns and with whom it lies at the foot. */
+@media (min-width: 720px) {
+    .feed :deep(.tile__body) { display: flex; flex-direction: column; }
+    .feed :deep(.changes:has(> :only-child)) { display: grid; flex: 1; }
+    .feed :deep(.changes > :only-child) { grid-template-rows: auto 1fr auto; }
+}
 .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

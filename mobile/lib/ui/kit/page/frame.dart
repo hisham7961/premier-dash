@@ -9,9 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart' show ScreenTitle;
 import '../../widgets/states.dart' show SectionedPage, StateBlock;
 import '../head.dart';
-import '../light.dart';
 import '../panes.dart';
-import '../rows.dart' show FigureColumn;
 import '../said.dart';
 import '../segments.dart';
 import '../tile.dart';
@@ -44,106 +42,6 @@ class Section extends StatelessWidget {
         );
 }
 
-/// A piece that builds its rows only as they come into sight: a register of hundreds.
-abstract interface class LongPiece {
-  Widget sliver(BuildContext context);
-}
-
-/// Rows without end on one ground, held apart by the room between them and by the one width their figures share.
-/// No hairline runs between two rows: ruled paper is a ledger's and not this product's (`SYSTEM.md`, 28 December).
-/// The one line the sheet keeps is the one over its foot, where the way out of the rows stands.
-class LongSheet extends StatelessWidget implements LongPiece {
-  const LongSheet({
-    super.key,
-    required this.count,
-    required this.row,
-    this.title,
-    this.about,
-    this.beside,
-    this.onEnd,
-    this.isAsking = false,
-    this.foot,
-    this.widest,
-  });
-
-  /// The longest of the plain figures of its rows, as written, so that all of them stand in one column.
-  final String? widest;
-
-  final int count;
-  final Widget Function(BuildContext context, int at) row;
-  final String? title;
-  final String? about;
-  final Widget? beside;
-
-  /// The reader is near the end, and there is more.
-  final VoidCallback? onEnd;
-
-  /// More is on its way.
-  final bool isAsking;
-  final Widget? foot;
-
-  /// On a page of its own, and not in a [PageFrame].
-  @override
-  Widget build(BuildContext context) => CustomScrollView(
-    shrinkWrap: true,
-    physics: const NeverScrollableScrollPhysics(),
-    slivers: [sliver(context)],
-  );
-
-  @override
-  Widget sliver(BuildContext context) => switch (widest) {
-    final widest? => FigureColumn(
-      widest: widest,
-      child: Builder(builder: _sliver),
-    ),
-    null => _sliver(context),
-  };
-
-  Widget _sliver(BuildContext context) => DecoratedSliver(
-    decoration: Skin.of(context),
-    sliver: SliverPadding(
-      padding: const EdgeInsets.fromLTRB(18, Space.one, 18, Space.two),
-      sliver: SliverMainAxisGroup(
-        slivers: [
-          if (title != null)
-            SliverToBoxAdapter(
-              child: Ground(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 14, bottom: Space.one),
-                  child: Headline(title!, about: about, beside: beside),
-                ),
-              ),
-            ),
-          SliverList.separated(
-            itemCount: count,
-            separatorBuilder: (_, _) => const SizedBox(height: Space.two),
-            itemBuilder: (context, at) {
-              if (at >= count - 4 && onEnd != null && !isAsking) {
-                WidgetsBinding.instance.addPostFrameCallback((_) => onEnd!());
-              }
-
-              return Ground(
-                child: Material(type: MaterialType.transparency, child: row(context, at)),
-              );
-            },
-          ),
-          if (isAsking)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: Space.four),
-                child: Shape(width: 160),
-              ),
-            ),
-          if (foot != null) ...[
-            const SliverToBoxAdapter(child: Divider()),
-            SliverToBoxAdapter(child: Ground(child: foot!)),
-          ],
-        ],
-      ),
-    ),
-  );
-}
-
 class PageFrame extends StatelessWidget {
   const PageFrame({
     super.key,
@@ -159,7 +57,7 @@ class PageFrame extends StatelessWidget {
 
   final String title;
 
-  /// Under one another, what leads first. A [Section] can be gone to, a [LongPiece] is built as it is read.
+  /// Under one another, what leads first. A [Section] can be gone to.
   final List<Widget> pieces;
 
   /// Round buttons in the head, for what is done to all of the page.
@@ -240,11 +138,10 @@ class _PageBodyState extends State<PageBody> {
 
   /// What stands over the page, and its pieces with the rest of what is to be known among them. The answer of the page
   /// comes first and one line about it right under it; only what forbids to rely on the figures is said before them.
-  /// Over a register it stands before the rows, for nobody reads what comes after a thousand of them.
   (List<Caution>, List<Widget>) _said() {
     final pieces = widget.pieces;
     final leads = pieces.indexWhere((one) => one is! StateBlock);
-    if (leads < 0 || pieces[leads] is LongPiece || widget.cautions.any((one) => one.isGrave)) {
+    if (leads < 0 || widget.cautions.any((one) => one.isGrave)) {
       return (widget.cautions, pieces);
     }
     if (widget.cautions.isEmpty) return (const [], pieces);
@@ -357,18 +254,12 @@ class _PageBodyState extends State<PageBody> {
                 ),
               ),
             ),
-          if (piece is LongPiece)
-            SliverPadding(
-              padding: aside.copyWith(top: widget.gap),
-              sliver: (piece as LongPiece).sliver(context),
-            )
-          else
-            box(
-              piece is Section
-                  ? KeyedSubtree(key: _places.putIfAbsent(piece.name, GlobalKey.new), child: piece)
-                  : piece,
-              above: at == 0 && widget.scope == null && grave.isEmpty && !hasWay ? 0 : widget.gap,
-            ),
+          box(
+            piece is Section
+                ? KeyedSubtree(key: _places.putIfAbsent(piece.name, GlobalKey.new), child: piece)
+                : piece,
+            above: at == 0 && widget.scope == null && grave.isEmpty && !hasWay ? 0 : widget.gap,
+          ),
         ],
         SliverToBoxAdapter(child: SizedBox(height: room.bottom + (widget.doings.isEmpty ? 0 : 74))),
       ],

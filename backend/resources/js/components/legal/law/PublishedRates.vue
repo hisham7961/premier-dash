@@ -10,7 +10,7 @@
 import { computed, reactive, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import TablePager from '../../TablePager.vue';
@@ -98,10 +98,10 @@ const form = computed(() => {
 
 <template>
   <!-- With nothing to read and nobody to write it, there is nothing here to know. -->
-  <PageSection v-if="lists.length > 0 || mayKeep || found.error.value" :title="t('legal.place.rates.title')" :subtitle="t('legal.place.rates.subtitle')">
-    <template v-if="mayKeep" #actions><UiButton size="sm" @click="doing = { act: 'record' }">{{ t('legal.place.rates.record') }}</UiButton></template>
+  <SheetPart :level="2" beside v-if="lists.length > 0 || mayKeep || found.error.value" :title="t('legal.place.rates.title')" :note="t('legal.place.rates.subtitle')">
+    <template v-if="mayKeep" #acts><UiButton size="sm" @click="doing = { act: 'record' }">{{ t('legal.place.rates.record') }}</UiButton></template>
     <ResourceState :resource="found" :rows="2">
-      <RowList v-if="rows.length > 0" :rows="rows">
+      <RowList bare v-if="rows.length > 0" :rows="rows">
         <template #within="{ row }">
           <ul class="rates"><li v-for="rate in linesOf(row.list)" :key="rate.id ?? rate.said.en">{{ isolateFigures(said(rate.said, locale)) }}</li></ul>
           <button v-if="row.list.rates.length > FIRST && !opened.includes(row.key)" type="button" class="more" @click="opened = [...opened, row.key]">
@@ -123,7 +123,7 @@ const form = computed(() => {
       <TablePager v-if="meta && meta.pages > 1" :meta="pagerOf(meta)" @page="asked.page = $event" @per-page="Object.assign(asked, { page: 1, per_page: $event })" />
     </ResourceState>
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="found.load()" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>

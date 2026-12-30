@@ -507,7 +507,7 @@
     },
     {
       "page": "legal.agreement",
-      "what": "^أرفق ما هو محفوظ أصلاً|^\"(ما الذي يثبته|المُرفَق|النسخة في الأرشيف) \\*\"|^\"إلغاء\", \\d+ times|^POST /legal/entities/\\d+/arrangements/\\d+/withholding",
+      "what": "^أرفق ما هو محفوظ أصلاً|^\"(ما الذي يثبته|المُرفَق|النسخة في الأرشيف) \\*\"|^\"إلغاء\"$|^POST /legal/entities/\\d+/arrangements/\\d+/withholding",
       "why": "Attaching a proof and working out the tax are the same two forms on every agreement; they were opened by hand on this one, where every field and sentence stands."
     },
     {
@@ -517,12 +517,12 @@
     },
     {
       "page": "legal.letter",
-      "what": "^\"(نقل إلى أعلى|نقل إلى أسفل|إزالة هذا المصدر|بيان ما تستند إليه|إضافة فقرة|الخروج دون حفظ|حفظ كنسخة جديدة|حذف: الفقرة \\d+|الفقرة \\d+: نوع الفقرة|النص \\(بالعربية\\)|النص \\(بالإنجليزية\\))\", \\d+ times",
+      "what": "^\"(نقل إلى أعلى|نقل إلى أسفل|إزالة هذا المصدر|بيان ما تستند إليه|إضافة فقرة|الخروج دون حفظ|حفظ كنسخة جديدة|حذف: الفقرة \\d+|الفقرة \\d+: نوع الفقرة|النص \\(بالعربية\\)|النص \\(بالإنجليزية\\))\"$",
       "why": "The reply is written in the same place; each paragraph and each way of leaving is counted once for every time the tour opened it, and it opened it once less. By hand on this letter every paragraph has all of them."
     },
     {
       "page": "legal.entity",
-      "what": "^\"Example (Bank|Shareholder|Founder|Director)[^\"]*\" is \"|^\"[\\d,.]+ KWD (منذ|Since) [^\"]*\" is \"|^\"Example Shareholder One [^\"]*\", 3 times|^\\d+% \"(النسبة المئوية|Percentage|لم يُتحقَّق منه|Not checked|منذ|Since)\", \\d+ times",
+      "what": "^\"Example (Bank|Shareholder|Founder|Director)[^\"]*\" is \"|^\"[\\d,.]+ KWD (منذ|Since) [^\"]*\" is \"|^\"Example Shareholder One [^\"]*\"$|^\\d+% \"(النسبة المئوية|Percentage|لم يُتحقَّق منه|Not checked|منذ|Since)\"$",
       "why": "The tile over the list draws who holds how much, the capital, what each director is and which account a bank keeps; the rows under it add only since when and whether somebody checked it, and are opened for the rest."
     },
     {
@@ -537,7 +537,7 @@
     },
     {
       "page": "legal.entity",
-      "what": "^\"(إغلاق|Close)\", \\d+ times|^\"(المكان|Place)\", \\d+ times",
+      "what": "^\"(إغلاق|Close)\"$|^\"(المكان|Place)\"$",
       "why": "A form is closed and a place is chosen in the same way in each of them; the tour opened some forms once where it had opened them several times."
     }
   ]

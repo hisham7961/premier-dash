@@ -8,6 +8,6 @@ import { api } from './client.js';
 export const enterpriseViews = {
     list: (params, signal) => api.get('/enterprise/views', { params, signal }),
     show: (view, params, signal) => api.get(`/enterprise/views/${view}`, { params, signal }),
-    /** A file of the answer to the same question. */
-    file: (view, body) => api.post(`/enterprise/views/${view}/file`, body),
+    /** A file of the answer to the same question. The companies stand in the address, where the door of the center reads them. */
+    file: (view, { companies, ...body }) => api.post(`/enterprise/views/${view}/file`, body, { params: { companies } }),
 };

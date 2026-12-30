@@ -65,7 +65,8 @@ const groups = computed(() => [...Map.groupBy(rows.value, whose)].map(([name, al
     return { name, known: all.filter((row) => !isBare(row)).toSorted((a, b) => (a.due_on ?? '9').localeCompare(b.due_on ?? '9')), bare: all.filter(isBare) };
 }).toSorted((a, b) => Number(b.known.length > 0) - Number(a.known.length > 0) || (a.known[0]?.due_on ?? '9').localeCompare(b.known[0]?.due_on ?? '9')));
 /** What came to it and what was paid, where somebody knows: the figure at the end of the row is what is left. */
-const parts = (row) => [['due', row.due], ['paid', row.paid]].filter(([, metric]) => isAvailable(metric)).map(([key, metric]) => ({ key, label: word(key), metric }));
+/** With nothing paid, what is due is what is left, which the row says already. */
+const parts = (row) => [['due', row.due], ['paid', row.paid]].filter(([key, metric]) => isAvailable(metric) && !(key === 'due' && !isAvailable(row.paid) && metric.value === row.outstanding.value)).map(([key, metric]) => ({ key, label: word(key), metric }));
 
 const each = computed(() => [
     { key: 'owed', label: t('legal.taxLedger.each.owed'), tone: 'warning' },

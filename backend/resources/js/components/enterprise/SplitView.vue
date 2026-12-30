@@ -59,6 +59,13 @@ const away = (n) => (n === 0 ? t('legal.frame.dueToday') : isolateFigures(tn(n >
 const days = computed(() => props.now.rows.filter(({ cells }) => cells[SINCE.value]).map((one) => ({ key: one.key, name: words(one.cells[NAME.value]), days: daysBetween(today(), one.cells[SINCE.value]) })));
 
 const first = computed(() => props.waits?.rows[0] ?? null);
+/** Everything its row says stands with it: how grave, since when, until when. */
+const more = computed(() => props.waits.columns.slice(1).map((column) => {
+    const cell = first.value.cells[column.key];
+    if (cell === null || cell === undefined) return null;
+
+    return `${words(column.title)}: ${column.type === 'day' ? formatDate(cell, locale.value) : words(cell)}`;
+}).filter(Boolean).join(t('enterprise.ground.apart')));
 </script>
 
 <template>
@@ -70,7 +77,7 @@ const first = computed(() => props.waits?.rows[0] ?? null);
       <Piece as="section" hue="ink" class="split__record" :grips="grips" :cuts="openable(row.link) ? { te: [60, 60] } : {}" aria-live="polite">
         <p class="split__kind"><StatusChip v-if="row.cells[STATE]" :tone="chipOf(row.cells[STATE].tone)" :label="words(row.cells[STATE])" /><DaysAway v-if="SINCE && row.cells[SINCE]" :on="row.cells[SINCE]" /></p>
         <div class="split__under">
-          <h3 id="split-chosen" class="split__title" :dir="runs(words(row.cells[NAME]), locale)"><OpenableName :to="row.link">{{ words(row.cells[NAME]) }}</OpenableName></h3>
+          <component :is="tight ? 'h2' : 'h3'" id="split-chosen" class="split__title" :dir="runs(words(row.cells[NAME]), locale)"><OpenableName :to="row.link">{{ words(row.cells[NAME]) }}</OpenableName></component>
           <p v-if="row.cells[WHY]" class="split__why">{{ words(row.cells[WHY]) }}</p>
           <dl class="split__facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd>{{ fact.value ?? t('enterprise.ground.notKnown') }}</dd></div></dl>
           <DayLine v-if="days.length > 1" class="split__days" :chosen="row.key" :items="days" :label="words(now.title)" :today="t('range.today')" :write="away" :height="140" @choose="chosen = $event" />
@@ -80,6 +87,7 @@ const first = computed(() => props.waits?.rows[0] ?? null);
     </template>
     <Tile v-if="first" rank="signal" :title="words(waits.title)" :wide="12" :to="first.link">
       <p class="split__waits" :dir="runs(words(first.cells[waits.columns[0].key]), locale)">{{ words(first.cells[waits.columns[0].key]) }}</p>
+      <p v-if="more" class="split__says">{{ isolateFigures(more) }}</p>
       <p class="split__says split__foot">{{ words(waits.says) }}</p>
       <DotCount :count="allOf(waits)" class="split__dots" />
     </Tile>

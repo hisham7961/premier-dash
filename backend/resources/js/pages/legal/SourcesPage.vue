@@ -130,6 +130,7 @@ function changed() {
         <StateBlock v-else state="empty" :title="t(viewed ? 'legal.source.noneMatch' : 'legal.source.none')" :body="t(viewed ? 'legal.view.nothing' : known.length > 0 ? 'legal.source.noneBody' : 'legal.source.noPlaceBody')" :retryable="false" />
       </ResourceState>
 
+      <div class="below">
       <template v-if="sources.length > 0">
         <!-- Texts still to be found, and what a new one reaches back to, are the business's own work. -->
         <TextsAskedFor v-if="!auth.isFromOutside" :within="view" :may-bring="mayKeep" @changed="changed" />
@@ -140,10 +141,11 @@ function changed() {
 
       <!-- Where neither may be read, or neither answers, the reader is told once. -->
       <ResourceState v-if="!(list.blocked.value && signed.blocked.value)" :resource="signed" :rows="3">
-        <PlacesSigned v-if="places.length > 0" :places="places" :levels="levels" :may-sign="mayDecide" @changed="signed.load()" />
+        <div v-if="places.length > 0"><PlacesSigned :places="places" :levels="levels" :may-sign="mayDecide" @changed="signed.load()" /></div>
       </ResourceState>
 
       <div v-if="sources.length > 0" ref="onList"><PageSection :title="t('legal.source.list')"><SourceTable :sources="sources" :worded="worded" /></PageSection></div>
+      </div>
 
       <ExplainNotes v-if="sources.length > 0" :title="t('legal.source.howItWorks')" :notes="[t('legal.source.howRead'), t('legal.source.howClosed'), t('legal.source.howRules')]" />
     </template>
@@ -170,5 +172,7 @@ function changed() {
 .watch__rest button { min-block-size: 36px; padding: var(--space-1) var(--space-4); font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); background: var(--up); border: 0; border-radius: var(--corner-pill); cursor: pointer; }
 .watch__rest button[aria-pressed="true"] { color: var(--ground); background: var(--text); }
 @media (max-width: 640px) { .watch__rest button { min-block-size: 44px; } }
+/* What stands under the first window are parts of their own, each clear of the one before it. */
+.below { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-block-start: var(--space-4); }
 .go { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
 </style>

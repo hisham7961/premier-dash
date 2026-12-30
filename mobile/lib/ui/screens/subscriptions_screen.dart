@@ -165,6 +165,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       ?cohorts?.lifetimeText(arabic),
       ?answer.history.noteText(arabic),
     };
+    final formats = Formats(strings.locale.languageCode);
     final due = _Due(
       renewals,
       error: answer.renewals.error,
@@ -192,7 +193,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
                   if (coverage.gapDays > 0)
                     strings.plural('subscriptions.gapDays', coverage.gapDays),
                   if (coverage.observedFrom case final from?)
-                    '${strings('subscriptions.observedFrom')} \u2066$from\u2069',
+                    '${strings('subscriptions.observedFrom')} ${formats.date(from)}',
                 ].join(' · '),
             ],
           ),
@@ -280,6 +281,7 @@ class _Book extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
     final steps = movement.steps;
     final decimals = decimalsOf(steps.map((one) => one.amount));
 
@@ -288,8 +290,8 @@ class _Book extends StatelessWidget {
       about: movement.measuredFrom == null || movement.measuredTo == null
           ? null
           : strings('subscriptions.measuredBetween', {
-              'from': '\u2066${movement.measuredFrom}\u2069',
-              'to': '\u2066${movement.measuredTo}\u2069',
+              'from': formats.date(movement.measuredFrom),
+              'to': formats.date(movement.measuredTo),
             }),
       metric: _money(movement.closing, movement.currency, decimals),
       matter: (hues) => hues.violet,
@@ -358,10 +360,7 @@ class _Due extends StatelessWidget {
     ]);
     Widget row(UpcomingRenewal one) => EntryRow(
       name: one.customer,
-      about: [
-        if (one.plan != null && one.plan!.isNotEmpty) one.plan!,
-        '\u2066${one.dueOn}\u2069',
-      ].join(' · '),
+      about: formats.facts([formats.date(one.dueOn), one.plan]),
       figure: Figure(_money(one.monthly, answer.currency, decimals)),
       under: one.overdue || one.daysUntil == null
           ? null
@@ -378,11 +377,35 @@ class _Due extends StatelessWidget {
       '${strings('subscriptions.renewalsCustomers')}: ${formats.count(answer.customers)}',
     ].join(' · ');
     final isEmpty = answer.renewals.isEmpty && answer.count == 0;
+    // A billing date left in the past is not something that bills in the days ahead, so neither the amount nor the count
+    // of those holds it. It is a block of its own, and before them: this is what wants a call today.
+    final late = answer.overdueRenewals.isEmpty && answer.overdue == 0
+        ? null
+        : Tile(
+            block: (hues) => hues.coral,
+            title: strings('subscriptions.renewalsOverdue'),
+            about: strings.plural('subscriptions.contracts', answer.overdue),
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  if (answer.overdueTotal != null)
+                    Figure(
+                      _money(answer.overdueTotal, answer.currency, decimals),
+                      size: FigureSize.head,
+                    ),
+                  ShortList([for (final one in answer.overdueRenewals) row(one)], first: 3),
+                ],
+              ),
+            ),
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
+        if (!leads) ?late,
         Tile(
           rank: leads ? Rank.lead : Rank.usual,
           block: leads ? null : (hues) => hues.azure,
@@ -405,29 +428,7 @@ class _Due extends StatelessWidget {
             ),
           ),
         ),
-        // A billing date left in the past is not something that bills in the days ahead, so neither the amount nor the
-        // count above holds it.
-        if (answer.overdueRenewals.isNotEmpty || answer.overdue > 0)
-          Tile(
-            matter: (hues) => hues.coral,
-            title: strings('subscriptions.renewalsOverdueTitle'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                EntryRow(
-                  name: strings('subscriptions.renewalsOverdue'),
-                  figure: answer.overdueTotal == null
-                      ? Text(formats.count(answer.overdue), style: EntryRow.figureStyle(context))
-                      : Figure(
-                          _money(answer.overdueTotal, answer.currency, decimals),
-                          tone: context.shades.critical,
-                        ),
-                  under: answer.overdueTotal == null ? null : formats.count(answer.overdue),
-                ),
-                ShortList([for (final one in answer.overdueRenewals) row(one)], first: 3),
-              ],
-            ),
-          ),
+        if (leads) ?late,
         if (!isEmpty)
           Tile(
             title: strings('subscriptions.view.renewals'),
@@ -521,20 +522,26 @@ class _Rates extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          Bars(
-            [
-              for (final key in _order)
-                if (movement.rates.containsKey(key))
-                  Bar(
-                    strings('subscriptions.rate.$key'),
-                    // One whose denominator was nought is not known, and is no nought per cent.
-                    Decimal.tryParse(movement.rates[key]),
-                    news: key.endsWith('churn') ? context.hues.coral.hue : context.hues.teal.hue,
-                  ),
-            ],
-            measure: const Measure(decimals: _places, unit: '%'),
-            most: 100,
-          ),
+          // Where the book began at nothing there is no share of it to keep or to lose: four empty bars would say it four
+          // times.
+          if (movement.rates.values.every((one) => Decimal.tryParse(one) == null)) ...[
+            if (movement.ratesReasonText(strings.isArabic) == null)
+              Blank(title: strings('metric.unavailable'), room: Room.row),
+          ] else
+            Bars(
+              [
+                for (final key in _order)
+                  if (movement.rates.containsKey(key))
+                    Bar(
+                      strings('subscriptions.rate.$key'),
+                      // One whose denominator was nought is not known, and is no nought per cent.
+                      Decimal.tryParse(movement.rates[key]),
+                      news: key.endsWith('churn') ? context.hues.coral.hue : context.hues.teal.hue,
+                    ),
+              ],
+              measure: const Measure(decimals: _places, unit: '%'),
+              most: 100,
+            ),
           // They stand while they are withheld as well, and it is said why.
           if (movement.ratesReasonText(strings.isArabic) case final why?)
             ProseText(why, style: context.type.bodySmall?.copyWith(color: context.shades.watch)),
@@ -587,9 +594,8 @@ class _Cohorts extends StatelessWidget {
                       spacing: Space.two,
                       children: [
                         Text(
-                          one.cohort,
+                          formats.bucketShort(one.cohort, 'month'),
                           style: context.type.labelLarge,
-                          textDirection: TextDirection.ltr,
                         ),
                         Semantics(
                           label: strings('subscriptions.column.started'),
@@ -710,7 +716,10 @@ class _Lifetime extends StatelessWidget {
                 name: strings('subscriptions.$name'),
                 about: count == null ? null : strings.plural('subscriptions.contracts', count),
                 figure: Text(
-                  strings.plural('subscriptions.days', _whole(days), {'n': days}),
+                  strings.plural('subscriptions.days', _whole(days), {
+                    // Half a day is worth a place, a nought is not.
+                    'n': days.endsWith('.0') ? days.substring(0, days.length - 2) : days,
+                  }),
                   style: EntryRow.figureStyle(context),
                 ),
               ),

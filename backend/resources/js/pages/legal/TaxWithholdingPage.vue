@@ -132,7 +132,7 @@ const acts = useStandingActs(dialog, entityId);
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
         <LeadArea :form="byDocument ? 'step' : null" :label="byDocument ? word('lead') : word('base')" :period="filingPeriodLabel(period, t)" :metric="byDocument ? found.figures.to_withhold : found.figures.base" :finding="asWritten(book.name)">
-          <BooksAndRules v-if="byDocument" :rows="sizes" />
+          <BooksAndRules v-if="byDocument" :rows="sizes" :led="found.figures.to_withhold" />
           <template v-if="byDocument" #beside="{ grips }">
             <Tile v-if="unasked" rank="signal" :title="word('ask')" :grips="grips">
               <p class="asks">{{ isolateFigures(unasked.from) }}</p>
@@ -197,6 +197,7 @@ const acts = useStandingActs(dialog, entityId);
 .asks { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .says { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .figure { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.says:has(+ .act) { margin-block-end: var(--space-4); }
 .act { align-self: flex-start; margin: auto 0 0; padding-block-start: var(--space-3); }
 button.act { padding-block-start: 0; }
 .go { font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }

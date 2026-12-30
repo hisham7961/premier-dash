@@ -128,7 +128,7 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
     </RecordHead>
 
     <Sheet apart :level="inList ? 3 : 2" :notes="shipment.is_late ? [t('deliveries.lateNote')] : []">
-      <SheetPart :title="t('deliveries.lines')" :level="inList ? 4 : 3" flush>
+      <SheetPart :title="t('deliveries.lines')" :level="inList ? 3 : 2" flush>
         <DataTable v-if="lines.length" :columns="columns" :rows="lines" :empty-text="t('table.noResults')">
           <template #cell-product="{ row }">
             <bdi>{{ row.product ?? '\u2014' }}</bdi>
@@ -152,7 +152,7 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
       </SheetPart>
 
       <template #margin>
-        <SheetPart :title="t('record.filing')" :level="inList ? 4 : 3">
+        <SheetPart :title="t('record.filing')" :level="inList ? 3 : 2">
           <RecordFacts :facts="facts">
             <template v-if="orderTo" #order="{ fact }"><RouterLink :to="orderTo"><bdi>{{ fact.value }}</bdi></RouterLink></template>
           </RecordFacts>

@@ -67,4 +67,9 @@ const isKnown = computed(() => props.step.amount?.value != null);
     .step__of { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); text-align: start; }
     .step__of > div { display: flex; gap: var(--space-2); }
 }
+@container (max-width: 440px) {
+    /* A name of three parts wants the whole line, and what it comes to stands under it. */
+    .step__name, .step__amount { grid-area: auto / 1 / auto / -1; }
+    .step__amount { justify-self: start; }
+}
 </style>

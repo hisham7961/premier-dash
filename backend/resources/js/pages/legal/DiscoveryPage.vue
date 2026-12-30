@@ -15,7 +15,6 @@ import DutiesByActivity from '../../components/legal/duty/DutiesByActivity.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureText from '../../components/ui/FigureText.vue';
 import Gripping from '../../components/layout/Gripping.vue';
-import HoldsLine from '../../components/legal/compliance/HoldsLine.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -39,12 +38,6 @@ const found = useCompanyResource((signal) => api.whatApplies(view.value, signal)
 const answer = computed(() => found.data.value?.data ?? {});
 const counts = computed(() => answer.value.counts ?? {});
 
-/** What is not known, and how far that reaches. */
-const unseen = computed(() => [
-    answer.value.companies_never_gone_through > 0 && tn('legal.applies.neverGone', answer.value.companies_never_gone_through),
-    answer.value.places_without_rules > 0 && tn('legal.applies.placesWithoutRules', answer.value.places_without_rules),
-].filter(Boolean).map(isolateFigures));
-
 const count = (value) => formatNumber(value, { locale: locale.value });
 const nameOf = (one) => inLocale(one, 'name', locale.value);
 
@@ -62,9 +55,13 @@ const companies = computed(() => (answer.value.companies ?? []).map((row) => ({
     ...row, key: row.company.id, name: nameOf(row.company), to: dutiesOf(row.company), isKnown: isGoneThrough(row.pass) || row.counts.in_all > 0,
 })));
 const known = computed(() => companies.value.filter(({ isKnown }) => isKnown));
-const unknown = computed(() => companies.value.filter(({ isKnown }) => !isKnown));
 /** When they were last gone through: said once where it is the same of all of them. */
 const passes = computed(() => new Set(known.value.map(({ pass }) => goneThrough(pass, { t, locale: locale.value }))));
+/** Where nobody has looked, by name: the sentence counts them, and each leads to where it is looked at. */
+const unseen = computed(() => [
+    { key: 'companies', says: answer.value.companies_never_gone_through > 0 && tn('legal.applies.neverGone', answer.value.companies_never_gone_through), of: companies.value.filter(({ pass }) => !isGoneThrough(pass)) },
+    { key: 'places', says: answer.value.places_without_rules > 0 && tn('legal.applies.placesWithoutRules', answer.value.places_without_rules), of: places.value.filter(({ hasRules }) => !hasRules) },
+].filter(({ says }) => says));
 const undecided = computed(() => companies.value.filter(({ counts: { unknown: some } }) => some > 0).sort((a, b) => b.counts.unknown - a.counts.unknown));
 
 const dutiesOf = (company, place = undefined) => ({ name: 'legal.discovery.duties', query: { entity: company.id, jurisdiction_id: place } });
@@ -105,14 +102,19 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
             </Tile>
           </template>
           <template #beside="{ grips }">
-            <Tile :hue="counts.unknown > 0 || unseen.length > 0 ? 'amber' : null" :title="t('legal.applies.counts.unknown')" :wide="12" :grips="grips">
+            <Tile :hue="counts.unknown > 0 ? 'amber' : null" :title="t('legal.applies.counts.unknown')" :wide="12" :grips="grips">
               <p class="count"><FigureText class="big" :metric="counted(counts.unknown)" kind="count" /></p>
               <ul v-if="undecided.length > 0" class="ask">
                 <li v-for="row in undecided" :key="row.key"><router-link :to="{ name: 'legal.discovery.duties', query: { entity: row.company.id, answer: 'unknown' }, hash: '#duties' }"><bdi>{{ row.name }}</bdi></router-link><b class="num">{{ count(row.counts.unknown) }}</b></li>
               </ul>
-              <ul class="unseen"><li v-for="line in unseen" :key="line">{{ line }}</li></ul>
             </Tile>
           </template>
+          <Tile v-if="unseen.length > 0" :title="t('legal.applies.nothingKnown')" :wide="12">
+            <div v-for="one in unseen" :key="one.key" class="unseen">
+              <p>{{ isolateFigures(one.says) }}</p>
+              <ul><li v-for="row in one.of" :key="row.key"><router-link :to="row.to"><bdi>{{ row.name }}</bdi></router-link></li></ul>
+            </div>
+          </Tile>
         </Gripping>
 
         <Sheet>
@@ -123,7 +125,6 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
                 <span v-if="passes.size > 1">{{ isolateFigures(goneThrough(row.pass, { t, locale })) }}</span>
               </template>
             </AnswerRows>
-            <HoldsLine :word="t('legal.applies.notGone')" :items="unknown" icon="calendar" :hue="null" :counted="false" />
           </SheetPart>
           <DutiesByActivity :view="view" />
         </Sheet>
@@ -140,10 +141,13 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
 .says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .places { margin-block-start: var(--space-5); }
 h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
-.ask, .unseen { display: grid; margin: 0; padding: 0; list-style: none; }
+.ask { display: grid; margin: 0; padding: 0; list-style: none; }
 .ask { gap: var(--space-3); margin-block-start: var(--space-4); font-size: var(--type-2); line-height: var(--leading-head); }
 .ask li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
 .ask a { font-weight: var(--weight-name); color: inherit; text-underline-offset: 4px; }
 .ask b { font-size: var(--type-3); font-weight: var(--weight-figure); }
-.unseen { gap: var(--space-3); margin-block-start: auto; padding-block-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
+.unseen + .unseen { margin-block-start: var(--space-4); }
+.unseen p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.unseen ul { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
+.unseen a { font-weight: var(--weight-name); color: var(--text); text-underline-offset: 4px; }
 </style>

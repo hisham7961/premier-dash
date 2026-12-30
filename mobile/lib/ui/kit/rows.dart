@@ -81,19 +81,6 @@ class RowLine extends StatelessWidget {
   Widget build(BuildContext context) => const Divider(indent: 18, endIndent: 18);
 }
 
-/// Gives the plain figures of the rows beneath it one width, so that their points stand under one another. For
-/// rows that are built one by one and cannot be measured beforehand: [widest] is the longest of them, as written.
-class FigureColumn extends StatelessWidget {
-  const FigureColumn({super.key, required this.widest, required this.child});
-
-  final String widest;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      _FigureColumn(width: widthOfFigure(context, widest), child: child);
-}
-
 /// How wide a figure stands in a row, at the text size of whoever reads it.
 double widthOfFigure(BuildContext context, String text, {TextStyle? style}) {
   final painter = TextPainter(

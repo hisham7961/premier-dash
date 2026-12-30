@@ -26,10 +26,12 @@ import { daysBetween, howFar } from '../../../lib/legalDuty.js';
 import { SEVERITY_TONES, today } from '../../../lib/legalRisk.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 const word = (key, values) => t(`enterprise.tower.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
 const day = (on) => (on ? formatDate(on, locale.value) : null);
@@ -44,6 +46,9 @@ const isWaiting = computed(() => read.data.value === null && ['idle', 'loading']
 const isGone = ref(false);
 const dialog = useDialog(({ data } = {}) => (data === null ? (isGone.value = true) : read.load()));
 const all = computed(() => `/enterprise?view=tower.alerts&entity=${scope.value.id}`);
+
+/** Where it is kept, for a reader who may go there. */
+const kept = computed(() => opens(one.value.link ?? one.value.may.closed_where));
 
 const facts = computed(() => [
     ['since', word('since'), day(one.value.since)], ['due', word('due'), day(one.value.due)],
@@ -99,7 +104,6 @@ async function press(act) {
           <p class="matter__stands"><StatusChip :label="say(one.severity_said)" :tone="SEVERITY_TONES[one.severity] ?? 'neutral'" /><span>{{ say(one.state_said) }}</span></p>
           <DayLine v-if="hasLine" class="matter__days" :items="days" :label="[word('since'), word('due')].join(t('enterprise.ground.apart'))" :today="t('legal.when.today')" :write="(many) => howFar(many, { t, tn })" :height="150" />
           <FactsOf class="matter__facts" :facts="facts" />
-          <OpenableLink v-if="one.link" class="way" :to="one.link">{{ word('openThere') }}</OpenableLink>
         </Tile>
       </template>
       <!-- Who follows it, and what may be done with it: the act stands where it is seen what it changes. -->
@@ -107,8 +111,10 @@ async function press(act) {
         <Tile rank="signal" :title="word('who')" :wide="12" :grips="grips" class="hand">
           <p class="hand__who" dir="auto">{{ one.who ?? word('nobody') }}</p>
           <p v-if="one.may.closed_where" class="hand__note">{{ word('endsElsewhere') }}</p>
-          <div v-if="one.may.take || one.may.put_off || one.may.wake || one.may.close" class="hand__acts">
+          <div v-if="kept || one.may.take || one.may.put_off || one.may.wake || one.may.close" class="hand__acts">
             <UiButton v-if="one.may.take" variant="primary" :loading="busy" @click="press('take')">{{ word('take') }}</UiButton>
+            <!-- Where it cannot be taken here, the way to where it is kept is the act. -->
+            <UiButton v-if="kept" :variant="one.may.take ? 'secondary' : 'primary'" :to="kept">{{ word('openThere') }}</UiButton>
             <UiButton v-if="one.may.wake" variant="secondary" :loading="busy" @click="press('wake')">{{ word('wake') }}</UiButton>
             <UiButton v-if="one.may.put_off" variant="secondary" @click="putOff">{{ word('putOff') }}</UiButton>
             <UiButton v-if="one.may.close" variant="secondary" @click="close">{{ word('close') }}</UiButton>

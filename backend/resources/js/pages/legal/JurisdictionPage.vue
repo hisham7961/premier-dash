@@ -26,6 +26,8 @@ import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import PlaceWalks from '../../components/legal/search/PlaceWalks.vue';
 import PublishedRates from '../../components/legal/law/PublishedRates.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -218,31 +220,26 @@ function done(answer) {
 
       <!-- None of what is looked for is among what an engagement opens. -->
       <FormsOfPlace v-if="!auth.isFromOutside" :place-id="id" :on="view.as_of ?? null" />
-      <div class="sides">
-        <div v-if="!auth.isFromOutside && place" class="sides__one">
-          <PlaceWalks :place="place" />
-          <DraftsFromTexts :place="place" :may-keep="mayKeep" @changed="law.load()" />
-        </div>
-        <div class="sides__one">
-          <ResourceState :resource="record" :rows="4">
-            <PageSection v-if="place.children.length > 0" :title="t('legal.place.partsOfIt')">
-              <ul class="parts"><li v-for="part in place.children" :key="part.id"><OpenableName :to="{ name: 'legal.jurisdiction', params: { place: part.id } }"><bdi>{{ nameOf(part) }}</bdi></OpenableName></li></ul>
-            </PageSection>
-            <Authorities :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
-          </ResourceState>
-          <template v-if="!auth.isFromOutside && place">
+      <!-- Who writes its law and where it is read: one sheet, so that what nobody recorded yet is a line in it and not a box of its own. -->
+      <ResourceState :resource="record" :rows="4">
+        <Sheet class="behind">
+          <SheetPart v-if="place.children.length > 0" :level="2" :title="t('legal.place.partsOfIt')" beside>
+            <ul class="parts"><li v-for="part in place.children" :key="part.id"><OpenableName :to="{ name: 'legal.jurisdiction', params: { place: part.id } }"><bdi>{{ nameOf(part) }}</bdi></OpenableName></li></ul>
+          </SheetPart>
+          <Authorities :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
+          <template v-if="!auth.isFromOutside">
+            <PlaceWalks :place="place" />
             <SourcesLookedFor :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
+            <DraftsFromTexts :place="place" :may-keep="mayKeep" @changed="law.load()" />
           </template>
-          <template v-if="place">
-            <PublishedRates :place-id="id" :may-keep="mayKeep" :may-decide="auth.can('legal.approve_rules')" />
-            <PageSection v-if="!held || untouched.length > 0" :title="t('legal.place.about')"><div class="boxed"><FactList :facts="facts" /></div></PageSection>
-            <p class="onward">
-              <OpenableLink :to="{ name: 'legal.sources', query: { jurisdiction_id: id } }">{{ t('legal.place.toSources') }}</OpenableLink>
-              <OpenableLink :to="{ name: 'legal.calendar', query: { jurisdiction_id: id } }">{{ t('legal.place.toCalendar') }}</OpenableLink>
-            </p>
-          </template>
-        </div>
-      </div>
+          <PublishedRates :place-id="id" :may-keep="mayKeep" :may-decide="auth.can('legal.approve_rules')" />
+          <SheetPart v-if="!held || untouched.length > 0" :level="2" :title="t('legal.place.about')" beside><FactList :facts="facts" /></SheetPart>
+        </Sheet>
+        <p class="onward">
+          <OpenableLink :to="{ name: 'legal.sources', query: { jurisdiction_id: id } }">{{ t('legal.place.toSources') }}</OpenableLink>
+          <OpenableLink :to="{ name: 'legal.calendar', query: { jurisdiction_id: id } }">{{ t('legal.place.toCalendar') }}</OpenableLink>
+        </p>
+      </ResourceState>
 
       <ExplainNotes :title="t('legal.place.howItWorks')" :notes="[t('legal.place.howWord'), t('legal.place.howInForce'), t('legal.place.howRead')]" />
     </template>
@@ -266,10 +263,9 @@ function done(answer) {
 .support { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .means { max-inline-size: 34rem; font-size: var(--type-2); line-height: var(--leading-body); }
 .lines { padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.sides { display: grid; gap: var(--space-5); margin-block-start: var(--space-5); }
-.sides__one { display: grid; align-content: start; gap: var(--space-5); min-inline-size: 0; }
-@media (min-width: 1100px) { .sides { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; } }
-.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--corner-inner); }
+.behind { margin-block-start: var(--space-2); }
+/* Offices and pages are short, so two of them stand beside each other where there is room. */
+@media (min-width: 1100px) { .behind :deep(.rows) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); } }
 .parts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .onward { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .parts a, .onward a { font-weight: var(--weight-name); color: var(--text); }

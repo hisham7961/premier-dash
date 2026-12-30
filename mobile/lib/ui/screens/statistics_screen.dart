@@ -12,6 +12,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/ask_about.dart';
+import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/analysis.dart';
@@ -253,7 +254,8 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
           );
         }
 
-        final leads = widget.leads && AnalysisLead.isFor(result);
+        final by = widget.leads ? AnalysisLead.of(result) : null;
+        final leads = by != null;
         final isCourse = AnalysisBlock.isCourse(result, widget.panel.visualisation);
         final hidden = result.totalGroups - widget.previewRows;
         final all = isCourse || hidden <= 0
@@ -298,6 +300,7 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
           children: [
             AnalysisLead(
               result: result,
+              by: by,
               title: name,
               onOpen: (_) => _open(),
               openSays: strings.plural('statistics.showAll', result.totalGroups),
@@ -312,7 +315,11 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
                 children: [
                   // What the drawing stands for, by name and figure.
                   if (!isCourse && !result.isSingleFigure)
-                    AnalysisRanking(result: result, maxRows: widget.previewRows),
+                    AnalysisRanking(
+                      result: result,
+                      maxRows: widget.previewRows,
+                      showBars: widget.panel.isRankedByFirst,
+                    ),
                   ?all,
                   note,
                 ],
@@ -344,6 +351,11 @@ class _PanelScreenState extends State<PanelScreen> {
   String? _grain;
 
   static const _limits = [10, 20, 50, 100];
+
+  /// A course stands in the order of time, whatever its figures are; anything else in that of a figure.
+  Map<String, String> get _orders => widget.panel.orderedBy == null
+      ? const {'desc': 'statistics.latestFirst', 'asc': 'statistics.earliestFirst'}
+      : const {'desc': 'statistics.highestFirst', 'asc': 'statistics.lowestFirst'};
 
   @override
   void initState() {
@@ -390,8 +402,7 @@ class _PanelScreenState extends State<PanelScreen> {
                 child: Segments<String>(
                   isWide: true,
                   choices: [
-                    ('desc', strings('statistics.highestFirst')),
-                    ('asc', strings('statistics.lowestFirst')),
+                    for (final MapEntry(:key, :value) in _orders.entries) (key, strings(value)),
                   ],
                   chosen: _direction,
                   onChoose: (value) => set(() => _direction = value),
@@ -433,7 +444,7 @@ class _PanelScreenState extends State<PanelScreen> {
           skeleton: const PageShape(hasDrawing: true),
           load: () => widget.auth.intelligence.panel(widget.panel.id, _query),
           builder: (context, result, state) {
-            final leads = AnalysisLead.isFor(result);
+            final by = AnalysisLead.of(result);
             final isCourse = AnalysisBlock.isCourse(result, widget.panel.visualisation);
 
             return PageBody(
@@ -442,9 +453,13 @@ class _PanelScreenState extends State<PanelScreen> {
                 ScopePick(
                   label: strings('explorer.ways'),
                   value: [
-                    strings(
-                      _direction == 'desc' ? 'statistics.highestFirst' : 'statistics.lowestFirst',
-                    ),
+                    // Said where it is not the figure the rows show: the order would look like none.
+                    if (!widget.panel.isRankedByFirst)
+                      // With the tax in, the server shows and ranks by the figure that has it.
+                      ?(result.definition(widget.panel.orderedBy!) ??
+                              result.definition('${widget.panel.orderedBy}_incl_tax'))
+                          ?.name(arabic),
+                    strings(_orders[_direction]!),
                     strings.plural('statistics.nRows', _limit),
                   ].join(' · '),
                   sign: Signs.tune,
@@ -453,7 +468,37 @@ class _PanelScreenState extends State<PanelScreen> {
               ]),
               pieces: [
                 Sides([
-                  if (leads) AnalysisLead(result: result),
+                  if (by != null)
+                    AnalysisLead(result: result, by: by)
+                  else
+                    LeadWords(
+                      result.metrics.isEmpty || result.isEmpty
+                          ? strings('metric.noData')
+                          : (result.totals[result.metrics.first] ?? Metric.missing).refusalText(
+                                  arabic,
+                                  strings.or,
+                                  strings('metric.unavailable'),
+                                ) ??
+                                strings('metric.unavailable'),
+                      name: widget.panel.name(arabic),
+                    ),
+                  // Every row, but where the answer is one figure that leads already, or nothing.
+                  if (!result.isEmpty &&
+                      !(by != null && result.isSingleFigure) &&
+                      !(by?.$2 != null && result.rows.length == 1))
+                    Aside(
+                      Tile(
+                        child: result.isSingleFigure
+                            ? AnalysisBlock(result: result, saysScope: false)
+                            : AnalysisRanking(
+                                result: result,
+                                // The one that leads on the black piece is not said again.
+                                from: by?.$2 == null ? 0 : 1,
+                                first: 12,
+                                showBars: widget.panel.isRankedByFirst,
+                              ),
+                      ),
+                    ),
                   _About(
                     widget.panel.about(arabic),
                     AnalysisConditionsNote(
@@ -462,16 +507,6 @@ class _PanelScreenState extends State<PanelScreen> {
                       andSources: true,
                     ),
                   ),
-                  if (!leads || !result.isSingleFigure)
-                    Aside(
-                      Tile(
-                        child: leads && isCourse
-                            ? AnalysisRanking(result: result, first: 12)
-                            : result.isEmpty || result.isSingleFigure
-                            ? AnalysisBlock(result: result, saysScope: false)
-                            : AnalysisRanking(result: result, first: 12),
-                      ),
-                    ),
                 ]),
               ],
             );
