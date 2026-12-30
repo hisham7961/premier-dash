@@ -1,6 +1,6 @@
 # dl4: products, borders and the advisers
 
-**Stands:** `products`, `product`, `product-file`, `product-parties`, `product-reports`, `product-report`, `product-recalls`, `product-recall`. Everything else of the piece is in the shape of before.
+**Stands:** `products`, `product`, `product-file`, `product-parties`, `product-reports`, `product-report`, `product-recalls`, `product-recall`, `cross-border`, `crossing-document`, `crossing-class`. Everything else of the piece is in the shape of before.
 
 **How it was thought.** What ended and what ends soon leads as `legal/products/EndsAlong`: a paper is its row, its bar along the days and
 its link at once (coral before today, amber after). What is open against a product stands on coral, the products with a file among all of
@@ -35,5 +35,19 @@ the markets looked at stand once under it by name.
 - `product-recall` also reads `GET /legal/products/:id/batches`, an address the page of a product reads already: what is on hand of its batches. What went
   out and what came back of a batch is held nowhere, and the page says so in the server's words. The invented world has no duty about a case.
 
-**Handed over:** RUN 52737398057 holds `product-file`, `product-parties` and `product` once more (its buttons had no name before). The words of
-52733210950 (`product`) and 52731719640 (`products`) are worked through; the reasons stand in `coverage/known/legal.dl4.json`.
+**Supplies over a border.**
+- `BorderGate` leads the list: a parcel for each document of the period at the border of the entity's country, hatched on the line where nobody settled its
+  direction; a heap narrows the rows. `NextToDescribe` holds the first one nobody described on lime and opens the form from the list. `KindsDescribed` holds what
+  has no paper. Without books and kinds the page is one state (`/legal/cross-border?entity=4`).
+- `CrossingPage` serves both records. `SupplyWays` is all that is on record (full: a person, outline: the books, broken: unknown), `SupplyNext` the one
+  step it waits for (describe, fill, check, ask the rules), the others stand quiet in the head. No tabs on a record. `AnswerBlock` takes `unnamed`
+  where the piece is called after its question; answers and up to three duties share one row.
+- Look at it: `/legal/cross-border/documents/1025?entity=1` (settled), `/1102` (nobody described it), `/1029` (an end is missing), `/classes/6` (no paper).
+
+**Next: `expansion`, `expansionStudy`.** Read, not begun. The list has for a study its places with `is_covered`, whom it is about, its version and author. The study
+asks four addresses (record, comparison, suggestions, and the forms' choices); its first window says in words how many places have rules on file, which
+wants to be drawn a place beside a place, with what is not known said once; `ComparisonTable`, `WhatFollows`, `RulesOnFile` and `FindingForm` are in the shape of before.
+
+**Handed over:** RUN 52742405369 holds `product-recalls`, `product-recall`, `product-reports` and `product-report`; nobody has read its words yet. Those of
+52737398057 (`product-file`, `product-parties`, `product`), 52733210950 (`product`) and 52731719640 (`products`) are worked through; the reasons stand in
+`coverage/known/legal.dl4.json`.

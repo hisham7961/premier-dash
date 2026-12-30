@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import { rightBody, rightFields, settingFields } from '../lib/enterprise/connecting.js';
 import { formatNumber } from '../lib/format.js';
 import { inLanguage } from '../lib/legalWords.js';
+import { inOneLine } from '../lib/bilingual.js';
 import { say } from '../lib/enterprise/hub.js';
 import { useEnterpriseApi } from './useEnterpriseView.js';
 import { useDownload } from './useDownload.js';
@@ -65,7 +66,7 @@ export function useConnectedAccountActs({ account, life, connector, dialog, done
         pause: () => ({ title: word('account.pauseTitle', name.value), body: word('account.pauseSays'), action: word('account.act.pause'), said: word('account.paused'), fields: [why()], after, send: (body) => api.post(at('/pause'), versioned(body)) }),
         resume: () => ({ title: word('account.resumeTitle', name.value), action: word('account.act.resume'), said: word('account.resumed'), after, fields: [], send: () => api.post(at('/resume'), versioned()) }),
         disconnect: () => ({
-            title: word('account.leaveTitle', name.value), body: [word('account.leaveSays'), say(life.value?.at_the_provider, locale.value)].filter(Boolean).join(' '), action: word('account.act.disconnect'), said: word('account.left'), danger: true, fields: [why()], after,
+            title: word('account.leaveTitle', name.value), body: word('account.leaveSays'), about: named(account.value.provider), note: say(life.value?.at_the_provider, locale.value), action: word('account.act.disconnect'), said: word('account.left'), danger: true, fields: [why()], after,
             send: (body) => api.post(at('/disconnect'), versioned(body)),
         }),
         retire: async () => {
@@ -77,8 +78,8 @@ export function useConnectedAccountActs({ account, life, connector, dialog, done
                 send: (body) => api.post(at('/retire'), versioned(body)),
             };
         },
-        take_back_secret: () => ({ title: word('right.takeBackTitle'), body: word('right.takeBackSays'), action: word('account.act.take_back_secret'), said: word('right.takenBack'), danger: true, fields: [], after, send: () => api.delete(at('/secrets'), versioned()) }),
-        allow_rights: () => ({ title: word('right.allowTitle'), body: life.value.rights_beyond.join(', '), action: word('account.act.allow_rights'), said: word('right.allowed'), fields: [], after, send: () => api.post(at('/rights'), versioned({ rights: life.value.rights_beyond })) }),
+        take_back_secret: () => ({ title: word('right.takeBackTitle'), about: account.value.name, note: inOneLine(account.value.secrets.filter(({ is_there: there }) => there).map(named), locale.value), body: word('right.takeBackSays'), action: word('account.act.take_back_secret'), said: word('right.takenBack'), danger: true, fields: [], after, send: () => api.delete(at('/secrets'), versioned()) }),
+        allow_rights: () => ({ title: word('right.allowTitle'), about: life.value.rights_beyond, note: account.value.name, body: word('right.beyondSays'), action: word('account.act.allow_rights'), said: word('right.allowed'), fields: [], after, send: () => api.post(at('/rights'), versioned({ rights: life.value.rights_beyond })) }),
         set_budget: () => ({
             title: word('right.budgetTitle', name.value), action: word('account.act.set_budget'), said: word('right.asked'), after,
             fields: [{ key: 'amount', type: 'number', label: `${word('right.amount')} (${life.value.budget.price?.currency ?? life.value.budget.in_force?.currency ?? 'USD'})`, required: true }, why()],
@@ -101,9 +102,9 @@ export function useConnectedAccountActs({ account, life, connector, dialog, done
                 send: () => api.put(at('/version'), versioned({ version: newer, digest: data.digest })),
             };
         },
-        back_version: () => ({ title: word('right.backTitle'), action: word('account.act.back_version'), said: word('right.back'), fields: [], after, send: () => api.delete(at('/version'), versioned()) }),
-        find_sources: () => ({ title: word('account.act.find_sources'), body: word('steps.looking'), action: word('steps.look'), fields: [], after, send: () => api.post(at('/sources')) }),
-        activate: () => ({ title: word('steps.on'), body: word('steps.onSays'), action: word('steps.on'), said: word('steps.onDone'), fields: [], after, send: () => api.post(at('/activate'), versioned()) }),
+        back_version: () => ({ title: word('right.backTitle'), about: account.value.name, note: life.value.version.before ? word('right.versionIs', { n: formatNumber(life.value.version.before, { locale: locale.value }) }) : null, action: word('account.act.back_version'), said: word('right.back'), fields: [], after, send: () => api.delete(at('/version'), versioned()) }),
+        find_sources: () => ({ title: word('account.act.find_sources'), about: account.value.name, body: word('steps.looking'), action: word('steps.look'), fields: [], after, send: () => api.post(at('/sources')) }),
+        activate: () => ({ title: word('steps.on'), about: account.value.name, body: word('steps.onSays'), action: word('steps.on'), said: word('steps.onDone'), fields: [], after, send: () => api.post(at('/activate'), versioned()) }),
         test: () => ({
             title: word('steps.tryIt'), body: word('steps.trying'), action: word('steps.tryIt'), after,
             fields: [
@@ -114,7 +115,7 @@ export function useConnectedAccountActs({ account, life, connector, dialog, done
             send: (body) => api.post(at('/test'), body),
         }),
         stop: () => ({
-            title: word('stops.stopTitle'), body: word('stops.confirm'), action: word('stops.stop'), said: word('stops.stopped'), danger: true, after, fields: [why()],
+            title: word('stops.stopTitle'), about: account.value.name, note: named(account.value.provider), body: word('stops.confirm'), action: word('stops.stop'), said: word('stops.stopped'), danger: true, after, fields: [why()],
             send: (body) => api.post('/reading-stops', { ...body, scope: 'account', account_id: account.value.id }),
         }),
     };

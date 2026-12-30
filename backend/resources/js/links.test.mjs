@@ -48,7 +48,7 @@ const NO_MORE_THAN_ITSELF = {
     'components/strategy/know/BrandList.vue': ['strategy.brands', ['strategy.brand']],
     'components/strategy/know/OfferRecord.vue': ['strategy.brands', ['strategy.brand', 'strategy.knowledge']],
     'components/strategy/chances/ChanceBoard.vue': ['strategy.opportunities', ['strategy.opportunities']],
-    'components/strategy/chances/ChanceStanding.vue': ['strategy.opportunity', ['strategy.opportunity']],
+    'components/strategy/chances/ChanceNext.vue': ['strategy.opportunity', ['strategy.opportunity']],
     'components/strategy/plans/PlanVersions.vue': ['strategy.plan', ['strategy.plan']],
     'pages/strategy/board/DecisionPage.vue': ['strategy.decision', ['strategy.boardSession']],
     'pages/strategy/board/SessionPage.vue': ['strategy.boardSession', ['strategy.boardSession']],
@@ -142,7 +142,6 @@ test('what leads out of the legal center asks whether its reader may follow it',
 
     assert.ok(leading.length >= 5);
     assert.deepEqual(leading.filter((name) => !ASKS.test(read(name))).sort(), [
-        'pages/legal/CrossingPage.vue', // to the invoice, beside its permission
         'pages/legal/ProductMarketsPage.vue', // to the product, beside its permission
     ]);
 });

@@ -120,6 +120,21 @@
       "page": "legal.closing",
       "what": "^2026-10 \"Period\" stands under another name: ",
       "why": "The month that is not closed is named in the list of the periods behind it."
+    },
+    {
+      "page": "^legal\\.audit$",
+      "what": "^\"(Unusual accounting entries|Companies agree on what passed between them|Documents left in draft|Transactions with related parties|Expenses on unclassified accounts|Movements with owners and partners|Expense totals out of their usual range|Costs that may be deductible)\" to /legal/audit/checks/\\w+\\?",
+      "why": "In a hand the checks stand by how much they ask of somebody, the most urgent first, ten in sight and the rest behind \"Show all 18\", pressed on 2026-12-30. Each leads to its own page as before."
+    },
+    {
+      "page": "^legal\\.audit$",
+      "what": "^(فحص السنوات السابقة|Previous years checked)$",
+      "why": "The years that were looked at stand under the tab beside this one, which says so in its name and has an address of its own."
+    },
+    {
+      "page": "^legal\\.audit\\.year$",
+      "what": "^PUT /companies/selection sends",
+      "why": "The same choice of companies, sent the same way. The tour began with all three companies chosen in one round and with two in the other, and pressed the same one."
     }
   ]
 }

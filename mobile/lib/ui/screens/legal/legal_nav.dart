@@ -11,11 +11,20 @@ import 'legal_modules.dart';
 import 'legal_pages.dart';
 
 class LegalNav extends StatelessWidget {
-  const LegalNav({super.key, required this.current, required this.auth, required this.filters});
+  const LegalNav({
+    super.key,
+    required this.current,
+    required this.auth,
+    required this.filters,
+    this.scope,
+  });
 
   final LegalModule current;
   final AuthController auth;
   final FiltersController filters;
+
+  /// What the page is shown for, where it is one choice.
+  final Widget? scope;
 
   @override
   Widget build(BuildContext context) => CenterNav(
@@ -23,6 +32,7 @@ class LegalNav extends StatelessWidget {
     current: current,
     auth: auth,
     filters: filters,
+    scope: scope,
     resting: {
       for (final module in LegalModule.values)
         if (auth.user?.partsResting.contains(module.name) ?? false) module.page,

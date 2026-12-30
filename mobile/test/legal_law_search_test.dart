@@ -477,6 +477,7 @@ void main() {
     );
 
     expect(screen.lines, contains('What its public bodies publish'));
+    await screen.tap('What its public bodies publish');
     expect(screen.says('12 pages read'), isTrue);
     expect(screen.lines, containsAll(['New, and only observed', 'Known already', 'Not kept']));
     expect(screen.says('Nobody has said that a public body publishes on this site.'), isTrue);
@@ -498,6 +499,7 @@ void main() {
     };
     final screen = await _open(tester, _land, more: {'$_walks/7': _whole(company)});
 
+    await screen.tap('What its public bodies publish');
     expect(screen.says('on the account of the company it was asked for'), isTrue);
     expect(screen.says('0 pages read'), isFalse);
     expect(screen.says('2 of 3 sites were not read'), isTrue);
@@ -525,6 +527,7 @@ void main() {
     );
     expect(screen.says('No site of a public body of this place is known.'), isTrue);
     expect(screen.lines, isNot(contains('Search now')));
+    await screen.tap('What its public bodies publish');
     await screen.tap('Name a site');
     expect(screen.asked.any((one) => one.path == _rules), isTrue);
 
@@ -543,6 +546,7 @@ void main() {
         ),
       },
     );
+    await screen.tap('What its public bodies publish');
     await screen.tap('Search now');
     await screen.tap('Search now');
     expect(_sent(screen).single.body, isEmpty, reason: 'no subject is every subject');
