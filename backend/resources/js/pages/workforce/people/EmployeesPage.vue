@@ -20,6 +20,7 @@ import TablePager from '../../../components/TablePager.vue';
 import TeamPicture from '../../../components/workforce/people/TeamPicture.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
+import SortField from '../../../components/SortField.vue';
 import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
@@ -30,6 +31,7 @@ import { formatDate } from '../../../lib/format.js';
 import { inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { theMeasure } from '../../../lib/workforce/quality.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useComing } from '../../../composables/useComing.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
@@ -57,6 +59,8 @@ const rows = computed(() => list.rows.value.map((one) => ({ ...one, who: whoOf({
 const team = computed(() => (office.data.value?.data?.figures ?? []).filter(({ being }) => being === 'ai'));
 const counted = computed(() => (fared.data.value?.data?.staff ?? []).filter(({ measures }) => theMeasure(measures) !== null));
 /** What most rows say stands once under them. */
+const isSmall = useNarrow('row');
+const orders = computed(() => columns.value.filter(({ sortable }) => sortable).map(({ key, label }) => ({ key, label, first: 'asc' })));
 const dayOf = (row) => formatDate(row.state_at, locale.value);
 const usual = computed(() => (rows.value.length < 8 ? {} : { state: mostOf(({ state }) => state), level: mostOf(({ level }) => level), since: mostOf(dayOf) }));
 const usually = computed(() => {
@@ -88,6 +92,8 @@ function mostOf(read) {
         <FilterBar>
           <SearchField id="employees-q" :model-value="list.filters.value.q" :label="word('find')" @update:model-value="(q) => list.set({ q })" />
           <UiField :label="word('state')" for-id="employees-state"><UiSelect id="employees-state" :model-value="list.filters.value.state" :options="states" @update:model-value="(state) => list.set({ state })" /></UiField>
+          <!-- On a phone the headings are gone that a desk presses to put the rows in order. -->
+          <SortField v-if="isSmall" :sort="list.filters.value.sort || null" :direction="list.filters.value.direction || 'asc'" :fields="orders" @sort="(by) => list.set(by)" />
         </FilterBar>
       </template>
       <ResourceState :resource="list.resource" :rows="8">
@@ -95,7 +101,7 @@ function mostOf(read) {
         <DataTable v-else :columns="columns" :rows="rows" :sort="list.filters.value.sort || null" :direction="list.filters.value.direction || 'asc'" @sort="(by) => list.set(by)">
           <template #cell-name="{ row }"><WhoLine :who="row.who" /></template>
           <template #cell-state="{ row }"><div class="cell"><span v-if="row.state === usual.state" class="sr-only">{{ t(`workforce.parts.states.deployment.${row.state}`) }}</span><StateMark v-else of="deployment" :state="row.state" /><small v-if="row.held_back.length > 0">{{ word('held') }}</small></div></template>
-          <template #cell-now="{ row }"><span v-if="row.doing" class="now"><OpenableName :to="row.doing.to ?? null"><bdi>{{ row.doing.title ?? t('workforce.ops.list.closed') }}</bdi></OpenableName></span></template>
+          <template #cell-now="{ row }"><span v-if="row.doing" class="now" :title="row.doing.title ?? null"><OpenableName :to="row.doing.to ?? null"><bdi>{{ row.doing.title ?? t('workforce.ops.list.closed') }}</bdi></OpenableName></span></template>
           <template #cell-good="{ row }"><HowGood :measures="goodOf[`d${row.id}`]" short /></template>
           <template #cell-manager="{ row }"><bdi>{{ inLocale(row.manager, 'name', locale) ?? t('workforce.parts.nobody') }}</bdi></template>
           <template #cell-level="{ row }"><LevelNote :level="row.level" short :class="{ 'sr-only': row.level === usual.level }" /></template>
@@ -115,5 +121,6 @@ function mostOf(read) {
 .cell { display: grid; justify-items: start; gap: var(--space-1); }
 .cell small { font-size: var(--type-1); color: var(--watch); }
 .now { display: -webkit-box; max-inline-size: 28ch; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+@media (max-width: 640px) { .now { display: block; max-inline-size: none; } }
 .none { background: none; }
 </style>

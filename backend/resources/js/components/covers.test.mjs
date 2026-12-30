@@ -21,7 +21,7 @@ const chart = (props, options) => part('AnalysisChart').then((one) => show(one, 
 const TAKES = {
     TrendChart: ['points', 'currency', 'decimals', 'height', 'label', 'grain', 'partialFrom'],
     AnalysisChart: ['kind', 'rows', 'metric', 'definition', 'currency', 'currencyDecimals', 'label', 'height', 'grain', 'meta', 'dimension', 'complete'],
-    ForecastChart: ['history', 'points', 'label', 'currency', 'currencyDecimals', 'grain', 'height', 'anomalies'],
+    ForecastChart: ['history', 'points', 'label', 'currency', 'currencyDecimals', 'grain', 'height', 'anomalies', 'saysEnd'],
     WaterfallChart: ['steps', 'currency', 'decimals', 'height', 'label'],
     BarList: ['rows', 'currency', 'decimals', 'labelKey', 'secondaryKey', 'countKey', 'countLabel', 'emptyText'],
     Sparkline: ['values', 'width', 'height', 'colour', 'label'],

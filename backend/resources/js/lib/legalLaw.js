@@ -29,7 +29,6 @@ export const FOUND_TONES = { proposed: 'info', taken_up: 'positive' };
 
 export const ANSWER_TONES = { yes: 'positive', no: 'neutral', unknown: 'warning' };
 export const CHANGE_TONES = { added: 'info', changed: 'warning', removed: 'danger' };
-export const TRIAL_TONES = { passed: 'positive', failed: 'danger' };
 
 /** `[{ code, en, ar }]` as the choices of a menu. */
 export const offered = (words, locale) => (words ?? []).map((one) => ({ value: one.code, label: said(one, locale) }));
@@ -71,15 +70,13 @@ export function matches(place, words, locale) {
 }
 
 /** The steps a version takes to force, as lines with a mark: who did each one, and when. */
-export const stepRows = (path, { t, locale }) => path.steps.map((step) => ({
+export const stepsOf = (path, { t, locale }) => path.steps.map((step) => ({
     key: step.step,
     name: said(step.name, locale),
-    done: step.state === 'done',
-    about: [
-        step.state === 'done' && inOneLine([step.by && asWritten(step.by), step.at && formatDateTime(step.at, locale)], locale),
-        step.state === 'open' && said(step.note, locale),
-    ].filter(Boolean),
-    ...(step.state === 'now' ? { state: t('legal.law.now'), tone: 'warning' } : {}),
+    state: { done: 'done', now: 'now', open: 'unknown' }[step.state] ?? 'ahead',
+    when: step.state === 'done' && step.at ? formatDateTime(step.at, locale) : null,
+    stateName: step.state === 'now' ? t('legal.law.now') : null,
+    note: step.state === 'done' ? step.by && asWritten(step.by) : step.state === 'open' ? said(step.note, locale) : null,
 }));
 
 /** A version by its name and the days it covers. */

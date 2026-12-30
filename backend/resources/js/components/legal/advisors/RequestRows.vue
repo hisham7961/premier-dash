@@ -41,14 +41,17 @@ const paperPage = ({ id }) => (props.own
     ? { name: 'legal.portal.papers', query: { entity: props.entity } }
     : { name: 'legal.document', params: { document: id }, query: { entity: props.entity } });
 
+/** Whoever has it, and what they wrote. What the request itself says a line above is not said again under their name. */
+const work = ({ work: one, detail, needed_on: needed }) => [{ ...one, asked_by: null, detail: one.detail === detail ? null : one.detail, target_on: one.target_on === needed ? null : one.target_on }];
+
 const rows = computed(() => props.requests.map((request) => ({
     key: request.id,
+    id: `request-${request.id}`,
     of: request,
     name: request.title,
     about: [
-        inLocale(request.kind_label, 'name', locale.value),
+        `${inLocale(request.kind_label, 'name', locale.value)}. ${asked(request)}`,
         request.about && t('legal.adviser.about', { what: asWritten(recordName(request.about, { t, locale: locale.value })), line: recordLine(request.about, { t, locale: locale.value }) }),
-        asked(request),
         request.state === 'open' && request.needed_on && {
             text: t('legal.adviser.neededOn', { date: day(request.needed_on) }),
             tone: request.needed_on < today() ? 'danger' : null,
@@ -75,18 +78,17 @@ const rows = computed(() => props.requests.map((request) => ({
         </p>
       </div>
       <p v-else-if="request.taken_back_because" class="ended">{{ inLocale(request.taken_back_because, 'text', locale) }}</p>
-      <WorkOn v-if="request.work" :work="[request.work]" bare @changed="$emit('changed')" />
+      <WorkOn v-if="request.work" :work="work(request)" bare @changed="$emit('changed')" />
     </template>
     <template v-if="$slots.acts" #acts="{ row }"><slot name="acts" :request="row.of" /></template>
   </RowList>
 </template>
 
 <style scoped>
-.closing, .ended { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.closing a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.closing, .ended { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.closing a, .reply a { font-weight: var(--weight-name); color: inherit; text-underline-offset: 3px; }
 .reply { margin-block-start: var(--space-2); }
 .reply p { max-width: 46rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.reply__who { color: var(--text-muted); }
-.reply__text { padding-inline-start: var(--space-3); color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--border-strong); }
-.reply a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.reply__who { color: var(--text-2); }
+.reply__text { padding-inline-start: var(--space-3); color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--edge); }
 </style>

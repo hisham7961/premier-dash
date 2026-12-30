@@ -70,6 +70,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen on three budgets: a hatched pill for the plan and the fill over it, coral past its mark, with today as a second mark and the share at the end."
     }
   },
   "part:frame/DataState": {
@@ -103,6 +108,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen on customers and on suppliers: forty circles packed on orchid and five in a row on coral, a name only where it fits and a figure only under a name."
     }
   },
   "part:records/ColumnsMenu": {
@@ -125,6 +135,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen at the end of the heads of orders, products and suppliers: name, short figure and the change against the period before, smaller than the count that leads."
     }
   },
   "part:records/Lanes": {
@@ -158,6 +173,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen in the rows of customers and suppliers: a round letter for a person and a square one for a firm, with the place under the name on a phone."
     }
   },
   "part:records/Passage": {
@@ -169,6 +189,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen in the corner of a customer and of a supplier: three lanes against the largest, each in the hue of its matter, and nothing paid is an empty lane with its nought."
     }
   },
   "part:records/RecordAway": {
@@ -191,6 +216,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen beside an order, a purchase order and a delivery: company, connection and last reading in two columns, quiet, and last on a phone."
     }
   },
   "part:records/Slabs": {
@@ -218,6 +248,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen on sales and purchase orders in dinar and euro: without tax, tax, and under a line the amount, large, with the currency said once in its name."
     }
   },
   "part:records/Tally": {

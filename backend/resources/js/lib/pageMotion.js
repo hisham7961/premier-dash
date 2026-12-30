@@ -37,11 +37,15 @@ export function movePages(router) {
     if (typeof globalThis.document?.startViewTransition !== 'function') return;
     const taken = pressedTile();
     let shown = null;
+    let isSeen = true;
+    let leftUnseen = false;
 
+    // An address that leads on by itself is left before anybody has seen it: nothing moves out of it, and the page it leads to comes at once.
+    router.beforeEach(() => { leftUnseen = !isSeen; });
     router.beforeResolve((to, from) => {
         const tile = taken();
         // Another tab, period or filter of one page is the same page. The first page of all comes from nowhere.
-        if (!canMovePages() || from.matched.length === 0 || to.path === from.path) return undefined;
+        if (!canMovePages() || from.matched.length === 0 || to.path === from.path || leftUnseen) return undefined;
         const page = globalThis.document.querySelector('[data-page]');
         named(tile ? page : null, 'none');
         named(tile ?? page, PAGE);
@@ -60,5 +64,10 @@ export function movePages(router) {
             change.ready?.catch(() => {});
         });
     });
-    router.afterEach(() => { nextTick(() => { shown?.(); shown = null; }); });
+    router.afterEach(() => {
+        nextTick(() => { shown?.(); shown = null; });
+        isSeen = false;
+        const { requestAnimationFrame: atTheNext } = globalThis;
+        atTheNext(() => atTheNext(() => { isSeen = true; }));
+    });
 }

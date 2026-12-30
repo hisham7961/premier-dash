@@ -1,15 +1,17 @@
 <script setup>
 /*
- * A reason once, and under it the names of the figures it holds for (`untoldOf`).
+ * A reason once, and under it the names of the figures it holds for (`untoldOf`), with the day they would hold for where `when` says one.
  *
  *     <Untold :groups="untoldOf(items, { t, locale }).untold" />
  */
+import { isolateFigures } from '../figureText.js';
+
 defineProps({ groups: { type: Array, required: true } });
 </script>
 
 <template>
   <dl v-if="groups.length" class="untold">
-    <div v-for="one in groups" :key="one.why"><dt>{{ one.why }}</dt><dd><span v-for="name in one.names" :key="name"><bdi>{{ name }}</bdi></span></dd></div>
+    <div v-for="one in groups" :key="one.why"><dt>{{ one.why }}</dt><dd><span v-for="name in one.names" :key="name"><bdi>{{ name }}</bdi></span><span v-if="one.when">{{ isolateFigures(one.when) }}</span></dd></div>
   </dl>
 </template>
 

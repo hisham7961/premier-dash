@@ -57,13 +57,13 @@ export function tableOf(table, locale, reasons = []) {
     return { id: table.id, title: saidIn(table.title, locale), columns, gone: [...Map.groupBy(gone, ({ key }) => table.rows[0][key].unknown)].map(([code, ones]) => ({ why: said(code), names: ones.map(({ label }) => saidIn(label, locale)) })), rows: table.rows.map((row, at) => ({ ...row, __row: at })) };
 }
 
-/** Each reason once, with the names it holds for; a reason no figure has is said of the part it is about. */
+/** Each reason once, with the names it holds for and the day they would hold for (`day`), where it is one; a reason no figure has is said of the part it is about. */
 export function untoldIn(result, unknown, locale) {
-    const by = new Map();
+    const by = new Map(), days = new Map();
     const add = (why, name) => { if (why) by.set(why, new Set([...(by.get(why) ?? []), ...(name ? [name] : [])])); };
     const words = (why) => (why ? saidIn({ en: why.text, ar: why.text_ar }, locale) : null);
-    unknown.forEach(({ said, label }) => add(words(said), saidIn(label, locale)));
+    unknown.forEach(({ said, label, as_of: at }) => { const why = words(said); add(why, saidIn(label, locale)); if (why) days.set(why, new Set([...(days.get(why) ?? []), at ?? null])); });
     result.unknown.forEach(({ why, part }) => { if (!by.has(words(why))) add(words(why), saidIn(result.parts?.find(({ key }) => key === part)?.title, locale)); });
 
-    return [...by].map(([why, names]) => ({ why, names: [...names] }));
+    return [...by].map(([why, names]) => { const on = [...(days.get(why) ?? [])]; return { why, names: [...names], day: on.length === 1 ? on[0] : null }; });
 }

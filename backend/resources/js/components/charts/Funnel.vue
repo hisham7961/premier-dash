@@ -39,9 +39,9 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
   <ChartFrame v-bind="frameOf(props)" :notes="notes" :table="table" :height="height" :state="state === 'ready' && steps.length === 0 ? 'empty' : state">
     <ol class="steps" :style="toneOf(hue)">
       <template v-for="(row, index) in rows" :key="row.step.key">
-        <li v-if="index > 0" class="steps__between" aria-hidden="true">
+        <li v-if="index > 0" class="steps__between" :class="{ 'is-blank': row.onward === null }" aria-hidden="true">
           <i v-if="row.wide !== null && row.was !== null" :style="{ '--w1': percent(row.was), '--w2': percent(row.wide) }" />
-          <span>{{ row.onward === null ? say.unknown() : isolateFigures(t('chart.kit.ofBefore', { share: say.share(row.onward) })) }}</span>
+          <span v-if="row.onward !== null">{{ isolateFigures(t('chart.kit.ofBefore', { share: say.share(row.onward) })) }}</span>
         </li>
         <li class="steps__one">
           <p><component :is="opens(row.step.to) ? 'router-link' : 'span'" class="steps__name" :to="opens(row.step.to) ?? undefined">{{ isolateFigures(row.step.name) }}</component><strong>{{ say.full(row.step.value) }}</strong><small v-if="row.step.note">{{ isolateFigures(row.step.note) }}</small></p>
@@ -62,6 +62,8 @@ a.steps__name { text-decoration: underline; text-decoration-color: var(--edge); 
 .steps__rail { display: block; block-size: 40px; border-radius: var(--corner-small); background: color-mix(in srgb, var(--ring-rest) 40%, transparent); }
 .steps__rail i { display: block; block-size: 100%; border-radius: var(--corner-small); }
 .steps__between { position: relative; display: flex; align-items: center; block-size: 38px; margin-block-end: 6px; }
+/* Between a step that is known and one that is not there is no share to tell. */
+.steps__between.is-blank { block-size: var(--space-4); margin: 0; }
 /* What stayed behind: the ground narrows from the width of the one to the width of the next. */
 .steps__between i { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--b) 30%, transparent), color-mix(in srgb, var(--b) 8%, transparent)); clip-path: polygon(0 0, var(--w1) 0, var(--w2) 100%, 0 100%); }
 :dir(rtl) > .steps__between i, .steps__between:dir(rtl) i { clip-path: polygon(100% 0, calc(100% - var(--w1)) 0, calc(100% - var(--w2)) 100%, 100% 100%); }

@@ -582,6 +582,107 @@
       }
     }
   },
+  "web:enterprise.file": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What is in this file, does it come in, and who decides that?",
+      "leads": "The file as its own lines: a stroke for each, hatched where it would come in, whole where it did, an outline where it is left out or was taken back, under how many it has and which days they are of",
+      "why": "Ten facts in a grid, a row of counts and six sections under each other became one pair: the counts are the strokes of the lead, and whatever has to be settled, confirmed or given stands on the lime beside it with the act, where before it stood at the foot of the page. A file that is done tells its course there with the way back under it. The table of statements is a chain for each, from balance to balance; lines left out for one reason are one entry; a column that says the same on every line is said once."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.files.file.undoTitle": "The way back stands under the course of the file it undoes; the window names the file, asks why, and says beside its button what goes and what stays",
+      "form:FileDecision": {
+        "words": "What the table does not say itself is filled in on the lime where it is missed, under the sentence that asks for it, with looking again as the act while nothing can be taken in",
+        "looked": "dn2 with changed answers (fi.mjs?given), in both languages"
+      },
+      "filter:FileShape": {
+        "words": "What a line is comes first, each column runs over a thread to its meaning, words are explained under the column they stand in, and what no column says follows with the name",
+        "looked": "dn2 with changed answers (fi.mjs?shape, ?kindless, ?byhand), 1440 and 390"
+      },
+      "form:FormAndEffect": {
+        "words": "Explaining the columns is the whole page while nobody has done it, and no longer one section among others under a list of findings",
+        "looked": "dn2 with changed answers (fi.mjs?shape), and the test that sends it"
+      },
+      "panel:FormAndEffect": {
+        "words": "What is still open leads the panel, then how many of the columns are read as dots, then whose file it is and until when it is kept; on a phone it is a bar with the count of what is open",
+        "looked": "dn2 with changed answers (fi.mjs?shape), opened at 390"
+      },
+      "part:enterprise/files/FileLines": {
+        "words": "The figures of a file and its days lead, with the strokes under them taking the height the decision leaves; on a phone the strokes come before the facts",
+        "looked": "dn2 on files 1, 5 and 6 of company 1, and ten states with changed answers"
+      },
+      "part:enterprise/files/FileStatements": {
+        "words": "A table of six columns became a chain for each statement: whole where the movements come to the closing balance, broken where they do not, dashed where nobody could check",
+        "looked": "dn2 with changed answers (fi.mjs?asks), one, two and three statements"
+      },
+      "part:enterprise/files/FirstLines": {
+        "words": "Left out lines stand before the first ones and are gathered by their reason with their numbers; a column alike on all lines, or empty on all, left the table for one line over it",
+        "looked": "dn2 with changed answers (fi.mjs?asks and ?long)"
+      },
+      "part:marks/Strokes": {
+        "words": "A new drawing in place of the row of counts: one stroke is one line of the paper, so that how much of it is new, there already or left out is seen before a figure is read",
+        "looked": "dn2 on files 1 and 5 of company 1 and with changed answers, up to 184,250 lines"
+      }
+    }
+  },
+  "web:enterprise.files": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What did we bring by hand, how far does each source reach, and which file waits for me?",
+      "leads": "Each source as a lane on common days with its files as long as the days they hold, and beside it the file that waits, on lime",
+      "why": "The two tables of files and of sources became one drawing of days, the source furthest behind first; its bring button is the plus of its lane. The file that waits stands beside it with what is to be brought next under it. The rows say kind and source under the name, taken in is said once, and known and empty tables fold into a line each"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.files.shapes.endTitle": {
+        "words": "It names the table in its title and the kind of its rows under it, and says what stays",
+        "looked": "dn2, from the fold of known tables, the last press of a row, Arabic and dark"
+      },
+      "dialog:enterprise.files.source.open": "Name and kind come first, currency and the time zone of the company after them, already filled in",
+      "dialog:enterprise.files.bring.title": "What it is about, then the file; the kind and the letters are recognised and wait behind one line",
+      "part:enterprise/files/FilesReach": {
+        "words": "The lanes of the sources on the same days: whole is taken in, an outline waits, broken was taken back, a stroke names no days",
+        "looked": "dn2, on the page, narrowed by a press on a lane"
+      },
+      "part:enterprise/files/KnownShapes": "Known tables behind one line with their count, their columns as small pieces and the press to be asked again at the end",
+      "part:enterprise/files/NextFile": {
+        "words": "The file that waits on lime with the way to what it holds, else the source furthest behind; under it what comes after",
+        "looked": "dn2, with one waiting, two waiting, a stopped one and none"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "It is led by the name of the file that waits and by the lanes of days, not by a count; on a phone the count stands under that file"
+      }
+    ]
+  },
+  "web:enterprise.follows": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What does each kind of event set off in this company, and has anybody here changed it?",
+      "leads": "The kinds of event as beads over the three things they can set off and the line of those only written down, each with its count; beside it whether this company chose otherwise, and for which kinds.",
+      "why": "A black band with the number of kinds stood over a register whose effects were sentences. The effects are now the lines of a drawing and the columns of ticks under it, so what sets off much or nothing is seen as a shape. What was changed here is named beside the lead with its way back to the usual, its rows come first and then the gravest, and the severity from which it holds is said once where all agree."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.hub.rules.title@FollowsPage": "Names the kind in its title and how grave it usually is under it, then what follows and from which severity on",
+      "dialog:enterprise.hub.rules.title@FollowsPage~2": "Going back to the usual says that the choice of this company goes; it is opened beside the lead where the changed kinds are named"
+    }
+  },
   "web:enterprise.holders": {
     "rethought": {
       "by": "dn2",
@@ -634,6 +735,50 @@
     "with": {
       "dialog:enterprise.center.keeping.changeTitle": "Names the kind in its title, asks days and reason, and says beside the button that older data is deleted the next night",
       "dialog:enterprise.center.keeping.forgetTitle": "Opens with the way the person is known chosen by the row that was pressed; what goes, what stays and that it is final stand beside the act"
+    }
+  },
+  "web:enterprise.messages": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Do the providers still tell us by themselves, and does anything they tell get lost?",
+      "leads": "Each source that can tell is a lane: how its address stands and its messages as dots on their days, hued by what became of them; beside it what is in the way first.",
+      "why": "The list of addresses and the list of messages were two registers one under the other, both saying nothing on a first day. The addresses became the lanes of the field the messages stand on, what is wrong with one stands under its lane, the acts of an address went behind its round button and the one that is needed now stands on lime. Kind and reason went under the name, state and source are said once where most rows share them, and the drawing narrows the list."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.hub.messages.makeTitle": {
+        "words": "Names the source, says that nothing is registered at the provider from here and that it is shown once, before it is made",
+        "looked": "web-designer, from the lime block with an answer of the tests, 390 dark"
+      },
+      "dialog:enterprise.hub.messages.once.title": {
+        "words": "Where it is entered comes first, then address and secret each with its copy, ticked once had; that it is said once stands above Close, and closing too early turns it into the warning",
+        "looked": "web-designer, after making an address, ar light 1440 and en dark 390"
+      },
+      "dialog:enterprise.hub.messages.secretFirstTitle": {
+        "words": "The first secret of an address is entered and no longer called a change; only a later one asks whether somebody knows the one before",
+        "looked": "web-designer, by Enter the secret on lime, ar light 1440"
+      },
+      "dialog:useDoors.move": {
+        "words": "Pausing, opening again and closing for good say what follows for messages and for the reading by rhythm; closing alone is in the colour of danger",
+        "looked": "web-designer, the test of the page presses Pause behind More"
+      },
+      "dialog:enterprise.hub.messages.againTitle": {
+        "words": "Names the message and its source under the title, for its row lies under the window; one field, why",
+        "looked": "web-designer, from the row that was set aside, ar dark 1440"
+      },
+      "part:enterprise/hub/DoorList": "The lanes of the field with the plug of an address, what it tells of, and what was turned away under it",
+      "part:enterprise/hub/EnterThere": {
+        "words": "The window that says address and secret once, in the order they are entered",
+        "looked": "web-designer, after making an address"
+      },
+      "part:enterprise/hub/NextAtDoors": {
+        "words": "A secret that is missing, messages set aside, turned away, a provider gone quiet, an address that could be made: the first with its step, the rest as lines",
+        "looked": "web-designer, in five states with answers of the tests"
+      }
     }
   },
   "web:enterprise.provider": {

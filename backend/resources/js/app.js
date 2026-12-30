@@ -18,7 +18,8 @@ import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
 import { readerScopedPlugin } from './stores/readerScoped.js';
 import { listen as listenForFaults } from './platform/reporter.js';
-import { openAnew, openAnewWhereCodeIsGone } from './platform/pageCode.js';
+import { getToken } from './api/client.js';
+import { codeComes, codeComesWithThePress, openAnew, openAnewWhereCodeIsGone } from './platform/pageCode.js';
 import { lettersCome } from './lib/letters.js';
 import { movePages } from './lib/pageMotion.js';
 
@@ -48,6 +49,9 @@ applyDocumentLocale();
 // Before the first address is opened, whose code can be gone as well.
 openAnewWhereCodeIsGone(router);
 movePages(router);
+// Whoever comes signed in opens the page of the address: its code comes beside the answer to who that is, and not after it.
+if (getToken()) codeComes(router.resolve(location.pathname + location.search));
+codeComesWithThePress(router);
 
 whereWordsAreMissing(() => ui.toast(t('app.wordsNotLoaded'), 'danger'));
 

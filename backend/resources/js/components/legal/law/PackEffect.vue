@@ -10,7 +10,7 @@ import { computed, ref } from 'vue';
 import CostOfChange from './CostOfChange.vue';
 import FigureValue from '../../FigureValue.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
@@ -29,6 +29,7 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     pack: { type: Number, required: true },
     version: { type: Number, required: true },
+    wide: { type: Number, default: 12 },
 });
 
 const TONES = { begins: 'warning', becomes_unknown: 'warning', withheld: 'warning', date_moves: 'info', on_other_terms: 'info' };
@@ -72,10 +73,11 @@ const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.law.effect')" :subtitle="t('legal.law.effectNote')">
-    <UiButton v-if="!looked" size="sm" @click="look">{{ t('legal.law.effectAsk') }}</UiButton>
-    <NothingYet v-else-if="asked.length === 0" :text="t('legal.frame.noEntity')" />
-    <ResourceState v-else :resource="found" :rows="3">
+  <Tile :title="t('legal.law.effect')" :wide="wide" class="flat">
+    <p class="looked">{{ t('legal.law.effectNote') }}</p>
+    <template v-if="!looked" #foot><UiButton size="sm" @click="look">{{ t('legal.law.effectAsk') }}</UiButton></template>
+    <NothingYet v-if="looked && asked.length === 0" :text="t('legal.frame.noEntity')" />
+    <ResourceState v-else-if="looked" :resource="found" :rows="3">
       <p class="looked">{{ isolateFigures(lookedAt > 0 ? tn('legal.law.effectLooked', lookedAt) : t('legal.law.effectNobody')) }}</p>
       <section v-for="one in rows" :key="one.key" class="one">
         <h3><bdi>{{ one.name }}</bdi></h3>
@@ -92,15 +94,16 @@ const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
       </section>
       <NothingYet v-if="rows.length === 0" :text="t('legal.law.effectNone')" />
     </ResourceState>
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>
+.flat { --table-ground: transparent; --table-inset: 0px; }
 .looked { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .one + .one { margin-block-start: var(--space-3); }
-.one h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.one h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--text); }
 .came { margin-block-start: var(--space-2); }
-.money { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin: 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.money { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .money strong { color: var(--text); }
-.why { margin: 0 var(--space-1); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.why { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>
