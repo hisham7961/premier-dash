@@ -129,5 +129,5 @@ defineExpose({ add, dialog });
 /* Under the paper what is known of it is a strip of two facts to a line, and not a column of one. */
 @container (max-width: 59.99rem) { .paper__about :deep(.facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); } .paper__about :deep(.facts__row) { grid-template-columns: minmax(0, 1fr); align-content: start; } }
 /* On a page of its own what is known of it stands beside the paper. */
-@container (min-width: 60rem) { .paper__in { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto auto 1fr; } .paper__about { grid-column: 2; grid-row: 1 / 4; } }
+@container (min-width: 60rem) { .paper__in { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto auto 1fr; } .paper__about { grid-column: 2; grid-row: 1 / 4; align-self: start; } }
 </style>

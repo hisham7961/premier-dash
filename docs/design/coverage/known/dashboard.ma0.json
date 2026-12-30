@@ -18,7 +18,7 @@
     },
     {
       "page": "InsightsScreen",
-      "what": "^\"(كيف تقرّر هذا|للمتابعة|احفظ|استبعِد|How this was decided|Follow up|Save|Dismiss)\", \\d+ times before and \\d+ now",
+      "what": "^\"(كيف تقرّر هذا|للمتابعة|احفظ|استبعِد|How this was decided|Follow up|Save|Dismiss)\"",
       "why": "The three answers and how it was decided stand on the finding that leads, and on each of the others once its row is opened."
     },
     {
@@ -30,11 +30,6 @@
       "page": "SearchScreen|DashboardsScreen|ReportsScreen|TargetsScreen|InsightsScreen|DefinitionsScreen|ExportsScreen|SubscriptionsScreen",
       "what": "^GET /(customers/payment-behaviour|analytics/metrics|analytics/dimensions)\\?companies\\[\\]=1|^POST /analytics/query$",
       "why": "Asked by the places of the bar, which stand built behind every page opened from the menu: the slowest payers of the finance place and the ranking of the sales place ask once the reader comes to them, and no longer while another page is read. This page never asked them itself."
-    },
-    {
-      "page": "SearchScreen",
-      "what": "^/SearchScreen$",
-      "why": "The search stands behind the round button of every head and in the menu, and the page is the same in every window."
     },
     {
       "page": "DashboardScreen|DashboardsScreen|ReportsScreen|DefinitionsScreen|InsightsScreen|ExportsScreen|SubscriptionsScreen",
@@ -207,7 +202,7 @@
     },
     {
       "page": "StatisticsScreen",
-      "what": "^\"(?:المبيعات|المنتجات|العلامات والفئات|العملاء|المالية|المخزون|التوزيع الجغرافي)\" \\(button\\)|\" is \"(?:موضوع الإحصاء|طريقة عرض الضريبة)|\"(?:بدون الضريبة|شاملاً الضريبة|الضريبة فقط|تفصيل كامل)\", \\d+ times|^\"(?:المبيعات|المنتجات|العلامات والفئات|العملاء|المالية|المخزون|التوزيع الجغرافي)\" is \"",
+      "what": "^\"(?:المبيعات|المنتجات|العلامات والفئات|العملاء|المالية|المخزون|التوزيع الجغرافي)\" \\(button\\)|\" is \"(?:موضوع الإحصاء|طريقة عرض الضريبة)|\"(?:بدون الضريبة|شاملاً الضريبة|الضريبة فقط|تفصيل كامل)\"|^\"(?:المبيعات|المنتجات|العلامات والفئات|العملاء|المالية|المخزون|التوزيع الجغرافي)\" is \"",
       "why": "Which subject and which tax are two picks in one line over the figure, each opening a sheet with every choice and a line on what it holds."
     },
     {
@@ -282,7 +277,7 @@
     },
     {
       "page": "StatisticsScreen",
-      "what": "^\"(?:بدون الضريبة|شاملاً الضريبة|الضريبة فقط|تفصيل كامل)\", ",
+      "what": "^\"(?:بدون الضريبة|شاملاً الضريبة|الضريبة فقط|تفصيل كامل)\"",
       "why": "With or without tax is chosen in one sheet from the line over the figure; the same choice no longer stands a second time beside it."
     },
     {
@@ -290,6 +285,27 @@
       "what": "^(?:التجديدات|العملاء)$",
       "after": "^النمو",
       "why": "The four tabs became one page; how many renewals and customers stand with the figure that falls due, and are not said again where nothing does."
+    },
+    {
+      "page": "^(?:InsightsScreen|DashboardsScreen)$",
+      "what": "^(?:405 \"HTTP\"|HTTP #)$",
+      "why": "The number of a protocol is no word for a reader. A refusal the server gives no words for is said in words of the app, with what can be done."
+    },
+    {
+      "page": "^InsightsScreen$",
+      "what": ".",
+      "after": "^الشركات المعروضة",
+      "why": "In another currency too the finding that leads stands whole and each of the others is a row that says what it is about and opens to its sentence, its figures and its answers. The sheet of company, days and tax asks once it is confirmed, and there the walk opens none of the rows."
+    },
+    {
+      "page": "^InsightsScreen$",
+      "what": "^(?:نسبة التحصيل|آخر طلب|أول طلب|عدد الطلبات|الأيام منذ ذلك|الفاصل المعتاد بالأيام|فواصل فائتة|Days since|Usual gap \\(days\\)|Gaps missed)",
+      "why": "What a late customer's finding rests on, the last order, the usual gap and the gaps missed, stands in that finding, which opens from its row."
+    },
+    {
+      "page": "^InsightsScreen$",
+      "what": "^GET /(?:dashboard|sales|finance|inventory)\\?.*currency=AED",
+      "why": "The places behind an opened page wait with their questions until the reader comes back to them; the findings themselves are asked for in the new currency."
     }
   ]
 }

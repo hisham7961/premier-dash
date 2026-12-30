@@ -70,17 +70,18 @@ const notes = computed(() => {
 <template>
   <div v-if="rows.length > 0 || notes.length > 0">
     <component :is="leads ? Tile : Sheet" v-if="rows.length > 0" v-bind="leads ? { rank: 'lead', wide: 12 } : { notes: [t('legal.frame.eachCompanyNote')] }" :title="t('legal.frame.eachCompany')">
-      <p v-if="leads" class="quiet note">{{ t('legal.frame.eachCompanyNote') }}</p>
+      <p v-if="leads" class="quiet each">{{ t('legal.frame.eachCompanyNote') }}</p>
       <DataTable v-if="having.length > 0" :columns="columns" :rows="having">
         <template #cell-name="{ row }"><router-link :to="only(row)" class="name"><bdi>{{ row.name }}</bdi></router-link></template>
         <template v-for="figure in figures" :key="figure.key" #[`cell-${figure.key}`]="{ row, value }">
           <span v-if="counted(value) === null" class="quiet">{{ t('legal.frame.notCounted') }}</span>
           <router-link v-else-if="value > 0 && figure.opens" :to="only(row, figure.opens)" class="count" :class="figure.tone ? `count--${figure.tone}` : null">{{ counted(value) }}</router-link>
           <span v-else :class="value > 0 ? ['count', figure.tone ? `count--${figure.tone}` : null] : 'quiet'">{{ counted(value) }}</span>
-          <i v-if="value > 0" class="long" aria-hidden="true"><i :class="`hue-${HUES[figure.tone] ?? 'sky'}`" :style="{ inlineSize: `${(value / most[figure.key]) * 100}%` }" /></i>
+          <!-- A line says how one company stands to the next: of one alone it says nothing. -->
+          <i v-if="value > 0 && having.length > 1" class="long" aria-hidden="true"><i :class="`hue-${HUES[figure.tone] ?? 'sky'}`" :style="{ inlineSize: `${(value / most[figure.key]) * 100}%` }" /></i>
         </template>
       </DataTable>
-      <p v-if="nowhere.length > 0" class="quiet note note--under"><template v-for="(one, index) in nowhere" :key="one">{{ index > 0 ? ' ' : '' }}{{ one }}</template></p>
+      <p v-if="nowhere.length > 0" class="quiet each each--under"><template v-for="(one, index) in nowhere" :key="one">{{ index > 0 ? ' ' : '' }}{{ one }}</template></p>
       <NoneIn :label="t('legal.frame.noneIn')" :rows="without.map((row) => ({ key: row.id, name: row.name, to: only(row) }))" />
     </component>
     <ListNotes :notes="notes" />
@@ -94,8 +95,8 @@ const notes = computed(() => {
 .count--danger { color: var(--critical); }
 .count--warning { color: var(--watch); }
 .quiet { color: var(--text-2); }
-.note { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); }
-.note--under { margin: var(--space-3) 0 0; }
+.each { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); }
+.each--under { margin: var(--space-3) 0 0; }
 .long { display: block; inline-size: 100%; min-inline-size: 4rem; block-size: var(--space-2); margin-block-start: var(--space-1); }
 .long i { display: block; block-size: 100%; margin-inline-start: auto; border-radius: var(--corner-mark); background: var(--hue); }
 </style>

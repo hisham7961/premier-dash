@@ -2,11 +2,6 @@
   "renamed": [],
   "reasons": [
     {
-      "page": "PaymentsScreen",
-      "what": "^/PaymentsScreen$",
-      "why": "The payments stand in the menu and behind the collections of the finance page, in every window alike."
-    },
-    {
       "page": "CashFlowScreen",
       "what": "مبالغ يتوقعها أحدهم|^Amounts somebody expects",
       "why": "Where nothing is planned yet, one paragraph says what can be planned and what these amounts are; with a plan the sentence stands over the list as before."
@@ -50,7 +45,7 @@
     },
     {
       "page": "CashFlowScreen",
-      "what": "^\\d+ figures called \"Closing with assumptions|^Money somebody expects|^Mirrored ",
+      "what": "\"Closing with assumptions\"|^\\d+ figures called \"Closing with assumptions|^Money somebody expects|^Mirrored ",
       "why": "What a planned amount does to a balance stands in the week it falls into; what these amounts are is said once; how old the copy is stands once on the page."
     },
     {
@@ -74,6 +69,21 @@
       "page": "^PaymentsScreen$",
       "what": "(?:مقبوضة|Received)(?:$|\"|،|,)",
       "why": "The collections lead the page, and a payment that came in is the usual row of it and carries no word. One that went out says so beside its amount."
+    },
+    {
+      "page": "^PaymentsScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"|^the link to /RecordDetailScreen was called \"",
+      "why": "Whom the money came from leads the row, with the number and the day under it. A day of the year that runs is written without its year; one of another year keeps it. A payment that went through is the usual one and has no word; one still in process says so."
+    },
+    {
+      "page": "^PaymentsScreen$",
+      "what": "\"نتيجة\"|^# نتيجة$",
+      "why": "How many there are is said in the head of the rows, with how many of them are read: 25 of 381 payments."
+    },
+    {
+      "page": "^PaymentsScreen$",
+      "what": "^POST /analytics/query$|^GET /(?:customers/payment-behaviour|analytics/metrics|analytics/dimensions)\\?companies\\[\\]=1",
+      "why": "Asked by the places of the bar that stand built behind the page; they ask now once the reader comes to them."
     }
   ]
 }

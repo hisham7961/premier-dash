@@ -4,7 +4,7 @@
  */
 import { filings as api } from '../api/endpoints.js';
 import { answered } from '../lib/filings.js';
-import { inLocale } from '../lib/bilingual.js';
+import { inLocale, inOneLine } from '../lib/bilingual.js';
 import { useI18n } from '../i18n/index.js';
 
 /** A field of a form, as the box that takes its answer. */
@@ -14,6 +14,9 @@ const BOXES = { money: 'number', number: 'number', date: 'date', text: 'text' };
 export function useFilingActs(one) {
     const { t, locale } = useI18n();
     const word = (stage, act) => t(`legal.filing.signing.${act}${stage === 'review' ? 'Review' : 'Approval'}`);
+
+    /** Which filing it is done to, under the name of the act: a signature says what it is under. */
+    const its = () => inOneLine(['obligation', 'legal_entity', 'period'].map((key) => inLocale(one(), key, locale.value)), locale.value);
 
     return {
         word,
@@ -36,6 +39,7 @@ export function useFilingActs(one) {
 
         ask: (stage) => ({
             title: word(stage, 'ask'),
+            about: its(),
             action: word(stage, 'ask'),
             said: t('legal.filing.signing.askedSaid'),
             body: t(`legal.filing.signing.${stage}Asked`),
@@ -44,6 +48,7 @@ export function useFilingActs(one) {
 
         sign: (stage) => ({
             title: word(stage, 'do'),
+            about: its(),
             action: word(stage, 'do'),
             body: t(`legal.filing.signing.${stage}Body`),
             fields: [
@@ -55,6 +60,7 @@ export function useFilingActs(one) {
 
         sendBack: (stage) => ({
             title: t('legal.filing.signing.sendBack'),
+            about: its(),
             action: t('legal.filing.signing.sendBack'),
             body: t('legal.filing.signing.sendBackBody'),
             fields: [{ key: 'note', type: 'long', label: t('legal.filing.signing.whyBack'), required: true }],

@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { legalChoices, legalEntities, estimate, money, unavailable } from '../../testing/legal.mjs';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 
 const KUWAIT = { id: 1, code: 'KW', level: 'country', country_code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
@@ -398,8 +399,9 @@ const LOAN = '/legal/entities/1/arrangements/12';
 test('an agreement says what it lacks, what it came to and how, and the other side’s file does not make up for ours', async () => {
     const text = await read('/agreements/12', { [LOAN]: { data: loan(), meta: note } });
 
-    // What it came to stands in the head beside what stands behind it, and what was agreed beside the papers.
-    inOrder(text, 'Interest for the period', '1,134.247', 'Estimate', 'What stands behind it', 'Something is missing', 'There is no signed agreement on file.', 'Still owed at the end', '100,000.000 KWD');
+    // What it came to stands in the head beside what stands behind it, what it lacks once beside the act that mends it, and what was agreed beside the papers.
+    inOrder(text, 'Interest for the period', '1,134.247', 'Estimate', 'What stands behind it', 'Something is missing', 'Still owed at the end', '100,000.000 KWD', 'What it lacks', 'There is no signed agreement on file.', 'Attach a proof');
+    assert.equal(times(text, 'There is no signed agreement on file.'), 1);
     inOrder(text, 'What it came to', 'Simple interest at 4.5% a year.', '92');
     inOrder(text, 'What was agreed', '4.5%', 'Actual days over 365');
     inOrder(text, 'What proves it', 'Signed agreement', 'Not on file', 'Attached from the other side, which is not open to you.');
@@ -579,6 +581,20 @@ test('a pricing file explains what the books hold, and what nobody stated is sai
     const text = await read('/transfer-pricing/21', { [`${FILES}/21`]: wholeFile() });
     inOrder(text, 'Goods with Second Trading FZ', 'A draft', 'Drawn up by Owner on Dec 20, 2026.');
     inOrder(text, 'Result tested', '22.5%', 'Conclusion', 'Not stated', '18% to 26%', 'Resale price', 'Side tested', 'Not stated', 'A file for related prices', 'A file is required', 'INV/SYN/51', '3,000.000');
+});
+
+test('a row that opens on a phone goes by the name the page draws, though no field of it is called so', async () => {
+    const isSmall = useNarrow('row');
+    isSmall.value = true;
+    try {
+        await read('/transfer-pricing', { [FILES]: { data: [file()], meta: note } }, {}, async (page) => {
+            const names = page.all('td').filter((cell) => String(cell.props.class ?? '').includes('td--name')).map((cell) => cell.text());
+            assert.equal(names.length, 1);
+            inOrder(names[0], 'Goods', 'Second Trading FZ');
+        });
+    } finally {
+        isSmall.value = false;
+    }
 });
 
 /* Whoever typed the name of an agreement often named the other side in it. */

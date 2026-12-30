@@ -30,6 +30,8 @@ const props = defineProps({
     of: { type: Object, required: true },
     currency: { type: String, default: '' },
     mayRecord: { type: Boolean, default: false },
+    /** Why a place is open, where the page leads with it: it is not said a second time in its row. */
+    led: { type: String, default: null },
 });
 const emit = defineEmits(['changed']);
 
@@ -60,7 +62,7 @@ const rows = computed(() => props.places.map((place) => {
         place,
         name: nameOf(place),
         about: [
-            ...(place.rule === null ? [place.is_open ? { text: why, tone: 'danger' } : why] : [
+            ...(place.rule === null ? [place.is_open ? why !== props.led && { text: why, tone: 'danger' } : why] : [
                 word('under', { rule: inLocale(place.rule, 'title', locale.value) }),
                 said(place.rule.says, locale.value),
                 place.rule.counts && word('places.counted', { what: said(place.rule.counts, locale.value) }),

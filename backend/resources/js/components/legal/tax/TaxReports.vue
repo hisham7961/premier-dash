@@ -34,7 +34,7 @@ const reasons = computed(() => eachSentenceOnce(reports.value.filter(({ availabl
 
 <template>
   <OptionalSection :title="t('legal.tax.reports.title')" :subtitle="t('legal.tax.reports.body')" :resource="catalogue" :count="reports.length">
-    <template v-if="books.length > 1" #actions><BookPicker :books="books" :book="book" @choose="choose" /></template>
+    <template v-if="books.length > 1" #actions><BookPicker in-place :books="books" :book="book" @choose="choose" /></template>
     <ul v-if="ready.length > 0" class="ready">
       <li v-for="report in ready" :key="report.id"><OpenableName :to="{ name: 'reports', query: { report: report.id } }" @click="readInReports(period)">{{ inLocale(report, 'label', locale) }}</OpenableName></li>
     </ul>

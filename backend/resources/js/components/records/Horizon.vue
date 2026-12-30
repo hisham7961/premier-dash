@@ -45,8 +45,8 @@ const more = (one) => (one.way ? { to: one.way } : props.picks ? { type: 'button
 
 <style scoped>
 .hor { container-type: inline-size; display: flex; align-items: stretch; gap: var(--space-2); block-size: 100%; min-block-size: 150px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
-.hor__one { flex: 1 1 0; min-inline-size: 0; max-inline-size: 84px; transition: opacity var(--time-quick) var(--spring); }
-.hor__one.is-quiet { opacity: 0.55; }
+.hor__one { flex: 1 1 0; min-inline-size: 0; max-inline-size: 84px; }
+.hor__one.is-quiet .hor__mark { opacity: 0.45; }
 .hor__way { position: relative; display: flex; flex-direction: column; justify-content: flex-end; inline-size: 100%; block-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; text-decoration: none; }
 button.hor__way, a.hor__way { cursor: pointer; }
 .hor__way:focus-visible { outline-offset: 3px; border-radius: var(--corner-small); }

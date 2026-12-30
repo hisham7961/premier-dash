@@ -72,6 +72,14 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
 
 What is not whole in each run is the frame: its buttons, its menu and the counts in it.
 
+## What holds since the last look at these pages
+
+- A record that is missing or withheld has no head: `RecordState` says so as the page itself, and the note on whose books are read is not shown with it.
+- `RecordHead` and `RecordLead` take `standsHigh`: the corner stands at the top beside the name, and a wide table below it has the whole width (a related party).
+- `FigureStrip` on a piece lies on the ground of the piece. `ParticularsSection` takes `rank`, and is white while a company is being added.
+- The list of data rooms over all companies comes without the day it is; the page then takes the day of the business from `lib/legalRisk.js`.
+- In `known/` the reason for the forms of a company names its boxes one by one. A box that is not named there is a loss.
+
 ## How to work here
 
 - `node design/rewrite.mjs PATH…` takes paths named from `resources/js`. Without a path it rewrites files of other pieces: never run it bare.

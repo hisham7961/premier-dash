@@ -85,13 +85,16 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
   <LegalPage :title="title" :record="act ? t(`legal.governance.kind.${act.kind}`) : t('legal.change.decision')" whose>
     <RecordState :resource="decision" :title="t('legal.decision.notHere')" :body="t('legal.decision.notHereBody')">
       <RecordLead
-        :label="t(isDraft ? 'legal.decision.whatDraft' : act.decided_on ? 'legal.governance.decidedOn' : 'legal.decision.what')"
+        :label="t(act.decided_on ? 'legal.governance.decidedOn' : isDraft ? 'legal.decision.whatDraft' : 'legal.decision.what')"
         :statement="whenDecided(act, words) ?? t(`legal.governance.kind.${act.kind}`)"
         :large="Boolean(act.decided_on)"
         :standing-title="chip.label"
         :stands-in="needsYou ? 'lime' : HUES[chip.tone]"
       >
-        <template #facts><FactGrid :facts="[...about.filter(({ key }) => key !== 'on' || !act.decided_on), ...details.filter(({ value }) => !Array.isArray(value))]" /></template>
+        <template #facts>
+          <h2 v-if="isDraft && act.decided_on" class="card__title">{{ t('legal.decision.whatDraft') }}</h2>
+          <FactGrid :facts="[...about.filter(({ key }) => key !== 'on' || !act.decided_on), ...details.filter(({ value }) => !Array.isArray(value))]" />
+        </template>
         <template v-if="lines.length > 0 || act.masked" #default>
           <template v-for="list in lines" :key="list.key">
             <h3 class="card__title">{{ list.label }}</h3>
@@ -113,7 +116,9 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
               <UiButton variant="ghost" @click="acts.discard(act)">{{ t('legal.decision.discard') }}</UiButton>
             </template>
             <template v-else-if="stands">
-              <UiButton v-if="canReplace" variant="primary" @click="acts.markReplaced(act)">{{ t('legal.decision.replaced.action') }}</UiButton>
+              <!-- Until the authority has entered it, its answer is what is waited for, so it is entered where that is said. -->
+              <UiButton v-if="chip.tone === 'warning'" variant="primary" :loading="dialog.opening.value === 'attest'" @click="acts.askToAttest(act)">{{ t('legal.decision.proof.add') }}</UiButton>
+              <UiButton v-if="canReplace" :variant="chip.tone === 'warning' ? 'secondary' : 'primary'" @click="acts.markReplaced(act)">{{ t('legal.decision.replaced.action') }}</UiButton>
               <UiButton v-if="canLead" :loading="dialog.opening.value === 'led'" @click="acts.ledTo(act)">{{ t('legal.decision.led.title') }}</UiButton>
               <UiButton v-if="act.kind === 'shareholder_meeting'" @click="acts.draft(null, { authorising_act_id: act.id, decision_mode: 'meeting', decided_on: act.decided_on, decided_by_body: act.decided_by_body })">{{ t('legal.decision.resolution') }}</UiButton>
               <UiButton v-if="!act.masked" @click="acts.replace(act)">{{ t('legal.decision.replace') }}</UiButton>

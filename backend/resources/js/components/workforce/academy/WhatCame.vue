@@ -46,16 +46,19 @@ const shareOf = ({ size }) => (size === null || most.value === 0 ? 0 : Math.max(
 <style scoped>
 .came { container-type: inline-size; display: grid; gap: var(--space-4); }
 .came dl, .came dd { margin: 0; }
-.came__bars { display: grid; gap: var(--space-3); }
+/* The figures share one column, else a longer one would shorten its own way and the bars would stand on different scales. */
+.came__bars { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7.5rem, auto); gap: var(--space-3) var(--space-4); }
+.came__bars > div, .came__bars dd { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.came__bars dt { grid-column: 1 / -1; }
 .came dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.came__bars dd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7.5rem, auto); align-items: center; gap: var(--space-4); }
 .came__way { display: block; block-size: 34px; }
 .came bdi { font-size: var(--type-3); font-weight: var(--weight-name); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.came__bars bdi, .brief bdi { justify-self: end; }
 .came__none { font-size: var(--type-1); color: var(--text-3); }
 .came__apart bdi { font-size: var(--figure-middle); font-weight: var(--weight-lead); }
-@container (min-width: 44rem) { .came__bars > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; } }
-.brief { display: grid; gap: var(--space-1); font-size: var(--type-0); color: var(--text-3); }
-.brief__one { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(5rem, auto); align-items: center; gap: var(--space-2); }
+@container (min-width: 44rem) { .came__bars { grid-template-columns: 7rem minmax(0, 1fr) minmax(7.5rem, auto); } .came__bars dt { grid-column: 1; } .came__bars dd { grid-column: 2 / -1; } }
+.brief { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(5rem, auto); gap: var(--space-1) var(--space-2); font-size: var(--type-0); color: var(--text-3); }
+.brief__one { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
 .brief__way { display: block; block-size: 10px; }
 .brief bdi { color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>

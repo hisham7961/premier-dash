@@ -75,6 +75,8 @@ if (props.record) useWindowName(() => [tabShown.value, props.title, props.record
 /* A record read for one answer has its name on the piece that answers (`RecordLead`), which takes the head over while it stands. */
 const slots = useSlots();
 const heads = ref(0);
+/** There is no such record here: nothing is said of its figures either. */
+const isNone = ref(false);
 provide('record.head', reactive({
     kind: computed(() => props.record),
     name: computed(() => props.title),
@@ -85,6 +87,7 @@ provide('record.head', reactive({
 
         return () => { heads.value -= 1; };
     },
+    none(is) { isNone.value = is; },
 }));
 const directory = useLegalEntityStore();
 const route = useRoute();
@@ -165,7 +168,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
       <template v-else>
         <slot />
         <!-- A record has no line under its name, so whose books its figures come from stands under them. -->
-        <NoteLine v-if="record && now.length + usual.length > 0" :notes="[...now, ...usual]" />
+        <NoteLine v-if="record && !isNone && now.length + usual.length > 0" :notes="[...now, ...usual]" />
         <WhatItNeeds v-if="saysWhatItNeeds" :part="part.key" />
       </template>
     </template>
@@ -174,7 +177,8 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 
 <style scoped>
 /* The sentence belongs to the name above it, and the act of the page stands at the end of its line. */
-.named { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: calc(-1 * var(--space-2)); }
+.named { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.named:has(.named__line, .head__subtitle) { margin-block-start: calc(-1 * var(--space-2)); }
 .named:not(:has(.named__line, .head__subtitle, .head__side *)) { display: none; }
 .named__line { flex: 1 1 320px; }
 .choices {
