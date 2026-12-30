@@ -1,7 +1,7 @@
 export default {
     pages: { approvals: 'الاعتمادات', approval: 'طلب اعتماد', governance: 'ما يجوز للموظفين', emergency: 'الإيقاف والطوارئ', trail: 'سجل الإجراءات' },
     classes: { public: 'عامة', internal: 'داخلية', confidential: 'سرية', restricted: 'مقيّدة' },
-    approvals: {
+    approvals: { oldest: 'أقدمها منذ {day}',
         next: 'ما يليه', subtitle: 'كل طلبات هذا المكتب وشركاته، أينما كان البت فيها.',
         mine: 'بانتظار قرارك', mineNone: 'لا شيء هنا بانتظار قرارك.',
         beyond: { one: 'وطلب آخر بانتظار قرارك.', two: 'وطلبان آخران بانتظار قرارك.', few: 'و{n} طلبات أخرى بانتظار قرارك.', many: 'و{n} طلباً آخر بانتظار قرارك.', other: 'و{n} طلب آخر بانتظار قرارك.' },
