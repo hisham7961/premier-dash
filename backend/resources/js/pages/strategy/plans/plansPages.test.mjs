@@ -191,6 +191,15 @@ test('ways beside one another are not ranked, and the choice stands in the addre
     assert.equal(page.where().query.compare, undefined);
 });
 
+test('to compare keeps nothing, and nothing says that it was saved', async () => {
+    const page = await open('plans?compare=1,2');
+    await page.click('Compare plans');
+    has(page.text(), ['Lay plans side by side']);
+    await page.click('Compare plans');
+    assert.doesNotMatch(page.text(), /Lay plans side by side/);
+    assert.deepEqual(page.toasts(), []);
+});
+
 test('a share nobody published is drawn as standing in for one, and without any share it says why', async () => {
     has((await open('analyses/4')).text(), ['Published share', 'Stands in for a share', 'This is no market share. It stands in for one:', 'What our own books say']);
     const none = structuredClone(fixture('analyses-4'));

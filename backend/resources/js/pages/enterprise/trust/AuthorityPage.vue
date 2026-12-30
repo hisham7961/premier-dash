@@ -78,7 +78,7 @@ const targets = computed(() => (expected.data.value?.data ?? []).map((one) => ({
 const looked = ref(null);
 const dialog = useDialog(() => { looked.value = null; answer.load(); expected.load(); });
 const change = (fact) => dialog.ask({
-    title: word('changeTitle'), action: word('showChange'), body: word('changeMeans'), after: () => {},
+    title: word('changeTitle'), action: word('showChange'), said: null, body: word('changeMeans'), after: () => {},
     held: { origins: (fact.now?.origins ?? []).map(({ value }) => value) },
     fields: [
         { key: 'origins', type: 'several', label: word('sources'), wide: true, options: fact.choices.map(({ value, title }) => ({ value, label: say(title) })) },
