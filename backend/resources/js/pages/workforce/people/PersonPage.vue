@@ -72,6 +72,9 @@ const facts = computed(() => [
 const lines = computed(() => [['answersFor', one.value.answers_for], ['assistants', one.value.assistants ?? []], ['manages', [...one.value.manages, ...one.value.manages_people]], ['reviews', one.value.reviews]].filter(([, list]) => list.length > 0));
 /** Whoever works with many has them in a piece of their own, as wide as the page; their part here grips into the lead instead. */
 const isCrowd = computed(() => facts.value.length > 0 && lines.value.reduce((sum, [, list]) => sum + list.length, 0) > 8);
+/** The lead says that nothing is in their hands, so there is no empty list for it. */
+const hasWork = computed(() => one.value.in_hand > 0 || one.value.open_orders > 0);
+const tellsAbout = computed(() => facts.value.length > 0 && lines.value.length > 0 && !isCrowd.value);
 </script>
 
 <template>
@@ -98,10 +101,10 @@ const isCrowd = computed(() => facts.value.length > 0 && lines.value.reduce((sum
     <Tile v-if="isCrowd" class="crowd" :title="word('withThem')">
       <section v-for="[key, list] in lines" :key="key" class="line"><h3>{{ word(key) }}</h3><ul><li v-for="who in list" :key="who.id"><WhoLine :who="{ ...whoOf(who), department: null, department_ar: null }" :size="40" /></li></ul></section>
     </Tile>
-    <div class="two" :class="{ 'two--even': !one.may_approve }">
-      <div class="two__column">
-        <WorkPart :key="one.open_orders" :who="`u${user}`" words="person" />
-        <WorkforceRegion v-if="facts.length > 0 && lines.length > 0 && !isCrowd" :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
+    <div v-if="hasWork || tellsAbout || one.may_approve" class="two" :class="{ 'two--even': !one.may_approve || !(hasWork || tellsAbout) }">
+      <div v-if="hasWork || tellsAbout" class="two__column">
+        <WorkPart v-if="hasWork" :key="one.open_orders" :who="`u${user}`" words="person" />
+        <WorkforceRegion v-if="tellsAbout" :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
       </div>
       <MayApprove v-if="one.may_approve" :list="one.may_approve" :you="one.is_you" />
     </div>

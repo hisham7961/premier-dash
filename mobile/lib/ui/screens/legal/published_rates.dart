@@ -24,6 +24,7 @@ import 'choosing.dart';
 import 'common_asks.dart';
 import 'compliance_pieces.dart' show FirstFew, FootButton, RowTile, RowsCard;
 import 'paper_pieces.dart';
+import 'place_parts.dart';
 import 'source_pieces.dart';
 import 'source_screen.dart';
 
@@ -100,16 +101,21 @@ class _PublishedRatesState extends State<PublishedRates> {
       // With nothing to read and nobody to write it, there is nothing here to know.
       if (lists.isEmpty && !widget.desk.keepsSources) return const SizedBox.shrink();
 
-      return RowsCard(
-        title: strings('legal.place.rates.title'),
-        note: strings('legal.place.rates.subtitle'),
-        empty: strings('legal.place.rates.none'),
-        rows: [for (final list in lists) _list(context, strings, list)],
-        foot: [
-          if (_pages < ((mapOf(answer['meta'])['pages'] as num?)?.toInt() ?? 1))
-            FootButton(strings('app.more'), () => setState(() => _pages++)),
-          if (widget.desk.keepsSources) ActRow([_record(context, strings)], done: _done),
-        ],
+      return PartOfPlace(
+        name: strings('legal.place.rates.title'),
+        stands: lists.isEmpty ? strings('legal.place.nothingHeld') : _nameOf(strings, lists.first),
+        isOpen: lists.any((list) => mapOf(list['state'])['code'] == 'proposed'),
+        child: RowsCard(
+          title: null,
+          note: strings('legal.place.rates.subtitle'),
+          empty: strings('legal.place.rates.none'),
+          rows: [for (final list in lists) _list(context, strings, list)],
+          foot: [
+            if (_pages < ((mapOf(answer['meta'])['pages'] as num?)?.toInt() ?? 1))
+              FootButton(strings('app.more'), () => setState(() => _pages++)),
+            if (widget.desk.keepsSources) ActRow([_record(context, strings)], done: _done),
+          ],
+        ),
       );
     },
   );

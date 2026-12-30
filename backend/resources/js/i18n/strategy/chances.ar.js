@@ -21,7 +21,7 @@ export default {
     },
     lessons: { title: 'ما نتج عنها', note: 'كُتب عند نهاية كل فرصة ولم يتغير بعدها.', none: 'لم تصل أي فرصة إلى نهايتها بعد.', because: 'السبب: {reasons}', then: 'القرار: {what}', by: '{name}، {day}', on: '{day}' },
     one: {
-        missing: 'لا توجد فرصة كهذه', missingBody: 'ليست لهذه الشركة، أو تقوم على شيء لا يظهر لك.', view: 'جوانب الفرصة',
+        missing: 'لا توجد فرصة كهذه', missingBody: 'ليست لهذه الشركة، أو تقوم على شيء لا يظهر لك.', sign: 'ما وُجد', toSign: 'فتح ما قام عليه', view: 'جوانب الفرصة',
         tabs: { picture: 'الصورة العامة', basis: 'على ماذا تقوم', money: 'دراسات الجدوى', work: 'العمل والنتيجة', history: 'السجل' },
     },
     standing: {
@@ -39,9 +39,10 @@ export default {
         approve: 'الموافقة', approveNote: 'توافق على ما هو مكتوب هنا بالضبط، وعلى هذه النسخة من الدراسة. ستُطلب كلمة المرور.', approved: 'تمت الموافقة.', refuse: 'الرفض', refuseNote: 'رفض الدراسة يغلق الفرصة. يمكن العودة إليها لاحقاً مع ذكر السبب.', refused: 'رُفض الطلب.',
         withdraw: 'سحب الطلب', withdrawNote: 'تعود الفرصة إلى ما كانت عليه ويمكن تغييرها من جديد.', withdrawn: 'سُحب الطلب.',
     },
+    worth: { title: 'ما قد تجلبه وما تكلفه' },
     says: {
-        why: 'لماذا نحن', noWhy: 'لا شيء في الملف المعتمد يؤيدها بعد.', offers: 'تتعلق بـ: {names}.', title: 'ما نعرفه عن كل جانب', note: 'كل جانب تقدير مع ما يستند إليه، أو سبب عدم معرفته.',
-        between: 'من {low} إلى {high}', about: '{low}', over: '{sum}، عدد الأشهر: {n}', from: 'من {day}', until: 'حتى {day}', rests: 'ذُكرت أدلته.', by: '{name}، {day}', on: '{day}', before: 'قبل ذلك، في {day}: {value}.',
+        usual: 'حيث لا يُذكر غير ذلك: {basis}.', why: 'لماذا نحن', noWhy: 'لا شيء في الملف المعتمد يؤيدها بعد.', offers: 'تتعلق بـ: {names}.', title: 'ما نعرفه عن كل جانب', note: 'كل جانب تقدير مع ما يستند إليه، أو سبب عدم معرفته.',
+        between: 'من {low} إلى {high}', months: { one: 'على مدى شهر واحد', two: 'على مدى شهرين', few: 'على مدى {n} أشهر', many: 'على مدى {n} شهراً', other: 'على مدى {n} شهر' }, from: 'من {day}', until: 'حتى {day}', rests: 'ذُكرت أدلته.', by: '{name}، {day}', on: '{day}', before: 'قبل ذلك، في {day}: {value}.',
         states: { known: 'معروف', unknown: 'لا يمكن لأحد معرفته بعد', nobody_said: 'لم يُقدَّر بعد', withheld: 'لا يظهر لك' }, risk: { low: 'منخفض', medium: 'متوسط', high: 'مرتفع', none: 'لا يوجد' }, change: 'تغيير', changeOf: 'تغيير: {what}', judge: 'تقدير', judgeOf: 'تقدير: {what}',
     },
     basis: {

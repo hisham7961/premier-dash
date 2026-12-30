@@ -9,6 +9,7 @@ import ActForm from '../ActForm.vue';
 import FigureText from '../../ui/FigureText.vue';
 import LeadArea from '../../layout/LeadArea.vue';
 import Tile from '../../layout/Tile.vue';
+import StateBlock from '../../StateBlock.vue';
 import UiButton from '../../UiButton.vue';
 import { legalOfficer as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
@@ -88,7 +89,11 @@ async function tell(act, words) {
 </script>
 
 <template>
-  <LeadArea :label="t('legal.officer.leave.label')" :statement="headline" :finding="why">
+  <!-- It was never let work here: the sentence, what comes before it can, and the one act that begins it. -->
+  <StateBlock v-if="leave === null" state="empty" leads :title="headline" :body="why" :retryable="false">
+    <UiButton v-if="meta.may_give_leave" variant="primary" @click="ask('leave')">{{ t('legal.officer.leave.give') }}</UiButton>
+  </StateBlock>
+  <LeadArea v-else :label="t('legal.officer.leave.label')" :statement="headline" :finding="why">
     <template v-if="notes.length > 0" #change><ul class="notes"><li v-for="note in notes" :key="note">{{ isolateFigures(note) }}</li></ul></template>
     <template v-if="meta.may_give_leave" #foot>
       <div class="acts">
@@ -101,7 +106,7 @@ async function tell(act, words) {
       </div>
     </template>
 
-    <template v-if="leave !== null" #beside>
+    <template #beside>
       <Tile :title="t('legal.officer.last.label')" :to="last?.to ?? null" hue="sky">
         <p v-if="last === null" class="last__none">{{ t('legal.officer.last.none') }}</p>
         <div v-else class="last">

@@ -117,7 +117,7 @@ const periodLabel = computed(() => {
 .target__figure {
     margin: 0;
     color: var(--text);
-    font-weight: 500;
+    font-weight: var(--weight-word);
 }
 .target__others {
     margin: 0;
@@ -172,7 +172,7 @@ const periodLabel = computed(() => {
     color: var(--brand-ink);
     font: inherit;
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     cursor: pointer;
     padding: var(--space-1);
 }

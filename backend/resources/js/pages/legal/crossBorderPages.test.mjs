@@ -44,8 +44,8 @@ test('a customer’s address abroad does not make a sale an export, and what cro
     const text = await read('', { '/legal/entities/1/crossings': supplies([outline(41)]) });
 
     assert.match(text, /Supplies whose direction is not settled\n1/);
-    assert.match(text, /Export\n+Export ?0/);
-    inOrder(text, 'INV/SYN/41', 'Customer invoice', 'Example Buyer', '1,250.500', 'Between Kuwait and United Arab Emirates', 'Not settled');
+    assert.match(text, /Export, Import, Inside one country, Between other countries: None/);
+    inOrder(text, 'INV/SYN/41', 'Customer invoice', 'Example Buyer', 'Between Kuwait and United Arab Emirates', 'Not settled', '1,250.500');
     assert.match(text, /7 more are between two parties in one country and are not listed\./);
 });
 
@@ -101,7 +101,7 @@ test('each question has its own answer: one the rules settled, and one that says
     inOrder(text, 'Where it is taxed', 'Settled by the rules', 'Kuwait', 'Where goods leave from', 'Covers this case');
     inOrder(text, 'Customs and origin', 'Not settled', 'No answer yet', 'Not recorded yet: where it was sent to.', 'For somebody who may: Manage obligations.');
     // What a person recorded and what the books say are told apart, and a blank stays unknown.
-    inOrder(text, 'What is on record', 'Recorded by a person', 'What moves', 'Goods', 'From the books', 'Supplier in', 'Not known', 'Sent to');
+    inOrder(text, 'Sent to', 'Not known', 'What moves', 'Goods', 'Recorded by a person', 'Supplier in', 'Kuwait', 'From the books', 'Stored in', 'Not known');
     inOrder(text, 'Synthetic Cream 50 ml', 'Not classified');
     assert.match(text, /None\. A duty follows only from an approved rule of the country concerned\./);
 });

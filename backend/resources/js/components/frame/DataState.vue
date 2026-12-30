@@ -61,7 +61,7 @@ const isOld = computed(() => quiet.value.some(({ kind }) => kind !== 'demo'));
 .state :deep(.drop__opener:hover) { background: var(--up); }
 .state--old :deep(.drop__opener) { color: var(--watch); }
 .told { display: grid; gap: var(--space-3); padding: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
-.told__line { font-weight: 500; }
+.told__line { font-weight: var(--weight-word); }
 .told__line--quiet { font-weight: 400; color: var(--text-2); }
 .told__accounts { display: grid; gap: var(--space-1); }
 .told__account { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); color: var(--text-2); }

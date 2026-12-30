@@ -386,7 +386,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 .board__row { display: grid; gap: var(--space-1); grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .board__name { grid-column: 1 / -1; min-block-size: var(--frame-touch); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: var(--weight-name); text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; cursor: pointer; }
 .board__step { min-block-size: var(--frame-touch); border: 0; border-radius: var(--corner-pill); background: none; box-shadow: inset 0 0 0 1px var(--hue); color: var(--text); font: inherit; font-size: var(--type-2); font-weight: var(--weight-figure); cursor: pointer; }
-.board__step.is-far { grid-column: span 2; background: var(--hue); color: var(--on); }
+.board__step.is-far { grid-column: span 2; background: var(--hue-deep); color: var(--on); }
 .board__step.is-first-over { margin-inline-start: var(--space-2); }
 .board__step:hover, .board__step.is-far:hover { background: var(--signal); color: var(--on-signal); }
 .board__name:focus-visible, .board__step:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }

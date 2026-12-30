@@ -2981,7 +2981,7 @@
  },
  "S18.1": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Chances/StagesOfAnOpportunity.php, app/Domain/Strategy/Chances/StageApproval.php, tests/Feature/Strategy/Chances/StagesAndPapersTest.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/ChanceStanding.vue, resources/js/components/strategy/chances/ChanceWaits.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Chances/StagesOfAnOpportunity.php, app/Domain/Strategy/Chances/StageApproval.php, tests/Feature/Strategy/Chances/StagesAndPapersTest.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/ChanceNext.vue, resources/js/composables/useChanceSteps.js, resources/js/components/strategy/chances/ChanceWaits.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs",
   "tests": [
    "test_from_the_first_thought_to_what_was_learned",
    "test_a_yes_is_given_for_what_was_read_and_no_longer_when_it_changed",
@@ -2992,7 +2992,7 @@
  },
  "S18.2": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Chances/StagesOfAnOpportunity.php, app/Domain/Strategy/Chances/ChanceDesk.php, tests/Feature/Strategy/Chances/StagesAndPapersTest.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/ChanceStanding.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Chances/StagesOfAnOpportunity.php, app/Domain/Strategy/Chances/ChanceDesk.php, tests/Feature/Strategy/Chances/StagesAndPapersTest.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/ChanceNext.vue, resources/js/composables/useChanceSteps.js, resources/js/pages/strategy/chances/chancesPages.test.mjs",
   "tests": [
    "test_from_the_first_thought_to_what_was_learned",
    "test_money_during_preparation_takes_a_yes_of_its_own_and_moves_nothing",

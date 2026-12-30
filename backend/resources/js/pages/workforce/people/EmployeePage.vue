@@ -39,7 +39,7 @@ const tabs = computed(() => offered.value.map((value) => ({ value, label: word(`
 const tab = computed(() => (offered.value.includes(route.query.part) ? route.query.part : 'now'));
 const go = (part) => router.replace({ query: { ...route.query, part: part === 'now' ? undefined : part } });
 const parts = computed(() => EMPLOYEE_PARTS[tab.value]);
-const given = (part) => part.with?.(one.value) ?? { one: one.value };
+const given = (part) => ({ ...(part.with?.(one.value) ?? { one: one.value }), ...(part.gives ? { give: mayGive.value ? () => { isGiving.value = true; } : null } : {}) });
 
 const isGiving = ref(false);
 const opens = useOpenable();
@@ -77,11 +77,7 @@ const done = async () => { await advised.done(); moved(); };
     </EmployeeHead>
     <SegmentedTabs class="which" :model-value="tab" :options="tabs" :aria-label="word('parts')" @update:model-value="go" />
     <!-- What was done may have changed any of it, so the parts are read again with the employee. -->
-    <div :key="`${tab}-${one.lock_version}`" class="parts" :class="{ 'parts--two': parts.some(({ side }) => side) }">
-      <div v-for="side in [false, true]" v-show="parts.some((part) => Boolean(part.side) === side)" :key="String(side)" class="parts__column">
-        <component :is="part.component" v-for="part in parts.filter((other) => Boolean(other.side) === side)" :key="part.id" v-bind="given(part)" />
-      </div>
-    </div>
+    <div :key="`${tab}-${one.lock_version}`" class="parts"><component :is="part.component" v-for="part in parts" :key="part.id" v-bind="given(part)" /></div>
     <LegalDialog :dialog="dialog" />
     <LegalDialog :dialog="hands.dialog" />
     <GiveWork v-if="isGiving" :to="`d${id}`" @close="isGiving = false" />
@@ -92,9 +88,7 @@ const done = async () => { await advised.done(); moved(); };
 
 <style scoped>
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.parts { display: grid; gap: var(--space-2); align-items: start; }
-.parts--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.parts__column { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.parts { display: flex; flex-direction: column; gap: var(--space-2); }
+.parts > * { min-width: 0; }
 .which { margin-block: var(--space-4) var(--space-2); }
-@media (max-width: 1000px) { .parts--two { grid-template-columns: minmax(0, 1fr); } }
 </style>

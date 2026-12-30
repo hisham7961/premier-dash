@@ -14,12 +14,14 @@ const props = defineProps({
     who: { type: String, required: true },
     /** The words of its page: `employee` or `person`. */
     words: { type: String, default: 'employee' },
+    /** What was asked already, where the page asked for it. */
+    resource: { type: Object, default: null },
 });
 
 const FEW = 6;
 const { t } = useI18n();
 const word = (key) => t(`workforce.people.${props.words}.${key}`);
-const read = useWorkforceResource((ask) => ask('/orders', { who: props.who, stage: 'open', per_page: FEW }));
+const read = props.resource ?? useWorkforceResource((ask) => ask('/orders', { who: props.who, stage: 'open', per_page: FEW }));
 const rows = computed(() => (read.data.value?.data ?? []).map((one) => (one.is_closed_to_you ? { ...one, title: word('closedWork') } : one)));
 const total = computed(() => read.data.value?.meta?.total ?? rows.value.length);
 </script>
@@ -28,6 +30,7 @@ const total = computed(() => read.data.value?.meta?.total ?? rows.value.length);
   <WorkforceRegion :title="word('work')" :resource="read" :is-empty="(answer) => answer.data.length === 0" :empty="word('workNone')">
     <LineRows :label="word('work')"><OrderRow v-for="one in rows" :key="one.id" :order="one" own /></LineRows>
     <OpenableLink class="way" :to="{ path: '/workforce/work', query: { who } }">{{ word('workAll') }}<template v-if="total > rows.length"> ({{ formatNumber(total) }})</template></OpenableLink>
+    <slot />
   </WorkforceRegion>
 </template>
 
