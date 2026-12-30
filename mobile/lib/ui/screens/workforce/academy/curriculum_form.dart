@@ -9,6 +9,8 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' hide Choice;
+import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, sayDone;
 import '../../legal/form_asks.dart' show Choice, bothAsks, pickAsk, picked, rowsAsk;
 import '../parts/questions.dart';
@@ -42,6 +44,7 @@ class CurriculumForm extends StatelessWidget {
       page: 'workforce.exercises',
       title: word('curriculumTitle'),
       note: word('setBody'),
+      grows: _Known.new,
       auth: auth,
       filters: filters,
       load: (context, office) => _questions(strings, AcademyRepository(office.desk)),
@@ -192,4 +195,38 @@ class CurriculumForm extends StatelessWidget {
     for (final one in there)
       if (!rows.any((row) => row['id'] == one['id'] && mapOf(row['state'])['key'] != 'ended')) one,
   ];
+}
+
+/// The curriculum as far as it is written: its name in large words, and each point that has to be known.
+class _Known extends StatelessWidget {
+  const _Known(BuildContext _, this.answers);
+
+  final Json answers;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final name =
+        wordOf(strings, {'en': answers['title_en'], 'ar': answers['title_en_ar']})?.trim() ?? '';
+    final points = [
+      for (final row in rowsOf(answers['knows']))
+        if (CurriculumForm._either(strings, row) case final said? when said.isNotEmpty) said,
+    ];
+    if (name.isEmpty && points.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        if (name.isNotEmpty)
+          Text(
+            name,
+            textDirection: directionOf(name),
+            textAlign: readersEdge(context),
+            style: context.type.titleLarge,
+          ),
+        for (final said in points) Point(said),
+      ],
+    );
+  }
 }
