@@ -82,6 +82,60 @@
       }
     ]
   },
+  "web:enterprise.holders": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Who may do what in the center for this company, and in whose hands are the sensitive rights?",
+      "leads": "How many people hold a right beside the owners, over a line of dots for each person, amber where a right is sensitive",
+      "why": "A table of names repeated beside twenty-six rights became a matrix by person; pressing one narrows the rights to theirs; a right in the list says only who is added or missing, and the full names are kept for whoever hears the page"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:enterprise.hosts": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which servers of our own may be asked, and is one waiting for me at the gate?",
+      "leads": "How many of the named servers may be asked, over a way for each that stops at or passes the second person; the first that waits stands on lime",
+      "why": "The three rows of sentences became ways drawn from whoever named a server to the server itself; the first one to decide moved onto the signal with its days of waiting and what approving means beside its button"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.center.hosts.nameTitle": {
+        "words": "Name and purpose, and it says that nothing is asked there before a second person agrees",
+        "looked": "dn2, by Name a server in the bar, Arabic light 1440"
+      },
+      "dialog:enterprise.center.hosts.approveSays": {
+        "words": "Carries the server as title, what it is for under it, and what follows beside the act; declining says now what follows too",
+        "looked": "dn2, by Decline on the lime block, Arabic dark 1440"
+      },
+      "dialog:enterprise.center.hosts.dropTitle": "Names the server in its title and what it was for under it before it is taken away"
+    }
+  },
+  "web:enterprise.keeping": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "How long is what came from the providers kept, was anything cut short, and how is one person taken out of it?",
+      "leads": "The length that holds, without an end, over a line for each of the kinds that runs on or is cut where somebody chose",
+      "why": "Thirty-two rows with the same word and the same button became lines in six groups, each pressed to change it and folded on a phone; forgetting a person left the foot of the table for a block of its own, begun by how the person is known"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.center.keeping.changeTitle": "Names the kind in its title, asks days and reason, and says beside the button that older data is deleted the next night",
+      "dialog:enterprise.center.keeping.forgetTitle": "Opens with the way the person is known chosen by the row that was pressed; what goes, what stays and that it is final stand beside the act"
+    }
+  },
   "web:enterprise.provider": {
     "rethought": {
       "by": "dn2",
@@ -94,5 +148,61 @@
       "by": "dn2",
       "on": "2026-12-30"
     }
+  },
+  "web:enterprise.source": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Until when is what this store or account tells complete, and what was read of it?",
+      "leads": "The day and hour up to which everything read of it is complete, over the days of each kind on one line of time",
+      "why": "Loose facts, tall repeated blocks and three lists under each other became a lead of days on a common axis, the next reading or its hindrance beside it, the facts on a small piece, and readings and refused rows as two parts"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Its answer is a day and not a figure, and the day stands at the top of the first window"
+      }
+    ],
+    "with": {
+      "tabs:SourcePage.part": "Readings, or the rows that were not taken in with their count; the address keeps which one is open"
+    }
+  },
+  "web:enterprise.stops": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What is not being read now, who stopped it and until when, and what of ours goes on?",
+      "leads": "What stands stopped on amber with its reason, its length and the way on, beside a socket for each account; with nothing stopped, how many accounts are read",
+      "why": "The empty panel and the lists became a board of accounts where one is stopped in its row; with nothing stopped the four things that can be stopped are pressed directly; earlier stops are bars on one line of time"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.center.stops.stopTitle@StopsPage": "What, which, until when and why; opened from an account or a kind of stop it comes with that chosen already and says what ends",
+      "dialog:enterprise.center.stops.stopEveryTitle": {
+        "words": "The same order of fields for every company, and beside its button that later companies are included",
+        "looked": "dn2, by Stop for every company, Arabic dark 1440 and light 390"
+      },
+      "dialog:enterprise.center.stops.goOnEveryTitle": {
+        "words": "Names the provider or everything under its title where the name was run into the sentence before",
+        "looked": "dn2, read in the code and opened by the test of the page, for no stop of all companies stands in the invented world"
+      },
+      "dialog:enterprise.center.stops.goOnTitle": {
+        "words": "Names what goes on and why it was stopped, and what lies behind meanwhile beside the act",
+        "looked": "dn2, by Let it go on of one account, English light 1440"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "On a phone what is stopped stands first and is led by its name and not by a figure; the count of accounts read follows it"
+      }
+    ]
   }
 }

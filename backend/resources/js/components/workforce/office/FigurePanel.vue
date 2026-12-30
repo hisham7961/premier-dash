@@ -128,10 +128,6 @@ function changed() {
       <UiButton v-if="may('give_work')" size="sm" @click="opened = 'give'">{{ word('give') }}</UiButton>
       <OpenableLink v-for="one in looks" :key="one.key" class="acts__look" :to="one.to">{{ isolateFigures(called(one)) }}</OpenableLink>
     </div>
-    <p v-if="figure.why" class="why">{{ isolateFigures(saidIn(figure.why, locale)) }}</p>
-    <SinceWhen v-if="figure.since || figure.last_heard" class="when" :since="figure.since" :heard="figure.last_heard" :zone="zone" :stale="old" />
-    <p v-if="figure.elsewhere" class="why">{{ isolateFigures(saidIn(figure.elsewhere, locale) ?? '') }}</p>
-
     <section v-if="doing" class="part">
       <h3>{{ word(figure.is_at_work ? 'task' : 'taskOf') }}</h3>
       <p class="part__lead"><OpenableName :to="doing.to"><bdi>{{ doing.title }}</bdi></OpenableName></p>
@@ -141,6 +137,9 @@ function changed() {
       <p v-if="doing.step" class="part__now">{{ word('now') }} <bdi>{{ saidIn(doing.step, locale) }}</bdi></p>
     </section>
     <p v-else-if="hands === 'nothing' || hands === 'waiting'" class="part part__small">{{ hands === 'nothing' ? word('nothing') : isolateFigures(tn('workforce.office.panel.waiting', figure.waiting)) }}</p>
+    <p v-if="figure.why" class="why">{{ isolateFigures(saidIn(figure.why, locale)) }}</p>
+    <SinceWhen v-if="figure.since || figure.last_heard" class="when" :since="figure.since" :heard="figure.last_heard" :zone="zone" :stale="old" />
+    <p v-if="figure.elsewhere" class="why">{{ isolateFigures(saidIn(figure.elsewhere, locale) ?? '') }}</p>
 
     <ResourceState :resource="resource" :rows="3">
       <div v-if="told">
@@ -199,7 +198,7 @@ function changed() {
 .acts__look { display: inline-flex; align-items: center; min-height: 32px; padding: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-word); color: var(--text); text-decoration: none; background: var(--control); border-radius: var(--corner-pill); }
 .acts__look:hover { background: var(--control-lit); }
 .acts__look:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
-.part { display: grid; gap: var(--space-2); margin-block-start: var(--space-6); }
+.part { display: grid; gap: var(--space-2); margin-block-start: var(--space-4); }
 .part h3 { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--hq-muted); }
 .part__lead { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-figure); overflow-wrap: anywhere; }
 .part__small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }

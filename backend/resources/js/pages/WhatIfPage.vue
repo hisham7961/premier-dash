@@ -47,6 +47,7 @@ import { refusalsOf } from '../lib/refusals.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
+import { inOneLine } from '../lib/bilingual.js';
 import DirectionMark from '../components/ui/DirectionMark.vue';
 
 const { t, locale } = useI18n();
@@ -242,15 +243,13 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
             @open-filters="filterOpen = true"
         />
 
-        <BusinessQuestions v-if="mayAsk" ref="business" />
-
         <StateBlock v-if="!isAsking && levers.state.value !== 'ready'" :state="levers.state.value" :rows="3" @retry="levers.load()" />
 
         <template v-else-if="!isAsking">
             <LeadArea
                 :class="{ 'is-untried': !simulated && !isUntried }"
                 :label="simulated && lead ? lead.label : t('whatIf.resultTitle')"
-                :period="simulated ? `${t('whatIf.column.scenario')} \u00b7 ${t('whatIf.estimated')}` : null"
+                :period="simulated ? inOneLine([t('whatIf.column.scenario'), t('whatIf.estimated')], locale) : null"
                 :metric="lead?.scenario ?? null"
                 :statement="simulated && lead ? null : t('whatIf.nothingTried')"
                 :finding="moved"
@@ -369,6 +368,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
             </Sheet>
         </template>
 
+        <BusinessQuestions v-if="mayAsk" ref="business" />
         <p v-if="opens({ name: 'legal.simulator' })" class="elsewhere">
             {{ t('whatIf.withTheLaw') }}
             <router-link :to="{ name: 'legal.simulator' }">{{ t('legal.modules.simulator') }}</router-link>

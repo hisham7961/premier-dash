@@ -258,7 +258,7 @@ watch(() => filters.query, loadAll, { deep: true });
 
 <style scoped>
 .waits__act { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
-.waits__oldest { display: grid; gap: var(--space-1); margin-block-end: var(--space-4); padding-block-start: var(--space-3); border-block-start: 1px solid currentcolor; color: inherit; font-size: var(--type-1); text-decoration: none; }
+.waits__oldest { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); margin-block-end: var(--space-4); padding-block-start: var(--space-3); border-block-start: 1px solid currentcolor; color: inherit; font-size: var(--type-1); text-decoration: none; }
 .waits__oldest > * { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
 .waits__oldest small { font-size: inherit; }
 .waits__oldest strong { font-weight: var(--weight-name); }

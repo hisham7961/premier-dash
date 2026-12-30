@@ -82,6 +82,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Window on desk and sheet on phone, nine signs in one glance; what else is seen in the picture stands under them"
     }
   },
   "dialog:workforce.parts.rest.title.*": {
@@ -378,6 +383,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Dalal under the title, five fields holding what is true now, both languages of the title beside each other"
     }
   },
   "dialog:workforce.people.person.handTitle": {
@@ -391,6 +401,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Three takers because he works, answers and reviews; then what is done; as a sheet at 390 the act stays in reach"
     }
   },
   "dialog:workforce.people.person.leaveTitle": {
@@ -404,6 +419,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Her name in the title, one question, and before the red button what happens to her work and to her assistant"
     }
   },
   "dialog:workforce.people.person.leftOver": {
@@ -430,6 +450,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Two fields, and beside the button that nobody measures or guesses this; the name is there although it is one's own"
     }
   },
   "dialog:workforce.quality.way.lookTitle": {
@@ -870,6 +895,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The meeting room tells what is held and since when, the executive office its two people; the room is ringed in the plan"
     }
   },
   "panel:TalkWith": {
@@ -894,6 +924,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "On the amber piece and in the table of employees 2 of 3 is two full discs and an open one, readable without its colour"
     }
   },
   "part:charts/Gauge": {
@@ -932,6 +967,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four houses in one street, one lit window for the one at work, the open house on black; Arabic light and English dark"
     }
   },
   "part:office/LeadLines": {
@@ -943,6 +983,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "In the model at night the plates of both floors stand free of the facade and each thread ends at its own storey"
     }
   },
   "part:office/MarkSign": {
@@ -954,6 +999,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Clock, double ring, pause bars and broken ring stay apart at 16 px on glass, on lime and over a portrait"
     }
   },
   "part:workforce/gov/DecidesPart": {
@@ -1061,6 +1111,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Beside the table of models the four houses by whole name, the open one on black; absent where the street already names them"
     }
   },
   "part:workforce/office/HousesTable": {
@@ -1072,6 +1127,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four models on one wooden table by day and by night, each plate with who is at work, none lies on another"
     }
   },
   "part:workforce/office/ManagementList": {
@@ -1099,6 +1159,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "At 1440 by 900 the running meeting was cut by the foot of the lime piece; it is whole now and opens its room"
     }
   },
   "part:workforce/office/NeedsPiece": {
@@ -1142,6 +1207,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The house by day and dusk with counts, floors and lime piece round it; the picture keeps to the part left free"
     }
   },
   "part:workforce/office/OfficeStage": {
@@ -1169,6 +1239,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One count pressed: its people stand in the corner cut from the house, the others stay where they were in the plan"
     }
   },
   "part:workforce/office/PersonRow": {
@@ -1180,6 +1255,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Face, name, what is waited for and the work under it; that all are AI employees is said once above eight rows"
     }
   },
   "part:workforce/office/RollCall": {
@@ -1255,6 +1335,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Two words shared a sign and it stood there twice; each sign is there once now, before every word it can mean"
     }
   },
   "part:workforce/ops/CountLinks": {
@@ -1266,6 +1351,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four lines on coral, 4, 8, 6, 15, with a disc for each and the whole line as the way to those rows"
     }
   },
   "part:workforce/ops/DayAhead": {
@@ -1325,6 +1415,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "27 December: four finished pieces on teal, the result now beside the name of its maker and no third line"
     }
   },
   "part:workforce/ops/MoreOf": {
@@ -1411,6 +1506,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "17 results in review: Noura has four discs and the rest one or two, so the desk that holds things up is seen at once"
     }
   },
   "part:workforce/ops/WorkWay": {
@@ -1454,6 +1554,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Ten departments in two columns, Leads at the one who leads, only a state that is not the usual one has a mark"
     }
   },
   "part:workforce/people/CarriesNow": {
@@ -1465,6 +1570,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "1 to do, 4 to review, 21 to answer for beside the portrait, each in the hue of its kind; nought is one sentence"
     }
   },
   "part:workforce/people/ColleagueWall": {
@@ -1540,6 +1650,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One row at the foot of the organisation with its count; opened it says Rami, what he did and until which day"
     }
   },
   "part:workforce/people/GapsPart": {
@@ -1583,6 +1698,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Leads and Manages were two pieces, one of them with a single word in it; they are headings of one piece now"
     }
   },
   "part:workforce/people/MayApprove": {
@@ -1594,6 +1714,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Dalal may decide two kinds; the others stand apart under a lock, each with the permission it would take"
     }
   },
   "part:workforce/people/MemoryPart": {
@@ -1605,6 +1730,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What was learned, that it was a correction, from whom and when, and one way to all of it; no table for one row"
     }
   },
   "part:workforce/people/MineActs": {
@@ -1707,11 +1837,16 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "One gauge against its goal and the way to its page; the measures themselves are not told a second time"
+      "why": "Only what the lead does not draw already: what went back or broke off, and what nobody can know yet, with the way to all measures"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Six of its ten measures stood in the lead a hand above; four are left, with why two of them are not known"
     }
   },
   "part:workforce/people/RecordOf": {
@@ -1739,6 +1874,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Five results by name with their first sentence and figure, Final quiet, a draft that waits for a look with its mark"
     }
   },
   "part:workforce/people/SkillsPart": {
@@ -2093,6 +2233,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Level 3 is a quiet word on the portrait and at the few who have it; what it allows stands with the terms"
     }
   },
   "part:workforce/shared/LimitLine": {
