@@ -164,8 +164,23 @@ async function signOut() {
 .who__one:hover { color: var(--text); }
 .who__one[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
 
-/* Many choices of a page take a line of their own. */
+/* Many choices of a page take a line of their own. Two stand in the first row, and long names give way there before anything leaves it. */
 .bar:has(.bar__scope > :nth-child(3)) .bar__scope { order: 1; flex: 1 1 100%; justify-content: flex-start; }
+@media (min-width: 900px) {
+    .bar { --others: 450px; }
+    .bar:has(.bar__state > *) { --others: 510px; }
+    .bar:has(.bar__state .rests) { --others: 610px; }
+    .bar__scope:not(:has(> :nth-child(3))) { max-inline-size: calc(100% - var(--others)); }
+    .bar__scope:not(:has(> :nth-child(3))) :deep(.pill) { min-inline-size: 0; }
+}
+@media (min-width: 1240px) {
+    .bar { --others: 570px; }
+    .bar:has(.bar__state > *) { --others: 770px; }
+    .bar:has(.bar__state .rests) { --others: 610px; }
+}
+@media (min-width: 1360px) { .bar:has(.bar__state .rests) { --others: 740px; } }
+/* Where there is no room for a name in two lines beside what the answer rests on, the companies take a line of their own. */
+@media (min-width: 900px) and (max-width: 1023px) { .bar:has(.bar__state .rests) .bar__scope.bar__scope { order: 1; flex: 0 1 auto; max-inline-size: 100%; } }
 @media (min-width: 900px) and (max-width: 1239px) {
     .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
     .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
