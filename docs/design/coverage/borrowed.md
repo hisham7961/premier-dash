@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 167 | 803 | 302 |
+| Ruled paper (`paper`) | 166 | 802 | 302 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
-| A heading that states the finding (`finding`) | 55 | 104 | 57 |
-| Any of the three | 260 | 980 of 3343 | 383 |
+| A heading that states the finding (`finding`) | 53 | 102 | 55 |
+| Any of the three | 257 | 979 of 3343 | 383 |
 
 ## Where mending reaches furthest
 
@@ -74,8 +74,6 @@ A place in a shared part goes from every surface at once.
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
 - finding, `components/legal/closing/ClosingStanding.vue:199`: "{n} things are holding it." (1 lines)
 - finding, `components/legal/compliance/panels/ChangesPanel.vue:46`: "Changed texts nobody has read again" (4 lines)
-- finding, `components/legal/compliance/panels/ControlsPanel.vue:123`: "{n} faults found by tests are still open." (4 lines)
-- finding, `components/legal/compliance/panels/CostPanel.vue:101`: "Forecast, next {months} months" (4 lines)
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
 - finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
 - flow, `components/marks/Ranks.vue:31`: a shape with edges that curve (1 lines)
@@ -357,7 +355,7 @@ Built of the new parts, and not finished:
 
 And 29 that wait for their redesign.
 
-## Legal and compliance (269 of 794 lines)
+## Legal and compliance (268 of 794 lines)
 
 Built of the new parts, and not finished:
 
@@ -400,8 +398,8 @@ Built of the new parts, and not finished:
 - `web:legal.controls.requirement`: paper ×3; first pages/legal/ComplianceRequirementPage.vue:238
 - `web:legal.technology.record`: paper ×3; first components/legal/compliance/NoticeList.vue:123
 - `web:legal.technology.requirement`: paper ×3; first pages/legal/ComplianceRequirementPage.vue:238
-- `web:legal.controls.module`: finding ×3, paper ×7; first components/legal/compliance/panels/ChangesPanel.vue:46
-- `web:legal.technology.module`: finding ×3, paper ×7; first components/legal/compliance/panels/ChangesPanel.vue:46
+- `web:legal.controls.module`: finding ×1, paper ×6; first components/legal/compliance/panels/ChangesPanel.vue:46
+- `web:legal.technology.module`: finding ×1, paper ×6; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.status`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.calendar`: paper ×2; first components/legal/calendar/AgendaDays.vue:117
 - `web:legal.settings`: paper ×2; first components/legal/WaitingChanges.vue:62
@@ -427,13 +425,13 @@ Built of the new parts, and not finished:
 - `dialog:legal.filing.published.addFiles`: paper ×1; first components/layout/SheetPart.vue:37
 - `filter:RequirementsOfEvery`: paper ×1; first components/layout/SheetPart.vue:37
 - `panel:ChangesPanel`: finding ×1, paper ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
-- `panel:ControlsPanel`: paper ×1, finding ×1; first components/legal/compliance/panels/ControlsPanel.vue:226
+- `panel:ControlsPanel`: paper ×1; first components/legal/compliance/panels/ControlsPanel.vue:227
 - `filter:CostBudget`: paper ×1; first components/layout/SheetPart.vue:37
-- `panel:CostPanel`: finding ×1, paper ×1; first components/legal/compliance/panels/CostPanel.vue:101
+- `panel:CostPanel`: paper ×1; first components/layout/SheetPart.vue:37
 - `panel:InvoicePanel`: paper ×1; first components/layout/SheetPart.vue:37
 - `panel:ScreeningPanel`: paper ×1; first components/layout/SheetPart.vue:37
 - `panel:WorkflowsPanel`: paper ×2; first components/legal/compliance/panels/WorkflowsPanel.vue:171
-- `filter:ComplianceModulePage`: finding ×3, paper ×7; first components/legal/compliance/panels/ChangesPanel.vue:46
+- `filter:ComplianceModulePage`: finding ×1, paper ×6; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `part:legal/compliance/NoticeList`: paper ×2; first components/legal/compliance/NoticeList.vue:123
 - `part:legal/compliance/ReadInItsPaper`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:legal/compliance/RegistersOfEvery`: paper ×2; first components/legal/compliance/RegisterSection.vue:171
@@ -451,7 +449,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 180 that wait for their redesign.
+And 179 that wait for their redesign.
 
 ## Strategy (152 of 286 lines)
 
