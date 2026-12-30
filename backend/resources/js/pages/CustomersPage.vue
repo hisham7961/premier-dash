@@ -331,6 +331,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             :lenses="lenses"
             :on="currentView"
             :coming="isComing"
+            :stands="337"
             :drawn="crowded.length ? t('records.crowd') : null"
             @lens="(key) => setFilter('view', key === 'all' ? null : key)"
         >

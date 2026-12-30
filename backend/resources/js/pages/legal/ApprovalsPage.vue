@@ -20,6 +20,7 @@ import StateBlock from '../../components/StateBlock.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { formatNumber } from '../../lib/format.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { useComing } from '../../composables/useComing.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -45,6 +46,7 @@ const queue = useCompanyResource(
     (signal) => api.approvals(status.value === 'all' ? {} : { status: status.value }, signal),
     () => status.value,
 );
+const isComing = useComing(queue);
 const rows = computed(() => queue.data.value?.data ?? []);
 const meta = computed(() => queue.data.value?.meta ?? null);
 const auth = useAuthStore();
@@ -84,6 +86,8 @@ const groups = computed(() => {
       :notes="[meta?.note, meta?.more && t('legal.approval.newestOnly', { n: count(rows.length) })].filter(Boolean)"
       :exception="yours.held > 0 ? yours : null"
       opening="across"
+      :coming="isComing && status === 'pending'"
+      :stands="349"
       :drawn="t('legal.approval.waited.title')"
       :lenses="lenses"
       :on="status"

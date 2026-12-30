@@ -12,6 +12,7 @@ import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import MissingPart from '../../../components/workforce/plan/MissingPart.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PlanAnswer from '../../../components/workforce/plan/PlanAnswer.vue';
 import PlanSteps from '../../../components/workforce/plan/PlanSteps.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
@@ -32,6 +33,7 @@ import { atOnce, EXAMPLES } from '../../../lib/workforce/ways.js';
 import { andKnown } from '../../../lib/workforce/plans.js';
 import { countryOptions } from '../../../lib/countries.js';
 import { useAct } from '../../../composables/useAct.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -41,6 +43,7 @@ const word = (key, values) => t(`workforce.chief.ask.${key}`, values);
 const id = useId();
 const office = useWorkforceApi();
 const ways = useWorkforceResource((ask) => ask('/playbooks'));
+const isComing = useComing(ways);
 const may = computed(() => ways.data.value?.meta.may.includes('ask') === true);
 
 const request = ref('');
@@ -154,6 +157,7 @@ const correct = () => dialog.ask(() => {
       <p class="closed">{{ word('notYours') }}</p>
       <WayTo class="closed__way" to="/workforce/projects">{{ t('workforce.chief.pages.projects') }}</WayTo>
     </Tile>
+    <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[410]" />
 
     <div v-if="plan && plan.steps.length > 0" class="rest" :class="{ 'is-past': busy || isAnother }">
       <Tile :wide="12" :title="t('workforce.chief.missing.title')"><MissingPart :plan="plan" may :busy="busy" @settle="settle" /></Tile>

@@ -19,6 +19,7 @@ import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { clockOf } from '../../../lib/workforce/ops.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useScheduleActs } from '../../../composables/useScheduleActs.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 
@@ -36,6 +37,7 @@ const list = useWorkforceList(async (ask, { state, page, per_page: size }) => {
     return { data, meta: { ...meta, last_page: meta.pages, per_page: Number(size ?? 50) } };
 }, ['state']);
 const { filters, rows, meta, resource, set } = list;
+const isComing = useComing(resource);
 const states = computed(() => ['all', 'proposed', 'on', 'stopped', 'ended'].map((state) => ({ value: state === 'all' ? '' : state, label: t(`workforce.ops.schedules.states.${state}`) })));
 const may = (what) => meta.value?.may.includes(what) ?? false;
 
@@ -52,6 +54,7 @@ const { opening } = acts.dialog;
       <p>{{ isolateFigures(word('clock', { clock: clockOf(meta.zone, locale) })) }} {{ isolateFigures(meta.quiet_hours ? word('quiet', meta.quiet_hours) : word('noQuiet')) }}<template v-if="meta.off_days === null">{{ ' ' }}{{ word('noWeekend') }}</template></p>
       <UiButton v-if="may('keep_quiet')" size="sm" variant="ghost" @click="acts.keepQuiet(meta.quiet_hours)">{{ word('setQuiet') }}</UiButton>
     </div>
+    <div v-else-if="tab !== 'heard' && isComing" class="clock" aria-hidden="true" />
 
     <ComingPart v-if="tab === 'coming'" />
     <HeardPart v-else-if="tab === 'heard'" />
@@ -74,7 +77,7 @@ const { opening } = acts.dialog;
 </template>
 
 <style scoped>
-.clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.clock { min-block-size: 34px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .clock p { margin: 0; flex: 1 1 320px; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 .state { max-width: 260px; margin-block-end: var(--space-3); }
 .rows { list-style: none; margin: 0; padding: 0; }

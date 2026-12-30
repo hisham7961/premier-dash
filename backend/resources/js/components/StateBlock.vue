@@ -20,6 +20,7 @@
  */
 import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from '../i18n/index.js';
+import { useFillsDown } from '../composables/useFillsDown.js';
 import { useWindowName } from '../composables/useWindowName.js';
 import { takeActs, useFirstWindow } from '../composables/useFirstWindow.js';
 import { shapeOf } from '../lib/firstShape.js';
@@ -64,6 +65,9 @@ const told = () => props.body ?? (props.state === 'missing' ? t('legal.decision.
 if (props.page) useWindowName(() => [titled()]);
 
 const host = ref(null);
+/** While it is on its way, what stands under it in the page waits. */
+const coming = ref(null);
+useFillsDown(coming);
 const acts = ref(null);
 const isLine = computed(() => props.depth === 'line' && !props.page);
 const { room, isLead: isOnPage, isLast, isWholeWindow } = useFirstWindow(host, () => props.state !== 'loading' && !props.stays, () => isLine.value && !props.leads);
@@ -81,7 +85,7 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 </script>
 
 <template>
-    <div v-if="state === 'loading'" class="stateblock state--loading" aria-busy="true" :aria-label="t('states.loading')">
+    <div v-if="state === 'loading'" ref="coming" class="stateblock state--loading" aria-busy="true" :aria-label="t('states.loading')">
         <h1 v-if="page" class="sr-only">{{ titled() }}</h1>
         <div v-for="n in rows" :key="n" class="state__row" :style="{ '--n': n }"><span class="skeleton state__part" /><span class="skeleton state__part" /></div>
     </div>
