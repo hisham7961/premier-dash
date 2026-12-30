@@ -10689,6 +10689,12 @@ export default {
                 missing: 'هذا المنتج غير موجود هنا',
                 missingWhy: 'ليس في دفاتر الشركات المختارة أعلاه، أو لم يعد موجوداً.',
                 titled: 'المنتج: {name}',
+                soldIn: 'دول يُباع فيها',
+                filesOpen: 'ملفات مفتوحة',
+                inForce: 'ملفات سارية',
+                notYet: 'لم يُسجَّل بعد',
+                closed: 'ما أُغلق',
+                entityOfAll: 'الملفات كلها باسم {name}.',
             },
             file: {
                 title: 'ملف {product} في {market}',
