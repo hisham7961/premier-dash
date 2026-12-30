@@ -21,6 +21,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
 import Tile from '../../components/layout/Tile.vue';
+import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
@@ -69,7 +70,10 @@ const hueOf = ({ answer }) => (answer && !answer.conclusion && answer.status ===
     <CrossBorderTabs />
 
     <ResourceState :resource="resource" :rows="5">
-      <Tile rank="lead" :wide="12" :title="t('legal.crossBorder.presence.lead')">
+      <StateBlock v-if="countries.length === 0 && !viewed" state="empty" :body="`${t('legal.crossBorder.presence.none')} ${inLocale(meta, 'note', locale) ?? ''}`">
+        <UiButton v-if="mayWrite" :loading="opening === 'presence'" @click="acts.record()">{{ t('legal.crossBorder.presence.record') }}</UiButton>
+      </StateBlock>
+      <Tile v-else rank="lead" :wide="12" :title="t('legal.crossBorder.presence.lead')">
         <div class="lead">
           <p class="count"><FigureText class="big" :metric="counted(meta.to_review)" kind="count" /></p>
           <div>

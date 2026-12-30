@@ -31,16 +31,19 @@ let holder = null;
 export const actsAt = shallowRef(null);
 
 const seen = (el) => el.offsetHeight > 0 && !el.matches('.sr-only') && (el.checkVisibility?.() ?? true);
+/** What a part really lays out: one that draws no box of its own (`ResourceState`) is what stands in it. */
+const laidOut = (el) => (getComputedStyle(el).display === 'contents' ? [...el.children].flatMap(laidOut) : [el]);
 const padding = (el, side) => Number.parseFloat(getComputedStyle(el)[side]) || 0;
 
 /** What stands under it, how far its frames reach below it, and whether anything stands beside it. */
 function around(el, main) {
     let under = 0;
     let isBeside = false;
+    let own = el.getBoundingClientRect();
     for (let node = el; node && node !== main; node = node.parentElement) {
-        const own = node.getBoundingClientRect();
-        for (const other of node.parentElement.children) {
-            if (other === node || !seen(other)) continue;
+        if (getComputedStyle(node).display !== 'contents') own = node.getBoundingClientRect();
+        for (const other of [...node.parentElement.children].flatMap((one) => (one === node ? [] : laidOut(one)))) {
+            if (!seen(other)) continue;
             const { top, bottom, height } = other.getBoundingClientRect();
             if (top >= own.bottom - 1) under += height + 8;
             else if (bottom > own.top + 1 && height > 48 && getComputedStyle(other).position !== 'absolute') isBeside = true;
@@ -79,7 +82,7 @@ export function useFirstWindow(host, isAsked, isLine = () => false) {
         const top = el.getBoundingClientRect().top + window.scrollY;
         const { under, isBeside } = around(el, main);
         const isGround = !isOnGround(el, main);
-        const left = Math.min(MOST, Math.floor(window.innerHeight - top - under - (isGround ? 16 : 48)));
+        const left = Math.min(MOST, Math.floor(window.innerHeight - top - under - (isGround && under < 24 ? 16 : 48)));
         // Once it has the window it keeps it when a keyboard takes some of it away: a form may be open over it.
         const least = room.value === null ? LEAST : LEAST / 2;
         const isOpening = under >= UNDER;

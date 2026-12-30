@@ -7892,6 +7892,7 @@ export default {
             title: 'Countries & places',
             subtitle: 'Every country and place on record, and how much of its law is held here.',
             withLaw: 'Places with rules in force',
+            noLawYet: 'No place has rules in force yet',
             onTheList: { one: '1 place is on the list. Being listed says nothing about its law.', other: '{n} places are on the list. Being listed says nothing about their law.' },
             list: 'The list',
             find: 'Find a place',

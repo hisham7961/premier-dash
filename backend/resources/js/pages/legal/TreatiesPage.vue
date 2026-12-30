@@ -21,6 +21,7 @@ import SheetPart from '../../components/layout/SheetPart.vue';
 import Tile from '../../components/layout/Tile.vue';
 import TreatyVersions from '../../components/legal/crossBorder/TreatyVersions.vue';
 import TreatyWays from '../../components/legal/crossBorder/TreatyWays.vue';
+import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { crossBorder as api, legalChoices } from '../../api/endpoints.js';
@@ -59,6 +60,8 @@ const from = computed(() => directory.countryOf(selection.jurisdiction)?.id ?? h
 
 const coverage = useCompanyResource((signal) => (from.value === null ? null : api.treatyCoverage({ jurisdiction_id: from.value }, signal)), () => from.value);
 const register = useCompanyResource((signal) => api.treaties({}, signal));
+/** Neither a treaty nor a country to ask about: the page begins with the first one. */
+const isFirst = computed(() => register.state.value === 'ready' && treaties.value.length === 0 && (coverage.data.value?.data ?? []).length === 0 && coverage.state.value !== 'loading');
 const treaties = computed(() => register.data.value?.data ?? []);
 
 const dialog = useDialog(() => Promise.all([register.load(), coverage.load()]));
@@ -113,7 +116,7 @@ const recorded = computed(() => treaties.value.map((treaty) => {
     </template>
     <CrossBorderTabs />
 
-    <ResourceState v-if="from !== null" :resource="coverage" :rows="4">
+    <ResourceState v-if="from !== null && !isFirst" :resource="coverage" :rows="4">
       <LeadArea form="step" :label="t('legal.crossBorder.treaty.lead')" :metric="counted(counts.in_force)" kind="count" :finding="tn('legal.crossBorder.treaty.outOf', ways.length)">
         <TreatyWays v-if="ways.length > 0" :home="homeName" :countries="ways" />
         <template #beside="{ grips }">
@@ -141,7 +144,10 @@ const recorded = computed(() => treaties.value.map((treaty) => {
       <NoteLine v-if="waits" marked :notes="[inLocale(coverage.data.value.meta, 'note', locale)]" />
     </ResourceState>
 
-    <Sheet :title="t('legal.crossBorder.treaty.register')" :notes="[inLocale(register.data.value?.meta, 'note', locale)].filter(Boolean)">
+    <StateBlock v-if="isFirst" state="empty" :body="t('legal.crossBorder.treaty.none')">
+      <UiButton v-if="mayWrite" :loading="opening === 'treaty'" @click="acts.record()">{{ t('legal.crossBorder.treaty.record') }}</UiButton>
+    </StateBlock>
+    <Sheet v-else :title="t('legal.crossBorder.treaty.register')" :notes="[inLocale(register.data.value?.meta, 'note', locale)].filter(Boolean)">
       <template #acts>
         <UiButton v-if="mayWrite && treaties.length > 0" size="sm" :loading="opening === 'treaty'" @click="acts.record()">{{ t('legal.crossBorder.treaty.record') }}</UiButton>
       </template>

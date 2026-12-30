@@ -8,6 +8,8 @@
 import { computed } from 'vue';
 import Abacus from '../../marks/Abacus.vue';
 import NoteLine from '../../ui/NoteLine.vue';
+import OpenableLink from '../OpenableLink.vue';
+import StateBlock from '../../StateBlock.vue';
 import LeadArea from '../../layout/LeadArea.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -35,6 +37,9 @@ const things = computed(() => (props.all?.meta?.obligation_ids ?? []).map((id) =
 const isNamed = computed(() => things.value.length > 0 && things.value.length === Number(props.all?.value));
 const rows = computed(() => props.stands.map(({ metric, ...one }) => ({ ...one, say: count(metric.value), value: metric.value, has: metric.meta?.obligation_ids ?? [] })));
 
+/** No approved rule reaches and nothing is counted: eight noughts would say it eight times more. */
+const isBare = computed(() => !known.value && [...props.facts, ...props.stands].every(({ metric }) => isAvailable(metric) && Number(metric.value) === 0));
+
 const counted = computed(() => {
     const over = props.score?.meta ?? {};
 
@@ -49,7 +54,11 @@ const counted = computed(() => {
 </script>
 
 <template>
+  <StateBlock v-if="isBare" state="unknown" leads :over="t('legal.tower.scoreLabel')" :title="t('legal.tower.scoreUnknown')" :body="[isolateFigures(unavailableText(score, t, locale) ?? ''), ...counted.map((one) => `${one}.`)].join(' ')">
+    <OpenableLink :to="{ name: 'legal.jurisdictions' }">{{ t('legal.law.toPlaces') }}</OpenableLink>
+  </StateBlock>
   <LeadArea
+    v-else
     :label="t('legal.tower.scoreLabel')"
     :metric="score"
     kind="percent"
