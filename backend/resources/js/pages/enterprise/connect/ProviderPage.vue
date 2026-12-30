@@ -32,7 +32,6 @@ import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/us
 import { useEnterpriseStore } from '../../../stores/enterprise.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
-import { onSignal } from '../../../lib/signal.js';
 import { opensPart } from '../../../lib/pages.js';
 
 const { t, tn, locale } = useI18n();
@@ -86,9 +85,9 @@ function begun(answer) {
   <ResourceState :resource="told" :rows="8" page>
     <EnterprisePage :title="named(connector)" :subtitle="t(`enterprise.center.catalogue.areas.${connector.area}`)">
       <template #actions><StatusChip :tone="CONNECTOR[connector.state] ?? 'neutral'" :label="inLanguage(locale, connector.state_label, connector.state_label_ar)" /></template>
-      <Gripping v-if="connector.can_be_connected" form="step" :wide="7" :rows="mayConnect ? [170, 160] : [96, 64]">
+      <Gripping v-if="connector.can_be_connected" form="step" :wide="mayConnect ? 7 : 12" :rows="[170, 160]">
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="word('tellsTitle')" :period="formatNumber(datasets.length, { locale })" :wide="12" :grips="grips">
+          <Tile rank="lead" :title="word('tellsTitle')" :period="formatNumber(datasets.length, { locale })" :wide="12" :grips="mayConnect ? grips : undefined">
             <ul class="kinds" :aria-label="word('back')">
               <li v-for="row in datasets" :key="row.key">
                 <b class="kinds__name">{{ row.name }}</b><span class="kinds__back"><span class="quiet">{{ word('back') }}</span> {{ row.back }}</span>
@@ -98,15 +97,15 @@ function begun(answer) {
               </li>
             </ul>
             <p v-for="line in forAll" :key="line" class="quiet">{{ line }}</p>
+            <p v-if="!mayConnect" class="quiet">{{ word('mayNot') }}</p>
             <p v-if="connector.why" class="quiet">{{ isolateFigures(inLanguage(locale, connector.why, connector.why_ar)) }}</p>
           </Tile>
         </template>
-        <template #beside="{ grips }">
-          <Tile v-bind="onSignal(mayConnect)" :title="word('beginTitle')" :wide="12" :grips="grips">
-            <PlainForm v-if="mayConnect" :action="word('begin')" :fields="fields" :send="begin" :about="connector.key" @done="begun">
+        <template v-if="mayConnect" #beside="{ grips }">
+          <Tile rank="signal" :title="word('beginTitle')" :wide="12" :grips="grips">
+            <PlainForm :action="word('begin')" :fields="fields" :send="begin" :about="connector.key" @done="begun">
               <template #before-sending><p class="says">{{ word('whose') }}: <strong>{{ inLocale(store.company, 'name', locale) }}</strong></p><p class="says">{{ word('whoseHint') }} {{ word('beginSays') }}</p></template>
             </PlainForm>
-            <p v-else class="says">{{ word('mayNot') }}</p>
           </Tile>
         </template>
       </Gripping>

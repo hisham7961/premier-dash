@@ -1,0 +1,117 @@
+{
+  "reasons": [
+    {
+      "page": "enterprise.(connect|consent|catalogue|provider|account|accounts|source|holders|hosts|keeping|stops)",
+      "what": "^\"(الشركات المعروضة: .*|اليوم|أمس|آخر (7 أيام|(14|30|60|90|180|365) يوماً)|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات|Cedarline (Medical Supplies|Trading FZ|Laboratories)|تطبيق|إلغاء)\" \\(button\\)|^\"(غير )?شامل الضريبة\" \\(tab\\)|^\"عملة التقارير\" \\(choice\\)|^(7 \"آخر أيام\"|(14|30|60|90|180|365) \"آخر يوماً\")|^الفترة$|^الافتراضية — |^تغيير الشركات التي تشملها الأرقام$|^\"إلغاء\"|^\"(اليوم|إلغاء|كل الشركات|الشركات المعروضة: [^\"]*)\" is \"|^(14|30|60|90|180|365) figures? called|^\\d+ figures called \"آخر يوماً\"|^PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
+      "why": "Nothing on this page follows the days, the currency or the tax, so the bar does not ask for them. Whose page it is stands in the command bar, by the name the center knows, and goes with every question; no choice of companies is stored first."
+    },
+    {
+      "page": "enterprise.catalogue",
+      "what": "^\"a row\" to /enterprise/integrations/catalogue/|connectors/amazon_seller",
+      "why": "A provider is a name in its area and the name is the link to its page: pressed on 2026-12-30, it opens the same address and asks the same."
+    },
+    {
+      "page": "enterprise.catalogue",
+      "what": "^the column \"(المزود|يقدم|Provider|Tells)\" of the table ",
+      "why": "The seven tables became one board and the names under it. A provider stands by its name in its area, and what it tells stands under the name without a heading for it."
+    },
+    {
+      "page": "enterprise.catalogue",
+      "what": "^(طلبات المتجر|الإعلانات حسب اليوم|دفعات العملاء|الاشتراكات|باقات الاشتراك|Orders of a store|Advertising by day|Payments of customers|Subscriptions|Subscription plans)[،,] ",
+      "why": "Of what a provider tells the first two are named and the rest counted; all of them stand on its own page with how far back each goes, one press away by its name."
+    },
+    {
+      "page": "enterprise.provider",
+      "what": "^(في Seller Central|In Seller Central)|^inventory_and_order_tracking, ",
+      "why": "The same words, step by step: what was one long sentence is a numbered way under \"Where the right is given\", and each right to give is a pill of its own to be compared with the page of the provider."
+    },
+    {
+      "page": "enterprise.provider",
+      "what": "^the column \"(نوع البيانات|الجديد|Kind of data|New)\" of the table ",
+      "why": "The table became bars: the kind of data is the name over its bar, how far back it goes its length and its figure, and how what is new comes stands under it."
+    },
+    {
+      "page": "enterprise.consent",
+      "what": "^(هذا العنوان غير مكتمل\\. اذهب|This address is not whole\\. Go)",
+      "why": "The same words in two parts: that the address is not whole is the large sentence, and what to do now stands under it over the button."
+    },
+    {
+      "page": "enterprise.accounts",
+      "what": "treasury/movements\\?|^بطاقة$",
+      "why": "The account, the state and the pages are chosen under \"What was it?\" as before and ask the same address; pressed on 2026-12-30. How a movement came stands beside its account and its day, in the row the page holds it in."
+    },
+    {
+      "page": "enterprise.holders",
+      "what": "^الصلاحية$|^the column \"الصلاحية\"|^the table \"(الصلاحية|Right)\" had 26 rows",
+      "why": "The twenty-six rights stand in two groups, what may be seen and what may be done, ten and sixteen, each with its name, what it allows and who differs from the usual; the matrix over them holds all twenty-six for each person."
+    },
+    {
+      "page": "enterprise.keeping",
+      "what": "^the table \"(ماذا|What)\" had 32 rows|^\"اليوم\" is \"غيّر",
+      "why": "The thirty-two kinds stand in six groups, each with its line and its press that changes it; the first group alone is counted here. On a phone a group opens with a press and says how many it holds."
+    },
+    {
+      "page": "enterprise.stops",
+      "what": "^(لا شيء موقوف\\. كل شيء|Nothing is stopped\\. Everything)",
+      "why": "Two stops stand in the world that was opened, so the page tells them. With none it leads with how many accounts are read and what can be stopped."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(كل يوم|every day)|^\\d{4}-\\d\\d-\\d\\d \"(المرتجعات والإلغاءات|التحويلات والتسويات|كل يوم)|^\"لا تقرأه بعد الآن\", |^\\d\\d:\\d\\d \"|^\\d{4}-\\d\\d-\\d\\d \"[^\"]*\", \\d+ times",
+      "why": "The kinds of a source stand on the same days: how often, up to when and the first day are said once over them or at the end of the axis, where each kind repeated them. Each kind keeps its own act."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(ما فيه|What stands in it|يُقرأ لشركته|المزود|Provider)$",
+      "why": "The part is called \"What is read\". That a source is read for its company is the usual state and is not said; the provider is named at the beginning of the threads, over the end that is its own."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^the column \"(ماذا|ما وصل|متى|What|What came|When)\" of the table \"(القراءات|Readings)\"|\"(متى|When)\" stands under another name|\"الإصدار\" stands under another name",
+      "why": "A reading is a line with a bar of what it brought: its kind by name, what was seen, new and changed under the bar, and the day at the end of the line."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(ما يُقرأ: |لمن |استرداد )|^لم يعد الموصل يقدّم هذا|^(التوقيت الذي تبدأ|فقط حيث لا يذكرها)|^لا يُقرأ منه شيء بعد الآن|^اختر$|^\"حدد لمن هو\"|^\"(التوقيت \\*|العملة)\" \\(text\\)|^\"الشركة \\*\" does not offer|^\"(غيّر|استرده)\" is \"",
+      "why": "The three windows of a source are opened by the act that names it, \"Change: NAME\", \"Take back: NAME\" and \"Do not read it any more\": each was pressed on 2026-12-30 and holds the same title, words, fields and companies."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(هذه الصفوف وصلت|أُدخلت كل الصفوف)|^\"الحالة\" does not offer|(refused-rows|runs)\\?account=",
+      "why": "The part \"Not taken in\" and the part of readings were opened on 2026-12-30: the same words, the same states to choose from, and the same address is asked."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(أسئلة اليوم|لا يحدد المزود حداً لليوم\\.|التكلفة|السؤال لا يكلف شيئاً لدى المزود\\.|الموصل|الإصدار #|ثبت على إجابات حقيقية|لم يقل أحد بعد إن صفحة منه صحيحة\\.)$",
+      "why": "All of it stands in the part \"Right and limits\", opened on 2026-12-30: the questions of the day, what asking costs, the version of the connector and what is proven of it."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^(أُسند مصدر إلى شركة|نُظر في محتوى الحساب|أُعطيت صلاحية|بُدئ)$",
+      "why": "What was changed on an account is a part of its own, \"What was changed\", with each step, who took it and when."
+    },
+    {
+      "page": "enterprise.accounts",
+      "what": "^POST /enterprise/companies/\\d+/treasury/(accounts/\\d+/(restrictions|journal)|restrictions/\\d+/end|movements/\\d+/said)",
+      "why": "All four were pressed and filled in by hand on 2026-12-30: restricting an amount, connecting a journal, ending a restriction and saying what a movement was send the same addresses with the same fields. The company goes in the address of the question; the choice of companies for all pages does not."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^\"(Change|Take back)\" is \"(Change|Take back): |^\"استرده\", ",
+      "why": "The act of a source is called by its word and the name of the source for whoever hears the page; the word on the button is the same."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(آخر قراءة ناقصة|Last reading incomplete|Returns and cancellations|Payouts and settlements|every dayComplete up to|Example head of connections)\"",
+      "why": "Up to when a source is complete and its first day are said once over and under the lines of its kinds, where each kind said them again; who asked for the readings is said once over the list and the day of each stands at its end."
+    }
+  ],
+  "faults": [
+    {
+      "page": "^enterprise\\.account$",
+      "kind": "code",
+      "what": "\"invented_[a-z]+\"",
+      "why": "The provider of this account is not in the list of known ones, so the server knows it by its key alone and sends that as its name. One that is known is called by its name."
+    }
+  ]
+}

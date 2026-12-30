@@ -58,6 +58,7 @@ const router = useRouter();
 const number = computed(() => Number(route.params.account));
 /** What a source says that nobody described is told to whoever keeps the connection. */
 const keepsIt = computed(() => opensPart(useAuthStore().pageOf('enterprise.account'), 'connect'));
+const mayTurn = computed(() => opensPart(useAuthStore().pageOf('enterprise.settings'), 'turn'));
 
 const told = useEnterpriseResource(async (ask) => {
     const at = `/accounts/${number.value}`;
@@ -138,7 +139,8 @@ async function goTo(one) {
     under.value?.scrollIntoView?.({ block: 'start', behavior: motionAllowed() ? 'smooth' : 'auto' });
 }
 const isStorage = computed(() => next.value?.code === 'decide_storage' && (life.value.storages ?? []).some(({ state }) => state === 'asked'));
-const isMine = computed(() => Boolean(lead.value || wayOn.value || (nextAt.value && keepsIt.value)));
+/** The page where it is done may be read by whoever cannot take the step there: for them the piece is not on lime. */
+const isMine = computed(() => Boolean(lead.value || ((wayOn.value || nextAt.value) && (next.value.code === 'turn_on' ? mayTurn.value : keepsIt.value))));
 
 const ON_ITS_PART = ['renew', 'rotate', 'take_back_secret', 'allow_rights', 'set_budget', 'move_version', 'back_version', 'take_diagnosis'];
 const renew = computed(() => acts.value.find(({ key }) => ['rotate', 'renew'].includes(key)) ?? null);
