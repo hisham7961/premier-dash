@@ -201,6 +201,7 @@ watch(() => filters.query, () => owed.load(), { deep: true });
             :on="on"
             opening="across"
             :coming="isComing"
+            :stands="349"
             :drawn="capital?.receivables?.currency ? t('records.owedByAge', { currency: capital.receivables.currency }) : null"
             @lens="choose"
         >

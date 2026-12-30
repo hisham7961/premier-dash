@@ -191,6 +191,7 @@ onMounted(() => {
             :on="on"
             opening="across"
             :coming="isComing"
+            :stands="356"
             :drawn="t('records.howFarCame')"
             @lens="choose"
         >

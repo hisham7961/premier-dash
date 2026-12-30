@@ -5,7 +5,7 @@
  */
 import { computed, ref } from 'vue';
 import UiIcon from '../../UiIcon.vue';
-import { inLocale } from '../../../lib/bilingual.js';
+import { inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { formatMonthOfYear } from '../../../lib/format.js';
 import { OWN_BOOKS } from '../../../lib/legalEntities.js';
 import { today } from '../../../lib/legalRisk.js';
@@ -73,10 +73,10 @@ const KEY = ['closed', 'waits', 'work', 'none'];
       <p v-if="books.length > 1" class="year__whose"><bdi>{{ one.name }}</bdi></p>
       <div class="year__line">
         <template v-for="(month, n) in months" :key="month.on">
-          <router-link v-if="one.months[n]" :to="open(one.months[n].row)" class="cell" :class="[`is-${one.months[n].is}`, { 'hatched hatched--now': one.months[n].is === 'work' }]" :style="{ gridColumn: n + 1 }" :aria-label="`${one.months[n].name}, ${one.months[n].said}`" :title="`${one.months[n].name}, ${one.months[n].said}`"><UiIcon v-if="one.months[n].is === 'closed'" name="check" :size="18" /></router-link>
+          <router-link v-if="one.months[n]" :to="open(one.months[n].row)" class="cell" :class="[`is-${one.months[n].is}`, { 'hatched hatched--now': one.months[n].is === 'work' }]" :style="{ gridColumn: n + 1 }" :aria-label="inOneLine([one.months[n].name, one.months[n].said], locale)" :title="inOneLine([one.months[n].name, one.months[n].said], locale)"><UiIcon v-if="one.months[n].is === 'closed'" name="check" :size="18" /></router-link>
           <span v-else class="cell" :class="one.isWithin(n) ? 'is-within' : month.isAhead ? 'is-ahead' : 'hatched'" :style="{ gridColumn: n + 1 }" aria-hidden="true" />
         </template>
-        <router-link v-for="long in one.longer" :key="long.row.id" :to="open(long.row)" class="cell cell--long" :class="`is-${long.is}`" :style="{ gridColumn: `${long.from} / span ${long.wide}`, gridRow: long.wide === 12 ? 3 : 2 }" :aria-label="`${long.name}, ${long.said}`"><span>{{ long.name }}</span></router-link>
+        <router-link v-for="long in one.longer" :key="long.row.id" :to="open(long.row)" class="cell cell--long" :class="`is-${long.is}`" :style="{ gridColumn: `${long.from} / span ${long.wide}`, gridRow: long.wide === 12 ? 3 : 2 }" :aria-label="inOneLine([long.name, long.said], locale)"><span>{{ long.name }}</span></router-link>
       </div>
     </div>
     <div class="year__months" aria-hidden="true"><span v-for="month in months" :key="month.on" :class="{ 'is-now': month.isNow }">{{ month.name }}</span></div>

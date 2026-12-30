@@ -470,6 +470,9 @@ html[dir='rtl'] .mirror {
     to { transform: translateX(360%); }
 }
 
+/* What stands under something that is still coming has its place and is seen once that has its own (`composables/useFillsDown.js`). */
+[data-coming] ~ * { visibility: hidden; }
+
 /* A panel that is refetching while its previous figures are still on screen. */
 [aria-busy='true'] {
     transition: opacity var(--time-quick) var(--exit);

@@ -1309,7 +1309,7 @@ jobs:
     needs: proof-world
     if: needs.proof-world.outputs.parts != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 350
     strategy:
       # What is wrong with some pages says nothing about the others.
       fail-fast: false

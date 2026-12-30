@@ -25,6 +25,7 @@ import UiModal from '../components/UiModal.vue';
 import UiSelect from '../components/UiSelect.vue';
 import Units from '../components/marks/Units.vue';
 import { analytics, targets as targetsApi } from '../api/endpoints.js';
+import { useComing } from '../composables/useComing.js';
 import { useResource } from '../composables/useResource.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -87,6 +88,7 @@ const currencyOptions = computed(() => {
 
 /* How far the target that runs now is reached: the home page asks the same, and whoever has no home page has only the targets. */
 const standing = useResource((signal) => analytics.dashboard({ ...filters.query, range: 'this_month', start: undefined, end: undefined }, signal));
+const isComing = useComing(standing);
 const running = computed(() => {
     const said = standing.data.value?.data?.target;
 
@@ -211,6 +213,7 @@ onMounted(() => {
                     <dl class="side__facts"><div><dt>{{ t('targets.achieved') }}</dt><dd><FigureText :metric="one.achieved" /></dd></div><div><dt>{{ t('targets.target') }}</dt><dd><FigureText :metric="one.target" /></dd></div></dl>
                 </Tile>
             </TileGrid>
+            <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[319]" />
 
             <Tile :title="t('targets.title')" :period="number(rows.length)" :wide="12">
                 <!-- The one act of the page stands at the head of what it adds to. -->

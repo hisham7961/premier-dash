@@ -401,6 +401,7 @@ onMounted(() => {
             :on="on"
             opening="across"
             :coming="isComing"
+            :stands="401"
             :drawn="t('records.inStock')"
             @lens="choose"
         >
