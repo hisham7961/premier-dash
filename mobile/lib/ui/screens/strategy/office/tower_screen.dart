@@ -277,7 +277,7 @@ class _TowerState extends State<_Tower> {
     );
   }
 
-  /// The matters of one pile, each with the question it answers, and the way on to the next one.
+  /// The matters of one pile under the questions they answer, each question once, and the way on to the next pile.
   Widget _pile(
     BuildContext context,
     Map<String, List<Json>> piles,
@@ -300,13 +300,30 @@ class _TowerState extends State<_Tower> {
           ),
       ],
       rows: [
-        for (final card in own)
+        for (final (place, card) in own.indexed) ...[
+          if (asks[card] case final asked? when place == 0 || asks[own[place - 1]] != asked)
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                Space.four,
+                place == 0 ? Space.one : Space.three,
+                Space.four,
+                0,
+              ),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  asked,
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                ),
+              ),
+            ),
           TowerTile(
             // Of what is not known a count of nought was never counted.
             state == 'unknown' && howMany(card['count']) == 0 ? {...card, 'count': null} : card,
-            asks: asks[card],
+            isUnderItsState: true,
             onTap: widget.desk.tap(context, card['link'] as String?),
           ),
+        ],
       ],
     );
   }
@@ -555,13 +572,19 @@ class _TowersState extends State<_Towers> with Acts {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
       children: [
-        if (_signals[card['state']] case final signal?)
-          StateChip(Strings.of(context)('strategy.parts.tower.${card['state']}'), signal),
-        // Of what is not known a count of nought was never counted.
-        if (card['figure'] != null ||
-            count > 0 ||
-            card['count'] != null && card['state'] != 'unknown')
-          FactValue({'figure': card['figure'], 'count': card['count']}),
+        Wrap(
+          spacing: Space.two,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            // Of what is not known a count of nought was never counted.
+            if (card['figure'] != null ||
+                count > 0 ||
+                card['count'] != null && card['state'] != 'unknown')
+              FactValue({'figure': card['figure'], 'count': card['count']}),
+            if (_signals[card['state']] case final signal?)
+              StateChip(Strings.of(context)('strategy.parts.tower.${card['state']}'), signal),
+          ],
+        ),
         if (centerTap(context, card['link'] as String?, auth: widget.auth, filters: widget.filters)
             case final open?)
           LinkLine(sentence(context, card['said']) ?? sentence(context, card['title']) ?? '', open)
