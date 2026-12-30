@@ -75,9 +75,9 @@ const heldBy = (state) => formatNumber(groups.value.reduce((sum, { rows }) => su
 const tells = computed(() => t('current.pressing', { act: heldBy('act'), watch: heldBy('watch'), n: formatNumber(threads.value, { locale: locale.value }) }));
 
 /* What other parts of the center say in their own answers. A part that is closed to this reader leaves its place out. They stand under
- * the first window and are asked for once the tower has answered: it is what the page is opened for, and it takes the server longest. */
+ * the first window and are asked for right behind the tower: it is what the page is opened for, and it takes the server longest. */
 const opens = useOpenable();
-const afterTheTower = { ready: () => tower.value !== null || !['idle', 'loading'].includes(read.state.value) };
+const afterTheTower = { ready: () => read.state.value !== 'idle' };
 const health = useStrategyResource((ask) => ask('/strategic-health'), afterTheTower);
 const score = computed(() => health.data.value?.data ?? null);
 const petals = computed(() => (score.value?.score?.parts ?? []).map((part) => ({ key: part.key, name: sentenceOf(score.value.names?.[part.key], locale.value) ?? part.key, weight: part.weight, value: part.value, why: sentenceOf(part.missing, locale.value) })));
