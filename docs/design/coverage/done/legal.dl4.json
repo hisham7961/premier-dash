@@ -66,6 +66,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "It asks in one line what is needed, then why, what kind, by when and of whom. The two fields that may stay empty say what happens then, and the one on a closing says that the period waits for the answer."
     }
   },
   "dialog:legal.products.one.openFile": {
@@ -205,6 +210,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "With one engagement it is only the name of the business and nothing to press. A lawyer of several opens the same pill as a list; the name in it is what the whole page speaks of, and on a phone it stands over the pages, not among them."
     }
   },
   "form:NotesPart": {
@@ -229,6 +239,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The link is the only thing in the window, in letters of one width, with the hour it ends over it. Closing before it is copied is answered in red with what is lost, and the button then reads Close without it. Seen with an invented link."
     }
   },
   "part:legal/advisors/ActivityList": {
@@ -251,6 +266,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Advisers and engagements are two words with a line under the one that is open. They are quieter than the pages of the centre above them and keep their place when the other is pressed."
     }
   },
   "part:legal/advisors/AssignedRows": {
@@ -262,6 +282,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "A record given out says what it is, for what purpose, by whom and whether a copy may be taken. Two columns where there is room; taking one back stands at its own row, and the adviser reads the same row without it."
     }
   },
   "part:legal/advisors/EngagementScope": {
@@ -273,6 +298,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Two lists beside each other, what may be assigned with whole orchid dots and what stays closed with bare rings. Salaries, cases and privileged papers are named among the closed ones, not left to be guessed."
     }
   },
   "part:legal/advisors/HoldsAlong": {
@@ -284,6 +314,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Bars of what holds, faint for what has passed and full from today on, with the days left at the end. The months keep clear of the word today and give way in narrow pieces, and versions of a law take a shorter column of names."
     }
   },
   "part:legal/advisors/RequestRows": {
@@ -306,6 +341,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The question is quoted as it was asked, under what it is about and the day it is wanted by. The verdict stands below with who gave it and a stroke beside his reasons, and only the one that needs something first carries a mark of colour."
     }
   },
   "part:legal/crossBorder/AnswerList": {
@@ -381,6 +421,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "What was asked is on one side, what became of it on the other. In a piece named after the state the word is not said a second time: the days left lead there, over their bar, and closing it is one word below."
     }
   },
   "part:legal/portal/PaperSheets": {
@@ -392,6 +437,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "A turned corner makes a sheet of each, blue or orchid by the side it came from, teal for a report. Name, day and kind stand at the head, the button at the foot of all in one line, and copies left are dots that can be counted."
     }
   },
   "part:legal/portal/PortalTabs": {
@@ -403,6 +453,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Up to seven pages of one engagement in a single row of words, none for a page this adviser has not. On a phone the start, the open page and More remain in a row that never wraps, and a line under the open word is its only mark."
     }
   },
   "part:legal/products/CaseFollows": {
@@ -526,6 +581,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Whole for what is open, hatched for what opens once it is approved, a ring for what stays closed: three marks that differ in form and need no colour to be told apart, on ink as in a white piece."
     }
   },
   "tabs:CaseList.query.show": {
@@ -577,6 +637,11 @@
         "words": "New: the colleague's own words beside the way once all of it is done, or why somebody else has to confirm",
         "looked": "dl4, on the tax adviser (confirmed) and on the law office (not yet)"
       }
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The field in which a signature counts is the largest word, over the four stations of the account. Who vouched is told on teal with how it was checked; where the link ran out the piece beside it is lime and makes a new one, and a reader who may not is told so on graphite."
     }
   },
   "web:legal.advisors": {
@@ -593,6 +658,11 @@
     },
     "with": {
       "dialog:legal.adviser.invite.title": "Name, profession, sign-in and language; how long the link works and that it opens nothing stands beside the button"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Three engagements lie along their days under one stem of today, and that field is what is seen first; beside it the requests of each adviser are dots on lime and the verdicts still owed stand on sky. An account names the step it lacks, and on a phone every engagement is a line over its own bar."
     }
   },
   "web:legal.cross-border": {
@@ -718,6 +788,11 @@
       "part:legal/advisors/ActivityList": "Stays folded under the page and is asked for when it is opened; the act stands over what it was about, who and when at the end of the row",
       "part:legal/advisors/NotesPart": "The box first and the talk of the two sides under it, each note with whoever wrote it",
       "part:legal/advisors/RequestRows": "What was asked of us beside its answer and its act; those that are over are folded and counted"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "41 days left, and under them what each side asked of the other above and below one bar of the engagement. The first request to answer is lime, the verdicts sky; the notes take the page with their field beside them, and the papers handed in are a low piece across."
     }
   },
   "web:legal.engagements": {
@@ -743,6 +818,11 @@
         "words": "New: what waits by the engagement it waits under, each name the way to it",
         "looked": "dl4, on the page of entity 1, where an approval waits as well"
       }
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "What each engagement opens is a matrix of dots under its number, whole for the one that holds and hatched for the one that waits. The one waiting for approval holds the lime with who, when and what it would open, and comes first on a phone."
     }
   },
   "web:legal.expansion": {
@@ -839,6 +919,11 @@
       "part:legal/law/TriedOut": "Its verdict is large, each case a dot and a wrong one a ring; coral where one is wrong, amber where it is out of date, teal where all of it is right",
       "part:legal/law/NextStep": "New: the sentence of the server for the next step on lime with its button, or on graphite with whose step it is",
       "part:legal/law/VersionsAlong": "New: whole where a version holds, hatched where it is being prepared, an outline up to the day another took its place"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The state in force is said in two words over the versions on their days, and the next step stands on lime in a sentence that can be read from afar. A trial with one case wrong is coral with five of six dots whole; old and new values stand struck and plain in columns."
     }
   },
   "web:legal.portal": {
@@ -862,6 +947,11 @@
         "words": "The one lime piece: day, matter, question, act",
         "looked": "dl4 opened /legal/portal as the adviser"
       }
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "An adviser reads on ink whose house it is and how the engagement lies on its days, and on lime that the first answer is wanted in 2 days. What he asked for, then what was assigned to him in three columns, follow; what stays closed is folded with its count."
     }
   },
   "web:legal.portal.log": {
@@ -887,7 +977,12 @@
         "what": "old clothes",
         "why": "It is led by a drawing of days and by what was done last, which are words and no figure"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Orchid dots over a line of days and sky ones under it show at once who did what when, and the last thing of each side is written large beside them. Below, each day is a row, and openings of one paper are one line with a count that unfolds."
+    }
   },
   "web:legal.portal.notes": {
     "rethought": {
@@ -900,6 +995,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The last thing said is written large on its own side and the field to answer it is lime beside it. Two hues and the names keep the business and the adviser apart, on a phone too where all stand under each other."
     }
   },
   "web:legal.portal.papers": {
@@ -916,6 +1016,11 @@
     },
     "with": {
       "dialog:legal.portal.papers.bring": "Two fields as before, for that is all it takes; what becomes of the paper is said beside the button and already on the lime piece"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Papers from the business are two sheets on ink with a sky corner, the one from the adviser has an orchid one. Bringing a paper in is the lime piece, with who will read it, how large it may be and which kinds are taken."
     }
   },
   "web:legal.portal.reports": {
@@ -929,6 +1034,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The report handed over is one broad sheet on ink: what it was given for, since when, until when, and Download. Beside it a petrol piece leads to asking for more, so a page with one report does not end in nothing."
     }
   },
   "web:legal.portal.requests": {
@@ -942,6 +1052,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The request that was answered leads, large, with the answer as a whole teal block across from it. Those that wait carry their days as a bar with the part gone whole and the part left hatched, and a late one says yesterday in coral."
     }
   },
   "web:legal.portal.review": {
@@ -958,6 +1073,11 @@
     },
     "with": {
       "form:PortalReviewPage": "Three answers with what each means, then the remarks, then what is kept beside the button; an answer that is a signature says why it cannot be given where it stands in the list"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The question stands on one side in its own words and the form of the answer on the other, so nobody scrolls to remember what was asked. A signature that does not count is told before the choice is made; answered it turns amber, and taken back it says so."
     }
   },
   "web:legal.portal.reviews": {
@@ -977,6 +1097,11 @@
         "words": "A question at the start and its answer facing it, in the hue of the verdict, in place of a chip and an indented quote",
         "looked": "dl4, stands open on /legal/portal/reviews?entity=1 with three settled questions"
       }
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The nearest question fills the lime with its squares of days, today in a ring. The next one stands smaller beside it with its own days and a way to sign; with none open the page says that nothing waits and no more."
     }
   },
   "web:legal.portal.room": {
@@ -996,7 +1121,12 @@
         "what": "old clothes",
         "why": "How many days the room stays open leads as a word at the largest size; the figures under it are days of papers and come later on a phone."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "In 10 days is what the room says first, with its three papers in the same field. The terms stand on amber before anything is opened. With a paper open the others remain a list beside it, and a browser that shows no PDF is told what to do."
+    }
   },
   "web:legal.product": {
     "rethought": {
