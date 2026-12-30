@@ -336,6 +336,12 @@ test('a document no rule covers, or nobody can settle, is not one with nothing t
     assert.equal(text.match(/No approved rule covers this payment\./g).length, 1);
 });
 
+test('a document whose tax the server cannot work out at all stands in the list like every other, and is read', async () => {
+    const text = await read(WITHHOLDING, schedule([document({ state: 'cannot_be_settled', label: 'Cannot be settled yet', rate: null, rule: null, tax: null })]));
+
+    assert.match(text, /BILL\/2026-11\/0077[\s\S]*Not available[\s\S]*Amount\s*3,000\.000\s*KWD[\s\S]*Cannot be settled yet/);
+});
+
 test('the documents can be narrowed to one state, asked of the server', async () => {
     await read(WITHHOLDING, schedule([document()]), {}, async (page) => {
         const options = page.all('select').find((select) => select.props.id === 'which-documents').all('option').map((option) => option.text());
