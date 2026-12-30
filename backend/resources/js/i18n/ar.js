@@ -13262,6 +13262,8 @@ export default {
         lastRead: 'آخر قراءة من أودو',
         openAlone: 'فتحه في صفحته',
         history: 'ما جرى عليه',
+        /* A step of its way, said to a reader who does not see its mark. */
+        step: { done: 'خطوة تمت', part: 'خطوة تمت جزئياً', here: 'يقف هنا الآن', late: 'خطوة متأخرة', none: 'خطوة لم تتم بعد' },
     },
     recordSource: {
         company: 'الشركة',
