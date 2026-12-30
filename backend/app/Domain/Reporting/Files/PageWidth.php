@@ -95,6 +95,12 @@ final class PageWidth
         $this->long[$column] = max($this->long[$column] ?? 0.0, min(self::LONG, self::ems($value)));
     }
 
+    /** A column of the table being written that is not printed after all. */
+    public function leave(int $column): void
+    {
+        $this->columns[$column] = $this->calm[$column] = $this->long[$column] = -self::PADDING / self::EM;
+    }
+
     /** Whether a sheet that stands upright holds every table, with no name on more than two lines. */
     public function isUpright(): bool
     {

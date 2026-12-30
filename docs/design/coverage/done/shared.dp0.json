@@ -112,6 +112,32 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Four notices at 390 and 800, light and dark, Arabic and English: one white or graphite piece, the sentence at 30 px, one lime way to the door, nothing of the matter itself. A notice whose sentence repeats its name says it once now."
+    }
+  },
+  "letter:inapp": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Carries no words of its own: it hands the row to the list of notices, which draws it, and answers accepted with the number of that row."
+    }
+  },
+  "letter:push": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Read the headline and the sentence of all its kinds in Arabic and English: each names the kind of thing and never a figure, a customer or a product, and an unknown kind says only that there is something new."
+    }
+  },
+  "letter:whatsapp": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "No message leaves by this way in this house: it answers that no service is connected and is counted as not sent, so nobody is told of one that never came."
     }
   },
   "panel:AskPanel": {
@@ -157,6 +183,32 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Days, companies, currency and the hour stand under the title and again at the head and foot of each later sheet; on an upright one the days keep one line and the companies take a second. 28 notes of a check of the books moved behind its last row."
+    }
+  },
+  "paper:csv": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Opens with the mark for its letters and with the days, companies, currency and hour as remarks, then the headings and plain digits; nought columns lost against the paper of the same trial balance."
+    }
+  },
+  "paper:ixbrl": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The return as a page that a person can read and a program as well: large name, hairline under the head, points under each other, at 390 without running over. The days of its Arabic lines run the right way now."
+    }
+  },
+  "paper:json": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "One row to a line, amounts as text with every digit, an empty note as null, and what holds for the file in a list of its own before the rows."
     }
   },
   "paper:pdf": {
@@ -168,6 +220,39 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Forty papers page by page in both languages, upright and wide, two rows and 977: the figure at 38 pt, one line under the head, the company over its rows on every sheet, bars named after what they measure, a sentence for nothing at all."
+    }
+  },
+  "paper:xbrl": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "An instance of two invented lines: contexts, unit and the sign stand once and in order, with what the draft is as a remark that no hyphen can end. For a program, and it has no look."
+    }
+  },
+  "paper:xlsx": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Opened as sheets and printed: title at 18 pt, what holds for all of it, headings on two lines with a filter, names of both languages from one edge, figures at the other, Arabic from the right, and a line that says when there are no rows."
+    }
+  },
+  "paper:xml": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The trial balance as elements in the declared shape, checked against it on writing, with class and language on the root and an empty note said to be empty."
+    }
+  },
+  "paper:zip": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The working of a tax return: four tables as files, a list with the print of each, and a reading copy of three sheets whose long name no longer breaks a day in two and stands lower than its figures."
     }
   },
   "part:AlertBanner": {

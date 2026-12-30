@@ -27,8 +27,8 @@ const rows = computed(() => props.lines.map((one) => ({
     <li v-for="one in rows" :key="one.code" :class="{ 'lines__against': against }">
       <UiIcon class="lines__mark" :name="against ? 'alert' : 'check'" :size="14" />
       <span class="sr-only">{{ t(against ? 'enterprise.links.speaksAgainst' : 'enterprise.links.speaksFor') }}</span>
-      <span>{{ one.says }}<template v-if="one.share"> <bdi class="num">{{ one.share }}</bdi></template>
-        <span v-if="one.ours !== null || one.theirs !== null" class="lines__what" :class="{ 'sr-only': brief }">
+      <span>{{ one.says }}<template v-if="one.share"> <bdi class="num">{{ one.share }}</bdi></template>{{ ' ' }}
+        <span v-if="one.ours !== null || one.theirs !== null" class="lines__what" :class="{ 'sr-only': brief, 'is-one': one.isOne }">
           <bdi>{{ one.ours ?? t('enterprise.links.nothing') }}</bdi><template v-if="!one.isOne"> / <bdi>{{ one.theirs ?? t('enterprise.links.nothing') }}</bdi></template>
         </span>
       </span>
@@ -44,4 +44,5 @@ const rows = computed(() => props.lines.map((one) => ({
 /* On lime and on a block the sign takes the colour of the words. */
 :global(.tile--signal .lines__mark.lines__mark), :global(.tile--signal .lines__what.lines__what) { color: inherit; }
 .lines__what { display: block; color: var(--text-muted); overflow-wrap: anywhere; }
+.lines__what.is-one:not(.sr-only) { display: inline; }
 </style>

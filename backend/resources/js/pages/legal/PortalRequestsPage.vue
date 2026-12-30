@@ -49,7 +49,7 @@ const close = async (request) => { if (await act.run(() => api.close(mine.entity
 
     <NothingYet v-if="rows.length === 0" :text="t('legal.portal.requests.none')" />
     <Tile v-for="part in parts" :key="part.key" :rank="part.key === parts[0].key ? 'lead' : null" :title="t(`legal.portal.requests.${part.key}`)" :wide="12">
-      <AskedAnswered :requests="part.rows" :entity="mine.entityId.value">
+      <AskedAnswered :requests="part.rows" :leads="part.key === parts[0].key" named :entity="mine.entityId.value">
         <template #acts="{ request }">
           <UiButton v-if="request.may_close" size="sm" variant="ghost" :disabled="act.busy.value" @click="close(request)">{{ t('legal.portal.requests.close') }}</UiButton>
         </template>

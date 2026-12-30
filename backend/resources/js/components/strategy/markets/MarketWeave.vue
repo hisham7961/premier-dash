@@ -8,7 +8,7 @@
  */
 import { computed } from 'vue';
 import Stretch from '../../marks/Stretch.vue';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { formatFacts, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { known } from '../../charts/scale.js';
@@ -34,6 +34,9 @@ const lawOf = (one) => (['clear', 'blocked', 'partly_known'].includes(one.law.st
 const about = (one) => formatFacts([labelOf(one.market.relation, locale.value), lawOf(one)], locale.value);
 const standing = (one, key) => `${word(`parts.${key}`)}: ${partOf(one, key) === null ? t('strategy.parts.score.notKnown') : pointsOf(partOf(one, key), locale.value)}`;
 const pressed = (one) => `${word(props.chosen === one.market.id ? 'isOpen' : 'show')}: ${nameOf(one)}`;
+const endOf = (one) => (one.score.value !== null ? pointsOf(one.score.value, locale.value) : ranks.value ? word('noScore') : shareOf(one.score.coverage, locale.value));
+/** A row is heard with all that is written on it. */
+const heard = (one) => inOneLine([pressed(one), about(one), endOf(one)].filter(Boolean), locale.value);
 </script>
 
 <template>
@@ -42,10 +45,10 @@ const pressed = (one) => `${word(props.chosen === one.market.id ? 'isOpen' : 'sh
       <div class="weave__head" aria-hidden="true"><span /><span v-for="key in columns" :key="key" class="weave__part">{{ word(`short.${key}`) }}</span><span class="weave__end">{{ word(ranks ? 'scoreOrKnown' : 'known') }}</span></div>
       <ul>
         <li v-for="one in told" :key="one.market.id">
-          <button type="button" class="weave__row" :class="{ 'is-chosen': chosen === one.market.id }" :aria-pressed="chosen === one.market.id" :aria-label="pressed(one)" @click="emit('choose', one.market.id)">
+          <button type="button" class="weave__row" :class="{ 'is-chosen': chosen === one.market.id }" :aria-pressed="chosen === one.market.id" :aria-label="heard(one)" @click="emit('choose', one.market.id)">
             <span class="weave__name"><bdi>{{ nameOf(one) }}</bdi><small>{{ about(one) }}</small></span>
             <span v-for="key in columns" :key="key" class="weave__cell"><Stretch :look="partOf(one, key) === null ? 'unknown' : 'rest'" :round="9" /><Stretch v-if="partOf(one, key) !== null" class="weave__fill" :style="{ inlineSize: `${Math.max(12, Math.min(100, partOf(one, key)))}%` }" hue="teal" :round="9" /></span>
-            <span class="weave__end num" :class="{ 'is-score': one.score.value !== null, 'is-none': ranks && one.score.value === null }">{{ isolateFigures(one.score.value !== null ? pointsOf(one.score.value, locale) : ranks ? word('noScore') : shareOf(one.score.coverage, locale)) }}</span>
+            <span class="weave__end num" :class="{ 'is-score': one.score.value !== null, 'is-none': ranks && one.score.value === null }">{{ isolateFigures(endOf(one)) }}</span>
           </button>
           <span class="sr-only">{{ formatFacts(columns.map((key) => standing(one, key)), locale) }}</span>
         </li>

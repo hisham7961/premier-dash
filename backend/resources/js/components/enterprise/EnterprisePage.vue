@@ -3,6 +3,7 @@
  * A page of the connectivity center: the way back from a record, its title, and its content. Whom it is about and
  * what it is narrowed to stands above it in the frame, and is not drawn here again.
  */
+import { provide } from 'vue';
 import LegalTrail from '../legal/LegalTrail.vue';
 import PageBody from '../PageBody.vue';
 import PageHeader from '../PageHeader.vue';
@@ -16,6 +17,7 @@ defineProps({
     /** What only the record knows of the list it belongs to, as `LegalTrail` takes it. */
     within: { type: Object, default: null },
 });
+provide('page.named', true);
 </script>
 
 <template>

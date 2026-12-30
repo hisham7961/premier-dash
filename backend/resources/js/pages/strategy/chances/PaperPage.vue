@@ -99,8 +99,9 @@ async function keep() {
       <Gripping form="step" stacked :beside-first="draft !== null" :wide="8" :rows="[210, 190]">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('outcome')" :wide="12" :grips="grips"><PaperOutcome :shown="shown" /></Tile></template>
         <template #beside="{ grips }"><PaperWriting v-if="draft" :draft="draft" :busy="busy" :refusals="refusals" :grips="grips" @write="write" @remove="leaveOut" @keep="keep" @drop="draft = null" /><PaperStanding v-else :paper="one" :is-newest="isNewest" :may-write="mayWrite && !draft" :grips="grips" @write="begin" @newest="toNewest" /></template>
-        <Tile :title="t('strategy.chances.write.summary')" :wide="12"><p class="summary"><bdi>{{ shown.content.summary }}</bdi></p></Tile>
+        <Tile v-if="!draft" :title="t('strategy.chances.write.summary')" :wide="12"><p class="summary"><bdi>{{ shown.content.summary }}</bdi></p></Tile>
       </Gripping>
+      <PaperWriting v-if="draft" part="rest" :draft="draft" @write="write" @remove="leaveOut" />
       <PaperWays :shown="shown" />
       <PaperMoney :shown="shown" />
       <PaperWork :shown="shown" />

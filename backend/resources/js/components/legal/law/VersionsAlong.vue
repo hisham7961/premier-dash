@@ -39,4 +39,4 @@ const items = computed(() => props.versions.map((one) => ({
 })));
 </script>
 
-<template><HoldsAlong :items="items" :today="today()" :label="t('legal.source.versions')" hue="teal" /></template>
+<template><HoldsAlong :items="items" :today="today()" :label="t('legal.source.versions')" hue="teal" brief /></template>

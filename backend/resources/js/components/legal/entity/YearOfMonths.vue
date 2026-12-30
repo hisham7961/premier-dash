@@ -44,7 +44,7 @@ function press(row) {
 <template>
   <ul class="year">
     <li v-for="row in months" :key="row.key">
-      <button type="button" class="month" :aria-expanded="chosen === row.key ? 'true' : 'false'" :aria-controls="within" :aria-label="inOneLine([row.name, row.state], locale)" @click="press(row)">
+      <button type="button" class="month" :aria-expanded="chosen === row.key ? 'true' : 'false'" :aria-controls="within" :aria-label="inOneLine([`${formatMonthOfYear(`${row.key}-01`, locale)} ${row.key.slice(0, 4)}`, row.state], locale)" @click="press(row)">
         <Stretch class="month__mark" :look="row.look" :hue="row.hue" :round="6" />
         <span class="month__name">{{ formatMonthOfYear(`${row.key}-01`, locale) }}</span>
       </button>

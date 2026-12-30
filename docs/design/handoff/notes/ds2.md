@@ -103,3 +103,21 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - Mended: `CompareTable` gives its first column a ground only where it can scroll; the sentence of an incident is whole; what a bead of `WhoTheyAre` means is said in the key alone; `AskedFor` puts what is asked for before drafts; the pair of `capitalOptions` is as tall as its rows; laying an order no longer says "saved".
 - Reasons for 52752750979, 52777595121 and 52757300831 are in `known/strategy.ds2.json`. Left without one, and to be looked at: `portfolioCompare` (whole), the figures -10%, 10%, 20% "If this changes" of `capitalOption`, `incidents` with all rows on one page (65 rows before, 37 told now), `portfolioRecord` (the saved views).
 - Not opened: tying and untying two uses, changing a record or a use, a kept comparison, `OptionTies` with a tie in it, any failed, forbidden or first-day state.
+
+## Judged on 30 December, third round (judge-ds2): what was left of markets, papers and analyses
+
+- Passed: `MarketSeries`, `OfferStock`, `PaperWriting`, the tabs of `PaperMoney`, `leaveOut`, `answerCheck`, `openTitle`, `changeTitle`, and the six drawings of an analysis. The judge changed most of these far beyond a touch (all but `MarketSeries`, `leaveOut` and the tabs), so a second pair of eyes on them is worth more than usual.
+- Back for the maker's own words (`why`; the dialogs also `question` and `leads`): the six drawings of `plans/`, `openTitle`, `changeTitle`, `answerCheck`, `leaveOut`. Nothing else is asked of them; write with `line.mjs shared ds2 --same` so that the judgement stays.
+- Seen only with answers put in through the browser: `MarketFields` (the server fails, see above), `MarketSeries`, `OfferStock`, the second way of `PaperMoney`.
+- Written into `pd_ds2` by the API: three options on analysis 7, and one case of 6 replaced.
+- Meant to be gone: the list of options and of cases under their drawing (each opens under its bar, `LaidAmounts` `opens`), the table under the map, the seven "Change" of a paper being written (rows now), "Estimate" in every cell of the cases and of the options (once a column).
+- The empty growth-share analysis is still a large black piece with one sentence in it.
+
+## Judged on 30 December, fourth round (judge-ds2): guardians, a guardian, an incident, a site
+
+- All four pages go back: they stand in the order of the release before, in new colours (`lead.mjs`: 0 % ink, 0 % colour, nothing drawn in the first window). The thought for `incident` further up in this file holds and is what would pass.
+- `guard` (`/strategy/guardians`): leads with who watches and who is behind, drawn (each guardian on its days, last look to next, with what it found); the late ones are said once and not in five rows; "Where to begin" is one incident on lime with what follows from it counted and folded (fourteen links now); the connected guardians that are off are one line.
+- `guardian` (`/strategy/guardians/cash`): leads with its questions and how near each is to its limit; the eleven facts of how it watches become one sentence and a fold; data that are all up to date are said once; a reader who may see no answer is told once, not in every question.
+- `site` (`/strategy/sources/sites/1`): leads with whether it is read and how its last visits went, as a strip of visits; only the rules that differ from every site stand open; ten equal visits are gathered; the three acts stand together.
+- Passed, and kept whatever the pages become: the five windows `site.change`, `exclude`, `guardian.settings`, `guardian.limits`, `ways.chooseTitle`. They want the maker's words (`line.mjs shared ds2 --same`) and the proof of their pages. The parts under `guard/` that belong to `guardian` and `incident` were not judged: they change with their pages.
+- Mended in `FormFields`: the line of folded boxes says a number and yes or no as it said a day.
