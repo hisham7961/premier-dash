@@ -44,7 +44,7 @@ defineProps({
     margin: var(--space-1) 0 0;
     font-size: var(--type-5);
     line-height: var(--leading-head);
-    font-weight: 300;
+    font-weight: var(--weight-lead);
     color: var(--text);
     text-wrap: balance;
 }
