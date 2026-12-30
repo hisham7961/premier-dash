@@ -223,6 +223,7 @@ class AreaSwitch extends StatelessWidget {
     required this.onTap,
     this.beside,
     this.scope,
+    this.isNamedAbove = false,
   });
 
   final String group;
@@ -234,10 +235,14 @@ class AreaSwitch extends StatelessWidget {
   /// stands over this line already.
   final Widget? scope;
 
+  /// The page is called in the head by the name it has here, so its group alone is told beside [beside].
+  final bool isNamedAbove;
+
   @override
   Widget build(BuildContext context) {
     final shades = context.shades;
     final held = scope;
+    final saysGroup = held != null || isNamedAbove;
 
     // Letters that are much larger need the line for the names of the pages alone.
     if (held != null && MediaQuery.textScalerOf(context).scale(10) > 13) {
@@ -276,8 +281,8 @@ class AreaSwitch extends StatelessWidget {
                             spacing: Space.two,
                             children: [
                               for (final (words, ink) in [
-                                if (group != page && held == null) (group, shades.text2),
-                                (held == null ? page : group, shades.text),
+                                if (group != page && !saysGroup) (group, shades.text2),
+                                (saysGroup ? group : page, shades.text),
                               ])
                                 Text(
                                   words,
