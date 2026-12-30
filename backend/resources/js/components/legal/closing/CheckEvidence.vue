@@ -38,7 +38,7 @@ const columns = computed(() => [
 
 <template>
   <div v-if="records.length > 0" class="evidence">
-    <div v-if="documents" class="framed">
+    <div v-if="documents">
       <DataTable :columns="columns" :rows="records">
         <template #cell-name="{ row }">
           <bdi class="mono">{{ row.name }}</bdi>
@@ -70,7 +70,4 @@ const columns = computed(() => [
 .values { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 400; }
 .values dt { color: var(--text-muted); }
 .values dd { margin: 0; color: var(--text); }
-@media (min-width: 641px) {
-    .framed { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); }
-}
 </style>
