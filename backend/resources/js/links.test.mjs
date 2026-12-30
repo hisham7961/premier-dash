@@ -142,7 +142,6 @@ test('what leads out of the legal center asks whether its reader may follow it',
 
     assert.ok(leading.length >= 5);
     assert.deepEqual(leading.filter((name) => !ASKS.test(read(name))).sort(), [
-        'pages/legal/CrossingPage.vue', // to the invoice, beside its permission
         'pages/legal/ProductMarketsPage.vue', // to the product, beside its permission
     ]);
 });
