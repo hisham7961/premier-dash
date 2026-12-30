@@ -41,7 +41,7 @@ const gaps = computed(() => props.plan.missing.length);
 
 <template>
   <Tile v-bind="look" :wide="12" :title="title" :grips="grips">
-    <QuestionPart v-if="plan.question" class="answers__question" :question="plan.question" may :send="answer" />
+    <QuestionPart v-if="plan.question" :question="plan.question" may :send="answer" />
     <div v-else class="answers">
       <SaidLines v-if="plan.problems.length > 0" tone="danger" :said="plan.problems" />
       <template v-if="plan.steps.length > 0">
@@ -61,5 +61,4 @@ const gaps = computed(() => props.plan.missing.length);
 .answers .answers__short { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .answers strong { display: block; font-weight: var(--weight-name); }
 .answers__keep { margin-block-start: var(--space-2); }
-.answers__question { padding: 0; background: none; }
 </style>

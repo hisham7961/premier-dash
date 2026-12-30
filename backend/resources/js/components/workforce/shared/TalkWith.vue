@@ -11,6 +11,7 @@
 import { computed, ref, watch } from 'vue';
 import AskingTalk from '../../AskingTalk.vue';
 import CameOut from '../talk/CameOut.vue';
+import FirstFew from '../../FirstFew.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import GiveWork from '../work/GiveWork.vue';
 import OpenableName from '../../OpenableName.vue';
@@ -117,18 +118,21 @@ function given(order) {
             <section v-if="part === 'doing' || place[part].length > 0 || place.has_more.includes(part)">
               <h3>{{ word(`parts.${part}`) }}</h3>
               <p v-if="place[part].length === 0" class="talk__note">{{ word(place.has_more.includes(part) ? 'closedNow' : 'nothingNow') }}</p>
-              <ul class="talk__work">
-                <li v-for="one in place[part]" :key="one.id">
-                  <OpenableName :to="one.to"><bdi>{{ one.title }}</bdi></OpenableName>
-                  <CameOut v-if="part === 'done' && one.came_out" :came="one.came_out" brief />
-                  <p v-else><StateMark of="order" :state="one.stage" :why="saidIn(one.why, locale)" /><span v-if="one.due_on">{{ isolateFigures(t('workforce.parts.order.due', { day: formatDate(one.due_on, locale) })) }}</span></p>
-                </li>
-              </ul>
+              <FirstFew v-slot="{ rows }" :rows="place[part]" :most="part === 'done' ? 2 : 4">
+                <ul class="talk__work">
+                  <li v-for="one in rows" :key="one.id">
+                    <OpenableName :to="(part === 'done' && one.came_out?.to) || one.to"><bdi>{{ one.title }}</bdi></OpenableName>
+                    <CameOut v-if="part === 'done' && one.came_out" :came="{ ...one.came_out, to: null }" brief />
+                    <p v-else><StateMark of="order" :state="one.stage" :why="saidIn(one.why, locale)" /><span v-if="one.due_on">{{ isolateFigures(t('workforce.parts.order.due', { day: formatDate(one.due_on, locale) })) }}</span></p>
+                  </li>
+                </ul>
+              </FirstFew>
             </section>
           </template>
           <section v-if="cost"><h3>{{ word('parts.cost') }}</h3><p v-for="line in cost" :key="line" class="talk__note">{{ isolateFigures(line) }}</p></section>
-          <UiButton v-if="mayGive && !isMine" size="sm" @click="isGiving = true">{{ t('workforce.work.give.open') }}</UiButton>
-          <p v-else-if="place.why_not" class="talk__note">{{ saidIn(place.why_not, locale) }}</p>
+          <!-- A page that says who it is about has this act at its head. -->
+          <UiButton v-if="mayGive && !isMine && !plain" size="sm" @click="isGiving = true">{{ t('workforce.work.give.open') }}</UiButton>
+          <p v-else-if="!mayGive && place.why_not" class="talk__note">{{ saidIn(place.why_not, locale) }}</p>
         </aside>
       </div>
       <GiveWork v-if="isGiving" :to="who.id" @close="isGiving = false" @done="given" />
@@ -155,5 +159,5 @@ function given(order) {
 .talk__before { margin: 0; padding: 0; list-style: none; }
 .talk__before button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-size: var(--type-1); text-align: start; color: var(--brand-ink); cursor: pointer; }
 .talk__before span { font-size: var(--type-1); color: var(--text-muted); }
-@container (min-width: 820px) { .talk__with:not(.talk__with--alone) { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); } }
+@container (min-width: 820px) { .talk__with:not(.talk__with--alone) { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); } }
 </style>
