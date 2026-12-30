@@ -129,7 +129,7 @@ async function send() {
     :title="t(asked?.mapping ? 'legal.filing.taxonomies.changeName' : 'legal.filing.taxonomies.add')"
     :action="t('app.save')"
     :body="asked?.mapping ? nameOf(names, named) : null"
-    :disabled="named === '' || concept === null || partsMissing"
+    :missing="named === '' || concept === null || partsMissing"
     :busy="busy"
     :refusals="refusals"
     @close="emit('close')"

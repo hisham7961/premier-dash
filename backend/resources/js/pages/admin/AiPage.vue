@@ -704,7 +704,7 @@ onMounted(async () => {
             :body="verifying?.mock ? t('ai.models.verifyMock') : t('ai.models.verifyBody', { provider: verifying?.provider ?? '' })"
             :action="t('ai.models.verify')"
             :busy="verifyBusy"
-            :disabled="verifying !== null && !verifying.mock && confirmName !== verifying.gateway_name"
+            :missing="verifying !== null && !verifying.mock && confirmName !== verifying.gateway_name"
             @close="verifying = null"
             @done="verify"
         >
@@ -738,6 +738,7 @@ onMounted(async () => {
 .node button :deep(svg) { flex: none; color: var(--text-3); }
 html[dir='rtl'] .node button :deep(svg) { transform: scaleX(-1); }
 /* The whole of a node is the press. */
+.node button { position: static; }
 .node button::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }
 .node button:hover::after { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .node button:focus-visible { outline: none; }

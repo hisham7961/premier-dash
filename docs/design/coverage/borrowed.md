@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 197 | 896 | 471 |
-| A flow in bands (`flow`) | 46 | 1388 | 785 |
+| Ruled paper (`paper`) | 200 | 899 | 473 |
+| A flow in bands (`flow`) | 46 | 1388 | 787 |
 | A heading that states the finding (`finding`) | 73 | 129 | 84 |
-| Any of the three | 316 | 1674 of 3610 | 881 |
+| Any of the three | 319 | 1675 of 3611 | 883 |
 
 ## Where mending reaches furthest
 
@@ -744,6 +744,7 @@ Built of the new parts, and not finished:
 - `web:workforce.costs.budgets`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.costs.lines`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.costs.load`: paper ×2, flow ×1; first pages/workforce/cost/LoadPage.vue:109
+- `web:workforce.quality.reviews`: paper ×1, flow ×1; first pages/workforce/quality/ReviewsPage.vue:115
 - `web:workforce.quality.rules`: paper ×1, flow ×1; first components/workforce/quality/ChecksByWeight.vue:46
 - `web:workforce.person`: paper ×2, flow ×1; first pages/workforce/people/PersonPage.vue:122
 - `web:workforce.skill`: flow ×1; first components/ui/FirstShape.vue:43
@@ -778,7 +779,7 @@ Built of the new parts, and not finished:
 - `web:workforce.approvals`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:109
 - `web:workforce.emergency`: paper ×2, flow ×1; first components/workforce/gov/HoldRow.vue:63
 - `web:workforce.trail`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
-- `web:workforce.quality`: paper ×3, flow ×1; first pages/workforce/quality/QualityPage.vue:139
+- `web:workforce.quality`: paper ×5, flow ×1; first pages/workforce/quality/QualityPage.vue:129
 - `web:workforce.performance`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:72
 - `phone:PaperSheet`: flow ×2; first kit/draw/drawing.dart:519
 - `phone:AcademyScreen`: paper ×2, flow ×2; first kit/rows.dart:147
@@ -816,7 +817,7 @@ Built of the new parts, and not finished:
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:StepsCard`: paper ×1; first kit/rows.dart:147
 
-And 66 that wait for their redesign.
+And 65 that wait for their redesign.
 
 ## Enterprise center (V7) (107 of 238 lines)
 
@@ -899,7 +900,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (613 of 1442 lines)
+## Between the centers (614 of 1443 lines)
 
 Built of the new parts, and not finished:
 
@@ -1016,6 +1017,7 @@ Built of the new parts, and not finished:
 - `filter:EmployeesPage`: paper ×3, flow ×2; first components/workforce/people/FellShort.vue:38
 - `filter:EmployeePage`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:PerformancePage`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:72
+- `filter:ReviewsPage`: paper ×1, flow ×1; first pages/workforce/quality/ReviewsPage.vue:115
 - `filter:SkillsPage`: finding ×1, flow ×1; first pages/workforce/skills/SkillsPage.vue:64
 - `filter:ComparePage@ComparePage~2`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:NewEmployeePage`: flow ×1; first components/ui/FirstShape.vue:43

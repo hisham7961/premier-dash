@@ -79,8 +79,8 @@ final class XbrlDocument
     private function writeInstance(array $about): void
     {
         $xml = $this->xml;
-        // Two hyphens end a comment, so none is left in one.
-        $xml->writeComment(' '.str_replace('-', ' ', implode(' | ', array_map(self::plain(...), $about))).' ');
+        // Two hyphens end a comment, so no two are left beside each other in one. A day keeps its own.
+        $xml->writeComment(' '.preg_replace('/-{2,}/', '–', implode(' | ', array_map(self::plain(...), $about))).' ');
         $xml->startElementNs('xbrli', 'xbrl', self::XBRLI);
         $this->declareNamespaces(['link' => self::LINK, 'xlink' => self::XLINK, 'iso4217' => self::ISO4217]);
         $this->schemaRef();
@@ -386,6 +386,8 @@ final class XbrlDocument
         .' th { padding: 1.4mm 1.6mm; border-bottom: 0.6pt solid #0a0a0c; font-size: 8.5pt; font-weight: 400; color: #43454f; text-align: start; vertical-align: bottom; }'
         .' td { padding: 1.1mm 1.6mm; vertical-align: top; }'
         .' tbody tr:nth-child(5n) td { padding-bottom: 3mm; }'
+        .' td:has(> bdi[dir="ltr"]) { font-variant-numeric: tabular-nums; }'
         .' .num { text-align: right; white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums; }'
+        .' @media screen and (max-width: 640px) { body { padding: 5mm; } h1 { font-size: 19pt; } table { display: block; overflow-x: auto; } th, td { padding-inline: 0.9mm; font-size: 8.5pt; } }'
         .' @page { size: A4 landscape; margin: 12mm; } @media print { body { padding: 0; } thead { display: table-header-group; } tr { break-inside: avoid; } }';
 }

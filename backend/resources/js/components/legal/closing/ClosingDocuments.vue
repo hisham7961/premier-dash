@@ -101,8 +101,8 @@ const remove = (row) => ({
       <button v-if="one.may.work" type="button" class="paper__new" @click="start"><UiIcon name="plus" :size="26" />{{ t('legal.closing.documents.attach') }}</button>
     </template>
 
-    <ActDialog :open="attaching" :title="t('legal.closing.documents.attach')" :action="t('legal.closing.documents.attach')" :disabled="file === null" :busy="busy" :refusals="refusals" @close="attaching = false" @done="attach">
-      <FileChoice v-model:file="file" />
+    <ActDialog :open="attaching" :title="t('legal.closing.documents.attach')" :action="t('legal.closing.documents.attach')" :missing="file === null" :busy="busy" :refusals="refusals" @close="attaching = false" @done="attach">
+      <FileChoice v-model:file="file" required />
       <UiField :label="t('legal.closing.documents.step')" for-id="closing-step"><UiSelect id="closing-step" v-model="chosen" :options="options" /></UiField>
     </ActDialog>
   </TileGrid>
