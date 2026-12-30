@@ -56,8 +56,10 @@ const String _word = r'[A-Za-z][A-Za-z\d]*(?:[-/._][A-Za-z\d]+)*';
 /// follows a name in a sentence is as often an amount; a number with its measure ("Bright Serum 30 ml") is the size of the
 /// thing named and stays in it, as a number after "of" does ("Box of 24"). The rules are those of the web (`figureText.js`).
 const String _part = r"[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-/._][A-Za-z\d]+)*";
+
 /// The short form of what a business is ("Cedarline Medical Supplies Co.") is written with its stop, which is no end of a sentence.
-const String _short = r'(?:[A-Za-z]\.){2,}|(?<![A-Za-z\d])(?:Co|Ltd|Inc|Corp|Est|Bros|Pvt|Pte)\.(?![A-Za-z\d])';
+const String _short =
+    r'(?:[A-Za-z]\.){2,}|(?<![A-Za-z\d])(?:Co|Ltd|Inc|Corp|Est|Bros|Pvt|Pte)\.(?![A-Za-z\d])';
 const String _size = r' \d[\d.,]*(?: \d[\d.,]*)* (?:[A-Za-z][a-z]+|[glmL])(?![A-Za-z])';
 const String _name =
     "(?:$_short|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-/._][A-Za-z\\d]+)*"

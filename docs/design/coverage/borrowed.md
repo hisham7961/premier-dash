@@ -17,7 +17,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:496`: a shape with edges that curve (248 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (163 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (155 lines)
+- paper, `components/layout/SheetPart.vue:39`: .part + .part has a line of its own (155 lines)
 - paper, `components/layout/NeedsYou.vue:103`: .needs__others li + li has a line of its own (99 lines)
 - paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (91 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
@@ -225,8 +225,8 @@ Built of the new parts, and not finished:
 
 - `web:outlook`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:budgets`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:what-if`: paper ×5, flow ×2; first components/layout/SheetPart.vue:37
-- `web:reorder`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:what-if`: paper ×5, flow ×2; first components/layout/SheetPart.vue:39
+- `web:reorder`: paper ×1; first components/layout/SheetPart.vue:39
 
 And 2 that wait for their redesign.
 
@@ -236,35 +236,35 @@ Built of the new parts, and not finished:
 
 - `web:consolidation.line`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:consolidation.part`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:consolidation.report`: paper ×4, flow ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.entry`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.structure`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.policy`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.chart`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.matches`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.entries`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.structures`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.policies`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.charts`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:consolidation.report`: paper ×4, flow ×1; first components/layout/SheetPart.vue:39
+- `web:consolidation.entry`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:consolidation.structure`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:consolidation.policy`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:consolidation.chart`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:consolidation.matches`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:consolidation.entries`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:consolidation.structures`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:consolidation.policies`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:consolidation.charts`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:consolidation.group`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:account-kinds`: finding ×1; first pages/AccountKindsPage.vue:184
 - `web:invoice`: paper ×2; first components/records/Sums.vue:56
-- `web:finance`: paper ×3, flow ×2; first components/layout/SheetPart.vue:37
+- `web:finance`: paper ×3, flow ×2; first components/layout/SheetPart.vue:39
 - `web:invoices`: paper ×2; first components/records/Sums.vue:56
-- `dialog:consolidation.chart.changeTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.chart.removeTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.structure.stateTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.structure.newPair`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.structure.forgetTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.paper.putUpTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.paper.takeBackTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.paper.approveTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.paper.refuseTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.paper.dropTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `filter:ChartPlacings`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:consolidation/ChartPaper`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:consolidation/EntryPaper`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:consolidation/StructurePaper`: paper ×1; first components/layout/SheetPart.vue:37
+- `dialog:consolidation.chart.changeTitle`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:consolidation.chart.removeTitle`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:consolidation.structure.stateTitle`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:consolidation.structure.newPair`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:consolidation.structure.forgetTitle`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:consolidation.paper.putUpTitle`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:consolidation.paper.takeBackTitle`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:consolidation.paper.approveTitle`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:consolidation.paper.refuseTitle`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:consolidation.paper.dropTitle`: paper ×1; first components/layout/SheetPart.vue:39
+- `filter:ChartPlacings`: paper ×1; first components/layout/SheetPart.vue:39
+- `part:consolidation/ChartPaper`: paper ×1; first components/layout/SheetPart.vue:39
+- `part:consolidation/EntryPaper`: paper ×1; first components/layout/SheetPart.vue:39
+- `part:consolidation/StructurePaper`: paper ×1; first components/layout/SheetPart.vue:39
 - `part:records/InvoiceRecord`: paper ×2; first components/records/Sums.vue:56
 - `phone:AccountKindsScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:GroupEntriesScreen`: paper ×1; first screens/legal/searched_list.dart:678
@@ -282,10 +282,10 @@ Built of the new parts, and not finished:
 
 Built of the new parts, and not finished:
 
-- `web:payment`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:payment`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:cash-flow`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:payments`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:records/PaymentRecord`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:payments`: paper ×1; first components/layout/SheetPart.vue:39
+- `part:records/PaymentRecord`: paper ×1; first components/layout/SheetPart.vue:39
 - `phone:CashFlowScreen`: finding ×1, flow ×2; first screens/legal/scenario_payments.dart:195
 - `phone:PaymentsScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 
@@ -325,8 +325,8 @@ Built of the new parts, and not finished:
 
 - `web:supplier`: paper ×3; first components/layout/NeedsYou.vue:103
 - `web:purchase-orders`: paper ×2; first components/records/Sums.vue:56
-- `web:deliveries`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:records/DeliveryRecord`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:deliveries`: paper ×1; first components/layout/SheetPart.vue:39
+- `part:records/DeliveryRecord`: paper ×1; first components/layout/SheetPart.vue:39
 - `part:records/PurchaseOrderRecord`: paper ×2; first components/records/Sums.vue:56
 - `phone:DeliveriesScreen`: paper ×1; first screens/legal/searched_list.dart:678
 - `phone:PurchaseOrdersScreen`: paper ×1; first screens/legal/searched_list.dart:678
@@ -370,9 +370,9 @@ Built of the new parts, and not finished:
 - `web:legal.change`: paper ×2; first components/legal/source/ReadWords.vue:72
 - `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:169
-- `web:legal.review`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:legal.officerRun`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:legal.guardrail-decision`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.review`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:legal.officerRun`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:legal.guardrail-decision`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:legal.guardrail-policy`: paper ×2; first components/legal/guardrails/PolicyWords.vue:83
 - `web:legal.pricing-file`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.report`: paper ×2; first components/layout/LeadArea.vue:132
@@ -396,12 +396,12 @@ Built of the new parts, and not finished:
 - `web:legal.entity-day`: paper ×1; first pages/legal/EntityDayPage.vue:272
 - `web:legal.redacted-copy`: paper ×1; first pages/legal/RedactedCopyPage.vue:215
 - `web:legal.onboarding.steps`: paper ×1; first components/legal/WaitingChanges.vue:62
-- `web:legal.duty`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.duty`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:legal.jurisdiction`: paper ×2; first components/legal/law/RuleLines.vue:61
 - `web:legal.source`: finding ×1, paper ×3; first pages/legal/SourcePage.vue:128
 - `web:legal.taxLedger.register`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:legal.risk`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:legal.case`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.risk`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:legal.case`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:legal.scenario`: finding ×1, paper ×1; first pages/legal/ScenarioPage.vue:225
 - `web:legal.document`: paper ×4; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.controls.record`: paper ×3; first components/legal/compliance/NoticeList.vue:123
@@ -425,28 +425,28 @@ Built of the new parts, and not finished:
 - `web:legal.onboarding`: paper ×1; first components/legal/entity/AlikeCompanies.vue:48
 - `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:211
 - `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:132
-- `web:legal.governance`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:legal.guardrails`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:legal.governance`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:legal.guardrails`: paper ×2; first components/layout/SheetPart.vue:39
 - `web:legal.correspondence`: paper ×1; first components/legal/letters/MailboxPanel.vue:84
-- `web:legal.controls`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:legal.technology`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.controls`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:legal.technology`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:legal.filings`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.overview`: paper ×2; first components/legal/tower/Waits.vue:52
-- `dialog:legal.filing.published.removeFile`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:legal.filing.published.addFiles`: paper ×1; first components/layout/SheetPart.vue:37
-- `filter:RequirementsOfEvery`: paper ×1; first components/layout/SheetPart.vue:37
+- `dialog:legal.filing.published.removeFile`: paper ×1; first components/layout/SheetPart.vue:39
+- `dialog:legal.filing.published.addFiles`: paper ×1; first components/layout/SheetPart.vue:39
+- `filter:RequirementsOfEvery`: paper ×1; first components/layout/SheetPart.vue:39
 - `panel:ChangesPanel`: finding ×1, paper ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `panel:ControlsPanel`: paper ×1; first components/legal/compliance/panels/ControlsPanel.vue:227
-- `filter:CostBudget`: paper ×1; first components/layout/SheetPart.vue:37
-- `panel:CostPanel`: paper ×1; first components/layout/SheetPart.vue:37
-- `panel:InvoicePanel`: paper ×1; first components/layout/SheetPart.vue:37
-- `panel:ScreeningPanel`: paper ×1; first components/layout/SheetPart.vue:37
+- `filter:CostBudget`: paper ×1; first components/layout/SheetPart.vue:39
+- `panel:CostPanel`: paper ×1; first components/layout/SheetPart.vue:39
+- `panel:InvoicePanel`: paper ×1; first components/layout/SheetPart.vue:39
+- `panel:ScreeningPanel`: paper ×1; first components/layout/SheetPart.vue:39
 - `panel:WorkflowsPanel`: paper ×2; first components/legal/compliance/panels/WorkflowsPanel.vue:171
 - `filter:ComplianceModulePage`: finding ×1, paper ×6; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `part:legal/compliance/NoticeList`: paper ×2; first components/legal/compliance/NoticeList.vue:123
-- `part:legal/compliance/ReadInItsPaper`: paper ×1; first components/layout/SheetPart.vue:37
+- `part:legal/compliance/ReadInItsPaper`: paper ×1; first components/layout/SheetPart.vue:39
 - `part:legal/compliance/RegistersOfEvery`: paper ×2; first components/legal/compliance/RegisterSection.vue:171
-- `part:legal/filings/PublishedFiles`: paper ×1; first components/layout/SheetPart.vue:37
+- `part:legal/filings/PublishedFiles`: paper ×1; first components/layout/SheetPart.vue:39
 - `part:legal/filings/PublishedLibrary`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:legal/filings/PublishedStanding`: paper ×1; first components/layout/LeadArea.vue:132
 - `phone:ControlTowerScreen`: paper ×3, flow ×2; first screens/legal/duty_pieces.dart:108
@@ -517,21 +517,21 @@ Built of the new parts, and not finished:
 
 - `web:enterprise.provider`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.account`: finding ×1, paper ×1; first components/enterprise/builder/PreviewResult.vue:38
-- `web:enterprise.source`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:enterprise.experiment`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:enterprise.source`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:enterprise.experiment`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:enterprise.catalogue`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.keeping`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.holders`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.follows`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:enterprise.supply_rules`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:enterprise.supply_rules`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:enterprise.tolerances`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:enterprise.events`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:enterprise.events`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:enterprise.matches`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.money`: paper ×3; first pages/enterprise/ties/MoneyPage.vue:120
 - `web:enterprise.questions`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.authority`: paper ×2; first components/layout/LeadArea.vue:132
-- `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
+- `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:39
+- `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:39
 - `part:enterprise/ViewPage`: paper ×4, flow ×5; first components/enterprise/opening/OpeningDrawing.vue:278
 - `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:278
 - `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:278
@@ -545,9 +545,9 @@ And 36 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:admin.recovery`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:admin.recovery`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:admin.permissions`: finding ×1, paper ×1; first pages/admin/PermissionCenterPage.vue:326
-- `web:admin.recoveries`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:admin.recoveries`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:admin.roles`: finding ×1; first components/access/RoleRecord.vue:59
 - `web:admin.companies`: flow ×1; first components/access/Outlets.vue:68
 - `web:admin.odoo`: flow ×1, paper ×1; first components/access/Outlets.vue:68
@@ -556,8 +556,8 @@ Built of the new parts, and not finished:
 - `web:admin.ai`: flow ×1, paper ×1; first components/access/WayThrough.vue:25
 - `web:admin.benchmarks`: finding ×2, paper ×1; first pages/admin/BenchmarksPage.vue:284
 - `web:admin.reconciliation`: finding ×1; first pages/admin/ReconciliationPage.vue:363
-- `web:admin.accounts`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:admin.audit`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:admin.accounts`: paper ×1; first components/layout/SheetPart.vue:39
+- `web:admin.audit`: paper ×1; first components/layout/SheetPart.vue:39
 - `web:admin.errors`: finding ×1; first pages/admin/ErrorsPage.vue:283
 - `web:admin.integrations`: flow ×1; first components/access/Outlets.vue:68
 
@@ -622,7 +622,7 @@ Built of the new parts, and not finished:
 - `part:enterprise/ViewBlock`: paper ×3, flow ×2; first components/enterprise/blocks/FoundBlock.vue:41
 - `part:layout/LeadArea`: paper ×1; first components/layout/LeadArea.vue:132
 - `part:layout/NeedsYou`: paper ×1; first components/layout/NeedsYou.vue:103
-- `part:layout/SheetPart`: paper ×1; first components/layout/SheetPart.vue:37
+- `part:layout/SheetPart`: paper ×1; first components/layout/SheetPart.vue:39
 - `part:layout/StoryPart`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:strategy/CenterFigure`: paper ×1; first components/layout/LeadArea.vue:132
 - `part:strategy/ScoreRose`: flow ×1; first components/current/Rose.vue:28
