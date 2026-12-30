@@ -444,7 +444,7 @@ Built of the new parts, and not finished:
 - `web:legal.contractTexts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.product-recalls`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.product-reports`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.product-parties`: paper ×2, flow ×1; first pages/legal/ProductPartiesPage.vue:239
+- `web:legal.product-parties`: paper ×2, flow ×1; first pages/legal/ProductPartiesPage.vue:236
 - `web:legal.industry-coverage`: finding ×1, flow ×1; first pages/legal/IndustryCoveragePage.vue:69
 - `web:legal.supply-kinds`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.by-country`: paper ×5, flow ×1; first pages/legal/DealingsPage.vue:241
