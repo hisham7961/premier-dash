@@ -37,3 +37,9 @@ Half empty at 1440 or 1920 (`look/room` over the whole release, how much of the 
 - Drawings: the steps of heat are mixed in sRGB and end at the bright or deep end of the hue; a full slab carries its figure in ink; on a block of a hue the dot of what came is in the ink of the block.
 - Budgets of the same figure carry what they are for in their name (`calledOf`); a supplier without payables says so in the line under the head. The far steps of the board stand on `--hue-deep`: white on `--hue` alone is too weak in the dark.
 - The tour puts what the map and the menu of the person hold down to the page where it met them, when it opens few pages; the reasons of `frame` in `known/forecasts.dg0.json` say so.
+
+**Judged a second time (30 December, 13:00).** Eighteen pages were opened again and pass; `what-if` goes back for a question of the business before it is tried (`AskTheBusiness`, `LeverRows`): the budget to decide on stands under a black form that leads with the margin, every lever has the same weight and half of the piece is empty. The books and the kept scenario stand as they are.
+
+- The answer after "Try it" was not seen by the judge: the run took 35 seconds on the loaded machine. Record the answers once and replay them in the browser.
+- Three reasons in `known/stock.dg0.json` spoke of anything on the page; they name their words now and still explain everything.
+- The file of the budgets writes `over` and `company` as codes in Arabic, that of the reorders `not_assessable` in English. That is PHP. The file of what-if was not opened by the judge.
