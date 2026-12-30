@@ -20,6 +20,7 @@ import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TheRest from '../../../components/strategy/TheRest.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
+import SeenLanes from '../../../components/strategy/look/SeenLanes.vue';
 import UseScales from '../../../components/strategy/look/UseScales.vue';
 import ValueBeside from '../../../components/strategy/look/ValueBeside.vue';
 import ValueCourse from '../../../components/marks/ValueCourse.vue';
@@ -144,12 +145,12 @@ const searches = computed(() => {
 <template>
   <RecordState page :resource="item" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="one.name" :subtitle="said(one.kind, locale)">
-      <template v-if="mayWatch && one.state.code !== 'stopped'" #actions><UiButton @click="change">{{ word('change') }}</UiButton></template>
-      <section class="stands">
+      <template #actions>
         <a v-if="webAddress(one.address)" class="way" :href="one.address" target="_blank" rel="noopener noreferrer">{{ word('open') }}</a>
         <OpenableLink v-if="one.link" class="way" :to="one.link">{{ word('openLaw') }}</OpenableLink>
         <OpenableLink class="way" :to="`/strategy/watchlists/${one.list.id}`">{{ word('ofList', { name: inLocale(one.list, 'name', locale) }) }}</OpenableLink>
-      </section>
+        <UiButton v-if="mayWatch && one.state.code !== 'stopped'" @click="change">{{ word('change') }}</UiButton>
+      </template>
 
       <Gripping form="step" :rows="[232, 150]" :wide="8">
         <template #lead="{ grips }">
@@ -158,7 +159,7 @@ const searches = computed(() => {
             <ValueCourse :steps="course.steps" :until="course.until" :label="course.move.says" :days="course.days" />
             <template #foot><ValueBeside :now="one.now" :before="one.before" :way="one.way.code" :name="one.name" :seen-at="one.seen_at" :drawn="course.drawn" /></template>
           </Tile>
-          <Tile v-else rank="lead" :title="word('value')" :wide="12" :grips="grips"><ValueBeside v-if="one.now !== null" :now="one.now" :before="one.before" :way="one.way.code" :name="one.name" :seen-at="one.seen_at" /><p v-else class="calm">{{ word('noValue') }}</p><template v-if="one.history.length === 0" #foot><p class="none">{{ word(one.visits === 0 ? 'noVisit' : 'noHistory') }}</p></template></Tile>
+          <Tile v-else rank="lead" class="lead" :title="word('value')" :wide="12" :grips="grips"><ValueBeside v-if="one.now !== null" :now="one.now" :before="one.before" :way="one.way.code" :name="one.name" :seen-at="one.seen_at" /><p v-else class="calm">{{ word('noValue') }}</p><template #foot><SeenLanes v-if="one.seen_at" :items="[words.lane(one)]" :label="word('looks')" :now="word('untilNow')" bare /><p v-if="one.history.length === 0 && (one.seen_at !== null || one.visits === 0)" class="none">{{ word(one.visits === 0 ? 'noVisit' : 'noHistory') }}</p></template></Tile>
         </template>
         <template #beside="{ grips }">
           <Tile :rank="isWrong ? 'signal' : null" :title="word('looks')" :wide="12" :grips="grips">
@@ -181,7 +182,6 @@ const searches = computed(() => {
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .now { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); margin: 0; }
 .now b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
@@ -189,6 +189,7 @@ const searches = computed(() => {
 .now small { font-size: var(--type-2); color: var(--text-2); }
 .is-less { color: var(--coral-ink); }
 .is-more { color: var(--teal-ink); }
+.lead :deep(.values b) { font-size: var(--type-5); }
 .calm { margin: auto 0 0; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .none { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .looks { display: grid; gap: var(--space-3); align-content: start; }
