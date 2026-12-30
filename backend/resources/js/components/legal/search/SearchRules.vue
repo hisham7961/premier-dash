@@ -1,22 +1,24 @@
 <script setup>
 /*
- * Whether the law is looked for without being asked, how much that may read in a day and how much of it
- * today has taken, and the sites somebody named as a public body's or ruled out.
+ * Whether the law is looked for without being asked leads, with how much of a day's measure today has taken, each on a bar as long as
+ * the day allows. Beside it stand the sites somebody named as a public body's or ruled out.
  */
 import { computed, ref } from 'vue';
 import ActDialog from '../ActDialog.vue';
 import ActForm from '../ActForm.vue';
-import AlertBanner from '../../AlertBanner.vue';
-import FactList from '../FactList.vue';
+import Gripping from '../../layout/Gripping.vue';
 import NothingYet from '../NothingYet.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import OpenableLink from '../OpenableLink.vue';
-import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
-import StatusChip from '../../StatusChip.vue';
+import SourceFacts from '../source/SourceFacts.vue';
+import Stretch from '../../marks/Stretch.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { lawSearch as api } from '../../../api/endpoints.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -38,14 +40,15 @@ const mayChange = computed(() => rules.data.value?.meta.may_change === true);
 
 /** What today has taken of each limit that is of a day. */
 const TAKEN = { pages_a_day: 'pages', megabytes_a_day: 'megabytes', renders_a_day: 'renders', searches_a_day: 'searches' };
-const limits = computed(() => [
-    ...now.value.limits.map((one) => ({
-        key: one.code,
-        label: said(one, locale.value),
-        value: TAKEN[one.code] ? words('rules.ofLimit', { used: count(now.value.used_today[TAKEN[one.code]]), limit: count(one.is) }) : count(one.is),
-        sentence: true,
-    })),
-    { key: 'paid', label: words('rules.paid'), value: words(now.value.paid_research_is_on ? 'rules.paidOn' : 'rules.paidOff'), sentence: true },
+/** Those of a day, with the share of each that is taken. */
+const measured = computed(() => now.value.limits.filter((one) => one.code in TAKEN).map((one) => {
+    const used = now.value.used_today[TAKEN[one.code]];
+
+    return { key: one.code, label: said(one, locale.value), says: words('rules.ofLimit', { used: count(used), limit: count(one.is) }), share: Number(one.is) > 0 ? Math.min(100, (100 * Number(used)) / Number(one.is)) : 0 };
+}));
+const others = computed(() => [
+    ...now.value.limits.filter((one) => !(one.code in TAKEN)).map((one) => ({ key: one.code, label: said(one, locale.value), value: count(one.is) })),
+    { key: 'paid', label: words('rules.paid'), value: words(now.value.paid_research_is_on ? 'rules.paidOn' : 'rules.paidOff') },
 ]);
 
 const sites = computed(() => now.value.sites.map((site) => ({
@@ -110,31 +113,44 @@ async function remove() {
 
 <template>
   <ResourceState :resource="rules" :rows="8">
-    <PageSection :title="words('rules.title')" :subtitle="words('rules.note')">
-      <template v-if="mayChange" #actions><UiButton size="sm" @click="doing = 'limits'">{{ words('rules.change') }}</UiButton></template>
-      <p class="standing">
-        <StatusChip :tone="now.is_unattended ? 'positive' : 'neutral'" :label="words(now.is_unattended ? 'rules.on' : 'rules.off')" />
-        <span>{{ words(now.is_unattended ? 'rules.onMeans' : 'rules.offMeans') }}</span>
-      </p>
-      <AlertBanner v-if="now.only_these_hosts.length > 0" class="only" tone="info" :title="words('rules.only')">
-        <p class="only__hosts"><bdi v-for="host in now.only_these_hosts" :key="host" dir="ltr">{{ host }}</bdi></p>
-      </AlertBanner>
-      <div class="boxed"><FactList :facts="limits" /></div>
-      <p class="onward">
-        <OpenableLink :to="{ name: 'strategy.sources' }">{{ words('rules.toShared') }}</OpenableLink>
-        <OpenableLink :to="{ name: 'strategy.budget' }">{{ words('rules.toBudget') }}</OpenableLink>
-      </p>
-    </PageSection>
-
-    <PageSection :title="words('sites.title')" :subtitle="words('sites.note')">
-      <template v-if="mayChange" #actions><UiButton size="sm" @click="doing = 'site'">{{ words('sites.add') }}</UiButton></template>
-      <RowList v-if="sites.length > 0" :rows="sites">
-        <template v-if="mayChange" #acts="{ row }">
-          <UiButton size="sm" variant="danger-quiet" :aria-label="words('sites.removeOf', { name: row.name })" @click="forget(); removing = row.site">{{ words('sites.remove') }}</UiButton>
-        </template>
-      </RowList>
-      <NothingYet v-else :text="words('sites.none')" />
-    </PageSection>
+    <Gripping form="step" :wide="7">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="words('rules.title')" :wide="12" :grips="grips">
+          <template v-if="mayChange" #acts><UiButton size="sm" variant="secondary" @click="doing = 'limits'">{{ words('rules.change') }}</UiButton></template>
+          <p class="stands">{{ words(now.is_unattended ? 'rules.on' : 'rules.off') }}</p>
+          <p class="means">{{ words(now.is_unattended ? 'rules.onMeans' : 'rules.offMeans') }}</p>
+          <div v-if="now.only_these_hosts.length > 0" class="only">
+            <p>{{ words('rules.only') }}</p>
+            <p class="only__hosts"><bdi v-for="host in now.only_these_hosts" :key="host" dir="ltr">{{ host }}</bdi></p>
+          </div>
+          <dl class="taken">
+            <div v-for="one in measured" :key="one.key">
+              <dt>{{ one.label }}</dt>
+              <dd>{{ isolateFigures(one.says) }}</dd>
+              <div class="taken__way" aria-hidden="true"><Stretch look="rest" :round="4" /><Stretch v-if="one.share > 0" hue="sky" :round="4" class="taken__part" :style="{ inlineSize: `max(8px, ${one.share}%)` }" /></div>
+            </div>
+          </dl>
+          <SourceFacts :facts="others" />
+          <NoteLine class="note" :notes="[words('rules.note')]" />
+          <p class="onward">
+            <OpenableLink :to="{ name: 'strategy.sources' }">{{ words('rules.toShared') }}</OpenableLink>
+            <OpenableLink :to="{ name: 'strategy.budget' }">{{ words('rules.toBudget') }}</OpenableLink>
+          </p>
+        </Tile>
+      </template>
+      <template #beside="{ grips }">
+        <Tile :title="words('sites.title')" :grips="grips">
+          <template v-if="mayChange" #acts><UiButton size="sm" @click="doing = 'site'">{{ words('sites.add') }}</UiButton></template>
+          <RowList v-if="sites.length > 0" :rows="sites" bare>
+            <template v-if="mayChange" #acts="{ row }">
+              <UiButton size="sm" variant="danger-quiet" :aria-label="words('sites.removeOf', { name: row.name })" @click="forget(); removing = row.site">{{ words('sites.remove') }}</UiButton>
+            </template>
+          </RowList>
+          <NothingYet v-else :text="words('sites.none')" />
+          <NoteLine class="note" :notes="[words('sites.note')]" />
+        </Tile>
+      </template>
+    </Gripping>
   </ResourceState>
 
   <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="rules.load()" />
@@ -142,11 +158,19 @@ async function remove() {
 </template>
 
 <style scoped>
-.standing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.only { margin-block-end: var(--space-3); }
-.only__hosts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; font-size: var(--type-1); }
-.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.onward { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-read); }
-.onward a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+p { margin: 0; }
+.stands { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.means { margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.only { margin-block-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
+.only__hosts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-weight: var(--weight-name); }
+.taken { display: grid; gap: var(--space-3); margin: var(--space-6) 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.taken > div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-4); }
+.taken dd { margin: 0; font-weight: var(--weight-name); }
+.taken__way { position: relative; flex: 0 0 100%; block-size: 8px; margin-block-start: var(--space-1); }
+.taken__way > .stretch { block-size: 100%; }
+.taken__way > .taken__part { position: absolute; inset-block: 0; inset-inline-start: 0; }
+.note { margin-block-start: var(--space-5); }
+.onward { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); }
+.onward a { font-weight: var(--weight-word); color: inherit; text-decoration-line: underline; text-underline-offset: 4px; }
 .onward:empty { display: none; }
 </style>
