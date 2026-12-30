@@ -80,6 +80,11 @@
       "page": "stock",
       "what": "^\"الترتيب حسب\" \\(choice\\)$",
       "why": "On a phone the order of the rows is chosen in the sheet beside the search, under the same names."
+    },
+    {
+      "page": "stock",
+      "what": "^\"Quantity on hand\" \\(checkbox\\)$|^\"Sort by\" \\(choice\\)$",
+      "why": "Only what is on the shelf is the first of two pills over the list and is on from the start; on a phone the order of the rows is chosen in the sheet beside the search, under the same names."
     }
   ]
 }
