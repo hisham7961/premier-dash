@@ -26,7 +26,7 @@ test('a person with two parts stands once, and whoever can approve stands first'
     await open(answer([enough, short]), async (page) => {
         await press(page, 'First Trading');
         assert.deepEqual(rows(page), ['Example reviewer', 'Example owner', 'Example accountant']);
-        assert.match(page.text(), /given for this company/);
+        assert.match(page.text(), /Given for this company/);
         assert.doesNotMatch(page.text(), /Only 1 person can approve here/);
     });
 });
