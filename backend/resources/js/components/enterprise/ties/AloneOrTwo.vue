@@ -37,8 +37,9 @@ const word = (key, values) => t(`enterprise.ties.${key}`, values);
 .alone p.alone__quiet { font-size: var(--type-1); }
 .alone p.alone__waits { margin-block-start: var(--space-3); font-weight: var(--weight-name); }
 .alone__people { display: flex; margin-block: var(--space-4); }
-.alone__people i { box-sizing: border-box; inline-size: 96px; block-size: 96px; border: 3px solid var(--on); border-radius: var(--corner-pill); background: var(--on); }
+.alone__people i { box-sizing: border-box; flex: 0 1 200px; min-inline-size: 0; aspect-ratio: 1; border: 3px solid var(--on); border-radius: var(--corner-pill); background: var(--on); }
 .alone__people i + i { margin-inline-start: calc(-1 * var(--space-4)); border-color: var(--fill-b, var(--hue)); outline: 3px solid var(--on); outline-offset: -3px; }
 .alone__people .is-beyond { border: 0; outline: 3px dashed var(--on); background: none; margin-inline-start: var(--space-3); }
 .alone__acts { margin-block-start: var(--space-4); }
+@media (max-width: 640px) { .alone__people i { flex-basis: 112px; } }
 </style>

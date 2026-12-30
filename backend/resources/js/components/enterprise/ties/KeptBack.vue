@@ -27,17 +27,20 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <dl class="kept">
-    <div v-for="row in rows" :key="row.key" :class="{ 'is-part': row.isPart }">
-      <dt>{{ row.name }}</dt>
-      <span class="kept__track" aria-hidden="true"><Stretch :hue="row.isPart ? 'coral' : 'azure'" :round="6" :style="{ inlineSize: row.wide, marginInlineStart: row.from }" /></span>
-      <dd><ViewFigure :metric="row.metric" :signed="row.isPart" /></dd>
-    </div>
-  </dl>
-  <p class="kept__note">{{ word('lessOf') }}</p>
+  <div class="keeps">
+    <dl class="kept">
+      <div v-for="row in rows" :key="row.key" :class="{ 'is-part': row.isPart }">
+        <dt>{{ row.name }}</dt>
+        <span class="kept__track" aria-hidden="true"><Stretch :hue="row.isPart ? 'coral' : 'azure'" :round="6" :style="{ inlineSize: row.wide, marginInlineStart: row.from }" /></span>
+        <dd><ViewFigure :metric="row.metric" :signed="row.isPart" /></dd>
+      </div>
+    </dl>
+    <p class="kept__note">{{ word('lessOf') }}</p>
+  </div>
 </template>
 
 <style scoped>
+.keeps { container-type: inline-size; }
 .kept { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; }
 .kept div { display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-4); }
 dt { font-size: var(--type-1); color: var(--text-2); }
@@ -46,5 +49,5 @@ dd { min-inline-size: 128px; margin: 0; text-align: end; font-weight: var(--weig
 .kept__track { display: block; block-size: 28px; }
 .kept__track > * { block-size: 28px; }
 .kept__note { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-@media (max-width: 640px) { .kept div { grid-template-columns: minmax(0, 1fr) auto; } .kept__track { grid-column: 1 / -1; grid-row: 2; block-size: 20px; } .kept__track > * { block-size: 20px; } }
+@container (max-width: 520px) { .kept div { grid-template-columns: minmax(0, 1fr) auto; } .kept__track { grid-column: 1 / -1; grid-row: 2; block-size: 20px; } .kept__track > * { block-size: 20px; } }
 </style>
