@@ -31,14 +31,16 @@ const kinds = computed(() => [{ value: '', label: word('everyKind') }, ...KINDS.
 const choices = (list, every) => [{ value: '', label: word(every) }, ...list.map((one) => ({ value: String(one.id), label: inLocale(one, 'name', locale.value) }))];
 /** Which of them are shown is no search: another word leads out of what a search did not find. */
 const isNarrowed = computed(() => ['layer', 'kind', 'department_id', 'deployment_id', 'q'].some((name) => filters.value[name] !== ''));
+/** Nothing is kept and nothing waits: no layer has a count, and there is nothing to search. What was kept before stands behind its own word. */
+const isBare = computed(() => props.list.isFirst.value && [meta.value?.counts.holds, meta.value?.counts.waiting].every((some) => Object.values(some ?? {}).every((n) => n === 0)));
 const clear = () => set({ layer: null, kind: null, department_id: null, deployment_id: null, q: null });
 </script>
 
 <template>
   <div class="part">
-    <LayerStrip v-if="meta" :counts="meta.counts" :model-value="filters.layer" @update:model-value="set({ layer: $event })" />
+    <LayerStrip v-if="meta && !isBare" :counts="meta.counts" :model-value="filters.layer" @update:model-value="set({ layer: $event })" />
     <div class="stands"><SegmentedTabs :options="stands" :model-value="stand" :aria-label="word('stand')" @update:model-value="set({ stand: $event === 'holds' ? null : $event })" /></div>
-    <FilterBar :hidden="['department_id', 'deployment_id'].filter((name) => filters[name] !== '').length">
+    <FilterBar v-if="!isBare" :hidden="['department_id', 'deployment_id'].filter((name) => filters[name] !== '').length">
       <SearchField id="memory-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
       <UiField :label="word('kind')" for-id="memory-kind"><UiSelect id="memory-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" /></UiField>
       <template v-if="meta && (meta.departments.length > 0 || meta.employees.length > 0)" #more>
@@ -56,6 +58,7 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" :per-page-options="[25, 50]" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
       <template #empty><UiButton v-if="isNarrowed" size="sm" @click="clear">{{ word('showAll') }}</UiButton></template>
     </WorkforceRegion>
+    <LayerStrip v-if="meta && isBare" :counts="meta.counts" elsewhere />
   </div>
 </template>
 
