@@ -25,10 +25,10 @@ defineProps({ rows: { type: Array, required: true }, leads: Boolean });
 :where(.pair) :deep(a) { color: inherit; font-weight: var(--weight-name); text-underline-offset: 3px; }
 .pair__ask { display: grid; gap: var(--space-1); align-content: start; }
 .pair__reply { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4); border: 1.5px dashed var(--hatch); border-radius: var(--corner-inner); }
-.pair--answered .pair__reply { background: color-mix(in srgb, var(--hue) 16%, transparent); border-color: transparent; }
+.pair--answered .pair__reply { border-color: transparent; }
+.pair--answered .pair__reply:not(.block) { background: color-mix(in srgb, var(--hue) 16%, transparent); }
 .pairs--lead :deep(h3) { font-size: var(--type-5); }
 .pairs--lead .pair__reply { padding: var(--space-5); }
-.pairs--lead .pair--answered .pair__reply { background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); }
 .pairs--lead .block :deep(:is(p, a, button)) { color: var(--on); }
 .pair--over .pair__reply { border-style: solid; border-color: var(--edge); }
 @container (min-width: 720px) { .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); } }
