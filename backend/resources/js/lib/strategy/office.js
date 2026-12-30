@@ -92,3 +92,28 @@ export const linesOfTheGroup = (question, companies, titleOf) => {
         key, label, facts: Object.fromEntries(companies.map(({ company, cards }) => [String(company.id), cards.find((card) => card.key === key) ?? null])),
     }));
 };
+
+/** How grave a point is, the gravest first. One nobody weighed presses no more than the least. */
+export const GRAVITIES = ['critical', 'high', 'medium', 'low'];
+export const GRAVITY_HUES = { critical: 'coral', high: 'amber', medium: 'sky', low: 'rest' };
+export const gravityOf = ({ severity }) => (GRAVITIES.includes(severity) ? severity : 'low');
+/** The gravest first, and among those as grave as each other in the order they came. */
+export const byGravity = (facts) => [...facts].sort((one, other) => GRAVITIES.indexOf(gravityOf(one)) - GRAVITIES.indexOf(gravityOf(other)));
+
+/** What leads a brief: its gravest point where one is critical or high, with the part it is from; otherwise nothing. */
+export function gravestOf(sections) {
+    const all = sections.flatMap((section) => section.facts.map((fact) => ({ section, fact, severity: fact.severity })));
+    const first = byGravity(all)[0];
+
+    return first && ['critical', 'high'].includes(first.severity) ? first : null;
+}
+
+/** The figures a brief tells of the business, each taken apart into its name, the figure and what is said of it after that. */
+export function figuresOf(sections, sentence) {
+    return sections.flatMap(({ facts }) => facts).filter(({ figure }) => figure?.metric).map((fact) => {
+        const said = sentence(fact.said) ?? '';
+        const [, name, after] = said.match(new RegExp(`^([^:]+): .*?${fact.figure.metric.currency ?? '\\d'}[,،]\\s*(.+)$`, 'u')) ?? [];
+
+        return { key: fact.key, fact, id: fact.figure.id, name: name ?? null, says: after ?? said, metric: fact.figure.metric };
+    });
+}
