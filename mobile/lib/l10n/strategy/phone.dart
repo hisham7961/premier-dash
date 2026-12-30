@@ -16,6 +16,10 @@ const Map<String, String> phoneEn = {
   'strategy.phone.tower.calm': 'Nothing calls for action',
   'strategy.phone.tower.next': '{state}: {n}',
   'strategy.phone.tower.after': 'What waits after it',
+  'strategy.phone.workspace.goOn': 'Where you stopped',
+  'strategy.phone.workspace.begin': 'Begin here',
+  'strategy.phone.workspace.more': 'Or ask one of these',
+  'strategy.phone.workspace.couldBeAsked': 'What can be asked here',
 };
 
 const Map<String, String> phoneAr = {
@@ -33,4 +37,8 @@ const Map<String, String> phoneAr = {
   'strategy.phone.tower.calm': 'لا شيء يستدعي التصرف',
   'strategy.phone.tower.next': '{state}: {n}',
   'strategy.phone.tower.after': 'ما ينتظر بعده',
+  'strategy.phone.workspace.goOn': 'من حيث توقفت',
+  'strategy.phone.workspace.begin': 'ابدأ من هنا',
+  'strategy.phone.workspace.more': 'أو اسأل أحد هذه الأسئلة',
+  'strategy.phone.workspace.couldBeAsked': 'ما يمكن السؤال عنه هنا',
 };

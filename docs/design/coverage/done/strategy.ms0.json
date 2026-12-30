@@ -53,6 +53,19 @@
       "phonepart:Dotted": "Short lines of a mandate under one another behind a dot"
     }
   },
+  "phone:strategy/cso/WorkspaceScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What can I ask about this one company, and where did I stop last time?",
+      "leads": "The box itself on black with its words at the size of a lead and Ask on lime; the last conversation grips into it to be gone on with, or the first question where nothing was asked yet.",
+      "why": "The question is written where the page opens and no longer behind a button; the last conversation left the list for the place beside the box; eight rows became tiles with a sign in the hue of what each is about; the sentence about the page and the name of the company went, for the head says both. Closed, why it is closed leads, the pages without the assistant follow and the questions are folded."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phone:strategy/office/TowerScreen": {
     "rethought": {
       "by": "ms0",
