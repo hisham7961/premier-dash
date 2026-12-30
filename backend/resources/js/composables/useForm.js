@@ -5,13 +5,14 @@
  * typed stays on screen when the server refuses. `ActForm` draws it in a dialog and `PlainForm` on
  * the page.
  */
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import { formatList } from '../lib/format.js';
 import { inLocale } from '../lib/bilingual.js';
-import { keysNeeded, notChosen, openWith, sendable, shownFields, stillNeeded } from '../lib/formFields.js';
+import { notChosen, openWith, sendable, shownFields, stillNeeded } from '../lib/formFields.js';
 import { refusedFields } from '../lib/refusals.js';
 import { useAct } from './useAct.js';
 import { useI18n } from '../i18n/index.js';
+import { useNeeded } from './useNeeded.js';
 import { useUiStore } from '../stores/ui.js';
 
 /** @param {{fields: Array, held: object, send: Function, said: string|Function|null}} form a component's props */
@@ -21,33 +22,22 @@ export function useForm(form) {
     const values = ref({});
     const errors = ref({});
     let opened = '{}';
-    /** The boxes that were empty when the act was pressed. Each says so until something stands in it. */
-    let asked = [];
-    const sayNeeded = () => { errors.value = Object.fromEntries(asked.map((key) => [key, t('legal.compliance.form.needed')])); };
-
-    watch(values, () => {
-        if (asked.length === 0) return;
-        const lacks = keysNeeded(form.fields, values.value);
-        const still = asked.filter((key) => lacks.includes(key));
-        if (still.length < asked.length) { asked = still; sayNeeded(); }
-    }, { deep: true });
+    const needed = useNeeded(() => form.fields, values, errors);
 
     function open() {
         forget();
-        asked = [];
-        errors.value = {};
+        needed.forget();
         values.value = openWith(form.fields, form.held);
         opened = JSON.stringify(values.value);
     }
 
     /** @returns {Promise<{answer: unknown}|null>} null when it was not done */
     async function submit() {
-        errors.value = {};
+        needed.forget();
         const lacks = [['needed', stillNeeded(form.fields, values.value, t('legal.frame.inEnglish'))], ['unchosen', notChosen(form.fields, values.value)]].filter(([, labels]) => labels.length > 0);
 
-        asked = lacks.length > 0 ? keysNeeded(form.fields, values.value) : [];
         if (lacks.length > 0) {
-            sayNeeded();
+            needed.ask();
             refusals.value = lacks.map(([why, labels]) => t(`legal.form.${why}`, { fields: formatList(labels, locale.value) }));
 
             return null;

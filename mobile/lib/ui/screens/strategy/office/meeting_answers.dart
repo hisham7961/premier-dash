@@ -190,15 +190,7 @@ class _Column extends StatelessWidget {
               spacing: _between,
               children: [
                 for (final hue in lights)
-                  Container(
-                    width: 26,
-                    height: _high,
-                    decoration: BoxDecoration(
-                      color: hue?.hue,
-                      border: hue == null ? Border.all(color: context.shades.text3) : null,
-                      borderRadius: BorderRadius.circular(_high),
-                    ),
-                  ),
+                  Container(width: 26, height: _high, decoration: bead(context, hue?.hue)),
               ],
             ),
             Container(

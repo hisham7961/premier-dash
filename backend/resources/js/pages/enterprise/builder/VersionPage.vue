@@ -162,6 +162,7 @@ const proven = computed(() => one.value.proven.map((its) => ({
       <NothingYet v-if="groups.length === 0" :text="word('same')" stays />
       <div v-else class="weights">
         <div class="weigh" aria-hidden="true"><i v-for="its in groups" :key="its.what" :class="`is-${its.what}`" :style="{ flexGrow: its.count }" /></div>
+        <ul class="weigh__key"><li v-for="its in groups" :key="its.what"><i :class="`is-${its.what}`" aria-hidden="true" />{{ its.label }} <b class="num">{{ number(its.count) }}</b></li></ul>
         <p class="line quiet">{{ word('differsSays') }} {{ word('says') }}</p>
         <section v-for="its in outside" :key="its.what" class="group">
           <h3>{{ its.label }} <span class="quiet">{{ isolateFigures(tn('enterprise.builder.version.changesN', its.count, { n: number(its.count) })) }}</span></h3>
@@ -204,6 +205,10 @@ const proven = computed(() => one.value.proven.map((its) => ({
 .weights { display: grid; gap: var(--space-6); }
 .weigh { display: flex; gap: var(--space-1); block-size: 28px; }
 .weigh i { min-inline-size: 12px; border-radius: var(--corner-small); }
+.weights .weigh__key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: calc(-1 * var(--space-3)) 0 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-2); }
+.weigh__key li { display: flex; align-items: center; gap: var(--space-2); }
+.weigh__key i { flex: none; inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); }
+.weigh__key b { font-weight: var(--weight-name); color: var(--text); }
 /* What reaches outside the house is lit; what is only how an answer is understood is not. */
 .is-host, .is-question, .is-right { background: var(--teal-hue); }
 .is-meaning, .is-field, .is-rest { background: color-mix(in srgb, var(--text) 16%, transparent); }

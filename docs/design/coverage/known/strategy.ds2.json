@@ -9,7 +9,7 @@
     {
       "page": "strategy\\.expansion$",
       "what": "^(المعروف قليل جداً|Too little known)$",
-      "why": "Where a score is missing the share that is known stands large in its place, 35% of what counts, with the server's own sentence on why there is no score under it."
+      "why": "Where a score is missing the server's own sentence on why there is none stands large on the lime, with the share that is known and the least a score needs; the share of every market stands at the end of its row."
     },
     {
       "page": "strategy\\.expansion$",
@@ -75,7 +75,7 @@
     {
       "page": "strategy\\.expansion$",
       "what": "^\"ممَّ تتكون النتيجة\"",
-      "why": "What the score is made of stands once, under the law of the market that is pressed, and no longer once for each row that was opened."
+      "why": "What the score is made of stands once, beside how the order is made, for the market that is pressed, and no longer once for each row that was opened."
     },
     {
       "page": "strategy\\.expansion$",
@@ -86,6 +86,164 @@
       "page": "strategy\\.expansion$",
       "what": "\"(المصدر|عملة أخرى|يُدفع بعد كم شهراً)\"",
       "why": "Each line of money in the dialog that writes a paper still asks for its source, another currency and how much later it is paid. The tour adds a second line and names only what is new under it, so they are counted once and not twice."
+    },
+    {
+      "page": "strategy\\.(portfolio|portfolioCompare|portfolioCapital|portfolioRecords|portfolioRecord|capitalOptions|capitalOption|incidents|remedies)$",
+      "what": "البحث في المركز|Search the center|\"(الصفحات|Pages)\"",
+      "why": "The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
+    },
+    {
+      "page": "strategy\\.(portfolio|portfolioCompare|portfolioCapital|portfolioRecords|portfolioRecord|capitalOptions|capitalOption|incidents|remedies)$",
+      "what": "\\(option\\)$",
+      "why": "One of the things found by the magnifier. The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
+    },
+    {
+      "page": "strategy\\.(portfolio|portfolioCompare|portfolioCapital|portfolioRecords|portfolioRecord|capitalOptions|capitalOption|incidents|remedies)$",
+      "what": "(Our business and brands|Knowing the market|Opportunities and strategy|Watching the business|Executive management|Overview|AI and administration|أعمالنا وعلاماتنا|معرفة السوق|الفرص والاستراتيجية|المتابعة الآلية للأعمال|الإدارة التنفيذية|نظرة عامة|الذكاء الاصطناعي والإدارة)\" (to /strategy/|is \"|and is \")|^\"[^\"]* (مؤكد|مقترح|متابَع)\" is \"",
+      "why": "In the map of the centre the group stands over its pages, and is not said again beside each of them."
+    },
+    {
+      "page": "strategy\\.(portfolio|portfolioCompare|portfolioCapital|portfolioRecords|portfolioRecord|capitalOptions|capitalOption|incidents|remedies)$",
+      "what": "^GET /strategy/companies/\\d+/(search|research|research/searches|research/runs|profile/questions|profile/choices|markets|markets/choices|facts)\\?.*by a press$",
+      "why": "Asked by the pages the search led the tour to. The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
+    },
+    {
+      "page": "strategy\\.(portfolio|portfolioCompare|portfolioCapital|portfolioRecords|portfolioRecord|capitalOptions|capitalOption|incidents|remedies)$",
+      "what": "^تحتاج هذه الصفحة إلى صلاحي",
+      "why": "The page of a missing permission is one for the whole house. It names the missing permission in one sentence and says in the next whom to ask for it."
+    },
+    {
+      "page": "strategy\\.(portfolio|portfolioCompare|portfolioCapital|portfolioRecords)$",
+      "what": "^(الشركات المعروضة|In this view)$",
+      "why": "The companies in view are named in the choice of the bar and again over what each of them brings, so the line that listed them is not said a third time."
+    },
+    {
+      "page": "strategy\\.(portfolioCapital|portfolioRecords)$",
+      "what": "^\"[^\"]+\" to /strategy/knowledge\\?entity=\\d+$",
+      "why": "The names of the companies stood in a line over all four sister pages. On the overview each name still leads to what is known of the company, in what leads and over its column; here a use or a record is opened, and not a company."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "^\"0\" to /strategy/(capital-options|expansion)\\?entity=\\d+$",
+      "why": "What none of the companies has is said once at the foot of the lines, and a nought is no press. Uses of capital and the markets one could go to are one press away in the pages of the centre."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "^(لا يُعرف شيء عن هذا في هذه الشركة\\.|Nothing is known about this for this company\\.)$",
+      "why": "The health of each company is its own dial now, with the way it earns under it. The two lines for two ways of earning, in each of which the other company had nothing, are gone and with them this sentence."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "^(لا يوجد خيار مطلوب له رأس مال\\.|No option for capital is asked for\\.|الخيارات المطلوبة|Options asked for)$",
+      "why": "Which company asks for capital, and how much, stands on the lime by its name; a company that asks for none is not named there."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "^(تبيع في|Sells in|تنوي دخول|Means to go to|البحرين والكويت|Bahrain, Kuwait|غير معروف هنا|Not known here)$",
+      "why": "Every country has a place on one thread and a bead by each company: filled where it sells, a ring where it means to go, named in the key. Where nothing is known the sentence says so once in place of the thread."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "^(قبل أن تخطط لها|Before you plan for them|ما ينقص ملف كل شركة\\.|What the profile of each company lacks\\.)$",
+      "why": "What a profile lacks stands beside the company it is about, with the way to fill it in, and no longer in a part of its own."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "«after folded»$|^\"(الشركات بحسب البلد ونوع العمل|Companies by country and kind of business)\" \\(button\\)$",
+      "why": "What was folded away is in sight: the countries on the thread, the kind of work and what a company earns with under its name, and what is not written yet in one sentence that names the parts."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "^the table \".*\" had 18 rows and has 11$|^2026-12-29 \"|^1 \"",
+      "why": "The health, the incidents, the decisions and the capital asked for left the table for the pieces that lead, each with its own drawing and its day once; what nobody has is one sentence under the table."
+    },
+    {
+      "page": "strategy\\.portfolioCapital$",
+      "what": "^(لم يُحدد|Not said)$",
+      "why": "A use without a month or a sum if it goes worse shows none, and the note under the drawing says once what that means."
+    },
+    {
+      "page": "strategy\\.(portfolioCapital|capitalOptions)$",
+      "what": "^the column \".*\" of the table|^the table \".*\" had 4 rows and has 3$|^(كل الأوجه|All of them)$",
+      "why": "The table is a drawing with a list for each currency: what it is for stands under the name, the sum is a length on one scale for each currency, and the state and the month it begins stand under that length."
+    },
+    {
+      "page": "strategy\\.(portfolioRecords|capitalOptions|capitalOption)$",
+      "what": "^(إن تُرك فارغاً تُرتب فقط|أيها$|إن لم تختر شيئاً دخل كل مفتوح|كلما كبر الرقم زاد أثره|ما تورده إحداها للأخرى|حيث يحدد القانون هل يجوز ذلك|ما يستند إليه|شيء محفوظ هنا من قبل)|^\"(إضافة تعامل|إضافة دليل|حذف السطر \\d+|المتاح|ما يأتي به|ما يبقى إن ساءت الأمور|سرعة استرداد المال|مدى الثقة بالأرقام|ما يقوله القانون|أيها|البلد|نوع العمل|الدليل|ملاحظة)\" \\(|^\\d \"حذف السطر\"",
+      "after": "ترتيب أوجه رأس المال|التخطيط لعمل مشترك|وجه جديد|تعديل|Order uses of capital|Plan working together|New use of capital|Change",
+      "why": "It stands behind the line at the foot of the form that names each field one may add, and comes with one press; where something is written in it already the form opens it."
+    },
+    {
+      "page": "strategy\\.capitalOption$",
+      "what": "(إن ساءت الأمور|If it goes worse)|^2600",
+      "why": "The sum said by hand lies between its least and its most, which are the names under the two ends of its length."
+    },
+    {
+      "page": "strategy\\.capitalOption$",
+      "what": "^(ذكره شخص ولم يُحسب من خطة|Stated by a person and not worked out from a plan)|^(تقدير|Estimate)$",
+      "why": "That a person stated it is said under the length, with what a plan would add; how it is known and where it is from are the first two of what is known of it."
+    },
+    {
+      "page": "strategy\\.capitalOption$",
+      "what": "^(ما تنتهي إليه الخطة|What the plan comes to)$",
+      "why": "Where there is only a sum there is nothing a plan comes to: the sentence and the act that adds a plan stand under the sum itself."
+    },
+    {
+      "page": "strategy\\.capitalOption$",
+      "what": "^(النقد اللاحق يُحسب أقل|Later money counts for less)|^(غير متاح|Not available|الربح|Profit)$|had 8 rows and has 6$|^3 \"(محسوب من بنود الخطة|Worked out from the lines)",
+      "why": "What no case of the plan has, the value in money of today and the profit, is named once under the grid with the reason, and no longer as two rows of the same words."
+    },
+    {
+      "page": "strategy\\.incidents$",
+      "what": "^the column \"|\"(مفتوحة منذ|Open since)\" (stands|$)|^2026-1[01]-\\d\\d \"(مفتوحة منذ|Open since)\"",
+      "why": "Each row says what was found, by whom and since which day. Who has it and when to act are said once at the foot where most rows agree, and in the row where it differs."
+    },
+    {
+      "page": "strategy\\.remedies$",
+      "what": "^the column \"|^(المعالجات|المعالجة: .*|Remed(y|ies)(: .*)?)$",
+      "why": "A remedy is a way of five steps under its name: where it stands is the large bead, and its next day and who does it stand at the end of the row, without a heading each."
+    },
+    {
+      "page": "strategy\\.remedies$",
+      "what": "^\"a row\" to |^(GET|POST) /strategy/companies/.* by a press$|Written by the tour",
+      "why": "The name of the remedy leads to its incident, as the whole row did, and the tour presses names and not rows."
+    },
+    {
+      "page": "strategy\\.(portfolio|portfolioCompare|portfolioCapital|portfolioRecords|portfolioRecord|capitalOptions|capitalOption|incidents|remedies)$",
+      "what": "^\"(نظرة عامة|Overview|Market intelligence|Business Autopilot)\" to /strategy(/research|/guardians)?$",
+      "why": "In the map of the centre the group stands over its pages, and is not said again beside each of them."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "^(البلد|Country|تجارة الجملة في منتجات الصحة والجمال|Wholesale of health and beauty goods|مصدر الدخل|Where the income is from|ما لم يُعرف بعد|What is not known yet|لم يُكتب شيء بعد في .*|Nothing is written yet .*)",
+      "after": "folded",
+      "why": "What was folded away is in sight: the countries on the thread, the kind of work and what a company earns with under its name, and what is not written yet in one sentence that names the parts."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "^(Before you plan with them|What is still missing in each profile\\.)$",
+      "why": "What a profile lacks stands beside the company it is about, with the way to fill it in, and no longer in a part of its own."
+    },
+    {
+      "page": "strategy\\.portfolioRecords$",
+      "what": "^\"(ماذا \\*|المبلغ|ما قد يسوء|يبدأ|ينتهي|يُنظر فيه من جديد يوم|كم مرة \\*|كيف عُرف \\*)\" \\(",
+      "after": "التخطيط لعمل مشترك",
+      "why": "It stands behind the line at the foot of the form that names each field one may add, and comes with one press; the fields of a dealing come with the dealing."
+    },
+    {
+      "page": "strategy\\.(capitalOptions|portfolioCapital)$",
+      "what": "^\"a row\" to /strategy/capital-options/\\d+",
+      "why": "The name of a use of capital leads to it, as the whole row of the table did, and the tour presses names and not rows."
+    },
+    {
+      "page": "strategy\\.capitalOptions$",
+      "what": "^(لم يُحدد|Not said)$",
+      "why": "A use without a month or a sum if it goes worse shows none, and the note under the drawing says once what that means."
+    },
+    {
+      "page": "strategy\\.incidents$",
+      "what": "^\"a row\" to /strategy/incidents/\\d+",
+      "why": "The name of an incident leads to it and its press covers the row, so the tour finds a name where it found a row."
     }
   ]
 }
