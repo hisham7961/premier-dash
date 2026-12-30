@@ -14,7 +14,7 @@ const bars = computed(() => numbers.value.map((v, i) => { const w = Math.max(1.5
 </script>
 
 <template>
-  <div ref="host" class="tiny" :class="`hue-${hue}`" :style="{ '--pace': `${Math.min(18, 360 / Math.max(1, values.length)).toFixed(1)}ms` }"><svg :width="width" :height="height" :role="label ? 'img' : null" :aria-label="label" :aria-hidden="label ? null : 'true'"><path v-for="one in bars" v-show="one.h > 0" :key="one.i" :d="one.d" :class="{ now: one.i === bars.length - 1, none: one.none }" :style="{ '--i': one.i }" /></svg></div>
+  <div ref="host" class="tiny" :class="`hue-${hue}`" :style="{ '--pace': `${Math.min(18, 360 / Math.max(1, values.length)).toFixed(1)}ms` }"><svg class="fits" :width="width" :height="height" :role="label ? 'img' : null" :aria-label="label" :aria-hidden="label ? null : 'true'"><path v-for="one in bars" v-show="one.h > 0" :key="one.i" :d="one.d" :class="{ now: one.i === bars.length - 1, none: one.none }" :style="{ '--i': one.i }" /></svg></div>
 </template>
 
 <style scoped>

@@ -108,3 +108,10 @@ test('an address keeps its strokes at its beginning and its end, and the full st
     assert.equal(isolateFigures('قُرئت على https://old.cedarline.example/. لم يستجب'), `قُرئت على ${LRI}https://old.cedarline.example/${PDI}. لم يستجب`);
     assert.equal(isolateFigures('منسوخاً، مثل https://example.com/shop.'), `منسوخاً، مثل ${LRI}https://example.com/shop${PDI}.`);
 });
+
+test('a number that belongs to a Latin name stays in it', () => {
+    const units = 'Box of 24, Dozens, Hours, Kilograms, Units';
+
+    assert.equal(isolateFigures(`هذه الكميات لا تُجمع معاً. ${units}`), `هذه الكميات لا تُجمع معاً. ${wrap(units)}`);
+    assert.equal(isolateFigures('دفعت Zenith Hospital 24 مرة'), `دفعت ${wrap('Zenith Hospital')} ${wrap('24')} مرة`);
+});

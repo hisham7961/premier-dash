@@ -47,11 +47,12 @@ const WORD = /[A-Za-z][A-Za-z\d]*(?:[-\/._][A-Za-z\d]+)*/;
  * last full stop belongs to nobody in a line that runs the other way, and is painted before the name. A number alone ends the
  * name, for what follows a name in a sentence is as often an amount; a number with its measure ("Bright Serum 30 ml") is the size
  * of the thing named and stays in it, or the line shows "ml 30 Bright Serum". A currency code is no measure.
+ * After "of" a number alone is a part of it too, as in "Box of 24".
  */
 const PART = /[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-\/._][A-Za-z\d]+)*/;
 const SHORT = /(?:[A-Za-z]\.){2,}/;
 const SIZE = / \d[\d.,]*(?: \d[\d.,]*)* (?:[A-Za-z][a-z]+|[glmL])(?![A-Za-z])/;
-const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:,? (?:& )?(?:${SHORT.source}|${PART.source})|${SIZE.source})+)`);
+const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:,? (?:& )?(?:${SHORT.source}|${PART.source}|(?<= of )\\d+)|${SIZE.source})+)`);
 /* A whole address, or the beginning of one: its strokes and its colon stay on the side they were written on. */
 const ADDRESS = /https?:\/\/(?:[^\s\u0590-\u08ff\u2066-\u2069«»"']*[A-Za-z\d\/])?/;
 const WORD_OR_FIGURE = new RegExp(`${ADDRESS.source}|${WORD.source}|${FIGURE.source}`, 'g');

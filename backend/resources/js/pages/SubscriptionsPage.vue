@@ -44,7 +44,7 @@ const TrendChart = defineAsyncComponent(() => import('../components/TrendChart.v
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate } from '../lib/format.js';
+import { formatDate, formatMonthRange } from '../lib/format.js';
 
 const { t, tn, locale } = useI18n();
 
@@ -314,9 +314,11 @@ const hasLifetime = computed(() => {
         || measured.running?.mean_days_so_far != null;
 });
 
+/** The month a cohort began in, the way the reader reads months. */
+const beganIn = ({ cohort }) => (/^\d{4}-\d{2}$/.test(cohort) ? formatMonthRange(cohort, cohort, locale.value) : cohort);
 /** The cohorts against the months, as shares. A month nobody observed has none, and is no nought. */
 const cohortGrid = computed(() => ({
-    rows: (retention.value?.cohorts ?? []).map((cohort) => ({ key: cohort.cohort, name: `${cohort.cohort} · ${cohort.subscriptions}` })),
+    rows: (retention.value?.cohorts ?? []).map((cohort) => ({ key: cohort.cohort, name: `${beganIn(cohort)} · ${cohort.subscriptions}` })),
     columns: cohortMonths.value.map((month) => ({ key: String(month), name: t('subscriptions.monthN', { n: month }) })),
     values: (retention.value?.cohorts ?? []).map((cohort) => cohortMonths.value.map((month) => cohortAt(cohort, month)?.retention_percent ?? null)),
 }));
@@ -390,7 +392,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 <Gripping form="step" :rows="[120, 330]">
                     <template #lead="{ grips }">
                         <!-- What the book is worth now, and the steps that led there from where it stood. -->
-                        <Tile rank="lead" :grips="grips" :title="t('subscriptions.closingLabel')" :period="t('subscriptions.measuredBetween', { from: bridge.measured_from, to: bridge.measured_to })">
+                        <Tile rank="lead" :grips="grips" :title="t('subscriptions.closingLabel')" :period="t('subscriptions.measuredBetween', { from: formatDate(bridge.measured_from, locale), to: formatDate(bridge.measured_to, locale) })">
                             <p class="worth big"><FigureText :metric="closing" /></p>
                             <WaterfallChart v-if="bridgeRows.length" class="push" :steps="bridgeRows" :currency="bridge.currency" :decimals="bridgeDecimals" :label="t('subscriptions.bridgeTitle')" :height="280" />
                         </Tile>
@@ -482,6 +484,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                     <DataTable :columns="renewalColumns" :rows="list.rows" row-key="order_id" :empty-text="t('subscriptions.noRenewals')">
                         <!-- The contract's own currency, which is the one this figure is in: the window's is of the total. -->
                         <template #cell-recurring_monthly="{ row }"><MoneyText :value="row.recurring_monthly" :currency="row.recurring_currency" /></template>
+                        <template #cell-due_on="{ row }"><bdi>{{ formatDate(row.due_on, locale) }}</bdi></template>
                         <template #cell-days_until="{ row }"><span :class="{ overdue: row.days_until < 0 }" dir="ltr">{{ row.days_until }}</span></template>
                     </DataTable>
                 </Tile>
@@ -498,7 +501,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 <Tile rank="lead" :wide="8" :title="t('subscriptions.retentionTitle')">
                     <template v-if="retention?.cohorts?.length">
                         <HeatGrid class="cohorts" v-bind="cohortGrid" kind="percent" hue="violet" is-time :label="t('subscriptions.retentionTitle')" :row-height="46" />
-                        <ul class="sr-only"><li v-for="cohort in retention.cohorts" :key="cohort.cohort">{{ cohort.cohort }}:{{ ' ' }}<template v-for="period in cohort.periods ?? []" :key="period.offset">{{ t('subscriptions.monthN', { n: period.offset }) }}{{ ' ' }}{{ tn('subscriptions.stillBilling', period.still_billing ?? 0) }}{{ ' ' }}</template></li></ul>
+                        <ul class="sr-only"><li v-for="cohort in retention.cohorts" :key="cohort.cohort">{{ beganIn(cohort) }}:{{ ' ' }}<template v-for="period in cohort.periods ?? []" :key="period.offset">{{ t('subscriptions.monthN', { n: period.offset }) }}{{ ' ' }}{{ tn('subscriptions.stillBilling', period.still_billing ?? 0) }}{{ ' ' }}</template></li></ul>
                     </template>
                     <div v-else class="unseen"><span class="unseen__grid" aria-hidden="true"><i v-for="n in 10" :key="n" class="hatched" :style="{ inlineSize: `${(11 - n) * 10}%` }" /></span><p class="none">{{ t('subscriptions.noCohorts') }}</p></div>
                     <NoteLine v-if="basis(retention)" :notes="[basis(retention)]" marked />

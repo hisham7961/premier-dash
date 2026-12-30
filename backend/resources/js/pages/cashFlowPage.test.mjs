@@ -141,6 +141,24 @@ test('a statement nobody added a scenario to asks for none', async () => {
     }
 });
 
+test('a column nobody may read in any period leaves the table, and its reason stands once over it', async () => {
+    const hidden = unavailable('not_permitted', 'You may not see this balance.', 'ليست لديك صلاحية هذا الرصيد.');
+    const page = (buckets) => { const all = statement(); return { ...all, data: { ...all.data, buckets } }; };
+    const only = (said) => ({ ...answers(), '/analytics/cash-flow': () => said });
+    const heads = (view) => view.text().split('\nBucket\n')[1].split('2027')[0].split('\n');
+    const reasons = (view) => view.text().split('You may not see this balance.').length - 1;
+    const rows = ['2027-01-30', '2027-02-06', '2027-02-13'].map((day) => ({ ...bucket, bucket: day, inflow: money('10.000') }));
+
+    const withheld = await openPage('/cash-flow', { answers: only(page(rows.map((row) => ({ ...row, closing: hidden })))) });
+    assert.ok(heads(withheld).includes('Out') && !heads(withheld).includes('Closing balance'), heads(withheld).join(' | '));
+    assert.ok(reasons(withheld) >= 1 && reasons(withheld) < rows.length, `said ${reasons(withheld)} times`);
+    withheld.close?.();
+
+    const partly = await openPage('/cash-flow', { answers: only(page(rows.map((row, at) => (at === 2 ? { ...row, closing: hidden } : row)))) });
+    assert.ok(heads(partly).includes('Closing balance'), 'known in part, it stays');
+    partly.close?.();
+});
+
 test('the tax a statement counts is listed by period, with what a return says apart from what the rules work out', async () => {
     const page = await openPage('/cash-flow', { answers: { ...answers(), '/analytics/cash-flow': withTaxes(TAXES) } });
     try {

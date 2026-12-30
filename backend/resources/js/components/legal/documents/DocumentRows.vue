@@ -99,7 +99,8 @@ const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (wor
 
     <template #cell-to_check="{ row }">
       <span v-if="row.to_check > 0" class="tone--warning">{{ formatNumber(row.to_check, { locale }) }}</span>
-      <span v-else class="quiet usual">{{ row.withheld ? '' : formatNumber(0, { locale }) }}</span>
+      <!-- Nothing left to check is the usual, and is written only for whoever has it read aloud. -->
+      <span v-else class="usual"><span v-if="!row.withheld" class="sr-only">{{ formatNumber(0, { locale }) }}</span></span>
     </template>
   </DataTable>
   <ListNotes class="shared" :notes="same" />

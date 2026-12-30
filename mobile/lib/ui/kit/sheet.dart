@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/office_time.dart' show OfficeTime;
 import '../widgets/primitives.dart' show ProseText;
 import 'act.dart';
 import 'rows.dart';
@@ -25,10 +26,10 @@ Future<T?> openSheet<T>(
   bool fits = false,
   double half = 0.56,
 }) => showModalBottomSheet<T>(
-  context: context,
+  context: _pageOf(context),
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (sheet) {
+  builder: _onItsClock(context, (sheet) {
     final head = _SheetHead(title: title, about: about);
     final foot = acts.isEmpty ? null : _SheetFoot(acts);
     if (fits) {
@@ -92,7 +93,7 @@ Future<T?> openSheet<T>(
         ),
       ),
     );
-  },
+  }),
 );
 
 /// Keeps the foot of a sheet over the keyboard, and over the line of the system where there is none.
@@ -334,14 +335,28 @@ Future<T?> openBareSheet<T>({
   bool isDismissible = true,
   bool enableDrag = true,
 }) => showModalBottomSheet<T>(
-  context: context,
+  context: _pageOf(context),
   isScrollControlled: isScrollControlled,
   showDragHandle: showDragHandle,
   useSafeArea: useSafeArea,
   isDismissible: isDismissible,
   enableDrag: enableDrag,
-  builder: (context) => Ground(isSheet: true, child: Builder(builder: builder)),
+  builder: _onItsClock(
+    context,
+    (context) => Ground(isSheet: true, child: Builder(builder: builder)),
+  ),
 );
+
+/// The ground of the app and not of the tile a sheet was opened from: over the black piece it is white in the
+/// light theme like any other.
+BuildContext _pageOf(BuildContext context) => Navigator.of(context).context;
+
+/// The clock of an office goes along, whichever ground the sheet takes.
+WidgetBuilder _onItsClock(BuildContext context, WidgetBuilder builder) {
+  final own = context.getInheritedWidgetOfExactType<OfficeTime>();
+
+  return (sheet) => own == null ? builder(sheet) : own.wrap(sheet, Builder(builder: builder));
+}
 
 /// Says that something is done, at the foot of the page, and gives it back where it can be given back.
 void toast(

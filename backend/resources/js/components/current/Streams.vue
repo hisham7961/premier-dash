@@ -54,7 +54,7 @@ const said = computed(() => `${props.label}: ${props.steps.map((step, i) => `${s
 <template>
   <figure class="streams" :aria-label="label">
     <div ref="host" class="streams__draw" :style="{ blockSize: `${height}px` }" tabindex="0" role="img" :aria-label="said" v-on="on">
-      <svg :width="width" :height="height" aria-hidden="true">
+      <svg class="fits" :width="width" :height="height" aria-hidden="true">
         <defs><linearGradient v-for="one in parts" :id="`${id}-${one.hue}`" :key="one.key" x1="0" y1="0" x2="0" y2="1"><stop offset="0" :style="{ stopColor: `var(--${one.hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `color-mix(in oklab, var(--${one.hue}-hue) 62%, var(--fill-b))` }" /></linearGradient></defs>
         <g v-for="tick in scale.ticks" :key="tick"><line :x1="SIDE" :x2="width" :y1="y(tick)" :y2="y(tick)" class="streams__rule" /><text x="0" :y="y(tick) + 4" class="streams__sum">{{ short(tick) }}</text></g>
         <rect v-for="gap in gaps" :key="`g${gap.i}`" :x="gap.x" :width="gap.w" :y="TOP" :height="height - TOP - FOOT" rx="8" fill="url(#hatch-plain)" class="streams__gap" />

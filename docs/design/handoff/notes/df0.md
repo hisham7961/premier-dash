@@ -43,7 +43,6 @@ was seen with the plan read as approved in the browser alone.
 - The due day of an invoice is open while the server counts no day over and something is owed.
 - A picture taken within a second of opening can show a drawing half laid out while the machine is busy; `document.getAnimations` and a second look tell.
 - Proofs 52637813586 and 52625026097 are read for these pages; 52645410697 holds them as they are now.
-- Left: to a reader without balances the table of `cash-flow` says "not available" in two whole columns.
 
 ## 30 December: judged `consolidation` and every page under it
 
@@ -52,4 +51,17 @@ was seen with the plan read as approved in the browser alone.
 - A new structure was pressed while no draft stood: the server is asked with the members and the day, and the reason is in `known/`.
 - In `ReportLead` a class of the page must not be called like the root of a part in it: `whole` took the margins of `Ring`.
 - Ways of a paper that this world does not hold (waiting for me, waiting for others, a draft of the accounts, a reversal in draft) were seen with the answer changed in the browser.
-- Left: with no entry at all `consolidation.entries` says "No entries yet." and no word of what would be one; the act stands over it.
+
+## 30 December, evening: what the judges sent back is mended
+
+- `PageHeader` has `purpose` beside `subtitle`: what a page is for stands behind one mark at the end of the row of its pages; a
+  subtitle is what is told of a record. Taken up on `cash-flow`, `account-kinds`, `consolidation` and the pages of a group. The
+  other centres still pass theirs as `subtitle`: one word a page (`:subtitle="word('subtitle')"` becomes `:purpose=`).
+- `cash-flow`: a column nobody may read in any period leaves the table, its reason once over it. Under 900 the days, the basis and
+  the case have a row of their own, and nothing is cut at the edge.
+- The sheet "Ask about this" is a dialog up to 640 (veil, Escape, the keyboard goes back), and stays beside the page above that.
+- `PagesRow`: the mark of the chosen page is laid again when the pages that have room change; it lay under the wrong name.
+- `PlannedCash` dressed `WaitingRequest` by a class of the same name. 58 more pairs of this kind stand in the web (a page's lone
+  scoped class is called like the root of a part in it); most are harmless, none was checked but the one here.
+- Falls writes its share at 24 or 30, Statement and Waterfall take spaces and corners of the scale, no statement has rules at its totals.
+- "A heading that states the finding" in `clothes.md` is a name with its period or count; "bands as thick" is the dial. The tour says both wrongly.

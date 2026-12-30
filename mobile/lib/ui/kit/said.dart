@@ -262,20 +262,23 @@ class Shape extends StatelessWidget {
     children: [
       const Shape(width: 140),
       const SizedBox(height: Space.four),
-      SizedBox(
-        height: 132,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: Space.two,
-          children: [
-            for (final high in const [60.0, 92.0, 74.0, 118.0, 88.0, 132.0, 104.0])
-              Expanded(
-                child: Shape(height: high, radius: Corner.inner),
-              ),
-          ],
-        ),
-      ),
+      columns(),
     ],
+  );
+
+  /// The columns of a drawing, for a tile that holds more than them.
+  static Widget columns() => SizedBox(
+    height: 132,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: Space.two,
+      children: [
+        for (final high in const [60.0, 92.0, 74.0, 118.0, 88.0, 132.0, 104.0])
+          Expanded(
+            child: Shape(height: high, radius: Corner.inner),
+          ),
+      ],
+    ),
   );
 
   @override

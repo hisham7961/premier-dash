@@ -402,7 +402,8 @@ void main() {
       await open(tester);
 
       expect(find.text('No movement can be measured yet'), findsOneWidget);
-      expect(find.text('Not observed'), findsOneWidget);
+      // Why not is told on the same piece, in the server's words.
+      expect(find.textContaining('has not yet recorded'), findsOneWidget);
       // Nowhere on this screen is a bridge of six noughts.
       expect(find.text('0.000'), findsNothing);
       expect(find.text('The movement adds up'), findsNothing);

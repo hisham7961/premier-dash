@@ -84,7 +84,7 @@ const make = () => ({
           <AnswerLead :label="t('legal.folder.roomDays')" :grips="grips"><RoomSpans :rooms="rows" :today="meta.today" :open="open" :says="(row) => standing(row).label" :several="every" /></AnswerLead>
         </template>
         <template #beside="{ grips }">
-          <Tile v-if="waiting.length > 0" rank="signal" :title="t('legal.folder.roomsWait')" :wide="12" :grips="grips">
+          <Tile v-if="waiting.length > 0" rank="signal" :title="t('legal.folder.roomsWait')" :to="waiting.length === 1 ? open(waiting[0]) : null" :wide="12" :grips="grips">
             <p v-for="row in waiting" :key="row.id" class="says"><OpenableName :to="open(row)"><bdi>{{ row.name }}</bdi></OpenableName></p>
           </Tile>
           <Tile v-else :hue="standsOpen.length > 0 ? 'sky' : 'graphite'" :title="t('legal.folder.roomsNow')" :wide="12" :grips="grips"><p class="count">{{ formatNumber(standsOpen.length, { locale }) }}</p></Tile>

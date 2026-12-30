@@ -33,7 +33,10 @@ const under = ref(apart());
 
 const keyOf = (page) => page.key ?? page.to;
 const current = computed(() => props.pages.findIndex((page) => page.current));
-const { place, ready } = useSlidingMark(row, mark, () => (current.value < 0 ? null : keyOf(props.pages[current.value])), '[aria-current="page"]');
+const { place, ready, again } = useSlidingMark(row, mark, () => (current.value < 0 ? null : keyOf(props.pages[current.value])), '[aria-current="page"]');
+
+// Which pages have room changes where the one being read stands, and not how wide the row is.
+watch(under, again, { flush: 'post' });
 
 const MORE = 104;
 

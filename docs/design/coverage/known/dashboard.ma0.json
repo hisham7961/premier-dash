@@ -124,7 +124,7 @@
     {
       "page": "ReportsScreen",
       "what": "^\"?(?:التقرير|Report) ",
-      "why": "The reports are the rows of the page by their subject, and no longer names in a sheet behind one pick."
+      "why": "The reports lie on the shelves of their subject, each shelf a row with how many it holds that opens in place, and no longer in a sheet behind one pick."
     },
     {
       "page": "ReportsScreen",
@@ -174,6 +174,106 @@
       "page": "SubscriptionsScreen",
       "what": "^(?:التجديدات|Renewals)\\b.*0|^0 \"[^\"]*(?:التجديدات|العملاء|Renewals|Customers)",
       "why": "Where nothing falls due in the chosen span the leading piece says so in words beside its nought, and two more noughts are not listed under it."
+    },
+    {
+      "page": "ConcentrationScreen|ExplorerScreen|StatisticsScreen|screens/DecisionsScreen",
+      "what": "^GET /(customers/payment-behaviour|analytics/metrics|analytics/dimensions)\\?companies\\[\\]=1|^POST /analytics/query$",
+      "why": "The same as on the other pages of the menu: the places of the bar ask once the reader comes to them, and a page opened over them asks for its own answer alone."
+    },
+    {
+      "page": "ConcentrationScreen|ExplorerScreen|StatisticsScreen|screens/DecisionsScreen",
+      "what": "الشركات المعروضة|Companies shown",
+      "why": "On a tablet the company on show stands in the rail with its mark, where it is changed; the head keeps the days alone."
+    },
+    {
+      "page": "ConcentrationScreen",
+      "what": "^\\S+(?: KWD)? \"(?:Crescent|Orion|Medora|Zenith|NordMed|Vitalis|Services|Nutrition|التراكمي|الفئة)|^(?:Crescent|Orion|Medora|Zenith|NordMed|Vitalis) |^(?:وسط التوزيع|الذيل الطويل)\\b",
+      "why": "The first class lies open and is ranked row by row; the second and the third are a row each with their count, amount and share, and open to the same rows with their running share."
+    },
+    {
+      "page": "ConcentrationScreen",
+      "what": "منحنى التركّز|أعلى # يبلغون معاً # من الرقم",
+      "why": "The curve became two bands of one length, how many they are over what they bring, and the sentence of the first class is the headline over them."
+    },
+    {
+      "page": "ExplorerScreen",
+      "what": "جاهز متى شئت|اختر الأرقام التي تريدها ثم اضغط",
+      "why": "The question stands on the page itself as three steps, and the first of them, on lime, says to choose a figure."
+    },
+    {
+      "page": "StatisticsScreen",
+      "what": "محسوب على|يُعاد عدّها|بنود طلبات البيع المؤكدة|صافي إيرادات الطلبات المؤكدة|شكل النشاط عبر الزمن|إجمالي الربح .* وهامش الربح",
+      "why": "How a figure was counted and what it leaves out stands under its drawing behind one line of that name."
+    },
+    {
+      "page": "StatisticsScreen",
+      "what": "^\"(?:المبيعات|المنتجات|العلامات والفئات|العملاء|المالية|المخزون|التوزيع الجغرافي)\" \\(button\\)|\" is \"(?:موضوع الإحصاء|طريقة عرض الضريبة)|\"(?:بدون الضريبة|شاملاً الضريبة|الضريبة فقط|تفصيل كامل)\", \\d+ times|^\"(?:المبيعات|المنتجات|العلامات والفئات|العملاء|المالية|المخزون|التوزيع الجغرافي)\" is \"",
+      "why": "Which subject and which tax are two picks in one line over the figure, each opening a sheet with every choice and a line on what it holds."
+    },
+    {
+      "page": "SubscriptionsScreen",
+      "what": "غير مُلاحَظة|^Not observed",
+      "why": "Where nothing can be measured yet, the piece that says so tells what was not observed, in the sentence of the server, and no second line stands over it."
+    },
+    {
+      "page": "RecordDetailScreen",
+      "what": "العميل|^Customer",
+      "why": "A bill is owed to a supplier: the word over its name is the one of the purchases, and an invoice to a customer keeps its own."
+    },
+    {
+      "page": "RecordDetailScreen",
+      "what": "لا وحدة مسجَّلة|No unit recorded",
+      "why": "A quantity without a unit is said in words under the line and no longer by a dash between two figures."
+    },
+    {
+      "page": "StatisticsScreen",
+      "what": ".",
+      "after": "^كل التاريخ",
+      "why": "All time is a row at the foot of the page that says in its name how far the data reaches. The press sets the same days and asks the same address as before; opened by hand it answers with the figures of the whole history."
+    },
+    {
+      "page": "StatisticsScreen",
+      "what": "^GET /.*(?:start=2024-10-04|currency=AED).*, by a press$",
+      "why": "The row for all time carries how far the data reaches in its name, and another currency is confirmed in the sheet before anything is asked; both ask what they asked before."
+    },
+    {
+      "page": "StatisticsScreen",
+      "what": ".",
+      "after": "^الشركات المعروضة",
+      "why": "Company, days, tax and currency are one sheet that asks once it is confirmed; the figures under it stay those of the days on show until then."
+    },
+    {
+      "page": "StatisticsScreen",
+      "what": "^(?:\\S+(?: KWD)?|\\d+ figures called) \"?(?:بدون الضريبة|الإيرادات عبر الزمن|عدد الطلبات)|^\"كل التاريخ\" is ",
+      "why": "The days of the drawing are named by the drawing they belong to, those that fit under it are written, and the finger names each of the others."
+    },
+    {
+      "page": "ConcentrationScreen",
+      "what": ".",
+      "after": "^(?:المقياس|التجميع حسب)",
+      "why": "Which figure and which grouping are picks that open a sheet of all of them with a search; the names of the answer behind the sheet are read again once one is chosen."
+    },
+    {
+      "page": "ConcentrationScreen",
+      "what": "^GET /analytics/abc\\?.*, by a press$",
+      "why": "Another figure or grouping is a row of the sheet its pick opens, one press further in, and asks the same address with the same words."
+    },
+    {
+      "page": "ConcentrationScreen",
+      "what": "^\\d+ figures called \"الفئة|\"أعلى يبلغون معاً من الرقم|^\\d+ \"من\"",
+      "why": "The rows of the second and the third class stand behind the row of their class, and how far the first ones reach together is the headline of the page."
+    },
+    {
+      "page": "ExplorerScreen",
+      "what": ".",
+      "after": "^الأرقام اختر رقماً",
+      "why": "The sheet of the figures holds every figure the server names, in its groups; the lower groups lie under its edge and are found by their words in the field over them."
+    },
+    {
+      "page": "ExplorerScreen",
+      "what": "^\"رفض\"",
+      "after": "^الأسئلة المحفوظة",
+      "why": "The sheet of the saved questions is closed by its round cross, by its grip or by a press beside it."
     }
   ]
 }

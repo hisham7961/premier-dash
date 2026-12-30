@@ -42,7 +42,7 @@ const written = computed(() => thinned(props.periods.map((one) => one.short ?? o
 <template>
   <figure ref="host" class="ranks" :aria-label="label" @pointerleave="near = null">
     <div class="ranks__field" :style="{ blockSize: `${height}px` }">
-      <svg :width="width" :height="height" aria-hidden="true">
+      <svg class="fits" :width="width" :height="height" aria-hidden="true">
         <line v-for="(period, n) in periods" :key="period.key" class="ranks__line" :x1="x(n)" :x2="x(n)" y1="6" :y2="height - 6" />
         <g v-for="way in ways" :key="way.key" class="ranks__way" :class="{ 'is-quiet': near !== null && near !== way.key }" :style="{ '--of': groundOf(way.hue), '--ink': `var(--${way.hue}-on)` }" @pointerenter="near = way.key">
           <path :d="way.d" />

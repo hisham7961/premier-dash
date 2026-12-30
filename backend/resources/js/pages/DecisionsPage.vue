@@ -115,6 +115,8 @@ const nameOf = (row) => [kindName(row.kind), subjectOf(row)].filter(Boolean).joi
 /** The dated ones along their days, and the first of them by itself. The server sends them soonest first. */
 const dated = computed(() => followUps.value.filter((row) => row.follow_up_on));
 const first = computed(() => dated.value[0] ?? null);
+/** How many stand on no day, and so are not on the line. */
+const undated = computed(() => followUps.value.length - dated.value.length);
 const line = computed(() => dated.value.map((row) => ({ key: String(row.id), name: nameOf(row), days: daysTo(row.follow_up_on) })));
 const near = ref(null);
 /** What a row of a list needs to know, whichever list it is in. */
@@ -122,7 +124,7 @@ const ways = computed(() => ({ kindName, subjectOf, isOverdue, removing: removin
 
 /** Every list says its own name and count; what is on lime is not said a second time under it. */
 const lists = computed(() => [
-    { key: 'follow_up', title: t('decisions.followUp'), icon: 'calendar', tint: 'violet', rows: followUps.value.filter((row) => row !== first.value) },
+    { key: 'follow_up', title: t(first.value ? 'decisions.others' : 'decisions.followUp'), icon: 'calendar', tint: 'violet', rows: followUps.value.filter((row) => row !== first.value) },
     { key: 'saved', title: t('decisions.saved'), icon: 'decisions', tint: 'amber', rows: saved.value },
 ].filter(({ rows: held }) => held.length > 0));
 /** Beside the days stands the last of the lists, and what is left has the width of the page. */
@@ -147,7 +149,7 @@ onMounted(list.load);
                 <Gripping v-if="first" form="step" :rows="[96, 196]">
                     <template #lead="{ grips }">
                         <Tile rank="lead" :wide="12" :grips="grips" :title="t('decisions.followUp')">
-                            <p class="many big">{{ formatNumber(followUps.length, { locale }) }}</p>
+                            <p class="many big">{{ formatNumber(followUps.length, { locale }) }}<small v-if="undated" class="many__none">{{ tn('decisions.undated', undated, { n: formatNumber(undated, { locale }) }) }}</small></p>
                             <DayLine v-model:near="near" class="days" :items="line" :label="t('decisions.followUp')" :today="t('range.today')" :write="away" :height="200" />
                         </Tile>
                     </template>
@@ -164,7 +166,7 @@ onMounted(list.load);
                                 <div class="first__acts">
                                     <UiButton variant="primary" @click="reopen(first)">{{ t('decisions.reopen') }}</UiButton>
                                     <UiButton :loading="removing === first.id" @click="forget(first)">{{ t('decisions.forget') }}</UiButton>
-                                    <span class="first__filed">{{ formatDateTime(first.decided_at, locale) }}</span>
+                                    <span class="first__filed">{{ t('decisions.filed', { on: formatDateTime(first.decided_at, locale) }) }}</span>
                                 </div>
                             </div>
                         </Piece>
@@ -184,7 +186,8 @@ onMounted(list.load);
 </template>
 
 <style scoped>
-.many { margin: 0; font-size: var(--type-7); }
+.many { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; font-size: var(--type-7); }
+.many__none { font-size: var(--type-2); font-weight: var(--weight-text); color: var(--text-2); }
 .days { margin-block-start: auto; }
 .first { display: flex; flex-direction: column; }
 .first__top { display: grid; align-content: center; min-block-size: 82px; padding: var(--space-3) var(--space-5); }

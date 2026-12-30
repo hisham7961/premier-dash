@@ -30,9 +30,17 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). Not judged; `judged` is not mine to
 - Not come yet and so not read: 0388b569, af133b41, 8f264237.
 - Handed over with the five pages: 52637509982. The last changes after it (nought off the lime, the button that connects a system at the end on a phone, no lines between the rows of sources) are joined and not in that proof.
 
+## Treasury, supply, technology, excellence, settings, weights, alert, request thought anew (30 December, fourth hand)
+- What leads each is in the register. A drawing stands only where the parts come to their whole; each refusal is held in `lib/enterprise/drawings.test.mjs`.
+- On a phone the days and the filters are one button in the row of the views, so the answer begins about 50 points higher; a long name of an open view is cut there and its title says it whole.
+- What comes is waited for in the shape of the opening (`WaitingOpening`), also before the company is known.
+- `52655307869` proved nothing: a style in `OpeningNeeds.vue`, written in this tree, was one the build refuses, so nothing could be built from the joined branch between 01:32 and the mend, and the run of another piece (52655708195, dashboard and closing) stopped on it too and has to be taken again. `templateNames.test.mjs` puts every style through the build's own reader now.
+- Seen: all four centres Arabic light 1440, a part English dark 1440, Arabic 390, six views at 1920 and at 768; the dialogs to propose weights, put off, approve and turn off, Arabic light 1440 and English dark 390. By the test alone: closing an alert (the invented matters end elsewhere).
+- 0388b569 and 8f264237 are read: most of what they name stands on another view of the walk. The sentence of a table that its bands tell whole was truly gone and is back. No reasons are written for the rest, so they stay open.
+
 ## Weak still
 - Names of systems end with a code of the server ("Dalil Ads example, invented_ads"): the sentence is written by the server.
-- On a phone the first figure of a view stands at about 300 to 440 of 812 points, under the frame, the areas, the company, the contents and the choices.
 - commerce.leaks: nothing is missing in the invented business, so the page is four times nought; how it stands with something missing was not seen.
-- The composition lands on treasury, supply, technology and excellence too. They were not gone through here.
-- The settings page says "Company by company" on the teal block and again over the table.
+- "How it was worked out" and "What this does not know" stand behind the button of the coverage; no walk presses it on every view.
+- Shared drawings with sizes that are no tokens: Course (corner 1.5) and CompareTable (5), marks and a share of the width.
+- `components/marks/marks.test.mjs` fails for GateLine, a mark of the guardrails (legal) that is not held there yet. Not this piece.

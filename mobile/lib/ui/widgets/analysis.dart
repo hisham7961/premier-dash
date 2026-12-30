@@ -25,10 +25,14 @@ import 'figures.dart' show RowFigure, RowNotes, rowNotes;
 import 'primitives.dart' show FactsLine;
 
 /// What a row is called: its period, its group, or both where the answer has both.
-String rowName(Formats formats, AnalysisRow row) {
+String rowName(Formats formats, AnalysisRow row, {String? grain}) {
   final parts = [
     if (row.bucket case final bucket?)
-      switch (formats.date(bucket.replaceAll(' ', 'T'))) {
+      switch (switch (grain) {
+        // A month is a month, and not the first day of one.
+        'month' || 'quarter' || 'year' => formats.bucket(bucket, grain),
+        _ => formats.date(bucket.replaceAll(' ', 'T')),
+      }) {
         '—' => bucket,
         final date => date,
       },
@@ -168,7 +172,7 @@ class AnalysisRanking extends StatelessWidget {
     final each = [
       for (final row in rows)
         EntryRow(
-          name: rowName(formats, row),
+          name: rowName(formats, row, grain: result.conditions.grain),
           figure: lead == null
               ? null
               : MetricFigure(
@@ -297,7 +301,7 @@ class AnalysisLead extends StatelessWidget {
         for (final row in result.rows.take(7))
           if (row.metrics[id]?.decimal case final amount?
               when !amount.isZero && !'$amount'.startsWith('-'))
-            Body(rowName(formats, row), amount),
+            Body(rowName(formats, row, grain: result.conditions.grain), amount),
     ];
 
     return LeadTile(
@@ -416,9 +420,9 @@ class AnalysisSeries extends StatelessWidget {
             [
               for (final (at, row) in ordered.indexed)
                 Day(
-                  _axisLabel(formats, row),
+                  _axisLabel(formats, row, result.conditions.grain),
                   value(at),
-                  whole: rowName(formats, row),
+                  whole: rowName(formats, row, grain: result.conditions.grain),
                   isEstimate: figures[at].isEstimate,
                 ),
             ],
@@ -445,18 +449,22 @@ class AnalysisSeries extends StatelessWidget {
       ...result.rows,
     ]..sort((a, b) => '${a.bucket ?? a.label}'.compareTo('${b.bucket ?? b.label}')))
       Plot(
-        _axisLabel(formats, row),
+        _axisLabel(formats, row, result.conditions.grain),
         (row.metrics[id]?.isAvailable ?? false) ? row.metrics[id]!.decimal : null,
-        whole: rowName(formats, row),
+        whole: rowName(formats, row, grain: result.conditions.grain),
         isEstimate: row.metrics[id]?.isEstimate ?? false,
       ),
   ];
 
   /// A bucket key is a date for every grain but the hour; print it as one when it parses.
-  static String _axisLabel(Formats formats, AnalysisRow row) {
+  static String _axisLabel(Formats formats, AnalysisRow row, String? grain) {
     final raw = row.bucket ?? row.labelFor(formats.arabic);
     if (raw == null) return '';
-    final asDate = formats.dateShort(raw.replaceAll(' ', 'T'));
+    final asDate = switch (grain) {
+      // Over years the same day comes again: such a step carries its year.
+      'month' || 'quarter' || 'year' => formats.bucketShort(raw, grain),
+      _ => formats.dateShort(raw.replaceAll(' ', 'T')),
+    };
     return asDate == '—' ? raw : asDate;
   }
 }
@@ -546,7 +554,7 @@ class AnalysisConditionsNote extends StatelessWidget {
         ),
     ];
     final own = result.rows.take(rows).toList();
-    String nameOf(AnalysisRow row) => rowName(formats, row);
+    String nameOf(AnalysisRow row) => rowName(formats, row, grain: result.conditions.grain);
     final sources = andSources ? conditions.sourceSentences(arabic) : const <String>[];
     final hasNotes = rowNotes(
       figures,
