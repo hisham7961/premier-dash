@@ -15,7 +15,6 @@ import LackList from '../../components/legal/entity/LackList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import Tile from '../../components/layout/Tile.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import Paper from '../../components/legal/Paper.vue';
 import ParticularsSection from '../../components/legal/entity/ParticularsSection.vue';
 import PlaceSection from '../../components/legal/entity/PlaceSection.vue';
 import RegistrationSection from '../../components/legal/entity/RegistrationSection.vue';

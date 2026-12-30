@@ -35,7 +35,7 @@ import { usePartyActs } from '../../components/legal/crossBorder/usePartyActs.js
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { counted } from '../../lib/legalRisk.js';
+
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { FLOWS, asFigure, ofItsBooks, withoutBooks } from '../../lib/crossBorder.js';
