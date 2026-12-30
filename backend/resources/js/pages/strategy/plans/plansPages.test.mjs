@@ -225,6 +225,15 @@ test('without any share our own sales tell their growth and their part, and what
     assert.equal(text.match(/The growth of the market\./g).length, 1);
 });
 
+test('the law of the places a reader may not see is told once for all of them', async () => {
+    const closed = structuredClone(fixture('analyses-1'));
+    const standing = { state: 'not_permitted', said: { key: 'x', text: 'What is held about this is not open to you.', text_ar: 'x' }, blockers: [], conditions: [], costs: [], references: [], as_of: null };
+    closed.data.drawn.law = ['BH', 'KW'].map((country) => ({ country, standing }));
+    const text = (await open('analyses/1', { answers: { '/analyses/1': closed } })).text();
+    assert.match(text, /Bahrain, Kuwait\s+What is held about this is not open to you/);
+    assert.equal(text.match(/is not open to you/g).length, 1);
+});
+
 test('suggestions stand apart until somebody keeps one, and a point left out takes a reason', async () => {
     const page = await open('analyses/1', { answers: { 'POST /analyses/1/items/3/decision': { data: {} }, 'POST /analyses/1/look': fixture('analyses-one-look') } });
     const { suggestions } = fixture('analyses-1').data;
