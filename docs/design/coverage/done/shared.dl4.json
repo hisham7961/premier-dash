@@ -29,7 +29,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "One field, one box for what is confidential with the sentence on who will not see it, one button that rests until something is written. On lime it leads the notes of the adviser, in a plain piece it is quiet beside the talk."
+    }
   },
   "part:legal/LegalCenter": {
     "rethought": {
@@ -73,7 +78,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Requests above, questions below, the engagement a bar between them: open ones are whole to today and hatched to the day they are wanted. In a narrow piece the name of each side begins after the stem of today, in both languages."
+    }
   },
   "part:legal/advisors/NoteTalk": {
     "rethought": {
@@ -85,7 +95,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Orchid at the start for the adviser, sky at the end for the business, each bubble with one square corner on its writer's side. Name, hour and the word confidential stand under the sentence and never before it."
+    }
   },
   "part:legal/expansion/StudyForm": {
     "rethought": {
@@ -113,7 +128,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Seven squares for seven days: gone ones whole, coming ones hatched, a ring round today, so what is left is counted and not worked out. On lime they are black, in the plain piece sky; the first and last are dated below."
+    }
   },
   "part:legal/portal/Facing": {
     "rethought": {
@@ -125,7 +145,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Question and reply are two halves of one row, and the reply still missing is a dashed frame of the same height. Where the piece leads, the reply is a whole block of colour; under 720 px they stand below each other in that order."
+    }
   },
   "part:legal/portal/WantsAnswer": {
     "rethought": {
@@ -137,7 +162,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "In 2 days is the largest thing on the lime, then the matter and the question in its own words, then the way to the answer. Whether it will be a signature or an opinion is said before the page is opened."
+    }
   },
   "part:legal/products/ProductQuantity": {
     "rethought": {

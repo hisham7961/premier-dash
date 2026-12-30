@@ -77,6 +77,8 @@ const open = auth.isFromOutside ? null : useCompanyResource(
     () => `${shown.value?.id ?? ''}|${against.value}`,
 );
 const detail = computed(() => open?.data.value?.data ?? null);
+/** What it would change for the companies and the rules that may be one duty say a sentence and an act each: they share a row. */
+const isPaired = computed(() => Boolean(next.value) && hasEffect.value && mayKeep.value && detail.value.rules.length > 1 && detail.value.forms_of_company.length === 0);
 const hasEffect = computed(() => !pack.value.test_only && (detail.value?.rules.length ?? 0) > 0);
 /** What it can be held against: any other version of the same pack. */
 const others = computed(() => (pack.value?.versions ?? [])
@@ -169,7 +171,7 @@ function done(answer) {
         <NothingYet v-else-if="!mayKeep" :text="t('legal.law.noVersions')" />
         <template v-if="next || (open && shown) || (isEmpty && mayKeep)" #beside="{ grips }">
           <Tile v-if="isEmpty" rank="signal" :title="t('legal.source.versions')" :grips="grips" :wide="12">
-            <p class="line">{{ t('legal.law.noVersions') }}</p>
+            <p class="line line--leads">{{ t('legal.law.noVersions') }}</p>
             <template #foot><UiButton variant="primary" @click="doing = 'begin'">{{ t('legal.law.newVersion') }}</UiButton></template>
           </Tile>
           <NextStep v-else-if="next" :path="shown.path" :acts="acts" :grips="grips" :busy="busy || !detail" :refusals="refusals" @act="act" />
@@ -200,9 +202,9 @@ function done(answer) {
           <TriedOut v-if="next" :run="detail.tried_out" :look="{ wide: 5 }" :may-try="mayChange && next.step !== 'tried_out' && detail.rules.length > 0" :busy="busy" @again="act('tried_out')" />
           <PackEffect v-else-if="hasEffect" :key="shown.id" :pack="Number(id)" :version="shown.id" :wide="5" />
           <PackChanges v-if="others.length > 0" :changes="detail.changes" :against="others" :chosen="compared" @choose="against = $event" />
-          <PackEffect v-if="next && hasEffect" :key="shown.id" :pack="Number(id)" :version="shown.id" />
+          <PackEffect v-if="next && hasEffect" :key="shown.id" :pack="Number(id)" :version="shown.id" :wide="isPaired ? 6 : 12" />
           <Tile v-if="detail.forms_of_company.length > 0" :title="t('legal.place.form.title')" :wide="12" class="forms"><FormsTable :forms="detail.forms_of_company" :in-force="false" /></Tile>
-          <RulePairs :pack="Number(id)" :rules="detail.rules" @changed="changed" />
+          <RulePairs :pack="Number(id)" :rules="detail.rules" :wide="isPaired ? 6 : 12" @changed="changed" />
         </TileGrid>
       </ResourceState>
 
@@ -217,6 +219,7 @@ function done(answer) {
 .law :deep(.area__figure--words) { padding-block-start: var(--space-3); font-size: var(--type-6); line-height: var(--leading-head); }
 .forms { --table-ground: transparent; --table-inset: 0px; }
 .line { max-inline-size: 46rem; margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); }
+.line--leads { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: pretty; }
 .line--off { color: var(--coral-ink); }
 .way { margin-block-start: var(--space-4); }
 </style>
