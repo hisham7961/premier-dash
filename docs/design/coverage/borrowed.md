@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 192 | 815 | 343 |
 | A flow in bands (`flow`) | 43 | 1341 | 635 |
-| A heading that states the finding (`finding`) | 68 | 123 | 76 |
-| Any of the three | 303 | 1607 of 3501 | 690 |
+| A heading that states the finding (`finding`) | 67 | 120 | 74 |
+| Any of the three | 302 | 1605 of 3501 | 688 |
 
 ## Where mending reaches furthest
 
@@ -47,12 +47,12 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/people/GapsPart.vue:39`: .kind li + li has a line of its own (22 lines)
 - paper, `components/workforce/quality/ChecksByWeight.vue:46`: .weight ul + .weight__aside has a line of its own (22 lines)
 - paper, `components/workforce/studio/ActReach.vue:70`: .reach__run--yes::after lies on ruled paper (22 lines)
-- finding, `components/workforce/work/ResultNow.vue:32`: "Result {n}" (22 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
 - paper, `components/strategy/board/DecisionContent.vue:128`: .open li has a line of its own (21 lines)
 - paper, `components/strategy/plans/GoalLines.vue:149`: .goals__lines li has a line of its own (21 lines)
 - paper, `components/workforce/ops/DayAhead.vue:45`: .ahead__part + .ahead__part has a line of its own (21 lines)
 - paper, `components/workforce/people/StandingNow.vue:39`: .stand ul li + li has a line of its own (21 lines)
+- paper, `pages/workforce/work/ResultsPage.vue:83`: .day + .day has a line of its own (21 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -90,7 +90,6 @@ A place in a shared part goes from every surface at once.
 - flow, `components/Threads.vue:51`: a shape with edges that curve (28 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1059 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
-- finding, `components/workforce/work/ResultNow.vue:32`: "Result {n}" (22 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/brand.dart:69`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/brand.dart:89`: a shape with edges that curve (4 lines)
@@ -741,7 +740,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (607 of 1409 lines)
+## Between the centers (605 of 1409 lines)
 
 Built of the new parts, and not finished:
 
@@ -950,9 +949,7 @@ Built of the new parts, and not finished:
 - `part:workforce/talk/PointList`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:workforce/talk/RecordPart`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:workforce/work/ResultLead`: paper ×1, flow ×2; first components/charts/ChartFrame.vue:152
-- `part:workforce/work/ResultNow`: finding ×1; first components/workforce/work/ResultNow.vue:32
 - `part:workforce/work/ResultPart`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:workforce/work/StandsNow`: finding ×1; first components/workforce/work/ResultNow.vue:32
 - `part:consolidation/GroupCenter`: flow ×1; first components/ui/FirstShape.vue:43
 - `phonesheet:ranking.exportAll`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:Ages`: flow ×2; first kit/draw/drawing.dart:519
