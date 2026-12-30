@@ -23,6 +23,10 @@ const props = defineProps({
     correcting: { type: Object, default: null },
     /** The place something new is about, where the form is opened from it. */
     place: { type: Number, default: null },
+    /** The subject nobody has looked up yet, where the form is opened from its gap. */
+    subject: { type: String, default: null },
+    /** The study it was opened from, by name. */
+    study: { type: String, default: null },
     /** Whether this reader sees the amounts already on file. Without them a cost is not theirs to rewrite. */
     seesCosts: { type: Boolean, default: false },
 });
@@ -85,7 +89,7 @@ const named = computed(() => {
 });
 
 const held = computed(() => {
-    if (!props.correcting) return props.place === null ? {} : { place: props.place };
+    if (!props.correcting) return props.place === null ? {} : { place: props.place, ...(props.subject ? { subject: props.subject } : {}) };
     const { cell, place } = props.correcting;
     const conditions = cell.applicability ?? {};
     const cost = cell.figure?.meta ?? {};
@@ -209,6 +213,7 @@ function send({ place, subject, written, checked, items, assumptions, ...body })
   <ActForm
     :open="open"
     size="lg"
+    :about="correcting ? [words(correcting.cell, 'label'), words(correcting.place, 'name')] : study"
     :title="correcting ? t('legal.expansion.form.correctTitle') : t('legal.expansion.record')"
     :action="t('app.save')"
     :body="intro"

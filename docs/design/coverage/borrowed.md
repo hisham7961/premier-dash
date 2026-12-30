@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 806 | 322 |
-| A flow in bands (`flow`) | 42 | 1337 | 590 |
+| Ruled paper (`paper`) | 191 | 807 | 324 |
+| A flow in bands (`flow`) | 42 | 1337 | 592 |
 | A heading that states the finding (`finding`) | 64 | 118 | 69 |
-| Any of the three | 296 | 1601 of 3464 | 645 |
+| Any of the three | 297 | 1601 of 3464 | 647 |
 
 ## Where mending reaches furthest
 
@@ -26,7 +26,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/charts/Network.vue:111`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:121`: a shape with edges that curve (44 lines)
 - paper, `components/AnswerTurn.vue:498`: .block-table--wide tr + tr has a line of its own (38 lines)
-- paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (37 lines)
+- paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (38 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (36 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (30 lines)
@@ -454,6 +454,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxLedger.register`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.risk`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.case`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:legal.expansionStudy`: paper ×7, flow ×1; first components/legal/expansion/ComparisonTable.vue:118
 - `web:legal.scenario`: finding ×1, flow ×1; first pages/legal/ScenarioPage.vue:226
 - `web:legal.document`: paper ×4, flow ×1; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.product`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
@@ -481,6 +482,7 @@ Built of the new parts, and not finished:
 - `web:legal.onboarding`: paper ×1, flow ×1; first components/legal/entity/AlikeCompanies.vue:48
 - `web:legal.risks`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.cases`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:legal.expansion`: paper ×1, flow ×1; first components/legal/expansion/StudyPlaces.vue:62
 - `web:legal.simulator`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.approvals`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.workspace`: paper ×1, flow ×1; first components/AnswerTurn.vue:498
@@ -543,7 +545,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 204 that wait for their redesign.
+And 202 that wait for their redesign.
 
 ## Strategy (187 of 287 lines)
 
