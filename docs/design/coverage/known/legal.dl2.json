@@ -67,12 +67,12 @@
       "why": "The dialog folds what need not be filled under one line that names each of them: currency, time zone, the month and the day its tax year begins, notes. A press opens them with their hints."
     },
     {
-      "page": "legal.scenarioCompare",
+      "page": "^legal\\.scenarioCompare$",
       "what": "had \\d+ rows and has|the column \"|stands under another name|\"(قواعد|Rules of)\"|A container of dressings through Jebel Ali",
       "why": "Only the lines on which scenarios differ stand in the table; what is the same under each, the day of the rules with it, is said once on the block beneath."
     },
     {
-      "page": "legal.scenarioCompare",
+      "page": "^legal\\.scenarioCompare$",
       "what": "Which company this is about is not stated|These amounts are in different currencies",
       "why": "The notes under the comparison show their first lines and the rest on a touch of the same line; read by hand in English, both sentences are there."
     },
@@ -262,52 +262,53 @@
       "why": "Writing a decision down asks for the places as it opens, seen by hand here; the choice of companies is the frame's own, and the tour pressed another of its lines."
     },
     {
-      "page": "legal.scenario",
+      "page": "^legal\\.scenario$",
       "what": "column \"(الواجب|الموضوع|Duty|Subject)\" of the table \"(ما الذي تطلبه القواعد|What the rules would ask for)\"|table \"(ما الذي تطلبه القواعد|What the rules would ask for)\" had \\d+ rows|\"Duty\" is no column",
       "why": "The duties stand together by whether they would apply and by their subject, each by name with the form it asks for, how often, and whose text it is from. The subject is the head of its group and no longer a word in each row."
     },
     {
-      "page": "legal.scenario",
+      "page": "^legal\\.scenario$",
       "what": "\"(مرات|مرة) آخرها في وفق قواعد\"|\"times last on under the rules of\"",
       "why": "How often a scenario was worked out is a count of the presses of the tour itself, which came to another number this time."
     },
     {
-      "page": "legal.scenario",
+      "page": "^legal\\.scenario$",
       "what": "\"(عرض ما قاله|Show what it said)\" to /legal/simulator/11\\?run=14",
       "why": "The way to what an earlier run said stands in the row of each run; its address carries the number of the run, which the tour made itself and which is another one here."
     },
     {
-      "page": "legal.scenario",
+      "page": "^legal\\.scenario$",
       "what": "under \"(ما يُحصَّل عند الحدود|What is charged at the border)\"(;|$)|(9250|9712\\.5|18962\\.5) \"(المبلغ|Amount)\" stands under another name|column \"(النسبة|المبلغ|Charge|Amount)\" of the table \"(ما يُحصَّل عند الحدود|What is charged at the border)\"",
       "why": "What is charged at the border is the drawing that leads: a bar for each charge, beginning where the one before ends, with its name, its rate and its amount beside it, and the sum as the figure over them. The table that said it again is gone."
     },
     {
-      "page": "legal.scenario",
-      "what": "(معتمد خطةً|Adopted as the plan), under \"(ما يُحصَّل عند الحدود|What would be charged at the border)\"",
-      "why": "That it is the plan is said in the piece about adopting it, with who agreed and when, and no longer as a mark beside the figure."
+      "page": "^legal\\.scenario$",
+      "what": "^(معتمد خطةً|Adopted as the plan)$",
+      "why": "That it is the plan is said in the piece about adopting it, with who agreed and when, and no longer as a mark beside the figure.",
+      "after": "^$"
     },
     {
-      "page": "legal.scenario",
-      "what": "word: (حيث لا يُعطى رقم فجزء منه غير معروف|Where no figure is given, part of it is not known)",
+      "page": "^legal\\.scenario$",
+      "what": "^(حيث لا يُعطى رقم فجزء منه غير معروف|Where no figure is given, part of it is not known)$",
       "why": "The same sentence says that what is missing is named on this page, since the piece that names it no longer stands below."
     },
     {
-      "page": "legal.scenario",
+      "page": "^legal\\.scenario$",
       "what": "column \"(الدفعة|المبلغ|Amount)\" of the table \"(كم يكلّف ومتى|What it would cost, and when)\"",
       "why": "Each payment is a line with its name, its amount and its day, without the heads of columns."
     },
     {
-      "page": "legal.scenario",
+      "page": "^legal\\.scenario$",
       "what": "\"(تعديل السؤال|Change the question)\", 2 times|POST /legal/simulations\\?",
       "why": "Changing the question stands once, with what is supposed. The form sends what it sent; what need not be filled is folded under a line that names what it begins with, and what nobody writes goes as nothing."
     },
     {
-      "page": "legal.simulator",
+      "page": "^legal\\.simulator$",
       "what": "under \"(ارتفاع المبيعات|دخول سوق جديد)\"|POST /legal/simulations\\?",
       "why": "The day the rules are read on, who may open it, a note and a rate of exchange stand in the fold at the foot of the form, whose line names what they begin with. A press opens them; what is sent is the same, and what nobody writes goes as nothing."
     },
     {
-      "page": "legal.simulator",
+      "page": "^legal\\.simulator$",
       "what": "\"(مقارنة|Compare)\" is \"(مقارنة|Compare) |2026-12-28 \"آخر احتساب\", 12 times",
       "why": "The box that takes a scenario into a comparison is called after the scenario it takes. The tour worked one of them out again on another day."
     },
@@ -337,52 +338,52 @@
       "why": "Searching the sites of a place and asking for drafts stand on this page with their buttons, 'Search now' and 'Ask for drafts', and call the same addresses. This round did not send the two forms, nor did it open the list of places, which is what asks for the coverage. The form of the search was opened by hand since."
     },
     {
-      "page": "legal.simulator",
+      "page": "^legal\\.simulator$",
       "what": "(\"آخر احتساب\" is no column|2026-12-28 \"(آخر احتساب|Last worked out)\", 12 times)",
       "why": "When a scenario was last worked out stands in the line of the scenario beside its state, and where all share the day it is said once."
     },
     {
-      "page": "legal.guardrail-decision",
-      "what": "word: (ما حدث بعد ذلك|What happened since)",
+      "page": "^legal\\.guardrail-decision$",
+      "what": "^(ما حدث بعد ذلك|What happened since)$",
       "why": "What came after a decision stands with the decision itself, on the piece that leads: what happened, or that nothing has happened since."
     },
     {
-      "page": "legal.guardrail-decision",
+      "page": "^legal\\.guardrail-decision$",
       "what": "الشركات المعروضة: كل الشركات",
       "why": "The choice of companies belongs to the frame, and is named by it."
     },
     {
-      "page": "legal.guardrail-policy",
+      "page": "^legal\\.guardrail-policy$",
       "what": "(under \"(ما كانت ستفعله|إنهاء هذه السياسة)\"|\"إنهاء هذه السياسة\", 2 times|GET /legal/guardrails/versions/\\d+/dry-run)",
       "why": "A policy is tried on this page over 30, 90 or 365 days, with the count of what was done, what would have ended differently, the table of operations and the way to each. Ending a policy asks for its reason in the same dialog. The figures are of the days the tour chose, and it chose others."
     },
     {
-      "page": "legal.guardrail-policy",
+      "page": "^legal\\.guardrail-policy$",
       "what": "the table \"(ما تنص عليه|What it says)\" had 9 rows",
       "why": "What a policy says is no table: each thing it says is a name with its answer, four beside each other, and why it is needed under them."
     },
     {
-      "page": "legal.guardrail-policy-write",
+      "page": "^legal\\.guardrail-policy-write$",
       "what": "\\(radio\\)",
       "why": "The four things a policy can do are the same four choices with the same words, now with a space between the name and what it means, so they are read as other names."
     },
     {
-      "page": "legal.guardrail-policy-write",
+      "page": "^legal\\.guardrail-policy-write$",
       "what": "(POST /legal/guardrails/(dry-run|policies/2/versions)\\?)",
       "why": "Trying the words of a policy and proposing it stand on the page and call the same addresses. The form begins with what the policy says, as before; the round chose other answers in it this time, and did not send it where a policy asks for a person."
     },
     {
-      "page": "legal.guardrails",
+      "page": "^legal\\.guardrails$",
       "what": "(under \"(ما تقابله كل عملية الآن|What each operation meets now|إخراج ملف من تقرير|Producing a file from a report)\"|6 \"(في آخر يوماً مضت مع تنبيه|In the last days Went ahead with a warning)\")",
       "why": "What each operation meets now is a lane that runs through a gate, warned, held or refused, with the word for it, the policy that decides by name, why, and what happened in the last thirty days under the name of the operation."
     },
     {
-      "page": "legal.guardrails",
+      "page": "^legal\\.guardrails$",
       "what": "under \"الرد على هذه العملية\"",
       "why": "The four answers are the same four choices with the same words, with a space between the name and what it means."
     },
     {
-      "page": "legal.guardrails",
+      "page": "^legal\\.guardrails$",
       "what": "(\"(النتيجة|السياسة|Outcome|Policy)\" is no column of the table \"(ما تقرّر من قبل|What was decided)\"|(ما وُجد|What was found)\" \\(choice\\)|note: Anything)",
       "why": "What is the same on every line of the history is said once under it. What was found is asked for among the further filters, a press away."
     },
@@ -523,6 +524,18 @@
       "what": "^(لا يوجد شيء هنا بعد|Nothing here yet)$",
       "after": "",
       "why": "Why nothing is listed is said in one sentence: the books do not name whom a sale was made to. The general words above it are gone."
+    },
+    {
+      "page": "^legal\\.presence$",
+      "what": "^(لا شيء مسجَّل خارج بلدها\\.|لا شيء مسجل خارج بلدها|Something is on record in (0 )?countries besides its own\\.?)$",
+      "after": "",
+      "why": "Where nothing is on record abroad the first piece says so once, in the sentence that also says it proves nothing: no people or premises are recorded outside its own country. The count of nought countries beside it is gone."
+    },
+    {
+      "page": "^legal\\.guardrail-decision$",
+      "what": "^the column \"(الشدة|Severity)\" of the table \"[^\"]*(السجلات التي قُرئت|Records that were read)[^\"]*\"$",
+      "after": "",
+      "why": "How severe a record is has a column wherever one of the records read carries a severity. Where none does, the column stood empty on every line and is left out."
     }
   ]
 }

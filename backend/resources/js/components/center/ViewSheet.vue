@@ -61,8 +61,10 @@ function optionsOf(name) {
 const isOwn = (name) => props.store.ofACompany.includes(name);
 const hintOf = (name) => (isOwn(name) && isKnown.value && namedIn(name).length === 0 ? t('strategy.web.view.noneNamed') : null);
 
+const plainly = (name) => (name === 'basis' ? 'excluding_tax' : '');
+const isNarrowed = computed(() => others.value.some((name) => chosen[name] !== plainly(name)));
 function clear() {
-    others.value.forEach((name) => { chosen[name] = name === 'basis' ? 'excluding_tax' : ''; });
+    others.value.forEach((name) => { chosen[name] = plainly(name); });
 }
 
 function apply() {
@@ -99,7 +101,7 @@ function apply() {
       </p>
     </form>
     <template #footer>
-      <UiButton v-if="others.length > 0" variant="ghost" @click="clear">{{ t('strategy.web.view.clear') }}</UiButton>
+      <UiButton v-if="others.length > 0" variant="ghost" :disabled="!isNarrowed" @click="clear">{{ t('strategy.web.view.clear') }}</UiButton>
       <UiButton variant="primary" type="submit" :form="`${id}-form`" @click.prevent="apply">{{ t('strategy.web.view.apply') }}</UiButton>
     </template>
   </UiModal>

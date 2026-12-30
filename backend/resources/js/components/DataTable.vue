@@ -32,7 +32,7 @@
  * and the row cell is rendered by a named slot `cell-<key>` when the page needs more than
  * plain text.
  */
-import { computed, inject, onBeforeUnmount, onMounted, reactive, ref, unref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, reactive, ref, unref, useSlots, watch } from 'vue';
 import { useCloseRows } from '../composables/useCloseRows.js';
 import { rememberList } from '../composables/useTurns.js';
 import { useNarrow } from '../composables/useNarrow.js';
@@ -89,6 +89,7 @@ const props = defineProps({
     framed: { type: Boolean, default: false },
 });
 const emit = defineEmits(['sort', 'retry']);
+const drawnBy = useSlots();
 /** What stands round a cell that has no bar: nothing. */
 const Plain = (_, { slots }) => slots.default?.();
 
@@ -161,9 +162,11 @@ const places = computed(() => {
 
     return { [primaryKey.value]: 'name', [figure?.key]: 'figure', [state?.key]: 'state', [second?.key]: 'second' };
 });
+/** A name the page draws itself, out of several fields or under a key of its own, is a name: only a field the server left empty says nothing. */
+const isNamed = (row) => tells(row, primaryKey.value) || (row[primaryKey.value] === undefined && Boolean(drawnBy[`cell-${primaryKey.value}`]));
 /** What names a row on a phone. A row that only says there is nothing has no name of its own: it goes by the first word it has, and its remark stands under that. */
 function placesOf(row) {
-    if (!isFolded.value || tells(row, primaryKey.value) || props.addsUp?.(row)) return places.value;
+    if (!isFolded.value || isNamed(row) || props.addsUp?.(row)) return places.value;
     const name = props.columns.find(({ key, numeric, under }) => !numeric && !under && tells(row, key));
     const remark = props.columns.find(({ key, under }) => under && tells(row, key));
 

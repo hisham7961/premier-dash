@@ -114,8 +114,8 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - `web:strategy.decisions`: 22
 - `web:workforce.office`: 128
 - `web:workforce.skills`: 1
-- `web:enterprise.integrations`: 30
-- `web:enterprise.data`: 464
+- `web:enterprise.data`: 443
+- `web:enterprise.marketing`: 44
 - `web:enterprise.excellence`: 20
 - `web:explorer`: 177
 - `web:orders`: 37
