@@ -2,10 +2,13 @@
 /// narrowed here and nothing is asked again.
 library;
 
+import '../../../../l10n/strings.dart';
+import '../../../kit/kit.dart';
+import '../parts/states.dart';
 import '../../../../models/papers.dart';
 
 /// The shelves of the library in their order. One this app does not know comes after them.
-const skillShelves = ['finance', 'trade', 'law', 'strategy', 'work'];
+const skillShelves = ['finance', 'trade', 'law', 'strategy', 'connected', 'work'];
 const skillEffects = ['none', 'draft', 'task', 'notice'];
 
 const _told = {
@@ -48,3 +51,26 @@ bool saysAll(String? typed, Iterable<Object?> texts) {
 
   return words.every((word) => held.any((text) => text.contains(word)));
 }
+
+/// Nothing but the usual is to be said of it: it reads, costs nothing, and is looked at by the automatic checks.
+List<String> unusualOf(Strings strings, Json skill) {
+  String word(String key, [Map<String, Object?>? args]) => strings('workforce.skills.$key', args);
+
+  return [
+    if (skill['effect'] != 'none') '${word('terms.leaves')}: ${word('leaves.${skill['effect']}')}',
+    if (skill['cost'] != 'none') word('list.costs', {'what': word('costs.${skill['cost']}')}),
+    if (!const {'none', 'checks'}.contains(skill['review']))
+      word('list.looks', {'who': word('looks.${skill['review']}')}),
+  ];
+}
+
+/// How a skill stands as the mark of the kit: nothing is news where it can be used.
+NewsMark skillMark(Strings strings, String standing) => NewsMark(
+  stateWord(strings, StateOf.skill, standing),
+  news: switch (standing) {
+    'ready' || 'on' => News.good,
+    'failed' => News.critical,
+    'missing' || 'waiting' => News.watch,
+    _ => News.calm,
+  },
+);

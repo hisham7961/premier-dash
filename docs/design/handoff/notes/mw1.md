@@ -1,6 +1,6 @@
 # mw1: the academy, the studio, the skills and the rooms (the app)
 
-**Stands:** AcademyScreen (towers of skills, what waits gripping into them, the tested as rows, the never tested as faces), LearnerScreen (the ring of exercises, the test gripping into it), ExercisesScreen (question on black, right answer on lime), FeedbackScreen (the remark in its own words on orchid, on lime whether it is right with yes and no), LessonsScreen (expected against came with the difference as the figure, on lime the lesson that can be moved on), LessonScreen (three bars, its step, the thread, the better way on teal), AddPaperScreen (the sheet of paper that fills, two steps).
+**Stands:** AcademyScreen (towers of skills, what waits gripping into them, the tested as rows, the never tested as faces), LearnerScreen (the ring of exercises, the test gripping into it), ExercisesScreen (question on black, right answer on lime), FeedbackScreen (the remark in its own words on orchid, on lime whether it is right with yes and no), LessonsScreen (expected against came with the difference as the figure, on lime the lesson that can be moved on), LessonScreen (three bars, its step, the thread, the better way on teal), AddPaperScreen (the sheet of paper that fills, two steps), PapersScreen (the papers laid side by side, each coloured as far as it is), PaperScreen (the sheet with its words, its way on a line), TrialScreen (right over the line, wrong under it), SkillsScreen (six shelves of books), SkillScreen (threads from what it takes to what it gives), SkillReviewsScreen (one read at a time, a book coloured for each).
 
 **What holds for the pages that follow**
 - `academy/academy_drawings.dart`: `SkillTowers`, `ExerciseRing` (large around a face, `wide: 34, thick: 6` before a name), `NamesHeld` (names that hold, and those that do not yet).
@@ -15,6 +15,10 @@
 - `WayOn(words, open)` (`academy_words.dart`) is a way on whose first letter stands where the words over it begin.
 - `QuestionsScreen` (`parts/questions.dart`) has a black head with where one stands; `grows` draws what is being made on it, `QuestionStep.reads` lets an answer fill a later one. ExerciseForm and CurriculumForm have the head already, without a `grows` of their own.
 - `Happening(saysSo: true)` on the kit: a step whose own words say that it did not happen yet.
+
+- `academy/paper_acts.dart`: `paperActs`, `paperMovesOn`, `standsOf` for the list and the page; from a row the words are fetched before they are confirmed. `LedList.further` adds picks beside the state.
+- `academy/academy_drawings.dart`: `PaperSheet` (also before a name, `fold: 11`), `PapersLaid`, `WentStrip`. `skills/skill_drawings.dart`: `BookShelf` (a skill is a book everywhere), `TakesAndGives`; `skillMark`, `unusualOf` in `skill_words.dart`. `parts/few_rows.dart`: `PanelOfFew`, the first rows of a panel.
+- What only the app says of the skills stands as `workforce.phone.skills.*` in `academy_phone.dart`; `l10n/workforce/skills.dart` is written anew out of the web's words.
 
 **Left:** the two forms opened from ExercisesScreen (`ExerciseForm`, `CurriculumForm`) have the new head and their old questions. Seen as `AS=workforce_colleague` too: the same pages without lime. Not seen: a test under way, the first day of an office (`pd_first`, `pd_second`).
 
