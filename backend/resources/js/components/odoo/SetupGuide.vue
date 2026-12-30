@@ -97,7 +97,7 @@ const act = computed(() => {
             </div>
         </dl>
 
-        <FoldedPart :label="t('admin.odoo.setup.progress', { done: guide.data.done, total: guide.data.total })">
+        <FoldedPart :label="t('admin.odoo.setup.everyStep')">
             <ol class="steps">
                 <li v-for="step in steps" :key="step.key" :class="`steps__${step.state}`">
                     <span>{{ step.title }}</span>
