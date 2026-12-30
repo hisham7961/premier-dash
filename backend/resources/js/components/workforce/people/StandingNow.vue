@@ -32,7 +32,9 @@ const groups = computed(() => [...Map.groupBy(props.people, (one) => `${one.stan
 .stand { display: grid; gap: var(--space-5); }
 .stand > li { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .stand h3 { margin: 0 0 var(--space-3); font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-figure); }
-.stand h3 :deep(small) { font-size: inherit; color: inherit; }
+.stand h3 :deep(.chip) { font-size: inherit; font-weight: inherit; }
+.stand h3 :deep(small) { font-size: var(--type-1); font-weight: var(--weight-text); color: inherit; }
+.stand h3 :deep(small:only-child) { font-size: inherit; font-weight: inherit; }
 .stand ul { display: grid; grid-auto-rows: minmax(76px, 1fr); }
 .stand ul li + li { border-block-start: 1px solid var(--line); }
 .stand ul li { display: flex; align-items: center; gap: var(--space-3); font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
