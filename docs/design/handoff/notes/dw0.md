@@ -126,4 +126,4 @@ Every line of `mine.mjs dw0` that is not of `dw2` (costs, quality, memory, proje
 **Reasons written** (`known/workforce.dw0.json`): `ask` is whole with them; `results.item` and `work.item` have those for what was seen. **Without a reason yet:** `results.item`: figures at 390 from the seventh row of a table (behind Show all, seen), the lines `less`, what stands after Show all 43; `employee` (the talk beside, the parts above), `work`, `mine` for `workforce_half` (counts of nought), and what the tour could not press or send (`asks gone`).
 **The windows** promote, move, transfer, retire of an employee were opened filled (`/workforce/employees/5`), Arabic light 1440, retire at 390 in English dark. None was sent.
 **Left as it is:** the title "توقع الطلب" on English pages is the server's. Memory, projects and public knowledge are the build of before and belong to `dw2`.
-**Proofs:** 52751978276 has ended and was not fetched; the one of this round is in `proofs.txt`.
+**Proofs:** 52751978276 has ended and was not fetched; 52758059152 holds `work.item`, `results.item`, `tower`, `mine`, `employee`, `memory`.
