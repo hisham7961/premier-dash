@@ -4,7 +4,6 @@ import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import StateMark from '../shared/StateMark.vue';
 import UiButton from '../../UiButton.vue';
-import UiIcon from '../../UiIcon.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { heldAs, hereOf, nameOf } from '../../../lib/workforce/gov.js';
@@ -46,7 +45,7 @@ const lines = computed(() => {
       </p>
       <p class="hold__state"><span>{{ nameOf(hold.kind, locale) }}</span> <StateMark of="hold" :state="hold.state" :class="{ 'sr-only': short && hold.state === 'rests' }" /></p>
       <p v-if="hold.why"><bdi>{{ hold.why }}</bdi></p>
-      <details v-if="short && lines.length > 0"><summary>{{ word('details') }}<UiIcon name="down" :size="14" /></summary><p v-for="one in lines" :key="one">{{ isolateFigures(one) }}</p></details>
+      <details v-if="short && lines.length > 0"><summary>{{ word('details') }}</summary><p v-for="one in lines" :key="one">{{ isolateFigures(one) }}</p></details>
       <template v-else><p v-for="one in lines" :key="one" class="hold__quiet">{{ isolateFigures(one) }}</p></template>
       <p v-if="hold.lifted_why" class="hold__quiet"><bdi>{{ hold.lifted_why }}</bdi></p>
       <p v-if="hold.state !== 'lifted' && hold.may.length === 0" class="hold__quiet">{{ word(hold.office_id === null ? 'liftedElsewhere' : hold.lifting_takes_a_reason ? 'liftedByWhoGoverns' : 'liftedByOthers') }}</p>
@@ -64,6 +63,5 @@ const lines = computed(() => {
 .hold--short + .hold--short { border-block-start: 1px solid currentColor; }
 .hold--short .hold__name { font-size: var(--type-2); }
 .hold--short .hold__quiet { color: inherit; }
-.hold summary { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 32px; cursor: pointer; list-style: none; }
-.hold summary::-webkit-details-marker { display: none; }
+.hold summary { display: inline-flex; align-items: center; min-block-size: 32px; }
 </style>
