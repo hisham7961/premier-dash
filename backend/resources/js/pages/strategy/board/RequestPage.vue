@@ -6,7 +6,6 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import AlertBanner from '../../../components/AlertBanner.vue';
-import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
@@ -18,6 +17,7 @@ import RowList from '../../../components/legal/RowList.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { REQUEST_TONES } from '../../../lib/strategy/board.js';
@@ -66,40 +66,47 @@ const steps = computed(() => one.value.steps.map((step, index) => ({
 
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
-    <StrategyPage v-if="one" :title="saidIn(one.operation_name, locale)" :subtitle="inLocale(one, 'title', locale)">
-      <template #actions><StatusChip :tone="REQUEST_TONES[one.status]" :label="t(`strategy.board.requests.states.${one.status}`)" /></template>
+    <StrategyPage v-if="one" :title="saidIn(one.operation_name, locale)">
       <template v-if="since">
         <AlertBanner v-if="since.changed.length > 0" tone="danger" :title="word('changed')" :body="word('changedBody')" />
         <AlertBanner v-else-if="since.cannot_be_checked.length > 0" :title="word('unchecked')" :body="word('uncheckedBody')" />
         <AlertBanner v-else-if="since.withheld && since.is_the_same === null" :title="word('changedWithheld')" />
         <SaidLines :said="[...since.changed, ...since.cannot_be_checked]" />
-        <p v-if="since.is_the_same" class="note">{{ word('theSame') }}</p>
       </template>
       <div class="request">
-      <CenterRegion :title="word('asked')">
-        <template v-if="one.record" #actions><OpenableLink class="way" :to="one.record.link">{{ word('toDecision') }}</OpenableLink></template>
-        <NothingYet v-if="one.withheld" :text="word('withheld')" />
-        <RequestSummary v-else :lines="one.asked ?? []" />
-      </CenterRegion>
-      <CenterRegion :title="word('answers')" :subtitle="one.may_answer ? word('yours') : null">
-        <div class="answers">
-          <SaidLines :said="why" />
-          <FactList :facts="facts" />
-          <DecisionBar :acts="acts" :act="act" @done="read.load()" />
-        </div>
-      </CenterRegion>
+        <Tile class="asked" :title="word('asked')" :rank="one.withheld ? null : 'lead'" :wide="7" :tall="one.withheld ? 1 : 2">
+          <template v-if="one.record" #acts><OpenableLink class="way" :to="one.record.link">{{ word('toDecision') }}</OpenableLink></template>
+          <template v-if="one.withheld"><p v-if="inLocale(one, 'title', locale)" class="asked__name"><bdi>{{ inLocale(one, 'title', locale) }}</bdi></p><NothingYet :text="word('withheld')" /></template>
+          <RequestSummary v-else :lines="one.asked ?? []" />
+          <template v-if="one.digest" #foot><FoldedPart :label="word('digest')"><p class="note">{{ word('digestNote') }}</p><bdi class="mono digest">{{ one.digest }}</bdi></FoldedPart></template>
+        </Tile>
+        <Tile :title="word('answers')" :rank="one.may_answer ? 'signal' : null" :wide="5">
+          <template #acts><StatusChip :tone="REQUEST_TONES[one.status]" :label="t(`strategy.board.requests.states.${one.status}`)" /></template>
+          <div class="answers">
+            <p v-if="one.may_answer" class="answers__yours">{{ word('yours') }}</p>
+            <SaidLines :said="why" />
+            <FactList :facts="facts" />
+            <p v-if="since?.is_the_same" class="note">{{ word('theSame') }}</p>
+            <DecisionBar :acts="acts" :act="act" :about="inLocale(one, 'title', locale)" @done="read.load()" />
+          </div>
+        </Tile>
+        <Tile class="steps" :title="word('steps')" :wide="one.withheld ? 12 : 5"><RowList :rows="steps" /></Tile>
       </div>
-      <CenterRegion :title="word('steps')">
-        <RowList :rows="steps" />
-        <FoldedPart v-if="one.digest" :label="word('digest')"><p class="note">{{ word('digestNote') }}</p><bdi class="mono digest">{{ one.digest }}</bdi></FoldedPart>
-      </CenterRegion>
     </StrategyPage>
   </RecordState>
 </template>
 
 <style scoped>
-.request, .answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-@media (min-width: 1100px) { .request { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
+.request { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+@media (min-width: 1100px) { .request { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; } }
+/* The first line names what the yes is about, and is read before all others. */
+.asked__name, .asked :deep(.about__row:first-child dd) { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); text-wrap: balance; }
+.asked :deep(.about__row:first-child) { grid-template-columns: minmax(0, 1fr); padding-block-end: var(--space-3); }
+/* No box in the box. */
+.asked, .steps { --box-inset: 0px; --box-ground: transparent; --table-ground: transparent; }
+.steps :deep(.rows) { background: none; }
+.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.answers__yours { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .digest { font-size: var(--type-1); overflow-wrap: anywhere; }
 .way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }

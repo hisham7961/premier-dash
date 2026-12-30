@@ -28,6 +28,8 @@ const props = defineProps({
     acts: { type: Array, default: () => [] },
     /** `(key, body) => Promise`: the request to the server. */
     act: { type: Function, required: true },
+    /** What is acted on, by its name: said under the title of the window that asks. */
+    about: { type: String, default: null },
     /** The request that stands, `{ id, status, may_decide }`, or null. */
     approval: { type: Object, default: null },
     /** Where the request is read and decided: `{ approval, approveRequest, rejectRequest, withdrawRequest }`. Without it a link leads to its page in the decision center. */
@@ -51,6 +53,7 @@ async function press(one) {
         dialog.ask({
             title: one.title ?? one.label,
             action: one.action ?? one.label,
+            about: props.about,
             body: one.body,
             danger: one.danger,
             held: one.held,
