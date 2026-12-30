@@ -23,15 +23,13 @@ const DRAWINGS = {
     Stacks: { steps: months, parts: [{ key: 'a', name: 'Rosalie', values }, { key: 'b', name: 'Marsa', values: ['1', '2', '3', '4'] }] },
     Waterfall: { steps: [{ key: 'a', name: 'Revenue', value: '100', sign: 0 }, { key: 'b', name: 'Cost', value: null, sign: -1 }, { key: 'c', name: 'Net', value: '40', sign: 0 }] },
     Statement: { rows: [{ key: 'a', name: 'Revenue', value: '100', sign: 0 }, { key: 'b', name: 'Cost', value: null, sign: -1 }, { key: 'c', name: 'Net', value: '40', sign: 0 }] },
-    Flow: { nodes, links }, Network: { nodes, links }, Bars: { items: things }, Funnel: { steps: things }, Treemap: { items: things },
+    Network: { nodes, links }, Bars: { items: things }, Treemap: { items: things },
     Bullet: { items: things.map((one) => ({ ...one, plan: '200' })) }, Gauge: { name: 'Quality', value: null, goal: 95, low: 80, high: 100, kind: 'percent' },
     Dots: { name: 'Tasks', done: null, all: 20 },
     HeatCalendar: { days: [{ date: '2026-12-01', value: '10' }, { date: '2026-12-02', value: null }, { date: '2026-12-03', value: '0' }] },
     HeatGrid: { rows: things, columns: months, values: [values, values, values] },
-    Radar: { measures: ['Speed', 'Care', 'Price'].map((name) => ({ key: name, name })), lines: [{ key: 'a', name: 'Rosalie', values: ['80', null, '60'] }], low: 0, high: 100 },
     Range: { rows: [{ key: 'a', name: 'As now', low: '1', middle: '2', high: '3' }, { key: 'b', name: 'With more', low: null, middle: null, high: null }] },
     Points: { items: [{ key: 'a', name: 'Rosalie', across: '4', up: '9' }, { key: 'b', name: 'Marsa', across: '4', up: null }], across: { name: 'Orders' }, up: { name: 'Margin' } },
-    Timeline: { items: [{ key: 'a', name: 'Open the shop', start: '2026-09-01', end: '2027-02-15', done: 0.4 }, { key: 'b', name: 'No date' }], today: '2026-12-22' },
     SmallMultiples: { steps: months, items: [{ key: 'a', name: 'Rosalie', values }] },
 };
 /** Not a drawing of its own: the hues and textures, the frame, its field, its strip, its button row, the key of the heat, and the line in a word. */
@@ -129,12 +127,12 @@ test('a record that may not be opened is no link, and one that may leads there',
 });
 
 test('what has no figure is named under the picture, in the way of the language it stands in', async () => {
-    const more = { ...DRAWINGS.Flow, links: [...links, { from: 'shop', to: 'cost', value: null }], title: 'Where it goes' };
-    const en = await show(await part('Flow'), more);
-    assert.match(en.plain(), /2 have no figure and are hatched: The shop to The left, The shop to The cost/);
+    const more = { ...DRAWINGS.Treemap, items: [...things, { key: 'd', name: 'The shop', value: null }], title: 'Where it goes' };
+    const en = await show(await part('Treemap'), more);
+    assert.match(en.plain(), /2 have no figure and are not drawn: Marsa, The shop/);
     en.close();
-    const ar = await show(await part('Flow'), more, { locale: 'ar' });
-    assert.match(ar.plain(), /The shop إلى The left/);
+    const ar = await show(await part('Treemap'), more, { locale: 'ar' });
+    assert.match(ar.plain(), /Marsa[^A-Za-z]{1,6}The shop/);
     ar.close();
 });
 
@@ -155,12 +153,6 @@ test('a waterfall says by how much its second half is magnified, and what its st
     const page = await show(await part('Waterfall'), { steps, title: 'Of a thousand', currency: 'KWD', decimals: 0 });
     assert.match(page.plain(), /The steps come to 40 KWD/);
     page.close();
-});
-
-test('a radar of too few or too many measures is bars, because its shape would say nothing', async () => {
-    const few = await show(await part('Radar'), { ...DRAWINGS.Radar, measures: DRAWINGS.Radar.measures.slice(0, 2), title: 'Two' });
-    assert.equal(few.marks('bars').length > 0 || few.marks('bars__row').length > 0, true);
-    few.close();
 });
 
 test('colours are names of the stylesheet, sizes are its sizes, and nothing moves without end', () => {
