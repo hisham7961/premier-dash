@@ -8,6 +8,7 @@ import AnswersGiven from '../../components/legal/portal/AnswersGiven.vue';
 import AskedDays from '../../components/legal/portal/AskedDays.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import PortalFrame from '../../components/legal/portal/PortalFrame.vue';
 import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -42,7 +43,7 @@ const wanted = (one) => (one.wanted_by ? isolateFigures(t('legal.adviser.wantedB
         <Tile :title="t('legal.portal.wants.then')" :wide="12" :grips="grips">
           <ol class="next">
             <li v-for="one in open.slice(1)" :id="`review-${one.id}`" :key="one.id">
-              <h3><router-link :to="{ name: 'legal.portal.review', params: { review: one.id }, query: { entity: mine.entityId.value } }"><bdi>{{ recordName(one.subject, words) }}</bdi></router-link></h3>
+              <h3><OpenableName :to="{ name: 'legal.portal.review', params: { review: one.id }, query: { entity: mine.entityId.value } }"><bdi>{{ recordName(one.subject, words) }}</bdi></OpenableName></h3>
               <p>{{ isolateFigures(recordLine(one.subject, words)) }}</p>
               <p v-if="one.question" class="next__asked"><bdi>{{ one.question }}</bdi></p>
               <AskedDays :from="one.asked_at" :begins="asked(one)" :until="one.wanted_by" :ends="wanted(one)" />
@@ -67,8 +68,8 @@ const wanted = (one) => (one.wanted_by ? isolateFigures(t('legal.adviser.wantedB
 .next li { display: grid; gap: var(--space-2); min-width: 0; scroll-margin-block-start: var(--space-7); }
 .next h3, .next p { margin: 0; overflow-wrap: anywhere; }
 .next h3 { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.next h3 a { color: inherit; text-underline-offset: 3px; }
-.next h3 a:not(:hover) { text-decoration: none; }
+.next h3 :deep(a) { color: inherit; text-underline-offset: 3px; }
+.next h3 :deep(a:not(:hover)) { text-decoration: none; }
 .next p { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .next .next__asked { font-size: var(--type-3); color: var(--text); }
 .next .next__moved { font-weight: var(--weight-name); color: var(--amber-ink); }

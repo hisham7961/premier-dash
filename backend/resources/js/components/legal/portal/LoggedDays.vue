@@ -56,11 +56,11 @@ const called = ({ day, mine, theirs }) => inOneLine([
 
 <style scoped>
 .logged { container-type: inline-size; direction: ltr; }
-.logged__days { --dot: min(var(--space-4), calc(100cqi / var(--n) - 2px)); --pitch: calc(var(--dot) + 2px); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.logged__days { --dot: min(var(--space-4), calc(100cqi / var(--n) - var(--space-1))); --pitch: calc(var(--dot) + var(--space-1)); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .day { display: grid; grid-template-rows: calc(var(--up-to) * var(--pitch) + var(--space-2)) calc(var(--down-to) * var(--pitch) + var(--space-2)); min-width: 0; padding: 0; border: 0; border-radius: var(--space-2); background: none; font: inherit; color: inherit; }
 button.day { cursor: pointer; }
 button.day:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
-.day > span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-block-start: var(--space-2); }
+.day > span { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding-block-start: var(--space-2); }
 .day .day__mine { flex-direction: column-reverse; padding-block: 0 var(--space-2); border-block-end: 2px solid var(--edge); }
 .day i { flex: none; inline-size: var(--dot); block-size: var(--dot); border-radius: var(--corner-pill); background: var(--orchid-hue); }
 .day .day__theirs i { background: var(--sky-hue); }

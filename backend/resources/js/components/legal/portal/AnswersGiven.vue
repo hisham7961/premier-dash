@@ -2,6 +2,7 @@
 /* What an adviser was asked, each question facing what they said of it: teal where nothing stands against it, amber where something has to be answered first. */
 import { computed } from 'vue';
 import Facing from './Facing.vue';
+import OpenableName from '../../OpenableName.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { hueOfVerdict, standsBehind } from './verdicts.js';
@@ -30,7 +31,7 @@ const rows = computed(() => props.reviews.map((review) => ({
 <template>
   <Facing :rows="rows">
     <template #ask="{ row: { of: review, name, line } }">
-      <h3><router-link :to="{ name: 'legal.portal.review', params: { review: review.id }, query: { entity } }"><bdi>{{ name }}</bdi></router-link></h3>
+      <h3><OpenableName :to="{ name: 'legal.portal.review', params: { review: review.id }, query: { entity } }"><bdi>{{ name }}</bdi></OpenableName></h3>
       <p v-if="line !== name">{{ isolateFigures(line) }}</p>
       <p v-if="review.question" class="asked"><bdi>{{ review.question }}</bdi></p>
       <p>{{ isolateFigures(t('legal.adviser.askedBy', { who: asWritten(review.asked_by), date: day(review.asked_at) })) }}</p>
@@ -56,5 +57,5 @@ p.asked { max-width: 46rem; font-size: var(--type-2); color: var(--text); }
 p.verdict { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
 p.said { font-size: var(--type-2); color: var(--text); white-space: pre-line; }
 p.over, p.moved { font-weight: var(--weight-name); color: var(--text); }
-h3 a:not(:hover) { text-decoration: none; }
+h3 :deep(a:not(:hover)) { text-decoration: none; }
 </style>

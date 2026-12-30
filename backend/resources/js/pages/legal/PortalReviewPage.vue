@@ -73,9 +73,9 @@ const facts = computed(() => [
 /** The record is no longer the one that was asked about, or that was answered. */
 const movedOn = computed(() => {
     const { versions, state, needs_a_signature: signs } = review.value;
-    if (versions.moved_since_answered) return ['movedAnswered', 'movedAnsweredBody'];
+    if (versions.moved_since_answered) return { name: t('legal.portal.review.movedAnswered'), says: t('legal.portal.review.movedAnsweredBody') };
 
-    return state === 'open' && versions.moved_since_asked ? ['movedAsked', signs ? 'movedAskedSigned' : 'movedAskedBody'] : null;
+    return state === 'open' && versions.moved_since_asked ? { name: t('legal.portal.review.movedAsked'), says: t(signs ? 'legal.portal.review.movedAskedSigned' : 'legal.portal.review.movedAskedBody') } : null;
 });
 
 /* ── The answer ────────────────────────────────────────────────────────────────────────── */
@@ -154,8 +154,8 @@ async function readAgain() {
           <AskedDays :from="review.asked_at" :begins="asked" :until="review.wanted_by" :ends="wanted" :settled="review.answered_at" :is-over="review.state !== 'open'" class="question__days" />
           <FactList :facts="facts" />
           <div v-if="movedOn" class="question__moved">
-            <p class="question__changed">{{ t(`legal.portal.review.${movedOn[0]}`) }}</p>
-            <p>{{ t(`legal.portal.review.${movedOn[1]}`) }}</p>
+            <p class="question__changed">{{ movedOn.name }}</p>
+            <p>{{ movedOn.says }}</p>
           </div>
           <template v-if="page" #foot><UiButton variant="secondary" :to="page">{{ t('legal.portal.review.read') }}</UiButton></template>
         </Tile>
