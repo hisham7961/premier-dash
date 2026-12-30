@@ -15,7 +15,7 @@
  * The totals weigh what they are: one that closes a few lines is said in the line's own size, the whole of a heading stands on a band, and
  * what the statement comes to is the lightest thing in it. What the books lack is no answer: it is a warning and says so.
  */
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref, useId } from 'vue';
 import UiIcon from './UiIcon.vue';
 import MoneyText from './MoneyText.vue';
 import { isolateFigures } from './figureText.js';
@@ -40,6 +40,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const id = useId();
 const opens = useOpenable();
 
 /** What a line is and whose. Any other column of words is something somebody said about it. */
@@ -131,13 +132,23 @@ const sections = computed(() => {
     }
     return { under, folds, answers, parts };
 });
+const notes = ref([]);
 const isGone = (line) => folded.has(sections.value.under.get(line.key));
+
+/** What is noted at several lines in the same words is said once under the statement, and each of those lines wears its number. */
+const noted = computed(() => {
+    const times = new Map();
+    statement.value.rows.forEach((line) => { const words = inLocale(line, 'note', locale.value); if (words) times.set(words, (times.get(words) ?? 0) + 1); });
+
+    return [...times].filter(([, many]) => many > 1).map(([words]) => words);
+});
+const markOf = (line) => noted.value.indexOf(inLocale(line, 'note', locale.value)) + 1;
 
 /** Under the line's name: whose charge it is, which rule made it, and how or why not. */
 const beneath = (line) => [
     asWritten(inLocale(line, 'place', locale.value)),
     line.rule ? t('reports.byRule', { rule: asWritten(inLocale(line, 'rule', locale.value)), version: line.rule_version }) : null,
-    isolateFigures(inLocale(line, 'note', locale.value) ?? ''),
+    markOf(line) ? null : isolateFigures(inLocale(line, 'note', locale.value) ?? ''),
 ].filter(Boolean);
 </script>
 
@@ -169,6 +180,7 @@ const beneath = (line) => [
                                 <button v-else-if="sections.folds.has(line.key)" type="button" class="fold" :aria-expanded="!folded.has(line.key)" @click="turn(line)"><UiIcon name="down" :size="16" />{{ isolateFigures(inLocale(line, 'line', locale)) }}</button>
                                 <span v-else-if="isLack(line)" class="lack"><UiIcon name="alert" :size="18" />{{ isolateFigures(inLocale(line, 'line', locale)) }}</span>
                                 <template v-else>{{ isolateFigures(inLocale(line, 'line', locale)) }}</template>
+                                <a v-if="markOf(line)" class="said__mark num" :href="`#${id}-${markOf(line)}`" :aria-label="t('reports.noteUnder', { n: markOf(line) })" @click.prevent="notes.at(markOf(line) - 1)?.focus()">{{ markOf(line) }}</a>
                             </span>
                             <span v-for="(words, at) in beneath(line)" :key="at" class="said__under">{{ words }}</span>
                         </span>
@@ -211,6 +223,9 @@ const beneath = (line) => [
                 </tr>
             </template>
         </tbody>
+        <tfoot v-if="noted.length > 0">
+            <tr><td :colspan="across"><ol class="noted"><li v-for="(words, at) in noted" :id="`${id}-${at + 1}`" :key="words" ref="notes" tabindex="-1"><span class="said__mark num" aria-hidden="true">{{ at + 1 }}</span><span>{{ isolateFigures(words) }}</span></li></ol></td></tr>
+        </tfoot>
     </table>
 </template>
 
@@ -239,6 +254,13 @@ const beneath = (line) => [
 .said__name, .said__under { min-width: 0; overflow-wrap: anywhere; }
 .said__name a { color: inherit; text-decoration-line: underline; text-underline-offset: 3px; }
 .said__under { max-width: 62ch; font-size: var(--type-0); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-3); }
+
+/* The number of a note that stands under the statement: at the lines it is true of, and before its words. */
+.said__mark { display: inline-grid; place-items: center; flex: none; inline-size: var(--space-5); block-size: var(--space-5); margin-inline-start: var(--space-2); border-radius: var(--corner-pill); background: var(--ring-rest); color: var(--text-2); font-size: var(--type-0); font-weight: var(--weight-word); text-decoration: none; vertical-align: middle; }
+.said__name .said__mark { text-decoration: none; }
+.noted { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3) 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.noted li { display: flex; gap: var(--space-3); max-inline-size: 92ch; }
+.noted .said__mark { margin: 0; }
 
 /* How much of the largest line: its bar, and a stroke where it stood before. */
 .statement .bar { inline-size: 26%; }
@@ -299,6 +321,7 @@ html[dir='rtl'] .statement .is-lack > :first-child { --lack: -5px; }
     .said--coded { display: block; }
     .said__code { margin-inline-end: var(--space-2); }
     .said__under { display: block; }
+    .statement tfoot { display: block; }
     .statement .is-owner { padding-block: var(--space-4) var(--space-2); }
     .statement .is-heading { padding-block: var(--space-4) var(--space-1); }
     .statement .is-argued { padding-block: var(--space-1) var(--space-3); }

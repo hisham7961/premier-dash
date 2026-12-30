@@ -48,7 +48,7 @@ const directors = computed(() => {
     </template>
     <FactSection kind="assigned_advisor" :subtitle="t('legal.record.advisorsBody')" />
   </Gripping>
-  <FactSection kind="director" />
+  <FactSection kind="director" told="beside" />
 </template>
 
 <style scoped>

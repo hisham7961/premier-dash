@@ -12,6 +12,7 @@ import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../kit/bar.dart' show HeadOfPlaces;
+import '../kit/head.dart' show BesideInHead;
 import '../kit/act.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
@@ -156,21 +157,34 @@ class FilterButton extends StatelessWidget {
   final bool configuration;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: 6,
-    children: [
-      if (!configuration && !CompaniesAtHand.of(context))
-        ScopePill(filters: filters, compact: true),
-      _PeriodButton(filters: filters),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final hasCompanies = !configuration && !CompaniesAtHand.of(context);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        if (hasCompanies) ScopePill(filters: filters, compact: true),
+        // Beside the way back stand the companies, the days in words, and the other buttons of the page.
+        _PeriodButton(
+          filters: filters,
+          beside: 84 + (hasCompanies ? 62 : 0) + 50.0 * BesideInHead.of(context),
+        ),
+      ],
+    );
+  }
 }
 
 class _PeriodButton extends StatelessWidget {
-  const _PeriodButton({required this.filters});
+  const _PeriodButton({required this.filters, required this.beside});
 
   final FiltersController filters;
+
+  /// How wide all that stands in this head is, but for the days and the name of the page.
+  final double beside;
+
+  /// The days in words, and the least a name can be read in.
+  static const double _words = 116, _name = 72;
 
   @override
   Widget build(BuildContext context) {
@@ -198,13 +212,14 @@ class _PeriodButton extends StatelessWidget {
         final isTight =
             isSaid ||
             media.size.width / media.textScaler.scale(1) < 290 &&
-                (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
+                (ModalRoute.of(context)?.impliesAppBarDismissal ?? false) ||
+            media.size.width - beside - _words < _name;
 
         return _HeadPill(
           says: account == null ? period : '$period, ${isolated(account)}',
           sign: Signs.period,
           onPressed: () => showFilterSheet(context, filters),
-          widest: 116,
+          widest: _words,
           child: isTight
               ? null
               : Column(

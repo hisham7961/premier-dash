@@ -76,7 +76,7 @@ const NOTHING = { skills: [], permissions: [], schedules: [] };
     <WorkforceRegion v-else-if="way === 'shared'" quiet :title="word('ways.shared')" :resource="shared" :is-empty="(answer) => answer.data.length === 0" :empty="word('nobodyShared')">
       <ul class="with__all"><li v-for="one in shared.data.value.data" :key="one.id"><button type="button" @click="$emit('choose', { from: `shared:${one.id}` })"><WhoLine :who="whoIs(one)" plain /></button></li></ul>
     </WorkforceRegion>
-    <Colleague v-else class="with__nobody" :who="{ being: 'ai' }" :terms="NOTHING"><UiButton variant="signal" @click="$emit('choose', { from: 'own' })">{{ word('beginBlank') }}</UiButton></Colleague>
+    <Colleague v-else class="with__nobody" :who="{ being: 'ai' }" :terms="NOTHING"><UiButton variant="primary" @click="$emit('choose', { from: 'own' })">{{ word('beginBlank') }}</UiButton></Colleague>
     <LegalDialog :dialog="dialog" />
   </section>
 </template>

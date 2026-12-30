@@ -81,7 +81,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
       </div>
       <p class="board__names" :class="{ 'is-roomy': isRoomy }" aria-hidden="true"><span v-for="(column, index) in columns" :key="column.key"><b v-if="isRoomy || written.has(index)" :dir="direction">{{ isolateFigures(column.name) }}</b></span></p>
     </div>
-    <p class="board__foot"><span aria-hidden="true">{{ spoken ? isolateFigures(spoken) : '' }}</span><HeatScale v-if="!dots" :has-under="values.flat().some((value) => known(value) < 0)" :has-unknown="cells.flat().some(({ look }) => look === 'unknown')" /></p>
+    <p class="board__foot"><span aria-hidden="true">{{ spoken ? isolateFigures(spoken) : '' }}</span><HeatScale v-if="!dots" :is-share="kind === 'percent'" :has-under="values.flat().some((value) => known(value) < 0)" :has-unknown="cells.flat().some(({ look }) => look === 'unknown')" /></p>
   </ChartFrame>
 </template>
 

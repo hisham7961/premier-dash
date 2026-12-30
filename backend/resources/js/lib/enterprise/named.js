@@ -2,6 +2,7 @@
 export function withoutCompany(text, company) {
     if (!text || !company) return text;
     for (const own of [company.name_ar, company.name]) for (const comma of ['، ', ', ']) if (own && text.includes(`${comma}${own}${comma}`)) return text.replace(`${comma}${own}${comma}`, comma);
+    for (const own of [company.name_ar, company.name]) for (const comma of ['، ', ', ']) if (own && text.startsWith(`${own}${comma}`)) return text.slice(own.length + comma.length);
 
     return text;
 }

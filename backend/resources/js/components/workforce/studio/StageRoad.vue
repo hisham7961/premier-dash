@@ -72,18 +72,19 @@ const about = (one) => [one.is_new ? null : word('later', { n: one.version.numbe
 .road__head p { font-size: var(--type-1); color: var(--text-2); }
 .road ol, .road ul { margin: 0; padding: 0; list-style: none; }
 .road__stops { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) 0; }
-.stop { position: relative; padding-block-start: var(--space-5); padding-inline-end: var(--space-4); min-width: 0; }
+.stop { position: relative; padding-block-start: var(--space-5); min-width: 0; }
 /* The road itself: full where somebody stands, hatched where nobody does. */
 .stop::before { content: ''; position: absolute; inset-block-start: 4px; inset-inline: 0; block-size: 8px; background: var(--sky); }
 .stop--empty::before { background: repeating-linear-gradient(135deg, var(--hatch) 0 3px, transparent 3px 7px); }
 .stop::after { content: ''; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 16px; block-size: 16px; border-radius: var(--corner-pill); background: var(--sky); box-shadow: 0 0 0 4px var(--tile); }
 .stop--empty::after { box-sizing: border-box; background: var(--tile); border: 4px solid var(--hatch); }
-.stop__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-block: var(--space-2) var(--space-3); }
+/* The count stands with the name it belongs to: at the far end of its stretch it would be read with the next stop. */
+.stop__head { display: flex; align-items: baseline; gap: var(--space-3); margin-block: var(--space-2) var(--space-3); }
 .stop h3 { font-size: var(--type-2); font-weight: var(--weight-name); }
 .stop__count { font-size: var(--figure-large); line-height: var(--leading-tight); }
 .stop--empty .stop__count { color: var(--text-3); }
 .stop__nobody { font-size: var(--type-1); color: var(--text-3); }
-.stop ul { display: grid; gap: var(--space-1); margin-inline-start: calc(var(--space-3) * -1); }
+.stop ul { display: grid; gap: var(--space-1); margin-inline: calc(var(--space-3) * -1); }
 .stands { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: var(--space-4); align-items: start; padding: var(--space-3); border-radius: var(--corner-inner); color: var(--text); text-decoration: none; }
 .stands:hover { background: var(--up); }
 .stands--first, .stands--first:hover { background: var(--lime); }
@@ -92,6 +93,6 @@ const about = (one) => [one.is_new ? null : word('later', { n: one.version.numbe
 .stands__title, .stands small { font-size: var(--type-0); color: var(--text-3); }
 .stands__says { margin-block: var(--space-1); font-size: var(--type-1); color: var(--text-2); }
 .stands__says--yours { color: var(--text); font-weight: var(--weight-name); }
-@container (min-width: 620px) { .road__stops { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 620px) { .stop { padding-inline-end: var(--space-4); } .stop ul { margin-inline-end: 0; } .road__stops { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (min-width: 1000px) { .road__stops { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>

@@ -67,7 +67,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
-const line = keepPageLine(() => (props.record ? [] : [props.subtitle]));
+const { now, usual } = keepPageLine(() => (props.record ? [] : [props.subtitle]));
 /* A record keeps its own name out of the bar, which goes on naming the list it is in, and gives it to the window. */
 if (props.record) useWindowName(() => [tabShown.value, props.title, props.record]);
 /* A record read for one answer has its name on the piece that answers (`RecordLead`), which takes the head over while it stands. */
@@ -138,8 +138,8 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
       <template v-if="$slots.actions" #acts><slot name="actions" /></template>
     </RecordHead>
     <div v-else-if="!record" class="named">
-      <NoteLine v-if="line.length > 0" class="named__line" :notes="line" />
-      <PageHeader :title="title" :show-scope="!entity || isNarrowed"><template #actions><slot name="actions" /></template></PageHeader>
+      <NoteLine v-if="now.length > 0" class="named__line" :notes="now" />
+      <PageHeader :title="title" :subtitle="usual.join(' ') || null" :show-scope="!entity || isNarrowed"><template #actions><slot name="actions" /></template></PageHeader>
     </div>
 
     <StateBlock
@@ -162,6 +162,8 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
       <StateBlock v-if="isOff" state="off" :body="t('states.offBody')" />
       <template v-else>
         <slot />
+        <!-- A record has no line under its name, so whose books its figures come from stands under them. -->
+        <NoteLine v-if="record && now.length + usual.length > 0" :notes="[...now, ...usual]" />
         <WhatItNeeds v-if="saysWhatItNeeds" :part="part.key" />
       </template>
     </template>

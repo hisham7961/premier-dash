@@ -87,6 +87,20 @@ test('the dots of a whole are a hundred, and the rest goes to the largest rest',
     page.close();
 });
 
+test('a line at a gate has its own form for each way it can end, and is open where nothing holds yet', async () => {
+    const forms = [];
+    for (const effect of ['proceeded', 'released', 'warned', 'held', 'blocked']) {
+        for (const solid of [true, false]) {
+            const page = await show(await part('GateLine'), { effect, solid });
+            const [gate] = [page.root, ...page.every()].filter(({ props }) => /\bgate--/.test(props?.class ?? ''));
+            assert.equal(gate.props.class.includes('gate--open'), !solid, effect);
+            forms.push(gate.props.class);
+            page.close();
+        }
+    }
+    assert.equal(new Set(forms).size, 10);
+});
+
 test('a name turns whole, or is left out whole', () => {
     assert.deepEqual(turned('Marsa Hotels', 60), ['Marsa', 'Hotels']);
     assert.equal(turned('Consolidation', 20), null);

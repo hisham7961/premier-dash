@@ -143,7 +143,7 @@ watch(views, (options) => {
         </div>
         <AnalysisView
             :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? (isPhone ? 300 : 600) : 240" :conditions="false"
-            :loading="state === 'loading'" :state="state" figures
+            :loading="state === 'loading'" :state="state" figures :under="title"
             @sort="onSort" @retry="load"
         />
         <section v-if="ranked.length" class="ranked"><h3>{{ t('statistics.ranked') }}</h3><Lanes :label="t('statistics.ranked')" :items="ranked" :say="sayRank" hue="violet" thin /></section>

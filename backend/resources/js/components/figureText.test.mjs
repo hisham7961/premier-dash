@@ -115,3 +115,10 @@ test('a number that belongs to a Latin name stays in it', () => {
     assert.equal(isolateFigures(`هذه الكميات لا تُجمع معاً. ${units}`), `هذه الكميات لا تُجمع معاً. ${wrap(units)}`);
     assert.equal(isolateFigures('دفعت Zenith Hospital 24 مرة'), `دفعت ${wrap('Zenith Hospital')} ${wrap('24')} مرة`);
 });
+
+test('a question asked in Latin letters is one thing in an Arabic sentence, with its colon and its mark', () => {
+    const asked = 'Do we begin in Oman with one distributor, and with which six articles?: With one distributor';
+
+    assert.equal(isolateFigures(`ينتظر جوابك: ${asked}`), `ينتظر جوابك: ${wrap(asked)}`);
+    assert.equal(isolateFigures('حملة New people: تغيّرت'), `حملة ${wrap('New people')}: تغيّرت`, 'a colon before Arabic is not a part of the name');
+});

@@ -75,16 +75,16 @@ async function step(name, next, { looks = true, may = [] } = {}) {
     return said;
 }
 
+const who = JSON.parse(readFileSync(join(HOME, 'who.json'), 'utf8'));
 const PAGES = [
     '/legal/status', '/legal/calendar', '/legal/risks', '/legal/documents', '/legal/closing', '/legal/closing/2', '/legal/filings', '/legal/tax-position/workings', '/legal/entities', '/legal/simulator',
     '/strategy', '/strategy/competitors', '/strategy/brand-score', '/strategy/portfolio', '/strategy/forecasts', '/strategy/war-room',
     '/workforce/tower', '/workforce/rooms', '/workforce/organisation', '/workforce/day', '/workforce/costs', '/workforce/work',
-    '/enterprise/money', '/enterprise/integrations/files', '/finance', '/finance/consolidation', '/finance/account-kinds', '/reports', '/insights',
-    '/orders/1301', '/invoices/1151', '/products/1', '/admin/odoo', '/admin/sync', '/admin/errors',
+    '/enterprise/money', '/enterprise/integrations/files', '/finance', '/finance/consolidation', '/finance/account-kinds', '/cash-flow', '/insights',
+    `/orders/${who.order}`, `/invoices/${who.invoice}`, '/products/1', '/admin/odoo', '/admin/sync', '/admin/errors',
 ];
 const plain = (address) => address.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-const who = JSON.parse(readFileSync(join(HOME, 'who.json'), 'utf8'));
 const first = came();
 PHONE.letters(1); PHONE.night(true); PHONE.start();
 const start = await first;

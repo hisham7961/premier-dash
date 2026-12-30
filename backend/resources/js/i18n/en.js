@@ -2676,7 +2676,7 @@ export default {
                 approve: 'Approves',
                 nobody: 'Nobody',
                 noCompany: 'You are not looking at any company.',
-                how: { owner: 'owner', role: 'by role', delegated: 'given for this company' },
+                how: { owner: 'Owner', role: 'By role', delegated: 'Given for this company' },
                 tooFew: { one: 'Only 1 person can approve here, and a year takes two.', other: '{n} people can approve here, and a year takes two.' },
                 none: 'Nobody can approve here.',
                 byCompany: 'By company',
@@ -11220,6 +11220,7 @@ export default {
                 title: 'Links between your entities',
                 none: 'No two entities are linked, so each ledger is shown from one side only.',
                 ask: 'Ask for a link',
+                approveIntro: 'Entries the two booked with each other are read side by side, by whoever may open both already. No accounts are joined and nobody gets access to anything new.',
                 askIntro: 'A link needs the approval of somebody else. It joins no accounts and gives nobody access to anything new.',
                 one: 'One entity',
                 other: 'The other',
@@ -12183,6 +12184,7 @@ export default {
         },
     },
     reports: {
+        noteUnder: 'Note {n} under the statement',
         title: 'Reports Centre',
         subtitle: 'Pick a report; it is answered by the same engine as the dashboard.',
         catalogue: 'Reports',
@@ -12695,6 +12697,8 @@ export default {
         lastRead: 'Last read from Odoo',
         openAlone: 'Open on its own',
         history: 'What happened to it',
+        /* A step of its way, said to a reader who does not see its mark. */
+        step: { done: 'step done', part: 'step partly done', here: 'where it stands now', late: 'step late', none: 'step not done yet' },
     },
     recordSource: {
         company: 'Company',

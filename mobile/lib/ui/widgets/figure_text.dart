@@ -48,12 +48,38 @@ final List<String> _openers = [lri, String.fromCharCode(_rliCode), String.fromCh
 /// those two suffixes, or the full stop that ends the sentence is read as part of the number.
 final RegExp _figure = RegExp(r'[+\-−]?\d(?:[\d.,:/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3})?');
 
-/// A word in Latin letters, or a figure. A word with a digit in it is a reference such as
-/// "CR-1001", whose hyphen is no minus sign, so it is kept whole.
-final RegExp _wordOrFigure = RegExp(
-  '[A-Za-z][A-Za-z\\d]*(?:[-/._][A-Za-z\\d]+)*|${_figure.pattern}',
-);
-final RegExp _bareWord = RegExp(r'^[A-Za-z]\D*$');
+/// A word in Latin letters. With a digit in it, it is a reference such as "CR-1001", whose hyphen is no minus sign.
+const String _word = r'[A-Za-z][A-Za-z\d]*(?:[-/._][A-Za-z\d]+)*';
+
+/// A name of several Latin words, or one that ends in an abbreviation: "Cedarline Medical Supplies Trading Company W.L.L.".
+/// In a line that runs the other way its last full stop is painted before the name. A number alone ends the name, for what
+/// follows a name in a sentence is as often an amount; a number with its measure ("Bright Serum 30 ml") is the size of the
+/// thing named and stays in it, as a number after "of" does ("Box of 24"). The rules are those of the web (`figureText.js`).
+const String _part = r"[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-/._][A-Za-z\d]+)*";
+const String _short = r'(?:[A-Za-z]\.){2,}';
+const String _size = r' \d[\d.,]*(?: \d[\d.,]*)* (?:[A-Za-z][a-z]+|[glmL])(?![A-Za-z])';
+const String _name =
+    "(?:$_short|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-/._][A-Za-z\\d]+)*"
+    '(?:,? (?:& )?(?:$_short|$_part|(?<= of )\\d+)|$_size)+)';
+
+/// A whole address, or the beginning of one: its strokes and its colon stay on the side they were written on.
+const String _address = r'''https?://(?:[^\s\u0590-\u08ff\u2066-\u2069«»"']*[A-Za-z\d/])?''';
+final RegExp _wordOrFigure = RegExp('$_address|$_word|${_figure.pattern}');
+final RegExp _nameWordOrFigure = RegExp('$_address|$_name|$_word|${_figure.pattern}');
+final RegExp _runsTheOtherWay = RegExp(r'[\u0590-\u08ff]');
+final RegExp _letterFirst = RegExp('^[A-Za-z]');
+final RegExp _digit = RegExp(r'\d');
+
+/// One word alone keeps its place by itself. A name, a reference, an address and a figure are fenced off.
+String _fence(String piece) {
+  final stands =
+      _letterFirst.hasMatch(piece) &&
+      !piece.contains(' ') &&
+      !piece.endsWith('.') &&
+      !_digit.hasMatch(piece) &&
+      !piece.contains('://');
+  return stands ? piece : '$lri$piece$pdi';
+}
 
 /// A figure, fenced off from the text around it.
 ///
@@ -75,7 +101,8 @@ String figureRun(String amount, {String? currency, bool percent = false}) {
   return isolateFigure(body);
 }
 
-/// Every bare figure in a sentence, isolated; one that is already isolated is left alone.
+/// Every bare figure in a sentence, and in an Arabic one every Latin name of several words, isolated; one that is already
+/// isolated is left alone.
 ///
 /// For prose composed somewhere else — a detector's finding, a dictionary line with the
 /// per-cent sign written into it — where the figures are inside the string by the time this
@@ -88,17 +115,14 @@ String figureRun(String amount, {String? currency, bool percent = false}) {
 String isolateFiguresInProse(String text) {
   if (text.isEmpty) return text;
 
+  final pieces = _runsTheOtherWay.hasMatch(text) ? _nameWordOrFigure : _wordOrFigure;
   final out = StringBuffer();
   final plain = StringBuffer();
+  final inside = StringBuffer();
   var depth = 0;
 
   void flush() {
-    out.write(
-      plain.toString().replaceAllMapped(
-        _wordOrFigure,
-        (m) => _bareWord.hasMatch(m[0]!) ? m[0]! : '$lri${m[0]}$pdi',
-      ),
-    );
+    out.write(plain.toString().replaceAllMapped(pieces, (m) => _fence(m[0]!)));
     plain.clear();
   }
 
@@ -106,23 +130,28 @@ String isolateFiguresInProse(String text) {
     if (_openers.contains(character)) {
       if (depth == 0) flush();
       depth += 1;
-      out.write(character);
+      inside.write(character);
       continue;
     }
 
     if (character == pdi && depth > 0) {
       depth -= 1;
-      out.write(character);
+      inside.write(character);
+      if (depth == 0) {
+        // "30 of 31" in Arabic, fenced off as if it were one figure, is read from its wrong end: each figure in it stands by itself.
+        final kept = inside.toString();
+        final isProse = kept.startsWith(lri) && _runsTheOtherWay.hasMatch(kept);
+        out.write(isProse ? isolateFiguresInProse(kept.substring(1, kept.length - 1)) : kept);
+        inside.clear();
+      }
       continue;
     }
 
-    if (depth == 0) {
-      plain.write(character);
-    } else {
-      out.write(character);
-    }
+    (depth == 0 ? plain : inside).write(character);
   }
 
+  // One that was opened and never closed is handed back as it came.
+  out.write(inside);
   flush();
   return out.toString();
 }
