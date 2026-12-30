@@ -205,24 +205,24 @@ A part that only one page uses stands in the line of that page.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `part:legal/audit/AskDialog` | part | components/legal/audit/AskDialog.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/audit/AuditOutcomes` | part | components/legal/audit/AuditOutcomes.vue, on 2 pages |  |
-| ····· | `part:legal/audit/ChecksSkyline` | part | components/legal/audit/ChecksSkyline.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/audit/FactValue` | part | components/legal/audit/FactValue.vue, on 4 pages |  |
-| ····· | `part:legal/audit/FinishRequest` | part | components/legal/audit/FinishRequest.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/audit/LeftOut` | part | components/legal/audit/LeftOut.vue, on 3 pages |  |
-| ····· | `part:legal/audit/NothingFound` | part | components/legal/audit/NothingFound.vue, on 4 pages |  |
-| ····· | `part:legal/audit/PeriodCells` | part | components/legal/audit/PeriodCells.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/audit/ReasonList` | part | components/legal/audit/ReasonList.vue, on 3 pages |  |
-| ····· | `part:legal/audit/RequestList` | part | components/legal/audit/RequestList.vue, on 2 pages |  |
-| ····· | `part:legal/audit/RunProgress` | part | components/legal/audit/RunProgress.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/audit/SaidValues` | part | components/legal/audit/SaidValues.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/audit/StillGoing` | part | components/legal/audit/StillGoing.vue, on 3 pages, not reached: no press led to it |  |
-| ····· | `part:legal/audit/WorstChecks` | part | components/legal/audit/WorstChecks.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/closing/CheckCells` | part | components/legal/closing/CheckCells.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `part:legal/closing/CheckEvidence` | part | components/legal/closing/CheckEvidence.vue, on 2 pages |  |
-| ····· | `part:legal/closing/CheckList` | part | components/legal/closing/CheckList.vue, on 2 pages |  |
-| ····· | `part:legal/closing/ClosingTabs` | part | components/legal/closing/ClosingTabs.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/audit/AskDialog` | part | components/legal/audit/AskDialog.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/audit/AuditOutcomes` | part | components/legal/audit/AuditOutcomes.vue, on 2 pages |  |
+| ····j | `part:legal/audit/ChecksSkyline` | part | components/legal/audit/ChecksSkyline.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/audit/FactValue` | part | components/legal/audit/FactValue.vue, on 4 pages |  |
+| ····j | `part:legal/audit/FinishRequest` | part | components/legal/audit/FinishRequest.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/audit/LeftOut` | part | components/legal/audit/LeftOut.vue, on 3 pages |  |
+| ····j | `part:legal/audit/NothingFound` | part | components/legal/audit/NothingFound.vue, on 4 pages |  |
+| ····j | `part:legal/audit/PeriodCells` | part | components/legal/audit/PeriodCells.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/audit/ReasonList` | part | components/legal/audit/ReasonList.vue, on 3 pages |  |
+| ····j | `part:legal/audit/RequestList` | part | components/legal/audit/RequestList.vue, on 2 pages |  |
+| ····j | `part:legal/audit/RunProgress` | part | components/legal/audit/RunProgress.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/audit/SaidValues` | part | components/legal/audit/SaidValues.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/audit/StillGoing` | part | components/legal/audit/StillGoing.vue, on 3 pages, not reached: no press led to it |  |
+| ····j | `part:legal/audit/WorstChecks` | part | components/legal/audit/WorstChecks.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/closing/CheckCells` | part | components/legal/closing/CheckCells.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `part:legal/closing/CheckEvidence` | part | components/legal/closing/CheckEvidence.vue, on 2 pages |  |
+| ····j | `part:legal/closing/CheckList` | part | components/legal/closing/CheckList.vue, on 2 pages |  |
+| ····j | `part:legal/closing/ClosingTabs` | part | components/legal/closing/ClosingTabs.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:AuditComparisons` | part | screens/legal/audit_comparison_screen.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:DutyYears` | part | screens/legal/audit_duties_screen.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:AuditNotHere` | part | screens/legal/audit_pieces.dart, on 4 pages, not reached: no press led to it |  |

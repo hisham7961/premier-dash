@@ -129,9 +129,9 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
-- finding, `pages/SubscriptionsPage.vue:380`: "No movement can be measured yet" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:432`: "Amounts no rate could convert" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:475`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:382`: "No movement can be measured yet" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:434`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:477`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:71`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
@@ -168,7 +168,7 @@ Built of the new parts, and not finished:
 - `web:statistics`: paper ×2; first components/AnalysisView.vue:385
 - `web:explorer`: paper ×2; first components/AnalysisView.vue:385
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
-- `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:380
+- `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:382
 - `web:reports`: paper ×4; first pages/ReportsPage.vue:1137
 - `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:385
 - `phone:RowSheet`: paper ×1; first kit/rows.dart:160
