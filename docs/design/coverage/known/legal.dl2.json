@@ -245,6 +245,71 @@
       "page": "legal.sources",
       "what": "لا نص تغيّر وينتظر قراراً|0 \"نصوص تغيّرت وتنتظر قراراً\"|under \"ما الذي يُعرض\"",
       "why": "The view of one country says that no text changed where the block of what waits stands, and a part of the country is chosen in the same menu as the country."
+    },
+    {
+      "page": "legal.governance",
+      "what": "word: (ما يمكن أن يتغير في وضعها|Changes of standing it could make)",
+      "why": "The part of the standing that lists what may change has the shorter name «changes of standing»; what it lists, and why a change is held, is said under it as before."
+    },
+    {
+      "page": "legal.governance",
+      "what": "GET /legal/entities/3/governance-acts\\?.*&(kind|record_state)=",
+      "why": "The two menus over the register stand where there is a decision to look for. This company has none on record, which the page says in its first piece."
+    },
+    {
+      "page": "legal.governance",
+      "what": "GET /legal/(jurisdictions|modules)\\?companies|PUT /companies/selection",
+      "why": "Writing a decision down asks for the places as it opens, seen by hand here; the choice of companies is the frame's own, and the tour pressed another of its lines."
+    },
+    {
+      "page": "legal.scenario",
+      "what": "column \"(الواجب|الموضوع|Duty|Subject)\" of the table \"(ما الذي تطلبه القواعد|What the rules would ask for)\"|table \"(ما الذي تطلبه القواعد|What the rules would ask for)\" had \\d+ rows|\"Duty\" is no column",
+      "why": "The duties stand together by whether they would apply and by their subject, each by name with the form it asks for, how often, and whose text it is from. The subject is the head of its group and no longer a word in each row."
+    },
+    {
+      "page": "legal.scenario",
+      "what": "\"(مرات|مرة) آخرها في وفق قواعد\"|\"times last on under the rules of\"",
+      "why": "How often a scenario was worked out is a count of the presses of the tour itself, which came to another number this time."
+    },
+    {
+      "page": "legal.scenario",
+      "what": "\"(عرض ما قاله|Show what it said)\" to /legal/simulator/11\\?run=14",
+      "why": "The way to what an earlier run said stands in the row of each run; its address carries the number of the run, which the tour made itself and which is another one here."
+    },
+    {
+      "page": "legal.scenario",
+      "what": "under \"(ما يُحصَّل عند الحدود|What is charged at the border)\"(;|$)|(9250|9712\\.5|18962\\.5) \"(المبلغ|Amount)\" stands under another name|column \"(النسبة|المبلغ|Charge|Amount)\" of the table \"(ما يُحصَّل عند الحدود|What is charged at the border)\"",
+      "why": "What is charged at the border is the drawing that leads: a bar for each charge, beginning where the one before ends, with its name, its rate and its amount beside it, and the sum as the figure over them. The table that said it again is gone."
+    },
+    {
+      "page": "legal.scenario",
+      "what": "(معتمد خطةً|Adopted as the plan), under \"(ما يُحصَّل عند الحدود|What would be charged at the border)\"",
+      "why": "That it is the plan is said in the piece about adopting it, with who agreed and when, and no longer as a mark beside the figure."
+    },
+    {
+      "page": "legal.scenario",
+      "what": "word: (حيث لا يُعطى رقم فجزء منه غير معروف|Where no figure is given, part of it is not known)",
+      "why": "The same sentence says that what is missing is named on this page, since the piece that names it no longer stands below."
+    },
+    {
+      "page": "legal.scenario",
+      "what": "column \"(الدفعة|المبلغ|Amount)\" of the table \"(كم يكلّف ومتى|What it would cost, and when)\"",
+      "why": "Each payment is a line with its name, its amount and its day, without the heads of columns."
+    },
+    {
+      "page": "legal.scenario",
+      "what": "\"(تعديل السؤال|Change the question)\", 2 times|POST /legal/simulations\\?",
+      "why": "Changing the question stands once, with what is supposed. The form sends what it sent; what need not be filled is folded under a line that names what it begins with, and what nobody writes goes as nothing."
+    },
+    {
+      "page": "legal.simulator",
+      "what": "under \"(ارتفاع المبيعات|دخول سوق جديد)\"|POST /legal/simulations\\?",
+      "why": "The day the rules are read on, who may open it, a note and a rate of exchange stand in the fold at the foot of the form, whose line names what they begin with. A press opens them; what is sent is the same, and what nobody writes goes as nothing."
+    },
+    {
+      "page": "legal.simulator",
+      "what": "\"(مقارنة|Compare)\" is \"(مقارنة|Compare) |2026-12-28 \"آخر احتساب\", 12 times",
+      "why": "The box that takes a scenario into a comparison is called after the scenario it takes. The tour worked one of them out again on another day."
     }
   ]
 }
