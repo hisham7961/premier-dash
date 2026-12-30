@@ -175,6 +175,16 @@
       "page": "^invoices$",
       "what": "^GET /invoices\\?companies\\[\\]=1&direction=(asc&page=1|desc&page=1&payment_state\\[\\]=blocked)&per_page=25&sort=date, by a press$",
       "why": "The arrow beside the order turns the register round and asks for it with direction=asc; the choice of payment holds blocked as its last entry and asks for payment_state blocked. Both were pressed by hand on 30 December in the Arabic window and asked the server for the same."
+    },
+    {
+      "page": "^finance$",
+      "what": "^(الإجمالي|Total); it is on /invoices/\\d+ now$|^(الإجمالي|Total)$|^[\\d.]+ \"(الإجمالي|Total)\" stands under another name: \"(الذمم المدينة|Receivables)\"$",
+      "why": "The ages stand on the block of the receivables, whose large figure is their total. Where the two are the same amount it is said once, at the head of the block; where they differ in a last place the total stands under the ages as well."
+    },
+    {
+      "page": "^finance$",
+      "what": "^(1|31|61) \"(يوماً|days)\", 2 times before and 1 now$",
+      "why": "The ages of what is owed stood in a chart and again in the rows beneath it. They are one drawing now, and each band is named once with its amount and its share."
     }
   ]
 }
