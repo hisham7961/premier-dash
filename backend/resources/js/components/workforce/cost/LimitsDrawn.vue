@@ -8,7 +8,7 @@ import { computed } from 'vue';
 import LimitRows from './LimitRows.vue';
 import MoneyText from '../../MoneyText.vue';
 import Stretch from '../../marks/Stretch.vue';
-import { digitsOfLimit, shareOf, writtenLimit } from '../../../lib/workforce/cost.js';
+import { digitsOfLimit, keyOfLimit, monthGone, shareOf, writtenLimit } from '../../../lib/workforce/cost.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
@@ -27,19 +27,10 @@ const drawn = computed(() => props.limits.filter(isDrawn).map((one) => {
     const full = Math.min(100, shareOf(one.taken, one.limit));
     const open = Number(one.taken) > 0 ? full * Math.min(1, Number(one.estimated ?? 0) / Number(one.taken)) : 0;
 
-    return { ...one, key: [one.budget, one.scope, one.target, one.unit].join(' '), hue: HUES[one.state] ?? 'azure', sure: full - open, open, isMoney: (one.unit ?? 'money') === 'money' };
+    return { ...one, key: keyOfLimit(one), hue: HUES[one.state] ?? 'azure', sure: full - open, open, isMoney: (one.unit ?? 'money') === 'money' };
 }));
 const others = computed(() => props.limits.filter((one) => !isDrawn(one)));
-/** The month of the office ends where its limits open again. */
-const month = computed(() => {
-    if (drawn.value.length === 0) return null;
-    const end = new Date(drawn.value[0].begins_again);
-    const [year, next] = drawn.value[0].begins_again.split('-').map(Number);
-    const begin = end - new Date(Date.UTC(year, next - 1, 0)).getUTCDate() * 864e5;
-    const share = ((props.now - begin) / (end - begin)) * 100;
-
-    return share > 0 && share <= 100 ? share : null;
-});
+const month = computed(() => (drawn.value.length === 0 ? null : monthGone(drawn.value[0].begins_again, props.now)));
 const again = computed(() => drawn.value[0]?.begins_again ?? null);
 const left = (one) => writtenLimit(one, one.left, locale.value, tn);
 </script>

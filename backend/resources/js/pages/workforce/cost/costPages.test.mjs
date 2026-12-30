@@ -42,13 +42,19 @@ test('charged, estimated and held stand apart, with the currency of the company 
 });
 
 test('a limit says what is left and when it opens again, and one of a run counts nothing against it', async () => {
-    const text = (await costs()).text();
+    const text = (await costs({ '/costs': overview({ waits_for_a_budget: [], waits_for_a_budget_in_all: 0 }) })).text();
 
     assert.match(text, /This month\s*Opens again on Apr 1, 2027/, 'said once over the limits of the month');
     assert.match(text, /3\.82 USD left\s*[\d.]+\s*of [\d.]+ USD\s*More than four fifths are used\./);
-    assert.match(text, /Employee: Omar, Market Researcher\s*Used up\s*[\d.]+\s*of [\d.]+ USD/);
+    assert.match(text, /Employee: Omar, Market Researcher[\s\S]*[\d.]+ USD of [\d.]+ USD\s*[\s\S]*Used up/);
     assert.match(text, /Nearest its end\s*Employee: Omar, Market Researcher[\s\S]*It opens again on Apr 1, 2027/, 'the one that stops work first leads beside them');
     assert.match(text, /0\.50 USD\s*Each run may take up to this/);
+    assert.equal(text.match(/Used up/g).length, 1, 'and is told once');
+
+    const waiting = (await costs()).text();
+    assert.match(waiting, /Waits for a budget\s*2[\s\S]*Set a budget/, 'where a task waits for money it stands there');
+    assert.doesNotMatch(waiting, /Nearest its end/);
+    assert.match(waiting, /Employee: Omar, Market Researcher\s*Used up\s*[\d.]+\s*of [\d.]+ USD/, 'and the limit stands among the others');
 });
 
 test('the month is looked ahead to with what it rests on, or not at all', async () => {

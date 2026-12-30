@@ -22,6 +22,7 @@ export default {
         see: 'See the budgets',
     },
     waits: {
+        rest: 'Another {n}',
         title: 'Waits for a budget', none: 'No task waits for money.', task: 'Task', who: 'Who does it', why: 'Why it waits', since: 'Waits since', due: 'Due',
         some: 'The first {shown} of {all} are shown.', nobody: 'Not given to anybody', noTime: 'Not known', noDue: 'No date',
     },
@@ -35,6 +36,7 @@ export default {
     windows: { month: 'a month', day: 'a day', run: 'for one run' },
     windowNames: { month: 'This month', day: 'Today', run: 'One run', whole: 'In all' },
     outlook: {
+        allowed: 'The office may spend {amount}',
         title: 'What this month may come to',
         about: 'If work goes on as before', range: 'Between {low} and {high}, by the quieter and the busier week.', soFar: 'So far', days: 'Days left',
         nDays: { one: '{n} whole day', other: '{n} whole days' }, nCalls: { one: '{n} call', other: '{n} calls' },
