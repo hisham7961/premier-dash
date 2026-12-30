@@ -34,7 +34,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 | `Sides`, `Aside` | two columns from 780 wide, one after the other on a phone; where they stand deeper in a page, `PageBody(hasSides: true)` | `Sides([lead, Aside(waiting), rows])` |
 | `Bento`, `Span` | small pieces beside each other, equally high | `Bento([Span(Wide.pair, child: a), Span(Wide.pair, child: b)])` |
 | `PagedList(lead:, find:, note:, order:)` | a list of records that opens on what the server says of all of them; the first rows grip into it, and what orders and narrows them stands in the one line between | `PagedList(lead: ..., find: ..., order: ...)` |
-| `SheetGrip`, `SliverGripping`, `RowsSheet` | that hold on its own, where the rows are built as they are read | `final grip = SheetGrip(width)` |
+| `SheetGrip`, `SliverGripping`, `RowsGround` | that hold on its own, where the rows are built as they are read | `final grip = SheetGrip(width)` |
 | `MoreAside` | a line that is drawn sideways goes out at the edge behind which there is more | `MoreAside(child: SingleChildScrollView(...))` |
 | `openPage`, `growPage` | goes on; from 720 wide the page opens beside its list | `growPage(tile, OrdersScreen(...))` |
 | `RegisterLine` | the one line a register opens with: what is shown of how many, the picks that narrow it, and what must be known before the rows | `RegisterLine(shown: 40, total: 1179, counts: '1,179 invoices', picks: [FindPick(...)])` |
@@ -56,7 +56,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 
 | Part | What for | Example |
 |---|---|---|
-| `RowSheet`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, no rule between the rows | `RowSheet(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
+| `RowPanel`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, no rule between the rows | `RowPanel(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
 | `NameAndFigure` | that rule on its own, for a line that is not a row: the figure beside a name that would read there in two lines, under it otherwise | `NameAndFigure(least: column, way: Directionality.of(context), children: [name, figure])` |
 | `MatterRow`, `Swipe` | a row that is answered where it stands | `MatterRow(what: 'Rent', due: 'Today', acts: [...])` |
 | `Statement`, `StatementLine` | heads, lines, sums, a total; two periods beside each other where there is room; a line breaks the way a row does | `Statement(currency: 'KWD', about: 'As of 15 May', lines: [StatementLine('Revenue', figures: [m])])` — a panel keeps a head of a day and a currency without a title |
@@ -104,11 +104,11 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 
 | Before | Now |
 |---|---|
-| `SectionCard`, `Card`, `Panel`, `RowsCard` | `Tile`, `RowSheet` |
+| `SectionCard`, `Card`, `Panel`, `RowsCard` | `Tile`, `RowPanel` |
 | `RowTile`, `PanelRow`, `ListTile` | `EntryRow`, `MatterRow` |
 | `FactRow` one under another | `Pairs` |
-| `MetricGrid`, `MetricTile` | `LeadTile` for one of them, then `RowSheet`, `Bars` or `Bento` by what they answer together |
-| `FigureStrip`, and `LeadFigure` without a grip | `RowSheet`; `LeadTile`, `LeadWords` |
+| `MetricGrid`, `MetricTile` | `LeadTile` for one of them, then `RowPanel`, `Bars` or `Bento` by what they answer together |
+| `FigureStrip`, and `LeadFigure` without a grip | `RowPanel`; `LeadTile`, `LeadWords` |
 | `StatementView` | `Statement` |
 | `MoneyText`, `MetricText`, `MetricFigure` | `Figure`, `Digits` |
 | `ChangeBadge` | `Moved`, `Delta` |

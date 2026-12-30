@@ -108,7 +108,7 @@ void main() {
       await tester.show(
         host(
           locale: locale,
-          const RowSheet(
+          const RowPanel(
             children: [
               EntryRow(name: 'AlNahda Trading Co.', figureText: '104,200.125'),
               EntryRow(name: 'شركة الأفق', figureText: '980.000'),

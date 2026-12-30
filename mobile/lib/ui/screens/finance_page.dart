@@ -78,7 +78,7 @@ class FinancePage extends StatelessWidget {
     // The way in for whoever works with tax and has nothing to do in the compliance center.
     final tax = !auth.opens(LegalModule.tax)
         ? null
-        : RowSheet(
+        : RowPanel(
             children: [
               EntryRow(
                 name: strings('admin.tax.title'),
@@ -689,7 +689,7 @@ class _SlowPayers extends StatelessWidget {
           );
         }
 
-        return RowSheet(
+        return RowPanel(
           title: strings('payment.slowest'),
           foot: Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.three),

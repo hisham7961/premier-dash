@@ -98,7 +98,7 @@ and-sixty-point screen and sent the name down the side of the row one word at a 
 The order of 28 December (`SYSTEM.md`) reached these screens in three places, none of them in a
 screen's own file:
 
-- **The ruling inside a sheet.** `kit/rows.dart`'s `RowSheet` drew a `Divider` between every two
+- **The ruling inside a sheet.** `kit/rows.dart`'s `RowPanel` drew a `Divider` between every two
   rows, so every register and every list of names and figures on the phone stood on ruled paper.
   The rules are gone; the room between two rows is now plainly greater than the room between a
   row's own two lines, and the one width the figures share holds them under one another. The one
