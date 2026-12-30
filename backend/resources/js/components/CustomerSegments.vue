@@ -230,7 +230,7 @@ function bandFor(cuts, score, descending) {
                                 <li v-for="one in quietest(item.key)" :key="one.id"><OpenableLink :to="`/customers/${one.id}`" class="quietest__name"><bdi>{{ one.name }}</bdi></OpenableLink><span>{{ t('segments.daysSince') }} <b class="num">{{ whole(one.days_since_order) }}</b></span></li>
                             </ul>
                         </template>
-                        <template #acts="{ item }"><UiButton size="sm" @click="pressed = item.key">{{ t('segments.showThem') }}</UiButton></template>
+                        <template #acts="{ item }"><UiButton variant="primary" size="sm" @click="pressed = item.key">{{ t('segments.showThem') }}</UiButton></template>
                     </NeedsYou>
                 </template>
             </LeadArea>

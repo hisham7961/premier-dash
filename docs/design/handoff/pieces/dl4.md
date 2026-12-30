@@ -13,3 +13,8 @@ What to watch:
 - The portal is the room of a guest: it says in one glance whose house it is, what is asked and by when; it never names what the guest may not see, and works on a phone from the first page to the handing in. `portal.*` is opened as the adviser and not as the owner.
 - No right, no wall between companies, no reading and no step of approval changes.
 - `pack` still has its layout of before.
+
+What was seen of these pages since (30 December):
+- `products` was sent back by the judge of the page beside it: a white band with a bare 6, a strip of five equal cells, a table of five columns, nothing drawn, no ink and no colour in the first window. Wanted: what ran out or is suspended leads, drawn over its days; recalls and reports of harm beside it; the 79 products without a file as one line. Only `legal/products/SeeToFirst` inside it is thought anew already.
+- The walk over the whole centre found every page of this piece in the shape of before, and nothing else of the centre but `workspace`: advisers, engagements, the portal, products, parties, recalls, reports, correspondence, expansion and the supplies over a border. They stand beside pages that are of the new language: open two or three of those first (`/legal/tax?entity=1`, `/legal/compliance?entity=1`, `/legal/filings/4`).
+- Without `?entity=1` a page of the law shows the holding, which has next to nothing: look at both, for the owner meets the first one on the first day.

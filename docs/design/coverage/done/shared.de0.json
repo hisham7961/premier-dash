@@ -10,6 +10,11 @@
     "seen": {
       "by": "de0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "Seen on answers with figures and a table, on a refusal and on one that failed. The report with its exports stood before the answer and pushed the figure under the box; now words, violet figure with its sources, bars by customer, and the report under them. At 390 each row of the table is a name over its bar."
     }
   },
   "part:StateBlock": {
@@ -21,6 +26,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "Failed, empty, narrowed to nothing, forbidden within a page and forbidden as the page were each brought up: broken, dry and gated current are told apart without reading. In a sheet at 390 the drawing stands over its words, on the bare page beside them, and only a failure offers to ask again."
     }
   },
   "part:workforce/shared/WhoWorksOn": {
@@ -32,6 +42,11 @@
     "seen": {
       "by": "de0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "On the page of the strategy adviser two employees of one name stand beside each other and the office under each says which is which; at 390 they go one under the other. On the legal officer nobody works for the entity and nothing is there, not even its heading."
     }
   }
 }

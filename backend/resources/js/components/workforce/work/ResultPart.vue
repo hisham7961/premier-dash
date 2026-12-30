@@ -65,7 +65,8 @@ const usual = computed(() => { const days = props.figures.map(({ as_of: at }) =>
 .part__name { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .part__value { font-size: var(--type-4); font-weight: var(--weight-figure); overflow-wrap: anywhere; }
 .part small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.part small :deep(.value__how) { display: inline; }
+.part :is(small, .part__value) :deep(.value__how) { display: inline; }
+.part__value :deep(.value__how) { margin-inline-start: var(--space-1); font-weight: var(--weight-text); }
 .part__table { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
 .part__table h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .part__sources { gap: var(--space-3) var(--space-5); font-size: var(--type-1); }

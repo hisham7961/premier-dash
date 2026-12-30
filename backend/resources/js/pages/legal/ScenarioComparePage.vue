@@ -61,11 +61,13 @@ const blocks = computed(() => {
 });
 const unanswered = computed(() => data.value.rows.filter((row) => !answered.value.includes(row)));
 
+/** Why a figure is missing stands under the name of its scenario, each reason once with the lines it holds for. */
+const missing = computed(() => data.value.scenarios.map((scenario, at) => ({
+    id: scenario.id,
+    name: nameIn(scenario.name),
+    reasons: figureNotes(answered.value.map((row) => ({ label: words(row, 'label'), metric: metricOf(row.cells[at]) })), { t, locale: locale.value }),
+})).filter(({ reasons }) => reasons.length > 0));
 const notes = computed(() => [
-    ...answered.value.flatMap((row) => figureNotes(
-        row.cells.map((cell, at) => ({ label: nameIn(data.value.scenarios[at].name), metric: metricOf(cell) })),
-        { t, locale: locale.value },
-    ).map(({ text, labels }) => t('legal.scenario.side.missing', { what: words(row, 'label'), scenarios: formatList(labels, locale.value), why: text }))),
     ...answered.value.filter((row) => row.why_not).map((row) => `${words(row, 'label')}: ${words(row, 'why_not')}`),
     unanswered.value.length > 0 && t('legal.scenario.side.nowhere', { lines: formatList(unanswered.value.map((row) => words(row, 'label')), locale.value) }),
 ].filter(Boolean));
@@ -130,6 +132,15 @@ const under = (scenario) => [
               <p v-if="same.length === 0 && !oneDay" class="same__none">{{ t('legal.scenario.side.nothingSame') }}</p>
             </Tile>
         </div>
+        <section v-if="missing.length > 0" class="missing" :aria-label="t('legal.scenario.side.why')">
+          <h2 class="missing__title">{{ t('legal.scenario.side.why') }}</h2>
+          <div class="missing__each">
+            <div v-for="one in missing" :key="one.id">
+              <h3><bdi>{{ one.name }}</bdi></h3>
+              <p v-for="reason in one.reasons" :key="reason.text">{{ isolateFigures(reason.text) }} <span v-for="line in reason.labels" :key="line">{{ line }}</span></p>
+            </div>
+          </div>
+        </section>
         <ListNotes :notes="notes" />
       </template>
     </RecordState>
@@ -166,6 +177,12 @@ tbody .side__line { font-size: var(--type-2); line-height: var(--leading-body); 
 .same dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .same dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); font-variant-numeric: tabular-nums; }
 .same dd.same--nought { font-weight: var(--weight-text); }
+.missing { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5) 0; }
+.missing__title { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text-2); }
+.missing__each { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4) var(--space-7); }
+.missing h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); }
+.missing p { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.missing span { display: block; color: var(--text-2); }
 .same__none { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 
 /* Columns do not fit a phone: each line stands as a block, and names the scenario beside its figure. */

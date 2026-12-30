@@ -61,7 +61,7 @@ export function useGovernanceActs(after) {
         };
     }, 'grant');
 
-    const withdraw = (grant) => dialog.ask({ title: word('withdrawTitle'), body: word('withdrawBody'), action: word('withdraw'), said: word('withdrawn'), fields: [], send: () => api.post(`/governance/grants/${grant.id}/withdraw`) });
+    const withdraw = (grant) => dialog.ask({ title: word('withdrawTitle'), about: nameOf(grant.employee, locale.value), body: word('withdrawBody'), action: word('withdraw'), said: word('withdrawn'), fields: [], send: () => api.post(`/governance/grants/${grant.id}/withdraw`) });
     const takeBack = (grant) => dialog.ask({
         title: word('takeBackTitle', { name: asWritten(nameOf(grant.employee, locale.value)) }), body: word('takeBackBody'), action: word('takeBack'), said: word('takenBack'), danger: true, fields: [why],
         send: (body) => api.post(`/governance/grants/${grant.id}/take-back`, body),

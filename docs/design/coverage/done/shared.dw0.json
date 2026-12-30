@@ -1,9 +1,222 @@
 {
+  "dialog:ApprovalPage.act": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Yes, no and taking it back are one window named with the request; a no wants its reason, a yes may have a note",
+      "question": "Do I say yes to exactly this?",
+      "leads": "the name of the request"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The question with the request under it, a note that may stay empty, and that a changed step asks again; opened on 401 in the dark."
+    }
+  },
+  "dialog:StopDialog": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Pause and stop have titles of their own with the name of the work, so that nobody ends what they meant to hold",
+      "question": "What stands still if I stop this?",
+      "leads": "what stops and what goes on"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Pause and stop differ in title, sentence and what is said at the red act: one goes on later, the other never by itself."
+    }
+  },
+  "dialog:useMeetingActs.asks": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Every step of a meeting asks only what it needs, and names the meeting under its title since the page lies beneath",
+      "question": "What does this step of the meeting need from me?",
+      "leads": "the name of the meeting"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.chief.understood.correct": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was understood is corrected field by field with what holds now in each, and not by asking all over again",
+      "question": "What did it take from my words that is wrong?",
+      "leads": "the fields with what was understood"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.office.legend.title": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The legend opens over the picture and closes again; nobody needs it a second day, so it takes no room",
+      "question": "What does this sign mean?",
+      "leads": "the sign beside its word"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.parts.rest.title.*": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Named with whoever is put to rest, for the row it was opened from lies under the window",
+      "question": "What happens to everything they have in hand?",
+      "leads": "what cannot be called back"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.act.answerTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The question stands over the box for its answer, so that nobody closes the window to read it again",
+      "question": "What does it want to know from me?",
+      "leads": "the question itself"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.act.askTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One question to whoever gave the work, and that the work waits meanwhile is said beside the button",
+      "question": "What do I need to know before I go on?",
+      "leads": "the box for the question"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.act.attachTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What it proves comes first, then the paper or where it can be seen; that it changes nothing else is said at the button",
+      "question": "How do I show that this is so?",
+      "leads": "what it proves"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The matter stands in the title, what it shows is the first field, and that nothing else changes is said at the foot."
+    }
+  },
+  "dialog:workforce.people.act.closeTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The title of the work and one act, for what is closed here was looked at already",
+      "question": "Is this piece of work over for me?",
+      "leads": "the title of the work"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.act.declineTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Named with the work; the reason is all it asks, since whoever gave it has to read that first",
+      "question": "Why do I not take this on?",
+      "leads": "the reason"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.act.finishTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One line on what was done, under the title of the work, because it is the first thing the giver will read",
+      "question": "What did I do?",
+      "leads": "the box for what was done"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.act.outsideTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was done outside and on which day, with the proof of it, as nobody in the house could see it happen",
+      "question": "How do I say that it was done outside?",
+      "leads": "what was done, then the day"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.act.reassignTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Whom it goes to is offered from this office alone, with what was done and what is left behind it",
+      "question": "Who should do it in my place?",
+      "leads": "the choice of who takes it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Who takes it on leads, then what was done and what is left; the title holds the matter in its own script."
+    }
+  },
   "dialog:workforce.people.department.addTitle": {
     "judged": {
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "The usual departments to tick come first, and writing a name of one's own stands under them only while none is ticked; the button says what it does."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The usual departments are ticked, several at once; a name of one's own is the exception and stands under them",
+      "question": "Which departments does this office have?",
+      "leads": "the usual departments to tick"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "dialog:workforce.people.department.changeTitle": {
@@ -11,6 +224,17 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Named in its title; two names, what it is part of, who leads, who stands over it, five fields in two columns with one hint, all five with what holds now."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "All of a department in five fields that hold what is true now, opened from its row",
+      "question": "What about this department is no longer true?",
+      "leads": "its two names"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "dialog:workforce.people.department.closeTitle": {
@@ -18,13 +242,194 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Asks where whoever works in it goes, says at the button what happens to them, and Close is the red one."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Where its people go is asked in the window that closes it, so that nobody is left without a place",
+      "question": "Where do its people go?",
+      "leads": "the department they go to"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "dialog:workforce.people.department.fillTitle": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Filling a place opened the whole form of the department with its names first; now it asks who leads it and who stands over it, and gives the rest back as it was read"
+      "why": "Fill asks who leads the department and who stands over it and gives the rest back as it was read; the whole form stays behind Change",
+      "question": "Who leads this department?",
+      "leads": "the choice of the lead"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Who leads Executive office, two choices, one black act; on a phone it comes from below and the list of places stays in sight over it. Nothing else of the department is asked, where the whole form had opened."
+    }
+  },
+  "dialog:workforce.people.department.reopen": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One yes with the name of the department under the title; its people are asked for afterwards, one by one",
+      "question": "Is this department needed again?",
+      "leads": "the name of the department"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.employee.renameTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Name and title in both languages side by side, filled in, with the name of now under the title while one types a new one",
+      "question": "What should this employee be called?",
+      "leads": "the name in both languages"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Name, title and few words in two languages side by side with what holds now filled in, Hashem under the title and the reason last."
+    }
+  },
+  "dialog:workforce.people.people.takeInTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The person comes first and alone in a line, then their part and place; from a page of somebody they are chosen already",
+      "question": "Who joins this office, and as what?",
+      "leads": "the choice of the person"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Person and part are the only two fields in sight; title, department, manager and days wait behind one line that names them, and that nobody is invited is said at the act."
+    }
+  },
+  "dialog:workforce.people.person.change": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Whose place it is stands under the title, and every field has what holds now, so that one change is one touch",
+      "question": "What is their place here now?",
+      "leads": "their part in the office"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.person.handTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Only what they have in hand, answer for or review is asked for; a kind of work they have none of has no field",
+      "question": "Who goes on with what they had?",
+      "leads": "who takes the work in hand"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.person.leaveTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Who takes over is the one question; what happens to their work is told before the red button",
+      "question": "Who takes over when they go?",
+      "leads": "the choice of who follows"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.person.leftOver": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What could not be handed on is told piece by piece with its reason, and the reader closes it, for a passing note would be missed",
+      "question": "What could not be handed over, and why?",
+      "leads": "each piece with its reason"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.people.person.stand": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A word from a list and until when; the day is asked only for somebody who will be away",
+      "question": "How do I tell the others that I am away?",
+      "leads": "the word for how one stands"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.quality.way.lookTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A second look is asked for by one yes; the window says who may do it and that the result counts meanwhile",
+      "question": "Can somebody else check this?",
+      "leads": "who may look at it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One sentence on who looks and that the result counts meanwhile, and the yes beside it; it asks for nothing."
+    }
+  },
+  "dialog:workforce.quality.way.outcomeTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What came of the advice in the end is asked where the result stands, days after, and is kept with it",
+      "question": "What came of it in the end?",
+      "leads": "the outcome to choose"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "As expected or not is chosen before it is told; it says that the outcome proves no cause."
+    }
+  },
+  "dialog:workforce.talk.call.inviteTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "More people for a meeting that is called already: who, and what an employee brings, nothing of the rest again",
+      "question": "Who else should be there?",
+      "leads": "the list of who can be asked"
     },
     "seen": {
       "by": "dw0",
@@ -36,6 +441,151 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "What it is and to whom, then the words; what it points to and whom it mentions are folded with their names, where eleven boxes to tick had stood. What it is about reads beside Send, and at 390 the words are in the first window."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What it is about is known from where it was opened; to whom and the words lead, records and mentions fold",
+      "question": "What do I want to tell them?",
+      "leads": "to whom it goes and the words"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.work.acts.closeTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Named with the work it closes, as nothing in it goes on afterwards; it asks for no reason because the result stands",
+      "question": "Is anything more expected of this work?",
+      "leads": "the name of the work"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "No field at all: the name of the work, what remains, and one act."
+    }
+  },
+  "dialog:workforce.work.acts.finishTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was done, and only for work that a person looks at, whether it goes to them now",
+      "question": "What was done, and does somebody look at it?",
+      "leads": "the box for what was done"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.work.acts.needsTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The work that has to end first is chosen from what is open here, never typed as a number",
+      "question": "Which work has to end before this one?",
+      "leads": "the choice among open work"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One field that searches open work by name or sign, and when this one will begin beside the act."
+    }
+  },
+  "dialog:workforce.work.acts.reassignTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Who takes it, what was done and what is open, in the order one hands something over, under the name of the work",
+      "question": "Who goes on with this work?",
+      "leads": "who takes it on"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four fields in the order of a handing over under the name of the work, with who has to be a person as reviewer said at the field."
+    }
+  },
+  "dialog:workforce.work.acts.redirectTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What is wanted now stands filled in, the reason and the day follow; that finished steps are kept is said at the button",
+      "question": "What is wanted of it now?",
+      "leads": "the aim as it stands"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What is wanted stands filled in to be rewritten, with why and the day; kept steps are promised beside the act."
+    }
+  },
+  "dialog:workforce.work.acts.reopenTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Only why it is opened again, for everything else about the work holds as it was",
+      "question": "Why is it not over after all?",
+      "leads": "the reason"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One reason under the name of the work that was over; shorter than any other window here."
+    }
+  },
+  "dialog:workforce.work.acts.sendBackTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "It goes back to whoever had it before the look, named by its work, and says that it is open again and not finished",
+      "question": "Does it go back to be worked on?",
+      "leads": "the name of the work"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.work.result.file.title": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Which paper it becomes is one choice, and that it is kept with the result is said beside the button",
+      "question": "As which paper do I want this result?",
+      "leads": "the kinds of paper it can become"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Two choices beside each other; What now opens on The whole result, where it had said Choose for something that was chosen already."
     }
   },
   "filter:ApprovalsPage": {
@@ -43,13 +593,283 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "State and center as two pills under All other requests, standing with the list they narrow and not with what waits."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The two pills belong to the list under the lime and stand on it, so that what waits first is never filtered away",
+      "question": "Which of the other requests do I want to see?",
+      "leads": "the state of a request"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:EmployeePage": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The days the measures are read over stand beside them; the page opens with the period the list came from",
+      "question": "Over how many days were these measured?",
+      "leads": "the length of the time"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:EmployeesPage": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Search and department stand over the list and not over the team picture, for they narrow the list alone",
+      "question": "Where is the employee I mean?",
+      "leads": "the search by name"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "A wide search by name or title and one choice of standing, between the count of 28 and its rows."
+    }
+  },
+  "filter:ResultsPage": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Search and whether it counts are in sight, its kind and the days it was made from are asked for less and fold",
+      "question": "Which result was it?",
+      "leads": "the search in what they say"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:WorkList": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "How it stands and who has it are in sight, where it comes from and the order wait behind More filters",
+      "question": "Which work am I looking for?",
+      "leads": "the search, then how it stands"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "form:AnswerForm": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The answer to the question the work waits with, written under the question itself and on the lime of the page",
+      "question": "What does the work wait to hear?",
+      "leads": "the question it asks"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "form:AskPage": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One large box on ink in the words of the reader; days and limits follow the answer and are not asked before it",
+      "question": "What do I want done?",
+      "leads": "the box for the words of the reader"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The empty box says what may be written in it; three examples fill it by a press, and the act turns quiet once the plan stands beside it."
+    }
+  },
+  "form:GiveFeedback": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was wrong is chosen first and told after, in the place where the work was read",
+      "question": "What was not right about this?",
+      "leads": "the kinds of what can be wrong"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four answers in capsules with a sign each and what happens to them under it; where a result has nothing unknown it stands in the first window under the state."
     }
   },
   "form:KeepPart": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "It stands on the lime of the plan it sends and no longer at the foot of the page; name, days and who answers stay folded, for all of it can wait"
+      "why": "It stands on the lime of the plan it sends and no longer at the foot of the page; name, days and who answers stay folded, for all of it can wait",
+      "question": "Do I want this plan to go on?",
+      "leads": "the act that sends it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Send the request is black on the lime of the plan, with nothing begins before it is approved beside it. The fold of days and names lost its darker box and its arrow at the very edge."
+    }
+  },
+  "form:WritePoint": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One box at the foot of the meeting that asks who and until when only for what is to be done",
+      "question": "What do I add to this meeting?",
+      "leads": "the box for the words"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:FigurePanel": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Whoever is pressed is told of beside the house and not over it, so that the desk they sit at stays in sight",
+      "question": "Who is this and what are they at?",
+      "leads": "the face with its state"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Fahd with portrait, state, talk and give work, then what he is at and since when; the pauses stand last and quiet."
+    }
+  },
+  "panel:OfficePage": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Beside the house stands one panel that changes with what is chosen: floors, a room, or a person",
+      "question": "What is there about what I pressed?",
+      "leads": "the floors, until something is chosen"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Pressing a face changes the column beside the house and leaves the picture as wide as it was."
+    }
+  },
+  "panel:RoomPanel": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A room tells who has a desk in it and what is held there now, and its name is the way back to the floor",
+      "question": "Who sits in this room?",
+      "leads": "the people of the room"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:TalkWith": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A talk opens beside the page it is about and knows its subject, where one had to leave and explain it",
+      "question": "Can I ask about this right here?",
+      "leads": "what the talk is about"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Dots": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One dot for one piece of work took the place of a bar with a percentage, for a handful of pieces is counted and not measured"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Gauge": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Half a ring with the goal as a stroke on it, for a share alone does not say whether it is enough"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Pair": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Now and before as two bars on one scale, where a small arrow with a percentage had hidden how large either was"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "5.16 over 5.55 million as coral over grey, both from the reading edge in Arabic and in English; the open one is hatched."
+    }
+  },
+  "part:office/HouseFront": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The house keeps its own drawing; it stands where no graphics card can turn the model, so that a house is still a house"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:office/LeadLines": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A name lies beside the building and a thin line leads to its floor, so that no plate covers a desk"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:office/MarkSign": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The same sign over a head, in the counts and in the legend, drawn once so that the three can never part"
     },
     "seen": {
       "by": "dw0",
@@ -61,6 +881,15 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "One quiet piece: the permission it takes, that nobody approves what they asked for, and the seven who can do it now, a name a line. It is as high as the cost and the request beside it."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The permission it takes and who has it now, beside the acts, so that a reader who may not decide knows whom to ask"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/gov/EvidencePart": {
@@ -68,6 +897,15 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Risk and limits as two facts under the lime answer, and the way to the task with its sources; nothing in it competes with the two acts over it."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Risk, limits and the way to the source under the acts, as what one checks before saying yes"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/gov/WaitingByCenter": {
@@ -75,6 +913,494 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Five rows of dots, one center a hue, each with its number before the name and the day of its oldest at the far end; 41 dots of the legal center run over two lines at 1440 and three at 390 and stay countable."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A row of dots for each center with its oldest day, where one long table had mixed the five"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/office/CountsBar": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The counts stand under the picture in the order of its signs and each opens its people; the legend is one press beside them"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Eight counts under the house with their signs, nought in the quiet ink; on a phone four and four with the legend under them."
+    }
+  },
+  "part:workforce/office/FlatPlan": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The same rooms as buttons for whoever has no graphics card or wants a key; it holds everything the model does"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The ground floor from above with every room by name and portraits at their desks; Fahd pressed is marked in his room."
+    }
+  },
+  "part:workforce/office/FloorsList": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Floors are chosen by name with the count of who works on each, from the roof down as one sees the house"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Whole house, first and ground floor with their departments and a dot a desk; the chosen one is black."
+    }
+  },
+  "part:workforce/office/HousesCard": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The houses the table has no room for stand here by name, so none is left out because it is small"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/office/HousesTable": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Several offices are models on one table, their windows lit by who works there, where a table of figures had stood"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/office/ManagementList": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The one list of everybody, narrowed by the counts over it; before, a second list opened beside it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One table under the pile of faces with state, work and place; the search stands over it and counts narrow the same rows."
+    }
+  },
+  "part:workforce/office/MeetingsNow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A meeting that runs is a way into its room and stands with who needs somebody, for both are about this minute"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/office/NeedsPiece": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The only lime of the office: who waits, for what, and no act that would have to be explained here"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Eight on lime, that all of them are AI employees said once, four rows by name with what each waits for."
+    }
+  },
+  "part:workforce/office/NeedsRow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "On a phone the lime is one row over the house, so that the picture still begins in the first window"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "At 390 the eight who need somebody are one lime line over the floors, and the house begins right under it."
+    }
+  },
+  "part:workforce/office/OfficeModel": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The model keeps its design; words lie over it as text of the page and can be read aloud and enlarged"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/office/OfficeStage": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Model or plan by the device and by choice, in the same frame, so that changing it moves nothing round it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Both floors whole in the frame at 1440 and 390, day in the light theme and night in the dark one."
+    }
+  },
+  "part:workforce/office/PeopleCard": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The people of one count open where the count was pressed, and the picture stays as it was turned"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/office/PersonRow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Face, name and what they are at in a row that chooses them in the picture; the usual state has no word"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/office/RollCall": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Faces piled up by how they stand answer who works before any figure is read, where eight equal cells had stood"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Faces piled over eight states: the two high piles, waiting and reviewing, answer before a figure is read."
+    }
+  },
+  "part:workforce/office/RoomPlate": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A plate carries its name and its count, and on a narrow plan the name alone, for the count is in the list of floors"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Name and how many of how many on the plan from above, no plate over a desk or over another."
+    }
+  },
+  "part:workforce/office/SideCard": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One frame for whatever is told beside the picture, with one way back and Escape for the same"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The person takes the place of the need beside the house and closes by one round button; the floors stay over it."
+    }
+  },
+  "part:workforce/office/StageTools": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What is done with the picture stands on its edge in one row of signs, apart from what is done with the office"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Seven signs on one white strip at the edge of the picture, lying down under it on a phone."
+    }
+  },
+  "part:workforce/office/StandingLegend": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Each sign beside its word, asked for by one press; the counts already name those that are there"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/CountLinks": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The figure is large and its words bend with it; the whole line is the way to exactly the rows that were counted"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/DayAhead": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Tomorrow grips into today by its hours, for whoever reads a day wants to know what the next one brings"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Tomorrow on sky by its hours, six at eight o'clock with their faces, and what is due without an hour at the end."
+    }
+  },
+  "part:workforce/ops/DayRows": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The state is the name of the group and no longer a chip in every row, and rows beyond the first wait behind a count"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Two columns of rows under states that carry the count; only a late one has its day in coral."
+    }
+  },
+  "part:workforce/ops/DueDays": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Open work stands on its days with today between late and coming; a table of dates had left that sum to the reader"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Coral discs before the mark of today, amber after it, and the 25 without a day in words."
+    }
+  },
+  "part:workforce/ops/FinishedPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was finished has the hue of what is in order and leads to its result, or says that a person closed it without one"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/MoreOf": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One form for how many are not shown, so that a list that was cut never looks like a whole one"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/OpenByState": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Late first, then what waits for a person, then what runs: the order in which one would do something about it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Late, failed, stuck before waits and paused, each a grey bar that folds its rows."
+    }
+  },
+  "part:workforce/ops/RestsOn": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What the figures rest on stands quietly at the foot of the tower, and rises only where something does not answer"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Last reading, cost of the day, models and search as four quiet pairs at the foot of the tower."
+    }
+  },
+  "part:workforce/ops/ThisTower": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The open work leads at the stations of its way with the faces of whoever has it; twelve tiles of equal weight went"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "39 in figure and discs, seventeen of them over In review; that review is where it piles up is seen at a glance."
+    }
+  },
+  "part:workforce/ops/TowersBeside": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Offices stand under each other in the same drawing, so that they are compared along one line; no total is made of them"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four offices under each other with open, wrong and mine in the same three places; the nought of the fourth is a figure too."
+    }
+  },
+  "part:workforce/ops/WhoHolds": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Whose rows these are is told by faces with discs, and a face narrows the list, where a second filter had been"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/ops/WorkWay": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Stations from waiting to looked at, a disc a piece; the finished ones end the way and are no tile of their own"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Eight stations with their discs and at most two rows of faces under each; on a phone they lie as rows and keep their order."
+    }
+  },
+  "part:workforce/ops/WrongNow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Coral only where something is wrong, and one plain line where nothing is, so that an empty alarm takes no room"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four kinds of what is wrong on coral with a dot a case, and the clock that never ran in a sentence over them."
+    }
+  },
+  "part:workforce/people/ByDepartment": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The same people under their department; who leads it stands at its head and is not repeated in its rows"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/CarriesNow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Discs for what somebody has to do, review and answer for; what is nought is left out and not written as three noughts"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/ColleagueWall": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A handful of people are letters side by side and not a table; what all share is said once at the foot"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four letters in rings over name, title, part and manager; that nobody told their standing is one line at the foot."
     }
   },
   "part:workforce/people/DepartmentsPart": {
@@ -82,6 +1408,58 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Ten departments beside the tree, the face of the lead or an empty broken ring, how many work there in one line, Change and Close under it. Long, but it is a register and stands beside something as long."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Each department is one row with who leads it and its acts; change and close stand at the row and not on a page"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/EmployeeHead": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Portrait, state and why it is held back on one ink piece, its measured work under it; the acts stand beside, not between"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Portrait at full height, Active or Draft, open work and in review as figures, one sentence on what the employee is for."
+    }
+  },
+  "part:workforce/people/FellShort": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Whose work fell short stands on amber beside the team, with how many of how many, and each leads to what was measured"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Three faces on amber with 2 of 3, 0 of 1 as discs and as figures; no percentage is made of one case."
+    }
+  },
+  "part:workforce/people/FormerPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Those who left are folded under those who are here, for they are looked up and never worked with"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/people/GapsPart": {
@@ -89,6 +1467,434 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Nobody leads them stands once as the headline on lime, and seven departments under it with Fill at the end of each line; at 390 it comes before the tree."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What is missing is said once on lime and under it the departments it holds of, each with Fill beside its name"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/HistoryPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The history is a part of the page and no page of its own; the latest comes first with its reason, and earlier ones by one press"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Latest first on a thread with its hour, who, and from what to what; Arabic names keep their direction in English lines."
+    }
+  },
+  "part:workforce/people/LinesPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Whom it manages, reviews and leads, and not there at all for somebody who does none of the three"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/MayApprove": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What this colleague may decide here, and apart from it what they may not with the permission it would take"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/MemoryPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A few lines of what it learned in this office, with the way to its memory; the wall between offices is said once"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/MineActs": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One act in sight and the others behind More steps, where six buttons had stood in every row"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Look at it is in sight at each row and Other steps opens the two that are rarer."
+    }
+  },
+  "part:workforce/people/MineFirst": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The first matter has the lime for itself with its reason and its act, so that a morning begins by one press"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One matter in large letters on lime with whose it is, why it is here and three acts, the first of them black."
+    }
+  },
+  "part:workforce/people/MineGroups": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The tabs became rows with the count and the faces of who waits, all of them in sight at once"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Five kinds, of which the one with nine stands up with eight portraits and the noughts step back."
+    }
+  },
+  "part:workforce/people/MineRow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What it is and since when, whose it is by its face; the act stands at the end of the row it belongs to"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Two columns under the name of their office; since when stands at the far edge and is the only thing in grey."
+    }
+  },
+  "part:workforce/people/OfficerPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What the center of law or strategy says of its officer stands on the officer's page, and the way there is beside it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Mandate, next turn and the last five runs of the officer of strategy with the way to its center."
+    }
+  },
+  "part:workforce/people/OrgNode": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A manager stands large and the team under a thread; where only one or two follow, the thread takes no column"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Tariq large on top, managers with their teams on a thread in two columns, Move at the end of each; no name cut."
+    }
+  },
+  "part:workforce/people/PerformancePart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One gauge against its goal and the way to its page; the measures themselves are not told a second time"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/RecordOf": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A bar where there is a share and a count where there is none, so that two of two never looks like a hundred percent"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "1 of 1 with one disc and 3 of 3 with three: a small number looks small."
+    }
+  },
+  "part:workforce/people/ResultsPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The first line of a result is its name here, because that is what it is remembered by"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/SkillsPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Skills are capsules in one flow; that all are ready is said once, and only one that is not keeps its word"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Capsules that break into as many lines as they need, no state repeated on any."
+    }
+  },
+  "part:workforce/people/StandingMark": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "In the words the colleague chose and as a mark, so that nobody takes it for something that was measured"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/StandingNow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A standing is a heading over those who said it; where all stand alike it is one line and no list"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/people/TeamPicture": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The team as portraits under what they are at now, and faces lead where rows of names and chips had been"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Twenty-one portraits under six states, the name under each; beside it a table begins only after the picture."
+    }
+  },
+  "part:workforce/people/TermsPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Level, bounds and who agreed stand under Skills and limits, for they are read before giving work and not every day"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Seven bounds as figures, the version and who agreed beside them, then what it is measured by."
+    }
+  },
+  "part:workforce/people/WorkPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What is in hand with the way to all of it; one line where there is none, and no empty table"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "A draft has one line that nothing is in its hands, and no empty table under it."
+    }
+  },
+  "part:workforce/plan/MissingPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Parts missing for the same reason stand together under it, and the one way to the employees stands at the foot"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Seven missing parts under three reasons, two columns, give and leave out at each; the way to do all at once ends it."
+    }
+  },
+  "part:workforce/plan/PlanAnswer": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The answer stands on lime beside the question: the one thing still to be known, or the plan in short with its act"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "9 parts, 2 people or employees on lime, the cost in words, and what nobody has said before the act."
+    }
+  },
+  "part:workforce/plan/PlanCourse": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Faces along the way of the work, and an open ring where nobody has a part: the gaps are seen before they are read"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Dashed rings between two portraits: seven gaps are seen before the sentence that counts them."
+    }
+  },
+  "part:workforce/plan/PlanPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Understood, cost, parts, missing: the order in which one agrees to a plan; what is missing is not buried in the steps"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/plan/QuestionPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One question at a time with its answers as a press each, for the next one depends on what is said here"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/plan/StepCard": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A part is its title, its face and what it waits for; what it expects and what bounds it open under it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Title, face or the role nobody has in amber, and what it waits for by name; no card tells its number."
+    }
+  },
+  "part:workforce/plan/TermsPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What it may cost and what it will never do stand together, as those are the two things one agrees to"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The bounds are one sentence and the seven things it will never do two short columns under the lime."
+    }
+  },
+  "part:workforce/plan/UnderstoodPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Every thing taken out of the words says where it is known from, and what will not happen is named beside it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What was wanted, subject, country, period, each with You said it or The usual under the value; Correct it stands at its foot."
+    }
+  },
+  "part:workforce/plan/WaysAtOnce": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Four ways at most, one a matter, that need nothing said: a start for somebody before an empty box"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four rows on sky, each a name with the sentence of what one would learn from it, and an arrow at the end."
+    }
+  },
+  "part:workforce/plan/WaysPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "All ways lie folded under six matters that tell their names, where twenty-three cards had filled the page"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Six pieces with a dot for each way in the hue of the matter and all their names as one sentence; an opened one takes the whole row."
     }
   },
   "part:workforce/shared/ApprovalRow": {
@@ -96,6 +1902,288 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Face, title, then kind, who asked and when in one grey line; Decide is a button where it is decided here and Open its page a plain way where it is not, so the two are told apart in a list of 200."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What is asked, its cost and its last day in one row; why it is not the reader's to decide stands under it in words"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/CheckRows": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What does not hold is in sight with its reason, and the checks that hold are one line that opens"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/ChooseWho": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One field finds by name, title or department; whoever cannot be chosen now stays with the reason why"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/CostOf": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was used against its limit, and unknown in words; a sum over parts that are not known is not made"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/DueDay": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The day of the office, and late in a word beside it; the hue only repeats what the word says"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/EventLine": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Who and what in one sentence with its hour, the reason under it; days are said once over their events"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/HowGood": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A gauge where enough was counted and dots where it was not, so that few cases never look like a rate"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/LevelNote": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The level with what it allows in a sentence, for a number from one to four tells nobody anything"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/LimitLine": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Used and left on one line, and no line at all where no limit was set; an unknown amount is said to be that"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/LineRows": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Room holds the rows apart and nothing is ruled between them, so that ten rows are ten names and not nine lines"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/MessagesAbout": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was written about a thing stands with the thing, five at most, and the box to write one opens there"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/MoveChanges": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "From what to what, line by line, and only what does change; it stands over the button that does it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/MoveDialog": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One window for the seven ways an employee can move; its title has the name from the first moment, and says the new place as soon as it is chosen"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Promote, move and retire of Hashem opened: the name is there while the fields still come in their shape, and each says what stays."
+    }
+  },
+  "part:workforce/shared/OneLine": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The one shape of a row in the center: face, name, what differs, state at the end; twenty-three places no longer differ by accident"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The same row under work, results and people; a Latin name in an Arabic row keeps its place and nothing is cut."
+    }
+  },
+  "part:workforce/shared/OrderRow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Whose face, what, until when; the state stands at the end and only where it says more than the list it is in"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/RestDialog": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What stops, what goes on and what cannot be called back are three groups to read before the reason is asked"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/ReviewSaid": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The verdict first, then who and by which method; what became of it stands at the end as it came last"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/SinceWhen": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Only moments that are known, and one that is too old says so in words beside its hour"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/StepsDone": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Steps as dots with their count, and a sentence where nobody counted them, never an empty bar"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/StopDialog": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The reason is the only field; what stops and what goes on is told over it, and the act is the red one"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The name of the work in quotation marks keeps its direction in the question; one reason, the red act, and what is kept."
+    }
+  },
+  "part:workforce/shared/WayTo": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "An act that is done elsewhere looks like an act and is a link, so it opens beside the page as well"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/WaysOut": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What is missing leads to where it is given, and only for whoever may open that page"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/shared/WorkQuality": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Every version with its checks and who looked at it, on the page of the work and no longer on one of its own"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The one check with a remark is open, eleven held ones and two that do not apply are a line each, the review with its face beside them."
+    }
+  },
+  "part:workforce/talk/AskWho": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "People and employees in one choice, and beneath each employee the one thing it is to find out"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/talk/CallMeeting": {
@@ -103,6 +2191,15 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Subject, what should come of it and the agenda first, then when, kind and whether words are kept with No already chosen; records and limits are folded and named, and the button says that whom to invite comes next."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "About what, who, and what each employee finds out, as three steps, with nothing sent before the last"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/talk/CameOfIt": {
@@ -110,6 +2207,26 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Teal in the shoulder of the table with three faces of its own: the last words and the open question while it runs, the short telling once it ended, the numbered agenda while it is to come."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "It grips into the table with what came of the meeting, or what was said last while it runs, or its agenda before"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/talk/CameOut": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The lines of a result inside a message or a meeting, with where two sources differ, so that nobody opens it to know"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/talk/InShort": {
@@ -117,6 +2234,26 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Seven plain lines on teal that somebody who was not there reads in ten seconds: who joined, what was decided, what is decided elsewhere, and how many points stayed open."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What somebody who was away has to do comes before what was said, on the piece that tells the outcome"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/talk/InviteMore": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The choice of the first call taken again without those who were asked before"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/talk/MeetingRow": {
@@ -124,6 +2261,15 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "The number of the day stands large before its month in both languages, one that was called off under the day it was closed, and Ended is said once with its hour."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The day as a figure at the side, the subject as the name; planned is no longer said of a row that has its day"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/talk/MeetingStands": {
@@ -131,6 +2277,15 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Kind, purpose as the headline, the table, whoever called it, and End as a quiet pill on ink at the foot; the act stands under the people it ends for."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "State and hour lie on the table and the acts under it, those the state allows and no others"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/talk/MeetingTable": {
@@ -138,13 +2293,37 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "A round table in sky with seats on both long sides: whole ring joined, broken ring invited, square for an AI employee. Three seats and five both sit balanced, also at 390."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A seat a person round a table: who came is counted by looking, where a list with a column for joined had been"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/talk/MeetingsAhead": {
-    "judged": {
-      "by": "judge-dw0",
+    "rethought": {
+      "by": "dw0",
       "on": "2026-12-30",
-      "words": "The one that is on takes the ink piece; dated ones stand on sky under a large number of the day, undated ones on amber with an hourglass, and with one or two of them the name is a headline."
+      "why": "The meeting that runs sits at its table on ink and the coming ones stand by their day; a single one is as high as it says"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/talk/MessageHead": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Who wrote, to whom and for whom stand in one line over the words; its kind is a word and no coloured chip"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/talk/MessageReading": {
@@ -152,6 +2331,15 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "One ink piece as high as its message: what it is about over it, the words at 30 px and Answer under them; at 390 it fills the width and nothing is cut."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The message is read beside its list with its writer's face; what it points to is folded under the answer"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/talk/MessageRow": {
@@ -159,6 +2347,53 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Kind, from whom to whom and the day over two lines of words at most; a new one is larger with a lime word, the chosen one black in light and lifted in dark."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The beginning of the words is the name of a message; an unread one has its mark and a read one has none"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/talk/MessageWhole": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The words are large with the records they point to under them; who was told of it and when they opened it is folded behind their number"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/talk/PointItem": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One decision, question or act with who laid it down; its two answers stand at it and nowhere else"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/talk/PointList": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Each kind of point is one stretch of the story, decisions first, where the minutes had run in the order of the clock"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Questions, what was said, then what nobody has written yet, on one thread with the count of each kind."
     }
   },
   "part:workforce/talk/RecordPart": {
@@ -166,17 +2401,415 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "The last station but one of the minutes: a face with the hour at the side and what was said beside it, sky on the line of the story, with its count large."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What people said and what employees found run on one thread by the clock, folded under what was decided"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/talk/RefList": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Records by their names for whoever may open them, and the withheld ones as a count without a name"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/talk/WhatIsHeard": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "One quiet line where one is about to speak: what is heard of you, before the button and not after it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/talk/WhoWasThere": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Who joined and who was only invited, as faces in two groups; an employee is there by what it gave"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/AimPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The aim as it stands, and the aims before it folded; whoever reads the work wants the last word first"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/AroundPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What it belongs to and what waits for it as rows of work, and not there where it stands alone"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/GiveWork": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Who first, then what, then only the fields this kind of work needs, with what will happen said at the button"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/InHand": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The soonest three of what the reader has here, on violet beside what asks something of them, and the way to all"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Fourteen given to the reader on violet, the soonest in full; at 390 it follows right after the lime."
+    }
+  },
+  "part:workforce/work/ResultAnswer": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The lines of the answer come without a heading; what differs between sources stands before what is advised"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The words of the model in one quiet frame, with who wrote them and that the figures count and not they."
+    }
+  },
+  "part:workforce/work/ResultBasis": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What it was read from, what stayed unknown and what was taken for given, in this order, as doubt is asked for first"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/ResultFigures": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A figure has its day and its source under it, and one nobody knows has its reason in the same place"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/ResultLead": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Who made it, one figure with what it was before and one drawing on ink; whether it counts stands beside it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Portrait, 46 px figure, bar of before and columns or bars on ink; with nothing unknown the piece of the state had stood 60 % empty and now shares its side with the question whether it was right."
+    }
+  },
+  "part:workforce/work/ResultNow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was asked and the first line of what came stand on one sky piece, so that both are read against each other"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What was asked and its cash sentence of 30 December on one sky piece, with draft and the way to the review."
+    }
+  },
+  "part:workforce/work/ResultPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Each part has its figures large and its table under them, without the columns that nobody could fill"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Figures large with now over before, hatched where estimated; a column that only said KWD beside KWD amounts left the table."
+    }
+  },
+  "part:workforce/work/ResultRow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The first line of the answer is what one searches a result by; final or draft is a word at the end of the row"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/ResultValue": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Written as the engine gave it, unit quiet beside it, and unknown is a word that never lines up as a nought"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Estimated stands a space apart on the line of its amount, where it had clung to the last digit and to the bar beneath."
+    }
+  },
+  "part:workforce/work/RunCost": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What one attempt cost, quiet at its end, for it is asked for only when there were several"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/RunsBefore": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Earlier attempts are rows of their own with how each ended and why, apart from the last one, which is the one that counts"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/SaidPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was asked and answered in the words of whoever said it, the latest last, as a talk is read"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/StandsNow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The state is the largest word of the page with its reason under it, and what may be done stands on the same ink; on a phone the word turns to a second line"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "In review as the largest word with Noura over it, the way of six beads and six acts of which only Stop is red."
+    }
+  },
+  "part:workforce/work/StepBeads": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A bead a step in one line: where it is and what still comes is seen at once, the words stand under each"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Six beads on one line with their names under them, all sky since the work is through and only the look is left."
+    }
+  },
+  "part:workforce/work/WorkBoard": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The first rows of each part of the work and the way to all of it; the counts went to the lanes over it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/WorkIsHeld": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Who stopped the work, why and how far that reaches, over everything else while it holds"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/WorkLanes": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Four lanes with a disc for each piece show what is stuck against what moves; four columns of cards had not"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "18, 11, 42 and 25 as sky, amber, white and teal discs; the 42 that come next are plainly the longest line."
+    }
+  },
+  "part:workforce/work/WorkRow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Work of the law, of strategy and of this center look alike here, and each opens on the page it belongs to"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/work/YoursPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "All that waits for this reader on one lime, by what is asked; it had been told in a band and again in boxes"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Two approvals and two reviews on lime with face, since when and the act of each."
     }
   },
   "steps:PlanSteps": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "The parts with what waits for what come last and take the whole width, for the lime above has told already how many there are and who does them"
+      "why": "The parts of a plan in the order they can begin, those that can go on together beside each other",
+      "question": "What begins when, and who does it?",
+      "leads": "what can begin at once"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Three columns of time with lines from each part to the one that waits. In English the lines had missed the cards by forty pixels; they follow what moves in the columns now."
+    }
+  },
+  "steps:RunSteps": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Each step with what it took and what it said, under the string of beads that only tells how far it is",
+      "question": "What did it do, one after another?",
+      "leads": "the step it is at"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "steps:StepsOf@StepsOf~2": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The steps of what somebody does now, as far as anybody counted them, beside their face and not on another page",
+      "question": "How far are they with it?",
+      "leads": "the step of now"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:ChooseWho.being": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Employees or colleagues is asked before the name, because it decides what can be asked of them at all",
+      "question": "Is it a person or an AI employee I want?",
+      "leads": "the employees"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:EmployeePage.tab": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Four parts in the order they are asked for: now, what it can do, how good it was, what happened; the address keeps the open one",
+      "question": "What do I want to know about this employee?",
+      "leads": "what it has in hand now"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Five words in one capsule right under the portrait; at 390 they slide and the cut one shows that more follows."
     }
   },
   "tabs:MeetingsPage.part@MeetingsPage": {
@@ -184,6 +2817,17 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Now and coming, or held, over the table and in one row with the search; the chosen one black on chalk."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What comes and what was held are two parts in one row with the search; a part the address does not know opens the first",
+      "question": "What comes, and what has been?",
+      "leads": "the running and coming ones"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "tabs:MeetingsPage.part@MeetingsPage~2": {
@@ -191,6 +2835,17 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Over the held ones the same switch stands in the low black band beside their count, and in a line of its own at 390."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Over the held ones the same switch stands on the black band with their count, where the search is as well",
+      "question": "Do I look back or ahead?",
+      "leads": "the part that is open"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "tabs:MessagesPage.box": {
@@ -198,6 +2853,17 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Five boxes over the list they fill, the unread with its count in the word; at 390 they run on sideways and the fourth is seen half, which says there is more."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Five boxes in one switch with the unread counted on its own word, over the list they choose from",
+      "question": "Which messages are for me?",
+      "leads": "the inbox"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "tabs:OrganisationPage.way": {
@@ -205,6 +2871,84 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "By manager or by department is a small switch in the head of the ink piece, on the tree it turns and nowhere else."
+    },
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "By manager or by department is said on the tree it turns over, and not over the whole page",
+      "question": "Do I look by who manages or by where they work?",
+      "leads": "by manager"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:StageTools.drawing": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Model and Plan are two words on the picture they change, so that whoever sees the one knows of the other",
+      "question": "How do I want to see the house?",
+      "leads": "the drawing this device can show"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Model and Plan stand as words over the signs, the drawn one black."
+    }
+  },
+  "tabs:TowerPage.view": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "This office or all of mine is a choice of the whole page and stands in the row of the pages, for whoever has several",
+      "question": "One office or all of mine?",
+      "leads": "the office in view"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "This office or all my offices at the end of the row of pages, and its own row at 390."
+    }
+  },
+  "tabs:WorkPage.shown": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Board or list is one switch in the row of the pages, and going back to the board drops what only the list knows",
+      "question": "How does it stand, or which one is it?",
+      "leads": "the board"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Board and List as one capsule beside Give work; on a phone both share one row over the lanes."
+    }
+  },
+  "tabs:WritePoint.kind": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Said, decided, asked or to be done is chosen on the box one writes in, because it decides where the words go",
+      "question": "What kind of word is this?",
+      "leads": "that something was said"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   }
 }

@@ -24,7 +24,7 @@ import { useI18n } from '../../../i18n/index.js';
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.memory.common.${key}`, values);
 const center = useWorkforceApi();
-const list = useWorkforceList((ask, params) => ask('/public-knowledge', params), ['state', 'kind', 'q']);
+const list = useWorkforceList((ask, params) => ask('/public-knowledge', params), ['state', 'kind', 'q'], { among: { state: ['approved', 'proposed', 'refused', 'withdrawn', 'replaced'], kind: COMMON_KINDS } });
 const { rows, meta, filters, set } = list;
 const dialog = useDialog(() => list.resource.load());
 
