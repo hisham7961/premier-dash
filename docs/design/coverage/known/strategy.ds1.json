@@ -1116,7 +1116,38 @@
       "why": "What may be left empty in the form of a new product stands folded under one line that names every one of those fields; one press opens them all, with the same names, hints and answers."
     },
     {
-      "page": "strategy\\.brands$",
+      "page": "strategy\\.assets$",
+      "what": "^\"(حفظ|Save)\" \\(button\\)$",
+      "after": "^(تعديل|Edit)$",
+      "why": "An address opens as a record, and its window of changes has the same fields and the same act. It was opened by hand and seen."
+    },
+    {
+      "page": "strategy\\.assets$",
+      "what": "^\"(إضافة عنوان أو اسم|Add an address or a name)\"$",
+      "why": "The act stands once, at the end of the row of the pages."
+    },
+    {
+      "page": "strategy\\.finds$",
+      "what": "^\"(خيارات أخرى|More filters)\" \\(button\\)$|^\"(قرارك|Your decision)\" \\(choice\\)$",
+      "why": "In a hand the choices of the list open behind one mark beside the search, and the decision is among them. It was opened by hand and seen."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^\"Add\" is \"Add to: .+\" now$",
+      "why": "The act says which part it adds to."
+    },
+    {
+      "page": "strategy\\.rivals$",
+      "what": "^\\S+ \"(آخر قراءة|Last read)\"$",
+      "why": "Every row still says when its pages were last read. The same day also stood beside a change under the word Seen, and stands in the lead now, where the change itself is its name."
+    },
+    {
+      "page": "strategy\\.rivals$",
+      "what": "^100 \"(من والمعروف|of known)\"$",
+      "why": "That the points are out of a hundred is said once, under the drawing of who is nearest; every row said it again beside its own."
+    },
+    {
+      "page": "strategy\\.(brands|assets)$",
       "what": "^\"(مسح الكل|Clear all)\" cannot be pressed now$",
       "why": "Nothing is chosen where the window opens, so there is nothing to clear; it can be pressed as soon as one is."
     },
