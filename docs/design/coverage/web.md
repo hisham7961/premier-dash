@@ -14,16 +14,16 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Steps and wizards | 29 | 0 | 14 | 0 |
 | Outside pages | 20 | 0 | 20 | 20 |
 | Pages of an error | 1 | 0 | 1 | 1 |
-| Files made by an act | 37 | 0 | 37 | 2 |
+| Files made by an act | 37 | 0 | 37 | 3 |
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 233 | 122 | 0 |
 | Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1477 | 853 | 1626 | 5 |
+| Parts | 1478 | 853 | 1626 | 5 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3245 | 1663 | 3427 | 40 |
+| All | 3246 | 1663 | 3427 | 41 |
 
 5 that the release before had and this one has not.
 
@@ -39,8 +39,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Stock and products (`stock`) | 7 | 3 | 3 | 7 |
 | Supply (`supply`) | 10 | 9 | 2 | 17 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 17 | 23 |
-| Legal: audit and closing (`closing`) | 43 | 32 | 81 | 84 |
-| Legal and compliance (`legal`) | 580 | 293 | 712 | 799 |
+| Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
+| Legal and compliance (`legal`) | 580 | 293 | 713 | 799 |
 | Strategy (`strategy`) | 77 | 125 | 130 | 287 |
 | AI workforce and virtual office (`workforce`) | 73 | 109 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 103 | 230 |
@@ -94,7 +94,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:insights/DecisionRows`* | part | in it | |
 | r···j | `web:dashboard` | T1 Command view | `/` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:current/River`, `part:marks/DotField`, `part:marks/Hills`, `part:marks/Twin`* | part | in it | |
-| r···· | `web:statistics` | T2 Analysis | `/statistics` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:statistics` | T2 Analysis | `/statistics` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StatisticsPage.section` | tabs | in it | |
 | | `dialog:records.filters` | dialog | in it | |
 | | `part:StatisticsPanelCard`, `part:layout/Wall`* | part | in it | |
@@ -106,7 +106,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:abc` | T2 Analysis | `/abc` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `filter:AbcPage` | filter | in it | |
 | | `part:abc/FewAndMuch` | part | in it | |
-| r···· | `web:subscriptions` | T2 Analysis | `/subscriptions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:subscriptions` | T2 Analysis | `/subscriptions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:SubscriptionsPage.view` | tabs | in it | |
 | | `part:charts/HeatGrid`* | table | in it | |
 | | `part:marks/Reaches`* | part | in it | |
@@ -331,12 +331,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:legal.closing` | T3 Register | `/legal/closing` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.closing.open.title` | dialog | in it | |
 | | `part:legal/closing/YearOfBooks`* | part | in it | |
-| rs··· | `dialog:legal.audit.finding.ask` | dialog | components/legal/audit/AskDialog.vue, on 2 pages |  |
-| rswk· | `file:ClosingDocument.download` | file | `/api/v1/legal/closing/documents/{document}/download` |  |
+| rs··j | `dialog:legal.audit.finding.ask` | dialog | components/legal/audit/AskDialog.vue, on 2 pages |  |
+| rswkj | `file:ClosingDocument.download` | file | `/api/v1/legal/closing/documents/{document}/download` |  |
 | rswk· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 | rswk· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
-## Legal and compliance (267 lines, 609 surfaces within them)
+## Legal and compliance (267 lines, 610 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -647,7 +647,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/letters/LetterDialog`, `part:legal/letters/LetterRows`* | part | in it | |
 | r···j | `web:legal.controls` | T3 Register | `/legal/controls` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | r···j | `web:legal.technology` | T3 Register | `/legal/technology` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····· | `web:legal.products` | T3 Register | `/legal/products` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.products` | T3 Register | `/legal/products` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| | `part:legal/products/EndsAlong`* | part | in it | |
 | r···j | `web:legal.industries` | T3 Register | `/legal/industries` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.industries.form.recordTitle`, `dialog:legal.industries.form.placeTitle` | dialog | in it | |
 | | `part:legal/industries/ActivityLine`*, `part:legal/industries/ActivityRows`*, `part:legal/industries/PlaceAsks`*, `part:legal/industries/RequirementRows` | part | in it | |

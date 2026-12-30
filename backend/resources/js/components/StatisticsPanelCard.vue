@@ -103,7 +103,7 @@ const donutIsHonest = computed(() => {
  * The great answer is read twice: as it went, and under it the same periods from the highest down. A period that is not over is left out of
  * that order, because it is not comparable with the others.
  */
-const MOST = 6;
+const most = computed(() => (isPhone.value ? 6 : 10));
 const ranked = computed(() => {
     // The measure the picture above it draws: the first that was asked for.
     const only = meta.value?.definitions?.[0];
@@ -113,8 +113,10 @@ const ranked = computed(() => {
 
     return rows.filter((row) => isAvailable(row.metrics?.[only.id]) && Number(row.metrics[only.id].value) >= 0 && !part.has(String(row.bucket).slice(0, 10)))
         .map((row) => ({ key: row.bucket, name: formatBucket(row.bucket, meta.value?.grain ?? props.panel.grain, locale.value), value: row.metrics[only.id].value }))
-        .sort((a, b) => Number(b.value) - Number(a.value)).slice(0, MOST);
+        .sort((a, b) => Number(b.value) - Number(a.value)).slice(0, most.value);
 });
+/** With its periods in order under it the drawing ends in the first window; alone it has the whole piece. */
+const height = computed(() => (!props.leads ? 240 : isPhone.value ? 300 : ranked.value.length > 0 ? 400 : 600));
 const sayRank = (value) => {
     const kind = metricKind(meta.value?.definitions?.[0]);
 
@@ -142,7 +144,7 @@ watch(views, (options) => {
             <button v-for="option in views" :key="option.value" type="button" class="views__item" :aria-pressed="option.value === view ? 'true' : 'false'" @click="view = option.value">{{ option.label }}</button>
         </div>
         <AnalysisView
-            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? (isPhone ? 300 : 600) : 240" :conditions="false"
+            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="height" :conditions="false"
             :loading="state === 'loading'" :state="state" figures :under="title"
             @sort="onSort" @retry="load"
         />

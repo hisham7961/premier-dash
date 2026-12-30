@@ -1,0 +1,21 @@
+{
+  "web:legal.products": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which paper of a product ran out or runs out next, and what is wrong with a product now?",
+      "leads": "The count of papers that ended, over a line each along its days: coral before today, amber after it, every line the way to its file.",
+      "why": "The bare 6, the five equal cells and the table of what expires became one step: the ended and the ending papers drawn on one measure of days, open recalls and reports of harm on coral beside them, and the six products on file among the eighty-five as dots on teal. The grid of markets that read not recorded in nearly every cell is gone: a product names the markets it has a file in, and the rest are named once under the list. Where nothing ends the dots of the products lead in its place, which is what the first day shows."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/products/EndsAlong": {
+        "words": "Drawn new for this page: a paper is its row, its bar and its link at once, so the table under the drawing was not needed; on a phone the bar lies under the name and its day.",
+        "looked": "dl4, stands open in the first window whenever a paper ended or ends within the ninety days: /legal/products?entity=1"
+      }
+    }
+  }
+}

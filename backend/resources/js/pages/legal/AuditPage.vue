@@ -36,10 +36,19 @@ const show = (chosen) => router.replace({ query: { ...route.query, view: chosen 
 
 <template>
   <LegalPage :title="t('legal.audit.title')" :subtitle="t('legal.audit.subtitle')" entity>
-    <div><SegmentedTabs :model-value="view" :options="options" :aria-label="t('legal.audit.show')" @update:model-value="show" /></div>
+    <!-- What is looked at, and over which days: one row, so that the answer begins under it. -->
+    <div class="top"><SegmentedTabs :model-value="view" :options="options" :aria-label="t('legal.audit.show')" @update:model-value="show" /><div id="audit-days" class="top__days" /></div>
 
     <AuditPeriods v-if="view === 'periods'" />
     <OwnChecks v-else-if="ofItsOwn" />
     <AuditBooks v-else :view="view" />
   </LegalPage>
 </template>
+
+<style scoped>
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.top > * { min-width: 0; }
+.top__days { flex: 0 1 23rem; }
+.top__days:empty { display: none; }
+@media (max-width: 899px) { .top__days { flex: 1 1 100%; } }
+</style>
