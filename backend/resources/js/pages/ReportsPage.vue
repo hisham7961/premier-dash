@@ -1107,7 +1107,8 @@ watch(() => filters.analyticsQuery, () => {
 }
 @media (min-width: 1040px) {
     .layout { grid-template-columns: 248px minmax(0, 1fr); }
-    .layout > .rail { position: sticky; top: 12px; }
+    /* It ends within the window it begins in: a list as tall as the window, below the bar, made every report scroll by the height of the bar. */
+    .layout > .rail { position: sticky; top: 12px; max-height: calc(100dvh - 182px); }
 }
 
 /*

@@ -12,6 +12,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
@@ -176,7 +177,7 @@ onMounted(load);
         <PageHeader :title="t('admin.brands.title')" />
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
-        <StateBlock v-else-if="!data" state="loading" :rows="4" />
+        <PageComing v-else-if="!data" state="loading" :wide="8" :rows="[230, 150]" />
         <template v-else>
             <Gripping form="step" :wide="8" :rows="[230, 150]" stacked>
                 <template #lead="{ grips }">
@@ -303,7 +304,7 @@ p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .rules li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-2); }
 .rules__value { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .rules__off { flex-basis: 100%; color: var(--warning-text); }
-@media (min-width: 900px) { .shelf { grid-template-columns: 10rem minmax(0, 1fr) auto; } .shelf--none { grid-template-columns: 10rem minmax(0, 1fr); } .shelf__acts { justify-content: flex-end; max-inline-size: 13rem; } }
+@media (min-width: 900px) { .shelf { grid-template-columns: 10rem minmax(0, 1fr) auto; } .shelf--none { grid-template-columns: 10rem minmax(0, 1fr); } .shelf__acts { justify-content: flex-end; max-inline-size: 17rem; } }
 /* Before there is a brand the open products are the whole drawing, and as large as the piece lets them be. */
 .shelves--alone .shelf { --bead: 40px; grid-template-columns: minmax(0, 1fr); }
 .shelves--alone .shelf__held { font-size: var(--type-3); }

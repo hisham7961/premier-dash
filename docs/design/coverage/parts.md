@@ -851,13 +851,13 @@ A part that only one page uses stands in the line of that page.
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ···k· | `part:access/InSheet` | part | components/access/InSheet.vue, on 4 pages, not reached: no press led to it |  |
-| rs·k· | `part:access/Outlets` | part | components/access/Outlets.vue, on 2 pages |  |
+| rs·kj | `part:access/Outlets` | part | components/access/Outlets.vue, on 2 pages |  |
 | ····· | `part:layout/FoldedLines` | part | components/layout/FoldedLines.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `part:legal/AskOnce` | part | components/legal/AskOnce.vue, on 8 pages, not reached: no press led to it |  |
 | ····· | `part:odoo/AccountHealth` | part | components/odoo/AccountHealth.vue, on 2 pages, not reached: no press led to it |  |
 | ···k· | `part:recovery/AskedOfYou` | part | components/recovery/AskedOfYou.vue, on 2 pages |  |
 | ···k· | `part:recovery/RecoveryLink` | part | components/recovery/RecoveryLink.vue, on 2 pages, not reached: no press led to it |  |
-| rs·k· | `part:recovery/WayBack` | part | components/recovery/WayBack.vue, on 2 pages, not reached: no press led to it |  |
+| rs·kj | `part:recovery/WayBack` | part | components/recovery/WayBack.vue, on 2 pages, not reached: no press led to it |  |
 
 ## Between the centers (876 lines, 0 surfaces within them)
 
@@ -997,11 +997,11 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:frame/PageMap` | part | components/frame/PageMap.vue |  |
 | ····· | `part:frame/PagesRow` | part | components/frame/PagesRow.vue, on 107 pages |  |
 | rs··j | `part:layout/DotCount` | part | components/layout/DotCount.vue, on 50 pages |  |
-| ····· | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 232 pages |  |
+| ····· | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 233 pages |  |
 | ····· | `part:layout/LeadArea` | part | components/layout/LeadArea.vue, on 72 pages |  |
 | ····· | `part:layout/ListAndReading` | part | components/layout/ListAndReading.vue, on 43 pages |  |
 | ····· | `part:layout/NeedsYou` | part | components/layout/NeedsYou.vue, on 39 pages |  |
-| rs··· | `part:layout/PageComing` | part | components/layout/PageComing.vue, on 67 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `part:layout/PageComing` | part | components/layout/PageComing.vue, on 82 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:layout/Piece` | part | components/layout/Piece.vue, on 327 pages |  |
 | ····· | `part:layout/RecordActs` | part | components/layout/RecordActs.vue, on 157 pages, not reached: its page has more to press than one visit presses |  |
 | rs··· | `part:layout/RecordHead` | part | components/layout/RecordHead.vue, on 157 pages |  |
@@ -1014,7 +1014,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:layout/Story` | part | components/layout/Story.vue, on 9 pages |  |
 | rs··j | `part:layout/StoryPart` | part | components/layout/StoryPart.vue, on 9 pages |  |
 | ····· | `part:layout/Tile` | part | components/layout/Tile.vue, on 250 pages |  |
-| ····· | `part:layout/TileGrid` | table | components/layout/TileGrid.vue, on 104 pages |  |
+| ····· | `part:layout/TileGrid` | table | components/layout/TileGrid.vue, on 118 pages |  |
 | ····· | `part:legal/ApprovalDialog` | part | components/legal/ApprovalDialog.vue, on 45 pages |  |
 | ····· | `part:legal/DaysAway` | part | components/legal/DaysAway.vue, on 34 pages |  |
 | rs··· | `part:legal/FactGrid` | table | components/legal/FactGrid.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |

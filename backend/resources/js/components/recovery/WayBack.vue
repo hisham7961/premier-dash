@@ -69,5 +69,6 @@ const points = computed(() => {
 html[dir='rtl'] .back__points div { direction: rtl; }
 .back__points dt { color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .back__points dd { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); }
-@media (max-width: 640px) { .back__points { display: grid; } }
+/* Under each other they are read as lines of the page, from the side the page is read from. */
+@media (max-width: 640px) { .back__points { display: grid; } html[dir='rtl'] .back__points { direction: rtl; } }
 </style>

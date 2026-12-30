@@ -25,6 +25,7 @@
 import { computed, onMounted, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import NoteLine from '../../components/ui/NoteLine.vue';
@@ -167,7 +168,7 @@ onMounted(load);
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
-        <StateBlock v-else-if="!data" state="loading" :rows="3" />
+        <PageComing v-else-if="!data" state="loading" :wide="8" :rows="[200, 100]" />
         <template v-else>
             <Gripping form="step" :wide="8" :rows="[300]">
                 <!-- A drawing for each account, so that a company never appears above another's. -->

@@ -114,7 +114,7 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
 .month__name { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); color: var(--text-2); }
 .month__holds { font-size: var(--type-1); color: var(--text-3); }
 .part__whose { margin: 0; padding: var(--space-2) var(--table-inset, var(--space-5)) 0; color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
-.part + .part { border-block-start: 1px solid var(--line); margin-block-start: var(--space-2); padding-block-start: var(--space-2); }
+.part + .part { margin-block-start: var(--space-4); }
 .month__days, .day__what { margin: 0; padding: 0; list-style: none; }
 .month__days { padding-block-end: var(--space-3); }
 .day { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) var(--table-inset, var(--space-5)); scroll-margin-block-start: var(--space-8); }

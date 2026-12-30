@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 185 | 771 | 291 |
+| Ruled paper (`paper`) | 184 | 771 | 291 |
 | A flow in bands (`flow`) | 38 | 361 | 121 |
 | A heading that states the finding (`finding`) | 60 | 115 | 65 |
-| Any of the three | 283 | 967 of 3418 | 390 |
+| Any of the three | 282 | 967 of 3418 | 390 |
 
 ## Where mending reaches furthest
 
@@ -109,14 +109,14 @@ A place in a shared part goes from every surface at once.
 - flow, `lib/pieces.js:70`: a shape with edges that curve (35 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (39 lines)
 - finding, `pages/AccountKindsPage.vue:184`: "What was said before ({n})" (1 lines)
-- finding, `pages/admin/BenchmarksPage.vue:293`: "No corpus is installed" (1 lines)
-- finding, `pages/admin/BenchmarksPage.vue:294`: "No model is enabled" (1 lines)
+- finding, `pages/admin/BenchmarksPage.vue:295`: "No corpus is installed" (1 lines)
+- finding, `pages/admin/BenchmarksPage.vue:296`: "No model is enabled" (1 lines)
 - finding, `pages/admin/ErrorsPage.vue:283`: "The last {count} times" (1 lines)
-- finding, `pages/admin/PermissionCenterPage.vue:335`: "Companies this person may read" (1 lines)
-- finding, `pages/admin/ReconciliationPage.vue:369`: "The comparison did not begin" (1 lines)
-- finding, `pages/admin/SyncPage.vue:455`: "This account is not synchronised for now" (1 lines)
-- finding, `pages/admin/SyncPage.vue:461`: "Data sets are failing for one reason" (1 lines)
-- finding, `pages/admin/ThresholdsPage.vue:218`: "The order they are asked in" (1 lines)
+- finding, `pages/admin/PermissionCenterPage.vue:337`: "Companies this person may read" (1 lines)
+- finding, `pages/admin/ReconciliationPage.vue:371`: "The comparison did not begin" (1 lines)
+- finding, `pages/admin/SyncPage.vue:456`: "This account is not synchronised for now" (1 lines)
+- finding, `pages/admin/SyncPage.vue:462`: "Data sets are failing for one reason" (1 lines)
+- finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
@@ -174,7 +174,7 @@ Built of the new parts, and not finished:
 - `web:explorer`: paper ×2; first components/AnalysisView.vue:389
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
 - `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:382
-- `web:reports`: paper ×4; first pages/ReportsPage.vue:1145
+- `web:reports`: paper ×4; first pages/ReportsPage.vue:1146
 - `web:dashboards`: paper ×3, flow ×2; first components/AnalysisView.vue:389
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:519
@@ -393,7 +393,7 @@ Built of the new parts, and not finished:
 - `web:legal.technology.module`: finding ×1, paper ×5; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.status`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.discovery`: finding ×1; first pages/legal/DiscoveryPage.vue:105
-- `web:legal.calendar`: paper ×2; first components/legal/calendar/AgendaDays.vue:117
+- `web:legal.calendar`: paper ×1; first components/layout/StoryPart.vue:35
 - `web:legal.settings`: paper ×2; first components/legal/WaitingChanges.vue:62
 - `web:legal.rules`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.sources`: paper ×4; first components/legal/source/DisagreeingRules.vue:69
@@ -520,17 +520,17 @@ And 36 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:admin.permissions`: finding ×1; first pages/admin/PermissionCenterPage.vue:335
+- `web:admin.permissions`: finding ×1; first pages/admin/PermissionCenterPage.vue:337
 - `web:admin.roles`: finding ×1; first components/access/RoleRecord.vue:68
 - `web:admin.companies`: flow ×1; first components/access/Outlets.vue:68
 - `web:admin.odoo`: flow ×1; first components/access/Outlets.vue:68
-- `web:admin.sync`: finding ×2, flow ×1; first pages/admin/SyncPage.vue:455
-- `web:admin.brands`: paper ×1; first pages/admin/BrandsPage.vue:293
-- `web:admin.thresholds`: finding ×1; first pages/admin/ThresholdsPage.vue:218
+- `web:admin.sync`: finding ×2, flow ×1; first pages/admin/SyncPage.vue:456
+- `web:admin.brands`: paper ×1; first pages/admin/BrandsPage.vue:294
+- `web:admin.thresholds`: finding ×1; first pages/admin/ThresholdsPage.vue:220
 - `web:admin.ai`: flow ×1; first components/access/WayThrough.vue:25
-- `web:admin.benchmarks`: finding ×2; first pages/admin/BenchmarksPage.vue:293
+- `web:admin.benchmarks`: finding ×2; first pages/admin/BenchmarksPage.vue:295
 - `web:admin.dataQuality`: paper ×1; first components/access/FiguresTouched.vue:43
-- `web:admin.reconciliation`: finding ×1; first pages/admin/ReconciliationPage.vue:369
+- `web:admin.reconciliation`: finding ×1; first pages/admin/ReconciliationPage.vue:371
 - `web:admin.audit`: paper ×1; first pages/admin/AuditLogPage.vue:217
 - `web:admin.errors`: finding ×1; first pages/admin/ErrorsPage.vue:283
 
