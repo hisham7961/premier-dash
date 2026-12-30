@@ -11,3 +11,7 @@ What to watch:
 - A result is read as a paper: its answer first, what it rests on, taken or sent back under the thumb.
 - An employee is somebody: what they are doing now, what they are good at, what they may not do; no list of thirty fields.
 - OfficeScreen keeps its design, see below; whoever asks for less movement gets the plan, as today. The stop of everything is in reach and asks once.
+
+From the judges of `mw1`:
+- `PlanPainter`, `HouseMark`, `PersonTile`, `ChosenCard`, `QuietWords` and `CountsCard.SignMark` are parts of the office that is drawn. `mine.mjs` counts them to `mw1`, which passed them on: their words, their look and their judge are yours.
+- "The office changed between by hand and by itself" (`workforce.arrange.versions.building.mode`, `….change.mode`) reads badly in English. A better sentence goes into the web's dictionary (`i18n/workforce/`) and the app's alike, with its reason under `renamed`.

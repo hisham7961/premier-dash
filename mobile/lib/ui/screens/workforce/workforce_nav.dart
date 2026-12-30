@@ -5,9 +5,11 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/workforce/workforce_desk.dart';
+import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../center/center_nav.dart';
+import '../center/purposes.dart';
 import '../legal/legal_links.dart';
 import '../named_pages.dart';
 import '../search_screen.dart';
@@ -28,6 +30,7 @@ class WorkforceNav extends StatelessWidget {
     current: entryOfWorkforce(current),
     auth: auth,
     filters: filters,
+    purpose: purposeOf(Strings.of(context), current, under: entryOfWorkforce(current)),
     search: (
       label: 'workforce.shell.search.label',
       page: () => SearchScreen(auth: auth, filters: filters, within: officeSearch(auth, filters)),

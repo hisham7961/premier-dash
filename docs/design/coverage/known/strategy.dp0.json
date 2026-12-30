@@ -1,0 +1,24 @@
+{
+  "reasons": [
+    {
+      "page": "^strategy\\.tower$",
+      "what": "، المركز متوقف عنها\"|, the center is off for it\"",
+      "why": "A company the center is off for could never be ticked. Such companies are named once in the sentence under the choice, and those that can be compared are the boxes over it"
+    },
+    {
+      "page": "^strategy\\.tower$",
+      "what": "\"العروض المحفوظة\" \\(button\\)|\"Saved views\" \\(button\\)",
+      "why": "The views somebody kept are the star at the end of the row of the pages of the center"
+    },
+    {
+      "page": "^strategy\\.tower$",
+      "what": "\"الشركة\" \\(choice\\)|\"Company\" \\(choice\\)",
+      "why": "The company of the center is chosen in the bar over the page, in the capsule that holds the comparison as well"
+    },
+    {
+      "page": "^strategy\\.tower$",
+      "what": "\"مقارنة جنباً إلى جنب\"( \\(button\\)|$)",
+      "why": "The way to the comparison stands in the bar, beside the company, as several companies, their figures side by side, and opens the same sheet"
+    }
+  ]
+}
