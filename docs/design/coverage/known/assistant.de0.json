@@ -46,6 +46,11 @@
             "page": "^notifications$",
             "what": "^14 \"قيمة المخزون",
             "why": "The alert is a sentence of the server, laid beside the release before on 2026-12-30 and the same word for word on both. Its numbers are of the hour it was sent, and the two rounds read other pages of the list."
+        },
+        {
+            "page": "^notifications$",
+            "what": "^(لا يوجد شيء هنا بعد|Nothing here yet|لا جديد\\.|Nothing new\\.)$",
+            "why": "For somebody no alert has reached yet the page says what will come here and shows its outline, and the rules of the alerts stay beside it. There is nothing new is no longer said twice."
         }
     ],
     "faults": [

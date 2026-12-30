@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { keepFound, needs, repeated, takeIn, together } from '../../../../docs/design/coverage.mjs';
 import { closes, keysIn, phone, phoneNames } from '../../../../docs/design/surfaces.mjs';
-import { comparedAll, written } from '../../../../tools/screens/compare.mjs';
+import { comparedAll, explainedHere, written } from '../../../../tools/screens/compare.mjs';
 import { looks, parts, telephones } from '../../../../tools/screens/proof/parts.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
 import { fileName, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
@@ -93,6 +93,13 @@ test('a reason that names the press holds for what that press brought, and for n
     const found = { gone: [{ kind: 'word', what: 'Decisions', by: ['Search the center'] }, { kind: 'word', what: 'Decisions' }, { kind: 'word', what: 'Decisions', by: ['Filters'] }] };
     const { open, told } = explained(found, 'legal', [{ page: 'legal', what: '^Decisions$', after: '^Search the center$', why: 'the records are found by the same search under the names of their registers' }]);
     assert.deepEqual([open.gone.length, told.length], [2, 1]);
+});
+
+test('a reason that names a part of the page holds for what stood under that heading, and for nothing else', () => {
+    const found = { gone: [{ kind: 'act', what: '"Revenue" (button)', in: 'Figures 0/12' }, { kind: 'act', what: '"Run" (button)', in: 'The question' }, { kind: 'act', what: '"Save" (button)' }], changed: [{ kind: 'act', what: '"Orders" is "Orders placed" now', in: 'Figures 0/12' }] };
+    const { open, told } = explainedHere(found, 'explorer', [{ page: '^explorer$', under: '^Figures \\d+/12$', what: '^"[^"]+"', why: 'every figure stands in its group, one group open at a time' }]);
+    assert.deepEqual([open.gone.map(({ what }) => what), open.changed], [['"Run" (button)', '"Save" (button)'], []]);
+    assert.deepEqual(told.map(({ found: kind, what }) => `${kind} ${what}`), ['gone "Revenue" (button)', 'changed "Orders" is "Orders placed" now']);
 });
 
 test('what a page asks for, and what it would send, is compared as well', () => {
