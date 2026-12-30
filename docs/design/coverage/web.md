@@ -6,7 +6,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
 | Rows of tabs | 89 | 30 | 63 | 0 |
-| Dialogs and forms over a page | 713 | 0 | 341 | 1 |
+| Dialogs and forms over a page | 715 | 0 | 343 | 1 |
 | Questions before an act | 153 | 9 | 80 | 0 |
 | Forms in a page | 57 | 22 | 37 | 4 |
 | Filters and searches | 141 | 45 | 104 | 0 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 246 | 130 | 0 |
 | Phone pickers | 0 | 7 | 5 | 0 |
-| Parts | 1669 | 960 | 1803 | 5 |
+| Parts | 1673 | 960 | 1806 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3440 | 1784 | 3610 | 41 |
+| All | 3446 | 1784 | 3615 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -43,7 +43,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal and compliance (`legal`) | 579 | 292 | 766 | 814 |
 | Strategy (`strategy`) | 77 | 135 | 191 | 325 |
 | AI workforce and virtual office (`workforce`) | 72 | 114 | 169 | 268 |
-| Enterprise center (V7) (`enterprise`) | 219 | 72 | 158 | 241 |
+| Enterprise center (V7) (`enterprise`) | 221 | 72 | 162 | 246 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 460 | 3 | 975 | 1439 |
 
@@ -974,7 +974,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 
-## Enterprise center (V7) (108 lines, 187 surfaces within them)
+## Enterprise center (V7) (110 lines, 188 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1014,7 +1014,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.procedure` | T5 Record | `/enterprise/excellence/procedures/:procedure`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.keep.aboutTitle`*, `dialog:enterprise.keep.endProcedureTitle`* | dialog | in it | |
 | | `part:enterprise/keep/HowFollowed`*, `part:enterprise/keep/WhatItSays`* | part | in it | |
-| ····· | `web:enterprise.experiment` | T5 Record | `/enterprise/marketing/experiments/:experiment`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.experiment` | T5 Record | `/enterprise/marketing/experiments/:experiment`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `part:enterprise/marketing/GroupsOfTrial`* | part | in it | |
 | ····· | `web:enterprise.project_plan` | T5 Record | `/enterprise/technology/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:PlanPage.endTitle`* | question | in it | |
 | | `dialog:PlanPage.seenTitle`* | dialog | in it | |
@@ -1059,7 +1060,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.things_we_need` | T4 Work queue | `/enterprise/excellence/hangs-on` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.keep.addTitle`*, `dialog:enterprise.keep.changeTitle`, `dialog:enterprise.keep.tieTitle`, `dialog:enterprise.keep.riskTitle`* | dialog | in it | |
 | ····· | `web:enterprise.plans` | T3 Register | `/enterprise/excellence/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:enterprise.experiments` | T3 Register | `/enterprise/marketing/experiments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.experiments` | T3 Register | `/enterprise/marketing/experiments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.creative_themes` | T3 Register | `/enterprise/marketing/themes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.marketing.themes.say` | dialog | in it | |
 | ····· | `web:enterprise.processes` | T3 Register | `/enterprise/excellence/processes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1155,9 +1156,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:enterprise.keep.planTitle` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
 | ····· | `dialog:enterprise.keep.changeDraft` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
 | ····· | `dialog:enterprise.terms.changeTitle` | dialog | components/enterprise/terms/useTermForm.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:useExperimentActs.step` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
-| ····· | `dialog:enterprise.marketing.write.title` | dialog | composables/useExperimentActs.js, on 2 pages |  |
-| ····· | `dialog:enterprise.marketing.change.title` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: no press led to it |  |
+| rs··· | `dialog:useExperimentActs.step@useExperimentActs` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
+| rs··· | `dialog:useExperimentActs.step@useExperimentActs~2` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
+| rs··· | `dialog:enterprise.marketing.write.title` | dialog | composables/useExperimentActs.js, on 2 pages |  |
+| rs··· | `dialog:enterprise.marketing.change.title` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: no press led to it |  |
+| rs··· | `dialog:useExperimentActs.change` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:useMoneyActs.ask` | dialog | composables/useMoneyActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:useMoneyActs.answer@useMoneyActs` | dialog | composables/useMoneyActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:useMoneyActs.answer@useMoneyActs~2` | dialog | composables/useMoneyActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
@@ -1602,7 +1605,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ·s··j | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | rs··j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
 | ····j | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
-| ·s··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 239 pages |  |
+| ·s··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 238 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages |  |
 | ····j | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
