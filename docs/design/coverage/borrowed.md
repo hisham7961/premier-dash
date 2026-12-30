@@ -114,7 +114,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:451`: "This account is not synchronised for now" (1 lines)
 - finding, `pages/admin/SyncPage.vue:457`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:203`: "The order they are asked in" (1 lines)
-- finding, `pages/legal/DiscoveryPage.vue:108`: "Nobody can say yet" (1 lines)
+- finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
 - finding, `pages/legal/PricingFilesPage.vue:65`: "Files nobody has approved" (1 lines)
@@ -376,7 +376,7 @@ Built of the new parts, and not finished:
 - `web:legal.controls.module`: finding ×1, paper ×5; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.technology.module`: finding ×1, paper ×5; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.status`: paper ×1; first components/layout/LeadArea.vue:132
-- `web:legal.discovery`: finding ×1; first pages/legal/DiscoveryPage.vue:108
+- `web:legal.discovery`: finding ×1; first pages/legal/DiscoveryPage.vue:105
 - `web:legal.calendar`: paper ×2; first components/legal/calendar/AgendaDays.vue:117
 - `web:legal.settings`: paper ×2; first components/legal/WaitingChanges.vue:62
 - `web:legal.rules`: paper ×1; first components/layout/LeadArea.vue:132
