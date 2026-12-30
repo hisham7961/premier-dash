@@ -63,7 +63,7 @@ const facts = computed(() => [
 ]);
 
 /** What the reader came for: what was chosen, or why the question is asked at all. */
-const lead = computed(() => (chosen.value ? { label: t('strategy.board.options.chosen'), says: chosen.value } : props.one.why ? { label: word('why'), says: props.one.why } : { label: word('standing'), says: props.mayPrepare && !props.one.version ? word('writeFirst') : sentenceOf(props.one.state_name, locale.value) }));
+const lead = computed(() => (chosen.value ? { label: t('strategy.board.options.chosen'), says: chosen.value } : props.one.why ? { label: word('why'), says: props.one.why } : { label: word('standing'), says: props.mayPrepare && !props.one.version ? word('writeFirst') : t('strategy.board.version.notChosen') }));
 
 const approval = computed(() => (props.one.state === 'awaiting_approval' && props.one.version?.approval_id ? { id: props.one.version.approval_id, status: 'pending' } : null));
 const acts = computed(() => {

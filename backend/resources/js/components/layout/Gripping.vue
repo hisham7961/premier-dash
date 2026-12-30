@@ -85,6 +85,8 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
  * well, so the corner is cut from the box and not from the drawing alone, round where the drawing is round. Nothing else of it is cut, neither its shade nor what
  * opens out of it.
  */
+/* A menu that opens out of a piece lies over the pieces after it. */
+.gripping > div:has(.drop__panel) { position: relative; z-index: 2; }
 .is-gripping > .gripping__beside:has(+ .gripping__lead) { position: relative; z-index: 1; }
 .is-gripping.gripping--step > .gripping__beside:not(:has([aria-expanded='true'])) { --far: 2000px; --in: calc(var(--reach) - 5px); --under: 87px; clip-path: polygon(calc(-1 * var(--far)) calc(-1 * var(--far)), calc(100% + var(--far)) calc(-1 * var(--far)), calc(100% + var(--far)) calc(100% + var(--far)), calc(-1 * var(--far)) calc(100% + var(--far)), calc(-1 * var(--far)) 100%, calc(var(--in)) 100%, calc(var(--in)) calc(var(--under) + 28px), calc(var(--in) - 28px) var(--under), calc(-1 * var(--far)) var(--under)); }
 [dir='rtl'] .is-gripping.gripping--step > .gripping__beside:not(:has([aria-expanded='true'])) { clip-path: polygon(calc(100% - (-1 * var(--far))) calc(-1 * var(--far)), calc(100% - (100% + var(--far))) calc(-1 * var(--far)), calc(100% - (100% + var(--far))) calc(100% + var(--far)), calc(100% - (-1 * var(--far))) calc(100% + var(--far)), calc(100% - (-1 * var(--far))) 100%, calc(100% - (var(--in))) 100%, calc(100% - (var(--in))) calc(var(--under) + 28px), calc(100% - (var(--in) - 28px)) var(--under), calc(100% - (-1 * var(--far))) var(--under)); }

@@ -21,7 +21,7 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.office.waiting.${key}`, values);
 const day = (value) => formatDate(value, locale.value);
-const rows = computed(() => props.waiting.first.slice(0, 4).map((one, at) => {
+const rows = computed(() => props.waiting.first.map((one, at) => {
     const [title, grave] = [sentenceOf(one.title, locale.value), one.severity ? t(`strategy.parts.severity.${one.severity}`) : null];
     const others = one.is_theirs === false ? word('others') : null;
 

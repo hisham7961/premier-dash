@@ -60,7 +60,7 @@ const open = computed(() => answers.value.find(({ key }) => key === chosen.value
 .answers__asks { display: grid; gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
 @media (max-width: 719px) { .answers__asks { grid-template-columns: 1fr 1fr; } }
 .answers__asks button { display: grid; align-content: center; gap: var(--space-1); inline-size: 100%; block-size: 100%; min-block-size: 52px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--corner-inner); background: transparent; color: var(--text-2); font: inherit; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-word); text-align: start; cursor: pointer; }
-.answers__asks small { font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-3); }
+.answers__asks small { font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-2); }
 .answers__asks button:hover, .answers__asks button[aria-pressed='true'] { background: var(--control); color: var(--text); }
 .answers__asks button[aria-pressed='true'] { font-weight: var(--weight-lead); background: var(--control-lit, var(--control)); }
 .answer { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
