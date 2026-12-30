@@ -9,6 +9,7 @@ import { useRoute, useRouter } from 'vue-router';
 import ApproversPart from '../../../components/workforce/studio/ApproversPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ProposalsPart from '../../../components/workforce/studio/ProposalsPart.vue';
 import RoundWay from '../../../components/layout/RoundWay.vue';
@@ -32,6 +33,8 @@ const resource = useWorkforceResource((ask) => ask('/studio'));
 const now = computed(() => resource.data.value?.data ?? null);
 const begins = computed(() => now.value?.may.includes('begin') ?? false);
 
+/** Nobody stands at a stage and nobody is held, and the office has written no template: there is no way to draw yet. */
+const isBare = computed(() => now.value !== null && now.value.templates === 0 && held.value.length === 0 && now.value.stages.every(({ count }) => count === 0));
 const held = computed(() => (now.value?.held ?? []).filter(({ count }) => count > 0));
 
 /** What somebody at work does is changed by a new version, which is tested and approved like the first. */
@@ -78,7 +81,12 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) {
 
     <div class="parts">
       <WorkforceRegion :title="word('waits')" plain quiet :resource="resource" :rows="6">
-        <Gripping form="bay" :wide="4" :reach="64" :rows="[260, 120]">
+        <!-- Before the first one the four stages are a sentence with the act that begins them, and who approves stands under it. -->
+        <div v-if="isBare" class="parts">
+          <NothingYet leads :text="word('new.nobodyOnTheWay')" :means="`${word('none.draft')} ${word('new.wayMeans')}`" />
+          <ApproversPart />
+        </div>
+        <Gripping v-else form="bay" :wide="4" :reach="64" :rows="[260, 120]">
           <template #lead="{ grips }">
             <StageRoad :title="word('waits')" :stages="now.stages" :grips="grips">
               <template v-if="held.length > 0" #default><template v-for="one in held" :key="one.state">{{ tn(`workforce.studio.held.${one.state}`, one.count) }}{{ ' ' }}</template><OpenableLink to="/workforce/employees">{{ word('held.open') }}</OpenableLink></template>

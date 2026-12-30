@@ -3,6 +3,7 @@
 import { computed, ref } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import EvidenceDialog from '../EvidenceDialog.vue';
+import FilterBar from '../../legal/FilterBar.vue';
 import RowList from '../../legal/RowList.vue';
 import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
@@ -39,7 +40,7 @@ defineExpose({ load: list.resource.load });
 <template>
   <CenterRegion :title="word('title')" :subtitle="word('subtitle')" :resource="list.resource" :withheld="(answer) => answer.meta.withheld">
     <template v-if="mayEnter" #actions><UiButton size="sm" @click="$emit('enter', list.filters.value.topic || null)">{{ word('enter') }}</UiButton></template>
-    <UiField class="topic" :label="word('topic')" for-id="market-topic"><UiSelect id="market-topic" :options="options" :model-value="list.filters.value.topic" @update:model-value="list.set({ topic: $event })" /></UiField>
+    <FilterBar v-if="rows.length > 1 || list.isNarrowed.value" class="topic"><UiField :label="word('topic')" for-id="market-topic"><UiSelect id="market-topic" :options="options" :model-value="list.filters.value.topic" @update:model-value="list.set({ topic: $event })" /></UiField></FilterBar>
     <RowList v-if="rows.length > 0" :rows="rows">
       <template #acts="{ row }">
         <UiButton size="sm" variant="ghost" :aria-label="t('strategy.parts.evidence.openOf', { what: row.name })" @click="opened = { path: `/markets/${market}/facts/${row.key}/evidence`, what: row.name }">{{ t('strategy.parts.evidence.open') }}</UiButton>
@@ -53,6 +54,6 @@ defineExpose({ load: list.resource.load });
 </template>
 
 <style scoped>
-.topic { max-width: 18rem; margin-block-end: var(--space-2); }
+.topic { margin-block-end: var(--space-2); }
 .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

@@ -9,6 +9,7 @@ export default {
     closed: { one: '1 process is not shown: its records are not open to you.', other: '{n} processes are not shown: their records are not open to you.' },
     bring: 'Bring in a log as a file', notThere: 'This process is not among those of this company that are open to you.', showFirst: 'Show the first one',
     agreedOn: 'What is agreed', toldSay: 'The steps come from a log. What was never agreed is only described, and never judged.', recordsSay: 'The steps are those your own records show. What can be agreed is how long they may take.',
+    unwritten: 'It has no target and no open thought either: what it comes to is shown alone until one is written.', whoWrites: 'Whoever may improve the processes writes them.',
     nothingAgreed: 'Nothing is agreed on this process. It is described as it runs, and nothing in it counts as late.', proposed: 'Proposed', waitsFor: 'It waits for a second person.',
     proposedBy: 'Proposed by {by}, {day}', byBoth: 'Proposed by {by}, approved by {also}, {day}', before: { one: '1 earlier version', other: '{n} earlier versions' },
     howItRuns: 'How this process runs',

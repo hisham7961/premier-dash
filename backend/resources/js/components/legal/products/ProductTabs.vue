@@ -1,5 +1,5 @@
 <script setup>
-/* The pages about products and their markets. */
+/* The pages about products and their markets. What narrows the list of one of them stands in the same row, in the slot. */
 import { computed } from 'vue';
 import ModuleTabs from '../ModuleTabs.vue';
 import { useI18n } from '../../../i18n/index.js';
@@ -14,5 +14,5 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <ModuleTabs :tabs="tabs" :label="t('legal.products.title')" />
+  <ModuleTabs :tabs="tabs" :label="t('legal.products.title')"><template v-if="$slots.default" #default><slot /></template></ModuleTabs>
 </template>

@@ -19,7 +19,7 @@
 :root { --ground-violet: var(--violet-from); --ground-azure: var(--azure-from); --foot-amber: #1f1200; --foot-teal: #00201b; --foot-aqua: #00201b; --foot-sky: #001a2b; --foot-lime: #0d1000; }
 :root[data-theme='light'] { --ground-graphite: var(--graphite-deep); --foot-amber: #ffffff; --foot-teal: #ffffff; --foot-aqua: #ffffff; --foot-sky: #ffffff; }
 .drawn, .marks {
-    --a: var(--hue-lit, var(--center-a, var(--violet-lit))); --b: var(--hue, var(--center-b, var(--violet-hue))); --c: var(--hue-deep, color-mix(in oklab, var(--b) 68%, black)); --foot: #ffffff; --ink-b: var(--center-on, #ffffff); 
+    --a: var(--hue-lit, var(--center-a, var(--violet-lit))); --b: var(--hue, var(--center-b, var(--violet-hue))); --c: var(--hue-deep, color-mix(in srgb, var(--b) 68%, black)); --foot: #ffffff; --ink-b: var(--center-on, #ffffff); 
     --behind: var(--fill-b, var(--tile));
     --shade: color-mix(in srgb, var(--scrim) 40%, transparent);
     /* What nobody knows. What is ahead leans the same way in the hue of its own mark (`mk is-ahead`). */

@@ -215,7 +215,8 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
     .state--whole > .state__over { inset-block-start: var(--space-3); inset-inline-start: var(--space-5); font-size: var(--type-1); }
     .state--whole > .state__title, .state--whole > .state__title--long { max-inline-size: none; font-size: var(--type-5); }
     .state--whole > .state__body { font-size: var(--type-2); }
-.state--whole > .state__icon { max-inline-size: 420px; justify-self: center; }
+    .state--whole > .state__icon { align-self: stretch; max-inline-size: 420px; margin-block-start: var(--space-4); justify-self: center; }
+    .state--whole > .state__icon > :deep(svg) { block-size: 100%; }
     .state--whole > .state__shape { margin-inline: calc(-1 * var(--space-5)); padding-inline: var(--space-5); }
 }
 .stateblock:not(.state--line, .state--whole) > .state__acts > :deep(.btn) { margin-block-start: var(--space-3); }

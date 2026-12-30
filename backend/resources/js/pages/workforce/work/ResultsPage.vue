@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import ResultRow from '../../../components/workforce/work/ResultRow.vue';
@@ -43,7 +44,9 @@ const usual = computed(() => { const [most] = [...Map.groupBy(rows.value, ({ sta
 
 <template>
   <WorkforcePage :title="t('workforce.work.pages.results')" :subtitle="word('subtitle')">
-    <Register :label="word('title')" :noun="word('title')" :held="meta?.total ?? null" opening="band">
+    <!-- Before the first result nothing is counted and nothing narrowed: the way to one is to give work. -->
+    <NothingYet v-if="list.isFirst.value" shape="rows" :text="word('none')"><OpenableLink to="/workforce/work">{{ t('workforce.work.result.toWork') }}</OpenableLink></NothingYet>
+    <Register v-else :label="word('title')" :noun="word('title')" :held="meta?.total ?? null" opening="band">
       <template #bar>
         <FilterBar :hidden="['form', 'from', 'to'].filter((name) => filters[name] !== '').length">
           <SearchField id="results-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />

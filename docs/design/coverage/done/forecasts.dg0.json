@@ -1,4 +1,76 @@
 {
+  "file:Budget.export": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "How does each budget stand against what the records say, for a month and at the end of the year?",
+      "leads": "One row for each budget and period: the company, what is budgeted and for whom, then the plan beside the actual and the variance.",
+      "why": "A plan and a record stand side by side in it, so the head of each column says which of the two it is, and the notes say that the plan was never booked, that the end of the year is an estimate at an even pace, and that an empty cell is not nought."
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "words": "dg0, 2026-12-30, opened in both languages beside the one of the release before; the pace of a budget is written as the code on_track in the Arabic file too, as it was."
+    },
+    "whole": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "words": "Compared with the release before for the second company over thirty days: the CSV and the words of the PDF are the same in Arabic and in English, 20 columns, the notes and the currency included."
+    },
+    "works": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "words": "All three kinds were made and downloaded in both languages and opened: one sheet A1 to T12, one page of PDF, the same figures in each. The first company's file is held by the policy of its ledger and says who may release it."
+    }
+  },
+  "file:Reorder.export": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What should be ordered, how much, by when, and what does that rest on, for whoever orders outside this product?",
+      "leads": "One row for each product, the company and the product first and its risk beside them; the explanation of the figure closes the row.",
+      "why": "It is handed to a buyer or put into another program, so it stays a plain table: it says at its head that it is a recommendation and no order, that nothing was written to Odoo, and how many products could not be sized and why they are still listed."
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "words": "dg0, 2026-12-30: the PDF in both languages beside that of the release before; in English the risk stands as the code not_assessable where Arabic has words, as it did before."
+    },
+    "whole": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "words": "Nothing was taken out: the CSV and the words of the PDF, in Arabic and in English, are the same letter for letter as those of the release before for the same six products of the second company, all 32 columns and all notes."
+    },
+    "works": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "words": "Asked through its own address as the owner in CSV, XLSX and PDF, each in both languages, downloaded and opened: 6 rows, one sheet, one page of PDF from the right in Arabic. For the first company the policy on files with an incomplete ledger held it, as it should."
+    }
+  },
+  "file:WhatIf.export": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "How do several kept suppositions about the books compare, line by line, with what was measured?",
+      "leads": "One row for each kept scenario: its name, who kept it, its days and what it supposes, then each figure measured, simulated and changed beside each other.",
+      "why": "The danger of such a file is that a supposed figure is taken for one of the books, so every column says measured or simulated in its own head and the first note says that only the measured ones are figures of accounting."
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "words": "dg0, 2026-12-30: the PDF in Arabic from the right and in English, one page each, opened beside each other, and the CSV read."
+    },
+    "whole": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "words": "The code that writes it, its words and its columns are those of the release before without a difference, found by comparing both trees; no file was made there, because that would have kept scenarios in the world everybody compares with."
+    },
+    "works": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "words": "Two scenarios were kept for the second company, a price up by a tenth and expenses down by a twentieth, and compared: CSV, XLSX and PDF in both languages, 27 columns, two rows, the change of the first being exactly a tenth of the revenue. Both were deleted afterwards."
+    }
+  },
   "web:budgets": {
     "rethought": {
       "by": "dg0",
@@ -84,13 +156,41 @@
     "rethought": {
       "by": "dg0",
       "on": "2026-12-30",
-      "question": "What would be left of the profit if a price, a cost or the volume moved?",
-      "leads": "Before anything is tried a board of the levers, two steps down and two up for each; then the profit of the scenario over a drawing from where each line stood to where it would stand",
-      "why": "The page opened on one sentence in an empty black piece with the levers beside it; the levers themselves are now the first drawing and one press on a step gives the answer, where it took a choice, a number and a press; typing another number or joining several stands beside the answer; what is tried is chosen in the bar and took a row before"
+      "question": "What would happen to the profit, or to a question of the business, if a few values were different?",
+      "leads": "The books: the profit as it would be, or before anything is tried the five levers. A question of the business: before a try the question with its levers on black, after it the middle case as the figure on black with the careful to the hopeful case drawn beneath. A kept scenario: its deciding figure in a head of its own hue, with what came of it against it.",
+      "why": "A supposed figure is worth only its distance from what is known, so each answer is one figure drawn between its outer cases, and the form that made it stands beside it filled as it was: one value is changed and tried again without leaving the answer. Each account, supplier or company has a piece of its own with the bar of its share, and values nobody has to say are put away under their names. The page was twice to six times as long before, most of it explanations, which open now from the word that says how sure a value is."
     },
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:AskTheBusiness.choice.value": "By account or by campaign: two or three ways to look at the same money stand as a switch in the piece of the question, more of them as a field, for a choice of the question changes every lever under it.",
+      "dialog:enterprise.whatif.keepTitle": {
+        "words": "Its name, what it is for and who may see it, and the sentence that it stays as it is now even when the figures behind it change later: that is the one thing to know before keeping an answer.",
+        "looked": "dg0, at 1440 in English in the dark, by pressing Keep it on a tried advertising budget of company 1"
+      },
+      "dialog:enterprise.whatif.board": {
+        "words": "One sentence says who will see it, the board and everybody who may see what it rests on, over two buttons of which the act names itself and leads.",
+        "looked": "dg0, at 1440 in English in the light, by pressing Lay before the board on a kept scenario, and closed without sending"
+      },
+      "dialog:enterprise.whatif.forget": "That it goes for good and what a decision says of it stays, over a red act; on a phone it comes up as a sheet under the thumb.",
+      "filter:BusinessQuestions": "Which of the eight questions is asked is a choice of the whole page and stands in the bar beside the company and the days; it names the question of a kept scenario too while one is open.",
+      "part:enterprise/whatif/AskTheBusiness": "The question and its answer are one page: the form leads until something is tried, then moves beside the answer and keeps what was typed. Where the answer is not known it is two lines, and the form that lacks a value keeps the width. The one lime act is Try it.",
+      "part:enterprise/whatif/CaseBlocks": {
+        "words": "What the server says beside the figure in the order it is needed: the tables whole, the sentences two by two, and every assumption folded, for it is looked up and not read.",
+        "looked": "dg0, under tried questions of advertising, supply, cash and the group, in both languages, on a desk and a phone"
+      },
+      "part:enterprise/whatif/CasesDrawn": {
+        "words": "From the careful to the hopeful case a bar with a stroke at the middle one, only for lines of the unit and near the size of the figure that decides, since a debt of millions beside it made strokes of all; what came is a dot on the same scale.",
+        "looked": "dg0, on black after a try and on violet in the kept scenario Majlis at half, light and dark"
+      },
+      "part:enterprise/whatif/KeptScenario": {
+        "words": "A record like every other one: its name, its days and whose it is, its figure, and against it what came and whether that lies within the cases. Trying another from it is its main act, the other three are quiet.",
+        "looked": "dg0, a kept scenario whose days are over, at 1440 in both themes and at 390 in Arabic"
+      },
+      "part:enterprise/whatif/KeptScenarios": "They stand under the question and never before it, a name with the question and its days, two or three beside each other where there is room; where none is kept it is one line and no empty frame.",
+      "part:enterprise/whatif/LeverRows": "A lever is one line, its name, what it is now and a field in its unit; the first is what the part is about and is written large. Beside an answer only that one, those tried and those that have to be said stay open."
     }
   }
 }

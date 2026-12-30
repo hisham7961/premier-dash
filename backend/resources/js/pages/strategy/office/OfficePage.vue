@@ -52,7 +52,7 @@ const open = () => run(async () => {
   <StrategyPage :title="t('strategy.office.pages.office')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="6">
       <div class="office">
-        <MeetingRoom v-if="chosen !== null" :id="chosen" @ended="read.load()" @leave="set({ meeting: null })"><Tile v-if="earlier.length > 0" :title="word('earlier')" :wide="4"><RowList bare :rows="earlier" /></Tile></MeetingRoom>
+        <MeetingRoom v-if="chosen !== null" :id="chosen" @ended="read.load()" @leave="set({ meeting: null })"><Tile v-if="earlier.length > 0" :title="word('earlier')" :wide="5"><RowList bare :rows="earlier" /></Tile></MeetingRoom>
         <!-- Nobody met yet: the way in is all there is, and it has the window. -->
       <StateBlock v-if="meetings.length === 0" state="empty" shape="reading" :title="word('start')" :body="word('startBody')" :retryable="false">
         <form class="start" @submit.prevent="open">

@@ -65,7 +65,7 @@ const showAll = () => set({ part: null, from: null, who: null, q: null });
       </FilterBar>
     </template>
     <ResourceState :resource="resource" :rows="8">
-      <NothingYet v-if="rows.length === 0" :text="isNarrowed ? word('none') : t('workforce.work.board.nothingSays')"><UiButton v-if="isNarrowed" size="sm" @click="showAll">{{ word('showAll') }}</UiButton></NothingYet>
+      <NothingYet v-if="rows.length === 0" :text="isNarrowed ? word('none') : `${t('workforce.work.board.nothing')}. ${t('workforce.work.board.nothingSays')}`"><UiButton v-if="isNarrowed" size="sm" @click="showAll">{{ word('showAll') }}</UiButton></NothingYet>
       <LineRows v-else :label="word('title')"><WorkRow v-for="row in rows" :key="row.id" :row="row" :usual="usual?.is(row) ? { stage: true } : null" /></LineRows>
       <p v-if="usual" class="usual">{{ t(`workforce.ops.list.${usual.isAll ? 'eachIs' : 'mostAre'}`) }} <StateMark :of="usual.of" :state="usual.stage" /></p>
     </ResourceState>

@@ -12,6 +12,7 @@ import FoundBlock from './blocks/FoundBlock.vue';
 import FunnelBlock from './blocks/FunnelBlock.vue';
 import LeadsBlock from './blocks/LeadsBlock.vue';
 import NothingYet from '../legal/NothingYet.vue';
+import NoughtsBlock from './blocks/NoughtsBlock.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import PathsBlock from './blocks/PathsBlock.vue';
 import SaidBlock from './blocks/SaidBlock.vue';
@@ -29,7 +30,7 @@ import { useI18n } from '../../i18n/index.js';
 /** Those with a picture bring the library that draws it. A page without one does not wait for it. */
 const later = (loader) => defineAsyncComponent({ loader, loadingComponent: () => h(StateBlock, { state: 'loading' }), delay: 0 });
 const KINDS = {
-    figures: FiguresBlock, bars: BarsBlock, shares: SharesBlock, funnel: FunnelBlock, table: TableBlock, cohorts: CohortsBlock,
+    figures: FiguresBlock, noughts: NoughtsBlock, bars: BarsBlock, shares: SharesBlock, funnel: FunnelBlock, table: TableBlock, cohorts: CohortsBlock,
     paths: PathsBlock, beside: BesideBlock, timeline: TimelineBlock, found: FoundBlock, said: SaidBlock, trust: TrustBlock, leads: LeadsBlock,
     course: later(() => import('./blocks/CourseBlock.vue')),
     steps: later(() => import('./blocks/StepsBlock.vue')),

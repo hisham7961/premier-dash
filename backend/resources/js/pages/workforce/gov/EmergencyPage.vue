@@ -79,7 +79,7 @@ function turn(one) {
   <WorkforcePage :title="t('workforce.gov.pages.emergency')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="6">
       <div v-if="now" class="parts">
-        <WorkforceRegion :title="word('standing')" :is-empty="() => standing.length === 0" :empty="word('nothingRests')">
+        <WorkforceRegion :title="word('standing')" :quiet="standing.length === 0" :is-empty="() => standing.length === 0" :empty="word('nothingRests')">
           <ul class="rows"><HoldRow v-for="one in standing" :key="one.id" :hold="one" @lift="lift(one)" /></ul>
         </WorkforceRegion>
         <PutToRest v-if="now.may.length > 0" :may="now.may" :standing="now.standing" @put="put" />

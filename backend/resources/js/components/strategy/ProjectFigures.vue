@@ -33,8 +33,11 @@ const month = (metric) => (metric?.meta?.month ? formatBucket(metric.meta.month,
 
 const things = computed(() => cases.value.map((key) => ({ key, name: word(`cases.${key}`), note: props.figures.cases[key].case?.why ?? null })));
 const hasFigure = (metric) => isAvailable(metric) || isRange(metric);
-/** A figure that no case has is said once on a phone; why stands beneath. */
-const lines = computed(() => LINES.filter(([key]) => cases.value.some((one) => figureOf(one, key))).map(([key, kind]) => ({ key, kind, label: word(`figures.${key}`), none: cases.value.some((one) => hasFigure(figureOf(one, key))) ? null : { keys: cases.value, says: t('metric.unavailable') }, note: ['net_cash', 'lowest_cash', 'npv'].includes(key) ? word(`figures.${key}Note`) : null })));
+const asked = computed(() => LINES.filter(([key]) => cases.value.some((one) => figureOf(one, key))));
+/** What tells the cases apart is the grid. A figure that no case has leaves it: its name is said once beneath, with the reason. */
+const isKnown = ([key]) => cases.value.some((one) => hasFigure(figureOf(one, key)));
+const lines = computed(() => asked.value.filter(isKnown).map(([key, kind]) => ({ key, kind, label: word(`figures.${key}`), note: ['net_cash', 'lowest_cash', 'npv'].includes(key) ? word(`figures.${key}Note`) : null })));
+const unknown = computed(() => asked.value.filter((one) => !isKnown(one)).map(([key]) => word(`figures.${key}`)));
 
 /** Said once beneath, whichever cases it is true of. */
 const notes = computed(() => {
@@ -46,6 +49,7 @@ const notes = computed(() => {
         rests ? word('rests', { of: formatList(Object.entries(rests).map(([basis, count]) => `${word(`bases.${basis}`)} ${number(count)}`), locale.value) }) : null,
         rate ? word('rate', { percent: formatPercent(rate.percent, { locale: locale.value, decimals: Number(rate.percent) % 1 === 0 ? 0 : 2 }), source: rate.source ?? word('noSource') }) : word('noRate'),
         rates.length > 0 ? word('ratesOf', { day: formatDate(rates[0].on ?? start, locale.value) }) : null,
+        unknown.value.length > 0 ? t('strategy.parts.compare.unknown', { what: formatList(unknown.value, locale.value) }) : null,
         ...why,
         ...nought.map((one) => inLocale(one, 'said', locale.value)),
         props.figures.cases_in_order === false ? word('notInOrder') : null,
