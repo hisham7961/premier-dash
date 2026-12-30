@@ -1990,6 +1990,7 @@
 {"id":"part:frame/EntranceFrame","kind":"part","name":"EntranceFrame","file":"components/frame/EntranceFrame.vue","center":"entrance","why":"its page was not opened","met":false,"on":["login","password","unreached"]},
 {"id":"part:frame/HouseMark","kind":"part","name":"HouseMark","file":"components/frame/HouseMark.vue","center":"entrance","on":["login","password","unreached"]},
 {"id":"part:frame/InBar","kind":"part","name":"InBar","file":"components/frame/InBar.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":423},
+{"id":"part:frame/KeptMark","kind":"part","name":"KeptMark","file":"components/frame/KeptMark.vue","center":"shared","why":"it is no part of a page","met":false},
 {"id":"part:frame/PageAbout","kind":"part","name":"PageAbout","file":"components/frame/PageAbout.vue","center":"shared","onPages":415},
 {"id":"part:frame/PageMap","kind":"part","name":"PageMap","file":"components/frame/PageMap.vue","center":"shared"},
 {"id":"part:frame/PagesRow","kind":"part","name":"PagesRow","file":"components/frame/PagesRow.vue","center":"shared","onPages":107},
