@@ -1,16 +1,19 @@
 <script setup>
 /*
- * What is in view in the center, in one line above every page: the office, what the page is narrowed to,
+ * What is in view in the center, in the command bar over every page: the office, what the page is narrowed to,
  * which way it is read, and the views somebody saved. It offers only what the page being read follows.
  */
 import { computed, ref, useId, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import BarField from '../frame/BarField.vue';
+import InBar from '../frame/InBar.vue';
 import KeptViews from './KeptViews.vue';
 import OfficeSheet from './OfficeSheet.vue';
 import SegmentedTabs from '../SegmentedTabs.vue';
+import UiIcon from '../UiIcon.vue';
 import UiSelect from '../UiSelect.vue';
 import { workforce as api } from '../../api/workforce.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { asWritten, comma, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { VIEWS, leavingAnOffice } from '../../lib/workforce/filters.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -100,60 +103,30 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 </script>
 
 <template>
-  <section class="bar" :class="{ 'bar--wide': page.drawn }" :aria-label="word('label')">
-    <div v-if="isAboutAnOffice" class="bar__one">
-      <div class="bar__pill"><label :for="officeId">{{ word('office') }}</label><UiSelect :id="officeId" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" /><span aria-hidden="true" class="bar__caret bar__caret--over" /></div>
-      <p v-if="isGroup" class="bar__what">{{ word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) }}</p>
-    </div>
-    <div v-if="takes.length > 0" class="bar__one bar__pill">
-      <label :for="shownId">{{ word('shownFor') }}</label>
-      <button :id="shownId" type="button" class="bar__open" aria-haspopup="dialog" :title="word('change')" @click="narrowing = true">
-        <span class="bar__words"><template v-for="(one, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ one }}</bdi></template></span>
-        <span aria-hidden="true" class="bar__caret" />
+  <section class="office" :aria-label="word('label')">
+    <BarField v-if="isAboutAnOffice" :label="word('office')" :hint="isGroup ? word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) : null" :for-id="officeId">
+      <UiSelect :id="officeId" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" />
+    </BarField>
+    <BarField v-if="takes.length > 0" :label="word('shownFor')" :for-id="shownId">
+      <button :id="shownId" type="button" class="office__open" aria-haspopup="dialog" :title="word('change')" @click="narrowing = true">
+        <span class="office__words"><template v-for="(one, index) in words" :key="index">{{ index > 0 ? comma(locale) : '' }}<bdi>{{ one }}</bdi></template></span>
+        <UiIcon class="office__caret" name="down" :size="14" />
       </button>
-    </div>
-    <div v-if="isAboutAnOffice && store.openId !== null" class="bar__acts">
-      <SegmentedTabs v-if="page.drawn" :model-value="store.view" :options="views" :aria-label="word('views.label')" @update:model-value="store.setView" />
+    </BarField>
+    <template v-if="isAboutAnOffice && store.openId !== null">
+      <InBar v-if="page.drawn" place="acts"><SegmentedTabs :model-value="store.view" :options="views" :aria-label="word('views.label')" @update:model-value="store.setView" /></InBar>
       <KeptViews :page="page" />
-    </div>
+    </template>
 
     <OfficeSheet v-if="narrowing" :takes="takes" :choices="choices" @close="narrowing = false" />
   </section>
 </template>
 
 <style scoped>
-.bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) 0 0; }
-.bar:not(.bar--wide) { padding-block-end: var(--space-2); }
-.bar__one { min-width: 0; }
-.bar__what { margin: var(--space-1) var(--space-4) 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
-/* A name and what is chosen under it, in one line. */
-.bar__pill { display: flex; align-items: center; min-width: 0; min-height: 44px; padding-inline-start: var(--space-4); color: var(--text); background: var(--surface); border-radius: var(--corner-pill); }
-.bar__pill label { flex: none; font-size: var(--type-1); color: var(--text-3); }
-.bar__pill :deep(select), .bar__open { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); text-align: start; color: var(--text); background-color: transparent; border: 0; border-radius: var(--corner-pill); box-shadow: none; cursor: pointer; }
-.bar__open { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
-.bar__pill:hover { background: var(--up); }
-.bar__pill:has(:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.bar__pill :focus-visible { outline: none; }
-.bar__words { min-width: 0; overflow-wrap: anywhere; }
-.bar__caret { flex: none; inline-size: 7px; block-size: 7px; margin-inline: var(--space-1) var(--space-2); margin-block-start: calc(-1 * var(--space-1)); border: solid var(--text-3); border-width: 0 1.8px 1.8px 0; rotate: 45deg; }
-.bar__caret--over { display: none; }
-.bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 44px; margin-inline-start: auto; }
-@media (max-width: 899px) { .bar { padding-inline: var(--space-4); } }
-@media (max-width: 599px) {
-    /* The office and what the page is narrowed to share a row. A long name goes on in a second line, and the mark stands beside it. */
-    .bar { align-items: stretch; }
-    .bar__one { flex: 5 1 0; }
-    .bar__one.bar__pill { flex: 3 1 0; }
-    .bar__one > .bar__pill { height: 100%; }
-    .bar__one:only-of-type { flex: 1 1 100%; }
-    .bar__pill { flex-wrap: wrap; padding: var(--space-2) 0 0 0; border-radius: var(--corner-tile); }
-    .bar__pill label { flex-basis: 100%; padding-inline: var(--space-4); font-size: var(--type-0); line-height: var(--leading-body); }
-    .bar__pill { align-content: start; }
-    .bar__pill :deep(select), .bar__open { min-height: 40px; padding-block: 0 var(--space-2); padding-inline: var(--space-4) var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); white-space: normal; }
-    .bar__pill :deep(select) { padding-inline-end: var(--space-6); background-image: none; }
-    .bar__pill :deep(select::picker-icon) { display: none; }
-    .bar__pill:has(.bar__caret--over) { position: relative; }
-    .bar__caret--over { display: block; position: absolute; inset-block-end: 24px; inset-inline-end: var(--space-3); pointer-events: none; }
-    .bar__acts { flex: 1 1 100%; justify-content: space-between; }
-}
+/* All of it stands in the command bar. In a small window it is in the row over the page, and the two ways to see the office stand under that. */
+.office { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-inline: var(--space-4); }
+.office__open { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); cursor: pointer; }
+.office__words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.office__caret { flex: none; color: var(--text-3); }
+@media (min-width: 900px) { .office { padding-inline: 0; } }
 </style>

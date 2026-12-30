@@ -49,6 +49,7 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
 <style scoped>
 .pill {
     display: inline-flex;
+    flex: none; /* The days are short and are said whole; a long name beside them gives way. */
     align-items: center;
     gap: var(--space-2);
     padding: 0 var(--space-4);
