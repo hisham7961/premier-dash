@@ -39,7 +39,7 @@ const tabs = computed(() => offered.value.map((value) => ({ value, label: word(`
 const tab = computed(() => (offered.value.includes(route.query.part) ? route.query.part : 'now'));
 const go = (part) => router.replace({ query: { ...route.query, part: part === 'now' ? undefined : part } });
 const parts = computed(() => EMPLOYEE_PARTS[tab.value]);
-const given = (part) => ({ ...(part.with?.(one.value) ?? { one: one.value }), ...(part.gives ? { mayGive: mayGive.value, onGive: () => { isGiving.value = true; } } : {}) });
+const given = (part) => ({ ...(part.with?.(one.value) ?? { one: one.value }), ...(part.gives ? { give: mayGive.value ? () => { isGiving.value = true; } : null } : {}) });
 
 const isGiving = ref(false);
 const opens = useOpenable();
