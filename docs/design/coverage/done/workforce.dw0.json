@@ -17,6 +17,32 @@
       "words": "It leads straight on to the reader's first page. Without the right to the centre it is one gate across a current that stops, the right that is missing by name, and a request to copy; 1440 and 390 looked at."
     }
   },
+  "web:workforce.approvals": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "How much waits for my word, and what is first",
+      "leads": "All that waits, a dot for each, by the center it comes from",
+      "why": "The number and its centers became a drawing, the first request grips in on lime, and two lists became one as wide as the page"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.approvals.one": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What exactly do I say yes to",
+      "leads": "What is asked, line by line, with the answer beside it on lime",
+      "why": "The acts stand beside what is asked and say what a yes brings about; the limits stand under them and no longer below the page"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "web:workforce.day": {
     "rethought": {
       "by": "dw0",
@@ -75,6 +101,58 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "21 portraits grouped by what they are at now, where a table of equal lines stood. Those who fell short grip in on amber with so many of so many. Under it the table says only what differs from the usual."
+    }
+  },
+  "web:workforce.meetings": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What is on now, and what comes next",
+      "leads": "The meeting that is on, at a table with a seat for each person",
+      "why": "The one that is on left the list and leads as a table; the coming ones stand under their day, the one without a time by itself; held ones stay a list"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.meetings.one": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Who came, and what came of it",
+      "leads": "The table with its state on it and everybody asked in round it, whole rings for who joined",
+      "why": "Nine boxes became one pair and one story; the minutes begin with what was decided, and what came of it grips into the table"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.messages": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What was written to me that I have not read",
+      "leads": "The unread or escalated message in full, beside its list",
+      "why": "The list and the open message stand beside each other; unread ones come first, larger and marked"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.messages.one": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What does this one message say, and what do I answer",
+      "leads": "Its words, large, with the work it is about and the answer under them",
+      "why": "A page behind the list became the reading side of the list, and its address opens it there"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "web:workforce.mine": {
