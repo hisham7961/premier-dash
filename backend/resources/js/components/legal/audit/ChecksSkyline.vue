@@ -59,8 +59,10 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
 </template>
 
 <style scoped>
-.skyline__columns { display: flex; align-items: flex-end; gap: var(--space-1); block-size: 190px; }
-.skyline__one { display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; min-inline-size: 0; block-size: 100%; color: inherit; text-decoration: none; }
+/* It takes what room its piece has, and never less than what tells one column from the next. */
+.skyline { display: flex; flex: 1 1 auto; flex-direction: column; padding-block-start: var(--space-4); }
+.skyline__columns { display: flex; flex: 1 1 190px; align-items: flex-end; gap: var(--space-1); min-block-size: 190px; }
+.skyline__one { display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; min-inline-size: 0; align-self: stretch; color: inherit; text-decoration: none; }
 .skyline__one b { align-self: center; margin-block-end: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-figure); white-space: nowrap; }
 .skyline__one i { flex: 0 1 auto; border-radius: var(--corner-mark); }
 .skyline__one:hover i { filter: brightness(1.12); }
@@ -75,6 +77,6 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
 .skyline__key b { font-weight: var(--weight-name); color: var(--text); }
 .skyline__key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); }
 /* The columns are narrower there than their figures: the highest says its own. */
-@media (max-width: 640px) { .skyline__columns { block-size: 150px; } .skyline__one:not(.is-highest) b { display: none; } }
+@media (max-width: 640px) { .skyline__columns { flex-basis: 150px; min-block-size: 150px; } .skyline__one:not(.is-highest) b { display: none; } }
 
 </style>
