@@ -578,6 +578,36 @@
       "page": "enterprise.supply",
       "what": "^PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
       "why": "The companies of an area are chosen in its bar and stand in its address. The bar of the days does not ask for them a second time, so nothing is kept for all pages by a press here."
+    },
+    {
+      "page": "enterprise.integrations",
+      "what": "[،,] invented_[a-z]+$",
+      "why": "The code of the server behind the name of a system says nothing to its reader and is left out. Every one of these systems stands in the list by its name, read on 2026-12-30."
+    },
+    {
+      "page": "enterprise.(integrations|weights)",
+      "what": "^\"(المجالات|Areas)\" to /enterprise$",
+      "why": "The areas open from one button in the bar as a list, each with its own address."
+    },
+    {
+      "page": "enterprise.integrations",
+      "what": "^(الملفات|Files|Nothing|لا شيء|Needs you|كل مبلغ بعملته|من دون ضريبة|Without tax|Each amount in its own currency)$|^\"إغلاق\", 3|^\"إغلاق\"$",
+      "why": "Who needs something stands first with the next step, so a system that needs nothing does not say so in its row. What is told by file is named as an area in the row that is opened, and the currency and the tax stand behind the mark in the bar."
+    },
+    {
+      "page": "enterprise.settings",
+      "what": "^(تُضبط في مكان آخر|Set elsewhere)$",
+      "why": "The pages that hold the other settings stand in the bar over this one as in every page of the settings, so a list of the same links under it is not there."
+    },
+    {
+      "page": "enterprise.(settings|alert|weights)",
+      "what": "^الشركات$",
+      "why": "The companies are chosen in the bar of the center and stand in the address. The bar of the days does not ask for them a second time."
+    },
+    {
+      "page": "enterprise.weights",
+      "what": "^the link to /enterprise/settings was called |^\"(اقتراح أوزان أخرى|Propose other weights)\"",
+      "why": "The settings are one of the areas in the bar and the link says where it leads. Other weights are proposed at each company they are of, nine here, and not once more over them."
     }
   ]
 }
