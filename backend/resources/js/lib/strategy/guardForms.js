@@ -8,9 +8,13 @@ import { whatChanged } from '../formFields.js';
 
 const because = (word) => ({ key: 'because', type: 'long', label: word('because'), hint: word('becauseHint'), required: true });
 
+const boxOfYes = (value) => (value ? 'yes' : 'no');
+
 /** `word` reads `strategy.guard.guardian`, `t` everything. `people` are the options of whom it tells. */
-export function watchingFields({ word, t, people }) {
+export function watchingFields({ word, t, people, settings }) {
     const inMonths = ({ cadence }) => ['monthly', 'quarterly'].includes(cadence);
+    /** What is seldom touched waits behind one line that says how it stands now. */
+    const waits = (start) => ({ rest: true, start });
 
     return [
         { key: 'is_on', type: 'yes_no', label: word('turnOn'), required: true },
@@ -19,14 +23,14 @@ export function watchingFields({ word, t, people }) {
         { key: 'month_day', type: 'number', label: word('monthDay'), required: true, when: inMonths },
         { key: 'hour', type: 'number', label: word('hour'), required: true },
         { key: 'hears_changes', type: 'yes_no', label: word('hears'), required: true },
-        { key: 'rest_hours', type: 'number', label: word('rest'), required: true, when: ({ hears_changes: hears }) => hears === 'yes' },
+        { key: 'rest_hours', type: 'number', label: word('rest'), required: true, ...waits(settings.rest_hours), when: ({ hears_changes: hears }) => hears === 'yes' },
         { key: 'tells_from', type: 'choice', label: word('tells'), required: true, options: choicesOf(SEVERITIES, (one) => t(`strategy.parts.severity.${one}`)) },
         { key: 'told_to', type: 'several', label: word('people'), hint: word('peopleHint'), options: people },
-        { key: 'opens_tasks', type: 'yes_no', label: word('tasksYes'), required: true },
-        { key: 'quiet_days', type: 'number', label: word('quietField'), required: true },
-        { key: 'minutes_a_day', type: 'number', label: word('minutes'), hint: word('minutesHint') },
-        { key: 'tasks_a_day', type: 'number', label: word('tasksADay'), hint: word('tasksADayHint'), when: ({ opens_tasks: opens }) => opens === 'yes' },
-        { key: 'priority', type: 'choice', label: word('priority'), required: true, options: choicesOf([1, 2, 3], (one) => t(`strategy.guard.priorities.${one}`)) },
+        { key: 'opens_tasks', type: 'yes_no', label: word('tasksYes'), required: true, ...waits(boxOfYes(settings.opens_tasks)) },
+        { key: 'quiet_days', type: 'number', label: word('quietField'), required: true, ...waits(settings.quiet_days) },
+        { key: 'minutes_a_day', type: 'number', label: word('minutes'), hint: word('minutesHint'), ...waits(settings.minutes_a_day) },
+        { key: 'tasks_a_day', type: 'number', label: word('tasksADay'), hint: word('tasksADayHint'), ...waits(settings.tasks_a_day), when: ({ opens_tasks: opens }) => opens === 'yes' },
+        { key: 'priority', type: 'choice', label: word('priority'), required: true, ...waits(settings.priority), options: choicesOf([1, 2, 3], (one) => t(`strategy.guard.priorities.${one}`)) },
         because(word),
     ];
 }
@@ -43,7 +47,7 @@ export function lookingFields({ word, t, settings, locale }) {
         { key: 'horizon_days', type: 'number', label: word('ahead'), required: true },
         { key: 'left_out', type: 'several', label: word('left'), options: settings.questions.map((one) => ({ value: one.key, label: sentenceOf(one.name, locale) })) },
         ...settings.questions.flatMap((one) => one.limits.map((limit) => ({
-            key: boxOf(one.key, limit.key), type: 'number', label: word('limitOf', { question: sentenceOf(one.name, locale), limit: sentenceOf(limit.name, locale) }), hint: word('limitsHint', { value: limit.usual }),
+            key: boxOf(one.key, limit.key), type: 'number', label: word('limitOf', { question: sentenceOf(one.name, locale), limit: sentenceOf(limit.name, locale) }), hint: word('usualLimit', { value: limit.usual }), rest: true,
         }))),
         because(word),
     ];
