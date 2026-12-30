@@ -90,6 +90,9 @@ setReauthHandler((error) => {
     });
 });
 
+/** What was said of a box goes as soon as something is typed in it. */
+watch(password, () => { delete fieldErrors.value.password; });
+watch(code, () => { delete fieldErrors.value.code; delete fieldErrors.value.recovery_code; });
 watch(useRecovery, () => {
     code.value = '';
     fieldErrors.value = {};
@@ -97,6 +100,16 @@ watch(useRecovery, () => {
 
 async function confirm() {
     if (busy.value) return;
+
+    // Pressed before it is whole: what is missing is said at its box, and nothing is asked of the server.
+    const codeKey = useRecovery.value ? 'recovery_code' : 'code';
+    const missing = [...(password.value ? [] : ['password']), ...(needsCode.value && !code.value ? [codeKey] : [])];
+    if (missing.length > 0) {
+        fieldErrors.value = Object.fromEntries(missing.map((key) => [key, [t('legal.compliance.form.needed')]]));
+        document.getElementById(missing[0] === 'password' ? 'reauth-password' : 'reauth-code')?.focus();
+
+        return;
+    }
 
     busy.value = true;
     failure.value = '';
@@ -183,7 +196,7 @@ const lasts = computed(() => {
 
         <template #footer>
             <UiButton variant="ghost" :disabled="busy" @click="cancel">{{ t('app.cancel') }}</UiButton>
-            <UiButton variant="signal" :loading="busy" :disabled="!password" @click="confirm">
+            <UiButton variant="signal" :loading="busy" @click="confirm">
                 {{ busy ? t('reauth.confirming') : t('reauth.confirm') }}
             </UiButton>
         </template>

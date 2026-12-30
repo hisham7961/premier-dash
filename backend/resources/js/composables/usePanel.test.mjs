@@ -46,3 +46,24 @@ test('the figure that leads a page is the first thing the page asks for, and a q
     assert.deepEqual(behind.slice(0, 2), ['GET /dashboard', 'GET /insights']);
     assert.ok(behind.indexOf('POST /analytics/query') > 1);
 });
+
+test('a question the reader may not have answered is not put to the server, and its place is as after a refusal', async () => {
+    const refuses = () => new Response('{}', { status: 500 });
+    const asks = async (path, permissions) => {
+        const page = await openPage(path, { permissions, otherwise: refuses });
+        const all = page.asked.map(({ path: at }) => at);
+        const said = page.text();
+        page.close();
+
+        return { panels: all.filter((at) => at.startsWith('/statistics/panels/')).map((at) => at.split('/').pop()).sort(), questions: all.filter((at) => at === '/analytics/query').length, said };
+    };
+
+    const seller = await asks('/', ['dashboard.view', 'sales.view']);
+    assert.deepEqual([seller.panels, seller.questions], [['company_trend'], 0]);
+    const chief = await asks('/', ['dashboard.view', 'sales.view', 'sales.view_customers', 'finance.view', 'finance.view_profit', 'products.view']);
+    assert.deepEqual([chief.panels.length, chief.questions], [7, 1]);
+    const bookkeeper = await asks('/finance', ['dashboard.view', 'finance.view']);
+    assert.deepEqual([bookkeeper.panels, bookkeeper.questions], [['collection_trend', 'invoicing_trend'], 1]);
+    const lawyer = await asks('/finance', ['dashboard.view', 'legal.view']);
+    assert.deepEqual([lawyer.panels, lawyer.questions], [[], 0]);
+});

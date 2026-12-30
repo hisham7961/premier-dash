@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import DataTable from '../../DataTable.vue';
 import DecisionBar from '../DecisionBar.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import RowList from '../../legal/RowList.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -34,6 +35,6 @@ const runs = computed(() => props.guardian.runs.map((one) => ({
       <template #acts="{ row }"><DecisionBar v-if="row.one.state === 'proposed'" :act="() => null" :approval="{ id: row.one.approval_id, status: 'pending', may_decide: false }" @done="emit('done')" /></template>
     </RowList>
   </CenterRegion>
-  <CenterRegion framed :title="word('runs')"><DataTable :columns="columns" :rows="runs" :state="runs.length === 0 ? 'empty' : 'ready'" :empty-text="word('noRuns')" :most="5" /></CenterRegion>
-  <CenterRegion v-if="versions.length > 0" :title="word('versions')"><RowList :rows="versions" /></CenterRegion>
+  <FoldedPart :label="word('runs')" :says="runs.length === 0 ? word('noRuns') : tn('strategy.guard.guardian.runsKept', runs.length)"><DataTable :columns="columns" :rows="runs" :state="runs.length === 0 ? 'empty' : 'ready'" :empty-text="word('noRuns')" :most="10" /></FoldedPart>
+  <FoldedPart v-if="versions.length > 0" :label="word('versions')" :says="tn('strategy.guard.guardian.versionsKept', versions.length)"><RowList bare :rows="versions" /></FoldedPart>
 </template>

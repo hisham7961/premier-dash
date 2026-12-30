@@ -10,6 +10,9 @@ export default {
     verdicts: { right: 'It was right', false_alarm: 'It was a false alarm', known: 'We knew it already', not_worth_it: 'It is so, and not worth it here' },
     acts: { none: 'You can read this page. Taking part in the work needs the permission to prepare strategy.' },
     guardians: {
+        looked: 'last looked {at}', looksAgain: 'looks again {at}', dataUpTo: 'data up to {at}', nowLine: 'now', openFirst: 'Open this incident', thenBegin: 'After it',
+        withIt: { one: 'One other may follow from it', other: '{n} others may follow from it' }, notWatching: 'Off, and not watching',
+        sourcesRead: { one: 'One is up to date, read on {at}.', other: '{n} are up to date, read on {at}.' }, knownFrom: 'Known since {day}.',
         subtitle: 'What is watched over in this company. The guardians look at their set times and after new data are read, and not from minute to minute.',
         now: 'Now',
         open: 'Open incidents',
@@ -52,6 +55,9 @@ export default {
         noSources: 'It is told after the first look.',
     },
     guardian: {
+        runsKept: { one: 'One look, why it looked, over which days and what it found', other: '{n} looks, why each looked, over which days and what it found' }, versionsKept: { one: 'One earlier setting', other: '{n} earlier settings' },
+        looksSoFar: 'Its looks so far', looksCount: { one: 'one look, a dot for each finding', other: '{n} looks, a dot for each finding' }, overDays: 'over {days}', questionsWithheld: 'You may not see the figures these questions rest on.',
+        lastWas: 'The last look: {why}.', turnItOn: 'Turn it on', tellsWhom: 'It tells from {from} on: {who}.', watchesMore: 'Days compared, sensitivity, limits of its own',
         missing: 'There is no such guardian',
         missingBody: 'All guardians stand on the page of the guardians.',
         settingsBody: 'This holds at once.',
@@ -203,6 +209,17 @@ export default {
         seen: { one: 'found once', other: 'found {n} times' },
     },
     incident: {
+        foundTitle: 'What was found', foundFirst: 'Found for the first time', wentTitle: 'Its days so far',
+        foundTimes: { one: 'Found once', other: 'Still there, found {n} times' },
+        moreBefore: { one: 'One day more before it', other: '{n} days more before it' },
+        stepsTitle: 'The way of the incident', stepAt: 'Step {n} of {of}', chooseNow: 'Choose a way', nothingNow: 'Nothing waits for you now',
+        thenChoose: 'Whoever takes it chooses one of the ways below.', measuredOn: 'measured on {day}',
+        heldBy: '{name} has it', heldByNobody: 'nobody has it yet',
+        sides: { for: 'Speaks for it', against: 'Speaks against it, or explains it otherwise', none: 'Nothing on this side.' }, became: 'to',
+        otherWays: 'All the ways beside each other', waysBeside: { one: 'One way', other: '{n} ways, with leaving it as it is' },
+        findingsKept: { one: 'One finding, with its days and its limits', other: '{n} findings, each with its days and its limits' },
+        stepsKept: { one: 'One step, with who did it', other: '{n} steps, each with who did it' },
+        told: 'How it is watched', toldSays: 'Its guardian, how often it was found, and when it is over',
         plansNote: 'The work of a plan does not end an incident. It is over when the guardian does not find it any more.',
         missing: 'This incident is not here',
         missingBody: 'It belongs to another company, or it rests on figures you may not see.',
@@ -280,6 +297,7 @@ export default {
         byCenter: 'The center, {at}',
     },
     ways: {
+        behind: 'What is assumed, who does it, how it is measured', riskIs: { low: 'low risk', medium: 'medium risk', high: 'high risk' }, asksApproval: 'needs approval', asksNobody: 'needs no approval',
         title: 'What can be done',
         note: 'The ways beside one another, with leaving it as it is. A figure ahead is worked out from the assumptions named with it, and is no promise.',
         none: 'No way was laid out for this incident.',
@@ -353,6 +371,7 @@ export default {
         notMeasured: 'It has no figure to be measured by.',
     },
     remedies: {
+        waitsForYes: 'Waits for approval', alsoWait: 'These wait as well', dayGone: 'Its day, {day}, has gone by', askedBy: 'Asked for by {name}', answer: 'Read and answer', read: 'Open the incident',
         goingOn: { one: 'One remedy is going on', other: '{n} remedies are going on' },
         counted: { one: 'One remedy', other: '{n} remedies' },
         subtitle: 'What was chosen against an incident: who does it, by when, and what came of it.',
