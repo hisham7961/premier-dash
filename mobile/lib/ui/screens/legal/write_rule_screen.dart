@@ -20,7 +20,6 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'condition_editor.dart';
-import 'law_drawings.dart';
 import 'law_pieces.dart';
 import 'paper_pieces.dart';
 import 'rule_asks.dart';
@@ -251,7 +250,7 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
   Widget _soFar(RuleDraft draft, Widget foot, [Cuts? grip]) => RuleSoFar(
     draft: draft,
     asks: _asks,
-    given: _givenInWords(draft),
+    given: givenInWords(Strings.of(context), _gives({...draft.outcome}), draft.outcome),
     isWhole: _step == _Step.check,
     isFallsSaid: _isRead || _seen.contains(_Step.reaches),
     onName: _to(_Step.decides),
@@ -385,7 +384,7 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
     ],
     _Step.days => _fields(_days, draft.days),
     _Step.cases => _cases(strings, draft),
-    _Step.check => _check(strings, draft),
+    _Step.check => [_Check(draft, lacking: _lacking, to: _to)],
   };
 
   /// The questions of one step, in the page itself: the ones that decide, and behind one line that names them those that
@@ -581,11 +580,19 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
       ];
     });
   }
+}
 
-  // ─── Reading it through ───
+/// The parts by their names, with what the clause over them does not say, and what is still missing.
+class _Check extends StatelessWidget {
+  const _Check(this.draft, {required this.lacking, required this.to});
 
-  /// The parts by their names, with what the clause over them does not say, and what is still missing.
-  List<Widget> _check(Strings strings, RuleDraft draft) {
+  final RuleDraft draft;
+  final List<String> Function(_Step step) lacking;
+  final VoidCallback? Function(_Step step) to;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
     final looks = [for (final read in draft.usedReads) ?saidOf(strings, read['label'])];
     final about = <_Step, String?>{
       _Step.reaches: looks.isEmpty
@@ -600,47 +607,31 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
           : strings.plural('legal.law.cases', draft.cases.length),
     };
 
-    return [
-      for (final step in _Step.values)
-        if (step != _Step.check)
-          EntryRow(
-            name: strings(step.title),
-            about: about[step],
-            beneath: switch (_lacking(step)) {
-              [] => null,
-              final missing => Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: NewsMark(
-                  strings('legal.form.needed', {'fields': formatsOf(context).list(missing)}),
-                  news: News.critical,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final step in _Step.values)
+          if (step != _Step.check)
+            EntryRow(
+              name: strings(step.title),
+              about: about[step],
+              beneath: switch (lacking(step)) {
+                [] => null,
+                final missing => Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: NewsMark(
+                    strings('legal.form.needed', {'fields': formatsOf(context).list(missing)}),
+                    news: News.critical,
+                  ),
                 ),
-              ),
-            },
-            goesOn: true,
-            onTap: _to(step),
-          ),
-      if (draft.about['notes'] case final String notes when notes.trim().isNotEmpty)
-        ProseText(isolated(notes)),
-      _quiet(strings('legal.law.saveDraftNote')),
-    ];
-  }
-
-  /// What it gives, answer by answer, as the boxes say it.
-  List<Given> _givenInWords(RuleDraft draft) {
-    final strings = Strings.of(context);
-    String? inWords(FormAsk ask) => switch (draft.outcome[ask.name]) {
-      null || '' => null,
-      true => strings('app.yes'),
-      false => strings('app.no'),
-      final given =>
-        ask.isChoice
-            ? ask.choices.where((one) => one.$1 == '$given').firstOrNull?.$2 ?? '$given'
-            : '$given',
-    };
-
-    return [
-      for (final ask in _gives({...draft.outcome}))
-        if (inWords(ask) case final words?) (label: ask.label, value: words),
-    ];
+              },
+              goesOn: true,
+              onTap: to(step),
+            ),
+        if (draft.about['notes'] case final String notes when notes.trim().isNotEmpty)
+          ProseText(isolated(notes)),
+        ProseText(strings('legal.law.saveDraftNote'), style: context.type.bodySmall),
+      ],
+    );
   }
 }

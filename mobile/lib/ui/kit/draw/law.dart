@@ -5,9 +5,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../models/json.dart';
-import '../../../models/papers.dart' show Json;
-import '../../kit/kit.dart';
+import '../kit.dart';
 
 /// How one subject stands in one place.
 enum Held { inForce, notYet, nothing }
@@ -218,20 +216,25 @@ class _Way extends Painted {
 /// How one source is read, as one lane of days: from the day of its last reading up to today, with a post on the day it is
 /// to be read again, so that a reading that is late runs past it. One that was never read is hatched from end to end.
 class ReadingLane extends StatelessWidget {
-  const ReadingLane(this.source, {super.key, this.high = 12});
+  const ReadingLane({
+    super.key,
+    required this.read,
+    required this.every,
+    this.isLate = false,
+    this.high = 12,
+  });
 
-  final Json source;
+  /// The day it was last read.
+  final DateTime? read;
+
+  /// How many days may pass until it is read again.
+  final int? every;
+  final bool isLate;
   final double high;
 
   @override
   Widget build(BuildContext context) {
-    final read = DateTime.tryParse('${source['last_succeeded_at'] ?? ''}')?.toLocal();
     final now = DateTime.now();
-    final isLate = const {
-      'overdue',
-      'out_of_reach',
-      'withdrawn',
-    }.contains(mapOf(source['health'])['code']);
 
     return ExcludeSemantics(
       child: InHue(
@@ -240,17 +243,18 @@ class ReadingLane extends StatelessWidget {
           builder: (context) => CustomPaint(
             painter: _Lane(
               context,
-              age: read == null
-                  ? null
-                  : math.max(
-                      0,
-                      DateTime(
-                        now.year,
-                        now.month,
-                        now.day,
-                      ).difference(DateTime(read.year, read.month, read.day)).inDays,
-                    ),
-              every: (source['staleness_days'] as num?)?.toInt(),
+              age: switch (read) {
+                null => null,
+                final day => math.max(
+                  0,
+                  DateTime(
+                    now.year,
+                    now.month,
+                    now.day,
+                  ).difference(DateTime(day.year, day.month, day.day)).inDays,
+                ),
+              },
+              every: every,
             ),
             size: Size(double.infinity, high),
           ),
@@ -308,6 +312,33 @@ class _Lane extends Painted {
         ),
         Paint()..color = shades.text,
       );
+    }
+  }
+}
+
+/// The broken line between two answers that do not agree: as high as the row they stand in.
+class LineBetween extends StatelessWidget {
+  const LineBetween({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _Between(context), size: const Size(2, double.infinity));
+}
+
+class _Between extends Painted {
+  _Between(super.context);
+
+  @override
+  List<Object?> get drawn => const [];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..color = hues.coral.hue
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (var y = 1.0; y < size.height; y += 9) {
+      canvas.drawLine(Offset(1, y), Offset(1, math.min(size.height, y + 4)), ink);
     }
   }
 }

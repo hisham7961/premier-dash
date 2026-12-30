@@ -823,3 +823,11 @@ class _TextScreenState extends State<TextScreen> {
     );
   }
 }
+
+/// How a source is read, as a lane from the day of its last reading to the day it is to be read again.
+Widget laneOf(Json source, {double high = 12}) => ReadingLane(
+  read: DateTime.tryParse('${source['last_succeeded_at'] ?? ''}')?.toLocal(),
+  every: (source['staleness_days'] as num?)?.toInt(),
+  isLate: const {'overdue', 'out_of_reach', 'withdrawn'}.contains(healthOf(source)),
+  high: high,
+);

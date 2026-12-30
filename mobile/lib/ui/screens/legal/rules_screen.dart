@@ -24,7 +24,6 @@ import 'act_sheet.dart';
 import 'bring_pack.dart';
 import 'compliance_pieces.dart' show FirstFew, LinkLine, RowTile, RowsCard;
 import 'jurisdiction_screen.dart' show RulesInForce;
-import 'law_drawings.dart';
 import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -460,9 +459,8 @@ class _PlaceLine extends StatelessWidget {
       name,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: context.type.bodySmall?.copyWith(
+      style: (isChosen ? context.type.labelMedium : context.type.bodySmall)?.copyWith(
         color: isBack ? context.shades.text3 : context.shades.text,
-        fontWeight: isChosen ? FontWeight.w700 : null,
         height: 1.25,
       ),
     );

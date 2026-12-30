@@ -11,7 +11,7 @@ import '../../../models/rule_writing.dart';
 import '../../../models/sources.dart' show titleIn;
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
-import 'law_drawings.dart';
+import 'act_sheet.dart' show FormAsk;
 import 'rule_asks.dart';
 
 /// Something a rule lays down, as it was answered.
@@ -243,4 +243,22 @@ class RuleSoFar extends StatelessWidget {
         ),
     ];
   }
+}
+
+/// What it gives, answer by answer, as the boxes say it.
+List<Given> givenInWords(Strings strings, List<FormAsk> asks, Json outcome) {
+  String? inWords(FormAsk ask) => switch (outcome[ask.name]) {
+    null || '' => null,
+    true => strings('app.yes'),
+    false => strings('app.no'),
+    final given =>
+      ask.isChoice
+          ? ask.choices.where((one) => one.$1 == '$given').firstOrNull?.$2 ?? '$given'
+          : '$given',
+  };
+
+  return [
+    for (final ask in asks)
+      if (inWords(ask) case final words?) (label: ask.label, value: words),
+  ];
 }

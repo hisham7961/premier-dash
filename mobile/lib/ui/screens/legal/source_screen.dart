@@ -10,7 +10,6 @@ import '../../../data/places_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
-import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../kit/kit.dart';
@@ -21,11 +20,10 @@ import 'audit_pieces.dart' show Following;
 import 'change_screen.dart';
 import 'duty_pieces.dart';
 import 'found_source.dart';
-import 'law_drawings.dart';
-import 'law_pieces.dart';
 import 'paper_pieces.dart';
 import 'place_parts.dart';
 import 'source_pieces.dart';
+import 'source_texts.dart';
 
 class SourceScreen extends StatelessWidget {
   const SourceScreen({super.key, required this.desk, required this.id});
@@ -107,40 +105,45 @@ class _Source {
     ),
   );
 
-  List<Widget> get parts => [
-    if (_isEvidence) ...[
-      _found(),
-    ] else ...[
-      if (Gripping.isFor(context))
-        Gripping(
-          above: _reading,
-          below: (grip) => _isWaiting ? _changed(grip) : _step(grip) ?? _texts(grip),
-        )
-      else ...[
-        _reading(),
-        if (_isWaiting) _changed() else ?_step(),
-      ],
-      if (_isWaiting || _open != null || !Gripping.isFor(context)) _texts(),
-      ?_care(),
-    ],
-    Tile(
-      padding: const EdgeInsets.symmetric(vertical: Space.two),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!_isWaiting) _changesBefore(),
-          _Copies(key: ValueKey((answer, 'copies')), desk: desk, source: source, done: _brought),
-          if (!_isEvidence) _About(this),
-          if (!desk.fromOutside)
-            PartOfPlace(
-              name: _w('looks'),
-              child: _inset([_Looks(key: ObjectKey(answer), desk: desk, id: id)]),
-            ),
+  List<Widget> get parts {
+    SourceTexts texts([Cuts? grip]) =>
+        SourceTexts(desk: desk, source: source, meta: meta, grip: grip, done: _done);
+
+    return [
+      if (_isEvidence) ...[
+        _found(),
+      ] else ...[
+        if (Gripping.isFor(context))
+          Gripping(
+            above: _reading,
+            below: (grip) => _isWaiting ? _changed(grip) : _step(grip) ?? texts(grip),
+          )
+        else ...[
+          _reading(),
+          if (_isWaiting) _changed() else ?_step(),
         ],
+        if (_isWaiting || _open != null || !Gripping.isFor(context)) texts(),
+        ?_care(),
+      ],
+      Tile(
+        padding: const EdgeInsets.symmetric(vertical: Space.two),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!_isWaiting) _changesBefore(),
+            _Copies(key: ValueKey((answer, 'copies')), desk: desk, source: source, done: _brought),
+            if (!_isEvidence) _About(this),
+            if (!desk.fromOutside)
+              PartOfPlace(
+                name: _w('looks'),
+                child: _inset([_Looks(key: ObjectKey(answer), desk: desk, id: id)]),
+              ),
+          ],
+        ),
       ),
-    ),
-    if (!_isEvidence && _wasFound) _found(),
-  ];
+      if (!_isEvidence && _wasFound) _found(),
+    ];
+  }
 
   static Widget _inset(List<Widget> rows) => Padding(
     padding: EdgeInsets.fromLTRB(Tile.room.left, 0, Tile.room.right, Space.four),
@@ -183,7 +186,7 @@ class _Source {
               Text(saidOf(strings, worded['health']) ?? '', style: FigureSize.high.style(context)),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Space.one),
-                child: ReadingLane(source, high: 26),
+                child: laneOf(source, high: 26),
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,247 +311,6 @@ class _Source {
       );
     },
   );
-
-  // ─── The texts on record ───
-
-  /// One that was accepted is never edited. A later text is recorded beside it and replaces it.
-  Widget _texts([Cuts? grip]) {
-    final texts = rowsOf(source['versions']);
-
-    return Tile(
-      grip: grip,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          BesideGrip(grip, child: Semantics(header: true, child: Headline(_w('texts')))),
-          if (texts.isEmpty) ProseText(_w('textsNone')),
-          for (final (at, text) in texts.indexed) _textRow(text, isFirst: at == 0),
-          if (desk.keepsSources)
-            ActRow([RecordAct.asking(_w('recordText'), () => _recordSheet(texts))], done: _done),
-        ],
-      ),
-    );
-  }
-
-  /// The latest stands open, and so does one that waits for somebody.
-  Widget _textRow(Json text, {required bool isFirst}) {
-    final said = mapOf(text['worded']);
-    final request = mapOrNull(text['request']);
-    final label = '${text['version_label']}';
-    final isOpen = const {'draft', 'pending_review'}.contains(text['status']);
-    final comparison = mapOrNull(text['comparison']);
-
-    return FoldRow(
-      name: isolated(label),
-      isOpen: isFirst || isOpen,
-      about: together(strings, [
-        if (text['article_section'] case final String article) isolated(article),
-        daysCovered(strings, text['effective_from'], text['effective_to']),
-      ]).ifAny,
-      // That it was accepted is what a text on record is.
-      state: text['status'] == 'accepted'
-          ? null
-          : NewsMark(
-              saidOf(strings, said['status']) ?? '',
-              news: switch (text['status']) {
-                'rejected' => News.critical,
-                _ when isOpen => News.watch,
-                _ => News.calm,
-              },
-            ),
-      within: (context) {
-        final small = context.type.bodySmall;
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.one,
-          children: [
-            ProseText(
-              together(strings, [
-                if (text['status'] == 'accepted') saidOf(strings, said['status']),
-                howChecked(strings, text),
-              ]),
-              style: small,
-            ),
-            if (text['published_on'] case final String day) LabelledDay(_w('publishedOn'), day),
-            if (comparison?['note'] case final String differs)
-              Text(isolated(differs), style: context.type.bodyMedium),
-            if (comparison?['compared_with_url'] case final String url)
-              // An address is held to be copied, and runs from left to right in either language.
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: SelectableText(url, style: small),
-              ),
-            if (picturesIn(strings, text) case final missing?) ProseText(missing, style: small),
-            if (text['original_text'] == null)
-              if (text['evidence_reference'] case final String where)
-                Text(isolated(where), style: small),
-            if (request != null)
-              ProseText(
-                _w('requestOpen', {
-                  'name': named(request['asked_by']),
-                  'date': _day(request['asked_at']),
-                }),
-                style: small,
-              ),
-            ActRow(_actsOn(text, label), done: _done),
-          ],
-        );
-      },
-    );
-  }
-
-  List<RecordAct> _actsOn(Json text, String label) {
-    final words = text['original_text'];
-    final beside = besideTheWords(strings, text);
-    final name = {'name': named(label)};
-
-    RecordAct decide(
-      String act,
-      String says,
-      List<FormAsk> asks, {
-      required String title,
-      String? body,
-      bool quiet = false,
-      bool danger = false,
-    }) => RecordAct.asking(
-      says,
-      () => FormSheet(
-        title: title,
-        body: body,
-        action: says,
-        danger: danger,
-        asks: (_) => asks,
-        send: (answers) => desk.law
-            .decideText(
-              id,
-              idOf(text['id']),
-              act,
-              filledIn([for (final ask in asks) ask.name], answers),
-            )
-            .then((_) => true),
-      ),
-      quiet: quiet,
-    );
-
-    final note = FormAsk.words('note', _w('note'), lines: 3);
-
-    return [
-      if (words is String || beside.isNotEmpty)
-        RecordAct(_w('read'), () async {
-          await openPage<void>(
-            context,
-            TextScreen(
-              title: label,
-              facts: [
-                isolated(nameOf(strings, source) ?? ''),
-                daysCovered(strings, text['effective_from'], text['effective_to']),
-                howChecked(strings, text),
-              ],
-              parts: beside,
-              load: () async => {
-                'words': words,
-                'picture_pages': text['picture_pages'],
-                if (text['confidence'] case final sure?)
-                  'note': _w('readBySoSure', {'sure': isolated('${sureness(sure)}%')}),
-              },
-            ),
-          );
-
-          return null;
-        }, quiet: true),
-      // A text that was refused or taken back is used for nothing, so nobody has to compare it.
-      if (desk.keepsSources && !const {'rejected', 'withdrawn'}.contains(text['status']))
-        RecordAct.asking(
-          _w('compare'),
-          () => _compareSheet(text, name),
-          quiet: text['is_verified'] == true,
-        ),
-      if (desk.decidesOnTexts)
-        ...switch (text['status']) {
-          'draft' || 'pending_review' => [
-            decide(
-              'accept',
-              _w('accept'),
-              [
-                FormAsk.words(
-                  'qualification',
-                  _w('qualification'),
-                  hint: _w('qualificationHint'),
-                  required: true,
-                ),
-                note,
-              ],
-              title: _w('acceptOf', name),
-              body: _w('acceptBody'),
-            ),
-            decide('reject', _w('reject'), [note], title: _w('rejectOf', name), quiet: true),
-          ],
-          'accepted' => [
-            decide(
-              'withdraw',
-              _w('withdraw'),
-              [FormAsk.words('reason', _w('why'), required: true, lines: 3)],
-              title: _w('withdrawOf', name),
-              body: _w('withdrawBody'),
-              quiet: true,
-              danger: true,
-            ),
-          ],
-          _ => const [],
-        },
-    ];
-  }
-
-  /// How a text came out beside the original. It puts nothing in force, and no rule enters into
-  /// force before somebody has said it.
-  FormSheet _compareSheet(Json text, Map<String, String> name) {
-    List<FormAsk> asks(Json answers) =>
-        comparisonAsks(strings, answers, authoritative: source['is_authoritative'] == true);
-
-    return FormSheet(
-      title: _w('compareOf', name),
-      body: _w('compareBody'),
-      action: _w('keepComparison'),
-      asks: asks,
-      send: (answers) => desk.law
-          .compare(
-            id,
-            idOf(text['id']),
-            filledIn([for (final ask in asks(answers)) ask.name], answers),
-          )
-          .then((_) => _w('comparisonKept')),
-    );
-  }
-
-  FormSheet _recordSheet(List<Json> texts) {
-    List<FormAsk> asks(Json answers) => textAsks(
-      strings,
-      answers,
-      mayCopy: source['text_is_permitted'] == true,
-      authoritative: source['is_authoritative'] == true,
-      states: meta['verification_states'],
-      kinds: meta['version_kinds'],
-      earlier: [
-        for (final text in texts)
-          if (text['status'] == 'accepted') text,
-      ],
-    );
-
-    return FormSheet(
-      title: _w('recordText'),
-      action: _w('recordText'),
-      held: {
-        'change_kind': firstCode(meta['version_kinds']),
-        'verification_state': firstCode(meta['verification_states']),
-      },
-      asks: asks,
-      mayWait: textMayWait,
-      send: (answers) =>
-          desk.law.recordText(id, textBody(asks(answers), answers)).then((_) => _w('recorded')),
-    );
-  }
 
   Future<void> _brought(Object answer) async {
     await afterBringing(context, desk, answer);

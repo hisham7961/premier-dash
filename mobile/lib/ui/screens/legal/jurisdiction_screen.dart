@@ -25,7 +25,6 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'drafts_from_texts.dart';
 import 'forms_of_company.dart';
-import 'law_drawings.dart';
 import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -189,7 +188,7 @@ class _Place extends StatelessWidget {
     final waits = begun.where((subject) => subject['waiting'] != null).toList();
     final missing = untouched.isEmpty
         ? null
-        : ([Cuts? grip]) => _missing(context, strings, untouched, grip);
+        : ([Cuts? grip]) => _Untouched(desk: desk, place: place, subjects: untouched, grip: grip);
     final second = waits.isNotEmpty ? ([Cuts? grip]) => _waiting(strings, waits, grip) : missing;
     Widget lead([Cuts? grip]) =>
         _lead(context, strings, summary: summary, support: support, above: above, grip: grip);
@@ -543,36 +542,6 @@ class _Place extends StatelessWidget {
     ),
   );
 
-  /// The subjects nobody has recorded, by their names.
-  Widget _missing(BuildContext context, Strings strings, List<Json> untouched, [Cuts? grip]) =>
-      Tile(
-        grip: grip,
-        child: Builder(
-          builder: (context) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              BesideGrip(grip, child: Headline(strings('legal.place.untouched'))),
-              ProseText(
-                together(strings, [
-                  for (final subject in untouched) saidOf(strings, subject['name']),
-                ]),
-                style: context.type.titleMedium,
-              ),
-              ProseText(strings('legal.place.untouchedNote'), style: context.type.bodySmall),
-              if (desk.keepsSources)
-                ActRow(
-                  [beginSubject(strings, desk, place, untouched)],
-                  done: (made) async {
-                    await openSubject(context, desk, made);
-                    if (context.mounted) await SectionedPage.refresh(context);
-                  },
-                ),
-            ],
-          ),
-        ),
-      );
-
   Widget _authorities(BuildContext context, Strings strings) {
     final found = rowsOf(place['authorities']);
     Json standing(Json one) => mapOf(one['standing']);
@@ -911,4 +880,45 @@ class RulesInForce extends StatelessWidget {
       );
     },
   );
+}
+
+/// The subjects nobody has recorded, by their names.
+class _Untouched extends StatelessWidget {
+  const _Untouched({required this.desk, required this.place, required this.subjects, this.grip});
+
+  final Desk desk;
+  final Json place;
+  final List<Json> subjects;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.place.untouched'))),
+            ProseText(
+              together(strings, [for (final subject in subjects) saidOf(strings, subject['name'])]),
+              style: context.type.titleMedium,
+            ),
+            ProseText(strings('legal.place.untouchedNote'), style: context.type.bodySmall),
+            if (desk.keepsSources)
+              ActRow(
+                [beginSubject(strings, desk, place, subjects)],
+                done: (made) async {
+                  await openSubject(context, desk, made);
+                  if (context.mounted) await SectionedPage.refresh(context);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

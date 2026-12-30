@@ -4,8 +4,6 @@
 /// is decided on that text's own page.
 library;
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/places_repository.dart';
@@ -24,7 +22,6 @@ import 'act_sheet.dart';
 import 'change_screen.dart';
 import 'duty_pieces.dart';
 import 'found_pages_screen.dart';
-import 'law_drawings.dart';
 import 'law_pieces.dart';
 import 'law_search_screen.dart';
 import 'legal_modules.dart';
@@ -311,7 +308,7 @@ class _Registry extends StatelessWidget {
               Text(_lastRead(context, strings, source), style: context.type.bodySmall),
             ],
           ),
-          ReadingLane(source),
+          laneOf(source),
         ],
       ),
     ),
@@ -598,12 +595,9 @@ class _Against extends StatelessWidget {
               children: [
                 for (final (at, version) in rowsOf(row['versions']).indexed) ...[
                   if (at > 0)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Space.three),
-                      child: CustomPaint(
-                        painter: _Between(context),
-                        size: const Size(2, double.infinity),
-                      ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: Space.three),
+                      child: LineBetween(),
                     ),
                   Expanded(child: _answer(context, strings, version)),
                 ],
@@ -636,24 +630,6 @@ class _Against extends StatelessWidget {
         ProseText(line, style: context.type.bodySmall),
     ],
   );
-}
-
-class _Between extends Painted {
-  _Between(super.context);
-
-  @override
-  List<Object?> get drawn => const [];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ink = Paint()
-      ..color = hues.coral.hue
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    for (var y = 1.0; y < size.height; y += 9) {
-      canvas.drawLine(Offset(1, y), Offset(1, math.min(size.height, y + 4)), ink);
-    }
-  }
 }
 
 /// The changed texts that wait for a person: the first in full with the way to read it, the others by name.
