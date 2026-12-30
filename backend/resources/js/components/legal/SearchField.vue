@@ -11,6 +11,7 @@ const props = defineProps({
     modelValue: { type: String, default: '' },
     id: { type: String, required: true },
     label: { type: String, required: true },
+    /** An example of what can be asked for. What the field is stands over it and is not said twice. */
     placeholder: { type: String, default: null },
 });
 const emit = defineEmits(['update:modelValue']);
@@ -37,6 +38,6 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 <template>
   <UiField :label="label" :for-id="id">
-    <UiInput :id="id" type="search" :model-value="typed" :placeholder="placeholder ?? label" autocomplete="off" @update:model-value="type" @keydown.enter.prevent="ask" />
+    <UiInput :id="id" type="search" :model-value="typed" :placeholder="placeholder" autocomplete="off" @update:model-value="type" @keydown.enter.prevent="ask" />
   </UiField>
 </template>

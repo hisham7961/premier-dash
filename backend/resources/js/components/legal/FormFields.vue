@@ -180,7 +180,7 @@ function tick(field, value, on) {
 .share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
 .share__sign { color: var(--text-3); }
 .several { margin: 0; padding: 0; border: 0; min-width: 0; }
-.several__label { padding: 0; color: var(--text-2); }
+.several__label { padding: 0 var(--space-1); color: var(--text-2); }
 .several__required { color: var(--critical); }
 .several__all {
     display: grid;
