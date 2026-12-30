@@ -116,6 +116,6 @@ async function send() {
 </template>
 
 <style scoped>
-.about, .about p, .reason { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
-.about .about__what { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.about, .about p, .reason { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
+.about .about__what { font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
 </style>

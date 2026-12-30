@@ -45,7 +45,7 @@ export default {
         pauseAll: 'إيقاف مؤقت لكل الشركات',
     },
     limits: {
-        nearest: 'أقرب حدّ',
+        close: 'في اليوم وفي المرة الواحدة',
         ofMost: 'من {most}، والمتبقي {left}.',
         today: 'اليوم {taken} من {most}.',
         oneRun: 'بحد أقصى {most} في المرة الواحدة.',

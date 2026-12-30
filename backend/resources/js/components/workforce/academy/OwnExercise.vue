@@ -13,7 +13,7 @@ import { isolateFigures } from '../../figureText.js';
 import { markOf } from '../../../lib/workforce/academy.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ one: { type: Object, required: true }, leads: { type: Boolean, default: false } });
+const props = defineProps({ one: { type: Object, required: true }, leads: { type: Boolean, default: false }, /** The act whose form is being fetched. */ opens: { type: String, default: null } });
 defineEmits(['act']);
 
 const { t, locale } = useI18n();
@@ -37,7 +37,7 @@ const says = computed(() => [props.one.skill?.name[locale.value], props.one.kind
       <ForWhom :one="one" :says="says" />
       <p v-if="one.state.key === 'draft'">{{ word('draftWaits') }}</p>
     </div>
-    <div v-if="acts.length > 0" class="own__acts"><UiButton v-for="act in acts" :key="act" :variant="act === 'approve' ? 'primary' : act === 'end' ? (leads ? 'ghost' : 'danger-quiet') : leads ? 'ghost' : 'secondary'" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div>
+    <div v-if="acts.length > 0" class="own__acts"><UiButton v-for="act in acts" :key="act" :variant="act === 'approve' ? 'primary' : act === 'end' ? (leads ? 'ghost' : 'danger-quiet') : leads ? 'ghost' : 'secondary'" :loading="opens === act" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div>
   </Piece>
 </template>
 

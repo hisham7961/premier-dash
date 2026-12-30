@@ -88,12 +88,16 @@ const scale = computed(() => reach([
 ], { zero: props.fromNought }));
 
 const colourOf = (line, index) => line.colour ?? (isAlone.value ? 'var(--b)' : hueOf(index));
-const paths = computed(() => props.lines.flatMap((line, index) => {
-    const values = whole(line.values);
+/** A row as what is over and, where its last period still runs, the rest, which begins where the last whole one ends. */
+function parted(values) {
     const cutAt = props.partFrom !== null && props.partFrom > 0 && props.partFrom < past.value ? props.partFrom - from.value : null;
-    // A period that is not over is dashed, so that half a month is not read as a fall. It begins where the last whole one ends.
-    const sure = cutAt === null ? values : values.map((value, place) => (place < cutAt ? value : null));
-    const rest = cutAt === null ? null : values.map((value, place) => (place >= cutAt - (shaped.value === 'step' ? 0 : 1) ? value : null));
+    if (cutAt === null) return [values, null];
+
+    return [values.map((value, place) => (place < cutAt ? value : null)), values.map((value, place) => (place >= cutAt - (shaped.value === 'step' ? 0 : 1) ? value : null))];
+}
+const paths = computed(() => props.lines.flatMap((line, index) => {
+    // A period that is not over is dashed, so that half a month is not read as a fall.
+    const [sure, rest] = parted(whole(line.values));
     const own = { key: line.key, colour: colourOf(line, index), dash: line.look === 'dashed' ? '7 5' : isAlone.value ? 'none' : dashOf(index) };
 
     return [
@@ -102,7 +106,8 @@ const paths = computed(() => props.lines.flatMap((line, index) => {
         ...(rest ? [{ ...own, key: `${line.key}-rest`, d: linePath(rest, scale.value, shaped.value), dash: '3 4' }] : []),
     ];
 }));
-const ground = computed(() => (props.area && isAlone.value ? areaPath(whole(props.lines[0]?.values), scale.value, shaped.value) : null));
+/** The ground ends where the line over it runs: it is parted at the same place. */
+const ground = computed(() => (props.area && isAlone.value ? parted(whole(props.lines[0]?.values)).filter(Boolean).map((values) => areaPath(values, scale.value, shaped.value)).join('') : null));
 const expected = computed(() => (props.band ? bandShapes(cut(props.band).map((one) => one?.low), cut(props.band).map((one) => one?.high), scale.value, shaped.value) : []));
 
 const middleOf = (index) => (index + 0.5) / Math.max(1, drawn.value.length);

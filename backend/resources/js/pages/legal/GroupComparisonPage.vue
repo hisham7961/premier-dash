@@ -14,8 +14,8 @@ import FigureValue from '../../components/FigureValue.vue';
 import FoldedRow from '../../components/legal/compliance/FoldedRow.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Tile from '../../components/layout/Tile.vue';
-import AnswerLead from '../../components/legal/AnswerLead.vue';
 import OpenByEntity from '../../components/legal/crossBorder/OpenByEntity.vue';
+import UiButton from '../../components/UiButton.vue';
 import OpenableName from '../../components/OpenableName.vue';
 import Paper from '../../components/legal/Paper.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -32,7 +32,7 @@ import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { countryName } from '../../lib/countries.js';
 import { LINES, hasFigure, linesWithFigures, missingFigures } from '../../lib/entitiesCompared.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
-import { formatList, formatNumber } from '../../lib/format.js';
+import { formatList } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { inOneLine } from '../../lib/legalDuty.js';
 import { unavailableText } from '../../lib/metric.js';
@@ -109,12 +109,13 @@ const notes = computed(() => [
       <template v-else>
         <Gripping v-if="openLines.length > 0" form="step" :rows="[110, 260]" :wide="8">
           <template #lead="{ grips }">
-            <AnswerLead :label="t('legal.crossBorder.compare.title')" :grips="grips"><OpenByEntity :lines="openLines" :entities="entities" :to-figure="toFigure" /></AnswerLead>
+            <Tile rank="lead" :title="t('legal.crossBorder.compare.title')" :wide="12" :grips="grips"><OpenByEntity :lines="openLines" :entities="entities" :to-figure="toFigure" /></Tile>
           </template>
           <template #beside="{ grips }">
             <Tile v-if="first" rank="signal" :title="t('legal.folder.beginHere')" :wide="12" :grips="grips">
-              <p class="first"><OpenableName :to="toFigure(statusLine, first) ?? first.to"><bdi>{{ first.name }}</bdi></OpenableName></p>
-              <p v-for="line in late(first)" :key="line.key">{{ line.label }} <b>{{ formatNumber(Number(line.of(first).value), { locale }) }}</b></p>
+              <p class="first"><OpenableName :to="first.to"><bdi>{{ first.name }}</bdi></OpenableName></p>
+              <p v-for="line in late(first)" :key="line.key" class="first__why">{{ line.label }}</p>
+              <UiButton v-if="toFigure(statusLine, first)" class="first__open" size="sm" variant="primary" :to="toFigure(statusLine, first)">{{ t('legal.fromFile.openDuties') }}</UiButton>
             </Tile>
             <Tile v-else hue="teal" :title="t('legal.folder.beginHere')" :wide="12" :grips="grips"><p class="first">{{ t('legal.folder.allDone') }}</p></Tile>
           </template>
@@ -143,6 +144,8 @@ const notes = computed(() => [
 <style scoped>
 .first { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .first :deep(a) { color: inherit; }
+.first__why { margin: 0; }
+.first__open { margin-block-start: var(--space-3); inline-size: fit-content; }
 .without { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: var(--space-4) var(--space-5) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .without :deep(a), .without bdi { color: var(--text-2); }
 .none { margin: 0; color: var(--text-3); }

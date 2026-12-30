@@ -52,6 +52,7 @@ const given = computed(() => (props.plain ? { subtitle: props.subtitle } : { not
   <component :is="plain ? PageSection : Sheet" :title="title" v-bind="given" :quiet="quiet">
     <template v-if="$slots.actions" #[place]><slot name="actions" /></template>
     <component :is="resource ? ResourceState : 'div'" v-bind="resource ? { resource, rows } : {}">
+      <template v-if="$slots.coming" #coming="it"><slot name="coming" v-bind="it" /></template>
       <div class="region" :class="{ 'region--panel': !plain, 'region--flush': framed && !nothing, 'region--under': !quiet }">
         <p v-if="holds(stale)" class="note note--old" role="status">{{ word('stale') }}</p>
         <NothingYet v-if="nothing" class="region__none" :text="isNarrowed ? word('narrowed') : empty ?? word('empty')"><slot name="empty" /></NothingYet>

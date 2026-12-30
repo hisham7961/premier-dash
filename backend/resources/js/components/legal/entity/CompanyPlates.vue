@@ -52,7 +52,7 @@ const plate = (row) => ({
       </header>
       <ul class="place__plates">
         <li v-for="row in place.rows" :key="row.id" class="plate on-paper" :class="{ 'plate--planned': row.kind === 'planned' }">
-          <Stretch class="plate__edge" :look="row.kind === 'planned' ? 'open' : 'full'" :hue="row.kind === 'planned' ? 'graphite' : 'sky'" :round="4" />
+          <Stretch v-if="row.kind === 'planned'" class="plate__edge" look="open" hue="graphite" :round="4" />
           <OpenableLink :to="partPath(row.id, 'standing')" class="plate__name"><bdi>{{ plate(row).name }}</bdi></OpenableLink>
           <div class="plate__state">
             <StatusChip :tone="SOURCE_TONES[row.source] ?? 'neutral'" :label="t(`legal.entities.source.${row.source}`)" />
