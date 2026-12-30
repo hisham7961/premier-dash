@@ -13,6 +13,7 @@ import MayItBeRelied from '../../../components/workforce/memory/MayItBeRelied.vu
 import OpenableName from '../../../components/OpenableName.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import Tile from '../../../components/layout/Tile.vue';
+import TileGrid from '../../../components/layout/TileGrid.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WhoWasTold from '../../../components/workforce/memory/WhoWasTold.vue';
 import WhoseWord from '../../../components/workforce/memory/WhoseWord.vue';
@@ -61,10 +62,12 @@ const isFull = computed(() => beside.value === 'matter' && wasTold.value);
       <WhoWasTold v-if="isFull" :item="item" />
       <KnownOfIt v-else :item="item" />
     </Gripping>
-    <Tile v-if="item.made_from_it.length > 0" :wide="12" :title="word('made')">
-      <ul class="made"><li v-for="one in item.made_from_it" :key="one.id"><OpenableName :to="`/workforce/memory/${one.id}`"><bdi>{{ one.about ?? word('madeClosed') }}</bdi></OpenableName><span>{{ wordOf(t, 'kind', one.kind) }}</span></li></ul>
-    </Tile>
-    <KnownOfIt v-if="isFull" :item="item" :wide="12" />
+    <TileGrid v-if="isFull || item.made_from_it.length > 0">
+      <Tile v-if="item.made_from_it.length > 0" :wide="isFull ? 6 : 12" :title="word('made')">
+        <ul class="made"><li v-for="one in item.made_from_it" :key="one.id"><OpenableName :to="`/workforce/memory/${one.id}`"><bdi>{{ one.about ?? word('madeClosed') }}</bdi></OpenableName><span>{{ wordOf(t, 'kind', one.kind) }}</span></li></ul>
+      </Tile>
+      <KnownOfIt v-if="isFull" :item="item" :wide="item.made_from_it.length > 0 ? 6 : 12" />
+    </TileGrid>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
   <WorkforcePage v-else :title="t('workforce.memory.pages.memoryItem')">
