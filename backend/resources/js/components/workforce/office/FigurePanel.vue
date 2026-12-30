@@ -133,7 +133,7 @@ function changed() {
       <p class="part__lead"><OpenableName :to="doing.to"><bdi>{{ doing.title }}</bdi></OpenableName></p>
       <template v-if="isCounted"><ProgressBar :percent="(doing.steps_done / doing.steps_known) * 100" :height="7" aria-hidden="true" /></template>
       <p v-if="doing.steps_said" class="part__small">{{ isolateFigures(saidIn(doing.steps_said, locale)) }}</p>
-      <p v-else-if="told?.steps.length === 0" class="part__small">{{ t('workforce.parts.steps.unknown') }}</p>
+      <p v-else class="part__small">{{ t('workforce.parts.steps.unknown') }}</p>
       <p v-if="doing.step" class="part__now">{{ word('now') }} <bdi>{{ saidIn(doing.step, locale) }}</bdi></p>
     </section>
     <p v-else-if="hands === 'nothing' || hands === 'waiting'" class="part part__small">{{ hands === 'nothing' ? word('nothing') : isolateFigures(tn('workforce.office.panel.waiting', figure.waiting)) }}</p>
