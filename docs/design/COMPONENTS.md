@@ -22,6 +22,7 @@
 | `legal/FoldedPart` | the same matter once more in words, behind its name | |
 | `marks/Stretch` | one bar in a box its parent gives it: `full` holds, `open` is an estimate or waits, `unknown`, `empty`, and `rest` is what a full one is measured against. For a page's own drawing that needs hatching; a whole chart is one of `CHARTS.md` | `look hue round` |
 | `marks/Fan` | what one thing reaches: a thread to each of its ends, each by its name. `ends` `[{ key, name, isCode }]`, `hue`, `look="waits"` where nothing passes yet (broken threads, open sockets). What they come from stands before it on the page: the connectors of one's own, a version and a writing | |
+| `marks/Strokes` | the lines of one paper, a stroke each, by what became of them, with the names and figures of the parts under them. `parts` `[{ key, name, n, figure, hue, look }]` (`full`, `open`, `empty`; `figure` null for what is left over and not counted), `beside` for counts that are no lines of it, `each-says` for a paper with several lines to a stroke; it takes the height its piece leaves | |
 | `marks/Passing` | what passes through one gate: a thread for each thing, whole, late, with gaps, cut or never come. `kinds` `[{ key, hue, count, look }]`; its words stand beside it on the page | |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |

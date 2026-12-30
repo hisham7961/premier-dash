@@ -125,7 +125,6 @@ const course = computed(() => {
 .decides p { margin: 0; }
 .decides p.decides__says { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .decides__part { display: grid; gap: var(--space-3); }
-.decides :is(.decides__says, .decides__part, .course, .wrong) + :is(.decides__part, .course, .wrong) { margin-block-start: var(--space-5); }
 h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .decides p.decides__first { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
@@ -140,6 +139,7 @@ ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none
 .course li:not(:last-child)::before { content: ''; position: absolute; inset-block: 22px 0; inset-inline-start: 9px; inline-size: 4px; background: var(--on); }
 .course p { font-size: var(--type-1); line-height: var(--leading-body); }
 .course p.course__why { margin-block-start: var(--space-2); font-size: var(--type-2); overflow-wrap: anywhere; }
+.decides__part:not(:first-child), .course:not(:first-child), .wrong:not(:first-child) { margin-block-start: var(--space-5); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .acts--end { margin-block-start: var(--space-5); }
 .wrong { padding-inline-start: var(--space-3); border-inline-start: 4px solid var(--on); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
