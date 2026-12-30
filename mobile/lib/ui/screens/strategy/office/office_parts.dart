@@ -4,7 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/formats.dart';
 import '../../../../data/strategy/office_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -13,7 +12,6 @@ import '../../../../models/papers.dart' hide valueText;
 import '../../../../theme/app_theme.dart';
 import '../../../kit/kit.dart'
     show Act, ActKind, BesideGrip, CountDots, Cuts, FigureSize, Gripping, Rank, Signs, Space, Tile;
-import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
@@ -256,53 +254,6 @@ class Foremost extends StatelessWidget {
   }
 }
 
-/// The points of a brief as rows: how grave each is, its day, what it rests on, and that it no longer
-/// holds where that was corrected or is out of date since. A press opens the page it came from.
-List<Widget> pointsOf(BuildContext context, Json brief, List<Json> facts, OfficeDesk desk) => [
-  for (final fact in facts) _Point(fact, brief: brief, desk: desk),
-];
-
-class _Point extends StatelessWidget {
-  const _Point(this.fact, {required this.brief, required this.desk});
-
-  final Json fact;
-  final Json brief;
-  final OfficeDesk desk;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final said = sentence(context, fact['said']) ?? '';
-    final figure = mapOrNull(fact['figure']);
-    final stale = fact['stale'];
-
-    return RowTile(
-      title: said,
-      chips: [
-        // That nothing presses needs no chip on every point.
-        if (fact['severity'] case final String severity when severity != 'low')
-          SeverityChip(severity),
-      ],
-      lines: [
-        if (stale == null) dayOf(context, fact['on']),
-        // The sentence says the figure. What it leaves out is only on what the figure rests.
-        if (figure != null)
-          for (final note in figureNotes(
-            [('', Metric.from(figure['metric']))],
-            strings,
-            basis: true,
-          ))
-            if (!said.contains(note.text)) note.text,
-      ],
-      onTap: desk.tap(context, fact['link'] as String?),
-      children: [
-        if (stale != null) Freshness(asOf: fact['on'] as String?, stale: stale),
-        PointActs(fact, said: said, brief: brief, desk: desk),
-      ],
-    );
-  }
-}
-
 /// What a point rests on, and making something of it.
 class PointActs extends StatefulWidget {
   const PointActs(
@@ -414,11 +365,8 @@ class _Line extends StatelessWidget {
   final Json line;
   final Json one;
 
-  static const _mostDays = 3;
-
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
     final theme = Theme.of(context).textTheme;
     final formats = formatsOf(context);
     final grain = line['grain'] as String?;
@@ -457,7 +405,7 @@ class _Line extends StatelessWidget {
               strong: true,
             ),
           ),
-        SaidLines(_gaps(context, points, formats, strings, day), isQuiet: true),
+        SaidLines(gapsOf(context, line, one), isQuiet: true),
         if (known.isNotEmpty)
           TrendChart(
             points: [
@@ -474,44 +422,54 @@ class _Line extends StatelessWidget {
       ],
     );
   }
-
-  /// The first few days of each reason a point is missing for, and how many there are of it.
-  List<String> _gaps(
-    BuildContext context,
-    List<({String? from, Metric metric})> points,
-    Formats formats,
-    Strings strings,
-    String Function(String? from) day,
-  ) {
-    final why = <String, List<String?>>{};
-    for (final point in points) {
-      if (point.metric.isAvailable) continue;
-      final fallback = strings('metric.unavailable');
-      final reason = point.metric.refusalText(strings.isArabic, strings.or, fallback) ?? fallback;
-      why.putIfAbsent(reason, () => []).add(point.from);
-    }
-    if (points.isEmpty) return [notKnown(context)];
-
-    return why.isEmpty
-        ? [say(context, 'brief.allKnown')]
-        : [
-            for (final MapEntry(key: reason, value: days) in why.entries)
-              sayMany(context, 'brief.gap', days.length, {
-                'days': [
-                  [for (final one in days.take(_mostDays)) isolated(day(one))]
-                      .join(strings.isArabic ? '، ' : ', '),
-                  if (days.length > _mostDays)
-                    say(context, 'brief.more', {'n': countOf(context, days.length - _mostDays)}),
-                ].join(' '),
-                'why': reason,
-              }),
-          ];
-  }
 }
+
+/// The first few days of each reason a point of a line is missing for, and how many there are of it.
+List<String> gapsOf(BuildContext context, Json line, Json one) {
+  const mostDays = 3;
+  final (strings, formats) = (Strings.of(context), formatsOf(context));
+  final grain = line['grain'] as String?;
+  final points = rowsOf(one['points']);
+  String day(String? from) => grain == 'day' ? formats.date(from) : formats.bucket(from, grain);
+
+  final why = <String, List<String?>>{};
+  for (final point in points) {
+    final metric = Metric.from(point['metric']);
+    if (metric.isAvailable) continue;
+    final fallback = strings('metric.unavailable');
+    final reason = metric.refusalText(strings.isArabic, strings.or, fallback) ?? fallback;
+    why.putIfAbsent(reason, () => []).add(point['from'] as String?);
+  }
+  if (points.isEmpty) return [notKnown(context)];
+
+  return why.isEmpty
+      ? [say(context, 'brief.allKnown')]
+      : [
+          for (final MapEntry(key: reason, value: days) in why.entries)
+            sayMany(context, 'brief.gap', days.length, {
+              'days': [
+                [for (final one in days.take(mostDays)) isolated(day(one))]
+                    .join(strings.isArabic ? '، ' : ', '),
+                if (days.length > mostDays)
+                  say(context, 'brief.more', {'n': countOf(context, days.length - mostDays)}),
+              ].join(' '),
+              'why': reason,
+            }),
+        ];
+}
+
+/// How many of its sources the brief heard nothing from, with those whose names are not told.
+int unknownIn(Json notKnown) => [
+  for (final key in const ['silent', 'failed', 'lines_with_gaps', 'sources'])
+    listOf(notKnown[key]).length + howMany(notKnown['${key}_without_a_name']),
+].fold(0, (sum, one) => sum + one);
 
 /// What a brief could not say anything of, with why. It is no sign that nothing happened.
 class NotKnownNote extends StatelessWidget {
-  const NotKnownNote(this.notKnown, {super.key, this.isPlain = false});
+  const NotKnownNote(this.notKnown, {super.key, this.isPlain = false, this.isNamed = true});
+
+  /// Its name stands over it already.
+  final bool isNamed;
 
   /// It stands in a piece that is about nothing else, and draws no ground of its own.
   final bool isPlain;
@@ -560,7 +518,7 @@ class NotKnownNote extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleSmall),
+              if (isNamed) Text(title, style: Theme.of(context).textTheme.titleSmall),
               for (final one in all) ProseText(one),
             ],
           )

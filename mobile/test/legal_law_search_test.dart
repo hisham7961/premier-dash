@@ -347,6 +347,7 @@ void main() {
     expect(screen.lines, contains('The day is counted from another one.'));
     expect(screen.lines, contains('This is the sentence that speaks of it'));
     expect(screen.lines, contains('No words of it are held here.'));
+    await screen.tap('How it was found');
     expect(screen.says('This is a guess from its words.'), isTrue);
     expect(screen.says('Read in 0 versions'), isFalse);
   });

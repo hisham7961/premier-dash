@@ -7,11 +7,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/api_client.dart';
+import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
+import '../../../kit/kit.dart';
 import '../../../widgets/states.dart' show SectionedPage;
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
 import '../look/look_words.dart' show WhileUnderWay;
 import 'office_parts.dart';
 
@@ -77,21 +78,13 @@ class _WriteBriefState extends State<WriteBrief> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  Future<void> _ask(BuildContext context) async {
-    final answer = await showSheet<Json>(
+  Future<void> _ask() async {
+    final answer = await openSheet<Json>(
       context,
-      FormSheet(
-        title: say(context, 'write.title'),
-        body: say(context, 'write.body'),
-        action: say(context, 'write.action'),
-        asks: (_) => [
-          FormAsk.choice('kind', say(context, 'write.kind'), required: true, [
-            for (final kind in rhythms) (kind, say(context, 'kinds.$kind'), null),
-          ]),
-          FormAsk.day('on', say(context, 'write.on'), hint: say(context, 'write.onHint')),
-        ],
-        send: (answers) => widget.desk.repository.write('${answers['kind']}', answers['on']),
-      ),
+      title: say(context, 'write.title'),
+      about: say(context, 'write.body'),
+      fits: true,
+      builder: (_) => _Which(widget.desk),
     );
     if (answer == null || !mounted) return;
     _timer?.cancel();
@@ -135,27 +128,113 @@ class _WriteBriefState extends State<WriteBrief> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (!widget.desk.mayPrepare) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        // One that is on its way is not asked for a second time.
-        if (_stage != _Stage.waiting)
-          ActBar(firm: false, first: PageAct.asking(say(context, 'write.open'), _ask)),
-        if (_stage case final stage?)
-          Semantics(
-            liveRegion: true,
-            child: stage == _Stage.waiting
-                ? UnderWay(say(context, 'write.waiting'))
-                : NoteBox(
-                    tone: stage == _Stage.failed ? Urgency.danger : null,
-                    lines: [say(context, 'write.${stage.name}')],
-                    action: switch (widget.desk.tap(context, _made?['link'] as String?)) {
-                      final open? => LinkLine(say(context, 'write.openIt'), open),
-                      null => null,
+    // One that is on its way is not asked for a second time.
+    final asks = _stage == _Stage.waiting
+        ? null
+        : Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(say(context, 'write.open'), onPressed: _ask),
+          );
+
+    return switch (_stage) {
+      null => asks!,
+      final stage => Semantics(
+        liveRegion: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (stage == _Stage.waiting)
+              UnderWay(say(context, 'write.waiting'))
+            else
+              StateLine(
+                [
+                  Caution(
+                    title: say(context, 'write.${stage.name}'),
+                    news: switch (stage) {
+                      _Stage.failed => News.critical,
+                      _Stage.ready => News.good,
+                      _ => News.watch,
                     },
                   ),
+                ],
+                act: switch (widget.desk.tap(context, _made?['link'] as String?)) {
+                  final open? => WordLink.on(say(context, 'write.openIt'), onPressed: open),
+                  null => null,
+                },
+              ),
+            ?asks,
+          ],
+        ),
+      ),
+    };
+  }
+}
+
+/// Which brief is to be written, and as of what day. The day is today unless it is changed; the press on a kind has it
+/// written.
+class _Which extends StatefulWidget {
+  const _Which(this.desk);
+
+  final OfficeDesk desk;
+
+  @override
+  State<_Which> createState() => _WhichState();
+}
+
+class _WhichState extends State<_Which> with Acts {
+  DateTime? _on;
+
+  static String _sent(DateTime day) => day.toIso8601String().substring(0, 10);
+
+  Future<void> _day() async {
+    final now = DateTime.now();
+    final day = await pickDay(
+      context,
+      opensOn: _on ?? now,
+      first: DateTime(now.year - 10),
+      last: now,
+      title: say(context, 'write.on'),
+    );
+    if (day != null && mounted) setState(() => _on = day);
+  }
+
+  Future<void> _write(String kind) => act(() async {
+    final on = _on;
+    final asked = await widget.desk.repository.write(kind, on == null ? null : _sent(on));
+    if (mounted) Navigator.of(context).pop(asked);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final on = _on;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ScopePick(
+            label: say(context, 'write.on'),
+            value: Strings.of(context)('strategy.parts.says', {
+              'name': say(context, 'write.on'),
+              'value': on == null
+                  ? Strings.of(context)('strategy.phone.brief.today')
+                  : formatsOf(context).date(_sent(on)),
+            }),
+            sign: Signs.calendar,
+            onTap: _day,
+            onClear: on == null ? null : () => setState(() => _on = null),
           ),
+        ),
+        const SizedBox(height: Space.two),
+        for (final kind in rhythms)
+          EntryRow(
+            name: say(context, 'kinds.$kind'),
+            goesOn: true,
+            onTap: busy ? null : () => _write(kind),
+          ),
+        RefusalNote(refusals),
       ],
     );
   }

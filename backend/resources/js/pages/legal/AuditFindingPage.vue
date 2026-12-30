@@ -138,7 +138,7 @@ function finished() {
         </template>
         <template #beside="{ grips }">
           <!-- What settles it, and who can: on the signal while it is open and this reader may act. -->
-          <Tile :class="{ 'on-signal': asksNow }" :hue="asksNow ? 'lime' : null" :grips="grips" :title="t('legal.audit.finding.toDo')">
+          <Tile :rank="asksNow ? 'signal' : null" :grips="grips" :title="t('legal.audit.finding.toDo')">
             <p class="prose">{{ isolateFigures(words(finding, 'remediation')) }}</p>
             <RefusalNote v-if="dialog === null" :reasons="act.refusals.value" />
             <div v-if="meta.may?.act && finding.state !== 'gone'" class="acts push">

@@ -1,4 +1,5 @@
 /* What a person decides about money that does not agree. Each is a form with a reason, and says what it does and what it does not. */
+import { bothOf } from '../lib/enterprise/money.js';
 import { sentenceOf } from '../lib/strategy/words.js';
 import { useDialog } from './useDialog.js';
 import { useEnterpriseApi } from './useEnterpriseView.js';
@@ -20,10 +21,10 @@ export function useMoneyActs(after) {
     return {
         dialog,
         accept: (one) => ask('accept', `/cases/${one.id}/accept`, { lock_version: one.lock_version }),
-        confirm: (tie) => ask('confirm', `/money/ties/${tie.id}/confirm`),
-        undo: (tie) => ask('undo', `/money/ties/${tie.id}/undo`),
+        confirm: (tie) => ask('confirm', `/money/ties/${tie.id}/confirm`, {}, { about: bothOf([tie.from, tie.to], locale.value) }),
+        undo: (tie) => ask('undo', `/money/ties/${tie.id}/undo`, {}, { about: bothOf([tie.from, tie.to], locale.value) }),
         /** @param {{ end: 'from'|'to' }} choice the other side, and which end of the way it is */
-        tie: (side, choice) => ask('tie', '/money/ties', choice.end === 'to' ? { from: end(side), to: end(choice) } : { from: end(choice), to: end(side) }),
+        tie: (side, choice) => ask('tie', '/money/ties', choice.end === 'to' ? { from: end(side), to: end(choice) } : { from: end(choice), to: end(side) }, { about: bothOf([side, choice], locale.value) }),
         approve: (request) => answer(request, 'approve', 'approve', { key: 'note', type: 'long', label: word('note'), wide: true }),
         refuse: (request) => answer(request, 'refuse', 'refuse', { key: 'note', type: 'long', label: word('note'), required: true, wide: true }),
         propose: (rule) => dialog.ask({

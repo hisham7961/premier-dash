@@ -10,21 +10,15 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
-import '../../legal/form_asks.dart' show bothAsks;
 import '../../strategy/parts/record.dart';
-import '../parts/asking.dart';
-import '../parts/foot.dart';
 import '../parts/moments.dart';
-import '../parts/questions.dart' show askInSteps;
-import '../parts/who.dart';
-import '../studio/studio_parts.dart' show factOr, linesCard;
 import '../workforce_page.dart';
 import 'academy_words.dart';
-import 'lesson_form.dart';
+import 'led_list.dart' show LedPair;
+import 'lesson_acts.dart';
 import 'lesson_told.dart';
 
 class LessonScreen extends StatefulWidget {
@@ -39,14 +33,7 @@ class LessonScreen extends StatefulWidget {
 }
 
 class _LessonScreenState extends State<LessonScreen> {
-  final _foot = FootActs();
   String? _name;
-
-  @override
-  void dispose() {
-    _foot.dispose();
-    super.dispose();
-  }
 
   VoidCallback? _tap(String? link) =>
       anywhere(context, link, auth: widget.auth, filters: widget.filters);
@@ -57,7 +44,6 @@ class _LessonScreenState extends State<LessonScreen> {
     auth: widget.auth,
     filters: widget.filters,
     title: _name,
-    foot: FootBar(_foot),
     regions: (context, office) {
       final academy = AcademyRepository(office.desk);
 
@@ -70,25 +56,37 @@ class _LessonScreenState extends State<LessonScreen> {
 
             return one;
           },
-          builder: (context, one) => SaysItsActs(
-            _foot,
-            acts: _acts(Strings.of(context), academy, one),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: _parts(context, one),
-            ),
-          ),
+          builder: (context, one) => _parts(context, academy, one),
         ),
       ];
     },
   );
 
-  List<Widget> _parts(BuildContext context, Json one) {
+  Widget _parts(BuildContext context, AcademyRepository academy, Json one) => Sides([
+    LedPair(
+      above: (grip) => LessonFigures(one, grip: grip),
+      below: (grip) => _Step(
+        one,
+        grip: grip,
+        acts: lessonActs(
+          Strings.of(context),
+          academy,
+          one,
+          auth: widget.auth,
+          filters: widget.filters,
+        ),
+        toApproval: _tap('/workforce/approvals/${one['approval_id']}'),
+      ),
+    ),
+    Aside(LessonThread(one)),
+    if (one['better'] != null) Aside(BetterWay(one)),
+    Aside(_about(context, one)),
+  ]);
+
+  /// Who wrote, reviewed and settled it, and where it came from.
+  Widget _about(BuildContext context, Json one) {
     final strings = Strings.of(context);
-    String word(String key, [Map<String, Object?>? args]) =>
-        academySay(strings, 'lessons.$key', args);
-    final state = mapOf(one['state'])['key'];
+    String word(String key) => academySay(strings, 'lessons.$key');
     String? by(String who, String at) => one[who] == null
         ? null
         : together(strings, [
@@ -96,127 +94,75 @@ class _LessonScreenState extends State<LessonScreen> {
             if (one[at] != null) momentOf(context, one[at]),
           ]);
 
-    return [
-      SectionCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: markFor(strings, 'lesson', one['state']),
-            ),
-            ProseText(word('next.$state')),
-            if (one['employee'] != null) WhoLine(one['employee'], size: 32),
-            if (state == 'proposed' && one['approval_id'] != null)
-              if (_tap('/workforce/approvals/${one['approval_id']}') case final open?)
-                LinkLine(word('toApproval'), open),
-          ],
-        ),
+    return Tile(
+      title: word('about'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          Pairs([
+            if (by('made_by', 'made_at') case final said?) (word('by'), said),
+            if (by('reviewed_by', 'reviewed_at') case final said?) (word('reviewedBy'), said),
+            if (by('settled_by', 'settled_at') case final said?) (word('settledBy'), said),
+          ]),
+          if (one['settled_note'] case final String note)
+            ProseText(written(note), style: context.type.bodyLarge),
+          for (final (key, id, to) in [
+            ('work', one['order_id'], '/workforce/work/'),
+            ('result', one['result_id'], '/workforce/results/'),
+            ('decision', one['decision_id'], '/strategy/decisions/'),
+            ('memory', one['knowledge_id'], '/workforce/memory/'),
+          ])
+            if (id != null)
+              if (_tap('$to$id') case final open?) WayOn(word(key), open),
+          Quiet(word('stays')),
+        ],
       ),
-      LessonTold(one),
-      linesCard(word('about'), [
-        ?factOr(word('by'), by('made_by', 'made_at')),
-        ?factOr(word('reviewedBy'), by('reviewed_by', 'reviewed_at')),
-        ?factOr(word('settledBy'), by('settled_by', 'settled_at')),
-        if (one['settled_note'] case final String note) ProseText(written(note)),
-        for (final (key, id, to) in [
-          ('work', one['order_id'], '/workforce/work/'),
-          ('result', one['result_id'], '/workforce/results/'),
-          ('decision', one['decision_id'], '/strategy/decisions/'),
-          ('memory', one['knowledge_id'], '/workforce/memory/'),
-        ])
-          if (id != null)
-            if (_tap('$to$id') case final open?) LinkLine(word(key), open),
-        QuietLine(word('stays')),
-      ]),
-    ];
+    );
   }
+}
 
-  /// What moves it on comes first.
-  List<PageAct> _acts(Strings strings, AcademyRepository academy, Json one) {
-    final may = mapOf(one['may']);
-    String word(String key) => academySay(strings, 'lessons.act.$key');
-    Future<void> send(String act, Json said) => academy.onLesson(one, act, said);
+/// How a lesson stands and what comes next, with its buttons: on the signal only where this reader can move it on.
+class _Step extends StatelessWidget {
+  const _Step(this.one, {required this.acts, this.toApproval, this.grip});
 
-    return [
-      if (may['propose'] == true)
-        askAct(
-          word('propose'),
-          title: word('proposeTitle'),
-          body: word('proposeBody'),
-          asks: () async =>
-              (_) => [noteAsk('note', word('note'), required: false)],
-          send: (answers) => send('propose', answers),
-          done: word('proposed'),
-        ),
-      if (may['review'] == true)
-        askAct(
-          word('review'),
-          title: word('reviewTitle'),
-          body: word('reviewBody'),
-          held: {
-            'cause': mapOf(one['cause'])['key'],
-            'cause_note': one['cause_note'],
-            'better': one['better'],
-          },
-          asks: () async {
-            final causes = choicesOf(strings, (await academy.choices())['causes']);
+  final Json one;
+  final List<PageAct> acts;
 
-            return (_) => [
-              FormAsk.choice('cause', word('cause'), causes, required: true),
-              noteAsk('cause_note', word('causeNote'), required: false),
-              noteAsk('better', word('better')),
-            ];
-          },
-          send: (answers) => send('review', answers),
-          done: word('reviewed'),
-        ),
-      if (may['offer_to_all'] == true)
-        askAct(
-          word('offer'),
-          title: word('offerTitle'),
-          body: word('offerBody'),
-          boxes: const {
-            'title_en': 'title',
-            'title_ar': 'title_ar',
-            'text_en': 'text',
-            'text_ar': 'text_ar',
-            'names_a_company': 'text',
-          },
-          asks: () async =>
-              (_) => [
-                ...bothAsks(strings, 'title', word('offerName'), required: true),
-                ...bothAsks(strings, 'text', word('offerText'), required: true, lines: 4),
-              ],
-          send: (answers) => send('offer_to_all', {
-            'title_en': answers['title'],
-            'title_ar': answers['title_ar'],
-            'text_en': answers['text'],
-            'text_ar': answers['text_ar'],
-          }),
-          done: word('offered'),
-        ),
-      if (may['change'] == true)
-        PageAct.asking(
-          word('change'),
-          (page) => askInSteps(
-            page,
-            LessonForm(auth: widget.auth, filters: widget.filters, change: widget.id),
-          ),
-        ),
-      if (may['end'] == true)
-        askAct(
-          word('end'),
-          title: word('endTitle'),
-          body: word('endBody'),
-          danger: true,
-          boxes: const {'say_why': 'note'},
-          asks: () async =>
-              (_) => [noteAsk('note', word('endNote'))],
-          send: (answers) => send('end', answers),
-          done: word('ended'),
-        ),
-    ];
+  /// The way to who agrees to it, where the reader has it.
+  final VoidCallback? toApproval;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final state = mapOf(one['state'])['key'];
+    final moves = movesOn(one);
+
+    return Tile(
+      rank: moves ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final name = Headline(wordOf(strings, one['state']) ?? '');
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              if (grip == null) name else BesideGrip(grip, child: name),
+              ProseText(
+                academySay(strings, 'lessons.next.$state'),
+                style: context.type.titleMedium,
+              ),
+              if (state == 'proposed' && one['approval_id'] != null)
+                if (toApproval case final open?)
+                  WayOn(academySay(strings, 'lessons.toApproval'), open),
+              if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1), firm: moves),
+            ],
+          );
+        },
+      ),
+    );
   }
 }

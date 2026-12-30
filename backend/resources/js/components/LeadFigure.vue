@@ -69,7 +69,7 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
 .lead__value {
     margin: var(--space-1) 0 0;
     font-size: clamp(var(--type-5), 9cqi, var(--type-6));
-    font-weight: 300;
+    font-weight: var(--weight-lead);
     line-height: var(--leading-tight);
     color: var(--text);
 }

@@ -130,6 +130,26 @@ class Quiet extends StatelessWidget {
       ProseText(words, style: context.type.bodyMedium?.copyWith(color: context.shades.text2));
 }
 
+/// A way on under words: its first letter stands where theirs does, and the hand has the whole of its room.
+class WayOn extends StatelessWidget {
+  const WayOn(this.words, this.open, {super.key});
+
+  final String words;
+  final VoidCallback open;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Transform.translate(
+      offset: Offset(
+        Directionality.of(context) == TextDirection.rtl ? Space.three : -Space.three,
+        0,
+      ),
+      child: WordLink.on(words, onPressed: open),
+    ),
+  );
+}
+
 bool isUnderWay(Object? trial) =>
     const {'asked', 'running'}.contains(mapOf(mapOf(trial)['state'])['key']);
 

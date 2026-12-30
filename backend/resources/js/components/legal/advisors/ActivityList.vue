@@ -46,12 +46,10 @@ const more = (row) => logAbout(row, { t, locale: locale.value });
     list-style: none;
 }
 .log li { padding-block: var(--space-3); }
-.log li + li { border-block-start: 1px solid var(--line); }
 .log p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .quiet { display: block; font-size: var(--type-1); color: var(--text-2); }
 .log .log__who { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-0); color: var(--text-2); }
 @container (min-width: 40rem) {
-    .log li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-5); }
-    .log__who { flex: none; }
+    .log li { display: grid; grid-template-columns: minmax(0, 34rem) auto; justify-content: start; align-items: baseline; gap: var(--space-5); }
 }
 </style>

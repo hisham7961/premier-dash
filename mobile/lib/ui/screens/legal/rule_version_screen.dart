@@ -18,15 +18,13 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart' show SectionedPage;
 import 'act_sheet.dart';
 import 'choosing.dart' show AskSheet;
-import 'change_screen.dart';
-import 'common_asks.dart' show Asking;
-import 'law_drawings.dart';
 import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'paper_pieces.dart';
 import 'place_parts.dart';
 import 'rule_asks.dart';
 import 'source_pieces.dart' show SourceRights;
+import 'rule_texts.dart';
 import 'source_screen.dart';
 import 'version_acts.dart';
 import 'write_rule_screen.dart';
@@ -94,8 +92,8 @@ class _Rule {
         _clause(),
         beside(),
       ],
-      if (mapOrNull(sheet['changes']) case final changes?) _against(changes),
-      _texts(),
+      if (mapOrNull(sheet['changes']) case final changes?) _Against(changes),
+      _texts,
       _Proof(desk: desk, sheet: sheet),
       Tile(
         padding: const EdgeInsets.symmetric(vertical: Space.two),
@@ -141,6 +139,8 @@ class _Rule {
       ),
     ];
   }
+
+  RuleTexts get _texts => RuleTexts(desk: desk, sheet: sheet, mayWrite: _mayWrite);
 
   Json get _path => mapOf(sheet['path']);
   List<Json> get _steps => rowsOf(_path['steps']);
@@ -491,7 +491,7 @@ class _Rule {
         ),
         primary: true,
       ),
-      'cited': _cite(primary: true),
+      'cited': _texts.cite(context, primary: true),
       // A text is held beside its original on the page of its source.
       if (uncompared != null && desk.auth.opensPage('legal.source'))
         'compared': RecordAct(strings('legal.source.openSource'), () async {
@@ -530,45 +530,6 @@ class _Rule {
     };
   }
 
-  RecordAct _cite({bool primary = false}) => RecordAct.asking(_w('cite'), () {
-    final asking = Asking(context, desk.auth);
-
-    return AskSheet(
-      title: _w('cite'),
-      action: _w('cite'),
-      asks: (_) => [
-        asking.acceptedText('legal_source_version_id', required: true),
-        FormAsk.words('article_note', _w('passage'), hint: _w('passageHint')),
-      ],
-      send: (body) => _step('citations', body),
-    );
-  }, primary: primary);
-
-  RecordAct _uncite(Json source) => RecordAct.asking(
-    strings('legal.place.remove'),
-    () => FormSheet(
-      title: _w('unciteOf', {'name': named(nameOf(strings, source))}),
-      action: strings('legal.place.remove'),
-      danger: true,
-      send: (_) => desk.rules.uncite(sheet, idOf(source['version_id'])).then((_) => true),
-    ),
-    quiet: true,
-  );
-
-  /// Whether somebody held a text beside the original. One nobody has cannot carry a rule into force.
-  String? _checked(Json source) =>
-      source['verification_state'] != 'human_verified' || source['compared_on'] == null
-      ? saidOf(strings, source['verification'])
-      : strings(
-          source['compared_with'] == null
-              ? 'legal.source.comparedThenItself'
-              : 'legal.source.comparedThen',
-          {
-            'what': named(source['compared_with']),
-            'date': isolated(formatsOf(context).date(source['compared_on'] as String?)),
-          },
-        );
-
   /// One thing the rule needs to know: what kind of answer it takes, and where that is taken from.
   Widget _input(Json input) => EntryRow(
     name: saidOf(strings, input['label']) ?? '',
@@ -583,101 +544,6 @@ class _Rule {
         if (input['is_protected'] == true) _w('protected'),
       ].join('\n'),
       style: _text.bodySmall,
-    ),
-  );
-
-  /// The words a model said it took the rule from, where they stand in [source].
-  Json? _taken(Json source) => switch (mapOrNull(sheet['stands_on'])) {
-    final stands? when stands['source_version_id'] == source['version_id'] => stands,
-    _ => null,
-  };
-
-  /// The texts it rests on: the passage, whether somebody held it beside the original, and when it was last read there.
-  Widget _texts() {
-    final sources = rowsOf(mapOf(sheet['trust'])['sources']);
-    final invented = mapOf(sheet['pack'])['test_only'] == true;
-
-    return RowPanel(
-      title: _w('whereItSays'),
-      foot: _mayWrite ? ActRow([_cite()]) : null,
-      children: [
-        if (sources.isEmpty)
-          Blank(room: Room.row, title: _w(invented ? 'inventedCitesNothing' : 'citesNothing')),
-        for (final source in sources) ...[
-          _source(source),
-          if (_mayWrite) ActRow([_uncite(source)]),
-        ],
-      ],
-    );
-  }
-
-  Widget _source(Json source) {
-    final taken = _taken(source);
-    final change = source['undecided_change_id'];
-
-    return EntryRow(
-      name: isolated(nameOf(strings, source) ?? ''),
-      about: together(strings, [
-        if (source['article'] != null) named(source['article']),
-        named(source['version_label']),
-      ]).ifAny,
-      state: source['is_stale'] == true
-          ? NewsMark(saidOf(strings, source['health']) ?? '', news: News.watch)
-          : change != null
-          ? NewsMark(_w('textChanged'), news: News.watch)
-          : null,
-      beneath: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.one,
-        children: [
-          ProseText(
-            [
-              ?_checked(source),
-              source['last_read_at'] == null
-                  ? _w('neverRead')
-                  : strings('legal.place.readOn', {
-                      'date': isolated(formatsOf(context).date(source['last_read_at'] as String?)),
-                    }),
-              if (source['is_stale'] == true && change != null) _w('textChanged'),
-              if (taken != null) ...[
-                ?toCompare(strings, taken),
-                ...daysToSettle(strings, taken),
-                strings('legal.drafting.took'),
-              ],
-            ].join('\n'),
-            style: _text.bodySmall,
-          ),
-          if (taken != null) QuoteText('${taken['passage']}'),
-        ],
-      ),
-      goesOn: true,
-      onTap: change == null
-          ? desk.intoRecord(
-              'legal.source',
-              source['id'],
-              () => openPage<void>(context, SourceScreen(desk: desk, id: idOf(source['id']))),
-            )
-          : desk.intoRecord(
-              'legal.change',
-              change,
-              () => openPage<void>(context, ChangeScreen(desk: desk, id: idOf(change))),
-            ),
-    );
-  }
-
-  /// What is different from the version that binds today.
-  Widget _against(Json changes) => Tile(
-    title: _w('against', {'name': named(mapOf(changes['from'])['version_label'])}),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.three,
-      children: [
-        if (changes['is_replaced_by_it'] != true) NewsMark(_w('doesNotReplace'), news: News.watch),
-        if (rowsOf(changes['differs']).isEmpty)
-          Blank(room: Room.row, title: _w('saysTheSame'))
-        else
-          DifferenceLines(changes['differs']),
-      ],
     ),
   );
 
@@ -800,6 +666,34 @@ class _ProofState extends State<_Proof> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// What is different from the version that binds today.
+class _Against extends StatelessWidget {
+  const _Against(this.changes);
+
+  final Json changes;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      title: strings('legal.law.against', {'name': named(mapOf(changes['from'])['version_label'])}),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (changes['is_replaced_by_it'] != true)
+            NewsMark(strings('legal.law.doesNotReplace'), news: News.watch),
+          if (rowsOf(changes['differs']).isEmpty)
+            Blank(room: Room.row, title: strings('legal.law.saysTheSame'))
+          else
+            DifferenceLines(changes['differs']),
+        ],
+      ),
     );
   }
 }
