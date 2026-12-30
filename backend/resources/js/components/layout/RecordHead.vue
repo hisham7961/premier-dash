@@ -165,7 +165,12 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .is-wide.rec--high .rec__course { max-inline-size: none; }
 @media (max-width: 640px) {
     .rec__piece { gap: var(--space-3); padding: var(--space-4); }
-    .rec__top { flex-wrap: wrap; }
+    /* What it is, how much, then what can be done about it, then its course: the figure is met before the acts. */
+    .rec__top { display: contents; }
+    .rec__foot { order: 1; margin-block-start: 0; }
+    .rec__acts { order: 2; justify-content: flex-start; margin-inline-end: 0; }
+    .rec__course { order: 3; }
+    .rec__is:has(+ .rec__acts--cut) { padding-inline-end: var(--space-7); }
     .rec__value { font-size: var(--figure-large); }
     .rec__standing { padding: var(--space-4); }
 }

@@ -14,7 +14,7 @@ What builders and judges named and no piece takes up any more, because it is of 
 - Reasons in `coverage/known/` that match nothing, or match everything (`"what": "."`): `strategy.ds1` eight, `strategy.ds0` those of the decisions, `legal.dl2` several with the words of the kind in front, the phone's `CashFlowScreen`, `ReportsScreen`, `TargetsScreen`, `PaperScreen`.
 - Exceptions for `late` and for a box in a box in a hand (`div.field` in `section__frame` at 390): one word of the scale's, or one exception, for all.
 - Five short names in `Stations` stand as a tall column at 390. Facts beside each other with nothing but a gap between them go through `inOneLine`.
-- The app: a comma of the language by `strings.isArabic` in `ui/kit/draw/{balance,gauge}`, `enterprise/connect/{connect_parts,connect_screen,account_screen,account_acts}`, `enterprise/terms/{agreement_screen,term_form}`, `legal/risk_grid`, `private_odoo_card`, `strategy/parts/standing_dots`; `Gauge` and `FlowDown` are drawn by no screen.
+- The app: a comma of the language by `strings.isArabic` in `ui/kit/draw/{balance,gauge}`, `enterprise/connect/{connect_parts,connect_screen,account_screen,account_acts}`, `enterprise/terms/{agreement_screen,term_form}`, `legal/risk_grid`, `private_odoo_card`, `strategy/parts/standing_dots`; `Gauge`, `Dots`, `Spark`, `FlowDown`, `Reach` and `MatterRow` of the kit are drawn by no screen yet: what the pieces of the phone that are still to come do not take goes, with its picture in the kit's gallery.
 
 ## Of closed pieces
 
@@ -22,6 +22,7 @@ What builders and judges named and no piece takes up any more, because it is of 
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
 - `ds1`: the choice of a version in the knowledge was seen by nobody; the price box of a page that is read writes 7.9 without its third decimal; the state's word in `RowList` stands 4 px high. The invented world has no calibration, better model, twin of a find, waiting table, third version, paper, earlier answer or rival on our own networks: they were judged with invented answers.
 - `df0`: nothing but the last proof.
+- `ma0`: the sheets that the kit opens (`openSheet`, `showDoings`, `askSure`, `pickDay`) count in the register since 30 December: its screens want a few words for each (`with`), and a look at those nobody named. `StatisticsScreen` with one company repeats the figure of the page beside it.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
 
 ## Register

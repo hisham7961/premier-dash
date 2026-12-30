@@ -77,8 +77,8 @@ button.beads__way { cursor: pointer; }
 .beads__field i { border-radius: var(--corner-pill); background: var(--hue); }
 .beads__field .is-open { background: none; box-shadow: inset 0 0 0 2.5px var(--hue); }
 .beads__field .is-marked { background: var(--c); box-shadow: none; }
-.is-lit .beads__field i:not(.is-marked) { background: var(--now); box-shadow: none; }
-.is-lit .beads__say span { font-weight: var(--weight-name); color: var(--text); }
+/* The chosen one keeps the hue of its matter: the signal of the window is the block that wants somebody, and there is one of it. */
+.is-lit .beads__say > span { font-weight: var(--weight-name); color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 @media (hover: hover) { button.beads__way:hover .beads__say > span { text-decoration: underline; text-underline-offset: 4px; } }
 .beads__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 @media (max-width: 640px) { .beads__field { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, 11px); grid-auto-rows: 11px; gap: var(--space-1); } .beads__group { flex: 1 1 100%; } .beads--few .beads__group { flex: 1 1 30%; } .beads--few .beads__field { grid-template-columns: repeat(auto-fill, 22px); grid-auto-rows: 22px; } .beads__way { inline-size: 100%; } }

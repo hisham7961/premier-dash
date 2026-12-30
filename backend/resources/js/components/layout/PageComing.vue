@@ -9,7 +9,7 @@
  * A page that begins with one list over its whole width has `form="whole"`: that list, and no window before it. One on which something
  * is written, with whom or what comes of it on black beside it, has `form="paper"`, and says how wide that side is in `--coming-side`.
  *
- * `form`, `wide`, `reach` and `rows` are those the page gives its first window (`Gripping`), so that nothing moves when the answer comes.
+ * A page whose first piece is low says how low in `--coming-lead`. `form`, `wide`, `reach` and `rows` are those the page gives its first window (`Gripping`), so that nothing moves when the answer comes.
  */
 import { computed } from 'vue';
 import Gripping from './Gripping.vue';
@@ -76,7 +76,7 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
 .coming i { display: block; border-radius: var(--corner-pill); background: color-mix(in srgb, var(--text) 15%, transparent); animation: coming 1.4s var(--spring) calc(var(--n, 0) * 70ms) infinite alternate; }
 @keyframes coming { to { opacity: 0.42; } }
 .coming__lead, .coming__beside, .coming__small, .coming__wide { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
-.coming__lead { min-block-size: 420px; }
+.coming__lead { min-block-size: var(--coming-lead, 420px); }
 .coming__small, .coming__beside { min-block-size: 180px; }
 .coming .coming__name { inline-size: 128px; block-size: 12px; }
 .coming .coming__line { inline-size: 210px; max-inline-size: 70%; block-size: 12px; }

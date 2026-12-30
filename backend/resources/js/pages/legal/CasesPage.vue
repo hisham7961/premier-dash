@@ -15,6 +15,7 @@ import FilterBar from '../../components/legal/FilterBar.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LegalRegister from '../../components/legal/LegalRegister.vue';
 import NameCell from '../../components/legal/NameCell.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -119,11 +120,16 @@ const on = (key, date) => isolateFigures(t(`legal.case.${key}`, { date: formatDa
 
 const opening = ref(false);
 const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id } });
+/** Neither the head nor the list has an answer: that is said once, over the place of both, and asked again for both. */
+const hasNone = (...all) => all.every((one) => one.data.value === null && !['idle', 'loading'].includes(one.state.value));
+const isWithout = computed(() => hasNone(waiting, list.resource));
+const askAgain = () => { waiting.load(); list.resource.load(); };
 </script>
 
 <template>
   <LegalPage :title="t('legal.case.title')" :subtitle="t('legal.case.subtitle')" entity several :follows="['place', 'form']">
     <ResourceState :resource="waiting">
+      <template #coming="{ state, closed }"><PageComing style="--coming-lead: 300px" :state="state" :told="closed" form="plain" @retry="askAgain" /></template>
       <DayLead
         :label="t(first?.is_overdue ? 'legal.case.passedDeadline' : 'legal.case.nextDeadline')"
         :on="first?.action_deadline ?? null"
@@ -139,6 +145,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
     </ResourceState>
 
     <LegalRegister
+      v-if="!isWithout"
       :list="list"
       :noun="t('legal.case.list')"
       :notes="[meta?.may_read_parties === false && t('legal.risk.partiesWithheld')]"
