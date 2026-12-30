@@ -18,12 +18,13 @@ import Tile from '../../../components/layout/Tile.vue';
 import Register from '../../../components/layout/Register.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { formatNumber } from '../../../lib/format.js';
+import { formatList, formatNumber } from '../../../lib/format.js';
 import { comma } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { HUE, say } from '../../../lib/enterprise/hub.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
@@ -60,9 +61,12 @@ const change = (row) => dialog.ask({
     send: (body) => api.put(address(row), { follows: body.follows ?? [], from: body.from }),
 });
 const back = (row) => dialog.ask({ title: word('title', { what: say(row.type, locale.value) }), action: word('back'), body: word('backMeans'), said: word('saved'), send: () => api.put(address(row), { follows: null }) });
+/** On a phone the ticks have no head over them, so what follows is said in words. */
+const isNarrow = useNarrow('row');
+const sets = (row) => (row.follows.length === 0 ? word('nothing') : formatList(row.follows.map((code) => say(now.value.choices.find((one) => one.code === code), locale.value)), locale.value));
 const columns = computed(() => [
     { key: 'kind', width: '32%', label: word('kind'), primary: true },
-    ...(now.value?.choices ?? []).map((one) => ({ key: one.code, width: '14%', label: say(one, locale.value), nothing: ({ follows }) => !follows.includes(one.code) })),
+    ...(isNarrow.value ? [{ key: 'sets', label: word('sets') }] : now.value?.choices ?? []).map((one) => (one.key ? one : { key: one.code, width: '14%', label: say(one, locale.value), nothing: ({ follows }) => !follows.includes(one.code) })),
     ...(froms.value.length > 1 ? [{ key: 'from', width: '12%', label: word('from'), nothing: ({ follows }) => follows.length === 0 }] : []),
     ...(mayChoose.value ? [{ key: 'act', label: '', align: 'end' }] : []),
 ]);
@@ -92,9 +96,10 @@ const columns = computed(() => [
         <DataTable :columns="columns" :rows="rows" framed>
           <template #cell-kind="{ row }">
             <span class="kind"><i :class="`hue-${HUE[row.usually.code]}`" aria-hidden="true" /><span class="name">{{ say(row.type, locale) }}</span>
-            <span class="quiet">{{ word('usually', { severity: say(row.usually, locale) }) }}<template v-if="row.is_chosen">{{ comma(locale) }}<b>{{ word('chosen') }}</b></template><template v-if="row.follows.length === 0">{{ comma(locale) }}{{ word('nothing') }}</template></span></span>
+            <span class="quiet">{{ word('usually', { severity: say(row.usually, locale) }) }}<template v-if="row.is_chosen">{{ comma(locale) }}<b>{{ word('chosen') }}</b></template><template v-if="row.follows.length === 0 && !isNarrow">{{ comma(locale) }}{{ word('nothing') }}</template></span></span>
           </template>
           <template v-for="one in now.choices" :key="one.code" #[`cell-${one.code}`]="{ row }"><span v-if="row.follows.includes(one.code)" class="tick" :class="`hue-${HUES[one.code] ?? 'azure'}`"><UiIcon name="done" :size="20" /><span class="sr-only">{{ say(one, locale) }}</span></span></template>
+          <template #cell-sets="{ row }">{{ sets(row) }}</template>
           <template #cell-from="{ row }">{{ row.follows.length === 0 ? '' : grave(row.from) }}</template>
           <template #cell-act="{ row }"><UiButton size="sm" variant="ghost" :aria-label="`${word('change')}: ${say(row.type, locale)}`" @click="change(row)">{{ word('change') }}</UiButton></template>
         </DataTable>
