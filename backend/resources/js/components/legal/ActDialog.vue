@@ -80,6 +80,8 @@ const said = computed(() => [things.value.length > 0 ? named : null, props.body 
 .act__about p { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 /* A name, or words of ours that begin with one: each runs its own way, and stands where the page begins. */
 .act__about span { unicode-bidi: plaintext; }
+/* Two that belong together may each take two lines on a phone. */
+.act__about p + p:not(.act__note) { margin-block-start: var(--space-2); }
 .act__about .act__note { font-size: var(--type-1); font-weight: 400; color: var(--text-2); }
 .act__ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-inline-start: auto; }
 .act__does { flex: 1 1 18rem; min-width: 0; margin: 0; align-self: center; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

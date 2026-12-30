@@ -61,8 +61,8 @@ const here = computed(() => props.answer.treaty?.residence_relief?.at_home ?? nu
 </template>
 
 <style scoped>
-/* It stands alone in a box that has its own padding. */
-.boxed { padding-inline: 0; }
+/* It stands alone on a paper that has its own padding. */
+.boxed { padding: 0; }
 .figures { max-width: 40rem; margin-block-start: var(--space-2); }
 .line { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

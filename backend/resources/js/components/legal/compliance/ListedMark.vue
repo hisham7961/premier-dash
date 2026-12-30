@@ -17,6 +17,8 @@ defineProps({
     entity: { type: Number, required: true },
     /** Whose mark it is, where the entry it stands on names several. */
     name: { type: String, default: null },
+    /** The line it opens from says already that they are listed. */
+    told: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -24,8 +26,8 @@ const { t, locale } = useI18n();
 
 <template>
   <div class="listed">
-    <p class="listed__head">
-      <StatusChip tone="danger" :label="t('legal.compliance.listed.is')" />
+    <p v-if="!told || name" class="listed__head">
+      <StatusChip v-if="!told" tone="danger" :label="t('legal.compliance.listed.is')" />
       <bdi v-if="name" class="listed__name">{{ name }}</bdi>
     </p>
     <p class="listed__as">{{ isolateFigures(listedAs(mark, { t, locale })) }}</p>

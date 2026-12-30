@@ -10,6 +10,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "A single choice of an account, and beside the button the price of it: neither the entries nor any total they are in is shown to the others."
     }
   },
   "dialog:legal.books.rights.open": {
@@ -18,11 +23,16 @@
       "on": "2026-12-30",
       "question": "May this account be read by everybody again?",
       "leads": "The account by its number and its name",
-      "why": "The account whose amounts were kept to some people is named before it is opened to all, for the list behind the form shows several, and the reason stays with it."
+      "why": "The account whose amounts were kept to some people is named before it is opened to all, for the list behind the form shows several; the foot says who sees it from then on."
     },
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "On a dark phone the loan account is named by name and number, and one short sentence at the foot says that every reader of the books sees it from then on."
     }
   },
   "form:ActDialog": {
@@ -36,6 +46,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Some thirty acts were opened in it: title, the thing it is done to, boxes, consequence, button, always in that order, and a sheet from below on a phone."
     }
   },
   "panel:ActForm": {
@@ -49,6 +64,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Recording a letter asks for its kind alone and pairs the short boxes; its number, its date and an amount are named on one folded line under them."
     }
   },
   "part:legal/entity/ClosedAccounts": {
@@ -60,6 +80,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "At the end of the rights the marked accounts are listed by name without any amount, and where there is none one sentence says so above the button."
     }
   }
 }

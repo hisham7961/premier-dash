@@ -66,7 +66,7 @@ const canCheck = (fact) => !fact.verified_at && fact.state !== 'not_yet';
         @click="addFact(kind)"
       >{{ t('legal.record.add') }}</UiButton>
     </template>
-    <template #said="{ row }"><ListedMark v-if="row.record.listed" :mark="row.record.listed" :entity="entityId" /></template>
+    <template #said="{ row }"><ListedMark v-if="row.record.listed" told :mark="row.record.listed" :entity="entityId" /></template>
     <template v-if="may.write" #acts="{ row }">
       <template v-if="!row.record.masked">
         <UiButton v-if="canCheck(row.record)" size="sm" variant="primary" @click="checkFact(kind, row.record, row.whole)">{{ t('legal.record.check.action') }}</UiButton>
