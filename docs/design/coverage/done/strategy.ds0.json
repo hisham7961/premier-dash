@@ -1586,7 +1586,13 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What the board came to is a sentence, that an option leads or that none can be recommended; the points of the options follow at once under it."
+      }
+    ]
   },
   "web:strategy.brief": {
     "rethought": {
@@ -1599,7 +1605,13 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "A brief is led by its gravest finding, a sentence with its own numbers in it; how many points there are of each gravity follows it."
+      }
+    ]
   },
   "web:strategy.briefing": {
     "rethought": {
@@ -1612,7 +1624,13 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "On a phone what was critical and nobody has taken comes before the figures of the day, because it wants an answer."
+      }
+    ]
   },
   "web:strategy.briefings": {
     "rethought": {
@@ -1650,7 +1668,13 @@
     "with": {
       "tabs:DecisionPage.tab": "The question, its sittings, the work that came of it and its versions: words over the content.",
       "filter:DecisionVersions": "Two versions are chosen, and what differs stands under them."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the option that was chosen, by its name; on a phone the first figure is the day it is to be decided by."
+      }
+    ]
   },
   "web:strategy.decisions": {
     "rethought": {
@@ -1685,7 +1709,13 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The score stands in the middle of its rose, which on a phone comes under the name of the page and of the piece."
+      }
+    ]
   },
   "web:strategy.objectives": {
     "rethought": {
@@ -1715,7 +1745,13 @@
     "with": {
       "dialog:strategy.office.office.addReport": "What the report is about is asked first, and what may be left out is folded at the end.",
       "form:OfficePage": "One field for a question of one's own, with the ones asked before under it."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by an answer in sentences, for the meeting is six questions; how many matters wait stands beside it, and on a phone after it."
+      }
+    ]
   },
   "web:strategy.officer": {
     "rethought": {
@@ -1731,7 +1767,13 @@
     },
     "with": {
       "dialog:strategy.cso.officer.mandate.write": "The limits are asked in the order in which they are read on the page; the note comes last."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by whether the adviser works, in words, over the drawing of its last days; on a phone the first figure is how many pieces of work ask for a yes, right under it."
+      }
+    ]
   },
   "web:strategy.onboarding": {
     "rethought": {
@@ -1776,7 +1818,13 @@
     "with": {
       "tabs:PlanPage.tab": "What it is about, its goals, its work, its doubts, its reviews and what it is tied to: words over the content.",
       "part:strategy/StepMatrix": "Likely against grave as steps of one ink, the count in each field, with the risks named beside it."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by what the plan is for, in its own words, with its key results drawn under it on one way; their figures stand on the goals."
+      }
+    ]
   },
   "web:strategy.plans": {
     "rethought": {

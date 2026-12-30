@@ -156,8 +156,6 @@ const factsOf = (row) => [
 <style scoped>
 .inbox { display: grid; gap: var(--space-2); min-width: 0; }
 .matters { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
-.matters li { border-block-end: 1px solid var(--line); }
-.matters li:last-child { border: 0; }
 .matters button[data-row] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); inline-size: 100%; min-block-size: 60px; padding: var(--space-3) var(--table-inset); border: 0; background: transparent; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .matters button[data-row]:hover, .matters button[aria-expanded='true'] { background: var(--control); }
 .matters__name { font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-word); overflow-wrap: anywhere; }
