@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35529,
-    "web_count": 32727,
+    "count": 35530,
+    "web_count": 32728,
     "handset_count": 22679,
     "keys": [
         "abc.bandCount",
@@ -27250,6 +27250,7 @@
         "strategy.office.waiting.others",
         "strategy.office.waiting.since",
         "strategy.office.waiting.title",
+        "strategy.office.waiting.toAll",
         "strategy.office.ways.email",
         "strategy.office.ways.in_app",
         "strategy.office.ways.outcomes.accepted",
