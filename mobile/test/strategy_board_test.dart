@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow;
 import 'package:premier_dashboard/data/strategy/board_repository.dart';
 import 'package:premier_dashboard/data/strategy/strategy_desk.dart';
 import 'package:premier_dashboard/models/json.dart';
@@ -127,6 +128,15 @@ Map<String, dynamic> _but(String name, Map<String, dynamic> over) {
 Map<String, dynamic> _data(String name) => centerAnswer(name)['data'] as Map<String, dynamic>;
 
 /// One row of the kept list of what waits, and nothing else.
+/// What can be done with a matter stands under its row.
+Future<void> _unfoldFirst(WidgetTester tester) async {
+  final row = find.byType(FoldRow).first;
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(find.descendant(of: row, matching: find.byType(InkWell)).first);
+  await tester.pumpAndSettle();
+}
+
 Map<String, dynamic> _waiting(int index, [Map<String, dynamic> over = const {}]) {
   final answer = centerAnswer('inbox');
 
@@ -290,6 +300,7 @@ void main() {
           'PUT $_at/inbox/marks': const {'data': <String, Object>{}},
         },
       );
+      await _unfoldFirst(tester);
       await screen.tap('Acknowledge');
 
       expect(screen.sent, ['PUT $_at/inbox/marks']);
@@ -317,6 +328,7 @@ void main() {
           'POST $_at/guard/incidents/3/take': (Asked _) => answered.future,
         },
       );
+      await _unfoldFirst(tester);
       await screen.tap('Take it');
       expect(screen.sent, isEmpty);
       await screen.tap('Take it');
@@ -364,6 +376,7 @@ void main() {
               },
             },
           );
+          await _unfoldFirst(tester);
           final word = screen.wordOf('inbox.acts.take');
           expect(screen.says('$name (1)'), isTrue);
           await screen.tap(word);
@@ -480,6 +493,7 @@ void main() {
           },
         },
       );
+      await _unfoldFirst(tester);
       await screen.tap('Actions');
       await screen.tap('Make it a question');
       await screen.tap('Kind of question');
