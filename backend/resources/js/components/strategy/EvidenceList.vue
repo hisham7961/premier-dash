@@ -52,7 +52,8 @@ function read(one) {
         parts: (one.parts ?? []).filter((part) => part.value !== null).map((part) => ({ ...part, written: valueOf(part.value, one.unit, locale.value) })),
         title: said ?? from ?? kind,
         about: [
-            said || from ? kind : null,
+            // What was seen on a public page says with its standing what kind of source it is.
+            (said || from) && !(one.kind === 'public_observation' && one.standing === 'observed_public') ? kind : null,
             said ? from : null,
             one.page ? word('page', { n: one.page }) : null,
             one.place ? countryName(one.place, locale.value) : null,

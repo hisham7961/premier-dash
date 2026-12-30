@@ -46,7 +46,7 @@ const kinds = computed(() => [...new Set(list.rows.value.map(({ priority }) => p
 const marks = computed(() => list.rows.value.map((one) => ({ id: one.id, priority: one.priority, effort: one.effort.value, area: one.area, areaName: word(`areas.${one.area}`), name: nameOf(one), state: one.state.value, stateName: labelOf(one.state, locale.value), to: props.to(one.id) })));
 const efforts = computed(() => EFFORTS.map((value) => ({ value, name: t(`strategy.presence.efforts.${value}`) })));
 const waiting = computed(() => list.rows.value.filter((one) => one.state.value === 'proposed'));
-const next = computed(() => waiting.value.slice(0, 1).map((one) => ({ key: one.id, kind: word('first'), to: props.to(one.id), said: nameOf(one), one })));
+const next = computed(() => waiting.value.slice(0, 1).map((one) => ({ key: one.id, kind: priorityOf(one.priority), title: word('first'), to: props.to(one.id), said: nameOf(one), one })));
 const taken = computed(() => list.rows.value.filter((one) => one.state.value === 'taken'));
 </script>
 
