@@ -22,3 +22,11 @@
 - `late` in the old clothes is excused in the lines of the pages that are led by a word, a day or a name.
 - `risks` as it stands now has no proof yet: its tour walks about forty choices of the grid and the filters at every window and takes over two hours; both runs were cancelled before they handed anything over. What the older comparison named was looked for on the page by hand.
 - The mark `More pages below` in the map does nothing at the end of the map; the tour called it dead once on `approvals`. It belongs to `PageMap`.
+- `LifeSpan` runs from the left in both languages (duty, risk, data room, agreement, letters, documents); its words keep the direction of the reader.
+- `AskingTalk` takes a slot `offers` (`offered`, `shut`, `ask`): `workspace` runs `QuestionStreams` into its five. An empty conversation leads with the company, an open one with the talk.
+- `Register` gives a note under its last row the room its round foot needs.
+- `outside` is led by what waits where nothing is approved. `risks` names a confirmed grave breach of another entity over an empty register too.
+- A duty names the entity that owes it (`legal_entity` of the answer), not the one in view: its address carries no entity.
+- `officer` where nobody ever let it work is a `StateBlock` with the one act; an ended leave keeps the black head with the last run beside it.
+- `risks`: the form to record a risk and the cells of the grid, which the comparison names as gone, are on the page; the tour of that day was cut before it pressed them. No reason is written for them; a whole tour settles them.
+- The server says `executives.because.sales_taxed_abroad` as a code on `review`: `Domain/Ai/Executives/Steps/Taxes.php` asks for it under `because`, and the words stand under `finding` in `lang/*/executives.php`. The release before says the same.
