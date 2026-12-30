@@ -8,6 +8,7 @@ import { asWritten, inLocale } from './bilingual.js';
 import { formatDate, formatDateTime, formatList } from './format.js';
 import { daysCovered } from './legalSources.js';
 import { UNCHOSEN } from './formFields.js';
+import { daysIn } from './intl.js';
 import { inOneLine, said } from './legalDuty.js';
 import { formatPercent } from './money.js';
 
@@ -154,12 +155,12 @@ export function howSwitchedOff(off, { t, locale }) {
 /** The months of a year as the choices of a menu, by their numbers. */
 export const months = (locale) => Array.from({ length: 12 }, (_, at) => ({
     value: String(at + 1),
-    label: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, at, 1))),
+    label: daysIn(locale === 'ar' ? 'ar-u-nu-latn' : 'en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, at, 1))),
 }));
 
 /** The day a place's tax year opens, as "6 April", or null where nobody has recorded it. */
 export const yearOpens = ({ fiscal_year_start_month: month, fiscal_year_start_day: day }, locale) => (month && day
-    ? new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2001, month - 1, day)))
+    ? daysIn(locale === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2001, month - 1, day)))
     : null);
 
 /* ── Forms ─────────────────────────────────────────────────────────────────────────────── */
