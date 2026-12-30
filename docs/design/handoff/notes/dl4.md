@@ -69,3 +69,12 @@ Settled:
 - AssignedRows, EngagementScope, RequestRows, ReviewRows, NotesPart and ActivityList have no ground of their own any more: they lie on a Tile. The portal pages still show some of them on bare ground; whoever makes the portal gives them a Tile.
 
 Not worked through: the words of 52749495524 (expansionStudy: the advice under Kuwait and Dubai, two rows of what the rules cover, the cost and its amount in the form of what was found) and 52747019326 (crossing-class, crossing-document). Those of 52742405369 are answered: one line was lost (nobody wrote what happened) and is back.
+
+## The portal (part 8 of 9)
+
+Stand: portal, portal.room, portal.papers, portal.requests, portal.reports. Look as `adviser` (`--as=adviser`) and as `lawyer` (`?entity=2` cannot sign, `=1` ended, `=3` not begun).
+
+- `PortalFrame`: the choice of the engagement, or the name of the one house, stands in the bar; `form` is the shape while it comes; an engagement that does not stand shows its days (`HoldsAlong`).
+- `portal/WantsAnswer` (lime) and `HouseLead` (ink, `BetweenUs own`) are the start; `AskedAnswered` a question facing its answer; `PaperSheets` papers as sheets.
+- `raising()` takes a locale that may be a ref where a template calls it. `AssignedRows` has `says-usual`.
+- Left: `portal.review`, `portal.reviews`, `portal.notes`, `portal.log`. Seen only as a click that was still loading: a paper of a room while it is read. A report drawn up by an adviser (`report:` pages) is in no invented engagement: it was looked at with a row added to `adviser_assignments` and taken out again.

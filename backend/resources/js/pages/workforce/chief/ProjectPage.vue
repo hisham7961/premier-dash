@@ -68,7 +68,12 @@ const opens = computed(() => {
 
     return { result: result.value, leading, lines: linesOf(result.value, known), drawn: drawnOf(result.value, leading) };
 });
-const behind = computed(() => ({ ...result.value, answer: [] }));
+/** The other figures of the answer keep their lines there: on the piece that leads stands the first alone. */
+const behind = computed(() => {
+    const { leading, lines } = opens.value;
+
+    return { ...result.value, answer: linesOf(result.value, leading ? [leading] : []).filter((line, at, all) => !lines.includes(line) && all.findIndex(({ text }) => text === line.text) === at) };
+});
 /** Which of what it has come to stands on the piece that leads. */
 const leadsBy = computed(() => (opens.value ? 'result' : project.value.plan ? 'plan' : hasSteps.value ? 'proposed' : 'about'));
 /** How much stands behind the result, in one line. */
