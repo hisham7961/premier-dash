@@ -19,7 +19,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div class="notes"><div class="notes__all">
+  <div class="notes"><div class="notes__all" :class="{ 'notes__all--pair': write && notes.length > 0 }">
     <NoteForm v-if="write" :may-mark="mayMark" :about="about" :write="write" @changed="$emit('changed')" />
     <NothingYet v-if="notes.length === 0" stays :text="t('legal.adviser.note.none')" />
     <NoteTalk v-else :notes="notes" :may-mark="mayMark" :mark="mark" @changed="$emit('changed')" />
@@ -30,5 +30,5 @@ const { t } = useI18n();
 .notes { container-type: inline-size; }
 .notes__all { display: grid; gap: var(--space-5); }
 /* Across the page the field stands beside what was said, and keeps its place while that grows. */
-@container (min-width: 900px) { .notes__all:has(> .note) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-7); align-items: start; } }
+@container (min-width: 900px) { .notes__all--pair { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-7); align-items: start; } }
 </style>
