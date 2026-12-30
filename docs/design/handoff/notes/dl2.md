@@ -23,8 +23,9 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 
 ## What the first proof (run 52523626131, seven pages) left open
 - Reasons written in `docs/design/coverage/known/legal.dl2.json` for rule, source, sources (what I could stand behind).
-- NOT settled: the long lists for `legal.jurisdiction`, `legal.jurisdictions`, `legal.rules` (laid out by the first builder): tables that became a grid or a sheet, rows that show fewer, dialogs the tour no longer reaches on some addresses. Each wants a look at the page and either a reason or a mend.
-- NOT settled on `legal.change`: the tour no longer sends the accept and reject of recommendation 6 on change 2, and the proposal dialog no longer offers one rule. By hand the "follow" dialog opens and the page's test opens both; why the tour does not press them I did not find.
+- Settled since: `legal.jurisdictions` (a place without a signature says so wherever another one has it), `legal.rule`, `legal.controls`, `legal.technology`, `legal.scenarioCompare`, `legal.controls.module` as it stood before. Reasons in `known/legal.dl2.json`.
+- NOT settled: `legal.jurisdiction`, `legal.rules`, `legal.change` (the tour no longer sends the accept and reject of recommendation 6 on change 2; by hand the dialog opens and the page's test opens both). They are in part `legal-b2794a8f` of run 52625026097, which had not run when this was written.
+- To read a proof again in this tree: `PROOF_HOME` wants `after-dl2`; a folder of links (`after-dl2` to `after-design`, the rest to their own names) does it.
 - faults: contrast of the centre's name in `SideNav.vue` (frame, not this piece); the count of ready rules and the cut word in the table of places were mended after that run.
 
 ## Settled for the centre's pages of this kind
