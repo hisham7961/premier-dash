@@ -114,18 +114,18 @@ const writes = computed(() => props.rights.prepare || props.rights.review);
     <FactList v-if="facts.length > 0" :facts="facts" />
 
     <template v-if="expectations.length > 0">
-      <h4 class="month__name">{{ t('legal.books.complete.expectedHere') }}</h4>
+      <h3 class="month__name">{{ t('legal.books.complete.expectedHere') }}</h3>
       <RowList :rows="expectations" />
     </template>
     <template v-if="balances.length > 0">
-      <h4 class="month__name">{{ t('legal.books.complete.balances') }}</h4>
+      <h3 class="month__name">{{ t('legal.books.complete.balances') }}</h3>
       <RowList :rows="balances">
         <template #aside="{ row }"><bdi class="month__amount">{{ row.amount }}</bdi></template>
         <template v-if="rights.prepare" #acts="{ row }"><UiButton size="sm" variant="ghost" @click="takeBackBalance(row.one)">{{ t('legal.books.complete.takeBackBalance') }}</UiButton></template>
       </RowList>
     </template>
     <template v-if="gaps.length > 0">
-      <h4 class="month__name">{{ t('legal.books.complete.gaps') }}</h4>
+      <h3 class="month__name">{{ t('legal.books.complete.gaps') }}</h3>
       <RowList :rows="gaps">
         <template #acts="{ row }">
           <UiButton v-if="rights.review && row.one.state !== 'settled'" size="sm" variant="ghost" @click="settle(row.one)">{{ t('legal.books.complete.settle') }}</UiButton>

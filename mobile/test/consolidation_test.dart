@@ -1031,7 +1031,7 @@ void main() {
       },
     );
 
-    final closed = await _open(
+    await _open(
       tester,
       '$_page/reports/7/lines/11',
       answers: {
@@ -1057,7 +1057,7 @@ void main() {
       },
     );
     expect(find.text(en('consolidation.line.entriesClosed')), findsOneWidget);
-    expect(closed.says('Ask an owner for it.'), isTrue);
+    expect(find.text('Ask an owner for it.'), findsOneWidget);
 
     final (first, last) = ('2026-01-01', '2026-02-14');
     expect(page.times('${Formats('en').date(first)} – ${Formats('en').date(last)}'), 1);

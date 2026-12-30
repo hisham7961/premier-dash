@@ -447,10 +447,18 @@ const sheets = [
 
 test('a rule about what stands after something says what one of the two is', () => {
     // Between two that have neither a class nor an attribute (`summary:focus ~ *`, `> * + *`) the browser cannot tell whom a rule
-    // is about, and styles everything beside it anew whenever something comes or goes, on every page.
+    // is about, and styles everything beside it anew whenever something comes or goes, on every page. What is asked in `:has(…)` is
+    // about the one that holds the two, and costs nothing beside it.
+    const withoutHas = (selector) => {
+        const from = selector.indexOf(':has(');
+        if (from < 0) return selector;
+        let [at, depth] = [from + 5, 1];
+        for (; depth > 0 && at < selector.length; at += 1) depth += { '(': 1, ')': -1 }[selector[at]] ?? 0;
+        return withoutHas(selector.slice(0, from) + selector.slice(at));
+    };
     const nameless = (selector) => {
         const inner = [];
-        let own = selector;
+        let own = withoutHas(selector);
         while (/\([^()]*\)/.test(own)) own = own.replace(/\(([^()]*)\)/g, (_, one) => { inner.push(one); return ''; });
         const between = [...own.matchAll(/([^\s>~+,]+)\s*[~+]\s*([^\s>~+,]+)/g)].some(([, left, right]) => !/[.#[]/.test(left) && /^[*:]/.test(right) && !/[.#[]/.test(right));
         return between || inner.some(nameless);
@@ -459,6 +467,8 @@ test('a rule about what stands after something says what one of the two is', () 
     assert.equal(nameless('.words > :deep(* + *)'), true);
     assert.equal(nameless('.words > :deep(:not(:first-child))'), false);
     assert.equal(nameless('.head--under ~ :not(.note), li + li'), false);
+    assert.equal(nameless('.table td:has(> * + *)'), false);
+    assert.equal(nameless('summary:has(> :is(b, i) + *) ~ *'), true);
 
     const found = sheets.flatMap(([name, text]) => [...text.matchAll(/([^{};]+)\{/g)].map(([, selector]) => selector.trim()).filter((selector) => !selector.startsWith('@') && nameless(selector)).map((selector) => `${name}: ${selector}`));
     assert.deepEqual(found, []);

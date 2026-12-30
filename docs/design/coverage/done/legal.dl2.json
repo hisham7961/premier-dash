@@ -878,6 +878,20 @@
       "on": "2026-12-30"
     }
   },
+  "part:legal/source/SourceFacts": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What is this source, and where does it stand on the web?",
+      "leads": "the facts, each by its name, in two columns",
+      "why": "The facts of a source and of a found page stand on the ground they are given, blue, ink or the sheet, in place of a white box of their own."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
   "part:legal/source/TextComparison": {
     "rethought": {
       "by": "dl2",
@@ -1632,7 +1646,11 @@
       "part:legal/monitoring/NextLooks": "the days to come with whose turn each is, in place of a column that said the same day nine times",
       "part:legal/monitoring/LastLook": "the first window of one subject: findings large, the way of the notice beside them, what was missed on amber",
       "part:legal/monitoring/LookFacts": "when, why, how it ended and whose books, as four short columns at the foot of a look",
-      "part:legal/monitoring/LookFindings": "the findings of a look, large where it leads and small where it is opened from the sheet"
+      "part:legal/monitoring/LookFindings": "the findings of a look, large where it leads and small where it is opened from the sheet",
+      "part:marks/OpenRing": {
+        "words": "a thin ring that opens at its top for the name that stands in it",
+        "looked": "dl2 at 1440 and 1920, both grounds"
+      }
     }
   },
   "web:legal.presence": {
@@ -1900,8 +1918,8 @@
       "part:legal/source/Copies": "every copy of a source's text that came in, however it came",
       "part:legal/source/SourceCare": "what people have decided about one source: whether it may be quoted, whether this platform may read it, and who is told when it changes",
       "part:legal/search/FoundSource": {
-        "words": "a page that was found and that nobody entered: what it says of its days, how it was found, its words, and the one decision there is about it, to take it up as a source or to set it aside",
-        "looked": "dl2 opened a found page, light at 1440 and dark at 390"
+        "words": "the day the found text takes effect with the sentence it was read from, beside the one decision there is about it; its words and how it was found on the sheet",
+        "looked": "dl2 at 1440 in both languages and grounds, and at 390. Taken up and set aside only in the test."
       }
     },
     "exceptions": [
@@ -1917,7 +1935,7 @@
       "on": "2026-12-30",
       "question": "Is the law being read where it is published, and what changed there that nobody has decided on?",
       "leads": "How many sources were read in time, over a lane for each watched source from its last reading to today with the day the next was due as a post; what is late, out of reach or unwatched is a press that narrows the list. Beside it on lime the texts that changed and wait.",
-      "why": "The count of states and the table of changes became the lanes and the block of what waits. Rules that contradict each other, texts nobody compared, the places somebody signed for and the list follow in that order; what was found by itself and where it is looked for stay parts behind the tabs of the page."
+      "why": "The count of states and the table of changes became the lanes and the block of what waits. Rules that contradict each other, texts nobody compared, the places somebody signed for and the list follow in that order; what was found by itself and where it is looked for stay parts behind the tabs of the page. Behind the tabs, the number of found pages leads what was found, and whether the law is looked for by itself leads the search, with what today has taken of each measure of a day on a bar."
     },
     "seen": {
       "by": "dl2",
@@ -1961,15 +1979,15 @@
       },
       "part:legal/source/PlacesSigned": "for each country and place: how far it is supported, what is on record, how much of it a person compared with the official text, and who signed for it",
       "part:legal/source/SourceTable": "every place the law is read from: whether it was read in time, when that was, and who is told when it changes",
-      "part:legal/search/CompanySearch": "what one company wants looked for on its own account, and what was asked for on it",
-      "part:legal/search/SearchRules": "whether the law is looked for without being asked, how much that may read in a day and how much of it today has taken, and the sites somebody named as a public body's or ruled out"
-    },
-    "exceptions": [
-      {
-        "what": "the parts 'found by itself' and 'where it is looked for'",
-        "why": "They were not laid out anew: they wear the new parts and keep their old order."
+      "part:legal/search/CompanySearch": {
+        "words": "what one company wants looked for on its own account and what was asked for on it, as two parts of one sheet",
+        "looked": "dl2 at 1440 in both languages and grounds"
+      },
+      "part:legal/search/SearchRules": {
+        "words": "whether the law is looked for by itself, in one large word, what today has taken of each measure of a day on a bar, and beside it the sites named or ruled out",
+        "looked": "dl2 at 1440 in both languages and grounds, and at 390"
       }
-    ]
+    }
   },
   "web:legal.technology": {
     "rethought": {

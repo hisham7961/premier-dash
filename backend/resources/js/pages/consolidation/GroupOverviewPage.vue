@@ -190,7 +190,7 @@ const keysLacking = computed(() => formatList((may.value.lacks ?? []).map((one) 
     </template>
 
     <LeadArea
-      form="step" :rows="[250, 236]" :aria-busy="leads && report === null && !isMissing ? 'true' : null"
+      class="result" form="step" :rows="[250, 236]" :aria-busy="leads && report === null && !isMissing ? 'true' : null"
       :label="leads ? words.result : t(formal === null ? 'consolidation.overview.leadPart' : 'consolidation.overview.lead')"
       :period="leads ? formatDateRange(latest.period.from, latest.period.to, locale) : null"
       :metric="leads ? totalOf('result')?.all : null" :statement="leads ? (report === null ? (isMissing ? '–' : '…') : null) : statement"
@@ -260,6 +260,8 @@ const keysLacking = computed(() => formatList((may.value.lacks ?? []).map((one) 
 </template>
 
 <style scoped>
+/* In a hand two figures of eight digits stand beside each other. */
+@media (max-width: 640px) { .result :deep(.area__facts) { column-gap: var(--space-4); } }
 .can { display: grid; gap: var(--space-3); max-inline-size: 62ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .can p { margin: 0; }
 .leads { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }

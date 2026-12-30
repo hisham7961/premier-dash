@@ -290,6 +290,16 @@ class GroupLead extends StatelessWidget {
   final VoidCallback? onOpen;
   final List<Widget> under;
 
+  /// A name out of the books keeps its own direction, so that the code of an account stays before it.
+  Widget _named(BuildContext context) {
+    final style = metric == null ? context.type.headlineSmall : context.type.titleMedium;
+    final own = directionOf(name);
+
+    return own == Directionality.of(context)
+        ? ProseText(name, style: style)
+        : Text(name, style: style, textDirection: own, textAlign: readersEdge(context));
+  }
+
   @override
   Widget build(BuildContext context) => Tile(
     rank: Rank.lead,
@@ -309,13 +319,7 @@ class GroupLead extends StatelessWidget {
                 style: context.type.bodySmall?.copyWith(color: context.shades.text2),
               ),
             ),
-          Semantics(
-            header: true,
-            child: ProseText(
-              name,
-              style: metric == null ? context.type.headlineSmall : context.type.titleMedium,
-            ),
-          ),
+          Semantics(header: true, child: _named(context)),
           if (state case final mark?)
             Align(alignment: AlignmentDirectional.centerStart, child: mark),
           if (metric case final metric?) Figure(metric, size: FigureSize.lead, marked: false),
