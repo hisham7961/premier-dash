@@ -888,7 +888,8 @@
       "on": "2026-12-29"
     },
     "with": {
-      "tabs:GroupReportsPage.filters.kind": "All, combined or formal, over the line of time"
+      "tabs:GroupReportsPage.filters.kind@GroupReportsPage": "All, combined or formal: which reports stand on the line of time and in the list under it.",
+      "tabs:GroupReportsPage.filters.kind@GroupReportsPage~2": "In a hand the same three stand on a line of their own under the heading, so that its name keeps its room."
     },
     "judged": {
       "by": "judge-df0",

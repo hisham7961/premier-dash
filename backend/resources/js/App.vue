@@ -152,6 +152,11 @@ onBeforeUnmount(() => stopSessionWatch?.());
 /* What the page is asked for stands in one row, which runs on sideways: the first figure is what a small window is for. */
 .shell__scope { position: relative; display: flex; gap: var(--space-2); overflow-x: auto; padding: var(--space-1) var(--space-3) var(--space-2); scrollbar-width: none; overscroll-behavior-x: contain; }
 .shell__scope > * > :deep(*) { flex: none; }
+/* Two of them share the row, and a long name goes on in a second line. From three on the row is moved along. */
+.shell__scope:has(> * > :last-child:nth-child(2)) :deep(:is(.choice, .scope > .pill)) { flex: 0 1 auto; min-inline-size: 0; }
+.shell__scope:has(> * > :last-child:nth-child(2)) :deep(.scope > .pill) { padding-block: var(--space-1); }
+.shell__scope:has(> * > :last-child:nth-child(2)) :deep(.scope > .pill .company) { line-height: var(--leading-head); text-align: start; white-space: normal; }
+.shell__scope:has(> * > :last-child:nth-child(2)) :deep(.choice > select) { inline-size: 100%; padding-block: var(--space-1); line-height: var(--leading-head); white-space: normal; }
 .shell__scope:not(:has(> * > *)) { display: none; }
 .shell__scope > * { display: contents; }
 .shell__skip {
