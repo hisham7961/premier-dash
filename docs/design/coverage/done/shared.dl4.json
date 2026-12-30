@@ -1,4 +1,26 @@
 {
+  "dialog:legal.expansion.form.change": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Names the study it changes under its title and says beside the act that a new version is kept and the old one stays; opened from the head of a study"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/expansion/StudyForm": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "One form for a new question and a changed one: the places and what the company would do come before its size, and a changed one names its study"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "part:legal/products/ProductQuantity": {
     "rethought": {
       "by": "dl4",

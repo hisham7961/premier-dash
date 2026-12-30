@@ -67,7 +67,7 @@ function whileItWaits(event) {
     border-radius: var(--corner-pill);
     font: inherit;
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     line-height: var(--leading-head);
     cursor: pointer;
     transition:
@@ -145,4 +145,6 @@ function whileItWaits(event) {
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
+/* What a finger meets of a low button is as high as that of any other, and nothing of it is seen. */
+@media (pointer: coarse) { .btn--sm { position: relative; } .btn--sm::after { content: ''; position: absolute; inset: -5px 0; } }
 </style>

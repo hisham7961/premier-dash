@@ -25,6 +25,7 @@ import 'form_asks.dart' show pickAsk, picked;
 import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'paper_pieces.dart';
+import 'place_parts.dart';
 
 class DraftsFromTexts extends StatefulWidget {
   const DraftsFromTexts({super.key, required this.desk, required this.place});
@@ -144,45 +145,52 @@ class _Card extends StatelessWidget {
     final over = run != null && run['is_under_way'] != true;
     final drafts = over ? rowsOf(run['written']) : const <Json>[];
 
-    return FirstFew(
-      count: drafts.length,
-      most: _atFirst,
-      builder: (context, shown, more) => RowsCard(
-        title: w('title'),
-        note: w('note'),
-        action: mayAsk ? (w('ask'), () => _ask(context, strings, texts)) : null,
-        head: [
-          // Why a model cannot be asked, to whoever would be the one to ask it.
-          if (mayKeep && offer['may_ask'] != true)
-            ProseText(w('notYours'))
-          else if (mayKeep && texts.isEmpty) ...[
-            ProseText(w('noText')),
-            LinkLine(strings('legal.place.toSources'), () {
-              final view = desk.filters.legal;
-              view.setView(place: place, activity: view.activity, asOf: view.asOf);
-              openPage<void>(context, LegalModule.sources.screen(desk.auth, desk.filters));
-            }),
-          ] else if (mayKeep && noModel != null)
-            ProseText('${saidOf(strings, noModel)} ${w('byHand')}'),
-          if (run != null) ..._about(context, strings, run),
-        ],
-        rows: [for (final one in drafts.take(shown)) _draft(context, strings, one)],
-        empty: run == null
-            ? (mayAsk ? w('never') : null)
-            : over
-            ? w('none')
-            : null,
-        foot: [
-          ...more,
-          if (beside == null) ProseText(strings('legal.lawSearch.beside.failed'), style: small),
-          if (over)
-            for (final line in _notes(context, strings, run)) ProseText(line, style: small),
-          if (others.isNotEmpty) ...[
-            ProseText(w('others'), style: small),
-            for (final one in others)
-              LinkLine(_nameOf(context, strings, one), () => onOpen(idOf(one['id']))),
+    return PartOfPlace(
+      name: w('title'),
+      stands: run == null
+          ? (mayAsk ? w('never') : null)
+          : together(strings, [_nameOf(context, strings, run), saidOf(strings, run['state'])]),
+      act: mayAsk ? (w('ask'), () => _ask(context, strings, texts)) : null,
+      isOpen: run?['is_under_way'] == true || drafts.isNotEmpty,
+      child: FirstFew(
+        count: drafts.length,
+        most: _atFirst,
+        builder: (context, shown, more) => RowsCard(
+          title: null,
+          note: w('note'),
+          head: [
+            // Why a model cannot be asked, to whoever would be the one to ask it.
+            if (mayKeep && offer['may_ask'] != true)
+              ProseText(w('notYours'))
+            else if (mayKeep && texts.isEmpty) ...[
+              ProseText(w('noText')),
+              LinkLine(strings('legal.place.toSources'), () {
+                final view = desk.filters.legal;
+                view.setView(place: place, activity: view.activity, asOf: view.asOf);
+                openPage<void>(context, LegalModule.sources.screen(desk.auth, desk.filters));
+              }),
+            ] else if (mayKeep && noModel != null)
+              ProseText('${saidOf(strings, noModel)} ${w('byHand')}'),
+            if (run != null) ..._about(context, strings, run),
           ],
-        ],
+          rows: [for (final one in drafts.take(shown)) _draft(context, strings, one)],
+          empty: run == null
+              ? (mayAsk ? w('never') : null)
+              : over
+              ? w('none')
+              : null,
+          foot: [
+            ...more,
+            if (beside == null) ProseText(strings('legal.lawSearch.beside.failed'), style: small),
+            if (over)
+              for (final line in _notes(context, strings, run)) ProseText(line, style: small),
+            if (others.isNotEmpty) ...[
+              ProseText(w('others'), style: small),
+              for (final one in others)
+                LinkLine(_nameOf(context, strings, one), () => onOpen(idOf(one['id']))),
+            ],
+          ],
+        ),
       ),
     );
   }

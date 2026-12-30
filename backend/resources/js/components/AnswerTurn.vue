@@ -474,7 +474,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .block-report__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .block-report__how { max-width: 68ch; margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .block-report__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.block-report__open { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--control); color: inherit; font-size: var(--type-1); font-weight: 500; text-decoration: none; }
+.block-report__open { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--control); color: inherit; font-size: var(--type-1); font-weight: var(--weight-word); text-decoration: none; }
 .block-report__open:hover { background: var(--control-lit); }
 
 /* What it rests on, where no figure carries it, and who gave it when. */

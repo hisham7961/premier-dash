@@ -291,6 +291,8 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 
 /* A table, or anything else that is not a list beside its record, lies on one panel. */
 .reg__rows { min-width: 0; overflow: clip; border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
+/* What is said under the last row keeps its distance to the round foot of the sheet. */
+.reg__rows :deep(> .notes:last-child), .reg__rows :deep(> .answer > .notes:last-child) { padding-block-end: var(--space-4); }
 .reg__rows:has(> .both) { overflow: visible; border-radius: 0; background: none; box-shadow: none; }
 .reg__foot { padding: 0 var(--space-3); }
 

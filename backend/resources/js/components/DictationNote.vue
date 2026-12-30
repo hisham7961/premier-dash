@@ -50,7 +50,7 @@ const { t } = useI18n();
 }
 .listening--heard { color: var(--watch); }
 .listening__dot { width: 10px; height: 10px; border-radius: var(--corner-pill); background: var(--critical); animation: listening-pulse 1.1s ease-in-out infinite; }
-.listening__label { font-weight: 500; }
+.listening__label { font-weight: var(--weight-word); }
 .listening__clock { font-variant-numeric: tabular-nums; }
 
 /* Scaled rather than resized: it runs on every frame while the microphone is live. */

@@ -388,6 +388,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.crossBorder.pricing.method' => CrossBorderVocabulary::PRICING_METHODS,
             'legal.crossBorder.pricing.state' => CrossBorderVocabulary::WORKPAPER_STATES,
             'legal.crossBorder.pricing.tested' => CrossBorderVocabulary::EVIDENCE_SIDES,
+            'legal.crossBorder.supply.kindOf' => CrossBorderVocabulary::RECORD_KINDS,
             'legal.crossBorder.supply.type' => ['out_invoice', 'in_invoice', 'out_refund', 'in_refund'],
             'legal.crossBorder.treaty.relief' => CrossBorderVocabulary::RELIEF_METHODS,
             'legal.crossBorder.treaty.state' => [Treaties::NONE_ON_RECORD, Treaties::RECORDED, Treaties::IN_FORCE],

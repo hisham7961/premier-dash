@@ -48,7 +48,7 @@ const NO_MORE_THAN_ITSELF = {
     'components/strategy/know/BrandList.vue': ['strategy.brands', ['strategy.brand']],
     'components/strategy/know/OfferRecord.vue': ['strategy.brands', ['strategy.brand', 'strategy.knowledge']],
     'components/strategy/chances/ChanceBoard.vue': ['strategy.opportunities', ['strategy.opportunities']],
-    'components/strategy/chances/ChanceStanding.vue': ['strategy.opportunity', ['strategy.opportunity']],
+    'components/strategy/chances/ChanceNext.vue': ['strategy.opportunity', ['strategy.opportunity']],
     'components/strategy/plans/PlanVersions.vue': ['strategy.plan', ['strategy.plan']],
     'pages/strategy/board/DecisionPage.vue': ['strategy.decision', ['strategy.boardSession']],
     'pages/strategy/board/SessionPage.vue': ['strategy.boardSession', ['strategy.boardSession']],
@@ -97,7 +97,6 @@ const ASKED_ANOTHER_WAY = {
     'components/frame/PagesRow.vue': 'given its pages by the shell, a centre or a module, each of which has asked',
     'components/enterprise/connect/StreamList.vue': 'to another part of the page it stands on',
     'components/enterprise/connect/WordsNobodyKnows.vue': 'to what its reader has just added a word to, beside the server\'s word on whether they may',
-    'pages/enterprise/builder/ConnectorsPage.vue': 'what is being written is listed only where the server says that its reader sees it, and a version asks for no more than the list',
     'pages/enterprise/builder/VersionPage.vue': 'to what its reader has just begun to write, beside the server\'s word on what they may do',
     'pages/enterprise/keep/ProcedurePage.vue': 'to writing the procedure being read, beside the server\'s word on whether its reader keeps it',
     'components/assistant/SourcesRead.vue': 'given its ways by the answer, which has asked',
@@ -142,7 +141,6 @@ test('what leads out of the legal center asks whether its reader may follow it',
 
     assert.ok(leading.length >= 5);
     assert.deepEqual(leading.filter((name) => !ASKS.test(read(name))).sort(), [
-        'pages/legal/CrossingPage.vue', // to the invoice, beside its permission
         'pages/legal/ProductMarketsPage.vue', // to the product, beside its permission
     ]);
 });

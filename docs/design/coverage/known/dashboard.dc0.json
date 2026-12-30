@@ -360,6 +360,59 @@
       "page": "^statistics$",
       "what": "(\"(مستكشف البيانات|Data Explorer)\"|the link to /explorer was)",
       "why": "The Explorer is the page beside this one in the row over it, and the corner of every answer leads into it with the question already put. In a small window the link by its name stands in the sheet with the tax."
+    },
+    {
+      "page": "^explorer$",
+      "under": "^(الأرقام|Figures) \\d+/\\d+$|^(التجميع حسب|Group by) \\d+/\\d+$",
+      "what": "^\"[^\"]+\"( \\(button\\)$| is \"[^\"]*\" now)",
+      "why": "The server offers 219 figures and 66 ways of grouping. On 2026-12-30 each of them was found as a button in its group, in Arabic and in English, with every group opened; one group of figures stands open at a time, so the tour meets the names of those it opens."
+    },
+    {
+      "page": "^explorer$",
+      "what": "^تُقاس على المبلغ شاملاً الضريبة لأنها لا تُحتسب على أساس صافٍ: |^These are measured on the amount including tax|^Measured on the amount including tax",
+      "why": "The remark comes with the figure that is chosen and that no net amount exists for: it says that a share of it is a share of the amount with the tax. The tour chose other figures this time."
+    },
+    {
+      "page": "^statistics$",
+      "what": "^the column \"(العلامة التجارية|Brand)\" of the table |^\"(الشركة|Company)\" is \"",
+      "why": "An answer is drawn first and is a table by the switch that stands on it, with the names of its rows as the first column. One company alone stands as figures under their names, for there is nothing to order."
+    },
+    {
+      "page": "^insights$",
+      "what": "^operating_expenses$",
+      "why": "The figure a finding is about is said in the words of the reader in its title, and no longer by its name in the code beside them."
+    },
+    {
+      "page": "^definitions$",
+      "under": "^(الفترة|Period|الشركات|Companies)$",
+      "what": ".",
+      "why": "How a figure is worked out is the same whichever companies and days are chosen: the server asks for neither. A choice over the definitions changed nothing on the page, so the bar has no switch of companies and days here; it stands over every page whose figures follow it."
+    },
+    {
+      "page": "^definitions$",
+      "what": "^\"(آخر \\d+ (يوماً|أيام)|Last \\d+ days)\"$|^(تغيير الشركات التي تشملها الأرقام|Change which companies the figures cover)$|^\"(الشركات المعروضة|Companies shown): .*\"",
+      "why": "The same: the bar of the definitions has no switch of companies and days, for nothing on the page follows it."
+    },
+    {
+      "page": "^dashboards$",
+      "what": "^\"(المبيعات|فارغة|يوم شركة برمجيات|Sales|Empty|The day of a software company) .*\"( \\(button\\)$| is \"[^\"]*\" now)",
+      "why": "A beginning is a piece with its name, its sentence, a drawing of what it lays out and the number of its pieces; its button is called \"Start with it: Sales\". All nine stand there, the empty one among them."
+    },
+    {
+      "page": "^reports$",
+      "under": "^(?!(التقارير|Reports)$).+",
+      "what": ".",
+      "why": "What a report says stands under its own name at its own address. The tour presses ninety things on this page and meets other reports with them each time; all seventy-one were opened at their addresses in both releases on 2026-12-30 and laid beside each other, and nothing of them is gone."
+    },
+    {
+      "page": "^reports$",
+      "what": "^GET /reports/\\w+\\?.*, by a press$|^-?[\\d.]+%?( KWD)? \"[^\"]*(\\(KWD\\)|الكمية المطلوبة|نوع المصروف في[^\"]*|المصروفات التشغيلية|الصف|الفترة|صفحة من)\"$|^\\d{4}-\\d\\d-\\d\\d \"(الصف|الفترة)\"$|^\"التقسيم الزمني\"",
+      "why": "A figure, a day or a question of a report the tour did not open this time, or opened on another page. Each report was opened at its address in both releases on 2026-12-30 and has all of them."
+    },
+    {
+      "page": "^reports$",
+      "what": "^POST /exports sends .* and sent ",
+      "why": "The same report is asked for as a file in the same form. How the tax is shown is a choice that stays from report to report, and the tour had pressed another one before."
     }
   ]
 }

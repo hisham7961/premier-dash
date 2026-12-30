@@ -1,11 +1,12 @@
 <script setup>
 /*
- * Remarks one under the other in the order they matter, each with what it rests on beside it, so that
+ * Remarks one under the other in the order they matter, each with what it rests on folded under it, so that
  * a reader can check it before doing it.
  */
 import FirstFew from '../../../components/FirstFew.vue';
 import RestsOn from './RestsOn.vue';
 import { isolateFigures } from '../../figureText.js';
+import { formatNumber } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -15,7 +16,7 @@ defineProps({
     company: { type: Number, default: null },
 });
 
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 </script>
 
 <template>
@@ -23,7 +24,10 @@ const { locale } = useI18n();
   <ol class="steps">
     <li v-for="remark in rows" :key="remark.key">
       <p class="steps__says">{{ isolateFigures(inLanguage(locale, remark.statement, remark.statement_ar)) }}</p>
-      <RestsOn v-if="remark.rests_on.length > 0" :on="remark.rests_on" :company="company" />
+      <details v-if="remark.rests_on.length > 0" class="steps__rests">
+        <summary>{{ t('legal.expansion.next.restsOn') }} <span>{{ formatNumber(remark.rests_on.length, { locale }) }}</span></summary>
+        <RestsOn :on="remark.rests_on" :company="company" />
+      </details>
     </li>
   </ol>
   </FirstFew>
@@ -35,13 +39,12 @@ const { locale } = useI18n();
     margin: 0;
     padding: 0;
     list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
 }
-.steps > li { display: grid; gap: var(--space-2) var(--space-5); padding: var(--space-3) var(--space-4); }
+.steps > li { display: grid; gap: var(--space-2) var(--space-5); padding: var(--space-3) 0; }
 .steps > li + li { border-block-start: 1px solid var(--border); }
-.steps__says { margin: 0; max-width: 40rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
-@container (min-width: 46rem) {
-    .steps > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
+.steps__says { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+.steps__rests { font-size: var(--type-1); color: var(--text-2); }
+.steps__rests summary { width: fit-content; padding-block: var(--space-1); cursor: pointer; }
+.steps__rests summary:hover { color: var(--text); }
+.steps__rests[open] summary { margin-block-end: var(--space-2); }
 </style>

@@ -237,6 +237,13 @@ test('a duty opens on its status, why, and how far off its date is', async () =>
     assert.ok(!text.includes('Moved from'));
 });
 
+test('a duty is said to be of the entity that owes it, whichever entity is in view', async () => {
+    const text = await duty(wholeDuty({ legal_entity_id: 2, legal_entity: 'Second Trading', legal_entity_ar: 'الثانية للتجارة' }));
+
+    assert.match(text, /Second Trading\n[^]*Kuwait, Q3 2026\nDue\nDec 31, 2026/);
+    assert.ok(!text.split('Kuwait, Q3 2026')[0].includes('First Trading'), 'the entity in view does not owe it');
+});
+
 test('a date its rule moved says from which day off, and one the rule leaves there says so', async () => {
     const holiday = { ...worded('holiday', 'Official holiday', 'عطلة رسمية'), holiday: { name: 'Example holiday', name_ar: 'عطلة تجريبية' } };
     const moved = { day: { ...worded('working', 'Working day'), holiday: null }, moved_from: { on: '2026-12-30', day: holiday }, says: movedOn };

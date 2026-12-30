@@ -5,7 +5,7 @@
  * Nothing here is put in order or added up: the subjects share no unit, and a lower figure under
  * other conditions is the answer to another question. Where that is so the row says it.
  */
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import PlaceAnswer from './PlaceAnswer.vue';
 import { answeredGroups, isAnswered } from '../../../lib/legalExpansion.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
@@ -38,6 +38,21 @@ const turned = ref({});
 const isOpen = (group) => turned.value[group.key]
     ?? (isShort.value || group === groups.value[0] || cellsOf(group).some((cell) => cell?.for_this_study?.outcome === 'not_permitted'));
 const turn = (group) => { turned.value = { ...turned.value, [group.key]: !isOpen(group) }; };
+/** A place without an answer in a whole part says so once, beside all of its rows. */
+const isBare = (group, place) => group.rows.length > 1 && group.rows.every((row) => !isAnswered(row.cells[place.id]));
+/** Opens the part a subject is in and goes to it. */
+const host = ref(null);
+async function show(subject) {
+    const group = groups.value.find(({ rows }) => rows.some(({ dimension }) => dimension === subject));
+    if (!group) return;
+    if (!isOpen(group)) turn(group);
+    await nextTick();
+    const row = host.value.querySelector(`[data-subject="${subject}"]`);
+    row?.scrollIntoView({ block: 'center' });
+    row?.focus({ preventScroll: true });
+}
+defineExpose({ show });
+
 function holds(group) {
     const without = cellsOf(group).filter((cell) => !isAnswered(cell)).length;
     const said = (key, n) => tn(`legal.expansion.${key}`, n, { n: formatNumber(n, { locale: locale.value }) });
@@ -59,7 +74,7 @@ function apart(row) {
 </script>
 
 <template>
-  <div class="matrix">
+  <div ref="host" class="matrix">
     <table class="matrix__table" :style="{ '--places': places.length }">
       <caption class="sr-only">{{ t('legal.expansion.tableOf', { places: formatList(places.map((place) => nameIn(called(place))), locale) }) }}</caption>
       <thead>
@@ -75,15 +90,17 @@ function apart(row) {
             <span class="matrix__holds">{{ holds(group) }}</span>
           </button>
         </th></tr>
-        <tr v-for="row in isOpen(group) ? group.rows : []" :key="row.dimension">
-          <th scope="row" class="matrix__subject">
+        <tr v-for="(row, at) in isOpen(group) ? group.rows : []" :key="row.dimension">
+          <th scope="row" class="matrix__subject" tabindex="-1" :data-subject="row.dimension">
             {{ inLanguage(locale, headOf(row).label, headOf(row).label_ar) }}
             <span v-if="apart(row)" class="matrix__apart">{{ apart(row) }}</span>
           </th>
-          <td v-for="place in places" :key="place.id">
+          <template v-for="place in places" :key="place.id">
+          <td v-if="at === 0 || !isBare(group, place)" :rowspan="isBare(group, place) ? group.rows.length : null">
             <p class="matrix__place" aria-hidden="true"><bdi>{{ called(place) }}</bdi></p>
             <PlaceAnswer :cell="row.cells[place.id]" :writable="writable(row)" @correct="emit('correct', { cell: row.cells[place.id], place })" />
           </td>
+          </template>
         </tr>
       </tbody>
     </table>
@@ -93,12 +110,10 @@ function apart(row) {
 <style scoped>
 .matrix {
     overflow-x: auto;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
 }
 .matrix__table { width: 100%; min-width: calc(13rem + var(--places) * 16rem); border-collapse: collapse; table-layout: fixed; }
 th, td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; }
-thead th { font-size: var(--type-1); font-weight: 500; color: var(--text); border-block-end: 1px solid var(--border); }
+thead th { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); border-block-end: 1px solid var(--border); }
 thead .matrix__subject { width: 13rem; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 tbody tr + tr > * { border-block-start: 1px solid var(--border); }
 .matrix__group th {
@@ -106,7 +121,6 @@ tbody tr + tr > * { border-block-start: 1px solid var(--border); }
     font-size: var(--type-1);
     font-weight: 500;
     color: var(--text-muted);
-    background: var(--surface-sunken);
 }
 tbody .matrix__group th { padding: 0; }
 .matrix__turn {
@@ -116,10 +130,12 @@ tbody .matrix__group th { padding: 0; }
     gap: var(--space-1) var(--space-3);
     width: 100%;
     min-height: 44px;
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-3) 0;
     border: 0;
     background: none;
     font: inherit;
+    font-size: var(--type-2);
+    font-weight: var(--weight-name);
     color: var(--text);
     text-align: start;
     cursor: pointer;
@@ -134,9 +150,10 @@ tbody .matrix__group th { padding: 0; }
 }
 .matrix__turn[aria-expanded='true']::before { transform: rotate(225deg); }
 .matrix__turn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; }
-.matrix__holds { font-weight: 400; color: var(--text-muted); }
+.matrix__holds { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 tbody + tbody .matrix__group th { border-block-start: 1px solid var(--border); }
 tbody .matrix__subject { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.matrix__subject:focus { outline: none; background: var(--surface-sunken); }
 .matrix__apart { display: block; margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
 .matrix__place { display: none; }
 
@@ -150,13 +167,12 @@ tbody .matrix__subject { font-size: var(--type-1); line-height: var(--leading-bo
     tbody tr + tr > * { border-block-start: 0; }
     tbody tr:not(.matrix__group) {
         margin-block-end: var(--space-2);
-        background: var(--surface);
-        border-radius: var(--radius-lg);
+        border-block-end: 1px solid var(--border);
     }
     .matrix__group th, tbody + tbody .matrix__group th { padding: var(--space-1) 0; background: none; border: 0; }
     .matrix__turn { padding-inline: var(--space-1); }
-    tbody .matrix__subject { padding: var(--space-3) var(--space-4) var(--space-1); font-size: var(--type-2); }
-    td { padding: var(--space-3) var(--space-4) var(--space-3); }
+    tbody .matrix__subject { padding: var(--space-3) 0 var(--space-1); font-size: var(--type-2); }
+    td { padding: var(--space-3) 0; }
     .matrix__table td + td { border-block-start: 1px solid var(--border); }
     .matrix__place { display: block; margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 }

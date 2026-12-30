@@ -19,6 +19,9 @@ export function useFilterBar() {
     return controls;
 }
 
+/** Whether a part stands in a bar of filters, where no words stand over a field of search. */
+export const useIsInBar = () => inject(BAR, null) !== null;
+
 /** `control`: `{ el, label, said, clear }`, where `said` is a ref that is null while nothing is chosen. */
 export function useNarrowingControl(control) {
     const bar = inject(BAR, null);

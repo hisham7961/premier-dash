@@ -1,5 +1,6 @@
 <script setup>
-/* What goes through somebody's hands: what they have to do, to review and to answer for, a disc a piece of work. What is nought is not there. */
+/* What goes through somebody's hands: what they have to do, to review and to answer for, a disc a piece of work. What is nought is
+ * not there, but for what they have to do: that nothing waits for them is told here, and the page has no empty list for it. */
 import { computed } from 'vue';
 import FigureText from '../../ui/FigureText.vue';
 import { useI18n } from '../../../i18n/index.js';
@@ -11,7 +12,8 @@ const props = defineProps({
 const { t } = useI18n();
 /** More discs than this are not counted by eye: the bar is full and the figure tells it. */
 const MOST = 40;
-const parts = computed(() => [['in_hand', 'lime'], ['to_review', 'sky'], ['answered_for', 'orchid']].filter(([key]) => props.one[key] > 0).map(([key, hue]) => ({ key, hue, count: props.one[key], discs: Math.min(MOST, props.one[key]) })));
+const holds = computed(() => ['in_hand', 'to_review', 'answered_for'].some((key) => props.one[key] > 0));
+const parts = computed(() => (holds.value ? [['in_hand', 'lime'], ['to_review', 'sky'], ['answered_for', 'orchid']] : []).filter(([key]) => key === 'in_hand' || props.one[key] > 0).map(([key, hue]) => ({ key, hue, count: props.one[key], discs: Math.min(MOST, props.one[key]) })));
 </script>
 
 <template>

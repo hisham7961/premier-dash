@@ -20,6 +20,8 @@ const props = defineProps({
     answer: { type: Object, default: null },
     /** It stands in a window of its own: no ground, and the answer large. */
     bare: { type: Boolean, default: false },
+    /** The piece it stands in is called after the question, and it is not said again. */
+    unnamed: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -39,9 +41,9 @@ const ruleLine = (rule) => [
 </script>
 
 <template>
-  <section class="answer" :class="{ 'answer--bare': bare }">
+  <section class="answer" :class="{ 'answer--bare': bare, 'answer--unnamed': unnamed }">
     <header class="answer__head">
-      <h3 class="answer__question">{{ t(`legal.crossBorder.answer.question.${question}`) }}</h3>
+      <h3 v-if="!unnamed" class="answer__question">{{ t(`legal.crossBorder.answer.question.${question}`) }}</h3>
       <StatusChip v-if="answer" :tone="answerTone(answer)" :label="t(`legal.crossBorder.answer.status.${answer.status}`)" />
     </header>
 
@@ -109,4 +111,6 @@ h4 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-wei
 .answer--bare { padding: 0; background: none; }
 .answer--bare .answer__outcome { margin-block-start: var(--space-3); font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .answer--bare :is(.answer__reasons, .answer__whom, .answer__trace, .answer__why, .answer__none, .answer__question) { color: inherit; }
+.answer--unnamed .answer__head { justify-content: flex-start; }
+.answer--unnamed .answer__outcome { margin-block-start: var(--space-2); }
 </style>

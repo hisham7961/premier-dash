@@ -349,7 +349,8 @@
       },
       "part:enterprise/connect/ChangesOfAnAccount": "What was done stands under its day on a thread with the hour, and the one person who did all of it is named once.",
       "part:enterprise/connect/KeyOfAnAccount": "The right that ends first leads with its last day; it turns coral in its last week and carries the act that renews it.",
-      "part:enterprise/connect/WhatPasses": "A thread for each kind of data from the provider through the ring of the account to the company: whole, late, with gaps, broken, stopped or never come."
+      "part:enterprise/connect/WhatPasses": "A thread for each kind of data from the provider through the ring of the account to the company: whole, late, with gaps, broken, stopped or never come.",
+      "part:marks/Passing": "A thread for each kind of data through one gate: whole, late in dots, in pieces, cut before it, or an outline that never came."
     }
   },
   "web:enterprise.accounts": {
@@ -401,6 +402,107 @@
         "words": "The way is one list beside the step in hand; its first step was opened again from it and corrected in the same place.",
         "looked": "dn2, by the button Change of the first step of account 30, Arabic, dark, 1440"
       }
+    }
+  },
+  "web:enterprise.connector.version": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "May this version be let in: which server does it ask, for what and with which right, and what is not as it was?",
+      "leads": "The server at the size of a lead with its rights as pills and a thread to every question; broken in white while it waits, teal once it is in force",
+      "why": "The facts, the three grey lists of what it asks and a hundred rows of 'new' followed each other. What it reaches is one drawing now, whose decision it is and the reason stand beside it, and what it was tried on under that as a bar of fitted and refused. The differences lie by weight and by kind of data in two columns: servers, questions and rights open, the rest counted and folded, 'new' said once in the heading, and what was before struck through"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:VersionPage.sure": {
+        "words": "Stop, go back, share, keep and take back each name the version under the title and say what follows beside the button; what ends it is behind More",
+        "looked": "dn2 with look.mjs and bver.mjs: stop in Arabic at 1440, go back in English at 390, share in English at 1440"
+      },
+      "part:enterprise/builder/WhatDiffers": {
+        "words": "The place by its name and the value beside it, under the kind of data it belongs to, so that a hundred lines are read as two short columns",
+        "looked": "dn2 on version 5 of company 1 and with bver.mjs, both languages and grounds"
+      }
+    }
+  },
+  "web:enterprise.connector.writing": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What is still missing before this connector can be handed in, and what do I do next?",
+      "leads": "How many things are missing over ten pins, one for each step: full in teal, amber with its count, dashed where it may stay empty",
+      "why": "Ten names in a narrow column, a banner with the count and five buttons stood over everything. The steps are the drawing and the way at once, the next act alone is on lime (the lines that wait, the first step that lacks something, a description to begin with, or handing in), and the step in hand is written with the try beside it. Proposed lines take the place of the step while they wait. Reading the pages and giving up are behind More, handing in appears once nothing is missing"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:StepForm.shownSet": {
+        "words": "Orders, refunds and products one at a time with how many are missing in each, where all stood under each other; they are kept together",
+        "looked": "dn2 on the step of fields of proposal 8, Arabic at 1440 and English at 390"
+      },
+      "dialog:enterprise.builder.try.askTitle": {
+        "words": "Names the kind of data that is asked for, takes what the server and the right need, and says that the key is forgotten afterwards",
+        "looked": "dn2 on proposal 8 in Arabic at 1440, not sent, for the invented server answers nobody"
+      },
+      "dialog:enterprise.builder.writing.describe": {
+        "words": "The file first and its text as the other way; which descriptions are read, and that no example is kept, stands beside the button",
+        "looked": "dn2 on proposal 8 in Arabic at 1440; a description was read through it by the address it sends to"
+      },
+      "dialog:enterprise.builder.writing.pages": {
+        "words": "One box for eight addresses with how they are written, and that what a page says is never an instruction",
+        "looked": "dn2 on proposal 8 in English and dark at 1440, from the menu More"
+      },
+      "dialog:enterprise.builder.writing.handIn": "Names the connector, asks what it is for, and says beside the button that it becomes a version somebody else approves",
+      "dialog:enterprise.builder.writing.drop": "Says by name which connector is given up, which it did not before, and that versions handed in stay",
+      "filter:FieldRows": {
+        "words": "Fields that have to be told or are told stand first with what is wrong under their name; the other two dozen are behind Show all",
+        "looked": "dn2 on the fields of orders of proposal 8, both widths"
+      },
+      "form:StepForm@StepForm": {
+        "words": "What is missing is said at its box and only what has no box stays over them; further words of the step are folded",
+        "looked": "dn2 on the system, the server and the fields of proposals 6, 7 and 8"
+      },
+      "steps:StepPins": {
+        "words": "A row of ten at a desk and two rows of five on a phone; a press takes the step in hand and brings it into sight",
+        "looked": "dn2 on proposals 6, 7 and 8 at 1440 and 390"
+      },
+      "part:enterprise/builder/LineRead": {
+        "words": "The place and the value to one side, how sure it is in three pips and why to the other, the words it was read from under both",
+        "looked": "dn2 on the 34 lines a description gave proposal 8"
+      },
+      "part:enterprise/builder/ProposedLines": {
+        "words": "Lines stand under their step, so that a server and a right are read apart from fields; the two answers follow the reader once a line is chosen",
+        "looked": "dn2 on proposal 8 with lines that wait, stood and were answered"
+      },
+      "part:enterprise/builder/TryOut": {
+        "words": "The kind of data and the answer come first, the form, currency and zone are folded with what holds; what would change is a question of its own under it",
+        "looked": "dn2 with lk.mjs, which types an example and presses, in both languages"
+      },
+      "part:enterprise/builder/WhatWouldChange": {
+        "words": "How much differs as a part of what was looked at, and the months as columns from left to right, where both were a list of figures in brackets",
+        "looked": "dn2 with lk.mjs and the invented comparison in bw.mjs"
+      }
+    }
+  },
+  "web:enterprise.connectors": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What do the connectors we wrote ourselves bring, and does one of them wait for my yes?",
+      "leads": "Each connector in force as a plug with a teal thread to every kind of data it reads; the version that waits beside it, its threads still broken, on lime only for a reader who may decide on it",
+      "why": "Three lists of the same grey rows stood under each other, with the kinds of data as a line of words and 'nobody is writing one' as a box of its own. The kinds are now what is drawn, the waiting version is read where it stands, what is being written lies under it and is gone when nobody writes, earlier versions stay folded. Whoever wrote the waiting one sees it on graphite, for they cannot decide"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.builder.list.begin": "The two names first, then the short name and the contract to begin with, which may stay empty; that no system is asked yet stands beside the button",
+      "part:enterprise/builder/BeingWritten": "The papers in hand with where they came from and how many proposed lines wait; it takes the lead of the page while nothing is in force"
     }
   },
   "web:enterprise.consent": {

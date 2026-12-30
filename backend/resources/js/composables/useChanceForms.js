@@ -147,7 +147,7 @@ export function useChanceForms(choices) {
 
     /** The same thing found twice: the other one goes on, this one points to it. */
     const join = (one) => ({
-        title: word('join'), body: word('joinNote'), action: word('joinDo'), said: word('joined'),
+        title: word('join'), about: inLocale(one, 'title', locale.value), body: word('joinNote'), action: word('joinDo'), said: word('joined'),
         fields: [
             {
                 key: 'into', type: 'pick', label: word('into'), required: true, wide: true,
