@@ -117,7 +117,7 @@ const corner = computed(() => [560, high.value + GAP]);
         </dl>
       </div>
       <div v-if="$slots.course" class="rec__course"><slot name="course" /></div>
-      <RecordActs v-if="($slots.acts || turns) && inHand" :turns="turns"><slot name="acts" /></RecordActs>
+      <RecordActs v-if="($slots.acts || turns) && inHand" class="rec__acts" :turns="turns"><slot name="acts" /></RecordActs>
       <template v-if="opens" #cut><RoundWay :to="opens" :label="t('record.openAlone')" on /></template>
     </Piece>
     <Piece v-if="$slots.standing" ref="standing" class="rec__standing" :class="{ 'on-signal': standsIn === 'lime' }" :hue="standsIn"><slot name="standing" /></Piece>
