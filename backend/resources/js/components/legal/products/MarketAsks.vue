@@ -1,19 +1,20 @@
 <script setup>
 /*
- * What the approved rules of one market ask of this product, and what its file shows for each: what
- * is still open first.
+ * What the approved rules of one market ask of this product, as the way it has to go: a stretch for each thing asked, what is missing first.
+ *
+ * Teal is met, coral is missing or ran out, hatched coral is not on file or not known, hatched orchid is for a person to decide. Up to
+ * three missing things stand under it, each with somebody to see to it; more than that take a piece of their own under the lead
+ * (`FileStanding`). What is met is folded, and what a person decides stands beside.
  */
-import { computed } from 'vue';
-import FindingRows from '../FindingRows.vue';
-import ListNotes from '../ListNotes.vue';
+import { computed, ref } from 'vue';
+import FoldedPart from '../FoldedPart.vue';
+import MarketAskRows from './MarketAskRows.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
-import UiButton from '../../UiButton.vue';
-import { asTyped, asWritten, inLocale } from '../../../lib/bilingual.js';
-import { languageName } from '../../../lib/countries.js';
-import { plainDecimal, requirementTone } from '../../../lib/legalProducts.js';
-import { useI18n } from '../../../i18n/index.js';
+import Stretch from '../../marks/Stretch.vue';
 import { isolateFigures } from '../../figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+import { formatList, formatNumber } from '../../../lib/format.js';
+import { FEW, missingOf, theAsks } from './marketAsks.js';
 
 const props = defineProps({
     file: { type: Object, required: true },
@@ -24,57 +25,53 @@ const props = defineProps({
 });
 const { t, tn, locale } = useI18n();
 
-const SETTLED = ['met', 'does_not_apply'];
-const ORDER = ['not_met', 'lapsed', 'not_recorded', 'unknown', 'for_a_person', ...SETTLED];
+const near = ref(null);
 const asks = computed(() => props.file.requirements);
-const rows = computed(() => [...asks.value.rows].sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state)).map((row) => ({
-    key: row.rule_version_id,
-    name: inLocale(row, 'title', locale.value),
-    about: about(row),
-    state: t(`legal.products.file.states.${row.state}`),
-    tone: requirementTone(row.state),
-    says: [inLocale(row, 'finding_text', locale.value), ...whyOpen(row)].filter(Boolean).join(' '),
-    isOpen: !SETTLED.includes(row.state),
-})));
-const contested = computed(() => asks.value.ambiguous.map((row) => t('legal.products.file.contested', { rules: row.rule_key })));
+const rows = computed(() => theAsks(props.file, { t, locale: locale.value }));
+const missing = computed(() => missingOf(rows.value));
+const settled = computed(() => rows.value.filter(({ part }) => part === 'settled'));
+/** Each state once, in the order the stretches stand, with how many there are of it. */
+const states = computed(() => [...Map.groupBy(rows.value, ({ code }) => code).values()].map((held) => ({ ...held[0], many: formatNumber(held.length, { locale: locale.value }) })));
+/** The answer over the drawing has counted them already where the file waits for nothing else. */
+const says = computed(() => {
+    if (props.file.supports_selling === 'not_yet') return null;
 
-/** Somebody is asked to see to it. What it is and what was found are proposed, and can be written over. */
-const assign = ({ key, name, about: what, says }) => props.acts.assign({
-    title: asTyped([name, what].filter(Boolean).join(': ')).slice(0, 255), detail: asTyped(says),
-}, `asked-${key}`);
-
-/** What more there is to say of a question left open than that nobody has answered it. */
-const whyOpen = ({ state, gaps }) => (state === 'unknown'
-    ? [...new Set(gaps.filter(({ reason }) => reason !== 'nobody_recorded_it').map((gap) => inLocale(gap, 'text', locale.value)))]
-    : []);
-
-/** What the rule names, in the reader's words: an element of a label, a language, an ingredient. */
-function about({ subject, names, limit, unit }) {
-    if (!names) return null;
-
-    const words = {
-        label_element: () => t(`legal.products.element.${names}`, {}, names),
-        label_language: () => languageName(names, locale.value),
-        party: () => t(`legal.products.role.${names}`, {}, names),
-        safety_document: () => t(`legal.products.file.safetyKind.${names}`, {}, names),
-    }[subject]?.() ?? names;
-    if (limit === null) return asWritten(words);
-
-    return `${asWritten(words)}: ${unit === 'percent' ? t('legal.products.file.limit', { n: plainDecimal(limit) }) : asWritten(`${plainDecimal(limit)} ${unit}`)}`;
-}
+    return asks.value.outstanding > 0 ? tn('legal.products.file.asksNote', asks.value.outstanding) : t('legal.products.file.asksDone');
+});
 </script>
 
 <template>
-  <PageSection
-    :title="t('legal.products.file.asks')"
-    :subtitle="asks.researched ? isolateFigures(asks.outstanding > 0 ? tn('legal.products.file.asksNote', asks.outstanding) : t('legal.products.file.asksDone')) : null"
-  >
-    <NothingYet v-if="!asks.researched" :text="t('legal.products.file.asksUnknown')" />
-    <FindingRows v-else :rows="rows">
-      <template v-if="acts.mayAssign" #act="{ row }">
-        <UiButton v-if="row.isOpen" size="sm" variant="ghost" :loading="opening === `asked-${row.key}`" @click="assign(row)">{{ t('legal.products.file.assign') }}</UiButton>
-      </template>
-    </FindingRows>
-  </PageSection>
-  <ListNotes :notes="contested" />
+  <NothingYet v-if="!asks.researched" :text="t('legal.products.file.asksUnknown')" />
+  <div v-else class="asked">
+    <h3 class="asked__name">{{ t('legal.products.file.asks') }} <span v-if="says">{{ isolateFigures(says) }}</span></h3>
+    <div v-if="rows.length > 0" class="asked__way" aria-hidden="true">
+      <span v-for="row in rows" :key="row.key" :class="{ 'is-quiet': near !== null && near !== row.key }" @pointerenter="near = row.key" @pointerleave="near = null">
+        <Stretch :look="row.look" :hue="row.hue" :round="12" />
+      </span>
+    </div>
+    <ul v-if="rows.length > 0" class="asked__key">
+      <li v-for="one in states" :key="one.code">
+        <span class="asked__mark" aria-hidden="true"><Stretch :look="one.look" :hue="one.hue" :round="4" /></span>{{ one.state }} <b class="num">{{ one.many }}</b>
+      </li>
+    </ul>
+    <MarketAskRows v-if="missing.length > 0 && missing.length <= FEW" v-model:near="near" :rows="missing" :acts="acts" :opening="opening" />
+    <FoldedPart v-if="settled.length > 0" :label="t('legal.products.file.states.met')" :says="formatList(settled.map(({ name }) => name), locale)"><MarketAskRows :rows="settled" :acts="acts" /></FoldedPart>
+  </div>
 </template>
+
+<style scoped>
+.asked { container-type: inline-size; display: grid; gap: var(--space-4); }
+.asked__name { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.asked__name span { font-weight: var(--weight-text); color: var(--text-2); }
+.asked__way { display: flex; gap: var(--space-1); block-size: var(--space-8); }
+.asked__way > span { flex: 1 1 0; min-inline-size: 0; transition: opacity var(--time-quick); }
+.asked__way > .is-quiet { opacity: 0.4; }
+.asked__way :deep(svg) { inline-size: 100%; block-size: 100%; }
+.asked__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-2); }
+.asked__key li { display: flex; align-items: center; gap: var(--space-2); }
+.asked__key b { font-weight: var(--weight-name); color: var(--text); }
+.asked__mark { inline-size: var(--space-4); block-size: var(--space-3); }
+.asked__mark :deep(svg) { inline-size: 100%; block-size: 100%; }
+.asked :deep(.fold--part) { background: var(--control); }
+@container (min-width: 560px) { .asked__way { block-size: calc(var(--space-8) * 1.75); } }
+</style>

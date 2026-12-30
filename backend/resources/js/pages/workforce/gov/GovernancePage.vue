@@ -8,6 +8,7 @@ import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import GrantRow from '../../../components/workforce/gov/GrantRow.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import LevelsPart from '../../../components/workforce/gov/LevelsPart.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import PolicyRow from '../../../components/workforce/gov/PolicyRow.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -26,6 +27,7 @@ const { dialog, setPolicy, endPolicy, askGrant, withdraw, takeBack } = useGovern
 const OPEN = ['asked', 'in_force'];
 const lent = computed(() => now.value.grants.filter(({ state }) => OPEN.includes(state.key)));
 const lentBefore = computed(() => now.value.grants.filter(({ state }) => !OPEN.includes(state.key)));
+const isPlain = computed(() => now.value.policies.length + now.value.policies_before.length + lent.value.length === 0);
 </script>
 
 <template>
@@ -34,6 +36,12 @@ const lentBefore = computed(() => now.value.grants.filter(({ state }) => !OPEN.i
       <div v-if="now" class="parts">
         <LevelsPart :levels="now.levels" :acts="now.acts" :never="now.never" />
 
+        <!-- No rule of its own and nothing lent: one sentence for both, with what begins each. -->
+        <NothingYet v-if="isPlain" stays :text="word('policiesNone')" :means="word('grantsNone')">
+          <UiButton v-if="now.may.includes('set_policy')" size="sm" :loading="dialog.opening.value === 'policy'" @click="setPolicy">{{ word('setPolicy') }}</UiButton>
+          <UiButton v-if="now.may.includes('ask_grant')" size="sm" :loading="dialog.opening.value === 'grant'" @click="askGrant">{{ word('askGrant') }}</UiButton>
+        </NothingYet>
+        <template v-else>
         <WorkforceRegion :title="word('policies')" :subtitle="word('policiesNote')" :is-empty="() => now.policies.length === 0" :empty="word('policiesNone')">
           <template v-if="now.may.includes('set_policy')" #actions><UiButton size="sm" :loading="dialog.opening.value === 'policy'" @click="setPolicy">{{ word('setPolicy') }}</UiButton></template>
           <ul class="rows"><PolicyRow v-for="one in now.policies" :key="one.id" :policy="one" @end="endPolicy(one)" /></ul>
@@ -44,6 +52,7 @@ const lentBefore = computed(() => now.value.grants.filter(({ state }) => !OPEN.i
           <template v-if="now.may.includes('ask_grant')" #actions><UiButton size="sm" :loading="dialog.opening.value === 'grant'" @click="askGrant">{{ word('askGrant') }}</UiButton></template>
           <ul class="rows"><GrantRow v-for="one in lent" :key="one.id" :grant="one" @withdraw="withdraw(one)" @take-back="takeBack(one)" /></ul>
         </WorkforceRegion>
+        </template>
         <FoldedPart v-if="lentBefore.length > 0" :label="word('grantsBefore')"><ul class="rows"><GrantRow v-for="one in lentBefore" :key="one.id" :grant="one" /></ul></FoldedPart>
       </div>
     </ResourceState>

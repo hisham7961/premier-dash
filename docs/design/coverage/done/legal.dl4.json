@@ -1,4 +1,213 @@
 {
+  "dialog:legal.products.one.openFile": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Entity, market and role, in that order; opened from a country without a file it has the country and, where one company sells there, its entity filled in already.",
+      "question": "In whose name, for which market and in what role is a file opened?",
+      "leads": "the entity, filled in where only one sells there"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.products.one.recordClaim": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "One text in either language after the entity: the words a buyer reads come first and nothing about a verdict is asked, because each market decides later.",
+      "question": "Which words does a buyer read about it?",
+      "leads": "the text of the claim, in one language or both"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.products.one.recordVersion": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The ingredients of the version before stand in it to be changed, since most changes touch one line; why it changed is asked only where there is a version before.",
+      "question": "What is this product made of from now on?",
+      "leads": "the ingredients of the version before, ready to be changed"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.products.one.retire": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "It names the words of the claim under its title now, for the claim it was opened from lies under the window, and says that every verdict stays on record.",
+      "question": "Is this claim no longer made?",
+      "leads": "the words of the claim that is ended"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/products/CaseWork": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "A table of four columns became lines: what is to be done, who holds it with the way to hand it on, its day and its state."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/products/EndsAlong": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Takes an act beside each line and a name that leads nowhere, so that the next paper is asked for where the end of this one is seen."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/products/NotYetRecorded": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Five empty boxes are one quiet piece with a line and an act each; the page of a product and that of a file share it."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/products/ProductTabs": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The row of the four pages holds in its slot what narrows the list of the open one, so that no second row stands over the answer."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "web:legal.product": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Where is this product sold, and is anything in force on file for it there?",
+      "leads": "how many countries it is sold to with no file in force, over a bar for each place: teal under a file in force, coral without one",
+      "why": "The banner of countries without a file and the table of markets were two tellings of one thing and are now one drawing: a place a line with its state, its quantity and the way to its file. A country with no file at all waits on lime, where the file is opened with the country chosen. What is open against the product, the papers that run out along their days and the stock (one figure that every row repeated) stand beside it. The row of the four product pages gave way to the way back, the entity of all files is said once, and what holds nothing is a line each in one quiet piece at the foot."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/products/SellsWhere": {
+        "words": "New: takes the place of the warning list and of the seven columns of the markets table. A bar for each place on one scale, coral where nothing is in force; no bars where units differ, a hatched stub where the figure is not known.",
+        "looked": "dl4 looked at /legal/products/39 and /10, both languages and grounds"
+      },
+      "part:legal/products/WaitsBeside": {
+        "words": "New: the pieces beside the places, one shape for four matters, so that the page puts the most pressing first and leaves out what does not hold for this product.",
+        "looked": "dl4 looked at all four on /legal/products/39 and /10"
+      },
+      "part:legal/products/MadeOf": {
+        "words": "The table of ingredients became a line each with its share as a bar; identifier and purpose stand beside the name instead of two columns that were mostly empty. Earlier versions are folded under it.",
+        "looked": "dl4 looked at /legal/products/39"
+      },
+      "part:legal/products/HappenedRows": {
+        "words": "Recalls and reports of harm in one list: what is open stands on coral in the first window, what is closed in a part of its own further down, both with the way to their record.",
+        "looked": "dl4 looked at the open ones on /legal/products/39"
+      }
+    }
+  },
+  "web:legal.product-file": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "May this product be sold in this country under the file we keep, and what is still missing for it?",
+      "leads": "The answer in one word at the largest size, and under it one stretch for each thing the market asks: missing, for a person, met.",
+      "why": "Ten parts became one window and five pieces: what the market asks moved into the lead as a drawing with an act on each open line, an import limit or a sale without a file stands right under the answer, what only a person decides is on lime, what runs out lies along its days with the renewal asked for there, and registrations, site certificates and safety papers are one list."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.products.file.addClass": "Scheme, code and the text it was read in come first; the days may stay open and say so.",
+      "dialog:legal.products.file.correctClass": "Names the class it puts right under its title, and asks first what is right: another class or none.",
+      "dialog:legal.products.file.endClass": "Names the scheme and code that ends and asks one thing, its last day.",
+      "dialog:legal.products.file.updateResearch": "What is known of the market first, then where it was read, in both languages.",
+      "dialog:legal.products.file.addPaper": "Kind, state, number, last day and authority stand in sight; holder, other days, versions and the copy wait behind one line.",
+      "dialog:legal.products.file.paperKind.*": {
+        "words": "Carries the number of the paper under its title and opens the folded boxes only where they hold something.",
+        "looked": "dl4 pressed Update on the market registration of file 1, 30 December"
+      },
+      "dialog:legal.products.file.addParty": "The role, then the party and its site found by name in one box, then the days.",
+      "dialog:legal.products.file.endRole": "Says whose role ends, role and name, over the one day it asks for.",
+      "dialog:legal.products.file.coverCertificate": "Offers only the certificates of the sites named in this file that nobody has read for it yet.",
+      "dialog:legal.products.file.addLabel": "Edition and language decide, then what is ticked as shown and the words themselves.",
+      "dialog:legal.products.file.addSafety": "Who reviewed it and both days of review are in sight, because the file is asked for them later.",
+      "dialog:legal.products.file.addLimit": "The rule is chosen first and brings the kind of limit; quantity and unit only appear for a quota.",
+      "dialog:legal.products.file.suggest": "The claim itself stands under the title, then the rule with the verdict it gives, then the reasoning.",
+      "dialog:legal.products.file.rejectTitle": {
+        "words": "Names the claim and the verdict that was proposed for it before it asks why it is turned down.",
+        "looked": "dl4 proposed a verdict on the second claim of file 1 and pressed Turn down, 30 December"
+      },
+      "part:legal/products/FileBeside": {
+        "words": "What waits beside the answer, one part for three matters: a person's decision, the days ahead, what is sold and held.",
+        "looked": "dl4 looked at files 1, 4 and 5 as owner and as reader, 30 December"
+      },
+      "part:legal/products/FileStanding": "Was a word beside six facts; is the whole first window now, with the reason that fits the answer and what stands against it.",
+      "part:legal/products/MarketAskRows": {
+        "words": "The open demands as lines with their act, the same in the lead, on lime and in the piece under it.",
+        "looked": "dl4 looked at files 1 and 5, where three places use it, 30 December"
+      },
+      "part:legal/products/MarketAsks": {
+        "words": "Nine rows of a list became one course of stretches with its key; only what is missing keeps a line, what is met is folded under its names.",
+        "looked": "dl4 pointed at the stretches and opened what is met on file 1, 30 December"
+      },
+      "part:legal/products/MarketClaims": "Each claim leads with its own words and its verdict; a proposal stands in a piece of its own so that it is not read as one.",
+      "part:legal/products/MarketLabel": "Drawn as the label it is, a framed plate for each language with its words large and what it shows under a rule.",
+      "part:legal/products/MarketPapers": "Three tables joined into one list, first to end first; the kinds of safety evidence that are absent are one sentence and not seven rows.",
+      "part:legal/products/MarketPeople": "The holder of the registration joined whoever makes and represents it; a role is a small word over a name.",
+      "part:legal/products/MarketReads": {
+        "words": "Two tables of one row each became two short pieces, the code and the quantity large, what was put right quiet under it.",
+        "looked": "dl4 looked at file 1 with a class and a quota, 30 December"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is opened for a yes or no, so a word leads it at the size of a figure and the drawing of what is asked follows; the counts stand in its key."
+      }
+    ]
+  },
+  "web:legal.product-parties": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Who makes our products and answers for them, and is what their sites hold still in force?",
+      "leads": "How many certificates of sites are in force, over each of them along its days with today as one stem through all.",
+      "why": "A list of boxes in which every certificate was folded away became a lead that draws them; a site with none in force waits on lime with the act that records one, the countries of the sites are a piece of dots, and the parties stand under them with their sites beside the name instead of under it. The search joined the row of the pages."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.products.parties.add": "Whose record it goes on, the name, then the country; the registration number waits behind the line.",
+      "dialog:legal.products.parties.addSite": "Names the party the site belongs to and begins with that party's own country.",
+      "dialog:legal.products.parties.addCertificate": "Names site and maker; the last day moved up beside the number, while day of issue, scope and copy are folded.",
+      "dialog:legal.products.parties.withdrawTitle": "Names certificate, number and site over the one day it asks for, since the row lies under the window.",
+      "part:legal/products/SitesWhere": "New: a dot for each site beside its country, so that makers who all stand in one place are seen without counting."
+    }
+  },
   "web:legal.products": {
     "rethought": {
       "by": "dl4",

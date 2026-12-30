@@ -4,19 +4,28 @@
  *     const { rows, totals, resource } = useQuestion(() => ({ metrics: ['invoiced_total'], dimensions: ['country'] }));
  *
  * It is asked when the page opens and whenever the filter moves. Where the reader may not have it `rows` stays empty, and the page
- * leaves its place out.
+ * leaves its place out. `after` is for what stands under the first window, as in `usePanel`: it is asked for once that is true.
  */
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { intelligence } from '../api/endpoints.js';
 import { useResource } from './useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 
-export function useQuestion(ask) {
+export function useQuestion(ask, { after = null } = {}) {
     const filters = useFilterStore();
     const { locale } = useI18n();
-    const resource = useResource((signal) => intelligence.query({ ...filters.analyticsQuery, dimensions: [], limit: 50, ...ask() }, signal), { immediate: true });
-    watch(() => filters.query, () => resource.load(), { deep: true });
+    const resource = useResource((signal) => intelligence.query({ ...filters.analyticsQuery, dimensions: [], limit: 50, ...ask() }, signal), { immediate: after === null || after.value });
+    const isItsTurn = ref(after === null || after.value);
+    if (!isItsTurn.value) {
+        const stop = watch(after, (is) => {
+            if (!is) return;
+            isItsTurn.value = true;
+            resource.load();
+            stop();
+        });
+    }
+    watch(() => filters.query, () => { if (isItsTurn.value) resource.load(); }, { deep: true });
     const answer = computed(() => resource.data.value?.data ?? null);
 
     return {

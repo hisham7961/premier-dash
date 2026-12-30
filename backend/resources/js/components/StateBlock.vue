@@ -66,7 +66,7 @@ if (props.page) useWindowName(() => [titled()]);
 const host = ref(null);
 const acts = ref(null);
 const isLine = computed(() => props.depth === 'line' && !props.page);
-const { room, isLead: isOnPage, isLast, isWholeWindow } = useFirstWindow(host, () => props.state !== 'loading' && !props.stays, () => isLine.value);
+const { room, isLead: isOnPage, isLast, isWholeWindow } = useFirstWindow(host, () => props.state !== 'loading' && !props.stays, () => isLine.value && !props.leads);
 const isWhole = computed(() => (room.value !== null || props.leads) && props.state !== 'loading');
 const isLead = computed(() => props.leads || isOnPage.value);
 /* A register with nothing in it says so once: its count of nought steps back while this has the window. */

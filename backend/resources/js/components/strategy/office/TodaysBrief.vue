@@ -30,14 +30,19 @@ const told = computed(() => (gravestOf(today.value.brief.sections) ? [] : figure
   <ResourceState :resource="read" :rows="8">
     <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[300, 240]" @retry="again" /></template>
     <div v-if="today" class="today">
-      <Gripping form="step" :rows="[300, 200]">
+      <!-- No brief yet: how it comes leads. What is critical and what waits stand under it only where there is something of it. -->
+      <template v-if="!today.brief">
+        <NothingYet shape="paper" :text="word('briefing.none')"><WriteBrief leads @written="read.load()" /></NothingYet>
+        <GraveEvents v-if="today.grave.length > 0" :events="today.grave" :looked="today.looked" @done="read.load()" />
+        <WaitingList v-if="today.waiting.rows?.length > 0 || today.waiting.count > 0" :waiting="today.waiting" />
+      </template>
+      <Gripping v-else form="step" :rows="[300, 200]">
         <template #lead="{ grips }">
-          <BriefHead v-if="today.brief" named :brief="today.brief" :work="work" :grips="grips" @done="read.load()" />
-          <Tile v-else rank="lead" :title="t('strategy.office.pages.briefing')" :wide="7" :grips="grips"><NothingYet :text="word('briefing.none')"><WriteBrief @written="read.load()" /></NothingYet></Tile>
+          <BriefHead named :brief="today.brief" :work="work" :grips="grips" @done="read.load()" />
         </template>
         <template #beside="{ grips }"><GraveEvents :events="today.grave" :looked="today.looked" :grips="grips" @done="read.load()" /></template>
-        <WaitingList :waiting="today.waiting" />
       </Gripping>
+      <WaitingList class="today__waits" :waiting="today.waiting" />
       <BriefBody v-if="today.brief" :brief="today.brief" :work="work" :told="told" />
     </div>
   </ResourceState>
@@ -46,4 +51,6 @@ const told = computed(() => (gravestOf(today.value.brief.sections) ? [] : figure
 <style scoped>
 .today { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .today > :nth-child(n) { grid-column: 1 / -1; }
+/* Over the whole row the first matter and those after it stand beside each other. */
+@media (min-width: 1100px) { .today__waits :deep(.needs) { flex-direction: row; } .today__waits :deep(.needs > *) { flex: 1 1 0; } }
 </style>

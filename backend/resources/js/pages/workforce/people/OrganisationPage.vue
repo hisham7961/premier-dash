@@ -12,6 +12,7 @@ import GapsPart from '../../../components/workforce/people/GapsPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import MoveDialog from '../../../components/workforce/shared/MoveDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OrgNode from '../../../components/workforce/people/OrgNode.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
@@ -35,7 +36,9 @@ const usual = computed(() => {
 
     return most && most[1].length > 3 ? most[0] : null;
 });
-const hasBeside = computed(() => office.value.nodes.length > 0);
+/** At most the one who opened the office is in it: the first employee comes before any line between two. */
+const isAlone = computed(() => office.value.nodes.length <= 1 && office.value.empty.length === 0 && staffs.value);
+const hasBeside = computed(() => office.value.nodes.length > 0 && !isAlone.value);
 const staffs = computed(() => office.value?.may.includes('staff') ?? false);
 
 const way = ref('lines');
@@ -61,6 +64,7 @@ function moved() {
   <WorkforcePage :title="t('workforce.people.pages.organisation')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="8">
       <div v-if="office" class="house">
+        <NothingYet v-if="isAlone" leads :text="t('workforce.office.nobodyYet')"><OpenableLink to="/workforce/studio">{{ t('workforce.office.toStudio') }}</OpenableLink></NothingYet>
         <Gripping :form="hasBeside ? 'step' : 'plain'" :wide="7" :rows="[150, 300]" beside-first>
           <template #lead="{ grips }">
             <Tile rank="lead" :title="word('tree')" :wide="12" :grips="grips">

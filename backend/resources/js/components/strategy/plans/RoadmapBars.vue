@@ -1,7 +1,7 @@
 <script setup>
 /*
  * The work of a plan on its months: when each begins and is due, and its milestones. What has been worked on is solid up
- * to today, and what still lies ahead is hatched. The list beneath says the
+ * to today, and what still lies ahead is hatched. The days run from left to right in both languages. The list beneath says the
  * same in words with all that belongs to it, so a screen reader is not given this twice and a phone does without it.
  */
 import { computed } from 'vue';
@@ -57,11 +57,11 @@ const bars = computed(() => dated.value.map((one) => {
   <div v-if="bars.length > 1" class="bars" aria-hidden="true">
     <div class="bars__row bars__months">
       <span class="bars__name" />
-      <div class="bars__track"><span v-for="month in months" :key="month.time" :style="{ insetInlineStart: `${month.from}%` }">{{ month.label }}</span></div>
+      <div class="bars__track" dir="ltr"><span v-for="month in months" :key="month.time" :style="{ insetInlineStart: `${month.from}%` }"><bdi>{{ month.label }}</bdi></span></div>
     </div>
     <div v-for="bar in bars" :key="bar.key" class="bars__row">
       <span class="bars__name"><bdi>{{ bar.name }}</bdi></span>
-      <div class="bars__track">
+      <div class="bars__track" dir="ltr">
         <i v-for="month in months" :key="month.time" class="bars__line" :style="{ insetInlineStart: `${month.from}%` }" />
         <span class="bars__bar" :style="{ insetInlineStart: `${bar.from}%`, inlineSize: `${bar.wide}%` }" />
         <span v-if="bar.gone > 0" class="bars__bar bars__gone" :class="`bars__gone--${bar.tone}`" :style="{ insetInlineStart: `${bar.from}%`, inlineSize: `${bar.gone}%` }" />
@@ -75,8 +75,8 @@ const bars = computed(() => dated.value.map((one) => {
 
 <style scoped>
 .bars { padding: var(--space-4) var(--space-4); background: var(--tile); border-radius: var(--corner-tile); }
-.bars__row { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-3); align-items: center; min-height: 34px; }
-.bars__name { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars__row { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-3); align-items: center; min-height: 38px; }
+.bars__name { font-size: var(--type-1); line-height: var(--leading-head); color: var(--text); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .bars__track { position: relative; align-self: stretch; }
 .bars__months .bars__track span { position: absolute; inset-block-start: 8px; font-size: var(--type-0); white-space: nowrap; color: var(--text-3); }
 .bars__line, .bars__now { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--line); }

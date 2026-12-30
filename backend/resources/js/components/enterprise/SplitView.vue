@@ -3,6 +3,7 @@
  * What wants a hand, as a list beside the one that is read: names on the one side, and everything the server says of the chosen one on
  * the other, large, over the days each of them has been open. What waits for a decision and what is said of the sources stand under it.
  *
+ * One alone is no list: it is read across the page, large, and what waits and what is said of the sources stand under it.
  * It says nothing the table of the same block does not. Where there is no room for two (`tight`) the one that is read leads, what
  * waits stands under it, and the names follow.
  * `now` is a block of the kind `table`; `waits` another, of which the first is opened from here; `said` a block of sentences.
@@ -37,7 +38,8 @@ const props = defineProps({
     tight: Boolean,
 });
 /** Which piece the one that is read is. */
-const record = computed(() => (props.tight ? 'lead' : 'beside'));
+const isAlone = computed(() => props.now.rows.length === 1);
+const record = computed(() => (props.tight || isAlone.value ? 'lead' : 'beside'));
 const { t, tn, locale } = useI18n();
 const openable = useOpenable();
 const words = (one) => isolateFigures(sentenceOf(one?.said ?? one, locale.value) ?? '');
@@ -69,15 +71,15 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
 </script>
 
 <template>
-  <Gripping form="step" :wide="5" :rows="[470, 190]" class="split">
-    <template v-if="!tight" #lead="{ grips }">
+  <Gripping form="step" :wide="5" :rows="[470, 190]" class="split" :class="{ 'split--alone': isAlone }">
+    <template v-if="!tight && !isAlone" #lead="{ grips }">
       <SplitList v-model="chosen" :now="now" :name="NAME" :state="STATE" :grips="grips" />
     </template>
     <template #[record]="{ grips }">
       <Piece as="section" hue="ink" class="split__record" :grips="grips" :cuts="openable(row.link) ? { te: [60, 60] } : {}" aria-live="polite">
         <p class="split__kind"><StatusChip v-if="row.cells[STATE]" :tone="chipOf(row.cells[STATE].tone)" :label="words(row.cells[STATE])" /><DaysAway v-if="SINCE && row.cells[SINCE]" :on="row.cells[SINCE]" /></p>
         <div class="split__under">
-          <component :is="tight ? 'h2' : 'h3'" id="split-chosen" class="split__title" :dir="runs(words(row.cells[NAME]), locale)"><OpenableName :to="row.link">{{ words(row.cells[NAME]) }}</OpenableName></component>
+          <component :is="record === 'lead' ? 'h2' : 'h3'" id="split-chosen" class="split__title" :dir="runs(words(row.cells[NAME]), locale)"><OpenableName :to="row.link">{{ words(row.cells[NAME]) }}</OpenableName></component>
           <p v-if="row.cells[WHY]" class="split__why">{{ words(row.cells[WHY]) }}</p>
           <dl class="split__facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd>{{ fact.value ?? t('enterprise.ground.notKnown') }}</dd></div></dl>
           <DayLine v-if="days.length > 1" class="split__days" :chosen="row.key" :items="days" :label="words(now.title)" :today="t('range.today')" :write="away" :height="140" @choose="chosen = $event" />
@@ -94,7 +96,7 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
     <Tile v-if="said" :title="words(said.title)" :wide="12" :hue="said.sentences.some(({ tone }) => ['act', 'watch'].includes(tone)) ? 'amber' : 'teal'" :to="said.sentences.find(({ link }) => link)?.link">
       <p v-for="one in said.sentences" :key="one.said.text" class="split__waits"><ToneMark v-if="one.tone" :tone="one.tone" class="split__tone" />{{ words(one.said) }}</p>
     </Tile>
-    <SplitList v-if="tight" v-model="chosen" :now="now" :name="NAME" :state="STATE" />
+    <SplitList v-if="tight && !isAlone" v-model="chosen" :now="now" :name="NAME" :state="STATE" />
   </Gripping>
 </template>
 
@@ -110,6 +112,12 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
 .split__facts dt { color: var(--text-3); font-size: var(--type-0); }
 .split__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-1); font-weight: var(--weight-name); }
 .split__days { margin-block-start: auto; }
+.split--alone .split__record { min-block-size: clamp(300px, calc(100dvh - 420px), 480px); }
+.split--alone .split__under { justify-content: space-evenly; padding-inline-start: 0; }
+.split--alone .split__title { max-inline-size: 26ch; text-wrap: balance; }
+@media (min-width: 900px) { .split--alone .split__title { font-size: var(--type-6); } }
+.split--alone .split__facts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block-start: var(--space-6); }
+.split--alone .split__facts dd { font-size: var(--type-2); }
 .split__waits { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .split__foot { margin-block-start: auto; padding-block-start: var(--space-3); }
 .split__dots { max-inline-size: 220px; margin-block-start: var(--space-2); }

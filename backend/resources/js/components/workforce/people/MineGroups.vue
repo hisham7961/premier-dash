@@ -28,7 +28,7 @@ const facesOf = ({ orders }) => [...new Map(orders.filter(({ who }) => who).map(
 </template>
 
 <style scoped>
-.asked { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.asked { container: asked / inline-size; display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .asked__one { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); inline-size: 100%; min-block-size: 48px; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); text-align: start; cursor: pointer; }
 .asked__one:hover, .asked__one[aria-pressed='true'] { background: var(--rest); }
 .asked__one strong { font-size: var(--type-4); font-weight: var(--weight-lead); }
@@ -36,4 +36,10 @@ const facesOf = ({ orders }) => [...new Map(orders.filter(({ who }) => who).map(
 .asked__one:not(.is-none) { padding-block: var(--space-4); }
 .is-none { color: var(--text-3); font-weight: var(--weight-text); }
 .asked__faces { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: var(--space-2); }
+@container asked (min-width: 600px) {
+  .asked__one { grid-template-columns: minmax(0, 1fr) auto minmax(3ch, auto); }
+  .asked__one:not(.is-none) { padding-block: var(--space-2); }
+  .asked__one strong { grid-column: 3; text-align: end; }
+  .asked__faces { grid-area: 1 / 2; }
+}
 </style>

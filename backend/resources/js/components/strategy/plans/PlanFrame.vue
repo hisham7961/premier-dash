@@ -75,7 +75,7 @@ const putIntoWords = () => run(async () => {
         <p v-else-if="words?.none" class="frame__none">{{ word('noWords') }}</p>
         <FactList :facts="facts" />
       </Tile>
-      <Tile v-if="open.length > 0" hue="violet" :title="word('open')" :wide="5"><SaidLines class="frame__open" :said="open" /></Tile>
+      <Tile v-if="open.length > 0" hue="amber" :title="word('open')" :wide="5"><SaidLines class="frame__open" :said="open" /></Tile>
       <Tile v-if="steps.length > 0" :title="word('stepsTitle')" :wide="12"><p class="frame__none">{{ word('stepsNote') }}</p><RowList :rows="steps" /></Tile>
     </TileGrid>
     <CenterRegion :title="word('law')" :subtitle="word('lawNote')" :is-empty="() => law.length === 0" :empty="word('noPlaces')">

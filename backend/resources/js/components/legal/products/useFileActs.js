@@ -79,23 +79,24 @@ export function useFileActs(dialog, file) {
 
         return [
             ...more,
-            { key: 'number', type: 'text', label: said('number') },
-            await choices.authority(file.value.market.id, { wide: true }),
-            { key: 'holder_name', type: 'text', label: said('holder') },
+            { key: 'number', type: 'text', label: said('number'), rest: false },
             { key: 'standard_reference', type: 'text', label: said('standard'), when: ({ kind }) => kind === 'conformity_certificate', required: true },
-            day('submitted_on', said('submittedOn')),
-            day('decided_on', said('decidedOn')),
-            day('effective_from', said('effectiveFrom')),
-            day('expires_on', said('expiresOn')),
+            // What the file is asked for later is its last day, so it stands with what names the paper.
+            day('expires_on', said('expiresOn'), { rest: false }),
+            await choices.authority(file.value.market.id, { wide: true, rest: false }),
+            { key: 'holder_name', type: 'text', label: said('holder'), rest: true },
+            day('submitted_on', said('submittedOn'), { rest: true }),
+            day('decided_on', said('decidedOn'), { rest: true }),
+            day('effective_from', said('effectiveFrom'), { rest: true }),
             {
-                key: 'granted_for_formulation_id', type: 'choice', label: said('forComposition'), when: () => versions.length > 0, placeholder: said('versionNotStated'),
+                key: 'granted_for_formulation_id', type: 'choice', label: said('forComposition'), rest: true, when: () => versions.length > 0, placeholder: said('versionNotStated'),
                 options: versions.map((row) => ({ value: row.id, label: t('legal.shared.version', { v: row.version }) })),
             },
             {
-                key: 'granted_for_label_version', type: 'choice', label: said('forLabel'), when: () => editions.length > 0, placeholder: said('versionNotStated'),
+                key: 'granted_for_label_version', type: 'choice', label: said('forLabel'), rest: true, when: () => editions.length > 0, placeholder: said('versionNotStated'),
                 options: editions.map((n) => ({ value: n, label: t('legal.products.file.edition', { n }) })),
             },
-            paper(held),
+            { ...paper(held), rest: true },
         ];
     }
 
@@ -111,6 +112,7 @@ export function useFileActs(dialog, file) {
 
     const changePaper = (row) => dialog.ask(async () => ({
         title: t(`legal.products.file.paperKind.${row.kind}`),
+        about: row.number,
         body: said('changePaperIntro'),
         size: 'lg',
         fields: await paperFields([{ key: 'status', type: 'choice', label: t('legal.shared.status'), options: named(PAPER_STATES, 'file.paperStatus'), required: true }], row.document),
@@ -148,6 +150,7 @@ export function useFileActs(dialog, file) {
 
     const endRole = (held) => dialog.ask({
         title: said('endRole'),
+        about: inOneLine([t(`legal.products.role.${held.role}`), held.party.withheld ? countryName(held.party.country_code, locale.value) : held.party.name].filter(Boolean), locale.value),
         body: t('legal.shared.endIntro'),
         action: t('legal.shared.end'),
         fields: [day('effective_to', t('legal.shared.lastDay'), { start: today(), required: true, wide: true })],
@@ -217,7 +220,7 @@ export function useFileActs(dialog, file) {
             { key: 'title', type: 'text', label: said('docTitle'), required: true, wide: true },
             { key: 'reviewed_by', type: 'text', label: said('reviewedBy'), required: true, wide: true },
             day('reviewed_on', said('reviewedOn'), { required: true }),
-            day('review_due_on', said('reviewDue')),
+            day('review_due_on', said('reviewDue'), { rest: false }),
             { key: 'summary', type: 'long', label: said('summary') },
             paper(),
         ],
@@ -241,6 +244,7 @@ export function useFileActs(dialog, file) {
 
     const propose = (claim) => dialog.ask({
         title: said('suggest'),
+        about: inLocale(claim, 'text', locale.value),
         body: said('suggestIntro'),
         fields: [
             { key: 'legal_rule_version_id', type: 'choice', label: said('verdictRule'), options: rulesAbout('claim', 'verdict'), required: true, wide: true },
@@ -250,8 +254,10 @@ export function useFileActs(dialog, file) {
         send: (body) => api.suggestVerdict(id(), claim.claim_id, { ...body, verdict: saidBy(body.legal_rule_version_id) }),
     });
 
+    /** The claim a verdict is about, in the reader's words. */
+    const claimOf = ({ id: verdict }) => inLocale(file.value.claims.find(({ suggested }) => suggested.some((offer) => offer.id === verdict)), 'text', locale.value);
     /** One step of a decision on a verdict: asked for, carried out, or turned down. */
-    const decide = (verdict, step, form, given = {}) => dialog.ask({ ...form, send: (body) => api.verdict(id(), verdict.id, step, { ...given, ...body }) });
+    const decide = (verdict, step, form, given = {}) => dialog.ask({ about: claimOf(verdict), note: t('legal.products.file.suggestedVerdict', { verdict: said(`verdict.${verdict.verdict}`) }), ...form, send: (body) => api.verdict(id(), verdict.id, step, { ...given, ...body }) });
 
     const rests = (subject) => computed(() => file.value?.requirements.rows.some((row) => row.subject === subject) ?? false);
 

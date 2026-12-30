@@ -97,7 +97,7 @@ const tells = computed(() => hasBegun.value || meeting.value.agenda.length > 0);
         <p v-if="!tells" class="minutes__note">{{ word(meeting.keeps_words ? 'keeps' : 'keepsNot') }} {{ word('noRecording') }}</p>
       </Story>
       <MessagesAbout v-if="hasBegun" :about="{ kind: 'meeting', id: meeting.id, name: meeting.subject }" />
-      <InviteMore v-if="isInviting" :there="there" :employees="!isOpen || may('ask_an_employee')" :send="acts.invite" @close="isInviting = false" />
+      <InviteMore v-if="isInviting" :about="meeting.subject" :there="there" :employees="!isOpen || may('ask_an_employee')" :send="acts.invite" @close="isInviting = false" />
     </RecordState>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>

@@ -171,20 +171,21 @@ test('two Odoo accounts are two lists, and a company of several is named beside 
 test('a file leads with how it stands and why, and says whether it supports selling', async () => {
     const good = await readFile(file());
     // Whether it may be sold is what the page is opened for, so it comes before the reason.
-    assert.match(good, /How it stands\nRegistered\nThe file supports selling it here\.\nAn approved registration is in force\./);
+    assert.match(good, /Selling here\nSupported\nAn approved registration is in force\.\nHow it stands\nRegistered\n/);
 
     const waiting = await readFile(file({ supports_selling: 'no', status: status({ status: 'registration_in_progress', permits_marketing: false, reason: 'The authority has not decided.', expires_on: null }) }));
-    assert.match(waiting, /With the authority\nThe file does not support selling it here\.\nThe authority has not decided\./);
-    assert.doesNotMatch(waiting, /The file supports selling/);
+    assert.match(waiting, /Selling here\nNot supported\nThe authority has not decided\.\nHow it stands\nWith the authority\n/);
+    assert.doesNotMatch(waiting, /^Supported$/m);
 });
 
 test('a registration alone does not make the page say that the file supports selling', async () => {
     const open = await readFile(file({ supports_selling: 'not_yet', requirements: { researched: true, outstanding: 2, ambiguous: [], rows: [requirement({ state: 'not_met' })] } }));
-    assert.match(open, /Registered\n2 things this market asks for are still open, so the file does not support selling it here yet\.\nAn approved registration is in force\./);
+    assert.match(open, /Selling here\nNot yet\n2 things this market asks for are still open, so the file does not support selling it here yet\.\nHow it stands\nRegistered\n/);
+    assert.match(open, /An approved registration is in force\./);
 
     const unread = await readFile(file({ supports_selling: 'unknown', requirements: { researched: false, rows: [], outstanding: 0, ambiguous: [] } }));
-    assert.match(unread, /What else this market asks for is not known, so the file cannot say that it may be sold here\./);
-    for (const text of [open, unread]) assert.doesNotMatch(text, /The file supports selling/);
+    assert.match(unread, /Selling here\nNot known\nWhat else this market asks for is not known, so the file cannot say that it may be sold here\./);
+    for (const text of [open, unread]) assert.doesNotMatch(text, /^Supported$/m);
 });
 
 test('what is still open comes first, and a market without a rule is unknown and not without requirements', async () => {
@@ -254,7 +255,7 @@ test('an approved request is carried out with its own number, and a waiting one 
 
 test('a verdict is what the chosen rule says and cannot be typed', async () => {
     await readFile(claimed(), {}, async (page) => {
-        await page.click('Propose a verdict');
+        await page.click('Propose a verdict: Kills germs');
         assert.match(page.text(), /Claims about germs: Prohibited/);
         await page.fill('Rule, and what it says', 13);
         await page.fill('Reasoning', 'The same words.');
@@ -287,7 +288,7 @@ test('somebody who may only read is offered nothing to press, and is told that n
 
     assert.match(text, /Names are withheld\. They need the permission to see sensitive parties\./);
     // The country and that a holder is on record stay; the mask itself is not something to read.
-    inOrder(text, 'Registration holder', 'Withheld', 'Who answers for it here', 'Manufacturer', 'Germany', 'Since Jan 1, 2025', 'Authorised representative', 'Withheld');
+    inOrder(text, 'Who answers for it here', 'Registration holder', 'Withheld', 'Manufacturer', 'Germany', 'Since Jan 1, 2025', 'Authorised representative', 'Withheld');
     assert.doesNotMatch(text, /•/);
     for (const act of ['Update what is known', 'Add a document', 'Add a party', 'Record a label', 'Add a safety document', 'Ask for approval', 'Turn down']) {
         assert.doesNotMatch(text, new RegExp(act), act);
@@ -300,7 +301,7 @@ const label = file({ label: { edition: 2, languages: ['en'], describes_the_curre
 
 test('a label is added to the edition there is or begins the next, and the server’s reasons stay on the form', async () => {
     await readFile(label, {}, async (page) => {
-        assert.match(page.text(), /Label\nEdition 2/);
+        assert.match(page.text(), /Label Edition 2/);
         assert.match(page.text(), /It describes an earlier composition than the current one\./);
 
         await page.click('Record a label');
@@ -441,9 +442,9 @@ const openProduct = (answers = {}, options, look) => visit('/legal/products/39',
 test('one product shows its markets, what it is made of now and before, and where each batch is', async () => {
     const text = await openProduct();
 
-    inOrder(text, 'Example Hand Gel 50ml', 'Markets', 'Kuwait', 'Importer', 'Registered', '20 days ago', 'Safety data sheet');
-    inOrder(text, 'Version 2', 'Example fragrance', '0.8%', 'Earlier versions', 'Version 1');
-    inOrder(text, 'Gentle on the skin', 'Kuwait', 'Not decided here', 'How a batch moved is not copied here.', 'LOT-1', '1,719');
+    inOrder(text, 'Example Hand Gel 50ml', 'Files in force', 'Kuwait', 'Importer', 'Registered', 'Next to run out', 'Safety data sheet', 'Kuwait', '20 days ago');
+    inOrder(text, 'Composition', 'Example fragrance', '0.8%', 'Earlier versions', 'Version 1', 'Version 2');
+    inOrder(text, 'Gentle on the skin', 'Not decided here', 'Kuwait', 'LOT-1', '1,719', 'How a batch moved is not copied here.');
     assert.match(text, /Sales and stock/);
 });
 

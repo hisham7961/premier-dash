@@ -4,7 +4,9 @@
  * invoices and the ledger differ the difference is hatched and named, and no figure is made up for it. `flow` is null where the parts do
  * not come to the whole, where a part is not known, and where nothing was left.
  *
- *     const flow = useRiver(() => ({ invoiced, gross, net }));      <River v-if="flow" v-bind="flow" />
+ *     const flow = useRiver(() => ({ invoiced, gross, net }), { after });      <River v-if="flow" v-bind="flow" />
+ *
+ * `after`: the countries are asked for once that is true, where the current stands under the first window.
  */
 import { computed } from 'vue';
 import { useQuestion } from './useQuestion.js';
@@ -15,9 +17,9 @@ import { useI18n } from '../i18n/index.js';
 
 const HUES = ['violet', 'azure', 'orchid', 'aqua', 'graphite'];
 
-export function useRiver(figures) {
+export function useRiver(figures, { after = null } = {}) {
     const { t, locale } = useI18n();
-    const byCountry = useQuestion(() => ({ metrics: ['invoiced_total'], dimensions: ['country'], limit: 6 }));
+    const byCountry = useQuestion(() => ({ metrics: ['invoiced_total'], dimensions: ['country'], limit: 6 }), { after });
     const short = (value) => formatDecimal(String(value), { compact: true, decimals: 0, locale: locale.value });
 
     return computed(() => {

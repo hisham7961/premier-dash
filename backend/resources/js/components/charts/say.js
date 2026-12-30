@@ -68,7 +68,10 @@ export function useSay(props) {
         if (!isKnown(value)) return unknown();
         if (kind.value === 'percent') return isolate(formatPercent(String(value), { locale: locale.value, decimals: Math.min(1, quantityDecimals(value)) }));
 
-        return isolate(formatDecimal(plain(value), { locale: locale.value, decimals: decimalsOfTick(Number(value)), compact: true }));
+        // What is not money is written as it is up to a thousand: a score of 60.5 is not 60 where the page beside the drawing says 60.5.
+        const own = kind.value === 'number' && Math.abs(Number(value)) < 1000 ? Math.min(1, quantityDecimals(plain(value))) : 0;
+
+        return isolate(formatDecimal(plain(value), { locale: locale.value, decimals: Math.max(own, decimalsOfTick(Number(value))), compact: true }));
     }
 
     const tick = (value) => (kind.value === 'percent'

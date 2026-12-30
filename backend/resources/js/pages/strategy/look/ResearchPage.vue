@@ -12,6 +12,7 @@ import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import ListNotes from '../../../components/legal/ListNotes.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResearchAsk from '../../../components/strategy/look/ResearchAsk.vue';
 import ResearchReport from '../../../components/strategy/board/ResearchReport.vue';
@@ -61,7 +62,7 @@ const drawn = computed(() => [...(lately.data.value?.data ?? [])].reverse().map(
     says: `${tn('strategy.look.finds.count', run.finds, { n: count(run.finds) })}. ${said(run.state, locale.value)}`,
 })));
 const isAsking = ref(false);
-const isOpen = computed(() => isAsking.value || isFirst.value);
+const isOpen = computed(() => isAsking.value);
 const searching = computed(() => (known.data.value?.data.ways ?? []).filter(({ does }) => does === 'search'));
 const working = computed(() => searching.value.filter((one) => one.state === 'ready' && !one.is_held).length);
 /** The words of the profile it may use, by the part they stand in. */
@@ -94,7 +95,9 @@ const { isSaid, usual } = useUsualState(() => rows.value);
       <ResearchReport />
     </template>
 
-    <Gripping form="step" :rows="[176, 150]" :wide="8">
+    <!-- The first search is asked for from here; what it may use and by which ways stands under it. -->
+    <NothingYet v-if="isFirst && !isAsking" leads shape="columns" :text="word('noRuns')" :means="mayAsk ? t('strategy.look.ask.subtitle') : word('mayNotAsk')"><UiButton v-if="mayAsk" :disabled="known.data.value === null" @click="isAsking = true">{{ t('strategy.look.ask.title') }}</UiButton></NothingYet>
+    <Gripping v-else-if="!isFirst" form="step" :rows="[176, 150]" :wide="8">
       <template #lead="{ grips }"><Tile rank="lead" :title="word('lately')" :wide="12" :grips="grips" :loading="lately.data.value === null && lately.error.value === null"><RunColumns v-if="drawn.length > 0" :runs="drawn" :label="word('lately')" /><p v-else class="calm">{{ word('noRuns') }}</p></Tile></template>
       <template #beside="{ grips }">
         <Tile v-if="mayAsk" rank="signal" :title="word('newOne')" :wide="12" :grips="grips" :loading="known.data.value === null && known.error.value === null">

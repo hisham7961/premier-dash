@@ -42,6 +42,7 @@ const revise = (notice) => props.actions.ask({
 });
 const askApproval = (notice) => props.actions.ask({
     title: t('legal.compliance.notice.askApproval'),
+    about: said(notice, locale.value, 'purpose_label'),
     note: t('legal.compliance.notice.approvalNote'),
     fields: decisionFields(t),
     save: (values) => api.askForNoticeApproval(props.entity, notice.id, values),
@@ -49,12 +50,14 @@ const askApproval = (notice) => props.actions.ask({
 });
 const handOver = (notice) => props.actions.ask({
     title: t('legal.compliance.notice.recordGiven'),
+    about: said(notice, locale.value, 'purpose_label'),
     note: t('legal.compliance.notice.givenNote'),
     fields: handoverFields(t, props.words),
     save: (values) => api.recordHandover(props.entity, notice.id, values),
 });
 const withdraw = (notice) => props.actions.ask({
     title: t('legal.compliance.notice.withdraw'),
+    about: said(notice, locale.value, 'purpose_label'),
     fields: noticeWithdrawal(t),
     save: (values) => api.withdrawNotice(props.entity, notice.id, values),
     saveLabel: t('legal.compliance.notice.withdraw'),
