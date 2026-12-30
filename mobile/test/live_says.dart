@@ -19,6 +19,11 @@ const _longestForPages = Duration(minutes: 2);
 /// How many choices of a menu, and how many ways to send a form, are gone through to their end.
 const _choicesTold = 3;
 
+/// What shows the rest of a list where it stands, and how many folded parts of a page that is longer than what is
+/// looked at are opened at once.
+final _showsAll = RegExp('^(عرض|اعرض) (الكل|كل |.*كلها)|^Show (all|every)|^See all');
+const _atOnce = 12;
+
 /// One step on the way to what is told: the line of code it is at, and what it says.
 /// What was pressed: the lines of code it stands in, its words, and which of those lines it is.
 typedef _Step = ({String way, String words, int nth});
@@ -54,6 +59,9 @@ class _Teller {
   var _records = 0;
   var _page = '';
   String? _from;
+
+  /// What was opened where it stands, by the lines of code it is at and its words.
+  final _unfolded = <String>{};
 
   /// Pages that a press led to, and the way there. One that no address opens is told at the end.
   final _later = <String, ({_Stop stop, List<_Step> steps})>{};
@@ -133,6 +141,7 @@ class _Teller {
   void _start() {
     _sights.clear();
     _ways.clear();
+    _unfolded.clear();
     _client.forget();
     _presses = _left = 0;
     _clock
@@ -179,6 +188,7 @@ class _Teller {
         : _mostTold;
     try {
       await _sight(const [], pictures: true);
+      if (!_isAfterPages && await _unfold(stop, const [], const [])) await _begin(stop);
       if (_env['TOUR_PRESS'] != '0') await _within(stop, const [], const [], _open.length, 0, {});
       if (tour._states.isNotEmpty && isFirst) await _heldBack(stop);
     } finally {
@@ -310,8 +320,12 @@ class _Teller {
         } else if (!setEquals(tour._words(), seen)) {
           if (!_isAfterPages) await _sight(now);
           if (_client.wrote.isEmpty) form.senders.add((steps: steps, path: path, step: step));
+          final hasMore = !_isAfterPages && _hasFolded();
           if (far < (_isAfterPages ? 1 : _deepest)) {
             await _within(stop, [...steps, step], now, depth, far + 1, tried, within: form);
+          }
+          if (hasMore && await _return(stop, [...steps, step], depth)) {
+            await _unfold(stop, [...steps, step], now);
           }
           isMoved = true;
         } else {
@@ -324,7 +338,8 @@ class _Teller {
       tour._auth.setApiLocale(tour._language);
       if (isMoved) _trace('back');
       if (isMoved && !await _return(stop, steps, depth)) {
-        _left += _free().where((one) => _isUntried(one, tried)).length;
+        // They are not tried by being counted: whoever pressed [steps] may still come to them.
+        _left += _free().where((one) => !_isTried(one, tried)).length;
         return;
       }
     }
@@ -376,8 +391,79 @@ class _Teller {
       return;
     }
     await _sight(path, form: form, asks: asks, pictures: true);
-    if (far >= _deepest) return;
-    await _within(stop, steps, path, _open.length, far + 1, {}, isMenu: isMenu);
+    final depth = _open.length;
+    final hasMore = !isMenu && _hasFolded();
+    if (far < _deepest) await _within(stop, steps, path, depth, far + 1, {}, isMenu: isMenu);
+    if (hasMore && await _return(stop, steps, depth)) await _unfold(stop, steps, path);
+  }
+
+  /// What is folded where it stands, from the top down: a part that says so of itself, and the end of a list that shows
+  /// its first few.
+  List<_Place> _shut() {
+    final words = MaterialLocalizations.of(tour._navigator.context);
+    final shut = {
+      for (final (node: _, :data, element: _, :box) in tour._used())
+        // The framework calls by the name of what a press does what it says of the part as it is.
+        if (data.flagsCollection.isExpanded == ui.Tristate.isFalse ||
+            data.hint.contains(words.expandedHint))
+          box.center,
+    };
+
+    return [
+      for (final place in _free())
+        if (shut.contains(place.at) || _showsAll.hasMatch(place.words)) place,
+    ];
+  }
+
+  static String _named(_Place place) => '${_bare(place.way)} ${place.words}';
+
+  /// Whether something is folded here that was opened nowhere on this page.
+  bool _hasFolded() => _shut().any((one) => !_unfolded.contains(_named(one)));
+
+  /// Opens whatever is folded where it stands, all of it at once, and takes that down: the rows of a list are drawn by
+  /// one line of code, and the press of one of them says nothing of what the others hold. [steps] lead to what is open.
+  /// Says whether there was anything.
+  Future<bool> _unfold(_Stop stop, List<_Step> steps, List<String> path) async {
+    final depth = _open.length;
+    final outer = {for (final one in _shut()) _bare(one.way)};
+    var isOpened = false;
+    // How many of the outermost were gone through. On a page longer than what is looked at they are opened a few at a
+    // time, and those over them stay shut.
+    var from = 0;
+    while (outer.isNotEmpty && _clock.elapsed < _longestTold) {
+      _client.asked.clear();
+      var at = from;
+      var opened = 0;
+      var isWhole = false;
+      while (true) {
+        final next = _shut().skip(at).firstOrNull;
+        isWhole = next == null && tour._height < _longest;
+        if (next == null) break;
+        final isOuter = outer.contains(_bare(next.way));
+        if (isOuter && opened >= _atOnce && tour._height >= _longest) break;
+        if (isOuter) from++;
+        _unfolded.add(_named(next));
+        _trace('unfold ${path.join(' > ')} > ${next.words}');
+        await tester.tapAt(next.at);
+        await tour._settle();
+        if (_open.length < depth) return true;
+        if (_open.length > depth) await tour._back(depth);
+        await tour._stretch();
+        // What opens something of its own over the page stands as it stood, and is told where it is pressed.
+        final still = _shut().skip(at).firstOrNull;
+        if (still != null && (still.at - next.at).distance < 1) {
+          at++;
+        } else {
+          opened++;
+        }
+      }
+      if (opened == 0) break;
+      isOpened = true;
+      await _sight([...path, 'folded']);
+      if (isWhole || !await _return(stop, steps, depth)) break;
+    }
+
+    return isOpened;
   }
 
   /// Back to where [steps] lead, as somebody finds it who comes anew.
@@ -418,6 +504,9 @@ class _Teller {
   /// One row of many that are drawn by the same line of code stands for all of them.
   static bool _isUntried(_Place place, Set<String> tried) =>
       tried.add('${place.line} ${place.words}') && tried.add(place.way);
+
+  static bool _isTried(_Place place, Set<String> tried) =>
+      tried.contains('${place.line} ${place.words}') || tried.contains(place.way);
 
   /// What can be pressed on the page itself, without the tabs that stand under every page.
   Iterable<_Place> _free() {

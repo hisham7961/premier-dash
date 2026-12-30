@@ -1,7 +1,7 @@
 <script setup>
 /*
  * The opportunities one beneath the other: where each stands, its place in the order with what is known, and what comes next in whose hands.
- * What most of them have in common, that they were only found, that nobody has them and why they have no score, is said once under them.
+ * What most of them have in common, that they were only found, that nobody has them, how much is known and why they have no score, is said once under them.
  */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
@@ -29,7 +29,7 @@ const day = (value) => (value ? formatDate(value, locale.value) : null);
 
 const list = useStrategyList((ask, params) => ask('/opportunities', params), ['stage', 'type', 'whose', 'words', 'sort'], { opens: { stage: 'all' } });
 const { resource, meta, set } = list;
-const columns = computed(() => [['name', { primary: true, prose: true }], ['stage', { beside: true }], ['priority', { figure: true }], ['next', { prose: true, nothing: (row) => row.next === null }]].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
+const columns = computed(() => [['name', { primary: true, prose: true }], ['stage', { beside: true }], ['priority', { figure: true, nothing: isUsual }], ['next', { prose: true, nothing: (row) => row.next === null }]].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
 const rows = computed(() => list.rows.value.map((one) => ({
     id: one.id, one, name: inLocale(one, 'title', locale.value), state: labelOf(one.stage, locale.value), tone: STAGE_TONES[one.stage.value] ?? 'neutral',
     value: pointsOf(one.score.value, locale.value), known: shareOf(one.score.coverage, locale.value), priority: priorityOf(one.score, { t, locale: locale.value }),
@@ -37,9 +37,13 @@ const rows = computed(() => list.rows.value.map((one) => ({
     blockers: sentencesOf(one.blockers, locale.value), next: one.next_step ? asWritten(one.next_step) : one.owner ? word('noStep') : null,
     with: formatFacts([one.owner ? asWritten(one.owner.name) : one.next_step ? word('nobodyYet') : null, one.deferred_until ? word('deferred', { day: day(one.deferred_until) }) : one.next_step ? day(one.next_step_on) : null].filter(Boolean), locale.value),
 })));
+/** A row whose place in the order says no more than the lines under the list. */
+const isUsual = (row) => row.value === null && row.priority === unscored.value && row.known === usualKnown.value && row.blockers.length === 0;
 const { isSaid, usual } = useUsualState(() => rows.value);
 const unscored = computed(() => theUsual(rows.value.filter(({ value }) => value === null).map(({ priority }) => priority)));
-const notes = computed(() => [...usual.value, unscored.value ? word('usualScore', { what: unscored.value }) : null, rows.value.some(({ next }) => next === null) ? word('usualNext') : null].filter(Boolean));
+/** How much is known of most of them: a row says only a share that differs. */
+const usualKnown = computed(() => theUsual(rows.value.map(({ known }) => known)));
+const notes = computed(() => [...usual.value, usualKnown.value ? word('usualKnown', { share: usualKnown.value }) : null, unscored.value ? word('usualScore', { what: unscored.value }) : null, rows.value.some(({ next }) => next === null) ? word('usualNext') : null].filter(Boolean));
 </script>
 
 <template>
@@ -49,7 +53,7 @@ const notes = computed(() => [...usual.value, unscored.value ? word('usualScore'
       <template #cell-name="{ row }"><OpenableLink class="name" :to="`/strategy/pipeline/${row.id}`"><bdi>{{ row.name }}</bdi></OpenableLink><span class="line">{{ row.about }}</span></template>
       <template #cell-stage="{ row }"><StatusChip v-if="isSaid(row)" :tone="row.tone" :label="row.state" /><span v-else class="sr-only">{{ row.state }}</span></template>
       <template #cell-priority="{ row }">
-        <span aria-hidden="true"><b v-if="row.value !== null" class="value">{{ row.value }}</b><span class="line">{{ isolateFigures(word('known', { share: row.known })) }}</span></span><span class="sr-only">{{ isolateFigures(row.priority) }}</span>
+        <span aria-hidden="true"><b v-if="row.value !== null" class="value">{{ row.value }}</b><span v-if="row.known !== usualKnown" class="line">{{ isolateFigures(word('known', { share: row.known })) }}</span></span><span class="sr-only">{{ isolateFigures(row.priority) }}</span>
         <span v-if="row.value === null && row.priority !== unscored" class="line" aria-hidden="true">{{ isolateFigures(row.priority) }}</span>
         <span v-for="line in row.blockers" :key="line" class="line line--bad">{{ isolateFigures(line) }}</span>
       </template>

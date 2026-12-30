@@ -25,13 +25,13 @@ function nextOf(one) {
     if (one.done_on) return one.measure_on ? word('measureOn', { day: day(one.measure_on) }) : t('strategy.guard.work.notMeasured');
     if (['refused', 'dropped', 'offered'].includes(one.state)) return null;
 
-    return one.due_on ? word(one.is_late ? 'lateSince' : 'due', { day: day(one.due_on) }) : word('noDay');
+    return one.due_on ? word(one.is_late ? 'lateSince' : one.hasGone ? 'dayGone' : 'due', { day: day(one.due_on) }) : word('noDay');
 }
 const rows = computed(() => props.remedies.map((one) => {
     const stopped = stoppedAt(one), at = STEPS.indexOf(stopped ?? one.state);
 
     return {
-        id: one.id, to: incidentAt(one.incident_id), name: said(one.name), against: said(one.incident.title), isLate: one.is_late, next: nextOf(one),
+        id: one.id, to: incidentAt(one.incident_id), name: said(one.name), against: said(one.incident.title), isLate: one.is_late, hasGone: one.hasGone === true, next: nextOf(one),
         isDrawn: ['waiting', 'approved', 'underway', 'done'].includes(one.state), state: said(one.result?.outcome_said ?? one.state_said), who: one.holder?.name ?? (one.state === 'offered' ? null : t('strategy.guard.incidents.nobody')),
         dots: STEPS.map((key, index) => ({ key, look: !one.needs_approval && index < 2 ? 'none' : index > at ? 'ahead' : index < at ? 'past' : stopped ? 'stopped' : 'now' })),
     };
@@ -42,7 +42,7 @@ const rows = computed(() => props.remedies.map((one) => {
   <div class="tracks">
     <div class="tracks__steps" aria-hidden="true"><span v-for="step in steps" :key="step.key">{{ step.label }}</span></div>
     <ol>
-      <li v-for="row in rows" :key="row.id" :class="{ 'is-late': row.isLate }">
+      <li v-for="row in rows" :key="row.id" :class="{ 'is-late': row.isLate, 'has-gone': row.hasGone }">
         <div class="is"><OpenableName class="is__name" :to="row.to">{{ isolateFigures(row.name) }}</OpenableName><p>{{ isolateFigures(row.against) }}</p></div>
         <div class="track" aria-hidden="true"><i v-for="dot in row.dots" :key="dot.key" :class="`is-${dot.look}`" /></div>
         <p class="ends"><strong :class="{ 'sr-only': row.isDrawn }">{{ row.state }}</strong><span v-if="row.next">{{ isolateFigures(row.next) }}</span><span v-if="row.who">{{ isolateFigures(row.who) }}</span></p>
@@ -63,7 +63,7 @@ const rows = computed(() => props.remedies.map((one) => {
 .ends { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .ends strong { font-weight: var(--weight-name); color: var(--text); }
 .ends span:first-of-type { color: var(--text); }
-.is-late .ends span:first-of-type { font-weight: var(--weight-name); color: var(--critical); }
+.is-late .ends span:first-of-type, .has-gone .ends span:first-of-type { font-weight: var(--weight-name); color: var(--critical); }
 .track, .tracks__steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .tracks__steps { padding-block-end: var(--space-3); font-size: var(--type-0); line-height: var(--leading-head); text-align: center; color: var(--text-3); }
 .track { container-type: inline-size; align-items: center; min-height: 24px; }

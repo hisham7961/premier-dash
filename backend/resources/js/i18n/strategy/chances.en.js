@@ -6,7 +6,7 @@ export default {
         subtitle: 'What the company could do next, and how far each has come.',
         view: 'How they are shown', views: { board: 'By stage', list: 'List', lessons: 'What was learned' },
         board: 'By stage', boardNote: 'The highest priority first.', list: 'All opportunities',
-        onTheWay: 'Opportunities on their way', found: 'Found, and not looked at yet', left: 'Left the way', known: '{share} known', usualNext: 'Where nothing stands under the next step: no step is planned, and nobody has it.', dueFirst: 'The next step due first', firstFound: 'First in the order', usualScore: 'Where no score stands: {what}',
+        onTheWay: 'Opportunities on their way', found: 'Found, and not looked at yet', left: 'Left the way', known: '{share} known', usualKnown: 'Where no share is said: {share} of what counts is known', usualNext: 'Where nothing stands under the next step: no step is planned, and nobody has it.', dueFirst: 'The next step due first', firstFound: 'First in the order', usualScore: 'Where no score stands: {what}',
         none: 'No opportunity is on record. The center looks every day, and anybody who prepares strategy can write one down.',
         vacant: 'Nothing is at: {stages}.', allOf: 'Show all {n}', showAll: 'Show all',
         search: 'Words in it', type: 'Type', stage: 'Stage', owner: 'In whose hands', order: 'Order', any: 'Any',

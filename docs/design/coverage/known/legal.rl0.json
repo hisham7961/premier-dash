@@ -1,0 +1,73 @@
+{
+  "reasons": [
+    {
+      "page": "legal.risks",
+      "what": "^GET /legal/entities/\\d+/(risks|penalty-exposure|risk-heatmap)(/\\d+(/history|/penalty-estimates)?)?\\?.*, by a press$",
+      "why": "The same menus, lenses, squares and rows ask the same addresses of the server; on this address the tour chose them in another order, and what each of them asks was seen pressed on /legal/risks?entity=1."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^GET /legal/(jurisdictions|tasks/people)\\?.*, by a press$",
+      "why": "Asked for by the form of a new risk, which opens with the same button; here the tour pressed something else first."
+    },
+    {
+      "page": "legal.risks",
+      "what": ".",
+      "after": "^تسجيل مخاطرة",
+      "why": "The form of a new risk was opened by hand on 30 December: every box, hint, menu and the line on what happens to it stand in it; on this address the tour went other ways."
+    },
+    {
+      "page": "legal.risks",
+      "what": ".",
+      "after": "^(بالغة|مرتفعة|متوسطة|منخفضة), ",
+      "why": "A square of the field filters the register to the risks it counts, as before (pressed by hand on 30 December: the same question to the server, the same rows with day, fine and state); the rows it leaves were in the list already."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"ابحث في المركز\" \\(choice\\)",
+      "why": "The search of the centre stands in the command bar, behind its own button."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^لم يُسجَّل شيء لهذا الكيان بعد\\. وهذا لا يعني",
+      "why": "The two sentences are the head and the line of the window in which nothing is recorded yet, each on its own."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^Imposed or agreed This figure is not measured yet",
+      "why": "The same words are behind the mark beside the figure; where nothing is recorded at all the page says that once, at its head."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^Any deadline$",
+      "why": "The register has it as a lens over the rows, with its count, in place of a box among the filters; the address it writes is the same one."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^توقُّع التعرُّض المحتمل للغرامات حسابٌ|^A projection of potential penalty exposure is arithmetic",
+      "why": "It is the first line of How this projection was worked out, under the drawing, with the method and the interval."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^المخاطر المفتوحة حسب الخطورة والاحتمال$",
+      "why": "It is the heading of the field on a phone as well; where nothing is recorded there is no field."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"خيارات أخرى\" \\(button\\)|^\"More filters \\d+\" is \"Filters\" now",
+      "why": "On a phone the menus stand on the sheet of the Filters button, with every choice they had and the number chosen."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"a row\" to /legal/risks/\\d+\\?back=",
+      "why": "A row is opened by the name of the risk, with the same way back to the register as it was filtered."
+    }
+  ],
+  "renamed": [
+    {
+      "before": "لا يمكن أن تُفرض إلا واحدة من هذه",
+      "after": "غرامات لا تجتمع",
+      "why": "The heading names what the fines are to each other, and the sentence under it says that only one of them can be charged and that they are never added up."
+    }
+  ]
+}

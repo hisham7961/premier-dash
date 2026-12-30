@@ -1,4 +1,25 @@
 {
+  "dialog:CenterNavSheet": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "All pages of the legal center in three columns on a desk with nearly no scrolling, groups kept whole, the page one stands on filled. On a phone two columns. Before, it was one long list to be scrolled through."
+    }
+  },
+  "dialog:legal.handOver.title": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A small sheet that asks one thing: who does this work. The work itself is named over the field, and the foot says where it will be found afterwards. When the people cannot be read it says that and lets one try again."
+    }
+  },
+  "dialog:legal.letter.approval.title": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The letter and what will be sent stand before the question who agrees. On a phone what stood there before takes the whole width. One main button and one way back."
+    }
+  },
   "dialog:nav.map": {
     "rethought": {
       "by": "dp0",
@@ -15,11 +36,25 @@
       "words": "From the sales page at 1440: eleven coloured doors beside the pages of the open center, the page one is on in lime; on a phone the doors first and a word that more lie below."
     }
   },
+  "dialog:reauth.title": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "It says why one is asked again before it asks. Pressed while empty, it names the box that is missing and puts the hand into it, where it had been a grey button without a reason."
+    }
+  },
   "dialog:strategy.web.several.title": {
     "judged": {
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Two that can be compared are ticked, the six the center is off for are said once under them; pressed with none it says to choose two."
+    }
+  },
+  "dialog:strategy.web.view.shownFor": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "From the foot of a phone, over a darkened register: one field for each thing that can be narrowed, clearing beside showing. What is chosen is said on the page once it is closed."
     }
   },
   "filter:EntityPicker": {
@@ -29,11 +64,32 @@
       "words": "Which legal company is read is one pill of the bar, with its full Arabic name and form; it opens the list of the companies."
     }
   },
+  "filter:MoneyInput": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The amount leads in strong figures and the currency is a small field inside the same rim, so they are one thing. Where only one currency is possible it is a word without an arrow. The currency is as large as the amount on a phone."
+    }
+  },
   "filter:PeriodPicker": {
     "judged": {
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The quarter of the transfer prices is one more pill beside the company, and nothing of it is left on the page."
+    }
+  },
+  "filter:PickField": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Type, and what is found lies directly under the field with its number at the far edge; a long company name takes a second line. What is picked fills the field, with 'change' at its end. The ring shows where one is."
+    }
+  },
+  "filter:PickSeveral": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What is chosen stands over the field as pieces that can be taken away, each with room for a finger. Free words are typed into a box as large as the list beside it."
     }
   },
   "filter:SearchBox": {
@@ -71,6 +127,13 @@
       "words": "The company of the center and the comparison beside it in one capsule of the bar; on a phone the company takes the line it needs."
     }
   },
+  "filter:ViewChoices": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Country, activity, legal form and day, with one sentence that says the choice stays from page to page and opens nothing that is closed. The day that is left empty is explained under its field."
+    }
+  },
   "filter:ViewPicker": {
     "judged": {
       "by": "judge-dp0",
@@ -83,6 +146,13 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Four questions about this page are one press each, one's own is written at the foot, and the way to the full talk closes it."
+    }
+  },
+  "form:AskingTalk": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The empty talk begins with what can be asked, as three or four questions to press, and the box and its button stay at the foot. A talk that is gone says so in its place and still takes a new question. Judged on a desk in Arabic at night and on a phone in English by day."
     }
   },
   "form:FormAndEffect": {
@@ -101,6 +171,20 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Beginning with a company asks for name, name in Arabic and country and has one white button; its boxes are as wide as what is written into them."
+    }
+  },
+  "form:ReauthDialog": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "One field, its reason over it and under it how long one will not be asked again. A mistake is told at the box itself and goes when one types. Seen in Arabic at night and on an English phone by day."
+    }
+  },
+  "form:ViewSheet": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The fields carry their names over them and are as large as those of any form on a phone. 'Clear all' is dimmed while there is nothing to clear, and 'Show' is the only filled button."
     }
   },
   "letter:email": {
@@ -262,6 +346,13 @@
       "words": "On the assistant: sign, what is wrong and its reason on one inner ground, the way to mend it at the far end, and under the words on a phone."
     }
   },
+  "part:AnswerOffer": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Seen for a file, a piece of work, one that may not be asked for and one already made, in Arabic dark and light and in English. What is offered is its name in every one of them, over what it covers, and the act stands alone at the foot. Where it may not be asked for, a sentence stands in the place of the act."
+    }
+  },
   "part:AskButton": {
     "judged": {
       "by": "judge-dp0",
@@ -276,6 +367,13 @@
       "words": "Beside net profit and in finance: triangle, sign and percentage, green on charcoal, white on violet, and the comparison said in words after it."
     }
   },
+  "part:ClosedPart": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A section that is closed to its reader keeps its name and its place, as an outline without a ground, and says which permissions it needs and whom to ask. It is plainly not an empty figure, and it is as quiet as it should be on a page that is otherwise open."
+    }
+  },
   "part:CompanyChip": {
     "judged": {
       "by": "judge-dp0",
@@ -288,6 +386,13 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "In the chips of the companies: a dot before each name that keeps to be seen on white, black and charcoal, chosen or not."
+    }
+  },
+  "part:CopyButton": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A plain button with the words of what it copies. Seen in Arabic at night. It is as wide as its words and does not change its size."
     }
   },
   "part:DataTable": {
@@ -311,6 +416,13 @@
       "words": "The days in the bar with a calendar before them, on a phone the days alone; it opens the same sheet as the companies, named for the days."
     }
   },
+  "part:DictationNote": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "While it listens there is a red point, the time and a level that moves, and stopping is the one filled button. Heard in the other language it says so in amber before the text is used. Three states, none of which moves the box under it."
+    }
+  },
   "part:EstimateMark": {
     "judged": {
       "by": "judge-dp0",
@@ -330,6 +442,13 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "From 14 million at the size of a lead on the bank accounts to 0.11 in a row of supply: places and currency quiet, the same hand at every size."
+    }
+  },
+  "part:FileNeeds": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "One line where the button of the file would be: that it cannot be taken as a file and which permission is needed. No dead button, no warning colour for something that is not a fault."
     }
   },
   "part:FirstFew": {
@@ -495,6 +614,13 @@
       "words": "Page 1 of 9 between two round buttons, the one that can be pressed lit; at 390 it stands under the choice of how many."
     }
   },
+  "part:ToastHost": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Done, taken away with 'undo', and failed: three slips over the foot, each with its sign and its way to close. A long one takes two or three lines on a phone and the button stays beside it."
+    }
+  },
   "part:TopBar": {
     "rethought": {
       "by": "dp0",
@@ -578,6 +704,13 @@
       "words": "Its list opens in the ground of the window with rows of 40 and the chosen one lit; refused, it is marked as every other box is."
     }
   },
+  "part:UiSwitch": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "On is a light track with a lime point, off is an outline, and held is on but dimmed: three states one can tell without colour. The words stand beside it and take two lines when they must."
+    }
+  },
   "part:UiTextArea": {
     "judged": {
       "by": "judge-dp0",
@@ -601,6 +734,13 @@
       "words": "Seven steps from revenue to profit with a glass that says 2.2 times; in a hand they lie down and the glass becomes a dashed line with words. What goes out is coral now, as in every sibling."
     }
   },
+  "part:assistant/SourcesRead": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "An answer shows the records it read as outlined ways that can be pressed; a record that was taken away or is closed keeps its place without the rim, so nobody presses it in vain. A long English name in an Arabic answer keeps its order."
+    }
+  },
   "part:center/CenterFrame": {
     "judged": {
       "by": "judge-dp0",
@@ -613,6 +753,20 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The part of the center first, then its pages, and a search of the center alone at the end; at 390 two choosers and the search."
+    }
+  },
+  "part:center/CenterNavSheet": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The search stands first and already has the hand in it; below it the names of the groups are quiet and the pages are strong. The rows are close under a mouse and as high as a finger on a phone."
+    }
+  },
+  "part:center/ClosedCenter": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "All five reasons seen: off, off for this company, open in part, no company, none chosen. Each has its own drawing and names the company it means. The way out is now a filled button of its own under the words, on a phone as well, where it had stood beside them and squeezed them to one word a line."
     }
   },
   "part:center/SeveralCompanies": {
@@ -926,6 +1080,13 @@
       "words": "Five kinds of goods swell together towards August; the month not over is hatched to its edge with a ring on every seam, and two months known in part are left out as hatched posts, no guess across."
     }
   },
+  "part:enterprise/SourcesCovered": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What needs a hand comes first and what is well comes last. A source with many lines takes the width and one with two stands beside another, so there is no hole in the middle of the page."
+    }
+  },
   "part:enterprise/ViewBlock": {
     "judged": {
       "by": "judge-dp0",
@@ -938,6 +1099,48 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Advertising and orders of the shops over thirty days with three numbered days on it that are told under the drawing."
+    }
+  },
+  "part:enterprise/blocks/FoundBlock": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What was found stands in rows that begin where the title begins, with the figure at the far edge, and the grey foot is gone. On a phone the rows keep that order and nothing is cut."
+    }
+  },
+  "part:enterprise/blocks/PathsBlock": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The way of an order as four steps with their numbers and the time each takes, and what branched off under it. The boxes have a ground and no outline, so the arrows are the only lines. Ways that were not planned are the only ones in amber in the table."
+    }
+  },
+  "part:enterprise/blocks/PointsBlock": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Two measures against one another, each axis with its name and unit, and every point carries the number of its row in the table under it. What has no second value is said to be missing from the picture. An Arabic name in the English table now stands at the edge of its column."
+    }
+  },
+  "part:enterprise/blocks/SharesBlock": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The whole leads in the large size and its parts follow in one bar and in rows, in the same colours and the same order. One sees the largest share before one reads a figure."
+    }
+  },
+  "part:enterprise/blocks/StepsBlock": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "From sales to what is left as a stair, the exact amounts and their share under it. On a phone the bars lie down and carry name, share and exact amount themselves, so nothing is said twice there."
+    }
+  },
+  "part:enterprise/blocks/TrustBlock": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "How far the figures can be relied upon, said beside what weakens it. The state has a sign and words as well as a colour, and what is not known is not drawn as nought."
     }
   },
   "part:enterprise/opening/BigFigure": {
@@ -1126,6 +1329,13 @@
       "words": "The work of everybody in the law: the counts by day as dots over the same rows, what nobody has on lime beside them, and filters between the two."
     }
   },
+  "part:layout/RegisterNarrow": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The usual cuts of a register in one bar with how many are in each; the chosen one is filled. In Arabic it begins at the right. On a phone it runs sideways and fades at the edge, so one sees that there is more."
+    }
+  },
   "part:layout/RoundWay": {
     "rethought": {
       "by": "dp0",
@@ -1206,6 +1416,13 @@
       "words": "Advisers without a task beside accounts nobody confirmed: two halves of one height, and a table takes the whole row in supply."
     }
   },
+  "part:legal/ApprovalDialog": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What is asked, how much, since when and by whom is read from top to bottom in one column, and what changes stands beside what was. Seen on a real request with a table of lines and on a letter."
+    }
+  },
   "part:legal/DaysAway": {
     "judged": {
       "by": "judge-dp0",
@@ -1218,6 +1435,13 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What is known of an account on users and of a connection: names in the third ink, values beside them, a sentence under the value it explains."
+    }
+  },
+  "part:legal/FileField": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The field of the legal forms is the same place for a file as everywhere else, with its name over it and what is allowed under it. A wrong file is told at the field."
     }
   },
   "part:legal/FilterBar": {
@@ -1239,6 +1463,20 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Recording a risk: words first, then how grave and how likely, the rest folded by name; what is needed is now said at each box and the hand is led to the first."
+    }
+  },
+  "part:legal/HiddenByOpening": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A register that opens on the open ones and has none says so and says how many are hidden, with one button that shows them. Nobody takes it for an empty register."
+    }
+  },
+  "part:legal/LegalBasis": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Closed, it is one line: how sure, who wrote it, for which company. Open, the law, what was assumed and what is missing each stand at one edge beside their names, and 'nothing' is said where nothing is missing. It reads as a proof and not as a second answer."
     }
   },
   "part:legal/LegalDialog": {
@@ -1315,11 +1553,25 @@
       "words": "Checks of the books: the one with remarks is open and shows its entries, the four without are one line; a treaty opens in its place."
     }
   },
+  "part:legal/RecordState": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A record that is not there and one that is withheld have different drawings and different words: an empty ring against a lock. Both stand in the place of the record."
+    }
+  },
   "part:legal/RefusalNote": {
     "judged": {
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Over the ways out of a form and under the choice of companies: why it was not done, on one tinted ground with its sign."
+    }
+  },
+  "part:legal/RequestSummary": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What it is about is now the largest of the rows, then the amount, the time and the papers. The names are quiet at one edge and the values strong at the other, on a phone too."
     }
   },
   "part:legal/RowList": {
@@ -1357,11 +1609,32 @@
       "words": "What discovery needs from outside is one closed line at its very foot, beside how the figures are worked out."
     }
   },
+  "part:legal/letters/LetterRequest": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The sender, the authority and the day in two columns, then one subject with both languages under it instead of two rows that say the same name. The letter itself follows on its paper."
+    }
+  },
   "part:legal/work/HandOn": {
     "judged": {
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "To give it to a person where nobody has it, to somebody else where one has: a quiet word at each row of the work."
+    }
+  },
+  "part:legal/work/HandOver": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The person is chosen from those who may take it, in one list. On a phone it rises from the foot with cancelling and giving under the thumb. The act stays dim until somebody is chosen; the one field over it leaves no doubt why."
+    }
+  },
+  "part:legal/work/WorkOn": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Who, in which state, what and by when: the name leads, the task is under it and the words of the request are quieter. An English name inside an Arabic line keeps its place."
     }
   },
   "part:marks/Capsules": {
@@ -1460,6 +1733,20 @@
       "words": "Whole, hatched in its hue, hatched in grey, a dashed outline and a bare groove lie one below the other and each means one thing only, the same on chalk as on black."
     }
   },
+  "part:motion/MovingRows": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Measured frame by frame: rows that change their place glide from the old to the new one while the others stand still, and with motion turned off they stand in the new order at once."
+    }
+  },
+  "part:motion/SlidingMark": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Measured frame by frame in Arabic: the mark glides to the left and right with the choice and does not jump. With motion turned off it is simply under the chosen one."
+    }
+  },
   "part:records/Share": {
     "judged": {
       "by": "judge-dp0",
@@ -1481,6 +1768,20 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "In an incident the sentence under the name says that the last month is unfinished and the dashes show it; days and currency stand opposite the name, how it is read is folded at the foot."
+    }
+  },
+  "part:strategy/CompareTable": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The chosen place is a column with a ground and the word 'chosen', so one compares against it. What is the same for all is taken out of the table and said once under it. Not studied yet is said, not left blank."
+    }
+  },
+  "part:strategy/ConfidenceNote": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "One quiet line with a sign: how sure it is. It is text beside a figure and never a badge that shouts louder than the figure."
     }
   },
   "part:strategy/FactValue": {
@@ -1518,6 +1819,34 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Six numbered marks and a list that opens with the same numbers, so a name of eight words costs the field nothing; the one with half its figures is said to be missing under the drawing."
+    }
+  },
+  "part:strategy/StandingChip": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Verified, stated, estimated, in conflict and unknown differ by sign and word and only the conflict has a colour, so a page full of them stays calm."
+    }
+  },
+  "part:strategy/UsualLine": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What holds for every figure of the page is said once in one sentence, and the figures only say where they differ. The sentence now runs on in small letters after its first fact."
+    }
+  },
+  "part:ui/ChoiceCards": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Each answer is a card with its sentence, and the whole card is pressed. The chosen one has a strong rim and a filled ring, and one that may not be chosen is dim but can be read."
+    }
+  },
+  "part:ui/CodeInput": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Six boxes, one figure in each and large, so what was typed can be read back against the telephone; what is still missing is an empty box. A wrong code turns the rim of all of them red with the reason under them."
     }
   },
   "part:ui/DateRange": {
@@ -1566,6 +1895,13 @@
       "words": "Ten million in the lead of the stock and ten in a cell of the skills are one hand; the point stands where the eye looks for it."
     }
   },
+  "part:ui/FileDrop": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A dashed ground while it is empty, a sheet with the kind of the file once it is chosen, and a bar with the per cent while it goes. An Arabic name of a file in an English form begins at the same edge as its size."
+    }
+  },
   "part:ui/FirstShape": {
     "rethought": {
       "by": "dp0",
@@ -1605,6 +1941,18 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Where one is on a way: a full point for what is done, a half one for where it stands, empty ones for what comes, so it is told without colour as well. It takes one line."
+    }
+  },
+  "part:ui/RangeInput": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The figure with its unit stands over the handle and both ends of the track say what they are, so one need not count. The part behind the handle is filled."
     }
   },
   "part:ui/StateScene": {
@@ -1621,6 +1969,13 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Threads that part around a free place where nothing is yet, and torn ends in coral where the way back from a connection failed."
+    }
+  },
+  "part:workforce/WorkforcePage": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The frame of the center: its name, the group one is in and its pages in one row, the act of the page at the far end. The page begins directly under it, and all of it goes the other way in Arabic."
     }
   },
   "part:workforce/WorkforceRegion": {
@@ -1649,6 +2004,20 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Face, name and duty in one line, black on lime where the chief of finance hands it over, quiet beside a skill."
+    }
+  },
+  "part:workforce/shared/WorkBehind": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Who of the workforce has it in hand: a round mark with the letters, the name, and the piece of work as a way to it. The result is its own way once there is one. Seen with two, in both languages."
+    }
+  },
+  "steps:FormSteps": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A tick for what is whole, a white mark with its number for where one is, and under it how much is missing. A row on a desk, a column on a phone."
     }
   },
   "steps:Funnel": {

@@ -6,6 +6,7 @@ export 'bodies.dart';
 export 'brand.dart';
 export 'carry.dart';
 export 'columns.dart';
+export 'dates.dart';
 export 'drawing.dart';
 export 'falls.dart';
 export 'fields.dart';
