@@ -943,7 +943,7 @@
 {"id":"dialog:enterprise.center.stops.stopTitle@useConnectedAccountActs","name":"enterprise.center.stops.stopTitle","kind":"dialog","file":"composables/useConnectedAccountActs.js","center":"enterprise","within":"web:enterprise.account","on":["enterprise.account"]},
 {"id":"dialog:legal.contractText.begin.template","name":"legal.contractText.begin.template","kind":"dialog","file":"composables/useContractBeginning.js","center":"legal","on":["legal.contractText","legal.contractTexts","legal.controls.record","legal.technology.record","legal.documents"]},
 {"id":"dialog:legal.contractText.begin.draft","name":"legal.contractText.begin.draft","kind":"dialog","file":"composables/useContractBeginning.js","center":"legal","on":["legal.contractText","legal.contractTexts","legal.controls.record","legal.technology.record","legal.documents"]},
-{"id":"dialog:legal.shared.confirm","name":"legal.shared.confirm","kind":"dialog","file":"composables/useDatedRecordActs.js","center":"legal","onPages":8},
+{"id":"dialog:legal.shared.confirmTitle","name":"legal.shared.confirmTitle","kind":"dialog","file":"composables/useDatedRecordActs.js","center":"legal","onPages":8},
 {"id":"dialog:legal.shared.endTitle","name":"legal.shared.endTitle","kind":"dialog","file":"composables/useDatedRecordActs.js","center":"legal","onPages":8},
 {"id":"dialog:legal.shared.refuseTitle","name":"legal.shared.refuseTitle","kind":"question","file":"composables/useDatedRecordActs.js","center":"legal","why":"no press led to it","met":false,"onPages":8},
 {"id":"dialog:legal.decision.write","name":"legal.decision.write","kind":"dialog","file":"composables/useDecisionActs.js","center":"legal","on":["legal.entity-day","legal.entity","legal.decision","legal.governance"]},
