@@ -171,5 +171,5 @@ defineExpose({ found, width });
 .plot__names b { font-weight: inherit; }
 .plot__names .is-at { color: var(--text); font-weight: var(--weight-name); }
 .plot--roomy .plot__names { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); block-size: auto; min-block-size: 28px; padding-block-start: var(--space-2); }
-.plot--roomy .plot__names span { position: static; transform: none; padding-inline: 3px; text-align: center; white-space: normal; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow-wrap: anywhere; }
+.plot--roomy .plot__names span { position: static; transform: none; padding-inline: var(--space-1); text-align: center; white-space: normal; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow-wrap: anywhere; }
 </style>

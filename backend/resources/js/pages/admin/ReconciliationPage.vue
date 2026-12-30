@@ -371,7 +371,7 @@ onBeforeUnmount(() => {
             <Tile v-if="refusal" rank="signal" :title="t('reconciliation.notStarted')" :wide="12"><p class="tells" role="alert">{{ refusal }}</p></Tile>
 
             <!-- Nothing has been compared. Said in words, with the distinction spelled out, because the alternative reading is the dangerous one. -->
-            <Gripping v-if="!run" form="step" :wide="8" :rows="[360]">
+            <Gripping v-if="!run" form="step" :wide="9" :rows="[360]" fills>
                 <template #lead="{ grips }">
                     <Tile rank="lead" :title="account?.name ?? t('reconciliation.title')" :wide="12" :grips="grips">
                         <div class="sides">
@@ -471,6 +471,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .sides { display: grid; align-items: center; gap: var(--space-5); }
 @media (min-width: 900px) { .sides { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 900px) { .gripping--fills .sides { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
 .never { margin: 0 0 var(--space-3); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .at-foot { align-self: start; margin-block-start: auto; }
 p:has(+ .at-foot) { margin-block-end: var(--space-3); }

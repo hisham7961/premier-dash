@@ -11,7 +11,8 @@ import { giveName } from '../../composables/useActedOn.js';
 
 const props = defineProps({
     title: { type: String, required: true },
-    subtitle: { type: String, default: null },
+    /** What is told of a record under its name: one line, or several things beside each other. */
+    subtitle: { type: [String, Array], default: null },
     /** Whose record is open, beside the way back from it. */
     whose: { type: String, default: null },
     /** What only the record knows of the list it belongs to, as `LegalTrail` takes it. */

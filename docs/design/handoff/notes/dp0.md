@@ -10,18 +10,24 @@ Seen in `pd_second` (one company, all empty) and `pd_first`: every address of th
 
 **Seen and standing by the shared part alone**: `/strategy/competitors`, `/workforce/{preferences,my-look,lessons,memory,public-knowledge,meetings,models,performance,projects,work,results,office,quality/reviews,studio/templates}`.
 
+**Part 3 of 6, settled:** `/enterprise/{questions,excellence/processes,integrations/files,commerce,excellence}` and `/enterprise` with one matter; `/admin/{companies,files,reconciliation,thresholds}`, `/subscriptions`. In a view of the connected companies `composed()` takes figures that are all nought out of the lead (`areNought`, block `noughts`, `blocks/NoughtsBlock.vue`): rows lead and the noughts are one line under them; without rows the page says it once (`opening.isNought`). `SplitView` with one matter has no list. `Gripping fills` gives a pair that is alone the window up to 620.
+
+**Seen again and standing by the shared part:** `/strategy/competitors`, `/admin/audit`, `/workforce` and `/workforce/{office,quality/reviews,my-look,preferences,lessons,public-knowledge,meetings,models,studio/templates}`.
+
+**Part 4 of 7, settled on their first day** (seen in `pd_second`): `/workforce/{work,projects,results,memory,performance,emergency,tower,studio}`. No choice, search or count stands over a sentence that is all there is; `PerformancePage` works `isFirst` out itself (its answer is no list), `KeptPart` asks the counts too, for what waits is no first day. `PutToRest` names once what there is none of. `/workforce/quality/rules`: that nobody changed them is a line. A state on a phone leads from 220 px on (`LEAST_SMALL`), and one that opens a page never shrinks under its least height. Not seen again in the full house: `emergency`, `quality/rules`.
+
 **Left:**
-- `/enterprise/excellence/processes`: three parts each with its own "none" under a chooser; the act that proposes what is agreed on begins it (`ProcessesPage.vue`: `its.stands`, `its.waits`, `targets`, `thoughts` all empty).
-- `/enterprise/{commerce,excellence}` and `/enterprise` with a single matter are drawn by `components/enterprise/ViewPage.vue` from the blocks of the server: a lead of nought (0.000 not invoiced; 0 found and nine noughts under it) stands over the two rows that matter. `composed()` chooses what leads; where every figure of the opening is nought the first table with rows should.
-- `/enterprise/questions`: not seen, its picture came out empty. `/enterprise/integrations/files` stands, but "known tables: none" under it is a line too many.
-- `/admin/{companies,files,reconciliation,thresholds}`, `/subscriptions`, `/what-if`: a pair leads and half the window is free under it. A pair alone on its page should grow: a property of `Gripping` that gives it a least height of the window up to about 620, and the drawings in it with it.
-- `/workforce` (the building with its rooms lit is not drawn), `/workforce/{emergency,settings,trail,quality/rules,rooms,skills,skills/review,studio,studio/new,tower}`, `/admin/audit`: seen, not changed.
-- The words of the register for the pages above are not written: their lines belong to the pieces of the centres, `mine.mjs dp0` still names the shared parts.
+- `/workforce`: the building with its rooms lit in the place of the outline. The house of such an office exists already (`/workforce/rooms` draws its three rooms): `OfficePage.vue` has `isEmpty` for `figures.length === 0` and could show the stage with the sentence beside it.
+- `/workforce/settings`: the offices as the lead, the switch of the whole center beside them (teal while on, its act on it), the ways elsewhere under that. `/workforce/trail`: two entries need no filter and no pager; days as in `ResultsPage`.
+- `/workforce/rooms`: the sky block holds a 1 alone. `/workforce/{skills,skills/review,studio/new}`: full of matter, not changed. `/what-if` is with `dg0`.
+- The words of the register for the pages above are not written: their lines belong to the pieces of the centres (`dw0`, `dw1`, `dw2`).
 
 How to look: `XDB=pd_second bash /tmp/premier-v4/tools/dev.sh dp0 8521`, `snap.mjs --tokens=…/tokens-first.json`. The server of the source runs out of memory after some 120 pages (white or black pictures then): begin it again between two halves of `addresses.txt`. A picture taken "full" grows the window; `MOST` in the composable keeps the state from growing with it.
 
 Parts 2 to 4 (shared parts in detail, paper, letters): not begun.
 
-**Proof.** 52731895944: fifteen pages of the law (risks, cases, rules, jurisdictions, calendar; taxLedger, taxAlternatives, taxWorkings, taxStanding, treaties; overview, audit, presence, product-recalls, outside). Its words are not worked through yet.
+**Proof.** Part 4: number in the hand-in. 52731895944: fifteen pages of the law (risks, cases, rules, jurisdictions, calendar; taxLedger, taxAlternatives, taxWorkings, taxStanding, treaties; overview, audit, presence, product-recalls, outside). Its words are not worked through yet.
 
 52735667352: twenty-six pages of the strategy and the offices settled above (strategy: finds, exclusions, research, office, expansion, briefing, briefings, accountability, analyses, workspace; workforce: costs, costs.load, day, quality, exercises, performance.advice, people, mine, messages, assistant, rooms.arrange, rooms.versions, organisation, schedules, health, governance). Its words are not worked through yet.
+
+Part 3: 52737841216 (enterprise questions, processes, files; its part `admin` names no centre and holds nothing) and the proof asked for after it (enterprise, commerce, excellence; settings: companies, files, reconciliation, thresholds; dashboard: subscriptions), number in the hand-in. Not worked through.

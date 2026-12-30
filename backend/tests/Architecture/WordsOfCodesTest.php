@@ -442,6 +442,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.products.file.researchState' => ProductComplianceVocabulary::RESEARCH_STATES,
             'legal.products.file.safetyKind' => ProductSafetyVocabulary::SAFETY_DOCUMENTS,
             'legal.products.file.safetyState' => ProductSafetyVocabulary::SAFETY_STATES,
+            'legal.products.file.answer' => self::written('Domain/Legal/Products/ProductFileView.php', '/=> \'(yes|no|not_yet|unknown)\',/'),
             'legal.products.file.selling' => self::written('Domain/Legal/Products/ProductFileView.php', '/=> \'(yes|no|not_yet|unknown)\',/'),
             'legal.products.file.states' => ProductRequirements::STATES,
             'legal.products.file.verdict' => ProductComplianceVocabulary::CLAIM_VERDICTS,

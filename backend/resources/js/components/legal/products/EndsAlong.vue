@@ -5,7 +5,8 @@
  * Today is one stem through all of them. What ended stands before it in coral, as long as it has been missing; what still holds
  * runs from today to its last day in amber. Time runs from left to right in both languages.
  *
- * `items`: { key, name, under, days, on, to }. `ahead` is how many days the measure reaches at the least.
+ * `items`: { key, name, under, days, on, to }; without `to` the name leads nowhere. `ahead` is how many days the measure reaches at the
+ * least. The slot `act` holds what can be done about one of them from here.
  */
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
@@ -36,7 +37,7 @@ const rows = computed(() => props.items.map((one) => ({
 </script>
 
 <template>
-  <div class="ends">
+  <div class="ends" :class="{ 'ends--acts': $slots.act }">
     <p class="ends__measure" aria-hidden="true">
       <span class="ends__days" dir="ltr">
         <b :style="{ insetInlineStart: `${today}%` }"><bdi>{{ t('legal.shared.today') }}</bdi></b>
@@ -57,6 +58,7 @@ const rows = computed(() => props.items.map((one) => ({
           <i class="ends__today" :style="{ insetInlineStart: `${today}%` }" />
         </span>
         <p class="ends__on"><b>{{ row.far }}</b><span class="ends__under">{{ formatDate(row.on, locale) }}</span></p>
+        <div v-if="$slots.act" class="ends__act"><slot name="act" :row="row" /></div>
       </li>
     </ol>
   </div>
@@ -79,6 +81,10 @@ const rows = computed(() => props.items.map((one) => ({
 .ends__lane::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; border-block-start: 1px solid var(--edge); }
 .ends__bar { position: absolute; inset-block: calc(50% - var(--space-2)); border-radius: var(--corner-pill); background: var(--hue); }
 .ends__today { position: absolute; inset-block: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--text); }
+.ends--acts :is(li, .ends__measure) { grid-template-columns: minmax(0, 1fr) 9rem; }
+.ends--acts .ends__days { grid-column: 1; }
+.ends--acts .ends__lane { grid-area: 2 / 1 / auto / 2; }
+.ends__act { grid-area: 2 / 2; justify-self: end; }
 .ends__measure { font-size: var(--type-0); color: var(--text-3); }
 .ends__days { position: relative; grid-column: 1 / -1; block-size: var(--space-5); }
 .ends__days > * { position: absolute; transform: translateX(-50%); font-style: normal; white-space: nowrap; }
@@ -90,5 +96,9 @@ const rows = computed(() => props.items.map((one) => ({
     .ends__today { inset-block: calc(var(--space-2) * -1); }
     .ends__lane { grid-area: 1 / 2; block-size: 100%; min-block-size: var(--space-6); }
     .ends__days { grid-column: 2; }
+    .ends--acts :is(li, .ends__measure) { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 7.5rem 9rem; }
+    .ends--acts .ends__days { grid-column: 2; }
+    .ends--acts .ends__lane { grid-area: 1 / 2; }
+    .ends__act { grid-area: 1 / 4; }
 }
 </style>

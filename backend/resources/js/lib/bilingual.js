@@ -46,9 +46,9 @@ export function eachSentenceOnce(reasons) {
 /**
  * What a button is called where several on a page say the same word: the whole phrase where the written word stands in it, and otherwise the
  * word with the name after it. Arabic bends the word in the phrase ("وقّع", "التوقيع على الكويت"), and whoever says the word they read has
- * to reach the button.
+ * to reach the button. Without a phrase of its own the name is given alone.
  */
-export const calledBy = (written, whole, name) => (whole.includes(written) ? whole : `${written}: ${name}`);
+export const calledBy = (written, whole, name = whole) => (whole.includes(written) ? whole : `${written}: ${name}`);
 
 /** Between two things said one after the other. */
 export const comma = (locale) => (locale === 'ar' ? '، ' : ', ');

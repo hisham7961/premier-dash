@@ -14,6 +14,7 @@ import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import LeadArea from '../../../components/layout/LeadArea.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import Sheet from '../../../components/layout/Sheet.vue';
@@ -73,6 +74,8 @@ const changes = computed(() => changed.value.map((one) => ({
 })));
 /** What waits for somebody to look at it, of both kinds: the figure the page is opened for. */
 const waits = computed(() => rows.value.filter(({ state }) => state === 'open').length + changed.value.filter(({ may_look: may }) => may).length);
+/** Neither kind has anything, and nothing is chosen that could hide it: that is good news, said once. */
+const isClear = computed(() => Boolean(meta.value) && Boolean(drifts.data.value) && !list.isNarrowed.value && rows.value.length === 0 && changed.value.length === 0);
 const finding = computed(() => word(waits.value === 0 ? 'nothingWaits' : 'someWait', { n: formatNumber(waits.value, { locale: locale.value }) }));
 
 const dialog = useDialog(drifts.load);
@@ -84,6 +87,8 @@ const look = (id) => dialog.ask({
 
 <template>
   <EnterprisePage :title="t('enterprise.trust.pages.questions')" :subtitle="word('questionsSay')">
+    <NothingYet v-if="isClear" :text="word('nothingWaits')" :means="`${word('noConflicts')} ${word('noDrifts')}`" shape="reading"><UiButton size="sm" variant="secondary" @click="set({ state: 'settled' })">{{ word('seeSettled') }}</UiButton></NothingYet>
+    <template v-else>
     <LeadArea :label="word('waitingFact')" :metric="{ state: 'ok', value: waits }" kind="count" :finding="finding" />
     <Sheet :title="word('conflicts')">
       <SheetPart>
@@ -107,6 +112,7 @@ const look = (id) => dialog.ask({
         </ResourceState>
       </SheetPart>
     </Sheet>
+    </template>
     <LegalDialog :dialog="dialog" />
   </EnterprisePage>
 </template>

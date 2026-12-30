@@ -15,6 +15,7 @@ import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MadeOf from '../../components/legal/products/MadeOf.vue';
+import NotYetRecorded from '../../components/legal/products/NotYetRecorded.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -208,15 +209,7 @@ const batchColumns = computed(() => [
           <template v-if="open.length === 0 && mayReport" #foot><div class="starts"><UiButton v-for="act in reporting" :key="act.key" size="sm" :loading="opening === act.key" @click="act.do()">{{ act.label }}</UiButton></div></template>
         </Tile>
 
-        <Tile v-if="lacks.length > 0" rank="quiet" :title="t('legal.products.one.notYet')" :wide="12">
-          <dl class="lacks">
-            <div v-for="part in lacks" :key="part.key">
-              <dt>{{ part.name }}</dt>
-              <dd>{{ part.says }}</dd>
-              <dd v-if="part.acts?.length" class="starts"><UiButton v-for="act in part.acts" :key="act.key" size="sm" :loading="opening === act.key" @click="act.do()">{{ act.label }}</UiButton></dd>
-            </div>
-          </dl>
-        </Tile>
+        <NotYetRecorded v-if="lacks.length > 0" :parts="lacks" :opening="opening" />
       </TileGrid>
     </RecordState>
 
@@ -235,9 +228,4 @@ const batchColumns = computed(() => [
 .starts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .place { display: block; font-size: var(--type-1); }
 .record { color: var(--text); font-weight: var(--weight-word); }
-.lacks { display: grid; gap: var(--space-3); margin: 0; }
-.lacks > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-4); }
-.lacks dt { font-weight: var(--weight-name); }
-.lacks dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-@media (max-width: 720px) { .lacks > div { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
 </style>
