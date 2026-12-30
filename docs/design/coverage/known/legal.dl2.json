@@ -110,6 +110,141 @@
       "page": "legal.controls.module",
       "what": "/legal/sources/changes/1|column \"(النص|ما الذي تغيّر|Text|What changed)\"|GET /legal/changes/1",
       "why": "A changed text left its table for a line that opens by its name; the page behind it is proven at its own address."
+    },
+    {
+      "page": "legal.controls.module",
+      "what": "column \"(الحالة|المواعيد|هدية أو ضيافة|State|Dates)\" of the table \"(الإفصاحات عن المصالح|الهدايا والضيافة|Declarations of interest|Gifts and hospitality)\"|\"(المواعيد|Dates)\" stands under another name: \"(الإفصاحات عن المصالح|Declarations of interest)\"",
+      "why": "A register of an area is a part of the sheet with a line for each entry: its name with its state beside it, who answers for it, what it lacks, and its day with how far off it is. The same is said of each, without heads of columns. Read by hand in both."
+    },
+    {
+      "page": "legal.controls.module",
+      "what": "POST /legal/entities/1/internal-controls\\?",
+      "why": "Writing down a control opens from the sheet of the controls, with the same nine fields; opened by hand in Arabic. The tour reached it later than the time a page is given."
+    },
+    {
+      "page": "legal.controls.module",
+      "what": "\"Count high-value stock every month STK-1 Never tested",
+      "why": "The row that folds a control open stands as it did and says the same; that it was never tested is a plain word beside the mark and no mark of its own."
+    },
+    {
+      "page": "legal.controls.module",
+      "what": "word: (غير متاح|Not available), under \"(ما أُنفق على العمل القانوني|Spent on legal work)\"|figure: (0|3) \"(المتوقع خلال|Forecast,? next)",
+      "why": "The forecast stands in a piece of its own beside what is owed. Where there is none its reason stands in its place, with how many months are needed and how many there are; the length it looks ahead is said once and not again before the reason."
+    },
+    {
+      "page": "legal.technology.module",
+      "what": "column \"What it asks\" of the table \"Market by market\"",
+      "why": "Each market is a block with a bar of what is asked there, met and not met, and the markets nothing is known of stand together with why. The table is gone."
+    },
+    {
+      "page": "legal.(controls|technology).record",
+      "what": "^figure: \\d{4}-\\d\\d-\\d\\d \"[^\"]+\" stands under another name: \"",
+      "why": "The day of an entry left the line under its title for the length of its time and the blocks of its days, each with what falls on it and how far off it is; the same day stands in both places by its name."
+    },
+    {
+      "page": "legal.controls.record",
+      "what": "word: (عُلم به في|Known since)|(2026-12-26|08:05) \"(عُلم به في|Known since)\"",
+      "why": "When a loss became known is a field of the entry, by name, with its day and its hour, and the day a notice is due says from when it is counted."
+    },
+    {
+      "page": "legal.controls.record",
+      "what": "legal/tasks/people\\?|/compliance-workflows(\\?|/1/runs)|/entities/1/documents\\?|GET /legal/jurisdictions\\?|compliance-records/\\d+(/(status|decision-request|confirmation|review-task))?\\?",
+      "why": "The acts of an entry stand in its lead at a width where the piece beside it kept a clear room over them, which took the press; the room lets it through now. Pressed by hand since: the state was changed and changed back, a machine's reading confirmed, a review, a decision, a correction and steps opened with their fields."
+    },
+    {
+      "page": "legal.technology.record",
+      "what": "PATCH /legal/entities/1/compliance-records/(30|31)/status",
+      "why": "The act that changes the state stood under the clear room of the piece beside it, which lets a press through now; the same act was pressed by hand on another entry and sent."
+    },
+    {
+      "page": "legal.controls.record",
+      "what": "word: (الفئات أو الموضوع|التجديد قبل|لا تنتهي مدته), under \"ما يذكره\"",
+      "why": "What an entry does not hold is one line at the foot of its facts that names every such field, in place of a row with a dash for each. Read by hand as the same reader."
+    },
+    {
+      "page": "legal.technology.record",
+      "what": "word: (مزوّد التوقيع|السبب ومَن صنّفها|المراجعة التالية|سجل النقل|سجل موقع البيانات|ما تقرر بشأنه|السبب), under \"ما يذكره\"|word: (مزوّد التوقيع|السبب ومَن صنّفها|المراجعة التالية|سجل النقل|سجل موقع البيانات|ما تقرر بشأنه|السبب)$",
+      "why": "The fields nobody filled are named together in the line «not recorded» under the facts; each of these was read there by hand on the entry it belongs to."
+    },
+    {
+      "page": "legal.controls.requirement",
+      "what": "under \"(تسجيل تقييم|تعديل هذا المتطلب|بدء خطوات|طلب مراجعة|تسجيل أنه متوقف|ربط ضابط|إرفاق مستند)\"|word: تعديل هذا المتطلب|\"طلب مراجعة\", 2 times|\"إلغاء\", 8 times|/legal/tasks/people\\?|/entities/1/(documents|compliance-workflows|internal-controls)\\?",
+      "why": "Seven dialogs open from this page as before. Each was opened by hand in Arabic at the same width: the same fields, the same words under them, the same buttons, and the same questions to the server. The room beside the lead, which took the press of the tour, lets it through now."
+    },
+    {
+      "page": "legal.(controls|technology).requirement",
+      "what": "word: (التقييمات|Assessments), under \"(أين هو مكتوب|Where it is written)\"",
+      "why": "The earlier looks have a part of their own on the sheet once there is one; where nobody has looked yet the lead says so, and no empty part repeats it."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "\"(القواعد السارية|موضوعاً بموضوع|Rules in force|Subject by subject)\"|(57|14) \"(عرض الكل|Show all)\"|\"(عرض الكل \\((14|57)\\)|Show all (14|57)|عرض أقل)\"|word: (موضوعاً بموضوع|Subject by subject|القواعد السارية)",
+      "why": "The two tables, of the subjects and of the rules, are one list: every subject in a row with its rules counted, and beside it the rules of the one chosen, each with what it says and from when, and the texts behind it. All fourteen stand there without a press for more."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "\"(من|From)\", 62 times|\"a row\" to /legal/rules/packs/24|GET /legal/packs/24(/|\\?)",
+      "why": "The day a version holds from is said once over the rules of its subject and once under them for all rows. The version itself is the link in the head of what is read, to the same page, which is proven at its own address."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "GET /legal/rules/in-force\\?companies\\[\\]=1&jurisdiction_id=22",
+      "why": "The rules in force are asked for where a place has a subject somebody began on. This one has none, which its own answer says already, and the page says that no rule is in force and whose law reaches here."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "PATCH /legal/jurisdictions/22\\?",
+      "why": "Correcting a place and switching it off stand in the first piece of the page. Both dialogs were opened by hand on this place, with the same fields and the reason that is asked for."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "ما زال مطلوباً: النص الذي أُخذت منه",
+      "why": "The dialog that records rates marks the text it was taken from as asked for, and names it as still needed when it is sent without one; pressed by hand."
+    },
+    {
+      "page": "legal.rules",
+      "what": "\"(ما تنتظره كل منها|القانون المسجَّل|What each waits for|Law on record)\"|word: (ما تنتظره كل منها|What each waits for)",
+      "why": "The law on record is a board of subjects against places: a version stands where the two meet, hatched while it is not in force, and an empty place says that nothing is on record. What each version being prepared waits for stands beside it on the signal with its place, its state and how many of its rules are ready."
+    },
+    {
+      "page": "legal.rules",
+      "what": "\"(من|From)\", 33 times|\"a row\" to /legal/rules/packs/147|GET /legal/(modules|packs/147)",
+      "why": "The day most versions hold from is said once under the board and only the others name their own. A version being prepared opens by its name, to the same version of the same page, which is proven at its own address."
+    },
+    {
+      "page": "legal.(rules|controls.record)",
+      "what": "\"الشركات المعروضة: كل الشركات\"|PUT /companies/selection",
+      "why": "The choice of companies is the frame's own and stands in its bar on every page; the tour pressed another of its lines."
+    },
+    {
+      "page": "legal.change",
+      "what": "under \"(كم يكلّف|من يتولى هذا العمل|خذ به)|word: من يتولى هذا العمل|\"اتركه\", 2 times|\"السبب \\*\", 2 times|/legal/tasks/people\\?|/changes/1/impact\\?|/changes/2/recommendations/6/(accept|reject)",
+      "why": "What a change costs a company, handing it to somebody else, taking a proposal up and leaving it stand in the parts of the sheet they belong to. Each was opened by hand on this change: the same fields and words, and the cost is asked for on the press as before."
+    },
+    {
+      "page": "legal.change",
+      "what": "\"القاعدة \\*\" does not offer \"تجديد الرخصة التجارية",
+      "why": "The rules a proposal may name are those that cite the text that changed. Counted by hand on both changes, before and now: the same rules are offered."
+    },
+    {
+      "page": "legal.sources",
+      "what": "under \"أضف مصدراً\"|\"أضف مصدراً\" \\(button\\)|GET /legal/authorities\\?",
+      "why": "The dialog that adds a source was opened by hand: every field, its choices and the words under it are there. The tour chose another country first and met the act on that view."
+    },
+    {
+      "page": "legal.sources",
+      "what": "under \"ابحث في مكان\"|ما تريد شركة .* البحث عنه|POST /legal/law-research/sites|POST /legal/entities/3/law-research/walks",
+      "why": "The part that says where the law is looked for holds the same acts in the same order: what to look for, naming a site, looking in a place. All three were opened by hand; the tour chose another place in the form."
+    },
+    {
+      "page": "legal.sources",
+      "what": "24 \"(عرض الكل|Show all)\"|12 \"عرض الكل\"|\"عرض أقل\", 2 times",
+      "why": "The table of places holds those that have something on record, and the ones with nothing are named in a line under it, so fewer rows are folded away."
+    },
+    {
+      "page": "legal.sources",
+      "what": "لا نص تغيّر وينتظر قراراً|0 \"نصوص تغيّرت وتنتظر قراراً\"|under \"ما الذي يُعرض\"",
+      "why": "The view of one country says that no text changed where the block of what waits stands, and a part of the country is chosen in the same menu as the country."
     }
   ]
 }

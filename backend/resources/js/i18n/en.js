@@ -1371,6 +1371,7 @@ export default {
                 noCurrency: 'No currency to count in',
                 apart: 'Spent, owed and forecast are three different things and are not added together.',
                 committed: 'Owed, not paid yet',
+                ahead: 'What lies ahead',
                 forecast: 'Forecast, next {months} months',
                 entries: 'What was recorded',
                 none: 'No cost has been recorded.',

@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35438,
-    "web_count": 32653,
+    "count": 35439,
+    "web_count": 32654,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -10742,6 +10742,7 @@
         "legal.compliance.control.working",
         "legal.compliance.cost.about",
         "legal.compliance.cost.add",
+        "legal.compliance.cost.ahead",
         "legal.compliance.cost.amount",
         "legal.compliance.cost.apart",
         "legal.compliance.cost.budget.about",
