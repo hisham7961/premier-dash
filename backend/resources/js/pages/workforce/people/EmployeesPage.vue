@@ -23,6 +23,7 @@ import UiSelect from '../../../components/UiSelect.vue';
 import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import { STATES } from '../../../lib/workforce/states.js';
 import { formatDate } from '../../../lib/format.js';
@@ -30,6 +31,7 @@ import { inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { theMeasure } from '../../../lib/workforce/quality.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 import { whoOf } from '../../../lib/workforce/staff.js';
@@ -40,6 +42,8 @@ const list = useWorkforceList((ask, { state, ...params }) => ask('/employees', {
 
 const states = computed(() => [{ value: '', label: word('anyState') }, ...Object.keys(STATES.deployment).filter((one) => one !== 'unknown').map((value) => ({ value, label: t(`workforce.parts.states.deployment.${value}`) }))]);
 const [office, fared] = [useWorkforceResource((ask) => ask('/now')), useWorkforceResource((ask) => ask('/performance'))];
+/** Their picture is drawn once both are there: who is at work, and of whom something was counted. */
+const isComing = useComing(office, fared);
 const nowOf = computed(() => Object.fromEntries((office.data.value?.data?.figures ?? []).map((one) => [one.id, one])));
 const goodOf = computed(() => Object.fromEntries((fared.data.value?.data?.staff ?? []).map((one) => [one.who.id, one.measures])));
 const columns = computed(() => [
@@ -74,11 +78,12 @@ function mostOf(read) {
       <OpenableLink class="way" to="/workforce/organisation">{{ word('organisation') }}</OpenableLink>
       <OpenableLink class="way" to="/workforce/studio">{{ word('studio') }}</OpenableLink>
     </template>
-    <LeadArea v-if="team.length > 0" class="first" form="step" :rows="[190, 190]" :label="word('inOffice')" :metric="{ value: office.data.value.data.counts?.employees ?? team.length, state: 'ok' }" kind="count">
+    <PageComing v-if="isComing" state="loading" form="lead" :rows="[675]" />
+    <LeadArea v-else-if="team.length > 0" class="first" form="step" :rows="[190, 190]" :label="word('inOffice')" :metric="{ value: office.data.value.data.counts?.employees ?? team.length, state: 'ok' }" kind="count">
       <TeamPicture :team="team" />
       <template v-if="counted.length > 0" #beside="{ grips }"><FellShort :staff="counted" :grips="grips" /></template>
     </LeadArea>
-    <Register :label="t('workforce.people.pages.employees')" :noun="t('workforce.people.pages.employees')" :held="list.meta.value?.total ?? null" :opening="team.length > 0 ? 'line' : 'band'">
+    <Register :label="t('workforce.people.pages.employees')" :noun="t('workforce.people.pages.employees')" :held="list.meta.value?.total ?? null" :opening="isComing || team.length > 0 ? 'line' : 'band'">
       <template #bar>
         <FilterBar>
           <SearchField id="employees-q" :model-value="list.filters.value.q" :label="word('find')" @update:model-value="(q) => list.set({ q })" />

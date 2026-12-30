@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import AdviceField from './AdviceField.vue';
 import Gripping from '../../layout/Gripping.vue';
 import NeedsYou from '../../layout/NeedsYou.vue';
+import PageComing from '../../layout/PageComing.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import PresenceList from './PresenceList.vue';
 import RowsByKind from '../RowsByKind.vue';
@@ -14,6 +15,7 @@ import { isolateFigures } from '../../figureText.js';
 import { RECORD_TONES, calledOf, dayOf, labelOf } from '../../../lib/strategy/presence.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const props = defineProps({
@@ -23,6 +25,7 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.presence.advice.${key}`, values);
 const list = useStrategyList((ask, params) => ask('/presence/advice', params), ['state', 'area', 'asks_the_law', 'place'], { opens: { state: 'all' } });
+const isComing = useComing(list.resource);
 const any = { value: '', label: t('strategy.presence.any') };
 const filters = computed(() => [
     { key: 'state', label: t('strategy.presence.state'), options: [{ value: '', label: word('live') }, ...['proposed', 'taken', 'done', 'dropped', 'past', 'all'].map((value) => ({ value, label: word(value) }))] },
@@ -63,6 +66,7 @@ const taken = computed(() => list.rows.value.filter((one) => one.state.value ===
       <p v-else class="note">{{ word('noneTaken') }}</p>
     </Tile>
   </Gripping>
+  <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[441]" />
   <PresenceList :title="word('title')" :list="list" :filters="filters" :none="word('none')" :none-so="t('strategy.presence.findings.noneSo')" :opens-with="word('live')">
     <p v-if="list.filters.value.place" class="note">{{ word('ofOneSite') }} <UiButton size="sm" variant="ghost" @click="list.set({ place: null })">{{ word('ofAll') }}</UiButton></p>
     <RowsByKind pairs :kinds="kinds" />

@@ -11,6 +11,7 @@ import FilterBar from '../../legal/FilterBar.vue';
 import Gripping from '../../layout/Gripping.vue';
 import ListNotes from '../../legal/ListNotes.vue';
 import NeedsYou from '../../layout/NeedsYou.vue';
+import PageComing from '../../layout/PageComing.vue';
 import NothingHere from '../NothingHere.vue';
 import ResourceState from '../../ResourceState.vue';
 import SearchField from '../../legal/SearchField.vue';
@@ -26,6 +27,7 @@ import { formatDate, formatFacts, formatNumber } from '../../../lib/format.js';
 import { groupsOf, shortAddress } from '../../../lib/strategy/know.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useChosen, useDecisions } from '../../../composables/useDecisions.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow, useOpened } from '../../../composables/useKnow.js';
@@ -37,6 +39,7 @@ const know = useKnow();
 const ids = useId();
 const opened = useOpened('asset');
 const list = useStrategyList((ask, params) => ask('/assets', params), ['state', 'q', 'kind', 'role', 'language', 'audience', 'by'], { opens: { state: 'all' } });
+const isComing = useComing(list.resource);
 const { busy, refusals, decide } = useDecisions(() => list.resource.load());
 const word = (key, more) => t(`strategy.know.assets.${key}`, more);
 
@@ -115,6 +118,7 @@ defineExpose({ reload: () => list.resource.load() });
         <template #foot><p class="more">{{ word('noPassword') }}</p></template>
       </Tile>
     </Gripping>
+    <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[439]" />
     <FilterBar :hidden="more.filter(({ key }) => list.filters.value[key]).length">
       <SearchField :id="`${ids}-q`" :label="word('search')" :model-value="list.filters.value.q" @update:model-value="list.set({ q: $event })" />
       <UiField v-for="one in filters" :key="one.key" :label="one.label" :for-id="`${ids}-${one.key}`"><UiSelect :id="`${ids}-${one.key}`" :options="one.options" :model-value="list.filters.value[one.key]" @update:model-value="list.set({ [one.key]: $event })" /></UiField>

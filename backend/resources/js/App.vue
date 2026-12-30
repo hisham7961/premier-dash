@@ -152,6 +152,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
 /* What is in it is as high as the pages beside it: the row stands as high from the first moment, and nothing under it moves when an act comes. */
 @media (min-width: 900px) {
     .shell__acts :deep(.btn) { min-height: 40px; }
+    .shell__acts :deep(.input) { block-size: 40px; min-block-size: 40px; }
     .shell__acts :deep(.seg__item) { min-height: 32px; }
 }
 /* What the page is asked for stands in one row, which runs on sideways: the first figure is what a small window is for. */
