@@ -14,6 +14,7 @@ import { calledBy } from '../../../lib/bilingual.js';
 import { asked, sidesOf } from '../../../lib/enterprise/things.js';
 import { onSignal } from '../../../lib/signal.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({
     match: { type: Object, required: true },
@@ -26,6 +27,8 @@ const props = defineProps({
 });
 defineEmits(['yes', 'no']);
 const { t, locale } = useI18n();
+const opens = useOpenable();
+const way = computed(() => opens(props.to));
 const word = (key) => t(`enterprise.links.${key}`);
 const name = computed(() => asked(props.match, t, locale.value));
 const sides = computed(() => sidesOf(props.match, t, locale.value));
@@ -44,7 +47,7 @@ const sides = computed(() => sidesOf(props.match, t, locale.value));
         <UiButton variant="primary" :aria-label="calledBy(word('yes'), name)" @click="$emit('yes')">{{ word('yes') }}</UiButton>
         <UiButton variant="secondary" :aria-label="calledBy(word('no'), name)" @click="$emit('no')">{{ word('no') }}</UiButton>
       </template>
-      <UiButton variant="ghost" :to="to" :aria-label="calledBy(word('hand.look'), name)">{{ word('hand.look') }}</UiButton>
+      <UiButton v-if="way" variant="ghost" :to="way" :aria-label="calledBy(word('hand.look'), name)">{{ word('hand.look') }}</UiButton>
     </div>
   </Tile>
 </template>

@@ -12,10 +12,13 @@ import { SURE } from '../../../lib/enterprise/things.js';
 import { onSignal } from '../../../lib/signal.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({ match: { type: Object, required: true }, way: { type: Object, required: true }, grips: { type: Object, default: () => ({}) } });
 defineEmits(['yes', 'no', 'another']);
 const { t, locale } = useI18n();
+const opens = useOpenable();
+const leads = computed(() => opens(props.way));
 const word = (key) => t(`enterprise.links.${key}`);
 const say = (one) => sentenceOf(one, locale.value);
 const isOpen = computed(() => props.match.state.key === 'proposed' && props.match.touches !== null);
@@ -38,7 +41,7 @@ const isOpen = computed(() => props.match.state.key === 'proposed' && props.matc
     </template>
     <template v-else>
       <p>{{ word('takenBack') }}</p>
-      <div class="answer__acts"><UiButton :to="way">{{ word('madeOf') }}</UiButton></div>
+      <div v-if="leads" class="answer__acts"><UiButton :to="leads">{{ word('madeOf') }}</UiButton></div>
     </template>
   </Tile>
 </template>
