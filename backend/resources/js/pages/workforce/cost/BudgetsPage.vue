@@ -1,7 +1,7 @@
 <script setup>
 /*
- * The budgets of an office: what is left of those in force on one measure against the month, the one that waits for a yes beside them, what
- * each allows behind its name, those of before, and how one is asked for. An approval is given to what was read: its fingerprint goes along.
+ * The budgets of an office: what is left of those in force on one measure against the month, each open to what it allows, whom it pays and
+ * who decided it, the one that waits for a yes beside them, those of before, and how one is asked for. An approval is given to what was read: its fingerprint goes along.
  */
 import { computed } from 'vue';
 import ActForm from '../../../components/legal/ActForm.vue';
@@ -10,6 +10,7 @@ import Gripping from '../../../components/layout/Gripping.vue';
 import LimitsDrawn from '../../../components/workforce/cost/LimitsDrawn.vue';
 import PageComing from '../../../components/layout/PageComing.vue';
 import Tile from '../../../components/layout/Tile.vue';
+import TileGrid from '../../../components/layout/TileGrid.vue';
 import CostTabs from '../../../components/workforce/cost/CostTabs.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -30,8 +31,14 @@ const now = computed(() => budgets.data.value?.data ?? null);
 const { spec, opening, ask, close } = useDialog();
 const say = (key, words) => t(`workforce.cost.budgets.${key}`, words);
 
-/** What is left of every budget in force, each by its own name, on one measure. */
-const standing = computed(() => now.value.in_force.flatMap((budget) => budget.standing.map((one) => ({ ...one, budget: budget.id, name: budget.name, name_ar: budget.name_ar }))));
+const isDrawn = (one) => one.window === 'month' && one.share !== null && one.begins_again !== null;
+/** What is left of every budget in force on one measure, and beside it only a limit that is near its end. The others open with their budget. */
+const isSeen = (one) => isDrawn(one) || ['near', 'used_up'].includes(one.state);
+const standing = computed(() => now.value.in_force.flatMap((budget) => budget.standing.filter(isSeen).map((one) => ({ ...one, budget: budget.id, name: budget.name, name_ar: budget.name_ar, opens: isDrawn(one) && one === budget.standing.find(isDrawn) }))));
+const budgetOf = ({ budget }) => now.value.in_force.find(({ id }) => id === budget);
+/** A budget with no share of a month to draw is a name with its amount, and opens like the others. */
+const undrawn = computed(() => now.value.in_force.filter(({ standing: its }) => !its.some(isDrawn)));
+const quiet = (budget) => budget.standing.filter((one) => !isSeen(one));
 /** What the whole office may spend in a month is the measure of a budget that waits for its yes. */
 const ofOffice = computed(() => now.value.in_force.find(({ scope }) => scope === 'office')?.in_dollars.month ?? null);
 const amountOf = ({ money, currency }) => listed(['month', 'day', 'run'].filter((window) => money[window] !== null).map((window) => say('amount', { amount: written(money[window], currency, locale.value), window: t(`workforce.cost.windows.${window}`) })), locale.value) || null;
@@ -87,20 +94,21 @@ async function send(body) {
       <div v-if="now" class="parts">
         <Gripping v-if="now.in_force.length > 0" :form="now.waiting.length > 0 ? 'step' : 'plain'" beside-first>
           <template #lead="{ grips }"><Tile rank="lead" :title="say('inForce')" :grips="grips">
-            <LimitsDrawn :limits="standing" />
+            <LimitsDrawn v-if="standing.length > 0" :limits="standing">
+              <template #more="{ limit }"><ul class="rows"><BudgetCard :budget="budgetOf(limit)" told named :besides="quiet(budgetOf(limit))" :may-change="mayAsk" :opening="opening" @act="(what) => act(what, budgetOf(limit))" /></ul></template>
+            </LimitsDrawn>
+            <ul v-if="undrawn.length > 0" class="rows"><li v-for="one in undrawn" :key="one.id"><FoldedPart :label="inLocale(one, 'name', locale)" :says="amountOf(one)">
+              <ul class="rows"><BudgetCard :budget="one" told named :besides="quiet(one)" :may-change="mayAsk" :opening="opening" @act="(what) => act(what, one)" /></ul>
+            </FoldedPart></li></ul>
           </Tile></template>
           <template v-if="now.waiting.length > 0" #beside="{ grips }"><Tile v-bind="onSignal(mayDecide)" :title="say('waiting')" :grips="grips">
             <ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" :office="one.scope === 'office' ? null : ofOffice" told @act="(what) => act(what, one)" /></ul>
           </Tile></template>
         </Gripping>
         <template v-else>
-          <Tile v-if="now.waiting.length > 0" v-bind="onSignal(mayDecide)" :title="say('waiting')"><ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" :office="one.scope === 'office' ? null : ofOffice" told @act="(what) => act(what, one)" /></ul></Tile>
+          <TileGrid v-if="now.waiting.length > 0"><Tile :wide="12" v-bind="onSignal(mayDecide)" :title="say('waiting')"><ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" :office="one.scope === 'office' ? null : ofOffice" told @act="(what) => act(what, one)" /></ul></Tile></TileGrid>
           <WorkforceRegion :title="say('inForce')" :is-empty="() => true" :empty="say('none')" />
         </template>
-        <!-- What each of them allows, whom it pays and who decided it: opened where one is to be changed. -->
-        <ul v-if="now.in_force.length > 0" class="terms"><li v-for="one in now.in_force" :key="one.id"><FoldedPart :label="inLocale(one, 'name', locale)" :says="amountOf(one)">
-          <BudgetCard :budget="one" told named :may-change="mayAsk" :opening="opening" @act="(what) => act(what, one)" />
-        </FoldedPart></li></ul>
         <FoldedPart v-if="now.before.length > 0" :label="say('before')">
           <ul class="rows"><BudgetCard v-for="one in now.before" :key="one.id" :budget="one" /></ul>
         </FoldedPart>
@@ -111,14 +119,13 @@ async function send(body) {
       v-if="spec" open :title="spec.title" :body="spec.body" :action="spec.action" :size="spec.size ?? 'md'" :danger="spec.danger ?? false" :fields="spec.fields" :held="spec.held ?? {}"
       :said="spec.said" :send="send" @close="close" @done="budgets.load()"
     >
-      <BudgetCard v-if="spec.about" :budget="spec.about" plain />
+      <BudgetCard v-if="spec.about" :budget="spec.about" plain :office="spec.about.state === 'waiting' && spec.about.scope !== 'office' ? ofOffice : null" />
     </ActForm>
   </WorkforcePage>
 </template>
 
 <style scoped>
 .parts { display: grid; gap: var(--space-4); }
-.terms { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .parts > * { min-width: 0; }
 .rows { margin: 0; padding: 0; list-style: none; }
 .rows--wait { display: flex; flex: 1 1 auto; flex-direction: column; }

@@ -79,7 +79,8 @@ const differs = (row) => {
 
     return [more.length > 0 ? word('and', { names: names(more) }) : null, fewer.length > 0 ? word('without', { names: names(fewer) }) : null].filter(Boolean);
 };
-const forAll = computed(() => (rights.value.length === 0 ? [] : grid.value.forAll.map((one) => isolateFigures(one))));
+/** Under the rights of one person who else holds them is not the question. */
+const forAll = computed(() => (rights.value.length === 0 || person.value !== null ? [] : grid.value.forAll.map((one) => isolateFigures(one))));
 const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(person.value) }) : only.value === 'sensitive' ? word('sensitiveRights') : word('rights')));
 </script>
 
@@ -136,7 +137,7 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
                 <p class="one__name"><i class="right right--held" :class="{ 'right--sensitive': row.is_sensitive }" aria-hidden="true" />{{ row.called }} <span v-if="row.is_sensitive" class="one__sensitive">{{ word('sensitive') }}</span></p>
                 <p v-if="row.says" class="one__says">{{ row.says }}</p>
               </template>
-              <template v-if="!isQuiet(row)"><p v-for="line in differs(row)" :key="line" class="one__who">{{ isolateFigures(line) }}</p></template>
+              <template v-if="person === null && !isQuiet(row)"><p v-for="line in differs(row)" :key="line" class="one__who">{{ isolateFigures(line) }}</p></template>
               <!-- Whoever hears the page hears every right with all of its holders. -->
               <p class="heard">{{ word('people') }}: {{ row.who }}</p>
             </li>

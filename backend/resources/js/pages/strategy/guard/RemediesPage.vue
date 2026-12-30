@@ -42,10 +42,10 @@ const whose = computed(() => [{ value: '', label: word('everybody') }, { value: 
     <ResourceState :resource="resource" :rows="6">
       <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed ?? {}" form="lead" :rows="[380]" @retry="again" /></template>
       <Gripping v-if="waiting.length > 0" form="step" beside-first :wide="8" :rows="[230, 120]">
-        <template #lead="{ grips }"><Tile rank="lead" :title="count" :wide="12" :grips="grips"><RemedyTracks :remedies="found" /></Tile></template>
+        <template #lead="{ grips }"><Tile rank="lead" :title="word('onTheWay')" :period="count" :wide="12" :grips="grips"><RemedyTracks :remedies="found" /></Tile></template>
         <template #beside="{ grips }"><RemedyWaits :remedies="waiting" :may-approve="auth.can('strategy.approve')" :grips="grips" /></template>
       </Gripping>
-      <Tile v-else-if="found.length > 0" rank="lead" :title="count" :wide="12"><RemedyTracks :remedies="found" /></Tile>
+      <Tile v-else-if="found.length > 0" rank="lead" :title="word('onTheWay')" :period="count" :wide="12"><RemedyTracks :remedies="found" /></Tile>
       <NothingHere v-else :list="list" :none="word('none')" :opens-with="word('going')"><OpenableLink class="way" to="/strategy/incidents">{{ word('toIncidents') }}</OpenableLink></NothingHere>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
     </ResourceState>

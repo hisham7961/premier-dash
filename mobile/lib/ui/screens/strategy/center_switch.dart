@@ -6,13 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
-import '../../../theme/app_theme.dart';
+import '../../../models/papers.dart' show Json, rowsOf;
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
-import '../legal/compliance_pieces.dart';
+import 'office/brief_points.dart' show PointLight;
 
 class CenterSwitch extends StatelessWidget {
   const CenterSwitch({
@@ -83,76 +83,149 @@ class CenterSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final center = now;
-    final strings = Strings.of(context);
-    String t(String key) => _say(strings, key);
-    final isOn = center['is_on'] == true;
-    final rows = [for (final row in listOf(center['companies'])) mapOf(row)];
+    final rows = rowsOf(now['companies']);
+    Widget lead([Cuts? grip]) => _whole(context, rows, grip);
+    Widget among([Cuts? grip]) => _among(context, rows, grip);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        SectionCard(
-          title: t('center'),
-          trailing: _chip(strings, isOn),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              Text(_since(strings, center)),
-              if (center['reason'] case final String why) ProseText(isolated(why)),
-              ProseText(t('centerNote'), style: Theme.of(context).textTheme.bodySmall),
-              if (_mayTurn(center))
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: OutlinedButton(
-                    onPressed: () => _turn(context, null, on: !isOn),
-                    child: Text(t(isOn ? 'turnOff' : 'turnOn')),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        RowsCard(
-          title: t('companies'),
-          note: t(isOn ? 'companiesNote' : 'waitsForCenter'),
-          empty: t('noCompany'),
-          rows: [for (final row in rows) _company(context, strings, row, centerIsOn: isOn)],
-        ),
+        if (rows.isEmpty)
+          lead()
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: among, share: 0.57)
+        else ...[
+          lead(),
+          among(),
+        ],
+        _each(context, rows),
       ],
     );
   }
 
-  Widget _company(
-    BuildContext context,
-    Strings strings,
-    Map<String, dynamic> row, {
-    required bool centerIsOn,
-  }) {
+  /// The word that says whether it is on, since when and by whom, and what being off means.
+  Widget _whole(BuildContext context, List<Json> rows, Cuts? grip) {
+    final strings = Strings.of(context);
     String t(String key) => _say(strings, key);
-    final isOn = row['is_on'] == true;
+    final isOn = now['is_on'] == true;
 
-    return RowTile(
-      title: isolated(legalEntityName(strings, row)),
-      chips: [_chip(strings, isOn, isPaused: row['is_paused'] == true)],
-      lines: [
-        if (row['since'] != null) _since(strings, row),
-        if (row['reason'] case final String why) isolated(why),
-        if (row['is_paused'] == true)
-          if (row['pause_reason'] case final String why) isolated(why),
-      ],
-      // It can always be turned off. Turned on it can be once the center is.
-      action: _mayTurn(row) && (isOn || centerIsOn)
-          ? (t(isOn ? 'turnOff' : 'turnOn'), () => _turn(context, row, on: !isOn))
-          : null,
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: t('center'),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.25,
+              child: Text(t(isOn ? 'on' : 'off'), style: FigureSize.hero.style(context)),
+            ),
+            if (now['since'] != null) ProseText(_since(strings, now)),
+            if (now['reason'] case final String why) ProseText(isolated(why)),
+            ProseText(
+              t('centerNote'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+            // It stands in the foot, beside what grips into it.
+            if (_mayTurn(now))
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
+                child: Act(
+                  t(isOn ? 'turnOff' : 'turnOn'),
+                  kind: isOn ? ActKind.usual : ActKind.main,
+                  onPressed: () => _turn(context, null, on: !isOn),
+                ),
+              )
+            else if (grip != null)
+              const SizedBox(height: 62),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _chip(Strings strings, bool isOn, {bool isPaused = false}) => StateChip(
-    _say(strings, !isOn ? 'off' : (isPaused ? 'paused' : 'on')),
-    !isOn ? Signal.none : (isPaused ? Signal.warning : Signal.positive),
-  );
+  /// For how many of the companies it works, a mark for each: whole where it does, open where it does not.
+  Widget _among(BuildContext context, List<Json> rows, Cuts? grip) {
+    final strings = Strings.of(context);
+    final (on, all) = (rows.where((one) => one['is_on'] == true).length, rows.length);
+    final formats = Formats(strings.locale.languageCode);
+    final said = strings('strategy.phone.settings.of', {
+      'on': formats.count(on),
+      'all': formats.count(all),
+    });
+
+    return Tile(
+      block: (hues) => on == 0 ? hues.mute : hues.teal,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Text(_say(strings, 'companies'), style: context.type.titleMedium),
+            ),
+            Text(said, style: FigureSize.high.style(context)),
+            ExcludeSemantics(
+              child: Wrap(
+                spacing: Space.two,
+                runSpacing: Space.two,
+                children: [
+                  for (final one in rows)
+                    PointLight(one['is_on'] == true ? InHue.of(context) : null, size: Space.six),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _each(BuildContext context, List<Json> rows) {
+    final strings = Strings.of(context);
+    String t(String key) => _say(strings, key);
+    final centerIsOn = now['is_on'] == true;
+
+    return RowPanel(
+      about: t(centerIsOn ? 'companiesNote' : 'waitsForCenter'),
+      foot: rows.isEmpty ? ProseText(t('noCompany')) : null,
+      children: [for (final row in rows) _company(context, row, centerIsOn: centerIsOn)],
+    );
+  }
+
+  /// A company with its switch. The switch asks first, and stands where it stood until the answer is there.
+  Widget _company(BuildContext context, Json row, {required bool centerIsOn}) {
+    final strings = Strings.of(context);
+    final isOn = row['is_on'] == true;
+    final isPaused = isOn && row['is_paused'] == true;
+    // It can always be turned off. Turned on it can be once the center is.
+    final turn = _mayTurn(row) && (isOn || centerIsOn)
+        ? () => _turn(context, row, on: !isOn)
+        : null;
+
+    return MergeSemantics(
+      child: EntryRow(
+        name: isolated(legalEntityName(strings, row)),
+        state: isPaused ? NewsMark(_say(strings, 'paused'), news: News.watch) : null,
+        about: beneathOf([
+          if (row['since'] != null) _since(strings, row),
+          if (row['reason'] case final String why) isolated(why),
+          if (isPaused)
+            if (row['pause_reason'] case final String why) isolated(why),
+        ]),
+        figure: Switch.adaptive(value: isOn, onChanged: turn == null ? null : (_) => turn()),
+        onTap: turn,
+      ),
+    );
+  }
+
+  static String? beneathOf(List<String> lines) => lines.isEmpty ? null : lines.join('\n');
 
   String _since(Strings strings, Map<String, dynamic> row) {
     final isOn = row['is_on'] == true;

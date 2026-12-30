@@ -20,3 +20,23 @@
 **How to look.** `/workforce/schedules/1` (missed often), `/16` (begun late), `/22` (paused), `/23` (proposed). The world has no events and no day on which all runs: both were seen with invented answers put in by the browser, as were an office with nothing and a refused answer.
 
 **Left.** The reasons for what moved wait for the proof. Nothing of the other five parts of `dw2` was begun here.
+
+## 30 December, second of six parts: `costs`, `costs.budgets`, `costs.lines`, `costs.load`
+
+**Stands now.**
+- `costs`: the amount on a band of its parts, the limits with the line of today, and what the month may come to as a course against what the office may spend (`OutlookPart`, with rings for the calls still wanted). Beside it lime for tasks that wait for money (`WaitingForMoney`), else the limit nearest its end, which the lead then leaves out. Where it went: one amount a row, calls and tokens under the name.
+- `costs.budgets`: one window. The name of a budget in force opens its terms and acts under its own bar (slot `more` of `LimitsDrawn`, with `opens` on the limit).
+- `costs.lines`: the calls on the days of the month (`CallsOfMonth`), those with no bill on lime in the corner.
+- `costs.load`: stages, late on coral, money on amber under it; what comes next in one list for each state; `RoomOfEach` groups the faces by how many tasks more they take.
+
+**Settled.**
+- `monthGone` and `keyOfLimit` of `lib/workforce/cost.js` are the one place for the line of today and for telling limits apart.
+- What was spent is coral, whole; an estimate hatched; what is held dashed. A limit is azure, amber, coral by the word of the server.
+- A figure of less than one is told by its places after the point (`ui/FigureText`): none of them is quiet. The app (`ui/kit/figure.dart`) still has them quiet.
+- A number most of a list shares is said once, large, with the faces that share it beside it.
+
+**Where things went.** The columns charged, estimated and held of Where it went are the bar and the small words under the amount; the limits of one run or a day of a budget and Change and End open with its name; skills and the way to an employee open under the face; the note on limits of an employee is among the notes.
+
+**How to look.** The world has no task that waits for money and no month that can be looked ahead to; both were seen with invented answers put in by the browser, as were the first day and a refused answer.
+
+**The proof 52825188757 (`schedules`, `schedules.item`, `health`) is worked through.** Put back: the way to the page of the employee, from the post under the sentence of a schedule; a budget and failed runs among what health has none of. The line of the present hour has its word in a box of its own. The rest is meant, with its reasons in `coverage/known/workforce.dw2.json`; against the pages as they were fetched nothing is left open.

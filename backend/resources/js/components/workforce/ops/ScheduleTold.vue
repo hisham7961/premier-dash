@@ -10,6 +10,7 @@ import UiIcon from '../../UiIcon.vue';
 import WhoFace from '../shared/WhoFace.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatBucket, formatDate, formatNumber } from '../../../lib/format.js';
+import { hereOf } from '../../../lib/workforce/gov.js';
 import { isolateFigures } from '../../figureText.js';
 import { partsOf } from '../../../lib/workforce/alongTheDay.js';
 import { rhythmOf } from '../../../lib/workforce/ops.js';
@@ -59,7 +60,7 @@ const stateOf = ({ of, record }) => { const state = record?.stage ?? record?.sta
       <WhoFace v-if="schedule.who ?? schedule.for" :who="schedule.who ?? schedule.for" :size="64" />
       <div>
         <p class="said__sentence">{{ isolateFigures(rhythmOf(schedule, t, locale)) }}</p>
-        <p v-if="schedule.who" class="said__post"><bdi>{{ inLocale(schedule.who, 'title', locale) }}</bdi></p>
+        <p v-if="schedule.who" class="said__post"><OpenableLink :to="hereOf(schedule.who.to)"><bdi>{{ inLocale(schedule.who, 'title', locale) }}</bdi></OpenableLink></p>
       </div>
     </div>
     <h3 class="said__head">{{ word('times') }}</h3>

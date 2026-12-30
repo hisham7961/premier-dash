@@ -161,5 +161,18 @@ export function divisionSays(body) {
 /** How much of a limit is used, of a hundred, for the length of a bar. The words beside it are the server's own amounts. */
 export const shareOf = (taken, limit) => (Number(limit) > 0 ? (Number(taken ?? 0) / Number(limit)) * 100 : 0);
 
+/** How much of the month of the office is over, of a hundred: it ends where its limits open again. Null outside of it. */
+export function monthGone(again, now = new Date()) {
+    const end = new Date(again);
+    const [year, next] = again.split('-').map(Number);
+    const begin = end - new Date(Date.UTC(year, next - 1, 0)).getUTCDate() * 864e5;
+    const share = ((now - begin) / (end - begin)) * 100;
+
+    return share > 0 && share <= 100 ? share : null;
+}
+
+/** One limit is told from another by its budget, whom it holds for, what it counts and over which time. */
+export const keyOfLimit = (one) => [one.budget, one.scope, one.target, one.window, one.unit].join(' ');
+
 /** An amount of a limit in its own unit: dollars, a length of time or a count. */
 export const writtenLimit = (one, value, locale, tn) => ((one.unit ?? 'money') === 'money' ? written(value, 'USD', locale, digitsOfLimit(one.limit, one.taken, one.left)) : one.unit === 'seconds' ? asLength(value, tn) : formatNumber(value, { locale }));

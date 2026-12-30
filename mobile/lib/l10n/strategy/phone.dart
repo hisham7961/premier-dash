@@ -74,6 +74,11 @@ const Map<String, String> phoneEn = {
   'strategy.phone.account.done': 'Carried out',
   'strategy.phone.account.ofAll': '{n} of {of}',
   'strategy.phone.account.none': 'None: {what}',
+  'strategy.phone.health.lowest': 'Lowest of what is known',
+  'strategy.phone.health.counted': 'How it is counted',
+  'strategy.phone.work.next': 'Next to be finished',
+  'strategy.phone.settings.of': '{on} of {all}',
+  'strategy.phone.settings.others': 'The others',
 };
 
 const Map<String, String> phoneAr = {
@@ -154,4 +159,9 @@ const Map<String, String> phoneAr = {
   'strategy.phone.account.done': 'ما نُفّذ من القرارات',
   'strategy.phone.account.ofAll': '{n} من {of}',
   'strategy.phone.account.none': 'لا شيء: {what}',
+  'strategy.phone.health.lowest': 'الأدنى بين المعروف',
+  'strategy.phone.health.counted': 'كيف تُحسب',
+  'strategy.phone.work.next': 'الأقرب موعداً',
+  'strategy.phone.settings.of': '{on} من {all}',
+  'strategy.phone.settings.others': 'بقية الصلاحيات',
 };

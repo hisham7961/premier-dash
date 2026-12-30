@@ -39,7 +39,7 @@ const says = (model, digits) => [
 <template>
   <Tile :title="say('title')" :hue="savings.orders_without_a_model > 0 ? 'teal' : null">
     <p class="free"><b class="big">{{ count(savings.orders_without_a_model) }}</b> <span>{{ say('without') }}</span></p>
-    <DotCount v-if="savings.orders_done > 0" :count="savings.orders_without_a_model" :of="savings.orders_done" :lines="3" />
+    <DotCount v-if="savings.orders_done > 0" :count="savings.orders_without_a_model" :of="savings.orders_done" :large="3" />
     <dl class="counts"><div><dt>{{ say('done') }}</dt><dd>{{ count(savings.orders_done) }}</dd></div><div><dt>{{ say('again') }}</dt><dd>{{ count(savings.results_used_again) }}</dd></div></dl>
     <p v-for="line in again" :key="line" class="note">{{ line }}</p>
     <p v-if="rows.length === 0" class="note">{{ say('none') }}</p>

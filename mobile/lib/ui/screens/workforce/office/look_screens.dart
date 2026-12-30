@@ -205,21 +205,23 @@ class _LookFormState extends State<LookForm> with Acts {
     return LayoutBuilder(
       builder: (context, box) {
         final isWide = box.maxWidth >= 620;
-        final figure = FigureView(_chosen, label: widget.name, height: isWide ? 460 : 300);
+        final figure = FigureView(_chosen, label: widget.name, height: isWide ? 460 : 340);
         final choice = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
+          spacing: Space.four,
           children: [
             LookField(
               label: _t(strings, 'legend'),
               look: _chosen,
               onChanged: (look) => setState(() => _chosen = look),
+              figure: isWide ? null : figure,
             ),
-            QuietWords(widget.note),
             if (refusals.isNotEmpty) NoteBox(tone: Urgency.danger, lines: refusals),
+            // What the button does is said over it.
+            QuietWords(widget.note),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: Space.two,
+              runSpacing: Space.two,
               children: [
                 FilledButton(onPressed: busy ? null : _save, child: Text(_t(strings, 'save'))),
                 if (isChanged && widget.look != null)
@@ -241,11 +243,7 @@ class _LookFormState extends State<LookForm> with Acts {
                   Expanded(flex: 3, child: choice),
                 ],
               )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 16,
-                children: [figure, choice],
-              );
+            : choice;
       },
     );
   }
