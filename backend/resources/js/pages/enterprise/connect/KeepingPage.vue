@@ -90,12 +90,11 @@ const forget = (kind = null) => dialog.ask({
                 <h3 :id="`kept-${group.key}`"><button v-if="isNarrow" type="button" class="fold" :aria-expanded="isOpen(group)" @click="fold(group)">{{ word(`groups.${group.key}`) }}<span class="fold__count">{{ n(group.rows.length) }}</span><UiIcon :name="isOpen(group) ? 'up' : 'down'" :size="16" /></button><template v-else>{{ word(`groups.${group.key}`) }}</template></h3>
                 <ul v-if="!isNarrow || isOpen(group)">
                   <li v-for="row in group.rows" :key="row.id">
-                    <button type="button" class="kind" :class="{ 'kind--cut': row.days !== null }" :title="word('change')" @click="change(row)">
+                    <button type="button" class="kind" :class="{ 'kind--cut': row.days !== null }" :aria-label="`${word('change')}: ${named(row)}`" :aria-describedby="`long-${row.id}`" :title="word('change')" @click="change(row)">
                       <span class="kind__name">{{ named(row) }}</span>
                       <!-- Without an end is said once over them all: here it is a line that runs on, and a word for the ear. -->
-                      <span :class="row.days === null ? 'heard' : 'kind__long'">{{ isolateFigures(row.long) }}</span>
+                      <span :id="`long-${row.id}`" :class="row.days === null ? 'heard' : 'kind__long'">{{ isolateFigures(row.long) }}</span>
                       <span class="kind__line" aria-hidden="true"><i :style="{ inlineSize: reach(row) }" /></span>
-                      <span class="heard">{{ word('change') }}</span>
                     </button>
                     <p v-if="row.by" class="kind__by">{{ isolateFigures(row.by) }}</p>
                   </li>

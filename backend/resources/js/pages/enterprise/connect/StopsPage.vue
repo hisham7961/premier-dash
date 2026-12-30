@@ -144,7 +144,7 @@ const goOn = ({ one, name, why: because }) => dialog.ask(async () => {
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('accounts')" :wide="12" :grips="grips">
             <p v-if="sockets.length > 0" class="count"><BigFigure class="big" :metric="{ state: 'ok', value: countOf('read') }" kind="count" /> <span class="count__of">{{ isolateFigures(tn('enterprise.center.stops.ofAccounts', sockets.length, { n: n(sockets.length) })) }}</span></p>
-            <p v-else class="none">{{ word('noAccounts') }}</p>
+            <p v-else class="noAccount">{{ word('noAccounts') }}</p>
             <ul class="board">
               <li v-for="{ one, look, to } in list.shown.value" :key="one.id" class="account">
                 <i :class="`socket socket--${look}`" aria-hidden="true" />
@@ -205,7 +205,7 @@ const goOn = ({ one, name, why: because }) => dialog.ask(async () => {
 .count { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: 0; }
 .count :deep(.big) { font-size: var(--type-7); }
 .count__of { font-size: var(--type-2); color: var(--text-muted); }
-.none { margin: 0; font-size: var(--type-3); color: var(--text-2); }
+.noAccount { margin: 0; font-size: var(--type-3); color: var(--text-2); }
 /* A socket as on the board of the catalogue: filled is read, broken is not, and a dot in a ring is not known yet. */
 .socket { display: inline-block; flex: none; inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); }
 .socket--read { background: var(--teal-hue); box-shadow: inset 0 0 0 5px var(--teal-hue), inset 0 0 0 9px var(--teal-on); }
