@@ -11,3 +11,5 @@ What to watch:
 - The group's report is a paper that is read by an accountant: columns of companies, what is taken out between them, the group; the columns hold on a phone by choosing one company at a time beside the group.
 - A plan of money that has not come is hatched and never solid; what is only expected never looks like what was received.
 - No calculation, no rule of the books, no right and no step of approval changes.
+
+Half empty at 1440 or 1920 (`look/room` over the whole release, how much of the piece holds nothing): `account-kinds` "Waiting for approval" 52% of 1028×281 lime; `account-kinds` "Courier to customers 609200" 48% of 1028×171 coral. A piece is as large as what it says, or it says more: a drawing of its own rows, or it stands beside another.
