@@ -435,6 +435,48 @@
       "on": "2026-12-29"
     }
   },
+  "web:legal.discovery": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "How much of what the law asks do we know, in which place, and of which company can nobody say?",
+      "leads": "duties that apply, as one bar of every answer with the same bar for each place under it; beside it on amber what nobody can say and the companies to ask about",
+      "why": "The page was a strip of counts over three tables whose columns were mostly noughts. One bar now carries all four answers, a place without an approved rule stands first with no bar at all, companies nobody has gone through stand in one line, and the activities nobody has researched stand together under one word."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/duty/AnswerRows": {
+        "words": "lines measured against each other by one bar, where a table of noughts stood",
+        "looked": "dl2 opened Kuwait and a company from it"
+      },
+      "part:legal/duty/DutiesByActivity": "what is still to be read stands apart from what the rules answered"
+    }
+  },
+  "web:legal.discovery.duties": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What applies to this company, and what do we have to record to know the rest?",
+      "leads": "duties that apply as one bar of every answer; beside it on amber the pieces that are missing, each with the duties waiting for it and the way to record it",
+      "why": "What is missing was scattered over the rows of a long list. It is now said by the piece, since one record settles several duties. The list stands by its answers, a reason most of one answer share is said once, and the day of each duty stands before its name."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:WhatAppliesPage": "answer and subject over the list they narrow; the figures above do not move with them",
+      "part:legal/duty/AnsweredDuties": "grouped by the answer, the day first, the shared reason once",
+      "part:legal/duty/DutyRuleLine": "the version and its texts; a rule repeats its answer only where it differs from the duty's",
+      "part:legal/duty/WhatWouldSettle": {
+        "words": "the missing pieces, the one most duties wait for first",
+        "looked": "dl2 followed the way to the tax classification of a company"
+      }
+    }
+  },
   "web:legal.governance": {
     "rethought": {
       "by": "dl2",

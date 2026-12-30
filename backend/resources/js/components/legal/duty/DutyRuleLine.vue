@@ -12,7 +12,7 @@ import { useI18n } from '../../../i18n/index.js';
 
 defineProps({
     rule: { type: Object, required: true },
-    /** No other rule asks for this duty, so its answer is the one beside it. */
+    /** No other rule of this duty answered otherwise, so its answer is the one beside it. */
     alone: { type: Boolean, default: true },
     named: { type: Boolean, default: true },
 });
@@ -33,15 +33,14 @@ const version = ({ version_label: label, effective_from: from }) => (from
       <router-link v-else :to="rule.version.to" class="rule__name">{{ isolateFigures(version(rule.version)) }}</router-link>
     </p>
     <p v-for="text in rule.texts" :key="text.source_version_id" class="rule__line">
-      <router-link :to="text.to" class="rule__text"><bdi>{{ asWritten(inLocale(text, 'name', locale)) }}</bdi></router-link>
-      <bdi v-if="text.article">{{ ' ' }}{{ asWritten(text.article) }}</bdi>
+      <router-link :to="text.to" class="rule__text"><bdi>{{ asWritten(inLocale(text, 'name', locale)) }}</bdi></router-link><template v-if="text.article">{{ ' ' }}<bdi>{{ asWritten(text.article) }}</bdi></template>
     </p>
   </div>
 </template>
 
 <style scoped>
 .rule + .rule { margin-block-start: var(--space-3); }
-.rule__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.rule__line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
+.rule__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); color: var(--text); }
+.rule__line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .rule__text { color: var(--text-2); }
 </style>
