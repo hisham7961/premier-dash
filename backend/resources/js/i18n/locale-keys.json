@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35687,
-    "web_count": 32876,
+    "count": 35689,
+    "web_count": 32878,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -24121,6 +24121,7 @@
         "strategy.cso.officer.mandate.decided",
         "strategy.cso.officer.mandate.earlier",
         "strategy.cso.officer.mandate.expires",
+        "strategy.cso.officer.mandate.forAYes",
         "strategy.cso.officer.mandate.hears",
         "strategy.cso.officer.mandate.hearsHint",
         "strategy.cso.officer.mandate.inWords",
@@ -28381,6 +28382,7 @@
         "strategy.plans.top.endBody",
         "strategy.plans.top.ended",
         "strategy.plans.top.endedBy",
+        "strategy.plans.top.forApproval",
         "strategy.plans.top.fromReview",
         "strategy.plans.top.goal",
         "strategy.plans.top.leave",

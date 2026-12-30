@@ -32,39 +32,9 @@
       "why": "The frame round every page is one for the whole house: its name and the bell of the compliance centre are said in the rail, the look and the person in the menu of the person."
     },
     {
-      "page": "strategy\\.decisions",
-      "what": "^\".*\" to /strategy/|^a row|^the link to /strategy/|^\"(اطّلعت عليه|تأجيل|تحويله إلى سؤال|العودة إليه الآن|رأيته|Seen|Put off|Put it off|Make it a question|Bring it back)|^\"(أتولاه|Take it)\"|/guard/incidents/\\d+/take|^\"(نوعه|Kind|What kind)\"",
-      "why": "A row opens the matter beside the list. What can be done with it (seen, put off, made a question, brought back) and the way to its page stand there, once for the matter that is open and no more on every row. The five narrowings are presses that write the same address."
-    },
-    {
-      "page": "strategy\\.decisions",
-      "what": "^[\\d.,-]+%?( KWD)? \"|^\\d\\d:\\d\\d \"|أمور تجاوزت موعدها|are past their day|is past its day|^\"مهمة لم تُسند|^\"Nobody holds|After the call on Thursday|الأمر نفسه",
-      "why": "The list holds the same rows in the same order; what a row says beyond its name, its day and how grave it is stands in the reading, which shows the one that is open. What is past its day is counted at the head of the register."
-    },
-    {
-      "page": "strategy\\.decisions",
-      "what": "PUT /strategy/companies/\\d+/inbox/marks",
-      "why": "The same request in the same shape: the matter that stands open is another, because the acts stand in the reading of one matter and no more on every row."
-    },
-    {
-      "page": "strategy\\.decisions",
-      "what": "GET /strategy/companies/\\d+/inbox\\?",
-      "why": "The same list asked in the same words. The choices of whose, of which kind and of what is shown are where they were, and the tour opens the rows before it comes to them."
-    },
-    {
-      "page": "strategy\\.(decision|boardSession)",
-      "what": "^(أين|هل يمكن تنفيذه|رد فعل السوق|ما هو)|الخيارات جنباً إلى جنب|^(Where|Can it be done|What the market may do|What it is|As today)$|The options beside one another|حُسب على أشهر في بنود|Worked out over months in lines",
-      "why": "What nobody knows of any option is named in one sentence under the options, and what is the same for all of them is said once there."
-    },
-    {
       "page": "strategy\\.boardSession",
       "what": "حُسب على أشهر",
       "why": "Both options are reckoned over the same months, and that is said once under them."
-    },
-    {
-      "page": "strategy\\.(plan|objectives)",
-      "what": "^باختصار|the column \"(النتيجة الرئيسية|Key result)\"|^In short",
-      "why": "What the plan is for leads its page without a label, and a key result is a line with its own way and no row of a table."
     },
     {
       "page": "strategy\\.boardSession",
@@ -160,6 +130,440 @@
       "page": "strategy\\.briefings",
       "what": "^the link to /strategy/briefings/\\d+\\?entity=\\d+ was called \"(حدث حرج|Critical event)",
       "why": "A brief about one grave event is called by what happened; that it is an event, and of which days, stands under its name."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^the column \"(السؤال|الحالة|من يتولاه|يُحسم قبل|Question|State|Who has it|To be decided by)\" of the table \"(الأسئلة|Questions)\"",
+      "why": "The tour presses ninety times on one opening and thirty on the next of the same page, and what waits now opens row by row in the list itself, which takes them. The thing stands where it stood: the table of the questions opens under its line, and the other openings of the page show it."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^the column \"(الطلب|الحالة|طلبه|تاريخ الطلب|الدور على|Request|State|Asked by|Asked on|Up to)\" of the table \"(طلبات الاعتماد|Requests for approval)\"",
+      "why": "The tour presses ninety times on one opening and thirty on the next of the same page, and what waits now opens row by row in the list itself, which takes them. The thing stands where it stood: the table of the requests opens under its line, and the other openings of the page show it."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^GET (/analytics/metrics|/strategy/center/companies|/workforce/mine/who-works-on|/strategy/companies/\\d+/(views|requests|decisions(/\\d+)?))\\?.* by a press$",
+      "why": "The tour presses ninety times on one opening and thirty on the next of the same page, and what waits now opens row by row in the list itself, which takes them. The thing stands where it stood: the same is asked by the same presses on the other openings of the page."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^إن لم تختر أحداً فهو عليك|^Without a name it is yours",
+      "why": "The tour presses ninety times on one opening and thirty on the next of the same page, and what waits now opens row by row in the list itself, which takes them. The thing stands where it stood: the hint stands under its field in the form that asks a question."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^POST /strategy/companies/\\d+/decisions\\?.* sends ",
+      "why": "The same form with the same fields; the tour writes the kind it finds first in it."
+    },
+    {
+      "page": "strategy\\.decision",
+      "what": "^(الخيار المختار|السبب|The option chosen|Chosen option|Reason|Why)$",
+      "why": "What was chosen and why lead the page on black, at the size of a head, and need no label before them."
+    },
+    {
+      "page": "strategy\\.decision",
+      "what": "^(PATCH|POST) /strategy/companies/\\d+/decisions/3(/reopen)?\\?",
+      "why": "The form stands on this decision as on the others, and the tour sends each form once: it did so on another of them now."
+    },
+    {
+      "page": "strategy\\.health",
+      "what": "^(الوضع الآن|How it stands now)$",
+      "why": "The score leads on black under its own name, and the day of it is that of the page."
+    },
+    {
+      "page": "strategy\\.health",
+      "what": "^(ما لم يُعرف بعد|What is not known yet)$",
+      "why": "What is not known has a hatched mark, stands last among the parts, and says why."
+    },
+    {
+      "page": "strategy\\.health",
+      "what": "ممَّ تتكون النتيجة|What the score is made of|^the column \"(الجزء|القيمة|الوزن|Part|Value|Weight|Worked out from)\"",
+      "why": "What the score is made of was a folded table. Every part stands beside its petal, with its value, what it counts for and what it adds."
+    },
+    {
+      "page": "strategy\\.health",
+      "what": "^\\d+ \"(الوزن|Weight)\"|^100 \"(صحة الشركة|Health of the company)\"",
+      "why": "How much a part counts for is said in the sentence beside its petal, with the sign of a share."
+    },
+    {
+      "page": "strategy\\.plans",
+      "what": "(أعمال|objectives), # |^(من # إلى #|From # to #)",
+      "why": "What a plan holds and its place open under its line; its days are the bar on the time all plans share and are written under it."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^[-\\d.]+( KWD)? \"(الإبقاء على الهدف يلزم|في الخطة|إذا استمر الوضع|To keep the target|In the plan|If it goes on)",
+      "why": "Earlier looks at the plan are folded under a line with their day and what they found; the last one stands open with all its figures."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^\\d{4}-\\d\\d-\\d\\d( KWD)? \"(إذا استمر الوضع|لم تُحصَ منذ|If it goes on|Not counted since)|^\\d+ \"(في الخطة|لم تُحصَ منذ|الإبقاء على الهدف)",
+      "why": "Earlier looks at the plan are folded under a line with their day and what they found; the last one stands open with all its figures."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^[-*\\d.]+%?( KWD)? \"(KWD )?(of )?(عن المرة السابقة|since the time before|المفترض الآن|Should be by now|الفرق عنه|beside it|المتوقع بلوغه|Where it is heading|الفرق عن المستهدف|beside the target|البداية|Where it began|الآن|Now|حتى|Target|by|قُطع من الطريق|of the way|pharmacies)",
+      "why": "How a key result came to where it stands opens under its line: where it began, where it should be, where it leads and what is wanted, each with its day. The line itself says now, wanted and still to go."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^\"[^\"]*\" to /legal/rules/versions/\\d+$|بحسب ما قُرئ في|as read on|ضريبة أرباح الشركات|التزامات متأخرة على هذه الشركة هناك",
+      "why": "The card of the law of a place shows what has to be met first and opens the rest; it is the same card with the same words, and stands on every opening of what the plan is about."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "حذف السطر|أشخاص أو مهارات أو أدوات|إضافة مرحلة|إزالة Written by the tour|التكلفة: العملة|المرحلة \\*|^\"(إلغاء|حذف|الاسم \\*|عرض الكل \\(6\\)|عرض أقل)\"",
+      "why": "The forms of a draft are the same with the same fields. The tour has thirty presses for a further plan, and opens them on the first."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^(POST|PATCH) /strategy/companies/\\d+/plans/\\d+/(versions/\\d+(/submit|/leave)?|words|readings)\\?",
+      "why": "The same form sends the same; the tour has thirty presses for a further plan and sends each form once."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^6 \"(عرض الكل|Show all)",
+      "why": "How many looks there were is seen in their folded lines, which all stand."
+    },
+    {
+      "page": "strategy\\.objectives",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(البداية|Where it began)\"",
+      "why": "The day a key result began stands in its opened line, and once."
+    },
+    {
+      "page": "strategy\\.(briefing|brief|office)",
+      "what": "^\"(للمتابعة|متابعة|Follow up): ",
+      "why": "A point is one line that opens: the line is named by what was found alone, and following it up is an act under it."
+    },
+    {
+      "page": "strategy\\.(briefing|brief)",
+      "what": "^(عبر الوقت|Over time)$|^(الفراغ في الخط|A gap in a line)",
+      "why": "The one line of these days runs under its figure on the leading piece, which says below it whether every point is known. The sentence of the gaps comes with a line that has one."
+    },
+    {
+      "page": "strategy\\.(briefing|brief)",
+      "what": "^[\\d.]+ \"(رقم من أرقام الشركة|من سجلات الشركة|A figure of the company|From the company’s own records)",
+      "why": "The figure a finding rests on leads the brief at its head, with what it is compared with."
+    },
+    {
+      "page": "strategy\\.(briefing|brief)",
+      "what": "^(\\d{4}-\\d\\d-\\d\\d|\\d\\d:\\d\\d|27) \"(عن|About|كُتب|Written|الفترة|Period|صافي المبيعات|Net sales|منذ|Since)",
+      "why": "The days of a brief and when it was written are said once, under what it came to."
+    },
+    {
+      "page": "strategy\\.brief",
+      "what": "^5140500\\.022 KWD \"",
+      "why": "Cash and bank stands once with the figures of the days and no second time among the points."
+    },
+    {
+      "page": "strategy\\.brief",
+      "what": "^\"(عرض أقل|Show fewer)\"",
+      "why": "All points of a part stand in its two columns, so there is nothing to show fewer of."
+    },
+    {
+      "page": "strategy\\.briefing",
+      "what": "^(إن تُرك فارغاً|Left empty)",
+      "why": "The hint stands under its field, which is folded at the end of the form with the others hardly anybody fills."
+    },
+    {
+      "page": "strategy\\.office",
+      "what": "(عرض الكل|عرض أقل|Show all|Show fewer)",
+      "why": "The points of an answer stand as lines, all of them, and the way to the rest of the brief says how many more there are."
+    },
+    {
+      "page": "strategy\\.office",
+      "what": "^\\d{4}-\\d\\d-\\d\\d( KWD)? \"",
+      "why": "A matter that waits and a point of the answer are told once, each with its day; the rest of it stands in the line that opens."
+    },
+    {
+      "page": "strategy\\.office",
+      "what": "^POST /strategy/companies/\\d+/office/meetings/\\d+/reports",
+      "why": "The same form on the other meeting: the tour sends each form once."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "^\"(السماح به|تركه|Go ahead|Leave it out)\" is ",
+      "why": "An answer names the work it is for, so that whoever hears the page knows which one they allow."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "^(400|600|20|0) \"",
+      "why": "What it may do in a day is said once, in the figures of its mandate; what brought nothing new is said in words and no nought."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "^(ينتظر الموافقة|الأيام السابقة|Waits for a yes|Earlier days)$",
+      "why": "What asks first stands under its own heading, and the days are the drawing at the head with their table folded."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "^POST /strategy/companies/\\d+/officer/stop",
+      "why": "Stopping is asked and sent as before; the tour sends each form once and did so on the other opening."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^(0|10|30|40|50|75|100|\\*-01-17) \"",
+      "why": "The points of an option stand in the line of their criterion, on one scale, and the reason for them opens under it; what is the same for all options is told once."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "يبقى كل شيء كما هو|Everything stays as it is",
+      "why": "Leaving things as they are is one line across the scale with its points, and no column of its own."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^(ينقلب الترتيب مع|The order turns with)|^the column \"(إذا كان وزن|If the weight of)\"",
+      "why": "What turns the order stands under the name of the criterion, with who would lead beside each weight."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^POST /strategy/companies/\\d+/board-sessions/4/tasks",
+      "why": "The same form on the other session: the tour sends each form once."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^\"(صياغته بعبارات مقروءة|Put it into words|درجة الثقة: منخفضة|Confidence: low)\"",
+      "why": "It stands once on each part of the page that has it, where it was repeated over every one."
+    },
+    {
+      "page": "strategy\\.tower",
+      "what": "^\\*-11-28 \"|^\\d{4}-\\d\\d-\\d\\d \"(الفترة|Period)\"|^[\\d.]+( KWD)? \"(القيمة|Value)\"|^the column \"(الفترة|القيمة|Period|Value)\"|^the table \"(صافي المبيعات|Net sales)\"",
+      "why": "The sales day by day are a drawing of posts that names each day with its sum, to whoever points at it and to whoever hears the page."
+    },
+    {
+      "page": "strategy\\.tower",
+      "what": "^(ما يحدث داخل الشركة|What happens inside the company and|المبيعات يوماً بيوم|Sales, day by day|جميع النقاط معروفة|Every point is known|للمتابعة|To watch)",
+      "why": "The questions stand over their matters and say it themselves; what stands to be watched has a piece of that name, and a day that is not known is said under the drawing."
+    },
+    {
+      "page": "strategy\\.tower",
+      "what": "^the link to /strategy/presence/\\d+\\?finding=\\d+ was called|^\\d{4}-\\d\\d-\\d\\d \"(حتى تاريخ|كما في|As of)\"",
+      "why": "A matter that waits is told by its gravity and its day before its name, in one line that leads to it."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^\"[^\"]*\" to /strategy/decisions\\?severity=\\w+$|^\\d+ \"(حرج|مرتفع|متوسط|منخفض|Critical|High|Medium|Low)\"",
+      "why": "How many matters there are of each gravity is the field on black: a row of it holds the list to its own as the link did, and is a press now."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^\"[^\"]*\" to /(strategy|finance|sales|customers|legal|workforce|products|purchases|inventory)/",
+      "why": "A matter opens in its own line, where its way, its kind, what is said of it and all its acts stand. The tour opens the first five of a gravity, and the others hold the same. "
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^the link to /strategy/.* was called \"",
+      "why": "A matter opens in its own line, where its way, its kind, what is said of it and all its acts stand. The tour opens the first five of a gravity, and the others hold the same. "
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^\"(اطّلعت عليه|تأجيل|تحويله إلى سؤال|العودة إليه الآن|أتولاه|رأيته|Seen|Put off|Make it a question|Bring it back now|Bring it back|Take it)(: |\" )",
+      "why": "A matter opens in its own line, where its way, its kind, what is said of it and all its acts stand. The tour opens the first five of a gravity, and the others hold the same. "
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^(اطّلعت عليه|تأجيل|يعود في ذلك اليوم|يُفتح سؤال عنه|Put off|It comes back on that day|A question is opened)",
+      "why": "A matter opens in its own line, where its way, its kind, what is said of it and all its acts stand. The tour opens the first five of a gravity, and the others hold the same. "
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": ".",
+      "after": "^(درجة الخطورة|How grave|Severity|Gravity)$",
+      "why": "The choice of a gravity is no field of the bar any more, since the field on black holds the list to one; what it leads to is the list of that gravity, which has an address of its own and stands there."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": ".",
+      "after": "^(لكل صفحة|لمن|نوعه|المعروض|Per page|For whom|What it is|Shown)$",
+      "why": "Turning to more rows a page, or to another reader's matters or another kind, gives rows of the same list. The tour reaches it after it opened the first rows, and in the row it is the opened line that tells more than its name, its day and how grave it is."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^\"(سبب أهميته الآن|من يتولاه|درجة الخطورة|Why it matters now|Who has it|How grave)",
+      "why": "A question begins with what is to be settled and of which kind; why it matters, how grave it is and who has it are folded under a line that names them."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": ".",
+      "after": "^(الأسئلة|طلبات الاعتماد|طرح سؤال|العروض المحفوظة|Questions|Requests for approval|Ask a question|Saved views)$",
+      "why": "The other lists, the kept views and the form that asks a question stand on this opening as on that of the page itself, where the tour goes through them. Here it has thirty presses, and the rows of the list, which open in it, take them."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^GET /strategy/companies/\\d+/inbox\\?",
+      "why": "The same list asked in the same words: one row a page, whose, which kind and what is shown stand in the bar as before, and the tour opens the rows before it comes to them."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^(PUT|POST) /strategy/companies/\\d+/(inbox/marks|decisions)|/guard/incidents/\\d+/take",
+      "why": "The same request in the same shape: the acts stand in the opened line of a matter, so the first the tour comes to is another one."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^[-\\d.]+%?( KWD)? \"|^\\d{4}-\\d\\d-\\d\\d( KWD)? \"|^\\d\\d:\\d\\d \"|^\"[^\"]*\", \\d+ times",
+      "why": "The list holds the same rows in the same order. A row says its name, its day and how grave it is; what more is known of the matter stands in its opened line."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^a row|أمور تجاوزت موعدها|are past their day|is past its day",
+      "why": "What is past its day is counted beside the one to look at first, and the row opens in the list."
+    },
+    {
+      "page": "strategy\\.(briefing|brief)",
+      "what": "^\"(ما يستند إليه|What it rests on)\" \\(button\\)$",
+      "why": "What a point rests on stands in its opened line and wants no second press."
+    },
+    {
+      "page": "strategy\\.(briefing|brief|office)",
+      "what": "^\"تابع: ",
+      "why": "A point is one line that opens: the line is named by what was found alone, and following it up is an act under it."
+    },
+    {
+      "page": "strategy\\.(briefing|brief)",
+      "what": "^the link to /strategy/presence/\\d+\\?finding=\\d+ was called",
+      "why": "A finding is called by what was found, whole, with how grave it is before it."
+    },
+    {
+      "page": "strategy\\.brief",
+      "what": "^(21|27|2026) \"(عن|About)\"",
+      "why": "The days of a brief and when it was written are said once, under what it came to."
+    },
+    {
+      "page": "strategy\\.decision",
+      "what": "^(أين وصل|As today|المطلوب حسمه|What is asked|هل يمكن تنفيذه|Can it be done|رد فعل السوق|What the market may do|الافتراض الذي لا يسنده شيء|An assumption nobody backed)",
+      "why": "A heading stands where something was written under it. What nobody wrote is one short list, each line with the way to write it, and what nobody knows of any option is one sentence under them."
+    },
+    {
+      "page": "strategy\\.decision",
+      "what": "^the table \"(الخيارات جنباً إلى جنب|The options beside one another)\" had 7 rows",
+      "why": "What nobody said of any option is named in one sentence under the table, which holds the lines somebody wrote in."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^\"(لمن|نوعه|المعروض|For whom|What it is|Shown)\" \\(choice\\)$",
+      "why": "On a phone the three choices stand behind the one press \"Filter\" over the list, as in every list of the application."
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^(ملاحظات على الموقع|Findings on the site|متاح لمن يتولاه|Open to whoever takes it|تعارضات في الملف|Contradictions in the profile|مرشحون ينتظرون القرار|Candidates to decide about|المهام|Tasks|مهام بلا مسؤول|الخطوات التالية للفرص|Next steps of opportunities|الكل$)",
+      "why": "A matter opens in its own line, where its way, its kind, what is said of it and all its acts stand. The tour opens the first five of a gravity, and the others hold the same. "
+    },
+    {
+      "page": "strategy\\.decisions",
+      "what": "^\"(إلغاء|السابق|التالي|لكل صفحة|أتولاه|Take it)\"",
+      "why": "A matter opens in its own line, where its way, its kind, what is said of it and all its acts stand. The tour opens the first five of a gravity, and the others hold the same. "
+    },
+    {
+      "page": "strategy\\.(decisions|officer|plans)",
+      "what": "^\"(العروض المحفوظة\" \\(button\\)|الشركة\" \\(choice\\))$",
+      "why": "The star and the choice of the company stand round every page of the centre, in the same place on all of them, and count among what stands there."
+    },
+    {
+      "page": "strategy\\.health",
+      "what": "^100 \"(من|of)\"",
+      "why": "A hundred is said once, under the score; a part says its value alone."
+    },
+    {
+      "page": "strategy\\.(plan|objectives)",
+      "what": "^the column \"(النتيجة الرئيسية|Key result)\"",
+      "why": "A key result is a line that is called by its name and opens its way, and no row of a table."
+    },
+    {
+      "page": "strategy\\.objectives",
+      "what": "^2027-03-28 \"حتى\"",
+      "why": "The day a key result is wanted by stands once in its opened line."
+    },
+    {
+      "page": "strategy\\.office",
+      "what": "^Growth$",
+      "why": "Who answers a question stands small under it, in the press that opens it."
+    },
+    {
+      "page": "strategy\\.office",
+      "what": "^15:00 \"",
+      "why": "A matter that waits and a point of the answer are told once."
+    },
+    {
+      "page": "strategy\\.office",
+      "what": "^POST /strategy/companies/\\d+/views\\?",
+      "why": "The same view kept in the same words; the tour comes to the star on another page of the centre first."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "^(ساري|In force)$",
+      "why": "The mandate that holds is headed as the one of the adviser, with the day it holds until; only one can hold."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^(باختصار|In short)$",
+      "why": "What the plan is for leads its page on black and needs no label."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^(المبيعات المفوترة بعد|إجمالي الربح|Invoiced sales after|Gross profit \\(orders\\)|# (KWD|of #|pharmacies) (عن المرة|since the time|beside it)|الفرق عن|قُطع # من|# of the way)",
+      "why": "How a key result came to where it stands opens under its line, with what it is measured by, how it moved, how far it is from where it should be, what it rests on and noting a count."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^\"(ما يستند إليه|What it rests on|Note a count|تسجيل عدد): ",
+      "why": "How a key result came to where it stands opens under its line, with what it is measured by, how it moved, how far it is from where it should be, what it rests on and noting a count."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": ".",
+      "after": "^(إضافة عمل|إضافة هدف|تعديل المحاور|Add work|Add an objective|Change the themes)$",
+      "why": "The forms of a draft are the same with the same fields. The tour has thirty presses for a further plan, and opens them on the first."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "^(يكفي القليل منها|\"إضافة محور\"|\"الأولوية\"|\"السبب \\*\"|\"(المحور|الموعد|المسؤول)\")",
+      "why": "The forms of a draft are the same with the same fields. The tour has thirty presses for a further plan, and opens them on the first."
+    },
+    {
+      "page": "strategy\\.plan",
+      "what": "\\(مثال\\)|لا توجد قاعدة معتمدة تنص عليه|لم يبحثه أحد|^[\\d.]+%? ?(KWD )?\"[^\"]*مثال",
+      "why": "The card of the law of a place shows what has to be met first and opens the rest; it is the same card with the same words, and the tour opens it on the plan itself, where it has the presses."
+    },
+    {
+      "page": "strategy\\.plans",
+      "what": "هدفان، # أعمال",
+      "why": "What a plan holds opens under its line."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^100% \"|^(لا شيء مجهول|Nothing is open|Leave things as they are)$",
+      "why": "Leaving things as they are is the yardstick the options are measured from: one line across the scale with its fifty points, of which nothing is unknown."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^(لا توصية|No recommendation)$",
+      "why": "That none can be recommended is the sentence that leads the page."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^(إذا جاء كل ما هو غير معروف|If all that is not known went)",
+      "why": "What the bar of an option says is told once under the scale, and each bar has its two ends in figures."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^(الافتراض الذي لا يسنده شيء|An assumption nobody backed|أين|هل يمكن تنفيذه|Where|Can it be done)|^the table \"",
+      "why": "What nobody knows of any option is named in one sentence under them, and what is the same for all of them is said once there."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^\"(ما يستند إليه|What it rests on)\" ",
+      "why": "What a voice rests on stands in its opened words and wants no second press."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^\"(كانت \\*|السبب|إبداء رأيك فيها|درجة الثقة)|^70 \"",
+      "why": "It stands once where it stood over every part; the form is the same on both sessions, and the tour fills it on one."
+    },
+    {
+      "page": "strategy\\.tower",
+      "what": "^2026-12-27 \"(حتى|Until|To|As of)\"",
+      "why": "A matter that waits is told by its gravity and its day before its name, in one line that leads to it."
     }
   ]
 }

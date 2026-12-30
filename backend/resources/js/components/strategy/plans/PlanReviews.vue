@@ -102,11 +102,11 @@ async function put(review, { reason }) {
 .reviews h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .reviews__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .found, .found__ways { margin: 0; padding: 0; list-style: none; }
-.found > li { display: grid; gap: var(--space-1) var(--space-5); padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
+.found > li { display: grid; gap: var(--space-1) var(--space-5); padding-block: var(--space-3); }
 .found p, .found__rest { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .found .found__what { font-size: var(--type-2); font-weight: var(--weight-word); }
 .found .found__effect, .found__rest span { color: var(--text-3); }
-.found__rest { padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
+.found__rest { padding-block: var(--space-3); }
 .found .found__moved { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--type-2); }
 :is(.found__moved, .found__do) small { display: block; font-size: var(--type-0); color: var(--text-3); }
 .found__moved strong { font-weight: var(--weight-lead); }
