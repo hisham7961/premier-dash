@@ -53,7 +53,7 @@ const rows = computed(() => props.items.map((one) => ({
           <span v-if="row.under" class="ends__under">{{ row.under }}</span>
         </p>
         <span class="ends__lane" dir="ltr" aria-hidden="true">
-          <i class="ends__bar" :class="{ 'is-gone': row.days < 0 }" :style="{ insetInlineStart: `${row.from}%`, inlineSize: `max(var(--space-3), ${row.long}%)` }" />
+          <i class="ends__bar" :style="{ insetInlineStart: `${row.from}%`, inlineSize: `max(var(--space-3), ${row.long}%)` }" />
           <i class="ends__today" :style="{ insetInlineStart: `${today}%` }" />
         </span>
         <p class="ends__on"><b>{{ row.far }}</b><span class="ends__under">{{ formatDate(row.on, locale) }}</span></p>
@@ -75,9 +75,9 @@ const rows = computed(() => props.items.map((one) => ({
 .ends__under { font-size: var(--type-0); color: var(--text-2); }
 .ends__on { grid-area: 1 / 2; justify-items: end; font-size: var(--type-1); white-space: nowrap; }
 .ends__on b { font-weight: var(--weight-name); color: var(--hue-ink); }
-.ends__lane { position: relative; grid-area: 2 / 1 / auto / -1; block-size: var(--space-5); background: linear-gradient(var(--edge), var(--edge)) center / 100% 1px no-repeat; }
-.ends__bar { position: absolute; inset-block: calc(50% - var(--space-2)); border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--hue-deep), var(--hue)); }
-.ends__bar.is-gone { background: linear-gradient(90deg, var(--hue), var(--hue-deep)); }
+.ends__lane { position: relative; grid-area: 2 / 1 / auto / -1; block-size: var(--space-5); }
+.ends__lane::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; border-block-start: 1px solid var(--edge); }
+.ends__bar { position: absolute; inset-block: calc(50% - var(--space-2)); border-radius: var(--corner-pill); background: var(--hue); }
 .ends__today { position: absolute; inset-block: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--text); }
 .ends__measure { font-size: var(--type-0); color: var(--text-3); }
 .ends__days { position: relative; grid-column: 1 / -1; block-size: var(--space-5); }
