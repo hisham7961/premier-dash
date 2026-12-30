@@ -111,7 +111,7 @@ const bases = computed(() => (meta.value?.bases ?? ['confirmed', 'expected']).ma
     label: t(`cashFlow.basis.${key}`, {}, key),
 })));
 
-const scenarios = computed(() => (meta.value?.scenarios ?? []).map((key) => ({
+const scenarios = computed(() => (meta.value?.scenarios ?? ['optimistic', 'base', 'conservative']).map((key) => ({
     value: key,
     label: t(`cashFlow.scenario.${key}`, {}, key),
 })));

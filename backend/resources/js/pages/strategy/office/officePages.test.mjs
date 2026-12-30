@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { openPage } from '../../../testing/openPage.mjs';
+import { NOT_YET, openPage } from '../../../testing/openPage.mjs';
 import { strategyCompanies } from '../../../testing/strategy.mjs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../../../../../tools/screens/fixtures/strategy/${name}.json`, import.meta.url)));
@@ -39,6 +39,22 @@ test('the tower answers its four questions, and what is not known stands apart f
     await view.click('7 days');
     assert.equal(view.asked.filter(({ path }) => path === `${AT}/tower`).at(-1).query.get('days'), '7');
     view.close();
+});
+
+test('the tower is asked before anything else that stands on its page, and what stands under it once it has answered or failed', async () => {
+    const under = ['strategic-health', 'guard', 'opportunities/board', 'objectives', 'decisions'].map((part) => `/strategy/companies/7/${part}`);
+    const askedUnder = (view) => under.filter((address) => view.asked.some(({ path }) => path === address));
+
+    const waits = await open('/strategy?entity=7', { [`${AT}/tower`]: NOT_YET });
+    assert.ok(waits.asked.some(({ path }) => path === `${AT}/tower`));
+    assert.deepEqual(askedUnder(waits), []);
+    waits.close();
+
+    for (const answer of [read('office-tower'), refused(500, { message: 'Broken.' })]) {
+        const view = await open('/strategy?entity=7', { [`${AT}/tower`]: answer });
+        assert.deepEqual(askedUnder(view), under);
+        view.close();
+    }
 });
 
 test('a tower without a card, a line or a matter says which of them is missing, and never that all is well', async () => {

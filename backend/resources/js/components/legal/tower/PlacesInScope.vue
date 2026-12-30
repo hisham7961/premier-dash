@@ -16,6 +16,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { REACHES, whatIsLeftOut } from '../../../lib/rulesReach.js';
+import { useLegalPlaceStore } from '../../../stores/legalPlaces.js';
 
 const props = defineProps({
     places: { type: Array, default: () => [] },
@@ -45,6 +46,10 @@ const rows = computed(() => props.places.map((place) => ({
         : t('legal.tower.noCompanyThere'),
 })));
 
+/* The answer names an activity in English alone; what the centre can be narrowed to has it in both languages. */
+const choices = useLegalPlaceStore();
+const activity = (code) => { const one = choices.activities.find((known) => known.code === code); return one ? inLocale(one, 'label', locale.value) : null; };
+
 const reaches = computed(() => (props.coverage === null ? [] : REACHES.filter((reach) => props.coverage[reach]).map((reach) => {
     const block = props.coverage[reach];
     const all = block.covered + block.uncovered + block.unknown;
@@ -53,7 +58,7 @@ const reaches = computed(() => (props.coverage === null ? [] : REACHES.filter((r
     return {
         key: reach,
         name: `${t(`legal.tower.reachOf.${reach}`)}: ${all > 0 ? t('legal.tower.ofCount', { met: count(block.covered), of: count(all) }) : t('legal.tower.nothingToCount')}`,
-        about: [...whatIsLeftOut(reach, block, { t, locale: locale.value }), unlisted > 0 && tn('legal.tower.more', unlisted)],
+        about: [...whatIsLeftOut(reach, block, { t, locale: locale.value, activity }), unlisted > 0 && tn('legal.tower.more', unlisted)],
     };
 })));
 </script>
