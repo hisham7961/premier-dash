@@ -5111,6 +5111,7 @@ export default {
                     on_record: 'On record',
                     nothing_recorded: 'Nothing recorded',
                 },
+                missing: 'Missing records',
                 rules: { one: '1 approved rule', other: '{n} approved rules' },
                 rule: '{title}, {place}',
                 contested: 'two versions are in force',
