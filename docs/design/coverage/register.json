@@ -2342,6 +2342,7 @@
 {"id":"part:legal/law/DraftsFromTexts","kind":"part","name":"DraftsFromTexts","file":"components/legal/law/DraftsFromTexts.vue","center":"legal","within":"web:legal.jurisdiction","on":["legal.jurisdiction"]},
 {"id":"part:legal/law/FormsOfPlace","kind":"part","name":"FormsOfPlace","file":"components/legal/law/FormsOfPlace.vue","center":"legal","within":"web:legal.jurisdiction","why":"no press led to it","met":false,"on":["legal.jurisdiction"]},
 {"id":"part:legal/law/FormsTable","kind":"table","name":"FormsTable","file":"components/legal/law/FormsTable.vue","center":"legal","why":"no press led to it","met":false,"on":["legal.pack","legal.jurisdiction"]},
+{"id":"part:legal/law/LawAround","kind":"part","name":"LawAround","file":"components/legal/law/LawAround.vue","center":"legal","within":"web:legal.jurisdiction","why":"no press led to it","met":false,"on":["legal.jurisdiction"]},
 {"id":"part:legal/law/LawGrid","kind":"table","name":"LawGrid","file":"components/legal/law/LawGrid.vue","center":"legal","within":"web:legal.rules","why":"no press led to it","met":false,"on":["legal.rules"]},
 {"id":"part:legal/law/LawOfPlace","kind":"part","name":"LawOfPlace","file":"components/legal/law/LawOfPlace.vue","center":"legal","within":"web:legal.jurisdiction","why":"no press led to it","met":false,"on":["legal.jurisdiction"]},
 {"id":"part:legal/law/PackEffect","kind":"part","name":"PackEffect","file":"components/legal/law/PackEffect.vue","center":"legal","within":"web:legal.pack","on":["legal.pack"]},

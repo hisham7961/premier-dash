@@ -6,6 +6,7 @@
  * added to nothing. What was spent leads, over what it was spent for; what is owed stands beside it and the forecast under that.
  * The budget of the year and every cost that was written down follow.
  */
+import { isolateFigures } from '../../../figureText.js';
 import { computed, ref, watch } from 'vue';
 import CostBudget from './CostBudget.vue';
 import DataTable from '../../../DataTable.vue';
@@ -98,7 +99,8 @@ const remove = (row) => props.actions.ask({
       <template #beside="{ grips }">
         <Tile hue="amber" :title="t('legal.compliance.cost.committed')" :grips="grips"><p class="next"><FigureText :metric="sums.committed" kind="money" reason /></p></Tile>
       </template>
-      <Tile :title="t('legal.compliance.cost.forecast', { months: costs.data.value.meta.horizon_months })">
+      <Tile :title="t('legal.compliance.cost.ahead')">
+        <p class="line">{{ isolateFigures(t('legal.compliance.cost.forecast', { months: costs.data.value.meta.horizon_months })) }}</p>
         <p class="next" :class="{ 'next--word': sums.forecast.state !== 'ok' }"><FigureText :metric="sums.forecast" kind="money" reason /></p>
         <MethodsTried :metric="sums.forecast" />
       </Tile>
