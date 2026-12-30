@@ -64,7 +64,11 @@ const write = useWriting();
   <WorkforcePage :title="t('workforce.talk.pages.messages')" :subtitle="open === null ? word('subtitle') : null">
     <template v-if="meta?.may?.includes('write')" #actions><UiButton variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(write({ may: meta.may }))">{{ t('workforce.talk.write.open') }}</UiButton></template>
     <ResourceState :resource="list.resource" :rows="6">
-      <ListAndReading :items="shown" :chosen="open" :label="word(`box.${box}`)" :name-of="(one) => one.words ?? word2('wordsGone')" @update:chosen="choose">
+      <template v-if="list.isFirst.value && open === null">
+        <SegmentedTabs class="boxes" :model-value="box" :options="boxes" :aria-label="word('boxes')" @update:model-value="set({ box: $event === 'inbox' ? '' : $event })" />
+        <NothingYet shape="reading" :text="word('none.inbox')" :means="word('inHouse')" />
+      </template>
+      <ListAndReading v-else :items="shown" :chosen="open" :label="word(`box.${box}`)" :name-of="(one) => one.words ?? word2('wordsGone')" @update:chosen="choose">
         <template #bar>
         <div class="bar">
           <SegmentedTabs :model-value="box" :options="boxes" :aria-label="word('boxes')" @update:model-value="set({ box: $event === 'inbox' ? '' : $event })" />
@@ -80,12 +84,13 @@ const write = useWriting();
         <template v-if="meta && meta.total > 25" #foot><TablePager :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" /></template>
       </ListAndReading>
     </ResourceState>
-    <p class="narrowed">{{ word('inHouse') }}</p>
+    <p v-if="!list.isFirst.value || open !== null" class="narrowed">{{ word('inHouse') }}</p>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
 
 <style scoped>
+.boxes { margin-block-end: var(--space-2); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
 .none { background: none; }
 .narrowed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }

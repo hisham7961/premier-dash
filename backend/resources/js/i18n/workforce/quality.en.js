@@ -89,7 +89,7 @@ export default {
         none: 'Nothing speaks for a change now.', with: 'with', to: 'to', ways: { train: 'Open the training', specialise: 'Begin the version', join: 'Open the retiring', move_work: 'Choose the work', hold: 'Open the pause', retire: 'Open the retiring', share: 'Begin a shared employee', employee: 'Open the employee' },
         speaks: 'What speaks for it', stillYours: 'It is filled in as the advice says. You decide, and may change any of it.', gone: 'Nothing speaks for this advice any more.', which: 'Which work', whichHint: 'The newest that nobody has begun are ticked, half of what is too much.', closedWork: 'Work that is closed to you',
         carriedOut: 'Carried out', carriedOutHow: 'What was done about an advice, with what spoke for it then.', nothingCarriedOut: 'Nothing was carried out about an advice yet.', doneBy: '{when}, {who}',
-        between: 'Between your offices', betweenHow: 'Roles that several offices have for themselves and use little.', noneBetween: 'No role is held twice with little work.', anOffice: 'An office',
+        between: 'Between your offices', betweenHow: 'Roles that several offices have for themselves and use little.', noneMeans: 'Once the staff have worked long enough to be measured, what could be changed stands here with what speaks for it. Nothing changes by itself.', noneBetween: 'No role is held twice with little work.', anOffice: 'An office',
     },
     models: {
         subtitle: 'Which approved model is good enough for which work. Work goes to one of them alone.', overview: 'What fits', none: 'No model is approved yet. The work that needs none goes on.',

@@ -158,7 +158,7 @@ export default {
         weak: 'A weak lead. It stays one until more speaks for it or you confirm it.',
         for: 'For: {why}',
         against: 'Against: {why}',
-        none: 'Nothing has been found yet.',
+        none: 'Nothing has been found yet.', noneMeans: 'What research finds stands here with why it matters to you, and you decide on it.',
         toResearch: 'Open research',
         ofOneRun: 'Only what one research found.',
         ofAll: 'Show all',

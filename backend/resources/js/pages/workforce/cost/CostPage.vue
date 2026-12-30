@@ -17,6 +17,7 @@ import PartsOfCost from '../../../components/workforce/cost/PartsOfCost.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
 import SavingsPart from '../../../components/workforce/cost/SavingsPart.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import UsedLine from '../../../components/workforce/cost/UsedLine.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WaitingForMoney from '../../../components/workforce/cost/WaitingForMoney.vue';
@@ -48,6 +49,7 @@ const lead = computed(() => {
 
     return Number(spent.total) === 0 ? { label, statement: say('lead.nothing') } : { label, metric: inDollars(spent.total, digitsOfSpent(spent)) };
 });
+const isBare = computed(() => isThisMonth.value && !now.value.pays_for_something && !now.value.division && Number(now.value.spent.total) === 0 && now.value.used.calls === 0 && now.value.waits_for_a_budget.length + now.value.limits.length === 0);
 const asides = computed(() => {
     const { beside, not_billed: open, billed_late: late } = now.value.spent;
 
@@ -84,10 +86,15 @@ const takeFile = () => {
 
 <template>
   <WorkforcePage :title="say('pages.cost')" :subtitle="say('subtitle')">
-    <template v-if="now?.may.includes('file')" #actions><UiButton @click="takeFile">{{ say('file.title') }}</UiButton></template>
+    <template v-if="now?.may.includes('file') && !isBare" #actions><UiButton @click="takeFile">{{ say('file.title') }}</UiButton></template>
     <CostTabs />
     <ResourceState :resource="costs" :rows="6">
-      <div v-if="now" class="parts">
+      <!-- Nobody may be paid, nothing was spent and nothing waits: the first budget is the first step. The months before stay one press away. -->
+      <div v-if="now && isBare" class="parts parts--first"><StateBlock state="empty" leads :title="say('off.title')" :body="`${say('off.body')} ${say('lead.nothing')}.`" :retryable="false">
+        <OpenableLink to="/workforce/costs/budgets">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink>
+        <MonthPicker :period="now.period" @choose="(chosen) => set({ month: chosen })" />
+      </StateBlock><OutlookPart :outlook="now.outlook" /></div>
+      <div v-else-if="now" class="parts">
         <AlertBanner v-if="!now.pays_for_something" tone="info" :title="say('off.title')" :body="say('off.body')">
           <template #actions><OpenableLink to="/workforce/costs/budgets" class="way">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink></template>
         </AlertBanner>
@@ -125,6 +132,7 @@ const takeFile = () => {
 <style scoped>
 .parts { display: grid; gap: var(--space-5); }
 .parts > * { min-width: 0; }
+.parts--first { gap: var(--space-2); }
 .spent { display: grid; gap: var(--space-3); }
 .more { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .way { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
