@@ -20,7 +20,7 @@ import { withWhatIsHidden } from '../lib/opening.js';
  * @param {object|(() => object|null)} [more.opens] for a list that opens narrowed: the filters that bring the
  *        rest too, `{ state: 'all' }`. `NothingHere` says then what the opening hides, and leads there
  */
-export const listOver = (useScopeOf, useAnswer) => function useCenterList(loader, names = [], { also = () => null, under = '', of = null, opens = null } = {}) {
+export const listOver = (useScopeOf, useAnswer) => function useCenterList(loader, names = [], { also = () => null, under = '', of = null, opens = null, among = {} } = {}) {
     const route = useRoute();
     const router = useRouter();
     const { scope } = useScopeOf(of);
@@ -28,10 +28,13 @@ export const listOver = (useScopeOf, useAnswer) => function useCenterList(loader
     const known = [...names, 'page', 'per_page'];
     const called = (name) => (under === '' ? name : `${under}.${name}`);
 
+    /** What an address names and the page has no part for is as if nothing were named: the first part stands, and is asked for. */
+    const isThere = (name, value) => !among[name] || among[name].includes(value);
+
     // Following a link out of the list changes the address before the list is gone, and is no new question.
     const asked = computed((before) => (route.path !== here && before
         ? before
-        : Object.fromEntries(known.filter((name) => route.query[called(name)]).map((name) => [name, String(route.query[called(name)])]))));
+        : Object.fromEntries(known.filter((name) => route.query[called(name)] && isThere(name, String(route.query[called(name)]))).map((name) => [name, String(route.query[called(name)])]))));
 
     const told = withWhatIsHidden(loader, opens);
     const resource = useAnswer((ask, signal) => told(ask, asked.value, signal), { also: () => [asked.value, also()], of });
