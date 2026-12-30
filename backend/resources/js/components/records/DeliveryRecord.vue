@@ -147,6 +147,7 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
           </template>
           <template #cell-quantity_demanded="{ row }">{{ formatNumber(row.quantity_demanded, { locale, decimals: 2 }) }}</template>
           <template #cell-quantity_done="{ row }">
+            <div class="line__moved">
             <Share v-if="moved(row)" :of="doneOf(row)" :hue="short(row) ? 'amber' : 'teal'"><bdi>{{ formatNumber(row.quantity_done, { locale, decimals: 2 }) }}</bdi></Share>
             <!--
                 A dash in a column of quantities is read as a quantity. Where the movement is done but the server did
@@ -154,8 +155,9 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
                 record's own standing says why, and nothing was counted to print.
             -->
             <span v-else-if="row.state === 'done'" class="line__none">{{ t('deliveries.movedUnknown') }}</span>
-            <span v-if="short(row)" class="line__word"><UiIcon name="info" :size="14" class="line__sign" />{{ t('deliveries.short') }}</span>
-            <span v-else-if="over(row)" class="line__word"><UiIcon name="info" :size="14" class="line__sign" />{{ t('deliveries.over') }}</span>
+            <span v-if="short(row)" class="line__word line__word--sign"><UiIcon name="info" :size="14" />{{ t('deliveries.short') }}</span>
+            <span v-else-if="over(row)" class="line__word line__word--sign"><UiIcon name="info" :size="14" />{{ t('deliveries.over') }}</span>
+            </div>
           </template>
         </DataTable>
         <div v-else class="ship__none"><StateBlock state="empty" :body="t('deliveries.noLines')" :retryable="false" /></div>
@@ -180,6 +182,10 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
 .ship__none { padding: var(--space-4) var(--table-inset); }
 .line__sku { display: block; font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
 .line__word { display: block; font-size: var(--type-0); color: var(--text-2); margin-top: var(--space-1); }
-.line__sign { margin-inline-end: var(--space-1); vertical-align: -2px; }
+.line__word--sign { display: inline-flex; align-items: center; gap: var(--space-1); direction: inherit; }
+.line__moved { display: grid; justify-items: stretch; }
+.line__moved .line__word--sign { justify-content: start; }
 .line__none { color: var(--text-3); }
+/* A day with its hour is longer than a figure: on a phone it goes on in a second line and is no wider than its piece. */
+@media (max-width: 640px) { .ship__day { display: block; font-size: var(--type-4); white-space: normal; } .line__moved .line__word--sign { justify-content: end; } }
 </style>

@@ -18,6 +18,7 @@ import NothingYet from '../../components/legal/NothingYet.vue';
 import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import Tile from '../../components/layout/Tile.vue';
+import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { isolateFigures } from '../../components/figureText.js';
@@ -94,7 +95,12 @@ const bringing = ref(false);
 <template>
   <LegalPage :title="t('legal.law.title')" :subtitle="t('legal.law.subtitle')" :follows="['place']">
     <ResourceState :resource="packs" :rows="8">
+      <StateBlock v-if="held.length === 0 && !viewed && inHand?.state.value === 'ready' && hand.length === 0" state="empty" leads :body="t('legal.law.nothingOnRecord')">
+        <UiButton v-if="mayKeep" @click="bringing = true">{{ t('legal.law.bringIn') }}</UiButton>
+        <OpenableLink :to="{ name: 'legal.jurisdictions' }">{{ t('legal.law.toPlaces') }}</OpenableLink>
+      </StateBlock>
       <LeadArea
+        v-else
         form="bay" :reach="560" :rows="[200, 0]" :label="t('legal.law.onRecord')" :metric="counted(inForce.length)" kind="count" :finding="t('legal.law.inForceNow')"
         :facts="held.length > 0 ? [{ key: 'places', label: t('legal.place.title'), metric: counted(places), kind: 'count', to: { name: 'legal.jurisdictions' } }, { key: 'subjects', label: t('legal.law.subjects'), metric: counted(subjects), kind: 'count' }] : []"
       >

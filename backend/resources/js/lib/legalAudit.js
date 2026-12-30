@@ -3,6 +3,7 @@
  * became of each check.
  */
 import { formatDate, formatDateRange, formatFacts, formatList, formatNumber } from './format.js';
+import { daysIn } from './intl.js';
 import { lengthOf } from './recoveries.js';
 
 export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
@@ -143,7 +144,7 @@ export function notComparedLine({ total, examined, not_checked: notCompared }, {
 
 /** `2026-03` as "Mar 2026". */
 export function monthLabel(key, locale) {
-    return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-01T00:00:00Z`));
+    return daysIn(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-01T00:00:00Z`));
 }
 
 const after = (month) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 1)).toISOString().slice(0, 7);

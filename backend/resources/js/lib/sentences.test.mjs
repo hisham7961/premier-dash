@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { LONG, sentencesIn } from './sentences.js';
+import { firstSentence, LONG, sentencesIn } from './sentences.js';
 
 const day = (n) => `Majlis Social example told an amount far from the usual on ${n} December 2026. Nobody has looked at it yet.`;
 
@@ -37,4 +37,11 @@ test('Arabic sentences end at their stop and at the question mark', () => {
     assert.equal(out.length, 4);
     assert.equal(out[2], 'هل ينبغي أن توجد؟');
     assert.equal(out.join(' '), text);
+});
+
+test('what leads in large letters is the first sentence without its stop, and the rest stands under it', () => {
+    assert.deepEqual(firstSentence('No term is written down yet. It is read from the archive. Enter one there.'), ['No term is written down yet', 'It is read from the archive. Enter one there.']);
+    assert.deepEqual(firstSentence('لا قضية هنا بعد'), ['لا قضية هنا بعد', null]);
+    assert.deepEqual(firstSentence('Nothing for Mr. Cedar Co. yet.'), ['Nothing for Mr. Cedar Co. yet', null]);
+    assert.deepEqual(firstSentence(null), ['', null]);
 });

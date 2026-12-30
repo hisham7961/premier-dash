@@ -58,7 +58,7 @@ import { useTerminologyStore } from '../stores/terminology.js';
 import { formatDate, formatNumber, quantityDecimals } from '../lib/format.js';
 import { isolate } from '../components/figureText.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 /* What this business calls a product — V3 §15 — so the register's rows are headed as the catalogue's are. */
 const terminology = useTerminologyStore();
 terminology.load();
@@ -137,22 +137,24 @@ const ORDINARY = 'adequate';
 const STANDS = { out_of_stock: ['coral', 'full'], critical: ['coral', 'part'], at_risk: ['amber', 'part'], adequate: ['teal', 'full'], not_assessable: ['azure', 'none'] };
 const risks = computed(() => RISKS.filter((key) => Number(counts.value[key] ?? 0) > 0).map((key) => ({ key, name: riskWord(key), held: Number(counts.value[key]), hue: STANDS[key][0], at: STANDS[key][1] })));
 const risk = computed({ get: () => (STANDS[on.value] ? on.value : null), set: (key) => { on.value = key ?? 'all'; } });
+/** The day it runs out, said as such: beside it stands the day it has to be ordered by. */
+const runsOut = (row) => (row.depletion_date ? `${t('reorder.depletes')} ${formatDate(row.depletion_date, locale.value)}` : null);
 /** Of what is worth ordering now, the one that runs out first, by name. */
 const nearest = computed(() => {
     const [row] = rows.value.filter((one) => one.actionable && one.depletion_date).sort((a, b) => a.depletion_date.localeCompare(b.depletion_date));
 
-    return row ? { name: row.product, note: `${t('reorder.depletes')} ${formatDate(row.depletion_date, locale.value)}` } : null;
+    return row ? { name: row.product, note: runsOut(row) } : null;
 });
 const usual = computed(() => (rows.value.some((row) => row.risk === ORDINARY) ? ORDINARY : theUsual(rows.value.map((row) => row.risk))));
 const notes = computed(() => [
     usual.value ? t('enterprise.ground.usualRow', { label: t('reorder.riskLabel'), value: riskWord(usual.value) }) : null,
-    meta.value ? t('reorder.askedShort', { n: meta.value.products_asked }) : null,
+    meta.value ? tn('reorder.askedShort', meta.value.products_asked) : null,
     meta.value?.horizon ? t('reorder.horizon', { n: meta.value.horizon }) : null,
     t('reorder.watchListNote'),
 ]);
 
-/** What a row says beyond its name and its figure: its risk, where that is not the usual one, and by when it has to be ordered. */
-const standingOf = (row) => [row.risk === usual.value ? null : riskWord(row.risk), row.recommended_order_date && row.actionable ? orderBy(row) : null].filter(Boolean);
+/** What a row says beyond its name and its figure: its risk, where that is not the usual one. By when it has to be ordered stands beside the day it runs out. */
+const standingOf = (row) => [row.risk === usual.value ? null : { word: riskWord(row.risk), hue: STANDS[row.risk]?.[0] ?? 'amber' }].filter(Boolean);
 
 function bilingual(block) {
     if (!block) return null;
@@ -228,7 +230,8 @@ watch([on, only, () => filters.currency], () => {
                         <RowLine
                             :name="item.product"
                             :name-label="terminology.term('product', t('products.name'))"
-                            :when="item.depletion_date ? formatDate(item.depletion_date, locale) : null"
+                            :when="runsOut(item)"
+                            :also="item.recommended_order_date && item.actionable ? orderBy(item) : null"
                             :standing="standingOf(item)"
                             :figure-label="t('reorder.suggested')"
                         >

@@ -7,6 +7,7 @@
  */
 import { clockInView, formatDate, formatDateRange, formatDateTime, formatList, formatNumber, toApiDate } from './format.js';
 import { plainNumber } from './formFields.js';
+import { daysIn } from './intl.js';
 
 
 /** A `label` and `label_ar` pair in the reader's language, or the other one where only it exists. */
@@ -135,7 +136,7 @@ export function entryDates(record, kind, { t, locale }) {
 /* ── A moment, in the business's own zone ─────────────────────────────────────────────── */
 
 function offsetAt(instant, zone) {
-    const name = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' })
+    const name = daysIn('en-US', { timeZone: zone, timeZoneName: 'longOffset' })
         .formatToParts(instant).find((part) => part.type === 'timeZoneName')?.value ?? 'GMT';
 
     return name === 'GMT' ? '+00:00' : name.replace('GMT', '');
@@ -154,7 +155,7 @@ export function momentFrom(typed, zone = clockInView()) {
 export function momentToType(value, zone = clockInView()) {
     if (!value) return '';
 
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    const parts = Object.fromEntries(daysIn('en-CA', {
         timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     }).formatToParts(new Date(value)).map((part) => [part.type, part.value]));
 

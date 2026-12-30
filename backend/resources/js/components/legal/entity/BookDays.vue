@@ -35,5 +35,6 @@ const until = (to) => to && props.days.choose(props.atTheEnd ? { from: undefined
 <style scoped>
 .days { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-3); }
 .days > * { flex: 0 1 11rem; }
+@media (max-width: 899px) { .days > :not(.days__why) { flex: 1 1 9rem; min-width: 0; } }
 .days__why { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--danger-text); }
 </style>

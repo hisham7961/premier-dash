@@ -231,7 +231,9 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
             <Tile v-else-if="!second && !cost" :title="standing.word" hue="graphite"><p class="says">{{ standing.why }}</p></Tile>
           </template>
         </LeadArea>
-        <LeadArea v-else :label="t('legal.taxLedger.lead')" :period="filingPeriodLabel(period, t)" :statement="standing.word" :finding="standing.why" />
+        <LeadArea v-else :label="t('legal.taxLedger.lead')" :period="filingPeriodLabel(period, t)" :statement="standing.word" :finding="standing.why" nothing>
+          <template #begin><UiButton v-if="mayRecord" :loading="dialog.opening.value === 'pay'" @click="act.pay()">{{ t('legal.taxLedger.pay.record') }}</UiButton></template>
+        </LeadArea>
         <NoteLine v-if="first && (second || cost || nextDay)" marked :notes="[`${standing.word}. ${standing.why}`]" />
 
         <ListAndReading v-if="balances.length > 0" v-model:chosen="open" :items="balances" :told="[first?.id, second?.id]" :label="t('legal.taxLedger.balances.title')" :name-of="(row) => row.name">

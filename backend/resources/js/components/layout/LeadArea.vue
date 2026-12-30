@@ -21,6 +21,7 @@ import { RouterLink } from 'vue-router';
 import ChangeBadge from '../ChangeBadge.vue';
 import FigureText from '../ui/FigureText.vue';
 import Gripping from './Gripping.vue';
+import StateBlock from '../StateBlock.vue';
 import Tile from './Tile.vue';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { isAvailable, isRange, unavailableText } from '../../lib/metric.js';
@@ -34,6 +35,8 @@ const props = defineProps({
     kind: { type: String, default: 'money' },
     /** Words where the answer is no figure. */
     statement: { type: String, default: null },
+    /** The words are all there is to say, and nothing is drawn or stands beside them: `StateBlock` says them, with what `begin` holds to do about it. */
+    nothing: Boolean,
     /** What stands beside the figure: { key, label, metric, kind, tone?, to?, change? } or { key, label, text, isWord? }. Three or four. With `to` a count opens what it counted; `change` says how far it moved, as `ChangeBadge` takes it. */
     facts: { type: Array, default: () => [] },
     to: { type: [String, Object], default: null },
@@ -64,7 +67,8 @@ const whyNone = computed(() => {
 </script>
 
 <template>
-  <Gripping :form="form ?? 'plain'" :wide="form === 'bay' ? 4 : 7" :rows="rows" :reach="reach" :even="even" :beside-first="besideFirst" class="area" :class="{ 'area--across': across, 'area--alone': !$slots.beside, 'area--plain': !form, 'area--after': besideFirst }">
+  <StateBlock v-if="nothing" state="empty" leads :over="[label, period].filter(Boolean).join(' ')" :title="statement" :body="finding ?? ''" :retryable="false"><slot name="begin" /></StateBlock>
+  <Gripping v-else :form="form ?? 'plain'" :wide="form === 'bay' ? 4 : 7" :rows="rows" :reach="reach" :even="even" :beside-first="besideFirst" class="area" :class="{ 'area--across': across, 'area--alone': !$slots.beside, 'area--plain': !form, 'area--after': besideFirst }">
     <template #lead="{ grips }">
     <Tile class="area__lead" rank="lead" :title="label" :period="period" :to="to" :wide="12" :grips="grips">
       <template v-if="$slots.acts" #acts><slot name="acts" /></template>

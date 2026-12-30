@@ -321,6 +321,7 @@ watch(() => route.params.id, () => load());
                 <DataTable
                     v-if="tab === 'orders'"
                     :columns="orderColumns"
+                    short
                     :rows="customer.recent_orders ?? []"
                     :empty-text="t('customers.noDocuments')"
                     :row-to="orderRowTo"
@@ -354,6 +355,7 @@ watch(() => route.params.id, () => load());
                 <DataTable
                     v-else-if="tab === 'payments'"
                     :columns="paymentColumns"
+                    short
                     :rows="customer.recent_payments ?? []"
                     :empty-text="t('customers.noDocuments')"
                 >

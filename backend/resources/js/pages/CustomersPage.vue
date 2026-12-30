@@ -26,6 +26,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 import ColumnsMenu from '../components/records/ColumnsMenu.vue';
 import Lanes from '../components/records/Lanes.vue';
 import UiButton from '../components/UiButton.vue';
+import { useNarrow } from '../composables/useNarrow.js';
+import { inOneLine } from '../lib/bilingual.js';
 import OpenableName from '../components/OpenableName.vue';
 import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
@@ -249,6 +251,10 @@ const columns = computed(() => {
     return list;
 });
 const choice = useShownColumns('customers', columns, () => meta.value?.sort);
+/** On a phone the place stands under the name, where the table has a column for it; and a day without its heading would say nothing, so it waits in the row that is opened. */
+const isSmall = useNarrow('row');
+const across = computed(() => (isSmall.value ? choice.shown.value.filter(({ key }) => key !== 'city').map((one) => (one.key === 'last_order' ? { ...one, prose: true } : one)) : choice.shown.value));
+const underName = (row) => inOneLine([row.is_company ? null : t('customers.individual'), isSmall.value && choice.shown.value.some(({ key }) => key === 'city') ? row.city ?? row.country : null], locale.value) || null;
 
 /** DataTable sorts by column key; the API names two of them differently. */
 const SORT_KEYS = { balance: 'balance', last_order: 'last_order' };
@@ -356,7 +362,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                 the reader the opposite of the note above the table.
             -->
             <DataTable
-                :columns="choice.shown.value"
+                :columns="across"
                 :rows="rows"
                 :sort="meta?.ranking?.applied ?? meta?.sort"
                 :direction="meta?.direction"
@@ -372,7 +378,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                     <!-- dir="auto" because a Latin company name in an Arabic table otherwise
                          has its trailing punctuation moved to the other end: "AlNahda
                          Trading Co." renders as ".AlNahda Trading Co". -->
-                    <Party :name="row.name" hue="orchid" :round="!row.is_company" :under="row.is_company ? null : t('customers.individual')" />
+                    <Party :name="row.name" hue="orchid" :round="!row.is_company" :under="underName(row)" />
                 </template>
                 <template #cell-city="{ row }">{{ row.city ?? row.country ?? '—' }}</template>
                 <template #cell-orders="{ row }"><Tally :count="row.orders" hue="violet" /></template>
