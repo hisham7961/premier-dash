@@ -17,6 +17,7 @@
  *     recorded" rather than zero; an unknown capability reads "unknown" rather than no; a
  *     listed model reads "listed" rather than "available".
  */
+import WhoAnswers from '../../components/access/WhoAnswers.vue';
 import WayThrough from '../../components/access/WayThrough.vue';
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
@@ -24,17 +25,16 @@ import PageHeader from '../../components/PageHeader.vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
-import NothingYet from '../../components/legal/NothingYet.vue';
-import Sheet from '../../components/layout/Sheet.vue';
-import SheetPart from '../../components/layout/SheetPart.vue';
+import FoldedLines from '../../components/layout/FoldedLines.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
+import UiIcon from '../../components/UiIcon.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
 import ConversationsKept from '../../components/ConversationsKept.vue';
-import StateBlock from '../../components/StateBlock.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
 import { ai } from '../../api/endpoints.js';
 import { useAsk } from '../../composables/useAsk.js';
@@ -443,10 +443,16 @@ const profileSays = (profile) => said([
 /** What every purpose has in common is said once over them. */
 const allRouted = computed(() => (profiles.value.length > 1 && new Set(profiles.value.map(profileSays)).size === 1 ? profileSays(profiles.value[0]) : null));
 const profileLine = (profile) => {
-    const purpose = t(`ai.purpose.${profile.purpose}`, {}, profile.purpose);
+    // Its own name is needed only where two of them serve one purpose.
+    const isShared = profiles.value.filter((one) => one.purpose === profile.purpose).length > 1;
 
-    return said([profile.name && profile.name !== purpose ? profile.name : null, allRouted.value ? null : profileSays(profile)]);
+    return said([isShared ? profile.name : null, allRouted.value ? null : profileSays(profile)]);
 };
+
+/** The three columns of the drawing: what is asked, the models in the order they are asked in, and whose they are. */
+const asks = computed(() => profiles.value.map((row) => ({ key: row.key, row, isOff: !row.enabled, level: row.carries_up_to, order: (row.steps ?? []).map(({ ai_model_id: id }) => id) })));
+const answerers = computed(() => models.value.map((row) => ({ key: row.id, row, isOff: row.enabled === false, of: row.provider })));
+const owners = computed(() => providers.value.map((row) => ({ key: row.key, row, isOff: !row.enabled, level: row.approved_for, reaches: row.effective_ceiling })));
 
 /* ── What was spent ─────────────────────────────────────────────────────────────────────── */
 
@@ -469,8 +475,7 @@ onMounted(async () => {
     <PageBody>
         <PageHeader :title="t('ai.title')" />
 
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
-        <StateBlock v-else-if="!picture" state="loading" :rows="5" />
+        <PageComing v-if="blocked || !picture" :state="blocked ? state : 'loading'" form="step" :wide="8" @retry="load" />
 
         <template v-else>
             <div class="first">
@@ -494,7 +499,7 @@ onMounted(async () => {
                 </Tile>
 
                 <Tile :title="t('ai.budgets.title')" :period="tightest ? budgetName(tightest) : null">
-                    <template #acts><UiButton size="sm" @click="editBudget(tightest)">{{ t(tightest ? 'app.edit' : 'app.add') }}</UiButton></template>
+                    <template #acts><UiButton v-if="tightest" size="sm" :aria-label="`${t('app.edit')}: ${budgetName(tightest)}`" @click="editBudget(tightest)">{{ t('app.edit') }}</UiButton><UiButton size="sm" variant="ghost" :aria-label="`${t('app.add')}: ${t('ai.budgets.title')}`" @click="editBudget(null)">{{ t('app.add') }}</UiButton></template>
                     <p v-if="!tightest">{{ t('ai.budgets.empty') }}</p>
                     <template v-else>
                         <p class="lead"><bdi dir="ltr" class="num">{{ usd(tightest.committed) }}</bdi><span class="lead__of">{{ t('ai.budgets.of', { limit: usd(tightest.limit) }) }}</span></p>
@@ -502,91 +507,69 @@ onMounted(async () => {
                         <p>{{ t('ai.budgets.remaining') }} <bdi dir="ltr">{{ usd(tightest.remaining) }}</bdi></p>
                         <p v-if="isSpent(tightest) || tightest.warn" class="bad">{{ t(isSpent(tightest) ? 'ai.budgets.spent' : 'ai.budgets.nearLimit') }}</p>
                         <p v-if="tightest.unmeasured !== '0.000000'" class="quiet">{{ t('ai.budgets.unmeasured') }} <bdi dir="ltr">{{ usd(tightest.unmeasured) }}</bdi>. {{ t('ai.budgets.unmeasuredHint') }}</p>
+                        <!-- The other limits, a line each: the one closest to its end is told above. -->
+                        <ul v-if="budgets.length > 1" class="limits">
+                            <li v-for="budget in budgets.filter((one) => one !== tightest)" :key="`${budget.scope}-${budget.period}`">
+                                <p>{{ budgetName(budget) }}<span class="quiet"><bdi dir="ltr">{{ usd(budget.committed) }}</bdi> {{ t('ai.budgets.of', { limit: usd(budget.limit) }) }}</span><span v-if="isSpent(budget) || budget.warn" class="quiet bad">{{ t(isSpent(budget) ? 'ai.budgets.spent' : 'ai.budgets.nearLimit') }}</span></p>
+                                <UiButton size="sm" :aria-label="`${t('app.edit')}: ${budgetName(budget)}`" @click="editBudget(budget)">{{ t('app.edit') }}</UiButton>
+                            </li>
+                        </ul>
                     </template>
                 </Tile>
             </div>
 
-            <Sheet :title="t('ai.whoAnswers')">
-                <SheetPart beside :title="t('ai.providers.title')">
-                    <NothingYet v-if="!providers.length" :text="t('ai.providers.empty')" />
-                    <ul v-else class="rows">
-                        <li v-for="provider in providers" :key="provider.key">
-                            <div>
-                                <p class="rows__name"><bdi>{{ provider.name }}</bdi></p>
-                                <p class="quiet"><bdi dir="ltr">{{ provider.kind }}</bdi>. {{ tn('ai.profiles.modelCount', provider.models ?? 0) }}</p>
-                                <p class="quiet" :class="{ bad: provider.enabled && provider.approved_for_nothing }">{{ providerSays(provider) }}</p>
-                            </div>
-                            <UiButton size="sm" :aria-label="`${t('app.edit')}: ${provider.name}`" @click="editProvider(provider)">{{ t('app.edit') }}</UiButton>
-                        </li>
-                    </ul>
-                    <UiButton class="add" size="sm" @click="editProvider(null)">{{ t('ai.providers.add') }}</UiButton>
-                </SheetPart>
+            <Tile :title="t('ai.whoAnswers')" :wide="12">
+                <p v-if="allRouted" class="rows__all">{{ allRouted }}</p>
+                <WhoAnswers :asks="asks" :models="answerers" :providers="owners" :words="{ ask: t('ai.profiles.title'), model: t('ai.models.title'), provider: t('ai.providers.title'), first: t('ai.profiles.first'), later: t('ai.profiles.later') }">
+                    <template #ask="{ one: { row } }">
+                        <div class="node">
+                            <button type="button" :aria-label="`${t('app.edit')}: ${row.name}, ${t(`ai.purpose.${row.purpose}`, {}, row.purpose)}`" @click="editProfile(row)">{{ t(`ai.purpose.${row.purpose}`, {}, row.purpose) }}<UiIcon name="chevron" :size="16" /></button><span v-if="profileLine(row)" class="quiet">{{ profileLine(row) }}</span>
+                        </div>
+                    </template>
+                    <template #model="{ one: { row } }">
+                        <div class="node">
+                            <button type="button" :aria-label="`${t('app.edit')}: ${row.gateway_name}`" @click="editModel(row)"><bdi dir="ltr">{{ row.gateway_name }}</bdi><UiIcon name="chevron" :size="16" /></button><span v-if="modelCan(row)" class="quiet">{{ modelCan(row) }}</span><span v-if="modelStands(row)" class="quiet bad">{{ modelStands(row) }}</span>
+                        </div>
+                        <UiButton class="node__act" size="sm" :aria-label="`${t('ai.models.verify')}: ${row.gateway_name}`" :disabled="!row.id || busy" @click="askToVerify(row)">{{ t('ai.models.verify') }}</UiButton>
+                    </template>
+                    <template #provider="{ one: { row } }">
+                        <div class="node">
+                            <button type="button" :aria-label="`${t('app.edit')}: ${row.name}`" @click="editProvider(row)"><bdi>{{ row.name }}</bdi><UiIcon name="chevron" :size="16" /></button><span class="quiet"><bdi dir="ltr">{{ row.kind }}</bdi>. {{ tn('ai.profiles.modelCount', row.models ?? 0) }}</span><span class="quiet" :class="{ bad: row.enabled && row.approved_for_nothing }">{{ providerSays(row) }}</span>
+                        </div>
+                    </template>
+                    <template #ask-foot>
+                        <p v-if="!profiles.length" class="quiet">{{ t('ai.profiles.empty') }}</p>
+                        <UiButton size="sm" :disabled="!models.length" @click="editProfile(null)">{{ t('ai.profiles.add') }}</UiButton>
+                        <p class="quiet">{{ t('ai.profiles.orderHint') }}</p>
+                    </template>
+                    <template #model-foot>
+                        <p v-if="!models.length" class="quiet">{{ t('ai.models.empty') }}</p>
+                        <UiField :label="t('ai.models.readOf')" :hint="t('ai.models.discoverNote')" for-id="ai-read-of">
+                            <div class="read"><UiSelect id="ai-read-of" v-model="discoverFor" class="read__of" :options="providerOptions" :placeholder="t('ai.models.readOfWhich')" :disabled="!providers.length" />
+                            <UiButton :disabled="!discoverFor || busy || !gateway.configured" @click="discover">{{ t('ai.models.discover') }}</UiButton></div>
+                        </UiField>
+                    </template>
+                    <template #provider-foot>
+                        <p v-if="!providers.length" class="quiet">{{ t('ai.providers.empty') }}</p>
+                        <UiButton size="sm" @click="editProvider(null)">{{ t('ai.providers.add') }}</UiButton>
+                    </template>
+                </WhoAnswers>
+            </Tile>
 
-                <SheetPart beside :title="t('ai.models.title')" :note="t('ai.models.discoverNote')">
-                    <NothingYet v-if="!models.length" :text="t('ai.models.empty')" />
-                    <ul v-else class="rows">
-                        <li v-for="model in models" :key="model.gateway_name">
-                            <div>
-                                <p class="rows__name"><bdi dir="ltr">{{ model.gateway_name }}</bdi></p>
-                                <p class="quiet"><bdi dir="ltr">{{ model.provider ?? '—' }}</bdi>. {{ modelCan(model) }}</p>
-                                <p v-if="modelStands(model)" class="quiet bad">{{ modelStands(model) }}</p>
-                            </div>
-                            <div class="rows__acts">
-                                <UiButton size="sm" :aria-label="`${t('app.edit')}: ${model.gateway_name}`" @click="editModel(model)">{{ t('app.edit') }}</UiButton>
-                                <UiButton size="sm" variant="ghost" :aria-label="`${t('ai.models.verify')}: ${model.gateway_name}`" :disabled="!model.id || busy" @click="askToVerify(model)">{{ t('ai.models.verify') }}</UiButton>
-                            </div>
-                        </li>
-                    </ul>
-                    <div class="add read">
-                        <UiSelect v-model="discoverFor" class="read__of" :aria-label="t('ai.providers.title')" :options="providerOptions" :placeholder="t('ai.providers.title')" :disabled="!providers.length" />
-                        <UiButton :disabled="!discoverFor || busy || !gateway.configured" @click="discover">{{ t('ai.models.discover') }}</UiButton>
+            <!-- What is decided once: a line each with what holds now, and the way in is open until it is set up. -->
+            <Tile :title="t('ai.rules')" :wide="12">
+            <FoldedLines class="settled">
+                <FoldedPart :label="t('ai.privacy.title')" :says="`${t(privacy.protected ? 'ai.privacy.protected' : 'ai.privacy.approved')}. ${t('ai.privacy.hostedCeiling')}: ${classification(privacy.hosted_ceiling)}`">
+                    <div class="now">
+                        <p>{{ privacy.explained }}</p>
+                        <p v-if="!privacy.protected" class="bad">{{ t('ai.privacy.approvedWarning') }}</p>
+                        <!-- One act, the one that would change it: widening asks once, going back to protected does not. -->
+                        <UiButton v-if="privacy.protected" size="sm" :disabled="busy" @click="savePrivacy('approved')">{{ t('ai.privacy.approve') }}</UiButton>
+                        <UiButton v-else variant="primary" :disabled="busy" @click="savePrivacy('protected')">{{ t('ai.privacy.protected') }}</UiButton>
                     </div>
-                </SheetPart>
-
-                <SheetPart beside :title="t('ai.profiles.title')" :note="t('ai.profiles.orderHint')">
-                    <NothingYet v-if="!profiles.length" :text="t('ai.profiles.empty')" />
-                    <p v-if="allRouted" class="rows__all">{{ allRouted }}</p>
-                    <ul v-if="profiles.length" class="rows">
-                        <li v-for="profile in profiles" :key="profile.key">
-                            <div>
-                                <p class="rows__name">{{ t(`ai.purpose.${profile.purpose}`, {}, profile.purpose) }}</p>
-                                <p v-if="profileLine(profile)" class="quiet">{{ profileLine(profile) }}</p>
-                            </div>
-                            <UiButton size="sm" :aria-label="`${t('app.edit')}: ${profile.name}, ${t(`ai.purpose.${profile.purpose}`, {}, profile.purpose)}`" @click="editProfile(profile)">{{ t('app.edit') }}</UiButton>
-                        </li>
-                    </ul>
-                    <UiButton class="add" size="sm" :disabled="!models.length" @click="editProfile(null)">{{ t('ai.profiles.add') }}</UiButton>
-                </SheetPart>
-            </Sheet>
-
-            <Sheet :title="t('ai.rules')">
-                <SheetPart beside :title="t('ai.privacy.title')">
-                    <p class="now">{{ t(privacy.protected ? 'ai.privacy.protected' : 'ai.privacy.approved') }}</p>
-                    <p>{{ privacy.explained }}</p>
-                    <p class="quiet">{{ t('ai.privacy.hostedCeiling') }}: {{ classification(privacy.hosted_ceiling) }}</p>
-                    <p v-if="!privacy.protected" class="bad">{{ t('ai.privacy.approvedWarning') }}</p>
-                    <!-- One act, the one that would change it: widening asks once, going back to protected does not. -->
-                    <UiButton v-if="privacy.protected" class="add" size="sm" :disabled="busy" @click="savePrivacy('approved')">{{ t('ai.privacy.approve') }}</UiButton>
-                    <UiButton v-else class="add" variant="primary" :disabled="busy" @click="savePrivacy('protected')">{{ t('ai.privacy.protected') }}</UiButton>
-                </SheetPart>
+                </FoldedPart>
                 <ConversationsKept />
-                <SheetPart v-if="budgets.length" beside :title="t('ai.budgets.title')">
-                    <ul class="rows">
-                        <li v-for="budget in budgets" :key="`${budget.scope}-${budget.period}`">
-                            <div>
-                                <p class="rows__name">{{ budgetName(budget) }}</p>
-                                <p class="quiet">{{ t('ai.budgets.committed') }} <bdi dir="ltr">{{ usd(budget.committed) }}</bdi> {{ t('ai.budgets.of', { limit: usd(budget.limit) }) }}</p>
-                                <p v-if="isSpent(budget) || budget.warn" class="quiet bad">{{ t(isSpent(budget) ? 'ai.budgets.spent' : 'ai.budgets.nearLimit') }}</p>
-                            </div>
-                            <UiButton size="sm" :aria-label="`${t('app.edit')}: ${budgetName(budget)}`" @click="editBudget(budget)">{{ t('app.edit') }}</UiButton>
-                        </li>
-                    </ul>
-                    <UiButton class="add" size="sm" @click="editBudget(null)">{{ t('app.add') }}</UiButton>
-                </SheetPart>
-            </Sheet>
-
-            <!-- Written once: open until it is set up, one line from then on. -->
-            <FoldedPart :label="t('ai.gateway.title')" :says="gateway.configured ? `${gateway.address}. ${t(gateway.key ? 'ai.gateway.keySaved' : 'ai.gateway.keyMissing')}` : t('ai.gateway.notConfigured')" :open="!gateway.configured">
+                <FoldedPart :label="t('ai.gateway.title')" :says="gateway.configured ? `${gateway.address}. ${t(gateway.key ? 'ai.gateway.keySaved' : 'ai.gateway.keyMissing')}` : t('ai.gateway.notConfigured')" :open="!gateway.configured">
                 <form class="form" @submit.prevent="saveGateway">
                     <UiField :label="t('ai.gateway.address')" :hint="t('ai.gateway.addressHint')" :error="errors.url" for-id="ai-url" required>
                         <UiInput id="ai-url" v-model="form.url" dir="ltr" placeholder="http://litellm:4000" :invalid="Boolean(errors.url)" />
@@ -605,7 +588,9 @@ onMounted(async () => {
                     <p v-if="errors._" class="bad" role="alert">{{ errors._ }}</p>
                     <div><UiButton variant="primary" type="submit" :loading="busy">{{ t('app.save') }}</UiButton></div>
                 </form>
-            </FoldedPart>
+                </FoldedPart>
+            </FoldedLines>
+            </Tile>
         </template>
 
         <!--
@@ -734,27 +719,36 @@ onMounted(async () => {
 <style scoped>
 .first { display: grid; gap: var(--space-2); }
 .first > :deep(*) { grid-column: auto; }
-@media (min-width: 1100px) { .first { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } .first > .first__state { grid-row: span 2; } }
+@media (min-width: 1100px) { .first { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } .first > .first__state, .first > :nth-child(2):last-child { grid-row: span 2; } }
+.first :deep(.tile__foot) .quiet { margin-block-start: var(--space-2); }
 .first .first__way { gap: var(--space-3); margin-block: var(--space-6) var(--space-4); }
 .first .lead.lead--state { font-size: var(--type-6); font-weight: var(--weight-lead); }
 .first p { margin: 0; line-height: var(--leading-body); }
 .first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
 .lead__of { font-size: var(--type-2); font-weight: 400; color: var(--text-3); }
-.way, .rows, .order { margin: 0; padding: 0; list-style: none; }
+.way, .order { margin: 0; padding: 0; list-style: none; }
 .way { display: grid; gap: var(--space-2); font-weight: 500; line-height: var(--leading-body); }
 .bar { margin-block: var(--space-3) var(--space-2); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .bad, .quiet.bad { color: var(--warning-text); }
-.now { margin: 0; font-weight: 500; }
-.now ~ p { margin: var(--space-1) 0 0; max-width: 46rem; line-height: var(--leading-body); }
-.rows { display: grid; gap: var(--space-4); }
-.rows li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
-.rows p { margin: 0; overflow-wrap: anywhere; }
-.rows__all { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
+.now { display: grid; justify-items: start; gap: var(--space-3); max-width: 46rem; line-height: var(--leading-body); }
+.now p { margin: 0; }
+.node { display: grid; justify-items: start; gap: var(--space-1); min-inline-size: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.node button { display: flex; align-items: center; gap: var(--space-2); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: var(--weight-name); text-align: start; cursor: pointer; }
+.node button :deep(svg) { flex: none; color: var(--text-3); }
+html[dir='rtl'] .node button :deep(svg) { transform: scaleX(-1); }
+/* The whole of a node is the press. */
+.node button::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }
+.node button:hover::after { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.node button:focus-visible { outline: none; }
+.node button:focus-visible::after { outline: 2px solid var(--text); }
+.node__act { position: relative; z-index: 1; grid-column: 1; justify-self: start; }
+.settled :deep(.fold--part) { background: none; }
+.limits { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.limits li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.limits .quiet { display: block; }
+.rows__all { margin: 0 0 var(--space-4); line-height: var(--leading-body); color: var(--text-2); }
 .first .way__note { margin-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
-.rows__name { font-weight: 500; line-height: var(--leading-body); }
-.rows__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
-.add { margin-block-start: var(--space-4); }
 .read { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .read__of { width: auto; min-width: 180px; }
 .form { display: grid; gap: var(--space-4); max-width: 560px; }

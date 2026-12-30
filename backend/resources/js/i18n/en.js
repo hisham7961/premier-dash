@@ -14035,6 +14035,8 @@ export default {
             unknown: 'Unknown',
             costIn: 'Input, per million tokens (USD)',
             costOut: 'Output, per million tokens (USD)',
+            readOf: 'Read the names of a provider',
+            readOfWhich: 'Choose a provider',
             discover: 'Read the gateway’s catalogue',
             discoverNote: 'Records the names the gateway lists. A catalogue entry is a claim by a provider, not evidence that a model works.',
             discovered: 'Listed {listed}, added {added}.',
@@ -14051,6 +14053,8 @@ export default {
             newHint: 'The name as the gateway knows it. It does not change after saving.',
         },
         profiles: {
+            first: 'Asked first',
+            later: 'Asked where the first may not or cannot answer',
             title: 'Routing',
             add: 'Add a profile',
             purpose: 'Used for',
@@ -16027,6 +16031,8 @@ export default {
         errors: {
             // Whether the legal work itself is running, above what broke.
             legalWork: {
+                limit: 'Limit {from}',
+                who: 'What each one counts, and who is told',
                 under: { one: 'One is under its limit', other: '{n} are under their limit' },
                 reached: 'kinds of legal work have reached their limit',
                 title: 'Legal work',
@@ -16043,6 +16049,11 @@ export default {
                 times: { one: 'Once', other: '{n} times' },
                 last: 'Last on {when}',
             },
+            times: { one: 'Once', other: '{n} times' },
+            noneOpen: 'Nothing is broken. What breaks on the web, on the phones or in the background comes here by itself.',
+            undrawn: { one: 'One more stands in the list.', other: '{count} more stand in the list.' },
+            lives: { wide: 'Reached several people', one: 'One person or none known', held: 'Acknowledged', now: 'Now', since: 'From {from} to {to}' },
+            back: { fixed: 'Declared fixed on {day}', again: 'back on {day}', more: { one: 'One more came back.', other: '{count} more came back.' } },
             title: 'Errors',
             frame: 'Place in the code',
             movedBy: 'State last changed by',
