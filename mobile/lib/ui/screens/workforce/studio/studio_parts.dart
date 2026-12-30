@@ -11,11 +11,11 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice, FormStep;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
+import '../academy/academy_words.dart' show Quiet;
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/words.dart' show countOf;
 import '../parts/asking.dart';
-import '../parts/who.dart' show WhoLine;
 import '../workforce_links.dart';
 import 'step_asks.dart';
 import '../parts/ways_out.dart';
@@ -81,7 +81,7 @@ class SaysPart extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
+    spacing: Space.three,
     children: [
       for (final line in listOf(mapOf(says)[Strings.of(context).isArabic ? 'ar' : 'en']))
         ProseText('$line'),
@@ -119,9 +119,10 @@ class MarkedLine extends StatelessWidget {
   );
 }
 
-/// What a role needs and how it stands here: what is there, what lacks, and what this reader may not look up.
+/// What a role needs and how it stands here: whether all of it is there, and by name what lacks or what this reader may
+/// not look up. What is there needs no line of its own.
 class RoleStands extends StatelessWidget {
-  const RoleStands(this.role, {super.key, this.tap});
+  const RoleStands(this.role, {super.key, this.tap, this.isTold = true});
 
   /// The way to where something its skills need is given.
   final VoidCallback? Function(String? link)? tap;
@@ -129,36 +130,69 @@ class RoleStands extends StatelessWidget {
   /// `role` of a beginning or of a builder, `here` of a role.
   final Json role;
 
+  /// The first sentence, where the piece it stands on does not say it already.
+  final bool isTold;
+
+  /// Nothing it needs lacks here, as far as this reader may know.
+  static bool isWhole(Json role) =>
+      role['fits'] != false &&
+      rowsOf(role['needs']).every((one) => one['there'] == true) &&
+      rowsOf(mapOf(role['skills'])['not_ready']).isEmpty;
+
+  static bool lacks(Json role) =>
+      role['fits'] == false ||
+      rowsOf(role['needs']).any((one) => one['there'] == false) ||
+      rowsOf(mapOf(role['skills'])['not_ready']).isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     String word(String key, [Map<String, Object?>? args]) => studioSay(strings, 'role.$key', args);
-    Widget line(Object? there, String words) => switch (there) {
-      true => MarkedLine(Signs.check, words, color: colors.positive),
-      false => MarkedLine(Signs.close, words, color: colors.warning),
-      _ => MarkedLine(Signs.remove, words),
-    };
-    final skills = mapOf(role['skills']);
+    Widget line(bool? there, String words) => MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.two,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: UprightIcon(
+              switch (there) {
+                true => Signs.check,
+                false => Signs.close,
+                _ => Signs.remove,
+              },
+              size: 18,
+              color: there == null ? context.shades.text2 : null,
+            ),
+          ),
+          Expanded(child: ProseText(words)),
+        ],
+      ),
+    );
+    final (needs, skills) = (rowsOf(role['needs']), mapOf(role['skills']));
     final notReady = rowsOf(skills['not_ready']);
+    final there = [
+      for (final one in needs)
+        if (one['there'] == true) ownWords(strings, one) ?? '',
+    ];
+    final whole = [
+      if (role['fits'] == true) word('fits'),
+      if (there.isNotEmpty) word('there', {'name': there.join(strings.isArabic ? '، ' : ', ')}),
+      if ((skills['of'] as num? ?? 0) > 0 && notReady.isEmpty) word('allReady'),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: Space.two,
       children: [
-        if (role['fits'] case final bool fits) line(fits, word(fits ? 'fits' : 'doesNotFit')),
-        for (final one in rowsOf(role['needs']))
-          line(
-            one['there'],
-            word(
-              switch (one['there']) {
-                true => 'there',
-                false => 'lacks',
-                _ => 'notKnown',
-              },
-              {'name': ownWords(strings, one)},
+        if (isTold && isWhole(role)) line(true, strings('workforce.phone.studio.allHere')),
+        if (role['fits'] == false) line(false, word('doesNotFit')),
+        for (final one in needs)
+          if (one['there'] != true)
+            line(
+              one['there'] as bool?,
+              word(one['there'] == false ? 'lacks' : 'notKnown', {'name': ownWords(strings, one)}),
             ),
-          ),
         for (final one in notReady)
           line(
             false,
@@ -169,7 +203,7 @@ class RoleStands extends StatelessWidget {
           ),
         if (tap case final tap?)
           WaysOut([for (final one in notReady) ...rowsOf(one['ways'])], tap: tap, onlyTheWay: true),
-        if ((skills['of'] as num? ?? 0) > 0 && notReady.isEmpty) line(true, word('allReady')),
+        if (whole.isNotEmpty) Quiet(whole.map((one) => '$one.').join(' ')),
       ],
     );
   }
@@ -389,29 +423,3 @@ Widget linesCard(String title, List<Widget> children, {String? subtitle}) => Sec
 /// A fact with its value, or nothing where nothing is said.
 Widget? factOr(String label, String? value) =>
     value == null || value.isEmpty ? null : FactRow(label, value: value);
-
-/// Somebody as a row of a list, the whole of which leads to them.
-class WhoRow extends StatelessWidget {
-  const WhoRow(this.who, {super.key, this.beneath, this.onTap});
-
-  final Json who;
-  final Widget? beneath;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final line = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: WhoLine(who, size: 44, beneath: beneath),
-    );
-
-    return onTap == null
-        ? line
-        : MergeSemantics(
-            child: Semantics(
-              button: true,
-              child: InkWell(onTap: onTap, child: line),
-            ),
-          );
-  }
-}

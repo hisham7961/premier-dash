@@ -4,23 +4,23 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 201 | 890 | 453 |
-| A flow in bands (`flow`) | 44 | 1378 | 769 |
+| Ruled paper (`paper`) | 201 | 894 | 457 |
+| A flow in bands (`flow`) | 44 | 1379 | 770 |
 | A heading that states the finding (`finding`) | 72 | 129 | 84 |
-| Any of the three | 317 | 1664 of 3604 | 856 |
+| Any of the three | 317 | 1668 of 3606 | 860 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1051 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (305 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (305 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (306 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (306 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (205 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (165 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (109 lines)
 - paper, `components/layout/NeedsYou.vue:109`: .needs__others li + li has a line of its own (96 lines)
-- paper, `kit/rows.dart:147`: a line between one row and the next (80 lines)
+- paper, `kit/rows.dart:147`: a line between one row and the next (84 lines)
 - paper, `screens/legal/paper_pieces.dart:638`: a line between one row and the next (61 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
@@ -100,8 +100,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/brand.dart:92`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (305 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (305 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (306 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (306 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:413`: a shape with edges that curve (1 lines)
@@ -704,7 +704,7 @@ Built of the new parts, and not finished:
 
 And 108 that wait for their redesign.
 
-## AI workforce and virtual office (148 of 265 lines)
+## AI workforce and virtual office (152 of 267 lines)
 
 Built of the new parts, and not finished:
 
@@ -776,6 +776,9 @@ Built of the new parts, and not finished:
 - `phone:PreviewScreen`: paper ×1; first kit/rows.dart:147
 - `phone:StepScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:StudioScreen`: paper ×1; first kit/rows.dart:147
+- `phone:TemplatesScreen`: paper ×1; first kit/rows.dart:147
+- `phone:TemplateScreen`: paper ×1, flow ×2; first kit/rows.dart:147
+- `phone:workforce/studio/VersionScreen`: paper ×1; first kit/rows.dart:147
 - `phonesheet:legal.view.everything@led_list`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:WentStrip`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:AddedByOffice`: paper ×1; first kit/rows.dart:147
@@ -787,6 +790,7 @@ Built of the new parts, and not finished:
 - `phonepart:BookShelf`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:TakesAndGives`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
+- `phonepart:StepsCard`: paper ×1; first kit/rows.dart:147
 
 And 69 that wait for their redesign.
 

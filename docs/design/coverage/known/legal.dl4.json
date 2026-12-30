@@ -838,6 +838,181 @@
    "page": "^legal\\.product-recall$",
    "what": "^\"(سحب|Withdraw|Take back)\" is \"(سحب|Withdraw|Take back): ",
    "why": "The press that takes a draft back now says which draft it is for, whom it speaks to and in which language, so that several of them are told apart by ear."
+  },
+  {
+   "page": "^legal\\.(products|cross-border|engagements|portal(\\.(papers|requests|log|reviews))?)$",
+   "what": "^PUT /companies/selection sends \\{\"companies\":\\[1\\]\\} and sent \\{\"companies\":\\[1,2,3\\]\\}$",
+   "why": "The companies are chosen in the bar of the frame, which sends what is ticked there; the tour ticked one of them where it had ticked all three before."
+  },
+  {
+   "page": "^legal\\.products$",
+   "what": "^GET /legal/modules\\?companies\\[\\]=1&companies\\[\\]=2&companies\\[\\]=3, by a press$",
+   "why": "The parts of the centre are asked for by the page of its settings, one press away in the frame; the list of the products never asked for them."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "^POST /legal/(products/1/(claims|formulations)|product-adverse-events|product-recalls)\\?companies\\[\\]=\\d with ",
+   "why": "The four windows were opened by hand on product 1 from the lines of what is not recorded yet and have every box; the house is the first of them and has to be chosen before the window is sent, and the kind of a recall is a card."
+  },
+  {
+   "page": "^legal\\.product$",
+   "what": "^(field: )?\"الدفعة\" \\(text\\)",
+   "after": "تسجيل بلاغ",
+   "why": "The batch may be left empty and stands behind the last line of the window of a report, which names it with who was harmed, who told and how to reach them."
+  },
+  {
+   "page": "^legal\\.product-parties$",
+   "what": "^POST /legal/entities/1/product-parties\\?companies\\[\\]=1 with ",
+   "why": "A party is recorded from the button over the parties, in the same window with house, name, country and number; opened by hand, and sent once a house is chosen."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^\"(بلاغات الضرر|Reports of harm)\" to /legal/products/reports$",
+   "why": "It stood twice, as the way back and as one of the lists of products; the way back over the first piece leads there and keeps the house that was chosen."
+  },
+  {
+   "page": "^legal\\.product-recalls$",
+   "what": "^\"Status\" (\\(button\\)$|is \"Compliance status\" now$)",
+   "why": "The head of a column that sorted the recalls by their state is called How far it came and stands over the drawing of the ways; the other is a page of the centre in the row of the frame and has nothing to do with it."
+  },
+  {
+   "page": "^legal\\.product-recalls$",
+   "what": "^\"a row\" to /legal/products/recalls/1\\?back=",
+   "why": "A recall opens by its name over its way, a link that says what it opens, and no longer by a press anywhere on the row."
+  },
+  {
+   "page": "^legal\\.expansion$",
+   "what": "^\"a row\" to /legal/expansion/4\\?back=",
+   "why": "A study opens by its question, which is the link in the drawing of the studies and their places; a row round it is not needed."
+  },
+  {
+   "page": "^legal\\.advisors?$",
+   "what": "^\"a row\" to /legal/advisors/(20|2/engagements/30)\\?back=",
+   "why": "The name beside the bar of days is the link to the same page; the whole row was one before and was called by nothing."
+  },
+  {
+   "page": "^legal\\.engagements$",
+   "what": "^\"a row\" to /legal/advisors/3/engagements/29\\?back=",
+   "why": "The name of the adviser in the register opens the engagement; the row itself is no link any more."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^GET /legal/entities/2/engagements/30\\?companies\\[\\]=2, by a press$",
+   "why": "It is asked by the page of that engagement, which opens from its name; before, a press on the row did."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^POST /legal/advisors/21/(invitation|invitation/withdrawal|credentials)\\?companies\\[\\]=1 with ",
+   "why": "The link, the end of the invitation and the record of a profession are asked for from the way of the account and the piece of the standings; the windows were opened by hand on adviser 21 and hold what they held."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^يتوقف فوراً الرابط الذي سُلّم إلى Example Customs Adviser\\.",
+   "after": "^سحب الدعوة$",
+   "why": "The window that ends an invitation says this very sentence under the name of the adviser and the day until which the link works; read there by hand."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^(اختر|\"المجال \\*\" \\(choice\\))$",
+   "after": "^تسجيل صفة مهنية$",
+   "why": "The field of the profession is the first box of that window, with its five choices; seen by hand on adviser 21."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^\"سحب الدعوة\"(, 2 times before and 1 now)?$",
+   "why": "One stands on the way of the account and one in the window it opens, which the tour did not open this time; opened by hand, it has its button."
+  },
+  {
+   "page": "^legal\\.engagements$",
+   "what": "^(يبقى محجوباً في كل ما اختير أعلاه، ما لم يُختر هنا\\.|يحدد هذا هل يُسلَّم الملف\\. أما ما يُقرأ على الشاشة فيمكن تصويره في الحالين\\.|\"(أرقام الحسابات|الرواتب|الملّاك وغيرهم من الأشخاص المسمَّين|الأوراق السرّية)[^\"]*\" \\(checkbox\\)|\"النسخ\" \\(choice\\))$",
+   "after": "^تكليف مستشار$",
+   "why": "What stays closed and whether copies may be taken lie behind one line of the window, which says what is closed now; read there by hand with the four kinds, both hints and the choice."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^الغرض$",
+   "under": "^التكليف$",
+   "why": "What the engagement is for is the sentence right under the days that are left, and is known for that without a name."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^اكتب حرفين على الأقل من اسمه\\.$",
+   "after": "^إسناد سجلات$",
+   "why": "The hint belongs to the search for the record, which comes once the kind has been chosen; chosen by hand on engagement 27, it stands under that box."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^PATCH /legal/packs/147/versions/39\\?companies\\[\\]=1 with ",
+   "why": "The window that puts a version right was opened by hand from the piece of that version and has its name, its three days and both texts; its name has to be there before it is sent."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^اسم قصير للإقرار، مثل quarterly_vat_return\\.$",
+   "after": "^قل إن قاعدتين واجب واحد$",
+   "why": "The hint says now that small Latin letters without spaces are wanted and gives the same example, for a name of any other shape is refused."
+  },
+  {
+   "page": "^legal\\.portal(\\.(papers|reports|requests))?$",
+   "what": "^POST /legal/entities/3/engagements\\?companies\\[\\]=1 with \\{\"adviser_id\":\"20\"",
+   "why": "The owner is led from the room of the adviser to the register, where a new engagement is asked for in the window opened by hand here; it goes to the same address."
+  },
+  {
+   "page": "^legal\\.portal(\\.review)?$",
+   "what": "^POST /legal/portal/entities/1/requests sends \\{\"asked_of\":\"1\",\"closing_period_id\":\"2\"",
+   "why": "The adviser asks the business in the same window with the same boxes; it is tied to a record where it is opened from one, and the tour opened it at another record or at none."
+  },
+  {
+   "page": "^legal\\.portal\\.requests$",
+   "what": "^Waiting for the business$",
+   "why": "The piece that holds these requests is called Waits for the business, so a request in it does not say it again beside its days."
+  },
+  {
+   "page": "^legal\\.crossing-document$",
+   "what": "^(املأ المعلوم واترك الباقي فارغاً\\. يبقى الفارغ غير معلوم ولا يُخمَّن\\.|كرقم الترخيص\\. اتركه فارغاً إن لم يراجعه أحد، ولن تقرأه أي قاعدة حتى يُراجَع\\.|اختر|\"حفظ\" \\(button\\)|\"(ما الذي ينتقل|العميل منشأة|بلد (المورّد|العميل|التخزين|الإرسال|الوصول))\" \\(choice\\)|\"رُوجِع على\" \\(text\\))$",
+   "after": "^وصفه$",
+   "why": "The window opens from the lime piece of the page and was read there by hand on document 1076: seven choices, what it was checked against, both hints and the button."
+  },
+  {
+   "page": "^legal\\.crossing-document$",
+   "what": "^(تحديد نوعه|اذكر سند الاختيار\\. يمكن تسجيل تصنيف بلا نص معتمد، ويظهر أنه بلا سند\\.|لا تظهر إلا النصوص التي قبلها مراجع\\.|\"للضريبة والجمارك \\*\" \\(choice\\)|\"منذ \\*\" \\(date\\)|\"السند \\*\" \\(long text\\)|\"النص المعتمد\" \\(search\\))$",
+   "after": "^تصنيف$",
+   "why": "Each product of the paper has its own press for this window, which names the product; opened by hand it holds the class, its day, its ground and the search for the text."
+  },
+  {
+   "page": "^legal\\.crossing-document$",
+   "what": "^POST /legal/entities/1/crossings/documents/1076/determination\\?companies\\[\\]=1 with \\{\\}$",
+   "why": "The rules are asked from the button in the row of the frame while the paper still waits to be described, and from the lime piece once it is; it sends the same."
+  },
+  {
+   "page": "^legal\\.expansionStudy$",
+   "what": "^(تصحيح المسجَّل|الملكية الأجنبية، الكويت\\. وما تكتبه يُستخدم في كل دراسة لهذا المكان\\.|\"النسبة التي يقف عندها الحدّ \\*\" \\(text\\))$",
+   "after": "^تصحيح هذا$",
+   "why": "What was found is put right from its answer, once the line of when it was read is opened; done by hand on study 2, where the window names subject and place and asks for the share."
+  },
+  {
+   "page": "frame",
+   "what": "^\"Legal & Compliance Center \\d+ wait for you\" to /legal$",
+   "why": "In the small window the button of the menu opens the map, where the block of the centre says how many wait and opens the list of its pages; the control tower is the first of them for whoever may read it."
+  },
+  {
+   "page": "frame",
+   "what": "^\"التكليفات\" to /legal/advisors/engagements\\?entity=1$",
+   "why": "The register of the engagements stands as a part beside the advisers and is the way back from every engagement, one press away from each page of the two."
+  },
+  {
+   "page": "^legal\\.portal\\.(review|room)$",
+   "what": "^(الضرائب|القانون|التدقيق|المحاسبة|Tax|Law|Audit|Accounting)$",
+   "why": "The field stands before the house in the one line beside the way back, as it does on the engagement itself."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^the column \"(الكيان القانوني|الغرض|Legal entity)\" of the table \"(التكليفات|Engagements)\"$",
+   "why": "An engagement is a bar along its days now: what it is for and whose it is stand under its name, so neither has a column."
+  },
+  {
+   "page": "^legal\\.advisor$",
+   "what": "^\"تكليف مستشار\" to /legal/advisors/engagements\\?adviser=2[01]$",
+   "why": "The way to a new engagement for this very adviser stands at the end of the row of the pages, which belongs to the frame; seen there by hand on adviser 21."
   }
  ],
  "faults": [

@@ -130,4 +130,13 @@ speaks larger where it has room. "Waiting for the business" is not said again on
   page has it. `/legal/products/reports?entity=1` and `/legal/advisors` begin 52px higher; two choices (`engagements`) stay as they were. `rights.mjs` reads at 1440 alone and needs no `#row-acts` yet.
 - `expansionStudy`: how the question changed lies flat under what the rules cover, from left to right in both languages; on a phone it hangs as before.
 - Looked at and left as they are: the colours told of `crossing-document` (`marks.mjs` names none), the five things nobody wrote down on a report, the facts that join a name and a day (all are sentences).
-- RUN 52807840090 (product, pack, engagement, portal.papers, reports, requests, log, room) is not read.
+
+## Closed: the proofs worked through, the head of a record on a phone
+
+- Every proof up to 52814389350 is worked through: each line has its reason in `coverage/known/legal.dl4.json`, and each window named as gone was opened by hand and is whole.
+- `PaperSheets fills` is as high as its piece, up to 340, and never lower than what it holds: three papers of a room lay under the next piece at 390 and 834. A page whose piece is as high as its papers sets `block-size: auto`.
+- `LegalTrail` (every record of the law, strategy, workforce, enterprise, groups): on a phone whose record it is goes on in a second line beside the way back; `PageHeader` lets a few words
+  of a record share that row. A record begins 27 to 54px higher. The field and the house of a portal page stand in one line, as on an engagement (`whose` of `PortalFrame`).
+- `CaseNext` writes the second state small in English ("Being assessed or closed").
+- `portal.review` was seen signed, vouched for, moved, answered outside and sent (answers put in by hand), `portal.reviews`, `notes`, `log`, `requests` empty and coming at 390.
+- Left as they are: `before you open a document` stands over the days of a room on a phone, for it is read first; the menu "Your engagement" of an adviser leads to the other pages he may read.
