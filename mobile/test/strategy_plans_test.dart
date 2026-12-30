@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Segments;
-import 'package:premier_dashboard/ui/kit/signs.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow, Segments;
 import 'package:premier_dashboard/ui/screens/strategy/plans/goals_part.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/plans_screen.dart' show PlansCompared;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/compare.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/plans_words.dart';
+import 'package:premier_dashboard/ui/screens/strategy/plans/work_part.dart' show WorkRows;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
 
@@ -52,6 +52,9 @@ Map<String, Object> _answers() => {
   '$_at/plans/1/reviews': centerAnswer('plans-one-reviews'),
   '$_at/plans/1/links': centerAnswer('plans-one-links'),
   '$_at/plans/1/tasks': centerAnswer('plans-one-tasks'),
+  for (final id in const [2, 3])
+    for (final part in const ['difference', 'scorecard', 'roadmap'])
+      '$_at/plans/$id/$part': centerAnswer('plans-one-$part'),
   '$_at/plan-comparison': centerAnswer('plan-comparison'),
   '$_at/plan-material': centerAnswer('plan-material'),
   '$_at/objectives': centerAnswer('objectives'),
@@ -340,6 +343,14 @@ void main() {
           at: at,
           answers: {'POST $_at/plans/1/versions/2/approve': (Asked _) => gate.future},
         );
+        // On the page the two stand beside each other, each under its version.
+        expect(screen.says('This version makes a target easier to reach'), isTrue);
+        for (final goal in const ['12,000 KWD by 30 Jun 2027', '10,000 KWD by 30 Jun 2027']) {
+          expect(screen.lines, contains(goal));
+        }
+
+        await screen.tap('Approve');
+        expect(screen.times('This version makes a target easier to reach'), 2);
         expect(
           screen.lines,
           contains(
@@ -347,9 +358,6 @@ void main() {
           ),
           reason: '${screen.lines.where((one) => one.contains('Sales in a month'))}',
         );
-
-        await screen.tap('Approve');
-        expect(screen.times('This version makes a target easier to reach'), 2);
         final yes = find.widgetWithText(FilledButton, 'Approve').last;
         await tester.tap(yes);
         await tester.pump();
@@ -368,7 +376,7 @@ void main() {
       for (final said in const ['12,000 KWD', '10,000 KWD', '9,000 KWD', '7,600 KWD']) {
         expect(screen.says(said), isTrue, reason: said);
       }
-      final bare = RegExp(r'\d,\d{3}(?![\d,.]*\u2069? KWD)');
+      final bare = RegExp(r'\d,\d{3}(?![\d,.]*\u2069? (KWD|BHD))');
       expect(screen.lines.where((line) => line.contains(bare)), isEmpty);
     });
 
@@ -505,6 +513,7 @@ void main() {
 
       expect(screen.lines, contains('The plan: In force'));
       expect(screen.lines, contains('Different currencies are not added together.'));
+      await screen.tap('Still open');
       expect(screen.lines, contains('Bahrain: part of the law is still open.'));
       expect(screen.lines, isNot(contains('Approve')));
 
@@ -527,7 +536,8 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Write a new version').last);
       await screen.settle();
       expect(_sent(screen).single.body, {'on_version': 1});
-      expect(screen.asked.last.query['to'], '2');
+      final compared = screen.asked.where((one) => one.path == '$_at/plans/1/difference');
+      expect(compared.last.query['to'], '2');
     });
 
     testWidgets('puts itself into words, or says that none could be written', (tester) async {
@@ -641,6 +651,7 @@ void main() {
 
     testWidgets('says what is late, what it waits for and how far it is', (tester) async {
       final screen = await _open(tester, 'strategy.plan', at: at);
+      await _unfoldWork(tester);
 
       expect(screen.lines, contains('Costs 4,500 KWD (Quoted: Offer of 3 July)'));
       expect(screen.lines, contains('It ran for six weeks'));
@@ -654,6 +665,7 @@ void main() {
         at: at,
         answers: {'POST $_at/plans/1/tasks': (201, centerAnswer('plans-one-tasks'))},
       );
+      await _unfoldWork(tester);
       await _behind(tester, screen, 'Give a task');
       await screen.enter('What is to be done', 'Ask for offers');
       await screen.tap('For');
@@ -673,7 +685,9 @@ void main() {
         at: at,
         answers: {'POST $_at/plans/1/steps': (201, centerAnswer('plans-one-roadmap'))},
       );
-      await _behind(tester, screen, 'Say how far it is');
+      await _unfoldWork(tester);
+      await tester.tap(find.text('Say how far it is').first);
+      await screen.settle();
       await screen.tap('State');
       await screen.tap('Held up');
       await screen.tap('Day');
@@ -709,6 +723,7 @@ void main() {
           },
         },
       );
+      await _unfoldWork(tester);
       expect(screen.lines, contains('What it costs is not shown to you.'));
       expect(screen.lines, isNot(contains('What it costs is not written.')));
     });
@@ -722,6 +737,7 @@ void main() {
       await tester.tap(late);
       await screen.settle();
       expect(screen.lines, isNot(contains('Autumn campaign')));
+      await _unfoldWork(tester);
       // What it waits for is named although it is not among those that are late.
       expect(screen.says('Late. It was due on'), isTrue);
     });
@@ -785,7 +801,7 @@ void main() {
       },
     );
     expect(screen.lines, contains('Something you may not see'));
-    await _behind(tester, screen, 'Take off');
+    await screen.tap('Take off');
     await tester.tap(find.widgetWithText(FilledButton, 'Take off').last);
     await screen.settle();
     expect(_sent(screen).single.method, 'DELETE');
@@ -967,8 +983,19 @@ Future<void> _unfoldGoals(WidgetTester tester) async {
   }
 }
 
+/// The first piece of work has its second act beside the first.
 Future<void> _behind(WidgetTester tester, LegalScreen screen, String words) async {
-  await tester.tap(find.byIcon(Signs.moreDown).first);
+  await tester.tap(find.text(words).first);
   await screen.settle();
-  await screen.tap(words);
+}
+
+/// What is known of a piece of work stands under its row.
+Future<void> _unfoldWork(WidgetTester tester) async {
+  final rows = find.descendant(of: find.byType(WorkRows), matching: find.byType(FoldRow));
+  for (var at = rows.evaluate().length - 1; at >= 0; at--) {
+    await tester.ensureVisible(rows.at(at));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: rows.at(at), matching: find.byType(InkWell)).first);
+    await tester.pumpAndSettle();
+  }
 }
