@@ -25,6 +25,8 @@ const props = defineProps({
     currencyDecimals: { type: Number, default: 2 },
     grain: { type: String, default: 'month' },
     height: { type: Number, default: 300 },
+    /** The end of the forecast is written at its last period; a page that leads with that figure leaves it out. */
+    saysEnd: { type: Boolean, default: true },
     /** Buckets the detector marked, drawn as a ring on the measured line. */
     anomalies: { type: Array, default: () => [] },
 });
@@ -56,6 +58,6 @@ const table = computed(() => ({
 <template>
   <Course
     :steps="steps" :lines="lines" :ahead="ahead" :flags="flags" :flag-name="t('outlook.flagged')" :past-name="t('outlook.measured')" :unsure-name="t('outlook.estimate')" :ahead-name="t('outlook.projected')" :range-name="t('outlook.range')"
-    :currency="currency" :decimals="currencyDecimals" :height="height" :label="label" :table="table" :words="t('table.noResults')"
+    :currency="currency" :decimals="currencyDecimals" :height="height" :label="label" :table="table" :words="t('table.noResults')" :says-end="saysEnd"
   />
 </template>

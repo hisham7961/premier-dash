@@ -64,9 +64,9 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 
 <style scoped>
 .cases ul { position: relative; display: grid; gap: var(--space-4); margin: 0; padding: 0 0 var(--space-3); list-style: none; }
-.cases li { position: relative; z-index: 1; }
+.cases li { position: relative; }
 .cases li p { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-2); }
-.cases li :is(.cases__name, strong) { padding-inline: var(--space-1); margin-inline: -4px; background: var(--behind); border-radius: var(--corner-mark); }
+.cases li :is(.cases__name, strong) { position: relative; z-index: 2; padding-inline: var(--space-1); margin-inline: -4px; background: var(--behind); border-radius: var(--corner-mark); }
 .cases__name { min-inline-size: 0; color: var(--text-2); }
 a.cases__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .cases li strong { font-weight: var(--weight-name); }

@@ -582,6 +582,23 @@
       }
     }
   },
+  "web:enterprise.follows": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What does each kind of event set off in this company, and has anybody here changed it?",
+      "leads": "The kinds of event as beads over the three things they can set off and the line of those only written down, each with its count; beside it whether this company chose otherwise, and for which kinds.",
+      "why": "A black band with the number of kinds stood over a register whose effects were sentences. The effects are now the lines of a drawing and the columns of ticks under it, so what sets off much or nothing is seen as a shape. What was changed here is named beside the lead with its way back to the usual, its rows come first and then the gravest, and the severity from which it holds is said once where all agree."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.hub.rules.title@FollowsPage": "Names the kind in its title and how grave it usually is under it, then what follows and from which severity on",
+      "dialog:enterprise.hub.rules.title@FollowsPage~2": "Going back to the usual says that the choice of this company goes; it is opened beside the lead where the changed kinds are named"
+    }
+  },
   "web:enterprise.holders": {
     "rethought": {
       "by": "dn2",
@@ -634,6 +651,50 @@
     "with": {
       "dialog:enterprise.center.keeping.changeTitle": "Names the kind in its title, asks days and reason, and says beside the button that older data is deleted the next night",
       "dialog:enterprise.center.keeping.forgetTitle": "Opens with the way the person is known chosen by the row that was pressed; what goes, what stays and that it is final stand beside the act"
+    }
+  },
+  "web:enterprise.messages": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Do the providers still tell us by themselves, and does anything they tell get lost?",
+      "leads": "Each source that can tell is a lane: how its address stands and its messages as dots on their days, hued by what became of them; beside it what is in the way first.",
+      "why": "The list of addresses and the list of messages were two registers one under the other, both saying nothing on a first day. The addresses became the lanes of the field the messages stand on, what is wrong with one stands under its lane, the acts of an address went behind its round button and the one that is needed now stands on lime. Kind and reason went under the name, state and source are said once where most rows share them, and the drawing narrows the list."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.hub.messages.makeTitle": {
+        "words": "Names the source, says that nothing is registered at the provider from here and that it is shown once, before it is made",
+        "looked": "web-designer, from the lime block with an answer of the tests, 390 dark"
+      },
+      "dialog:enterprise.hub.messages.once.title": {
+        "words": "Where it is entered comes first, then address and secret each with its copy, ticked once had; that it is said once stands above Close, and closing too early turns it into the warning",
+        "looked": "web-designer, after making an address, ar light 1440 and en dark 390"
+      },
+      "dialog:enterprise.hub.messages.secretFirstTitle": {
+        "words": "The first secret of an address is entered and no longer called a change; only a later one asks whether somebody knows the one before",
+        "looked": "web-designer, by Enter the secret on lime, ar light 1440"
+      },
+      "dialog:useDoors.move": {
+        "words": "Pausing, opening again and closing for good say what follows for messages and for the reading by rhythm; closing alone is in the colour of danger",
+        "looked": "web-designer, the test of the page presses Pause behind More"
+      },
+      "dialog:enterprise.hub.messages.againTitle": {
+        "words": "Names the message and its source under the title, for its row lies under the window; one field, why",
+        "looked": "web-designer, from the row that was set aside, ar dark 1440"
+      },
+      "part:enterprise/hub/DoorList": "The lanes of the field with the plug of an address, what it tells of, and what was turned away under it",
+      "part:enterprise/hub/EnterThere": {
+        "words": "The window that says address and secret once, in the order they are entered",
+        "looked": "web-designer, after making an address"
+      },
+      "part:enterprise/hub/NextAtDoors": {
+        "words": "A secret that is missing, messages set aside, turned away, a provider gone quiet, an address that could be made: the first with its step, the rest as lines",
+        "looked": "web-designer, in five states with answers of the tests"
+      }
     }
   },
   "web:enterprise.provider": {
