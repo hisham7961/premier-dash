@@ -13,6 +13,7 @@ import { modelSays } from '../../../lib/workforce/health.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
+    wide: { type: Number, default: 5 },
     /** `GET tower` */
     now: { type: Object, required: true },
 });
@@ -31,7 +32,7 @@ const off = computed(() => switches.value.filter(({ on }) => !on).map(({ name })
 </script>
 
 <template>
-  <Tile :title="word('rests')" :wide="5">
+  <Tile :title="word('rests')" :wide="wide">
     <dl class="rests">
       <div><dt>{{ word('books') }}</dt><dd>{{ now.books_read.oldest ? isolateFigures(word('oldest', { when: formatDateTime(now.books_read.oldest, locale) })) : saidIn(now.books_read.why, locale) }}</dd></div>
       <div v-if="cost">
