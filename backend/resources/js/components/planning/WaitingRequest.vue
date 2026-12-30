@@ -27,6 +27,8 @@ const props = defineProps({
     send: { type: Function, required: true },
     /** The one form of the page (`useDialog`), for the reason of a refusal. */
     dialog: { type: Object, required: true },
+    /** What is asked for, by name: the form that refuses it stands over the page and names it. More than one line where it takes two. */
+    about: { type: [String, Array], required: true },
 });
 /** It was answered, or it may no longer be as the page has it. */
 const emit = defineEmits(['changed']);
@@ -71,6 +73,7 @@ function refuse() {
 
     props.dialog.ask({
         title: t('planning.refuse'),
+        about: props.about,
         action: t('legal.approval.reject'),
         fields: [{ key: 'note', type: 'long', label: t('planning.why') }],
         send: ({ note }) => send('refused', seen, note),
