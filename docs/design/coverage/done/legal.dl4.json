@@ -324,6 +324,48 @@
     },
     "with": {}
   },
+  "web:legal.expansion": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which markets did we ask about, and of which can anything be said yet?",
+      "leads": "The studies on black, each with its places as bars: sky with reviewed rules, hatched without; beside it the place most of them wait for, on lime",
+      "why": "A table of three columns became one drawing in which a place keeps its column over all studies, so that the one nobody reviewed is seen down the page; it stands on lime with the studies that wait and the way to its page"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/expansion/StudyPlaces": "A line for each study with its places as bars, joined from the columns of the former table; on a phone the places wrap under the title",
+      "part:legal/expansion/PlaceWanted": "The place without rules that most studies wait for, counted from the list and named with those studies"
+    }
+  },
+  "web:legal.expansionStudy": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Can it be done there, what does it cost, and what has to be found out first?",
+      "leads": "A board of the places on black: how much is answered, allowed in teal, conditional in amber, refused in coral, gaps hatched, costs as figures; the first thing to find out on lime",
+      "why": "The answers stood four screens down behind a sentence; they are drawn beside each other in the first window, a press on one opens its reasons, a press on a gap opens the form for that place and subject. The question went onto sky, what a remark rests on is folded, the rules became beads and the versions a thread"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/expansion/PlacesBoard": "The answers in short, a place a column and a subject a row; costs without a scale because their conditions differ",
+      "part:legal/expansion/FirstToFind": "The first remark of the first place that leaves something open, with the way to record it and to all the others",
+      "part:legal/expansion/ComparisonTable": "The reasons behind the board; a place with nothing in a whole part says so once beside its rows and no longer in each",
+      "part:legal/expansion/FindingForm": "Names the study or the answer under its title, and takes place and subject from the gap it was opened from",
+      "dialog:legal.expansion.form.correctTitle": "Names the subject and the place whose answer is corrected, for the row lies under the window",
+      "part:legal/expansion/RestsOn": "Stands folded under its remark with how many things it holds",
+      "part:legal/expansion/RulesOnFile": "A bead for each rule and a ring where the rules say nothing, beside the versions",
+      "part:legal/expansion/WhatFollows": "One story, a place a part of its thread, with the act of the place at its name",
+      "steps:NextSteps": "Remarks in the order they matter, four of them first, each with its grounds folded",
+      "steps:PlaceAnswer": "The steps of leaving a place, numbered in the order they are done, within the opened answer"
+    }
+  },
   "web:legal.product": {
     "rethought": {
       "by": "dl4",
