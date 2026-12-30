@@ -119,7 +119,7 @@ const remove = (row) => dialog.ask({
               <template v-if="waits">
                 <p class="large"><bdi>{{ waits.name }}</bdi></p>
                 <p class="says">{{ waits.place }}</p>
-                <UiButton v-if="stepOf(waits)" class="act" size="sm" @click="stepOf(waits).act()">{{ stepOf(waits).word }}</UiButton>
+                <UiButton v-if="stepOf(waits)" class="act" variant="primary" size="sm" @click="stepOf(waits).act()">{{ stepOf(waits).word }}</UiButton>
               </template>
               <p v-else class="large">{{ word('switchedOff') }}</p>
             </Tile>

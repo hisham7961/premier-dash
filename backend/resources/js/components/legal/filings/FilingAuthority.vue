@@ -17,7 +17,7 @@ import { filings as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { documentName, nextOf, standingOf, STATUS_TONES } from '../../../lib/filings.js';
+import { documentName, filingName, nextOf, standingOf, STATUS_TONES } from '../../../lib/filings.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -153,6 +153,7 @@ const versions = computed(() => [...props.one.versions].reverse().map((row) => (
 
 const amend = () => ({
     title: t('legal.filing.versions.amend'),
+    about: filingName(props.one, locale.value),
     action: t('legal.filing.versions.amend'),
     body: t('legal.filing.versions.amendBody'),
     said: t('legal.filing.versions.said'),

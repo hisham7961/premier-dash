@@ -17,6 +17,8 @@ defineProps({
     may: { type: Boolean, default: false },
     /** What carrying it out does, as its button says it. */
     action: { type: String, required: true },
+    /** It is the one act of the block that leads, so asking stands out as carrying out does. */
+    leads: { type: Boolean, default: false },
 });
 const emit = defineEmits(['ask', 'carry-out']);
 
@@ -24,7 +26,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <UiButton v-if="!approval && may" size="sm" @click="emit('ask')">{{ t('legal.shared.askApproval') }}</UiButton>
+  <UiButton v-if="!approval && may" size="sm" :variant="leads ? 'primary' : 'secondary'" @click="emit('ask')">{{ t('legal.shared.askApproval') }}</UiButton>
   <p v-else-if="approval" class="step">
     {{ isolateFigures(t(approval.status === 'pending' ? 'legal.shared.waits' : 'legal.shared.approved', { n: approval.id })) }}
     <ApprovalsLink v-if="approval.status === 'pending'" class="step__go" />

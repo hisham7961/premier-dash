@@ -5146,6 +5146,8 @@ export default {
             },
             partial: 'Some companies behind this entity are outside your access, so their books are not here.',
             noBooks: 'No verified Odoo company stands behind this entity and it has no books of its own yet, so there are none to read.',
+            fromBooks: 'From the books of {name}',
+            itsBooks: '{who}, from the books of {name}',
             openLedger: 'Open what is owed and paid',
             compare: {
                 lead: 'Worked out, less what the books recorded',
