@@ -14,13 +14,11 @@ const route = useRoute();
 const AT = '/enterprise/settings/stops';
 const inView = useCompaniesInView();
 const companies = computed(() => inView.value.filter(({ state }) => state === 'stopped'));
-const stopped = computed(() => companies.value.map((one) => asWritten(inLocale(one, 'name', locale.value))));
-/* A name that ends in a stop ("W.L.L.") closes the sentence it stands at the end of. */
-const names = computed(() => formatList(stopped.value, locale.value).replace(/\.(?=[\u2066-\u2069\u200e\u200f]*$)/, ''));
+const names = computed(() => companies.value.map((one) => asWritten(inLocale(one, 'name', locale.value))));
 </script>
 
 <template>
-  <AlertBanner v-if="stopped.length > 0" :body="tn('enterprise.base.area.stopped', stopped.length, { companies: names })">
+  <AlertBanner v-if="companies.length > 0" :body="tn('enterprise.base.area.stopped', companies.length, { companies: formatList(names, locale) })">
     <template v-if="route.path !== AT" #actions><OpenableLink class="stopped__way" :to="{ path: AT, query: { entity: companies[0].id } }">{{ t('enterprise.center.stops.now') }}</OpenableLink></template>
   </AlertBanner>
 </template>
