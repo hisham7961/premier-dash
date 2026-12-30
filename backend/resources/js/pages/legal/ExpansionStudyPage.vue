@@ -1,28 +1,30 @@
 <script setup>
 /*
- * One study: how much can be compared, the places side by side, what to find out or do next about
- * each, what their rules leave unsaid, and how the question changed.
+ * One study: what each place answers in one look, what to find out first and what was asked, then the reasons subject by subject, all
+ * there is to find out about each place, what their rules leave unsaid, and how the question changed.
  *
  * Nothing on this page says which place is better. A place with nothing on file is named as that and
  * is neither.
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import AlertBanner from '../../components/AlertBanner.vue';
+import BarField from '../../components/frame/BarField.vue';
 import ComparisonTable from '../../components/legal/expansion/ComparisonTable.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FindingForm from '../../components/legal/expansion/FindingForm.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import FirstToFind from '../../components/legal/expansion/FirstToFind.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NextSteps from '../../components/legal/expansion/NextSteps.vue';
-import PageSection from '../../components/PageSection.vue';
+import PlacesBoard from '../../components/legal/expansion/PlacesBoard.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RulesOnFile from '../../components/legal/expansion/RulesOnFile.vue';
 import StudyForm from '../../components/legal/expansion/StudyForm.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import WhatFollows from '../../components/legal/expansion/WhatFollows.vue';
 import { expansion as api } from '../../api/endpoints.js';
@@ -125,6 +127,16 @@ const seesCosts = computed(() => auth.can('legal.view_financial_exposure'));
 /** An amount this reader cannot see is not theirs to write over. */
 const writable = (row) => mayRecord.value && row.group !== 'tax' && (row.shape !== 'money' || seesCosts.value);
 
+/** The first place that leaves something open. What it asks for first is what the page asks for. */
+const first = computed(() => (one.value?.runnable ? file.value?.about_the_places.places.find(({ remarks }) => remarks.length > 0) ?? null : null));
+const recordsFor = (place) => mayRecord.value && compared.value.some(({ id: held }) => held === place);
+const placeOf = (id) => compared.value.find((row) => row.id === id);
+
+/** The two parts further down that the first window leads to. */
+const table = ref(null);
+const follows = ref(null);
+const toAll = () => { follows.value?.$el.scrollIntoView({ block: 'start' }); follows.value?.$el.querySelector('button, a, summary')?.focus({ preventScroll: true }); };
+
 function write(what = {}) {
     writing.value = what;
     doing.value = 'record';
@@ -139,78 +151,92 @@ const changedIn = (version) => (version.changed.length === 0
 </script>
 
 <template>
-  <LegalPage :title="isolateFigures(title)">
+  <LegalPage :title="isolateFigures(title)" :purpose="t('legal.expansion.subtitle')">
+    <template v-if="one && !isLatest" #way>
+      <span class="older">{{ isolateFigures(t('legal.expansion.olderVersion', { n: one.versions.find(({ is_this: here }) => here)?.version })) }}
+        <router-link :to="{ name: 'legal.expansionStudy', params: { study: latest.id } }">{{ t('legal.expansion.openLatest') }}</router-link></span>
+    </template>
     <template v-if="mayAsk && one && isLatest" #actions>
-      <UiButton variant="secondary" @click="doing = 'change'">{{ t('legal.expansion.form.change') }}</UiButton>
+      <UiButton size="sm" @click="doing = 'change'">{{ t('legal.expansion.form.change') }}</UiButton>
     </template>
     <template v-if="one?.runnable && covered.length > 0" #choices>
-      <UiField :label="t('legal.expansion.rulesOn')" for-id="study-rules-on">
+      <BarField :label="t('legal.expansion.rulesOn')" for-id="study-rules-on">
         <UiInput id="study-rules-on" type="date" :model-value="rulesOn || (comparison?.rules_as_of ?? '')" @update:model-value="readOn" />
-      </UiField>
+      </BarField>
     </template>
 
     <RecordState :resource="record" :title="t('legal.expansion.notHere')" :body="t('legal.expansion.notHereBody')">
-      <AlertBanner v-if="!isLatest" tone="info" :title="isolateFigures(t('legal.expansion.olderVersion', { n: one.versions.find(({ is_this: here }) => here)?.version }))">
-        <router-link :to="{ name: 'legal.expansionStudy', params: { study: latest.id } }">{{ t('legal.expansion.openLatest') }}</router-link>
-      </AlertBanner>
-
-      <LeadFigure :label="t('legal.expansion.coverage')" :statement="lead">
-        <FactList :facts="facts" />
-        <template #answer>
-          <p v-if="uncovered.length > 0" class="quiet">{{ t('legal.expansion.nothingAbout', { places: names(uncovered) }) }}</p>
+      <Gripping :form="first ? 'step' : 'plain'" :wide="8" stacked :rows="[230, 200]">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="t('legal.expansion.coverage')" :wide="12" :grips="grips">
+            <div class="lead">
+              <p class="lead__says">{{ lead }}</p>
+              <p v-if="uncovered.length > 0" class="quiet">{{ t('legal.expansion.nothingAbout', { places: names(uncovered) }) }}</p>
+              <ul v-if="!one.runnable" class="quiet">
+                <li v-for="problem in one.details" :key="problem.code">{{ inLanguage(locale, problem.en, problem.ar) }}</li>
+              </ul>
+              <ResourceState v-else :resource="matrix" :rows="8">
+                <PlacesBoard v-if="something" :comparison="comparison" :writable="writable" @open="(subject) => table.show(subject)" @record="write" />
+                <template v-else>
+                  <p class="quiet">{{ t(compared.length === 0 ? 'legal.expansion.nothingToCompare' : 'legal.expansion.nothingLookedUp') }}</p>
+                  <UiButton v-if="mayRecord && compared.length > 0" class="begin" :variant="first && recordsFor(first.id) ? 'secondary' : 'primary'" @click="write()">{{ t('legal.expansion.record') }}</UiButton>
+                </template>
+              </ResourceState>
+            </div>
+          </Tile>
         </template>
-      </LeadFigure>
-
-      <PageSection v-if="one.runnable" :title="t('legal.expansion.comparison')">
-        <template v-if="mayRecord && compared.length > 0" #actions>
-          <UiButton variant="secondary" size="sm" @click="write()">{{ t('legal.expansion.record') }}</UiButton>
+        <template #beside="{ grips }">
+          <FirstToFind v-if="first" :place="first" :may-record="recordsFor(first.id)" :grips="grips" @all="toAll" @record="write({ place: placeOf(first.id) })" />
+          <Tile v-else hue="sky" :title="t('legal.expansion.asked')" :wide="12"><FactList :facts="facts" /></Tile>
         </template>
-        <ResourceState :resource="matrix" :rows="8">
-          <ComparisonTable v-if="something" :comparison="comparison" :writable="writable" @correct="write" />
-          <p v-else class="quiet">{{ t(compared.length === 0 ? 'legal.expansion.nothingToCompare' : 'legal.expansion.nothingLookedUp') }}</p>
-          <template v-if="something">
-            <ListNotes :notes="notes" />
-            <p class="notice">{{ words(comparison, 'notice') }}</p>
+        <Tile v-if="first" hue="sky" :title="t('legal.expansion.asked')" :wide="12"><FactList :facts="facts" /></Tile>
+      </Gripping>
+
+      <TileGrid>
+        <Tile v-if="one.runnable && something" :title="t('legal.expansion.comparison')" :wide="12">
+          <template v-if="mayRecord" #acts>
+            <UiButton size="sm" @click="write()">{{ t('legal.expansion.record') }}</UiButton>
           </template>
-        </ResourceState>
-      </PageSection>
-      <ul v-else class="quiet">
-        <li v-for="problem in one.details" :key="problem.code">{{ inLanguage(locale, problem.en, problem.ar) }}</li>
-      </ul>
+          <ComparisonTable ref="table" :comparison="comparison" :writable="writable" @correct="write" />
+          <ListNotes :notes="notes" />
+          <p class="notice">{{ words(comparison, 'notice') }}</p>
+        </Tile>
 
-      <PageSection v-if="one.runnable" :title="t('legal.expansion.next.title')" :subtitle="words(advice.data.value?.meta, 'places_note')">
-        <ResourceState :resource="advice" :rows="6">
-          <WhatFollows
-            :about="file.about_the_places"
-            :company="one.legal_entity_id"
-            :writable="mayRecord ? compared.map((place) => place.id) : []"
-            @record="(place) => write({ place: compared.find((row) => row.id === place) })"
-          />
-        </ResourceState>
-      </PageSection>
+        <Tile v-if="one.runnable" ref="follows" :title="t('legal.expansion.next.title')" :wide="12">
+          <p class="quiet">{{ words(advice.data.value?.meta, 'places_note') }}</p>
+          <ResourceState :resource="advice" :rows="6">
+            <WhatFollows
+              :about="file.about_the_places"
+              :company="one.legal_entity_id"
+              :writable="mayRecord ? compared.map((place) => place.id) : []"
+              @record="(place) => write({ place: placeOf(place) })"
+            />
+          </ResourceState>
+        </Tile>
 
-      <PageSection v-if="compared.length > 0" :title="t('legal.expansion.whatRulesSay')" :subtitle="isolateFigures(t('legal.expansion.whatRulesSayNote', { date: formatDate(comparison.rules_as_of, locale) }))">
-        <RulesOnFile :places="compared" />
-      </PageSection>
+        <Tile v-if="!one.is_about_a_prospect && file" :title="t('legal.expansion.fromTheFile')" :wide="12">
+          <p class="quiet">{{ t('legal.expansion.fromTheFileNote') }}</p>
+          <NextSteps v-if="file.recommendations.length > 0" :remarks="file.recommendations" :company="one.legal_entity_id" />
+          <p v-else class="quiet">{{ words(file, 'reason') }}</p>
+          <router-link :to="{ name: 'legal.entities', query: { entity: one.legal_entity_id } }" class="file">{{ t('legal.expansion.openTheFile') }}</router-link>
+        </Tile>
 
-      <PageSection v-if="!one.is_about_a_prospect && file" :title="t('legal.expansion.fromTheFile')" :subtitle="t('legal.expansion.fromTheFileNote')">
-        <NextSteps v-if="file.recommendations.length > 0" :remarks="file.recommendations" :company="one.legal_entity_id" />
-        <p v-else class="quiet">{{ words(file, 'reason') }}</p>
-        <router-link :to="{ name: 'legal.entities', query: { entity: one.legal_entity_id } }" class="file">{{ t('legal.expansion.openTheFile') }}</router-link>
-      </PageSection>
+        <Tile v-if="compared.length > 0" :title="t('legal.expansion.whatRulesSay')" :wide="8">
+          <p class="quiet">{{ isolateFigures(t('legal.expansion.whatRulesSayNote', { date: formatDate(comparison.rules_as_of, locale) })) }}</p>
+          <RulesOnFile :places="compared" />
+        </Tile>
 
-      <PageSection :title="t('legal.expansion.versions')">
-        <ol class="versions">
-          <li v-for="version in [...one.versions].reverse()" :key="version.id">
-            <p class="versions__what">
+        <Tile :title="t('legal.expansion.versions')" :wide="compared.length > 0 ? 4 : 12">
+          <ol class="versions">
+            <li v-for="version in [...one.versions].reverse()" :key="version.id" :class="{ 'is-this': version.is_this }">
               <strong v-if="version.is_this">{{ isolateFigures(t('legal.expansion.version', { n: version.version })) }}</strong>
               <router-link v-else :to="{ name: 'legal.expansionStudy', params: { study: version.id } }">{{ isolateFigures(t('legal.expansion.version', { n: version.version })) }}</router-link>
-              <span>{{ changedIn(version) }}</span>
-            </p>
-            <p class="versions__who"><bdi>{{ version.author }}</bdi> <bdi>{{ formatDate(version.recorded_at, locale) }}</bdi></p>
-          </li>
-        </ol>
-      </PageSection>
+              <p>{{ changedIn(version) }}</p>
+              <p class="versions__who"><bdi>{{ version.author }}</bdi> <bdi>{{ formatDate(version.recorded_at, locale) }}</bdi></p>
+            </li>
+          </ol>
+        </Tile>
+      </TileGrid>
 
       <StudyForm v-if="mayAsk" :open="doing === 'change'" :study="one" @close="doing = null" @done="revised" />
       <FindingForm
@@ -220,6 +246,8 @@ const changedIn = (version) => (version.changed.length === 0
         :currency="one.reporting_currency"
         :correcting="writing.cell ? writing : null"
         :place="writing.place?.id"
+        :subject="writing.subject"
+        :study="nameIn(title)"
         :sees-costs="seesCosts"
         @close="doing = null"
         @done="readAgain"
@@ -229,23 +257,21 @@ const changedIn = (version) => (version.changed.length === 0
 </template>
 
 <style scoped>
-.quiet { margin: var(--space-2) 0 0; padding: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); list-style: none; }
-.notice {
-    margin: var(--space-3) 0 0;
-    padding: var(--space-3) var(--space-4);
-    max-width: 60rem;
-    font-size: var(--type-1);
-    line-height: var(--leading-read);
-    color: var(--text);
-    background: var(--surface);
-    border-radius: var(--radius-md);
-}
-.file { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.versions { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.versions li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
-.versions li:last-child { border-block-end: 0; }
+.older { font-size: var(--type-1); color: var(--text-2); }
+.older a, .file, .versions a { font-weight: var(--weight-name); color: var(--text); text-underline-offset: 3px; }
+.lead { display: grid; gap: var(--space-3); justify-items: start; align-content: start; }
+.lead > * { min-width: 0; width: 100%; }
+.lead > .begin { width: auto; }
+.lead__says { margin: 0; max-width: 34rem; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.quiet { margin: 0; padding: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); list-style: none; }
+.notice { margin: var(--space-3) 0 0; max-width: 60rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.file { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); }
+/* The versions hang on a thread, the one that is read whole and those before it as rings. */
+.versions { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.versions li { position: relative; padding-inline-start: var(--space-5); padding-block-end: var(--space-4); }
+.versions li::before { content: ''; position: absolute; inset-block-start: var(--space-1); inset-inline-start: 0; width: var(--space-3); height: var(--space-3); border: 2px solid var(--graphite-hue); border-radius: var(--corner-pill); }
+.versions li.is-this::before { background: var(--sky-hue); border-color: var(--sky-hue); }
+.versions li:not(:last-child)::after { content: ''; position: absolute; inset-block: var(--space-5) 0; inset-inline-start: 5px; border-inline-start: 2px solid var(--border); }
 .versions p { margin: 0; }
-.versions__what { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.versions__what a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.versions__who { display: flex; gap: var(--space-3); font-size: var(--type-0); line-height: var(--leading-read); color: var(--text-muted); }
+.versions__who { font-size: var(--type-0); color: var(--text-2); }
 </style>

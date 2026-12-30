@@ -32,6 +32,7 @@ const GRIDS = [
     'components/legal/closing/PartsOfPeople.vue', // who takes which part: a block where a person and a part meet
     'components/legal/crossBorder/EntityColumns.vue',
     'components/legal/expansion/ComparisonTable.vue',
+    'components/legal/expansion/PlacesBoard.vue', // the same subjects asked of each place: a block where a subject and a place meet
     'components/legal/expansion/RulesOnFile.vue',
     'components/legal/filings/FormSheet.vue',
     'components/legal/filings/LayoutPreview.vue',

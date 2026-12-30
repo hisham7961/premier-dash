@@ -9,13 +9,20 @@
  * A page that begins with one list over its whole width has `form="whole"`: that list, and no window before it. One on which something
  * is written, with whom or what comes of it on black beside it, has `form="paper"`, and says how wide that side is in `--coming-side`.
  *
+ * One whose lead is drawn from an answer of its own has `form="lead"` in the place of that lead: one black piece as high as `rows` says, and what
+ * stands under it waits.
+ *
+ *     <Gripping v-if="live.length > 0" …>…</Gripping>
+ *     <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[316]" />
+ *
  * A page whose first piece is low says how low in `--coming-lead`. `form`, `wide`, `reach` and `rows` are those the page gives its first window (`Gripping`), so that nothing moves when the answer comes.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import Gripping from './Gripping.vue';
 import Piece from './Piece.vue';
 import TileGrid from './TileGrid.vue';
 import StateBlock from '../StateBlock.vue';
+import { useFillsDown } from '../../composables/useFillsDown.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -26,6 +33,9 @@ const props = defineProps({
 });
 defineEmits(['retry']);
 const { t } = useI18n();
+/** What stands under it waits for it. */
+const coming = ref(null);
+useFillsDown(coming);
 /** Heights that go up and down like any year does. They measure nothing, and nothing in the piece says they do. */
 const POSTS = [46, 64, 38, 34, 88, 40, 70, 84, 62, 52, 58, 44];
 /** What stands beside and under the lead in each composition. */
@@ -33,10 +43,10 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
 </script>
 
 <template>
-  <div v-if="state === 'loading' && form === 'whole'" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
+  <div v-if="state === 'loading' && form === 'whole'" ref="coming" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
     <Piece class="coming__wide coming__wide--rows" aria-hidden="true"><i class="coming__name" /><i v-for="n in 6" :key="n" class="coming__bar" :style="{ inlineSize: `${100 - (n % 3) * 12}%`, '--n': n }" /></Piece>
   </div>
-  <div v-else-if="state === 'loading' && form === 'paper'" class="coming coming--paper state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
+  <div v-else-if="state === 'loading' && form === 'paper'" ref="coming" class="coming coming--paper state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
     <Piece class="coming__sheet" aria-hidden="true">
       <i class="coming__name" /><i class="coming__figure coming__figure--small" />
       <div v-for="n in 4" :key="n" class="coming__ask" :style="{ '--n': n }"><i class="coming__line" /><i class="coming__bar" /></div>
@@ -49,7 +59,10 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
       <Piece class="coming__small"><i class="coming__name" /><i class="coming__line" /><i class="coming__line" /></Piece>
     </div>
   </div>
-  <div v-else-if="state === 'loading'" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
+  <div v-else-if="state === 'loading' && form === 'lead'" ref="coming" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
+    <Piece hue="ink" class="coming__lead" aria-hidden="true" :style="{ minBlockSize: `${rows?.[0] ?? 320}px` }"><i class="coming__name" /><i class="coming__figure" /><i class="coming__line" /></Piece>
+  </div>
+  <div v-else-if="state === 'loading'" ref="coming" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
     <Gripping :form="form" :wide="wide" :reach="reach" :rows="rows">
       <template #lead="{ grips }">
         <Piece hue="ink" class="coming__lead" :grips="grips" aria-hidden="true">

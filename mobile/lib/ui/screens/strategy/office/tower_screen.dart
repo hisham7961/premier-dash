@@ -10,7 +10,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
-import '../../../kit/kit.dart' show Signs, Space;
+import '../../../kit/kit.dart' hide EntryRow;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -20,12 +20,12 @@ import '../parts/facts.dart';
 import '../parts/figures.dart' show daysNamed;
 import '../parts/listing.dart';
 import '../parts/said.dart';
-import '../parts/standing_dots.dart';
 import '../parts/standing_of.dart' show TowerTile;
 import '../parts/words.dart' show PartsBelow;
 import '../strategy_links.dart';
 import '../strategy_page.dart';
 import 'office_parts.dart';
+import 'tower_standing.dart';
 
 const _spans = [7, 30, 90];
 
@@ -55,14 +55,13 @@ class _TowerScreenState extends State<TowerScreen> {
     filters: widget.filters,
     regions: (context, subject) => [
       if (subject.isOfAGroup) ...[
-        ProseText(say(context, 'tower.subtitle'), style: Theme.of(context).textTheme.bodySmall),
-        _spanOf(context),
         AsyncSection<Json>(
           key: ValueKey('towers $_days'),
           rows: 8,
           load: () => OfficeRepository(subject.desk).towers(_days, 1),
           builder: (context, first) => _Towers(
             first,
+            span: _spanOf(context),
             page: (page) => OfficeRepository(subject.desk).towers(_days, page),
             auth: widget.auth,
             filters: widget.filters,
@@ -77,10 +76,11 @@ class _TowerScreenState extends State<TowerScreen> {
     ],
   );
 
-  Widget _spanOf(BuildContext context) => CenterTabs(
-    tabs: [for (final days in _spans) ('$days', say(context, 'tower.lastDays.$days'))],
-    value: '$_days',
-    onChanged: (days) => setState(() => _days = int.parse(days)),
+  Widget _spanOf(BuildContext context) => Segments<int>(
+    choices: [for (final days in _spans) (days, say(context, 'tower.lastDays.$days'))],
+    chosen: _days,
+    isWide: true,
+    onChoose: (days) => setState(() => _days = days),
   );
 }
 
@@ -111,46 +111,78 @@ class _TowerState extends State<_Tower> {
     return widget.desk.repository.tower(widget.days, again: again);
   }
 
+  /// The pile whose matters are read. What presses most until another one is chosen.
+  String? _chosen;
+
+  final _matters = GlobalKey();
+
+  void _choose(String state) {
+    setState(() => _chosen = state);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final rows = _matters.currentContext;
+      if (rows == null || Sides.window <= MediaQuery.sizeOf(rows).width) return;
+      Scrollable.ensureVisible(
+        rows,
+        alignment: 0.5,
+        duration: MediaQuery.disableAnimationsOf(rows) ? Duration.zero : Time.slow,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) =>
       AsyncSection<Json>(beside: widget.days, load: _load, rows: 6, panel: true, builder: _drawn);
 
   Widget _drawn(BuildContext context, Json tower) {
-    final strings = Strings.of(context);
     final desk = widget.desk;
     final failed = howMany(tower['parts_failed']);
     final lines = rowsOf(tower['lines']);
-    final days = mapOf(tower['days']);
+    final asks = <Json, String>{};
+    for (final question in rowsOf(tower['questions'])) {
+      for (final card in rowsOf(question['cards'])) {
+        asks[card] = sentence(context, question['name']) ?? '';
+      }
+    }
+    final piles = byStanding(asks.keys);
+    final chosen = piles.containsKey(_chosen) ? _chosen : piles.keys.firstOrNull;
+    final waiting = mapOf(tower['waiting']);
+    final first = rowsOf(waiting['first']);
+    final much =
+        '${countOf(context, howMany(waiting['count']))}${waiting['has_more'] == true ? '+' : ''}';
+    Widget lead([Cuts? grip]) => _lead(context, tower, piles, asks.length, chosen, grip);
+    Widget foremost([Cuts? grip]) => Foremost(first.first, desk: desk, grip: grip, much: much);
 
-    return PartsBelow([
-      WaitingCard(mapOf(tower['waiting']), desk: desk),
-      const SizedBox(height: Space.one),
-      ProseText(say(context, 'tower.subtitle'), style: Theme.of(context).textTheme.bodySmall),
-      widget.span,
-      ProseText(
-        say(context, 'tower.madeAt', {
-          'at': at(context, tower['made_at']),
-          'days': switch (daysNamed(strings, {'start': days['from'], 'end': days['to']})) {
-            final span? => isolated(span),
-            null => notKnown(context),
+    return Sides([
+      if (first.isEmpty)
+        lead()
+      else if (Gripping.isFor(context))
+        Gripping(above: lead, below: foremost)
+      else ...[
+        lead(),
+        foremost(),
+      ],
+      if (failed > 0) StateLine([Caution(title: sayMany(context, 'tower.failed', failed))]),
+      if (chosen != null)
+        Aside(KeyedSubtree(key: _matters, child: _pile(context, piles, asks, chosen))),
+      if (first.isEmpty) WaitingCard(waiting, desk: desk),
+      if (first.length > 1)
+        RowsCard(
+          title: Strings.of(context)('strategy.phone.tower.after'),
+          foot: [_alsoWaits(context, waiting, first.length)],
+          rows: [for (final one in first.skip(1)) WaitingRow(one, desk: desk)],
+        ),
+      Aside(
+        Tile(
+          title: say(context, 'tower.linesTitle'),
+          about: switch (dayOf(context, tower['lines_are_of'])) {
+            final day? => say(context, 'tower.linesOf', {'day': isolated(day)}),
+            null => null,
           },
-        }),
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-      if (failed > 0)
-        NoteBox(tone: Urgency.warning, lines: [sayMany(context, 'tower.failed', failed)]),
-      for (final one in rowsOf(tower['questions'])) _question(context, one, desk),
-      SectionCard(
-        title: say(context, 'tower.linesTitle'),
-        subtitle: switch (dayOf(context, tower['lines_are_of'])) {
-          final day? => say(context, 'tower.linesOf', {'day': isolated(day)}),
-          null => null,
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (lines.isEmpty) ProseText(say(context, 'tower.noLines')) else LinesOverTime(lines),
-          ],
+          child: InHue(
+            (hues) => hues.violet,
+            child: lines.isEmpty ? ProseText(say(context, 'tower.noLines')) : LinesOverTime(lines),
+          ),
         ),
       ),
       ActBar(
@@ -165,52 +197,132 @@ class _TowerState extends State<_Tower> {
     ]);
   }
 
-  Widget _question(BuildContext context, Json one, OfficeDesk desk) {
-    final cards = rowsOf(one['cards']);
-    final unknown = cards.where((card) => card['state'] == 'unknown').toList();
+  /// How much presses, the piles it is one of, and the days all of it is told of.
+  Widget _lead(
+    BuildContext context,
+    Json tower,
+    Map<String, List<Json>> piles,
+    int all,
+    String? chosen,
+    Cuts? grip,
+  ) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) =>
+        strings('strategy.phone.tower.$key', args);
+    final days = mapOf(tower['days']);
+    final presses = ['act', 'watch'].where(piles.containsKey).firstOrNull;
+    final notch = grip?.bottomEnd;
+
+    return Tile(
+      rank: Rank.lead,
+      title: t('presses'),
+      grip: grip,
+      padding: notch == null ? Tile.room : Tile.room.copyWith(bottom: 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (piles.isEmpty)
+              ProseText(say(context, 'tower.nothing'), style: context.type.headlineSmall)
+            else ...[
+              if (presses == null)
+                ProseText(t('calm'), style: context.type.headlineSmall)
+              else
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: Space.two,
+                  children: [
+                    Text(
+                      countOf(context, piles[presses]!.length),
+                      style: FigureSize.lead
+                          .style(context)
+                          .copyWith(color: hueOfStanding(presses, context.hues).ink),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.two),
+                      child: Text(
+                        t(presses == 'act' ? 'toAct' : 'toWatch', {'n': countOf(context, all)}),
+                        style: context.type.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: Space.two),
+              StandingPiles(piles, chosen: chosen!, onChoose: _choose),
+            ],
+            const SizedBox(height: Space.three),
+            widget.span,
+            Container(
+              constraints: BoxConstraints(minHeight: notch == null ? 0 : notch.height + Space.two),
+              alignment: AlignmentDirectional.centerStart,
+              padding: EdgeInsetsDirectional.only(
+                top: Space.three,
+                bottom: notch == null ? 0 : Space.three,
+                end: notch?.width ?? 0,
+              ),
+              child: ProseText(
+                say(context, 'tower.madeAt', {
+                  'at': at(context, tower['made_at']),
+                  'days': switch (daysNamed(strings, {'start': days['from'], 'end': days['to']})) {
+                    final span? => isolated(span),
+                    null => notKnown(context),
+                  },
+                }),
+                style: context.type.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The matters of one pile, each with the question it answers, and the way on to the next one.
+  Widget _pile(
+    BuildContext context,
+    Map<String, List<Json>> piles,
+    Map<Json, String> asks,
+    String state,
+  ) {
+    final own = piles[state]!;
+    final next = piles.keys.skipWhile((one) => one != state).skip(1).firstOrNull;
 
     return RowsCard(
-      title: sentence(context, one['name']) ?? '',
-      empty: cards.isEmpty ? say(context, 'tower.nothing') : null,
-      most: _firstFew,
-      head: [
-        if (cards.length > 1) StandingDots([for (final card in cards) '${card['state']}']),
+      title: state == 'unknown' ? say(context, 'tower.unknown') : standingSaid(context, state),
+      foot: [
+        if (next != null)
+          WordLink.on(
+            Strings.of(context)('strategy.phone.tower.next', {
+              'state': standingSaid(context, next),
+              'n': countOf(context, piles[next]!.length),
+            }),
+            onPressed: () => _choose(next),
+          ),
       ],
       rows: [
-        for (final card in cards)
-          if (card['state'] != 'unknown')
-            TowerTile(card, onTap: desk.tap(context, card['link'] as String?)),
-      ],
-      foot: [
-        if (unknown.isNotEmpty)
-          Folded(
-            bare: true,
-            // A tower on its first day has little else, and then it stands open.
-            open: unknown.length == cards.length,
-            title: '${say(context, 'tower.unknown')} (${countOf(context, unknown.length)})',
-            children: [
-              for (final card in unknown)
-                if (desk.tap(context, card['link'] as String?) case final open?)
-                  LinkLine(
-                    sentence(context, card['title']) ?? '',
-                    open,
-                    below: SaidLines(card['said'], isQuiet: true),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ProseText(sentence(context, card['title']) ?? ''),
-                        SaidLines(card['said'], isQuiet: true),
-                      ],
-                    ),
-                  ),
-            ],
+        for (final card in own)
+          TowerTile(
+            // Of what is not known a count of nought was never counted.
+            state == 'unknown' && howMany(card['count']) == 0 ? {...card, 'count': null} : card,
+            asks: asks[card],
+            onTap: widget.desk.tap(context, card['link'] as String?),
           ),
       ],
     );
+  }
+
+  Widget _alsoWaits(BuildContext context, Json waiting, int shown) {
+    final couldNot = howMany(waiting['parts_that_could_not_say']);
+
+    return SaidLines([
+      sayMany(
+        context,
+        waiting['has_more'] == true ? 'waiting.allAndMore' : 'waiting.all',
+        waiting['count'],
+        {'shown': countOf(context, shown)},
+      ),
+      if (couldNot > 0) sayMany(context, 'waiting.couldNot', couldNot),
+    ], isQuiet: true);
   }
 }
 
@@ -218,10 +330,17 @@ class _TowerState extends State<_Tower> {
 /// stands under its company and leads into it. Nothing is added up over them, and what one of them could
 /// not say is not told of the others.
 class _Towers extends StatefulWidget {
-  const _Towers(this.first, {required this.page, required this.auth, required this.filters});
+  const _Towers(
+    this.first, {
+    required this.span,
+    required this.page,
+    required this.auth,
+    required this.filters,
+  });
 
   /// `data {questions, companies, left_out}` and `meta`.
   final Json first;
+  final Widget span;
   final Future<Json> Function(int page) page;
   final AuthController auth;
   final FiltersController filters;
@@ -295,70 +414,61 @@ class _TowersState extends State<_Towers> with Acts {
       });
     final shown = _all ? sorted : sorted.take(_firstFew).toList();
 
-    return PartsBelow([
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              say(context, 'group.title'),
-              style: Theme.of(context).textTheme.titleMedium,
+    return Sides([
+      _lanes(context),
+      if (_companies.isNotEmpty)
+        Aside(
+          PartsBelow([
+            CenterTabs(
+              tabs: [
+                for (final one in questions)
+                  ('${one['key']}', sentence(context, one['name']) ?? ''),
+              ],
+              value: asked,
+              onChanged: (question) => setState(() {
+                _question = question;
+                _all = false;
+              }),
             ),
-          ),
-          ProseText(say(context, 'group.note'), style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
-      if (_companies.isNotEmpty) ...[
-        CenterTabs(
-          tabs: [
-            for (final one in questions) ('${one['key']}', sentence(context, one['name']) ?? ''),
-          ],
-          value: asked,
-          onChanged: (question) => setState(() {
-            _question = question;
-            _all = false;
-          }),
-        ),
-        CompareCards(
-          items: [
-            for (final one in _companies)
-              Compared(
-                title: nameOf(strings, one['company']) ?? '',
-                subtitle: _standing(context, one),
-                onTap: centerTap(
-                  context,
-                  '/strategy?entity=${mapOf(one['company'])['id']}',
-                  auth: widget.auth,
-                  filters: widget.filters,
-                ),
-                lines: [
-                  // One that could not be asked has said nothing, which is not that nothing was reported.
-                  if (one['state'] != 'failed')
-                    for (final key in shown)
-                      ComparedLine(
-                        lines[key]!.title,
-                        value: _answer(
-                          context,
-                          _cardsOf(one, asked).where((card) => card['key'] == key).firstOrNull,
-                        ),
-                      ),
-                ],
+            CompareCards(
+              items: [
+                for (final one in _companies)
+                  Compared(
+                    title: nameOf(strings, one['company']) ?? '',
+                    subtitle: _standing(context, one),
+                    onTap: centerTap(
+                      context,
+                      '/strategy?entity=${mapOf(one['company'])['id']}',
+                      auth: widget.auth,
+                      filters: widget.filters,
+                    ),
+                    lines: [
+                      // One that could not be asked has said nothing, which is not that nothing was reported.
+                      if (one['state'] != 'failed')
+                        for (final key in shown)
+                          ComparedLine(
+                            lines[key]!.title,
+                            value: _answer(
+                              context,
+                              _cardsOf(one, asked).where((card) => card['key'] == key).firstOrNull,
+                            ),
+                          ),
+                    ],
+                  ),
+              ],
+            ),
+            if (sorted.length > _firstFew)
+              FootButton(
+                _all
+                    ? strings('legal.compliance.showFewer')
+                    : strings('legal.compliance.showAll', {'n': countOf(context, sorted.length)}),
+                () => setState(() => _all = !_all),
+                after: _all ? Signs.up : Signs.down,
               ),
-          ],
+            if (sorted.isEmpty && _companies.any((one) => one['state'] != 'failed'))
+              ProseText(say(context, 'tower.nothing')),
+          ]),
         ),
-        if (sorted.length > _firstFew)
-          FootButton(
-            _all
-                ? strings('legal.compliance.showFewer')
-                : strings('legal.compliance.showAll', {'n': countOf(context, sorted.length)}),
-            () => setState(() => _all = !_all),
-            after: _all ? Signs.up : Signs.down,
-          ),
-        if (sorted.isEmpty && _companies.any((one) => one['state'] != 'failed'))
-          ProseText(say(context, 'tower.nothing')),
-      ],
       if (_page < pages)
         OutlinedButton(onPressed: busy ? null : _more, child: Text(strings('app.more'))),
       RefusalNote(refusals),
@@ -372,6 +482,50 @@ class _TowersState extends State<_Towers> with Acts {
         ),
     ]);
   }
+
+  /// Every company on a lane of its own, all it has to tell on it. One that could not be asked has no lane.
+  Widget _lanes(BuildContext context) => Tile(
+    rank: Rank.lead,
+    title: say(context, 'group.title'),
+    about: say(context, 'group.note'),
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.four,
+        children: [
+          for (final one in _companies)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                Text(
+                  nameOf(Strings.of(context), one['company']) ?? '',
+                  style: context.type.titleSmall,
+                ),
+                if (one['state'] != 'failed') ...[
+                  StandingLane(rowsOf(one['cards'])),
+                  Wrap(
+                    spacing: Space.three,
+                    children: [
+                      for (final MapEntry(key: state, value: own) in byStanding(
+                        rowsOf(one['cards']),
+                      ).entries)
+                        Text(
+                          '${standingSaid(context, state)} ${countOf(context, own.length)}',
+                          style: context.type.bodySmall?.copyWith(
+                            color: hueOfStanding(state, context.hues).ink,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          widget.span,
+        ],
+      ),
+    ),
+  );
 
   static List<Json> _cardsOf(Json company, String question) => [
     for (final card in rowsOf(company['cards']))

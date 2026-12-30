@@ -15,6 +15,7 @@ import { formatDateRange, formatFacts, formatNumber } from '../../lib/format.js'
 import { formatDecimal } from '../../lib/money.js';
 import { isAvailable } from '../../lib/metric.js';
 import { said } from '../../lib/consolidation.js';
+import { useComing } from '../../composables/useComing.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -42,7 +43,9 @@ function waitsOf({ id, in_hand: hand, may }) {
     ].filter(Boolean);
 }
 const result = computed(() => report.value?.totals?.find(({ what }) => what.code === 'result') ?? null);
-watch(result, (now) => emit('known', now !== null), { immediate: true });
+/** Its place is kept from the first moment, so that the companies beside it stand where they will stand. */
+const isComing = useComing(latest);
+watch([result, isComing], ([now, coming]) => emit('known', coming || now !== null), { immediate: true });
 const about = computed(() => formatFacts([said(report.value.kind, locale.value), report.value.is_complete ? null : amidLine(t('consolidation.report.incomplete'))], locale.value));
 const say = (value) => formatDecimal(String(value), { compact: true, decimals: 1, locale: locale.value });
 /** Whose it is, where both have a part in it that is above nothing: a band cannot hold less than nothing. */
@@ -55,7 +58,8 @@ const whose = computed(() => {
 </script>
 
 <template>
-  <div v-if="result || waits.length > 0" class="came">
+  <div v-if="isComing" class="came came--coming" aria-hidden="true"><span class="skeleton" /><span class="skeleton" /><span class="skeleton" /></div>
+  <div v-else-if="result || waits.length > 0" class="came">
     <template v-if="result">
     <p class="came__what">{{ said(result.what, locale) }} <span>{{ formatDateRange(report.period.from, report.period.to, locale) }}</span></p>
     <p class="came__figure big"><FigureText :metric="result.all" /></p>
@@ -72,6 +76,9 @@ const whose = computed(() => {
 <style scoped>
 .came { min-inline-size: 0; }
 .came p { margin: 0; }
+.came--coming { display: grid; align-content: start; gap: var(--space-3); min-block-size: 334px; }
+.came--coming > * { block-size: 14px; inline-size: 38%; }
+.came--coming > :nth-child(2) { block-size: 68px; inline-size: 62%; }
 .came__what { font-size: var(--type-2); font-weight: var(--weight-word); }
 .came__what span, .came__about { font-weight: var(--weight-text); color: var(--text-2); }
 .came__figure { margin-block: var(--space-1); font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }

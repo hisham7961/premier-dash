@@ -1,26 +1,35 @@
 <script setup>
-/* The performance of one AI employee: its measures, version by version and month by month, what it cost, what was found, and side by side with like work. */
+/*
+ * How good the work of one AI employee is: its measures drawn on the piece that leads, beside it what it did and what it cost, then what cannot be said yet.
+ * Side by side with like work, the months and what reviews found follow where there are any; how each measure is counted is folded.
+ */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import BesidePart from '../../../components/workforce/quality/BesidePart.vue';
-import DataTable from '../../../components/DataTable.vue';
 import FactList from '../../../components/legal/FactList.vue';
+import FilterBar from '../../../components/legal/FilterBar.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import MeasureTable from '../../../components/workforce/quality/MeasureTable.vue';
+import MeasuresDrawn from '../../../components/workforce/quality/MeasuresDrawn.vue';
 import MonthsPart from '../../../components/workforce/quality/MonthsPart.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ReviewList from '../../../components/workforce/quality/ReviewList.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
+import Untold from '../../../components/ui/Untold.vue';
+import VersionLines from '../../../components/workforce/quality/VersionLines.vue';
 import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asLength, written } from '../../../lib/workforce/cost.js';
 import { daysOf } from '../../../lib/strategy/words.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { tooFewFor } from '../../../lib/workforce/quality.js';
+import { measured, tooFewFor } from '../../../lib/workforce/quality.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 
@@ -53,12 +62,13 @@ const costOf = (spent, unknown) => {
 
     return unknown > 0 ? spent.map((amount) => word('costAtLeast', { amount })).join('. ') : spent.join('. ');
 };
+/** Its one version is told with the work; more of them have their own piece. */
+const isOneVersion = computed(() => now.value.versions.length === 1);
 const facts = computed(() => {
-    const { cost, load, median_seconds: median, models, results } = now.value;
+    const { cost, findings, load, median_seconds: median, models } = now.value;
     const spent = (cost?.spent ?? []).map((one) => [written(one.amount, one.currency, locale.value), one.per_result === null ? null : word('perResult', { amount: written(one.per_result, one.currency, locale.value) })].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 
     return [
-        { key: 'results', label: word('results'), value: count(results) },
         { key: 'open', label: word('open'), value: [tn('workforce.quality.measures.open', load.open), load.late > 0 ? tn('workforce.quality.measures.late', load.late) : null, load.stuck > 0 ? tn('workforce.quality.measures.stuck', load.stuck) : null].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '), sentence: true },
         { key: 'median', label: word('median'), value: median === null ? t('strategy.parts.notKnown') : asLength(median, tn), sentence: true },
         { key: 'models', label: word('models'), value: models.length > 0 ? formatList(models.map((one) => word('modelRuns', { model: `\u2068${one.model}\u2069`, n: count(one.results) })), locale.value) : word('noModel'), sentence: true },
@@ -66,51 +76,73 @@ const facts = computed(() => {
             key: 'cost', label: word('cost'), sentence: true, value: costOf(spent, cost.unknown),
             note: cost.unknown > 0 ? tn('workforce.quality.employee.costUnknown', cost.unknown) : null,
         }]),
+        ...(isOneVersion.value ? [{ key: 'versions', label: word('versions'), value: inOneLine([versionName(now.value.versions[0].number), t(`workforce.quality.versionStates.${now.value.versions[0].state}`)], locale.value), sentence: true }] : []),
+        { key: 'months', label: word('months'), value: now.value.months.length === 0 ? word('noMonths') + monthsLeftOut.value : null, sentence: true },
+        { key: 'found', label: word('found'), value: findings.length === 0 ? word('noneFound') : null, sentence: true },
     ];
 });
+/** What cannot be said yet, each reason once. */
+const untold = computed(() => [...Map.groupBy(now.value.measures.filter((one) => measured(one, t, locale.value) === null), (one) => saidIn(one.why ?? one.state, locale.value))].map(([why, ones]) => ({ why, names: ones.map((one) => inLocale(one, 'name', locale.value)) })));
+const isCounted = computed(() => untold.value.reduce((sum, { names: some }) => sum + some.length, 0) < now.value.measures.length);
 /** What its reader may not open is not counted for them, and that is said beside what is. */
-const fewer = computed(() => { const n = tooFewFor(now.value?.measures ?? []); return n === null ? '' : ` ${isolateFigures(t('workforce.quality.performance.fewer', { n: count(n) }))}`; });
+const fewer = computed(() => { const n = tooFewFor(now.value?.measures ?? []); return n === null ? '' : ` ${isolateFigures(word('fewer', { n: count(n) }))}`; });
 const leftOut = (n, said) => (n > 0 ? ` ${isolateFigures(said(n))}` : '');
-const versionColumns = computed(() => [{ key: 'number', label: word('versionNumber') }, { key: 'state', label: word('standing') }, { key: 'results', label: word('results'), numeric: true, align: 'end' }]);
+const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, (n) => tn('workforce.quality.employee.monthsLeftOut', n)));
 </script>
 
 <template>
-  <WorkforcePage :title="now ? inLocale(now.who, 'name', locale) : t('workforce.quality.pages.employee')" :subtitle="t('workforce.quality.pages.performance')">
+  <WorkforcePage :title="now ? inLocale(now.who, 'name', locale) : t('workforce.quality.pages.employee')">
+    <template v-if="now" #narrow>
+      <FilterBar>
+        <UiField :label="t('workforce.quality.performance.days')" for-id="employee-days"><UiSelect id="employee-days" :model-value="list.filters.value.days" :options="lengths" @update:model-value="(days) => list.set({ days })" /></UiField>
+        <UiField :label="word('whichVersion')" for-id="employee-version"><UiSelect id="employee-version" :model-value="list.filters.value.version" :options="versions" @update:model-value="(version) => list.set({ version })" /></UiField>
+        <UiField :label="word('beside')" for-id="employee-beside"><UiSelect id="employee-beside" :model-value="other" :options="others" @update:model-value="layBeside" /></UiField>
+      </FilterBar>
+    </template>
     <RecordState :resource="list.resource" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="now" class="parts">
-        <div class="head">
-          <div class="head__who"><WhoLine :who="now.who" :size="44" /><OpenableLink v-if="now.who.to" class="way" :to="now.who.to">{{ word('toEmployee') }}</OpenableLink></div>
-          <div class="head__narrow">
-            <UiField :label="t('workforce.quality.performance.days')" for-id="employee-days"><UiSelect id="employee-days" :model-value="list.filters.value.days" :options="lengths" @update:model-value="(days) => list.set({ days })" /></UiField>
-            <UiField :label="word('whichVersion')" for-id="employee-version"><UiSelect id="employee-version" :model-value="list.filters.value.version" :options="versions" @update:model-value="(version) => list.set({ version })" /></UiField>
-            <UiField :label="word('beside')" for-id="employee-beside"><UiSelect id="employee-beside" :model-value="other" :options="others" @update:model-value="layBeside" /></UiField>
-          </div>
-        </div>
+        <Gripping form="step" stacked>
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="word('measures')" :period="isolateFigures(daysOf({ start: now.from, end: now.until }, locale))" :grips="grips">
+              <div class="leads">
+                <div class="leads__who"><WhoLine :who="now.who" :size="44" /></div>
+                <MeasuresDrawn v-if="isCounted" :measures="now.measures" />
+                <template v-else><p class="leads__none">{{ word('nothingYet') }}</p><Untold :groups="untold" /></template>
+                <div class="leads__foot"><p v-if="fewer || now.left_out > 0" class="note">{{ fewer }}{{ leftOut(now.left_out, (n) => tn('workforce.quality.measures.leftOut', n)) }}</p><OpenableLink v-if="now.who.to" class="way" :to="now.who.to">{{ word('toEmployee') }}</OpenableLink></div>
+              </div>
+            </Tile>
+          </template>
+          <template #beside="{ grips }">
+            <Tile hue="sky" :title="word('work')" :grips="grips">
+              <div class="did"><p class="did__results"><strong class="big">{{ count(now.results) }}</strong> <span>{{ word('results') }}</span></p><FactList :facts="facts" /></div>
+            </Tile>
+          </template>
+          <Tile v-if="isCounted && untold.length > 0" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
+          <WorkforceRegion v-else-if="!isOneVersion" :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')"><VersionLines :versions="now.versions" /></WorkforceRegion>
+        </Gripping>
         <WorkforceRegion v-if="now.beside" :title="word('besideTitle')" :subtitle="now.beside.comparable ? isolateFigures(tn('workforce.quality.beside.works', now.beside.works.length)) : word('besideHow')"><BesidePart :beside="now.beside" :names="names" /></WorkforceRegion>
-        <WorkforceRegion :title="word('measures')" :subtitle="`${isolateFigures(daysOf({ start: now.from, end: now.until }, locale))}. ${t('workforce.quality.performance.how')}${fewer}${leftOut(now.left_out, (n) => tn('workforce.quality.measures.leftOut', n))}`"><MeasureTable :measures="now.measures" /></WorkforceRegion>
-        <WorkforceRegion :title="word('months')" :subtitle="word('monthsHow') + leftOut(now.months_left_out?.length, (n) => tn('workforce.quality.employee.monthsLeftOut', n))" :is-empty="() => now.months.length === 0" :empty="word('noMonths')"><MonthsPart :months="now.months" /></WorkforceRegion>
-        <WorkforceRegion :title="word('found')" :is-empty="() => now.findings.length === 0" :empty="word('noneFound')">
-          <template v-if="now.findings.length > 0" #actions><OpenableLink class="way" :to="`/workforce/quality/reviews?made_by=d${id}`">{{ word('allReviews') }}</OpenableLink></template>
+        <WorkforceRegion v-if="now.months.length > 0" :title="word('months')" :subtitle="word('monthsHow') + monthsLeftOut"><MonthsPart :months="now.months" /></WorkforceRegion>
+        <WorkforceRegion v-if="now.findings.length > 0" :title="word('found')">
+          <template #actions><OpenableLink class="way" :to="`/workforce/quality/reviews?made_by=d${id}`">{{ word('allReviews') }}</OpenableLink></template>
           <ReviewList :reviews="now.findings" />
         </WorkforceRegion>
-        <WorkforceRegion :title="word('work')"><FactList :facts="facts" /></WorkforceRegion>
-        <WorkforceRegion :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')">
-          <DataTable :columns="versionColumns" :rows="now.versions">
-            <template #cell-number="{ row }">{{ isolateFigures(versionName(row.number)) }}</template>
-            <template #cell-state="{ row }">{{ t(`workforce.quality.versionStates.${row.state}`) }}</template>
-            <template #cell-results="{ row }">{{ count(row.results) }}</template>
-          </DataTable>
-        </WorkforceRegion>
+        <WorkforceRegion v-if="isCounted && untold.length > 0 && !isOneVersion" :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')"><VersionLines :versions="now.versions" /></WorkforceRegion>
+        <FoldedPart :label="word('how')" :says="t('workforce.quality.performance.how')"><MeasureTable :measures="now.measures" /></FoldedPart>
       </div>
     </RecordState>
   </WorkforcePage>
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-6); }
-.head__who { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
-.head__narrow { display: grid; grid-template-columns: repeat(3, minmax(9rem, 13rem)); gap: var(--space-3); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
-@media (max-width: 720px) { .head__narrow { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.leads { display: flex; flex-direction: column; gap: var(--space-5); flex: 1 1 auto; min-width: 0; }
+.leads__who, .leads__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.leads__foot { margin-block-start: auto; }
+.leads__none { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.did { display: grid; gap: var(--space-4); align-content: start; flex: 1 1 auto; }
+.did__results { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--type-3); }
+.did__results strong { font-size: var(--type-6); font-weight: var(--weight-lead); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }
+@media (max-width: 640px) { .leads { gap: var(--space-3); } }
 </style>

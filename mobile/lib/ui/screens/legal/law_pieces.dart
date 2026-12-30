@@ -13,8 +13,7 @@ import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/law.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart' show SectionedPage;
 import 'act_sheet.dart';
@@ -26,6 +25,11 @@ import 'rule_version_screen.dart';
 
 extension RulesOf on Desk {
   RulesRepository get rules => RulesRepository(auth.api);
+}
+
+/// Words that may be none, for a line that is then not there.
+extension IfAny on String {
+  String? get ifAny => isEmpty ? null : this;
 }
 
 /// An answer, or null where there is no such record.
@@ -206,13 +210,48 @@ class PathCard extends StatelessWidget {
   ]);
 }
 
+/// The steps of a version to force, each with who took it and when.
+class StepsTaken extends StatelessWidget {
+  const StepsTaken(this.steps, {super.key});
+
+  final List<Json> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final step in steps)
+          EntryRow(
+            name: saidOf(strings, step['name']) ?? '',
+            about: switch (step['state']) {
+              'done' => PathCard._who(context, strings, step),
+              'open' => saidOf(strings, step['note']) ?? '',
+              _ => '',
+            }.ifAny,
+            figure: switch (step['state']) {
+              'done' => UprightIcon(Signs.check, size: 18, color: context.shades.text2),
+              'now' => NewsMark(strings('legal.law.now'), news: News.signal),
+              _ => null,
+            },
+          ),
+      ],
+    );
+  }
+}
+
 /// What a rule asks, or how it was answered, as sentences under sentences.
 class ConditionTree extends StatelessWidget {
-  const ConditionTree(this.node, {super.key, this.deep = 0});
+  const ConditionTree(this.node, {super.key, this.deep = 0, this.style});
 
   /// `{text, children}`, with `answer`, `said` and `because` where it was answered.
   final Json node;
   final int deep;
+
+  /// Of its first sentence, where it leads a page.
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -225,7 +264,7 @@ class ConditionTree extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
       children: [
-        ProseText(saidOf(strings, node['text']) ?? '', style: theme.textTheme.bodyLarge),
+        ProseText(saidOf(strings, node['text']) ?? '', style: style ?? theme.textTheme.bodyLarge),
         if (node['answer'] != null)
           StatusChip(
             saidOf(strings, node['said']) ?? '',
@@ -251,45 +290,39 @@ class ConditionTree extends StatelessWidget {
   }
 }
 
-/// The cases a rule has to come out right in: what each expects, and why one came out otherwise.
+/// A case a rule has to come out right in: what it expects, and why it came out otherwise. That all of them came out right
+/// is said once by the list, which then asks for no word on each ([isTold]).
 class CaseRow extends StatelessWidget {
-  const CaseRow(this.row, {super.key});
+  const CaseRow(this.row, {super.key, this.isTold = true});
 
   final Json row;
+  final bool isTold;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final passed = row['passed'] == true;
 
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(isolated(nameOf(strings, row) ?? ''), style: theme.textTheme.bodyLarge),
-          end: StatusChip(
-            strings(passed ? 'legal.law.passed' : 'legal.law.failed'),
-            tone: passed ? colors.positive : colors.negative,
-          ),
-        ),
-        if (passed)
-          ProseText(
-            strings('legal.law.expects.${row['expects']}'),
-            style: theme.textTheme.bodySmall,
-          )
-        else
-          for (final why in rowsOf(row['why']))
-            ProseText(
-              saidOf(strings, why) ?? '',
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.negative),
+    return EntryRow(
+      name: isolated(nameOf(strings, row) ?? ''),
+      about: passed ? strings('legal.law.expects.${row['expects']}') : null,
+      figure: isTold
+          ? NewsMark(
+              strings(passed ? 'legal.law.passed' : 'legal.law.failed'),
+              news: passed ? News.good : News.critical,
+            )
+          : null,
+      beneath: passed
+          ? null
+          : ProseText(
+              [for (final why in rowsOf(row['why'])) ?saidOf(strings, why)].join('\n'),
+              style: context.type.bodySmall,
             ),
-      ],
     );
   }
 }
 
-/// What a version says that another does not, field by field: what it was, and what it is.
+/// What a version says that another does not, field by field: what it is, and quiet under it what it was.
 class DifferenceLines extends StatelessWidget {
   const DifferenceLines(this.differs, {super.key});
 
@@ -298,7 +331,6 @@ class DifferenceLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     String side(Object? words) {
       final said = together(strings, [for (final one in rowsOf(words)) saidOf(strings, one)]);
 
@@ -307,23 +339,21 @@ class DifferenceLines extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: Space.four,
       children: [
         for (final one in rowsOf(differs))
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 2,
-            children: [
-              Text(saidOf(strings, one['label']) ?? '', style: theme.textTheme.labelLarge),
-              ProseText(
-                '${strings('legal.law.was')} ${side(one['was'])}',
-                style: theme.textTheme.bodySmall,
-              ),
-              ProseText(
-                '${strings('legal.law.becomes')} ${side(one['now'])}',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(saidOf(strings, one['label']) ?? '', style: context.type.bodySmall),
+                ProseText(side(one['now']), style: context.type.titleSmall),
+                ProseText(
+                  '${strings('legal.law.was')} ${side(one['was'])}',
+                  style: context.type.bodySmall,
+                ),
+              ],
+            ),
           ),
       ],
     );

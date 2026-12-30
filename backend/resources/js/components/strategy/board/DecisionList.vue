@@ -23,14 +23,17 @@ import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useTellApart } from '../../../composables/useTellApart.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
+import PageComing from '../../layout/PageComing.vue';
 
 defineProps({ kinds: { type: Array, default: () => [] } });
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 const word = (key) => t(`strategy.board.list.${key}`);
 const list = useStrategyList((ask, params) => ask('/decisions', params), ['state', 'kind', 'severity', 'whose'], { opens: { state: 'all' } });
+const isComing = useComing(list.resource);
 const { rows: found, meta, filters, set } = list;
 
 const every = computed(() => ({ value: '', label: t('strategy.board.all') }));
@@ -57,6 +60,7 @@ const grid = useTellApart(columns, rows, { keep: ['title'] });
     <template #lead="{ grips }"><Tile rank="lead" :title="word('along')" :wide="8" :grips="first ? grips : {}"><AlongDays :items="live" /></Tile></template>
     <template v-if="first" #beside="{ grips }"><FirstToAnswer :title="first.state" :name="first.title" :says="first.one.decide_by ? `${word('by')} ${first.by}` : word('noDay')" :to="decisionAt(first.id)" :way="word('openIt')" :is-yours="canMove(first.one)" :grips="grips" /></template>
   </Gripping>
+  <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[316]" />
   <CenterRegister opening="line" :label="word('heading')" :list="list" :notes="[word('subtitle'), ...grid.notes]" :lenses="lenses" :on="filters.severity || 'all'" :withheld="meta?.some_are_withheld === true" @lens="set({ severity: $event === 'all' ? '' : $event })">
     <template #bar>
       <FilterBar>

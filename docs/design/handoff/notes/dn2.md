@@ -17,9 +17,26 @@ Stands (part 2 of 6): `hosts` (a way through a second person for each server, th
 - RUN 52741375631: source, holders, hosts, keeping, stops. Not read yet, nor are 52735696909 (catalogue, provider, connect, consent) and 52736773040 (accounts).
 
 Stands (part 3 of 6): `account` (its state over a thread for each kind of data, the next step on lime, whose right it is), with its five parts and all its dialogs.
-Not begun: `connectors`, `connector.version`, `connector.writing`. They were only read. What was seen: `connectors` holds three lists under each other (waiting, in force, being written) with the same rows; `connector.version` answers whom it asks, with which right and what differs, and has it as grey rows; the window that drops a writing does not say which.
 
 - `WhatPasses` (over `marks/Passing`, for a svg of the centre stands in `marks`) draws `evidence` of the health of an account: teal runs through, amber late, with gaps or not read, coral broke off, an outline never came. `StepsDone`, `KeyOfAnAccount` and `ChangesOfAnAccount` belong to `account` alone. `useWhoseSource` holds the two forms of whose a source is, for `account` and `connect`.
 - `calledBy(written, name)` takes no language; a third word becomes the name.
 - What ends an account stands in the menu "More: NAME" of the bar, never in sight beside the first two acts.
 - States nobody can have here (rights beyond, a budget, a new version, a storage, an unknown word, rows not taken in) are looked at with the answers of the tests: `node /tmp/premier-v4/tmp/shots/dn2/states/look.mjs OUT.jpg 'NAME|/enterprise/integrations/accounts/1|ar-light-1440|BUTTON;BUTTON|FILE.mjs'`, with `rich.mjs`, `stor.mjs`, `runs.mjs` beside it as files; the accounts 1 to 14 of the tests are one for each state.
+- RUN 52745754067: account. Not read yet, nor are the three runs before it.
+
+Stands (part 4): `connectors` (each connector in force as a plug with a thread to every kind of data; the waiting version beside it), `connector.version` (its server over a thread to each question, the differences by weight), `connector.writing` (what is missing over ten pins, the next step on lime, the try beside the step in hand).
+
+- `marks/Fan` draws what one thing reaches; broken threads and open sockets where nothing passes yet. `WhatDiffers`, `BeingWritten`, `StepPins`, `LineRead` belong to these three pages.
+- Whoever wrote a version cannot decide on it: `may` holds `withdraw` for that reader, and the piece stands on graphite.
+- What is missing in a step is said at its box, and only what has no box stands over them. Lines that wait take the place of the step in hand.
+- The words of `enterprise.builder` are read by the phone too (`writing.problems`, `version.asksTitle`, `list.noneWritten`): a word the web no longer says stays there.
+- In `pd_dn2` stand two papers of company 1 to look at: 7 (nothing written yet) and 8 (from a description: 34 lines, 19 things missing); 6 of company 5 is ready to be handed in. States: `bmany`, `bnone`, `bpaper`, `bver`, `bw2` to `bw4` beside `look.mjs`; `lk.mjs` types an example and compares.
+- RUN 52749571010: connectors, connector.version, connector.writing. None of the runs is read yet: 52735696909, 52736773040, 52741375631, 52745754067, 52749571010. What a reader of the last one will find moved on purpose: "Nobody is writing one" is gone where nobody writes, handing in shows only once nothing is missing, reading the pages and giving up are behind More, stop and go back too, the kinds of data stand as ends of a drawing, and the word "New" is said once in the heading of a first version.
+
+Stands (part 5): `events` (every event as a dot on the lane of its source and its day; a cell, a lane or a day narrows the rows), `event` (what it is about and its way in three stations, whoever heard beside it), with `usePlayAgain`.
+
+- `hub/DayField` takes `items` of `{ id, at, lane, hue, weight, isOpen }`: the messages of providers can stand on the same field. While the list is narrowed the drawing stays whole and what the list no longer holds steps back; a page that wants that holds the rows of before, as `EventsPage` does (`before`, `drawn`).
+- `hub/HubHealth` is one block for `events` alone: lime only where this reader may play again (`may` holds `again`), otherwise the hue of its matter. `dayIn(moment)` of `lib/format.js` is the calendar day by the clock in view.
+- A window that only tells names what it tells of (`about` in `LegalDialog`), as one that asks does.
+- States: `ev.mjs` (set aside), `ev2` (behind), `ev3` (nothing at all), `ev4` (turned away), `ev5` (an event by a message, set aside, played again), `ev6` (withheld, nobody hears) beside `look.mjs`.
+- To begin with for the next: `messages` has no source that can tell by itself and no message in the invented world, so it is looked at with answers (`hub.test.mjs` has a door and a message to copy); on its first day it says twice that there is nothing. `follows` is 20 kinds against three acts and a severity: a matrix, with what this company changed first. `files` and `file` stand at `/enterprise/integrations/files`; one file of company 1 (6) waits for a decision, one was taken back (5).

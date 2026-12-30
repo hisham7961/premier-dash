@@ -1,27 +1,42 @@
 <script setup>
-/* How several companies did over the same days, what each expects, where each sells, and what finished reports of a group add up. */
-import { computed } from 'vue';
+/*
+ * Several companies over the same days: what each earned and how much of it was left leads, what it has in hand over what it owes stands beside it, each
+ * in its own currency; then where each sells, what each expects, and what finished reports of a group add up.
+ */
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AheadBeside from '../../../components/strategy/group/AheadBeside.vue';
+import AheadFilters from '../../../components/strategy/group/AheadFilters.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import CompaniesEarn from '../../../components/strategy/group/CompaniesEarn.vue';
+import CompaniesHold from '../../../components/strategy/group/CompaniesHold.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import GroupHead from '../../../components/strategy/group/GroupHead.vue';
+import GroupNotes from '../../../components/strategy/group/GroupNotes.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PageSection from '../../../components/PageSection.vue';
-import PerformanceBeside from '../../../components/strategy/group/PerformanceBeside.vue';
 import PlainForm from '../../../components/legal/PlainForm.vue';
 import RegionsBeside from '../../../components/strategy/group/RegionsBeside.vue';
 import ReportsOfTheGroup from '../../../components/strategy/group/ReportsOfTheGroup.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
-import { SPANS, daysIn } from '../../../lib/strategy/group.js';
-import { formatDateRange } from '../../../lib/format.js';
+import { SPANS, callsBy, daysIn } from '../../../lib/strategy/group.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { booksOf, lacksOf } from '../../../lib/strategy/performance.js';
+import { formatDateRange, formatList } from '../../../lib/format.js';
 import { refusalsOf } from '../../../lib/refusals.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
+const narrow = useNarrow('row');
 const route = useRoute();
 const router = useRouter();
 const word = (key, values) => t(`strategy.group.compare.${key}`, values);
@@ -42,39 +57,65 @@ const models = computed(() => ground.data.value?.data.groups.model ?? []);
 const reports = useStrategyResource((ask) => ask('/reports'));
 const scope = computed(() => [performance, regions, ahead, reports].map((one) => one.data.value?.scope).find(Boolean) ?? null);
 
-const read = computed(() => performance.data.value?.data.find(({ state }) => state === 'told')?.days ?? null);
+const called = computed(() => callsBy(scope.value, locale.value));
+/** Companies that earn in one way, chosen on the page and asked of nobody. */
+const model = ref('');
+const modelName = (one) => inLocale(one, 'name', locale.value);
+const modelChoices = computed(() => [{ value: '', label: word('everyModel') }, ...models.value.map((one) => ({ value: one.key, label: modelName(one) }))]);
+const rows = computed(() => {
+    const only = models.value.find(({ key }) => key === model.value)?.company_ids;
+
+    return (performance.data.value?.data ?? []).filter((one) => !only || only.includes(one.company_id));
+});
+const earnsWith = (id) => formatList(models.value.filter(({ company_ids: ids }) => ids.includes(id)).map(modelName), locale.value) || null;
+const lacks = (one) => lacksOf(one, { label: (key) => word(`figures.${key}`), t, locale: locale.value });
+/** Why a company has no figure at all stands where they would be. */
+const whyOf = (one) => (one.state !== 'told' ? sentenceOf(one.said, locale.value) : lacks(one).map(({ text }) => text).join(' ') || null);
+const holds = computed(() => rows.value.some((one) => booksOf(one).length > 0));
+const told = computed(() => performance.data.value?.data.find(({ state }) => state === 'told') ?? null);
+/** What the figures are held against, and which figure of a company is missing where others are there. */
+const notes = computed(() => [
+    told.value?.before ? word('beforeDays', { days: formatDateRange(told.value.before.from, told.value.before.to, locale.value) }) : null,
+    ...rows.value.filter((one) => booksOf(one).length > 0).flatMap((one) => lacks(one).map(({ text, labels, all }) => (all ? `${asWritten(called.value(one.company_id))}: ${text}` : `${asWritten(called.value(one.company_id))}, ${formatList(labels, locale.value)}: ${text}`))),
+    word('marginNote'),
+].filter(Boolean));
 /** Days that are not over for every company are refused with a sentence, which is no failure of the page. */
 const refused = computed(() => (performance.error.value?.status === 422 ? refusalsOf(performance.error.value, t, locale.value)[0] : null));
 const spans = computed(() => SPANS.map((value) => ({ value, label: word(`spans.${value}`) })));
-const figures = computed(() => ['ledger_revenue', 'net_profit'].map((value) => ({ value, label: word(`figures.${value}`) })));
-const lengths = computed(() => ['3', '6', '12'].map((value) => ({ value, label: tn('strategy.group.compare.months', Number(value)) })));
 const own = computed(() => [{ key: 'from', type: 'date', label: word('from'), required: true }, { key: 'to', type: 'date', label: word('to'), required: true }]);
 </script>
 
 <template>
-  <StrategyPage :title="t('strategy.group.pages.portfolioCompare')" :subtitle="word('subtitle')">
-    <GroupHead :scope="scope" />
-    <FilterBar class="days">
-      <UiField :label="word('days')" for-id="compare-span"><UiSelect id="compare-span" :options="spans" :model-value="span" @update:model-value="set({ span: $event === 'year' ? null : $event, from: null, to: null })" /></UiField>
-    </FilterBar>
+  <StrategyPage is-part :title="t('strategy.group.pages.portfolioCompare')" :subtitle="word('subtitle')">
+    <GroupHead>
+      <FilterBar>
+        <UiField :label="word('days')" for-id="compare-span"><UiSelect id="compare-span" :options="spans" :model-value="span" @update:model-value="set({ span: $event === 'year' ? null : $event, from: null, to: null })" /></UiField>
+        <UiField v-if="models.length > 0" :label="word('model')" for-id="compare-model"><UiSelect id="compare-model" v-model="model" :options="modelChoices" /></UiField>
+      </FilterBar>
+    </GroupHead>
     <PlainForm v-if="span === 'own'" class="own" :fields="own" :held="{ from: mine.from, to: mine.to }" :action="word('show')" :send="(body) => set({ from: body.from, to: body.to })" />
     <PageSection v-if="refused" :title="word('did')"><NothingYet :text="refused" /></PageSection>
     <template v-else>
-      <CenterRegion :title="word('did')" :subtitle="read ? formatDateRange(read.from, read.to, locale) : null" :resource="performance" :rows="6"><template #default="{ answer }"><PerformanceBeside :rows="answer.data" :scope="answer.scope" :models="models" /></template></CenterRegion>
-      <CenterRegion :title="word('regions')" :subtitle="word('regionsNote')" :resource="regions"><template #default="{ answer }"><RegionsBeside :rows="answer.data" :scope="answer.scope" /></template></CenterRegion>
+      <ResourceState :resource="performance" :rows="6">
+        <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="plain" :wide="7" :rows="[460, 0]" @retry="again" /></template>
+        <Gripping :form="holds ? 'step' : 'plain'" :wide="7" :rows="[460, 0]">
+          <template #lead="{ grips }"><Tile rank="lead" :title="word('did')" :period="told ? formatDateRange(told.days.from, told.days.to, locale) : null" :wide="12" :grips="grips"><CompaniesEarn :rows="rows" :called="called" :note-of="earnsWith" :why-of="whyOf" /></Tile></template>
+          <template v-if="holds" #beside="{ grips }"><Tile :title="word('holds')" :wide="12" :grips="grips"><CompaniesHold :rows="rows" :called="called" /></Tile></template>
+        </Gripping>
+      </ResourceState>
+      <GroupNotes :scope="scope" :also="notes" />
+      <CenterRegion :title="word('regions')" :subtitle="word('regionsNote')" :resource="regions"><template #default="{ answer }"><RegionsBeside :rows="answer.data" :called="called" /></template></CenterRegion>
     </template>
     <CenterRegion :title="word('ahead')" :subtitle="word('aheadNote')" :resource="ahead" :rows="6">
-      <FilterBar class="which">
-        <UiField :label="word('figure')" for-id="compare-figure"><UiSelect id="compare-figure" :options="figures" :model-value="figure" @update:model-value="set({ figure: $event === 'ledger_revenue' ? null : $event })" /></UiField>
-        <UiField :label="word('howFar')" for-id="compare-months"><UiSelect id="compare-months" :options="lengths" :model-value="months" @update:model-value="set({ months: $event === '3' ? null : $event })" /></UiField>
-      </FilterBar>
-      <AheadBeside :ahead="ahead.data.value.data" :scope="ahead.data.value.scope" />
+      <template v-if="!narrow" #actions><AheadFilters :figure="figure" :months="months" @choose="set" /></template>
+      <AheadFilters v-if="narrow" class="which" :figure="figure" :months="months" @choose="set" />
+      <AheadBeside :ahead="ahead.data.value.data" :called="called" />
     </CenterRegion>
-    <CenterRegion :title="word('reports')" :resource="reports"><template #default="{ answer }"><ReportsOfTheGroup :told="answer.data" :scope="answer.scope" /></template></CenterRegion>
+    <CenterRegion :title="word('reports')" :resource="reports"><template #default="{ answer }"><ReportsOfTheGroup :told="answer.data" :called="called" /></template></CenterRegion>
   </StrategyPage>
 </template>
 
 <style scoped>
 .own { max-width: 34rem; }
-.which { max-width: 48rem; margin-block-end: var(--space-3); }
+.which { margin-block-end: var(--space-4); }
 </style>

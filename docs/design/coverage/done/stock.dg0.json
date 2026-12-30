@@ -23,14 +23,15 @@
       "on": "2026-12-30",
       "question": "What does it sell, is there any left, and what does it earn",
       "leads": "The revenue of the days chosen, with what is on the shelf gripping into it",
-      "why": "What is left of the price is one violet block led by the margin; the warehouses are a table only where there is more than one"
+      "why": "What is left of the price is one violet block led by the margin; the warehouses are a table only where there is more than one. With two or three buyers the catalogue stands under them, so that both columns end together"
     },
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
     },
     "with": {
-      "part:legal/products/ProductMarketsCard": "the countries it is sold in and where its file is not in force, for whoever may see legal"
+      "part:legal/products/ProductMarketsCard": "the countries it is sold in and where its file is not in force, for whoever may see legal",
+      "part:legal/products/SoldWithoutAFile": "the countries it is sold in without a file in force, a quiet warning inside that piece: how many went there and that nothing is on file, with the file where there is one"
     },
     "judged": {
       "by": "judge-dg0",
