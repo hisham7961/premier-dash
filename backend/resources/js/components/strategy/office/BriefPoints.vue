@@ -87,7 +87,7 @@ const rows = computed(() => byGravity(props.facts).map((fact) => {
 .point__more h4 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
 .point__open { display: grid; place-items: center; inline-size: 36px; block-size: 36px; margin-block-start: calc(-1 * var(--space-1)); border: 0; border-radius: var(--corner-pill); background: transparent; color: var(--text-3); cursor: pointer; }
 .point__open:hover { background: var(--control); color: var(--text); }
-.point__open > :deep(svg) { rotate: 90deg; transition: rotate var(--quick, 180ms); }
+.point__open > :deep(svg) { rotate: 90deg; transition: rotate var(--time-quick) var(--spring); }
 .point__open[aria-expanded='true'] > :deep(svg) { rotate: -90deg; }
 @media (pointer: coarse) { .point__open { inline-size: 44px; block-size: 44px; } }
 </style>

@@ -50,7 +50,7 @@ const open = computed(() => answers.value.find(({ key }) => key === chosen.value
       <BriefPoints v-if="open.facts.length > 0" :key="open.key" :facts="open.facts" :evidence="meeting.brief.evidence" :work="work" :most="5" />
       <p v-for="other in open.before" :key="other.key" class="answer__more">{{ isolateFigures(tn('strategy.office.office.saidUnder', other.count, { n: formatNumber(other.count, { locale }) })) }} <UiButton size="sm" variant="ghost" @click="chosen = other.key">{{ other.question }}</UiButton></p>
       <NotKnown v-if="open.not_known" :not-known="open.not_known" />
-      <p class="answer__more"><template v-if="open.more > 0">{{ isolateFigures(tn('strategy.office.office.more', open.more)) }} </template><OpenableLink class="way" :to="briefAt(meeting.brief_id)">{{ word('inBrief') }}</OpenableLink></p>
+      <p class="answer__more"><template v-if="open.more > 0">{{ isolateFigures(tn('strategy.office.office.more', open.more)) }}{{ ' ' }}</template><OpenableLink class="way" :to="briefAt(meeting.brief_id)">{{ word('inBrief') }}</OpenableLink></p>
     </article>
   </div>
 </template>

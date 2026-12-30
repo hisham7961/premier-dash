@@ -57,7 +57,7 @@ const act = (key, body) => center.post(`/officer/mandates/${props.mandate.id}/${
         <dl v-if="changes.length > 0" class="waiting__changes">
           <div v-for="one in changes" :key="one.key">
             <dt>{{ one.name }}</dt>
-            <dd><s v-if="one.now"><span class="sr-only">{{ word('wasBefore') }} </span>{{ isolateFigures(one.now) }}</s><UiIcon v-if="one.now" name="chevron" class="mirror" :size="16" /><strong>{{ isolateFigures(one.then) }}</strong></dd>
+            <dd><s v-if="one.now"><span class="sr-only">{{ word('wasBefore') }}{{ ' ' }}</span>{{ isolateFigures(one.now) }}</s><UiIcon v-if="one.now" name="chevron" class="mirror" :size="16" /><strong>{{ isolateFigures(one.then) }}</strong></dd>
           </div>
         </dl>
         <p v-else class="waiting__note">{{ word('noChange') }}</p>

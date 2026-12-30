@@ -124,7 +124,7 @@ const alike = computed(() => STATES.map((state) => ({ state, matters: matters.va
 .group > :nth-child(n) { grid-column: 1 / -1; }
 .group__none { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .group__left { margin: 0; padding-inline: var(--space-5); }
-.letter { flex: none; display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: var(--corner-mark); background: var(--control); color: var(--text); font-size: var(--type-1); font-weight: var(--weight-lead); line-height: 1; }
+.letter { flex: none; display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: var(--corner-mark); background: var(--control); color: var(--text); font-size: var(--type-1); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 
 .lanes { display: grid; gap: var(--space-5); }
 .lanes__head { display: none; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-3); }

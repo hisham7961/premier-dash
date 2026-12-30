@@ -62,7 +62,7 @@ const rows = computed(() => props.result.options.filter((one) => one !== line.va
 .option__name { font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }
 .option__name small { margin-inline-start: var(--space-2); font-size: var(--type-1); color: var(--teal-hue); }
 .option__score { font-size: var(--type-2); color: var(--text-3); }
-.option__score strong { font-size: var(--type-5); line-height: 1; font-weight: var(--weight-lead); color: var(--text); }
+.option__score strong { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .is-first .option__score strong { font-size: var(--type-6); }
 .track { grid-column: 1 / -1; position: relative; block-size: 28px; border-radius: var(--corner-mark); background: var(--control); }
 .track i { position: absolute; inset-block: 0; }

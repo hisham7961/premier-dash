@@ -45,7 +45,7 @@ const groups = computed(() => [{ key: 'late', name: word('late'), rows: rows.val
         </li>
       </ul>
     </section>
-    <p class="run__feet"><span>{{ word('baseline') }}</span><span class="run__key"><i aria-hidden="true" />{{ word('expected') }}</span><span>{{ word('target') }}</span></p>
+    <div class="run__under"><p class="run__feet"><span>{{ word('baseline') }}</span><span class="run__key"><i aria-hidden="true" />{{ word('expected') }}</span><span>{{ word('target') }}</span></p></div>
   </div>
 </template>
 
@@ -56,7 +56,7 @@ const groups = computed(() => [{ key: 'late', name: word('late'), rows: rows.val
 .run li, .run__feet { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-4); }
 .run p { margin: 0; }
 .run__name { font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-word); overflow-wrap: anywhere; }
-.run__come strong { font-size: var(--type-4); line-height: 1; font-weight: var(--weight-lead); }
+.run__come strong { font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .run__way { grid-column: 1 / -1; position: relative; block-size: 24px; border-radius: var(--corner-mark); background: var(--control); }
 .run__now { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--corner-mark); background: var(--teal-hue); }
 .is-behind .run__now { background: var(--amber-hue); }
@@ -68,9 +68,9 @@ const groups = computed(() => [{ key: 'late', name: word('late'), rows: rows.val
 .run__key { display: flex; align-items: center; gap: var(--space-2); }
 .run__key i { inline-size: 3px; block-size: 16px; border-radius: 2px; background: var(--text); }
 @container (min-width: 40rem) {
-    .run li { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 4.5rem; }
+    .run li, .run__under { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 4.5rem; column-gap: var(--space-4); }
     .run__way { grid-column: auto; }
     .run__come { text-align: end; }
-    .run__feet { margin-inline: calc(13rem + var(--space-4)) calc(4.5rem + var(--space-4)); }
+    .run__feet { grid-column: 2; }
 }
 </style>
