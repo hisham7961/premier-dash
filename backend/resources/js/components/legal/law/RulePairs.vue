@@ -6,7 +6,7 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import ApprovalStep from '../ApprovalStep.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import RefusalNote from '../RefusalNote.vue';
@@ -23,6 +23,7 @@ const props = defineProps({
     pack: { type: Number, required: true },
     /** The rules of the version on show: `{ rule_id, title, title_ar, identity }`. */
     rules: { type: Array, required: true },
+    wide: { type: Number, default: 12 },
 });
 const emit = defineEmits(['changed']);
 
@@ -34,9 +35,10 @@ const { refusals, run } = useAct();
 
 const found = useCompanyResource((signal) => api.pairs(props.pack, signal), () => props.pack);
 const TONES = { approved: 'positive', rejected: 'neutral', withdrawn: 'neutral', pending: 'warning' };
+const pairName = (pair) => t('legal.law.pairOf', { one: asWritten(inLocale(pair.canonical_rule, 'title', locale.value)), other: asWritten(inLocale(pair.candidate_rule, 'title', locale.value)) });
 const rows = computed(() => (found.data.value?.data ?? []).map((pair) => ({
     key: pair.id,
-    name: t('legal.law.pairOf', { one: asWritten(inLocale(pair.canonical_rule, 'title', locale.value)), other: asWritten(inLocale(pair.candidate_rule, 'title', locale.value)) }),
+    name: pairName(pair),
     about: [
         inOneLine([
             pair.raised_by ? t('legal.law.raisedBy', { name: asWritten(pair.raised_by) }) : t('legal.law.raisedByModel'),
@@ -72,16 +74,17 @@ const form = computed(() => {
             ],
             send: (body) => api.raisePair(props.pack, body),
         }),
-        approve: () => ({ title: t('legal.law.mergeThem'), action: t('legal.law.mergeThem'), body: t('legal.law.mergeBody'), fields: [{ key: 'note', type: 'long', label: t('legal.change.comment') }], send: (body) => send('approve')({ ...body, approval_id: pair.approval.id }) }),
-        reject: () => ({ title: t('legal.law.keepApart'), action: t('legal.law.keepApart'), fields: [{ key: 'note', type: 'long', label: t('legal.change.why'), required: true }], send: send('reject') }),
-        withdraw: () => ({ title: t('legal.law.takeBack'), action: t('legal.law.takeBack'), fields: [{ key: 'note', type: 'long', label: t('legal.change.why') }], send: send('withdraw') }),
+        approve: () => ({ title: t('legal.law.mergeThem'), about: pairName(pair), action: t('legal.law.mergeThem'), body: t('legal.law.mergeBody'), fields: [{ key: 'note', type: 'long', label: t('legal.change.comment') }], send: (body) => send('approve')({ ...body, approval_id: pair.approval.id }) }),
+        reject: () => ({ title: t('legal.law.keepApart'), about: pairName(pair), action: t('legal.law.keepApart'), fields: [{ key: 'note', type: 'long', label: t('legal.change.why'), required: true }], send: send('reject') }),
+        withdraw: () => ({ title: t('legal.law.takeBack'), about: pairName(pair), action: t('legal.law.takeBack'), fields: [{ key: 'note', type: 'long', label: t('legal.change.why') }], send: send('withdraw') }),
     }[act]();
 });
 </script>
 
 <template>
-  <PageSection v-if="rows.length > 0 || (mayRaise && rules.length > 1)" :title="t('legal.law.pairs')" :subtitle="t('legal.law.pairsNote')">
-    <template v-if="mayRaise && rules.length > 1" #actions><UiButton size="sm" @click="doing = { act: 'raise' }">{{ t('legal.law.raisePair') }}</UiButton></template>
+  <Tile v-if="rows.length > 0 || (mayRaise && rules.length > 1)" :title="t('legal.law.pairs')" :wide="wide" class="flat">
+    <template v-if="mayRaise && rules.length > 1" #acts><UiButton size="sm" @click="doing = { act: 'raise' }">{{ t('legal.law.raisePair') }}</UiButton></template>
+    <p class="note">{{ t('legal.law.pairsNote') }}</p>
     <RowList v-if="rows.length > 0" :rows="rows">
       <template #acts="{ row }">
         <template v-if="row.pair.status === 'pending'">
@@ -93,5 +96,10 @@ const form = computed(() => {
     </RowList>
     <RefusalNote :reasons="refusals" />
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="changed" />
-  </PageSection>
+  </Tile>
 </template>
+
+<style scoped>
+.flat { --table-ground: transparent; --table-inset: 0px; }
+.note { max-inline-size: 46rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+</style>

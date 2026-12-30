@@ -6,22 +6,21 @@
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import AlertBanner from '../../components/AlertBanner.vue';
-import DataTable from '../../components/DataTable.vue';
-import FactList from '../../components/legal/FactList.vue';
+import HoldsAlong from '../../components/legal/advisors/HoldsAlong.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LinkOnce from '../../components/legal/LinkOnce.vue';
-import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
-import RowList from '../../components/legal/RowList.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Stations from '../../components/marks/Stations.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { ENGAGEMENT_TONES, LICENCE_TONES } from '../../lib/advice.js';
-import { formatDate, formatDateRange, formatDateTime } from '../../lib/format.js';
+import WhoseAccount from '../../components/legal/advisors/WhoseAccount.vue';
+import { asWritten, calledBy, inLocale } from '../../lib/bilingual.js';
+import { formatDate, formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
 import { inOneLine } from '../../lib/legalDuty.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalAdvisers as api } from '../../api/endpoints.js';
@@ -58,6 +57,8 @@ async function again() {
 const dialog = useDialog(() => record.load());
 const takeBack = () => ({
     title: t('legal.adviser.invite.takeBack'),
+    about: adviser.value.name,
+    note: t('legal.adviser.invite.open', { at: when(invitation.value.expires_at) }),
     body: t('legal.adviser.invite.takeBackBody', { name: asWritten(adviser.value.name) }),
     action: t('legal.adviser.invite.takeBack'),
     danger: true,
@@ -66,43 +67,47 @@ const takeBack = () => ({
     send: () => api.withdrawInvitation(id.value),
 });
 
-const facts = computed(() => [
-    { key: 'signs', label: t('legal.adviser.signsInAs'), value: adviser.value.signs_in_as },
-    { key: 'role', label: t('legal.adviser.role'), value: name(adviser.value.role) },
-    // An account nobody has opened is what the notice above is about.
-    { key: 'account', label: t('legal.adviser.standing'), value: adviser.value.active ? (isWaited.value ? null : t('legal.adviser.inUse')) : t('legal.adviser.blocked'), sentence: true },
-    { key: 'invited', label: t('legal.adviser.invitedBy'), value: invitation.value && t('legal.adviser.byOn', { who: asWritten(invitation.value.invited_by), at: when(invitation.value.invited_at) }), sentence: true },
-    { key: 'accepted', label: t('legal.adviser.openedOn'), value: invitation.value?.accepted_at && when(invitation.value.accepted_at) },
-]);
-
 /* ── What they are engaged for ─────────────────────────────────────────────────────────── */
 
-const columns = computed(() => [
-    { key: 'entity', label: t('legal.adviser.entity'), primary: true, prose: true },
-    { key: 'purpose', label: t('legal.adviser.engage.purpose'), prose: true },
-    { key: 'state', label: t('legal.adviser.standing') },
-]);
 const open = (one) => ({ name: 'legal.engagement', params: { entity: one.entity.id, engagement: one.id } });
 const engage = () => router.push({ name: 'legal.engagements', query: { adviser: id.value } });
 
 /* ── What we were shown ────────────────────────────────────────────────────────────────── */
 
-const licences = computed(() => adviser.value.standings.map((one) => ({
-    key: one.id,
-    of: one,
-    name: inLocale(one, 'body', locale.value),
-    about: [
-        inOneLine([name(one.discipline_label), t('legal.adviser.licence.number', { number: asWritten(one.number) }), name(one.place)], locale.value),
-        one.valid_until ? formatDateRange(one.valid_from, one.valid_until, locale.value) : t('legal.adviser.licence.noEnd', { date: day(one.valid_from) }),
-        t('legal.adviser.licence.shown', { who: asWritten(one.attested_by), date: day(one.attested_at), what: asWritten(one.attested_on) }),
-        one.withdrawn_because && t('legal.adviser.licence.offBecause', { why: asWritten(one.withdrawn_because) }),
-    ],
-    state: name(one.state_label),
-    tone: LICENCE_TONES[one.state],
-})));
+/** The engagements and the licences on one measure: whether a licence reaches to the end of what it is needed for is seen there. */
+const along = computed(() => [
+    ...adviser.value.engagements.map((one) => ({
+        key: `engagement-${one.id}`,
+        group: t('legal.adviser.tabs.engagements'),
+        name: name(one.entity),
+        to: open(one),
+        under: name(one.discipline_label),
+        note: one.purpose && asWritten(one.purpose),
+        from: one.from,
+        until: one.ended_at?.slice(0, 10) ?? one.until,
+        days: one.ended_at ? formatDateRange(one.from, one.until, locale.value) : null,
+        looks: ['standing', 'not_begun'].includes(one.state) ? one.state : 'over',
+        says: one.state === 'standing' ? null : name(one.state_label),
+    })),
+    ...adviser.value.standings.map((one) => ({
+        key: `licence-${one.id}`,
+        of: one,
+        hue: 'teal',
+        group: t('legal.adviser.licence.title'),
+        name: inLocale(one, 'body', locale.value),
+        under: inOneLine([name(one.discipline_label), t('legal.adviser.licence.number', { number: asWritten(one.number) }), name(one.place)], locale.value),
+        note: [t('legal.adviser.licence.shown', { who: asWritten(one.attested_by), date: day(one.attested_at), what: asWritten(one.attested_on) }), one.withdrawn_because && t('legal.adviser.licence.offBecause', { why: asWritten(one.withdrawn_because) })].filter(Boolean).join('. '),
+        from: one.valid_from,
+        until: one.valid_until,
+        days: one.valid_until ? null : t('legal.adviser.licence.noEnd', { date: day(one.valid_from) }),
+        looks: { current: 'standing', not_begun: 'not_begun' }[one.state] ?? 'over',
+        says: one.state === 'current' ? null : name(one.state_label),
+    })),
+]);
 
 const recordLicence = async () => ({
     title: t('legal.adviser.licence.record'),
+    about: adviser.value.name,
     body: inLocale(meta.value.standing_note, 'text', locale.value),
     action: t('legal.adviser.licence.save'),
     fields: [
@@ -119,6 +124,8 @@ const recordLicence = async () => ({
 
 const takeOff = (one) => ({
     title: t('legal.adviser.licence.takeOff'),
+    about: inLocale(one, 'body', locale.value),
+    note: inOneLine([name(one.discipline_label), t('legal.adviser.licence.number', { number: asWritten(one.number) })], locale.value),
     body: t('legal.adviser.licence.takeOffBody', { body: asWritten(inLocale(one, 'body', locale.value)) }),
     action: t('legal.adviser.licence.takeOff'),
     danger: true,
@@ -141,6 +148,8 @@ const besides = computed(() => [...adviser.value.vouching.linked, ...meta.value.
 
 const vouch = () => ({
     title: t('legal.adviser.vouch.act'),
+    about: adviser.value.name,
+    note: adviser.value.signs_in_as,
     body: [t('legal.adviser.vouch.body'), ...adviser.value.vouching.linked.map((one) => inLocale(one, 'text', locale.value))].join(' '),
     action: t('legal.adviser.vouch.act'),
     said: t('legal.adviser.vouch.said'),
@@ -150,6 +159,8 @@ const vouch = () => ({
 
 const takeWordBack = () => ({
     title: t('legal.adviser.vouch.takeBack'),
+    about: adviser.value.name,
+    note: adviser.value.signs_in_as,
     body: t('legal.adviser.vouch.takeBackBody', { name: asWritten(adviser.value.name) }),
     action: t('legal.adviser.vouch.takeBack'),
     danger: true,
@@ -158,70 +169,85 @@ const takeWordBack = () => ({
     send: (body) => api.takeVouchingBack(id.value, body),
 });
 
+/* ── What a signature of theirs rests on ───────────────────────────────────────────────── */
+
+/** The fields a signature of theirs counts in today, as the server says it. */
+const signs = computed(() => (!adviser.value.active
+    ? t('legal.adviser.blocked')
+    : adviser.value.may_sign_in.length > 0
+        ? formatList(meta.value.choices.disciplines.filter(({ key }) => adviser.value.may_sign_in.includes(key)).map(name), locale.value)
+        : t('legal.adviser.signs.nothing')));
+const licence = computed(() => adviser.value.standings.find(({ state }) => state === 'current') ?? null);
+
+/** From the invitation to the licence. The first that is missing is where it stands, whatever was done after it. */
+const way = computed(() => {
+    const { given, ended } = adviser.value.vouching;
+    const lapsed = isWaited.value && invitation.value.state !== 'open';
+    const all = [
+        invitation.value && { key: 'invited', name: t('legal.adviser.signs.invited'), when: when(invitation.value.invited_at), note: invitation.value.invited_by, isDone: true },
+        { key: 'opened', name: t('legal.adviser.signs.opened'), when: invitation.value?.accepted_at ? when(invitation.value.accepted_at) : null, stateName: isWaited.value ? name(invitation.value.state_label) : null, isDone: !isWaited.value, isLate: lapsed },
+        { key: 'confirmed', name: t('legal.adviser.signs.confirmed'), when: given[0] ? when(given[0].at) : null, note: given[0]?.by ?? null, isDone: given.length > 0, isLate: ended !== null },
+        { key: 'licence', name: t('legal.adviser.signs.licence'), when: licence.value?.valid_until ? t('legal.adviser.untilWhen', { date: day(licence.value.valid_until) }) : null, note: licence.value && name(licence.value.discipline_label), isDone: licence.value !== null, isLate: adviser.value.standings.some(({ state }) => state === 'ended') },
+    ].filter(Boolean);
+    const here = all.findIndex(({ isDone }) => !isDone);
+
+    return all.map(({ isDone, isLate, ...one }, n) => ({ ...one, state: isDone ? 'done' : isLate ? 'late' : n === here ? 'now' : 'ahead' }));
+});
+/** The one step it waits for: what stands beside the way. */
+const step = computed(() => (isWaited.value ? 'link' : isConfirmed.value ? (licence.value === null ? 'licence' : null) : 'confirm'));
+const mayConfirm = computed(() => meta.value.cannot_vouch.length === 0);
+const whose = computed(() => ({ rows: confirmed.value, besides: besides.value, note: inLocale(meta.value.vouching_note, 'text', locale.value), mayConfirm: mayConfirm.value, mayTakeBack: isConfirmed.value }));
+
 const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'text', locale.value) : null));
 </script>
 
 <template>
   <LegalPage :title="adviser?.name ?? t('legal.adviser.title')" :subtitle="adviser?.role ? name(adviser.role) : null">
     <template v-if="adviser?.active" #actions>
-      <UiButton variant="primary" @click="engage">{{ t('legal.adviser.engage.title') }}</UiButton>
+      <UiButton :variant="step === null ? 'primary' : 'secondary'" @click="engage">{{ t('legal.adviser.engage.title') }}</UiButton>
     </template>
 
     <RecordState :resource="record" :title="t('legal.adviser.notFound')" :body="t('legal.adviser.notFoundBody')">
-      <AlertBanner v-if="isWaited" tone="info" :title="name(invitation.state_label)" :body="isolateFigures(t(`legal.adviser.invite.${invitation.state}`, { at: when(invitation.expires_at) }))">
-        <template #actions>
-          <UiButton size="sm" variant="secondary" :loading="act.busy.value" @click="again">{{ t('legal.adviser.invite.again') }}</UiButton>
-          <UiButton v-if="invitation.state === 'open'" size="sm" variant="ghost" @click="dialog.ask(takeBack)">{{ t('legal.adviser.invite.takeBack') }}</UiButton>
+      <template #coming="{ state, closed }"><PageComing :state="state" :told="closed" form="step" @retry="record.load()" /></template>
+      <LeadArea form="step" :label="t('legal.adviser.signs.label')" :statement="signs" :facts="[{ key: 'signs', label: t('legal.adviser.signsInAs'), text: adviser.signs_in_as, isWord: true }]" class="signs" :rows="[180, 120]">
+        <Stations :items="way" :label="t('legal.adviser.signs.way')" hue="teal" />
+        <template #beside="{ grips }">
+          <Tile v-if="step === 'link'" rank="signal" :title="t('legal.adviser.signs.link')" :grips="grips" :wide="12">
+            <p class="next">{{ name(invitation.state_label) }}</p>
+            <p class="next__why">{{ isolateFigures(t(`legal.adviser.invite.${invitation.state}`, { at: when(invitation.expires_at) })) }}</p>
+            <RefusalNote :reasons="act.refusals.value" />
+            <template #foot>
+              <div class="acts">
+                <UiButton variant="primary" :loading="act.busy.value" @click="again">{{ t('legal.adviser.invite.again') }}</UiButton>
+                <UiButton v-if="invitation.state === 'open'" variant="ghost" @click="dialog.ask(takeBack)">{{ t('legal.adviser.invite.takeBack') }}</UiButton>
+              </div>
+            </template>
+          </Tile>
+          <Tile v-else-if="step === 'licence'" rank="signal" :title="t('legal.adviser.licence.title')" :grips="grips" :wide="12">
+            <p class="next__why">{{ t('legal.adviser.licence.none') }}</p>
+            <p class="next__why">{{ inLocale(meta.standing_note, 'text', locale) }}</p>
+            <template #foot><UiButton variant="primary" :loading="dialog.opening.value === 'licence'" @click="dialog.ask(recordLicence, 'licence')">{{ t('legal.adviser.licence.record') }}</UiButton></template>
+          </Tile>
+          <WhoseAccount v-else v-bind="whose" :look="{ grips, ...(step === null ? { hue: 'teal' } : mayConfirm ? { rank: 'signal' } : { hue: 'graphite' }) }" @confirm="dialog.ask(vouch)" @take-back="dialog.ask(takeWordBack)" />
         </template>
-      </AlertBanner>
-      <RefusalNote :reasons="act.refusals.value" />
+      </LeadArea>
 
-      <div class="columns">
-        <div class="column">
-          <PageSection :title="t('legal.adviser.tabs.engagements')" :framed="adviser.engagements.length > 0">
-            <NothingYet v-if="adviser.engagements.length === 0" :text="t('legal.adviser.neverEngaged')" />
-            <DataTable v-else :columns="columns" :rows="adviser.engagements" :row-to="open">
-              <template #cell-entity="{ row }">
-                <router-link :to="open(row)" class="name" @click.stop><bdi>{{ name(row.entity) }}</bdi></router-link>
-                <span class="under">{{ name(row.discipline_label) }}</span>
-              </template>
-              <template #cell-purpose="{ row }">
-                <span class="cell">
-                  <bdi>{{ row.purpose }}</bdi>
-                  <span class="under">{{ isolateFigures(formatDateRange(row.from, row.until, locale)) }}</span>
-                </span>
-              </template>
-              <template #cell-state="{ row }"><StatusChip :tone="ENGAGEMENT_TONES[row.state]" :label="name(row.state_label)" /></template>
-            </DataTable>
-          </PageSection>
-
-          <PageSection :title="t('legal.adviser.licence.title')" :subtitle="inLocale(meta.standing_note, 'text', locale)">
-            <template #actions>
-              <UiButton size="sm" variant="secondary" :loading="dialog.opening.value === 'licence'" @click="dialog.ask(recordLicence, 'licence')">{{ t('legal.adviser.licence.record') }}</UiButton>
+      <TileGrid>
+        <Tile :title="t('legal.adviser.signs.along')" :wide="12">
+          <template v-if="step !== 'licence'" #acts>
+            <UiButton size="sm" variant="secondary" :loading="dialog.opening.value === 'licence'" @click="dialog.ask(recordLicence, 'licence')">{{ t('legal.adviser.licence.record') }}</UiButton>
+          </template>
+          <HoldsAlong v-if="along.length > 0" :items="along" :today="meta.today" :label="t('legal.adviser.signs.along')">
+            <template #act="{ row }">
+              <UiButton v-if="row.of && row.of.state !== 'withdrawn'" size="sm" variant="ghost" :aria-label="calledBy(t('legal.adviser.licence.takeOff'), row.name)" @click="dialog.ask(() => takeOff(row.of))">{{ t('legal.adviser.licence.takeOff') }}</UiButton>
             </template>
-            <NothingYet v-if="licences.length === 0" :text="t('legal.adviser.licence.none')" />
-            <RowList v-else :rows="licences">
-              <template #acts="{ row }">
-                <UiButton v-if="row.of.state !== 'withdrawn'" size="sm" variant="ghost" @click="dialog.ask(() => takeOff(row.of))">{{ t('legal.adviser.licence.takeOff') }}</UiButton>
-              </template>
-            </RowList>
-          </PageSection>
-
-          <PageSection v-if="!isWaited" :title="t('legal.adviser.vouch.title')" :subtitle="inLocale(meta.vouching_note, 'text', locale)">
-            <template #actions>
-              <UiButton v-if="isConfirmed" size="sm" variant="ghost" @click="dialog.ask(takeWordBack)">{{ t('legal.adviser.vouch.takeBack') }}</UiButton>
-              <UiButton v-if="meta.cannot_vouch.length === 0" size="sm" variant="secondary" @click="dialog.ask(vouch)">{{ t('legal.adviser.vouch.act') }}</UiButton>
-            </template>
-            <NothingYet v-if="confirmed.length === 0" :text="t('legal.adviser.vouch.none')" />
-            <RowList v-else :rows="confirmed" />
-            <p v-for="line in besides" :key="line" class="beside">{{ line }}</p>
-          </PageSection>
-        </div>
-
-        <PageSection :title="t('legal.adviser.account')">
-          <FactList :facts="facts" />
-        </PageSection>
-      </div>
+          </HoldsAlong>
+          <p v-if="adviser.engagements.length === 0" class="lacks">{{ t('legal.adviser.neverEngaged') }}</p>
+          <p v-if="adviser.standings.length === 0 && step !== 'licence'" class="lacks">{{ t('legal.adviser.licence.none') }}</p>
+          <p v-if="step !== 'licence'" class="lacks">{{ inLocale(meta.standing_note, 'text', locale) }}</p>
+        </Tile>
+        <WhoseAccount v-if="step === 'licence'" v-bind="whose" @confirm="dialog.ask(vouch)" @take-back="dialog.ask(takeWordBack)" />
+      </TileGrid>
     </RecordState>
 
     <LegalDialog :dialog="dialog" />
@@ -236,14 +262,9 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
 </template>
 
 <style scoped>
-.columns { display: grid; gap: var(--space-5); }
-.column { display: grid; align-content: start; gap: var(--space-5); min-width: 0; }
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
-.name:hover { text-decoration: underline; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.cell { display: inline-block; }
-.beside { max-width: 46rem; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (min-width: 1100px) {
-    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--space-6); }
-}
+.signs :deep(.area__figure--words) { padding-block-start: var(--space-3); font-size: var(--type-6); line-height: var(--leading-head); }
+.next { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.next__why { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lacks { max-inline-size: 46rem; margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import Differences from './Differences.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import RowList from '../RowList.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
@@ -22,6 +22,7 @@ const props = defineProps({
     /** The versions it can be held against, as choices, and the chosen one. */
     against: { type: Array, required: true },
     chosen: { type: [String, Number], default: '' },
+    wide: { type: Number, default: 12 },
 });
 defineEmits(['choose']);
 
@@ -40,8 +41,8 @@ const rows = computed(() => moved.value.map((row) => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.law.whatChanges')">
-    <template #actions>
+  <Tile :title="t('legal.law.whatChanges')" :wide="wide" class="flat">
+    <template #acts>
       <UiField :label="t('legal.law.heldAgainst')" for-id="pack-against" class="against">
         <UiSelect id="pack-against" :model-value="String(chosen)" :options="against" @update:model-value="$emit('choose', $event)" />
       </UiField>
@@ -51,10 +52,11 @@ const rows = computed(() => moved.value.map((row) => ({
     </RowList>
     <NothingYet v-else :text="t('legal.law.saysTheSame')" />
     <p v-if="same > 0 && rows.length > 0" class="same">{{ isolateFigures(tn('legal.law.sameRules', same)) }}</p>
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>
+.flat { --table-ground: transparent; --table-inset: 0px; }
 .against { min-width: 12rem; }
-.same { margin: var(--space-2) var(--space-1) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.same { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>
