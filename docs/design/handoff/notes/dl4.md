@@ -139,4 +139,5 @@ speaks larger where it has room. "Waiting for the business" is not said again on
   of a record share that row. A record begins 27 to 54px higher. The field and the house of a portal page stand in one line, as on an engagement (`whose` of `PortalFrame`).
 - `CaseNext` writes the second state small in English ("Being assessed or closed").
 - `portal.review` was seen signed, vouched for, moved, answered outside and sent (answers put in by hand), `portal.reviews`, `notes`, `log`, `requests` empty and coming at 390.
+- RUN 52826882616 holds portal.room, portal.review, product, product-report, product-recall, engagement, advisor and pack as they stand now; its words are not read.
 - Left as they are: `before you open a document` stands over the days of a room on a phone, for it is read first; the menu "Your engagement" of an adviser leads to the other pages he may read.
