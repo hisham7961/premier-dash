@@ -25,7 +25,7 @@ import { taxFigures as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { asWritten, inLocale, inOneLine } from '../../lib/bilingual.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { formatDate } from '../../lib/format.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
@@ -72,7 +72,11 @@ const working = computed(() => worked.data.value.data);
 
 const inThisLanguage = (said) => (locale.value === 'ar' ? said.ar : said.en);
 /** Whose books, and where: what the answer is about, in one line under it. */
-const about = computed(() => [working.value.place && asWritten(inLocale(working.value.place, 'name', locale.value)), book.value.name].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
+const about = computed(() => {
+    const who = working.value.place && asWritten(inLocale(working.value.place, 'name', locale.value));
+
+    return t(`legal.taxWork.${who ? 'itsBooks' : 'fromBooks'}`, { who, name: asWritten(book.value.name) });
+});
 /** What is not known is said in a word as large as the figure would be, and why under it. */
 const unknown = (metric) => (isAvailable(metric) ? { finding: about.value } : { statement: t('legal.taxLedger.each.notKnown'), finding: `${unavailableText(metric, t, locale.value)} ${about.value}` });
 /** There is a figure, or the words of why there is none. */
@@ -87,6 +91,8 @@ const answer = computed(() => {
 const dialog = useDialog(() => kept.load());
 const keep = () => dialog.ask({
     title: word('keep'),
+    about: inOneLine([t(`legal.taxWork.kind.${kind.value}`), filingPeriodLabel(period.value, t)], locale.value),
+    note: about.value,
     body: word('keepBody'),
     action: word('keep'),
     said: word('keepSaid'),
@@ -119,7 +125,7 @@ const rows = computed(() => (kept.data.value?.data ?? []).map((one) => ({
           <template v-if="answer.metric" #beside="{ grips }">
             <Tile rank="signal" :title="word('keep')" :grips="grips">
               <p class="said">{{ word('keepBody') }}</p>
-              <UiButton class="keep" @click="keep">{{ word('keep') }}</UiButton>
+              <UiButton class="keep" variant="primary" @click="keep">{{ word('keep') }}</UiButton>
             </Tile>
           </template>
           <template v-else #beside><KeptWorkings :resource="kept" :rows="rows" /></template>

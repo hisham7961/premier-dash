@@ -33,6 +33,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import PermissionDots from '../../components/access/PermissionDots.vue';
@@ -302,7 +303,8 @@ async function save() {
     <PageBody>
         <PageHeader :title="t('permissions.title')" />
 
-        <StateBlock v-if="people.state.value !== 'ready'" :state="people.state.value" page :rows="3" @retry="people.load()" />
+        <PageComing v-if="['idle', 'loading'].includes(people.state.value)" state="loading" :rows="[210, 176]" :reach="150" />
+        <StateBlock v-else-if="people.state.value !== 'ready'" :state="people.state.value" page @retry="people.load()" />
         <template v-else>
             <Gripping form="step" :rows="[210, 176]" :reach="150">
                 <template #lead="{ grips }">
@@ -319,7 +321,7 @@ async function save() {
                     <template v-if="counts && sheet.state.value === 'ready'">
                         <p class="held big"><bdi>{{ n(counts.held) }}</bdi><span class="held__of">{{ isolateFigures(t('permissions.ofAll', { total: n(counts.total) })) }}</span></p>
                         <p class="quiet">{{ t('permissions.heldSays') }}</p>
-                        <PermissionDots class="field" :items="beads(rows)" :size="16" />
+                        <PermissionDots class="held__beads" :items="beads(rows)" :size="16" />
                     </template>
                     <template #foot>
                         <NoteMark :title="t('permissions.how')">
@@ -437,7 +439,7 @@ async function save() {
 .who { max-width: 24rem; }
 .held { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); margin: var(--space-4) 0 0; font-size: var(--figure-great); font-weight: var(--weight-lead); }
 .held__of { font-size: var(--type-4); font-weight: var(--weight-text); color: var(--text-3); }
-.field { margin-block-start: var(--space-5); }
+.held__beads { margin-block-start: var(--space-5); }
 .reach { display: grid; gap: var(--space-3); }
 .count { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .grave { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); font-weight: var(--weight-name); }
@@ -455,7 +457,7 @@ async function save() {
 @media (min-width: 1100px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .parts--shut { grid-template-columns: repeat(3, minmax(0, 1fr)); } .parts > [open] { grid-column: 1 / -1; } }
 /* What is shut to them has no beads to show: a name, and how many permissions lie behind it. */
 .matter.matter--shut:not([open]) { background: none; box-shadow: inset 0 0 0 1px var(--line); }
-.matter--shut summary { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 44px; }
+.matter.matter--shut summary { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 44px; }
 .matter--shut .matter__title { color: var(--text-2); font-weight: var(--weight-word); }
 .matter--shut .matter__held { grid-column: 3; }
 .find { margin-block-end: var(--space-3); }

@@ -51,6 +51,8 @@ const rounded = computed(() => placesRounded(props.working).map((places) => word
     <section v-for="part in parts" :key="part.key" class="part">
       <header class="part__head">
         <h3 v-if="part.name ?? part.totalName">{{ part.name ?? part.totalName }}</h3>
+        <!-- With one step the total is charged on what that step is, and it says it. -->
+        <p v-if="part.steps.length > 1 && isAvailable(part.total?.base)" class="part__base"><span>{{ word('base') }}</span> <b><FigureText :metric="part.total.base" /></b></p>
         <p v-if="part.total" class="part__total"><span v-if="part.name">{{ part.totalName }}</span> <b :class="{ unknown: !isAvailable(part.total.amount) }"><FigureText :metric="part.total.amount" /></b></p>
       </header>
       <NoteLine v-if="part.totalSays.length > 0" :notes="part.totalSays" />
@@ -71,6 +73,8 @@ const rounded = computed(() => placesRounded(props.working).map((places) => word
 .part__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-5); }
 .part__head h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
 .part__total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; margin-inline-start: auto; font-size: var(--type-1); color: var(--text-2); }
+.part__base { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.part__base b { font-weight: var(--weight-name); color: var(--text); }
 .part__total b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 .part__total .unknown { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text-3); }
 .part__steps, .part__memos { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }

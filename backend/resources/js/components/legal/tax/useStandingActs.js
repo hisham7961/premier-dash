@@ -31,8 +31,9 @@ export function useStandingActs(dialog, entity) {
         }), 'ask'),
 
         /** Whether a supplier may claim a treaty's rate, for what this bill was for and from its day. */
-        askTreaty: ({ supplier, paid_for: paidFor, document }) => dialog.ask({
+        askTreaty: ({ supplier, from, paid_for: paidFor, document }) => dialog.ask({
             title: t('legal.taxWork.withholding.ask'),
+            about: from,
             action: t('legal.crossBorder.answer.ask'),
             body: t('legal.taxWork.withholding.askBody'),
             fields: [

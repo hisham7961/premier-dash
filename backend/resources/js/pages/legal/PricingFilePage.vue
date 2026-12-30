@@ -120,7 +120,7 @@ const below = computed(() => [
             <p class="says">{{ isolateFigures(signed) }}</p>
             <p v-for="note in stops" :key="note" class="says strong">{{ note }}</p>
             <div v-if="paper.state === 'draft'" class="onward">
-              <ApprovalStep :approval="paper.approval" :may="paper.approval ? auth.can('tax.review_calculations') : mayWrite" :action="word('approve')" @ask="acts.ask(paper)" @carry-out="acts.approve(paper)" />
+              <ApprovalStep leads :approval="paper.approval" :may="paper.approval ? auth.can('tax.review_calculations') : mayWrite" :action="word('approve')" @ask="acts.ask(paper)" @carry-out="acts.approve(paper)" />
             </div>
           </Tile>
         </template>

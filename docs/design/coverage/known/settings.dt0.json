@@ -3,48 +3,98 @@
   "reasons": [
     {
       "page": "settings",
-      "what": "اليوم|أمس|آخر|هذا (الأسبوع|الشهر|الربع)|هذه السنة|الأسبوع الماضي|الشهر (الماضي|حتى)|الربع الماضي|السنة (الماضية|حتى)|مخصص|كل الشركات|الضريبة|تطبيق|عملة التقارير|^الفترة$|الافتراضية — |الشركات المعروضة|تغيير الشركات التي|Cedarline (Medical|Laboratories)",
+      "what": "اليوم|أمس|آخر|هذا (الأسبوع|الشهر|الربع)|هذه السنة|الأسبوع الماضي|الشهر (الماضي|حتى)|الربع الماضي|السنة (الماضية|حتى)|مخصص|كل الشركات|الضريبة|تطبيق|عملة التقارير|^الفترة$|الافتراضية — |الشركات المعروضة|تغيير الشركات التي|Cedarline (Medical|Laboratories)|تُجمع أرقام هذه الشركات|^\"(من|إلى)\" \\(date\\)|Change which companies|PUT /companies/selection",
       "why": "The account has no figure that follows the companies or the days chosen, so the choice of them stands in the command bar of the pages that have one. Which companies the account reaches is said in the profile."
     },
     {
       "page": "admin.companies",
-      "what": "الاسم من أودو|Name in Odoo|آخر تحديث|Last updated",
+      "what": "الاسم من أودو|Name in Odoo|آخر تحديث|Last updated|^Name from Odoo: ",
       "why": "The day all companies were read is said once over the register, and a company says its own only where it differs. The name in Odoo stands under a company that is shown by another one, and in the form that changes it."
     },
     {
       "page": "admin.companies",
-      "what": "تظهر في بريمير|الاسم المعروض|اللون المميز|الترتيب|PATCH /admin/companies",
+      "what": "تظهر في بريمير|الاسم المعروض|اللون المميز|الترتيب|PATCH /admin/companies|Shown in Premier|Display name|Accent colour|^\"?Order",
       "why": "The three boxes and the switch of a company stand in one form that opens from its row and is saved once; it sends the same request. The tour opens the first forms of the same kind and not every one."
     },
     {
       "page": "admin.files",
-      "what": "^بانتظار قرار|مصيره",
+      "what": "^بانتظار قرار|مصيره|^What it found$|What becomes of it",
       "why": "The files that wait for a decision stand in a part of their own under those words, so no row says it again."
     },
     {
       "page": "admin.recovery",
-      "what": "^اسم الدخول",
+      "what": "^اسم الدخول|^Signs in as$",
       "why": "The address somebody signs in with stands under the name at the head of the page and needs no label there."
     },
     {
       "page": "admin.recoveries",
-      "what": "storekeeper@|the column \"(الحساب|الحالة|وقت الفتح|وقت الانتهاء)\"|وقت الفتح|GET /admin/recoveries/1",
-      "why": "A recovery is one row: the name, its state at the end edge, and under the name who opened it and when. The row is the way to its page, which has the address, the time it runs out and every step."
+      "what": "storekeeper@|the column \"(الحساب|الحالة|State|وقت الفتح|وقت الانتهاء|Over since)\"|وقت الفتح|GET /admin/recoveries/1|the table \"(استعادة الحسابات|Account recovery)\" had 1 rows",
+      "why": "The recovery that is open leads the page as a piece of its own: the name, its state, and a drawing of the time it has run with the hours somebody must agree by. Those that are over stand as rows under it, and the address is on the page of each."
     },
     {
       "page": "admin.roles",
-      "what": "\\(checkbox\\)$|^[^\\d\"]*[\\u0621-\\u064a].*(\\.|…)$|^\"الاسم \\*\"|^(عرض|إدارة|تصدير|فتح|تشغيل|اعتماد|إعداد|طرح|استخدام) |^\"(عرض|فتح|تعديل)",
+      "what": "\\(checkbox\\)$|^[^\\d\"]*[\\u0621-\\u064a].*(\\.|…)$|^\"الاسم \\*\"|^(عرض|إدارة|تصدير|فتح|تشغيل|اعتماد|إعداد|طرح|استخدام) |^\"(عرض|فتح|تعديل)|^\"Edit\"",
       "why": "In the form of a role the rights stand in their groups, each folded and saying how many of it are chosen; every right has its sentence when its group is opened. What a role holds is named in its record, group by group. A role that comes with the platform and may not be changed offers no way to change it. The box for the identifier is called the identifier and says what it may hold."
     },
     {
       "page": "admin.users",
-      "what": "^نعم|\"نشط\"|اطلب كلمة سر جديدة|(PATCH|DELETE) /admin/users/",
+      "what": "^نعم|\"نشط\"|اطلب كلمة سر جديدة|(PATCH|DELETE) /admin/users/|^Yes$|\"Active\"",
       "why": "An account that works is the usual state and has no word; one that is turned off says so in its row and at its head. Turning off and removing stand in the record of the person, say what follows and ask once, so the tour, which opens the first records only, does not send them for this person."
     },
     {
       "page": "frame",
       "what": "^لوحة بريمير$|^الامتثال$|^المعروض الآن: |^\"?system\"?|^\"Owner\"",
       "why": "The name of the product and of the centre stand in the menu and the command bar, and the ground is chosen between light, dark and as the machine has it in the menu of the account, which carries the word for the account."
+    },
+    {
+      "page": "settings",
+      "what": "^About$",
+      "why": "The sentence about the platform closes the page and needs no heading over it."
+    },
+    {
+      "page": "admin.users",
+      "what": "2FA",
+      "why": "The record of a person says whether the second step is on under the words \"Two-factor\", so the row does not carry a short name for it."
+    },
+    {
+      "page": "admin.users",
+      "what": "POST /admin/users",
+      "why": "The form that adds a user sends the same request once it is saved, and the password is asked for again before it. Filled in full, with a role chosen, it was seen to send it."
+    },
+    {
+      "page": "admin.audit",
+      "what": "^\"(التفاصيل|Detail|إغلاق)\"|the table \"سجل التدقيق\" had 200 rows|^23:45 ",
+      "why": "An entry opens beside the list and shows its detail at once, so there is nothing to open and close. The same act done several times in a row is one line that says how many times, and its record says each."
+    },
+    {
+      "page": "admin.files",
+      "what": "the table \"(ما عثر عليه|What it found)\" had 1 rows|\"أحضره\"",
+      "why": "The file that waits for a decision stands first as a piece of its own, with who brought it and when, and not in the table of those that are settled."
+    },
+    {
+      "page": "admin.recovery",
+      "what": "/admin/recoveries",
+      "why": "The way back to all recoveries is their name in the row of pages at the top, and on a telephone the link over the name."
+    },
+    {
+      "page": "admin.permissions",
+      "what": "^ما يستطيع الشخص فعله فعلاً|^What one person may actually do|^صلاحيات يملكها$|^Permissions held$|^\\d+ \"(مركز الصلاحيات|Permission centre|Show all|عرض الكل)\"|^\\d+ \"Example reviewer",
+      "why": "The number of permissions a person holds stands under the choice of the person, as a drawing of all of them with the ones held filled. Beside it stand the sensitive ones and those decided for this person, each with its own name."
+    },
+    {
+      "page": "admin.permissions",
+      "what": "^Newcomer، ",
+      "why": "Who may decide is a table of people and decisions; the shape of a bead says whether it came with the role, by name or through an engagement, and the key under the table says which is which."
+    },
+    {
+      "page": "admin.permissions",
+      "what": "^\"(حفظ التغييرات|عرض أقل)\"|PATCH /admin/users/\\d+\\?",
+      "why": "What is changed and not saved yet stands in a bar at the foot that names each change and saves them together with the same request; without a change there is nothing to save."
+    },
+    {
+      "page": "admin.permissions",
+      "what": "^\".* (يملك \\d+ من \\d+|\\d+ of \\d+ held)\"",
+      "why": "The figures are those of the person chosen, and the tour chose another person or another part of the list than before. Every group stands with how many of it are held."
     }
   ]
 }

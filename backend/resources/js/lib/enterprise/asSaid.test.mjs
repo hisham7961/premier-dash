@@ -33,3 +33,17 @@ test('the name of a system loses the code of its connector and keeps every word 
 test('how grave something is begins with a great letter, as every state does', () => {
     assert.equal(read({ key: 'strategy_guard.severity.high', text: 'high', text_ar: 'عالية' }, 'tower.today').text, 'High');
 });
+
+test('a figure that is named a share and comes without its unit is so many of a hundred, and no other figure is', () => {
+    const tiles = [
+        { key: 'supply', value: { state: 'estimated', value: '90.80' }, before: { state: 'unavailable' } },
+        { key: 'commerce', value: { state: 'ok', value: '12.5', currency: 'KWD' }, before: null },
+    ];
+    const [share, amount] = read({ kind: 'figures', tiles }, 'tower.areas').tiles;
+
+    assert.equal(share.value.meta.unit, 'percent');
+    assert.equal(share.value.value, '90.80');
+    assert.deepEqual(share.before, tiles[0].before);
+    assert.deepEqual(amount, tiles[1]);
+    assert.deepEqual(read(tiles, 'tower.health'), tiles);
+});

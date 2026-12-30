@@ -15,6 +15,7 @@
  */
 import OpenableName from '../../OpenableName.vue';
 import WhoFace from './WhoFace.vue';
+import { eachItsWay } from '../../../lib/bilingual.js';
 
 defineProps({
     /** Whose face it is, null where nobody has it, and left out where the row is not about somebody. */
@@ -34,7 +35,7 @@ defineProps({
       <slot name="mark"><WhoFace v-if="who" :who="who" :size="size" :pictured="pictured" /><span v-else class="one__nobody" :style="{ width: `${size}px`, height: `${size}px` }" aria-hidden="true" /></slot>
     </span>
     <div class="one__main">
-      <p class="one__name"><slot name="name"><OpenableName :to="to"><bdi>{{ name }}</bdi></OpenableName></slot></p>
+      <p class="one__name"><slot name="name"><OpenableName :to="to"><bdi>{{ eachItsWay(name) }}</bdi></OpenableName></slot></p>
       <div v-if="$slots.under" class="one__under"><slot name="under" /></div>
     </div>
     <div v-if="$slots.end || $slots.acts" class="one__end"><slot name="end" /><slot name="acts" /></div>

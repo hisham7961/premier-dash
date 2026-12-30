@@ -27,7 +27,7 @@ const { version, acts, act, done, easier, otherwise, goalOf, isMine, isAmongWrit
 const isShown = computed(() => ['draft', 'waiting'].includes(version.value.state.value));
 const told = computed(() => (isShown.value ? props.plan.versions.find((one) => one.version === version.value.version) : props.plan.versions.find((one) => one.version === props.plan.waiting_version)) ?? null);
 const isAnswered = computed(() => (isShown.value ? isMine.value : mayApprove.value));
-const title = computed(() => (isShown.value && version.value.state.value === 'draft' ? word('draftOne', { n: version.value.version }) : t('strategy.plans.list.waits', { n: told.value?.version ?? props.plan.waiting_version })));
+const title = computed(() => (isShown.value && version.value.state.value === 'draft' ? word('draftOne', { n: version.value.version }) : word('forApproval', { n: told.value?.version ?? props.plan.waiting_version })));
 </script>
 
 <template>

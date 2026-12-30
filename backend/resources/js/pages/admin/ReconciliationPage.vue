@@ -26,6 +26,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import BarField from '../../components/frame/BarField.vue';
 import MeasureField from '../../components/access/MeasureField.vue';
@@ -363,7 +364,8 @@ onBeforeUnmount(() => {
             <UiSelect id="compared-company" :model-value="String(shown[0]?.id ?? '')" :options="companyOptions" @update:model-value="chooseCompany" />
         </BarField>
 
-        <StateBlock v-if="latest.state.value !== 'ready'" :state="latest.state.value" page :rows="5" @retry="latest.load()" />
+        <PageComing v-if="['idle', 'loading'].includes(latest.state.value)" state="loading" :wide="8" :rows="[260, 200]" />
+        <StateBlock v-else-if="latest.state.value !== 'ready'" :state="latest.state.value" page @retry="latest.load()" />
 
         <template v-else>
             <Tile v-if="refusal" rank="signal" :title="t('reconciliation.notStarted')" :wide="12"><p class="tells" role="alert">{{ refusal }}</p></Tile>
