@@ -3,7 +3,9 @@
     "rethought": {
       "by": "ds0",
       "on": "2026-12-30",
-      "why": "The title names what is turned and for which company, one field asks why, and what stops or opens is said beside the press."
+      "why": "The title names what is turned and for which company, one field asks why, and what stops or opens is said beside the press.",
+      "question": "Do I really turn this on or off, and why?",
+      "leads": "the title, which asks about the centre or the company by its name"
     },
     "seen": {
       "by": "ds0",
@@ -73,7 +75,9 @@
     "rethought": {
       "by": "ds0",
       "on": "2026-12-30",
-      "why": "One question about the company on the black piece: its words lead, then why it is asked, then what is confirmed and what was found, and only what nobody has said is a field."
+      "why": "One question about the company on the black piece: its words lead, then why it is asked, then what is confirmed and what was found, and only what nobody has said is a field.",
+      "question": "Is what was found about the company true?",
+      "leads": "the question itself, in the largest words of the page"
     },
     "seen": {
       "by": "ds0",
@@ -217,7 +221,9 @@
     "rethought": {
       "by": "ds0",
       "on": "2026-12-30",
-      "why": "The questions still to come are one list of names; the open one lies on a mark, and only a question for which something was found says so at its end."
+      "why": "The questions still to come are one list of names; the open one lies on a mark, and only a question for which something was found says so at its end.",
+      "question": "Which question comes next?",
+      "leads": "the names of the open questions, in the order in which they are needed"
     },
     "seen": {
       "by": "ds0",

@@ -1018,7 +1018,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/FactList` | part | components/legal/FactList.vue, on 132 pages |  |
 | ····j | `part:legal/FileChoice` | part | components/legal/FileChoice.vue, on 5 pages |  |
 | ····· | `part:legal/FileField` | part | components/legal/FileField.vue, on 265 pages |  |
-| ····· | `part:legal/FilterBar` | part | components/legal/FilterBar.vue, on 113 pages |  |
+| ····· | `part:legal/FilterBar` | part | components/legal/FilterBar.vue, on 116 pages |  |
 | ····· | `part:legal/FoldedPart` | part | components/legal/FoldedPart.vue, on 119 pages |  |
 | ····· | `part:legal/FormFields` | part | components/legal/FormFields.vue, on 265 pages |  |
 | ····· | `part:legal/HiddenByOpening` | part | components/legal/HiddenByOpening.vue, on 28 pages, not reached: its page has more to press than one visit presses |  |
