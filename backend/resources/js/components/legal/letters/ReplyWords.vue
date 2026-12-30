@@ -64,7 +64,8 @@ const why = (reason) => t(`legal.letter.reply.why.${reason.why}`, { figures: for
     font-size: var(--type-1);
     line-height: var(--leading-body);
     color: var(--warning-text);
-    background: var(--surface-sunken);
+    background: var(--well);
+    border-radius: var(--corner-inner);
 }
 /* The words of the letter in one column and their grounds beside them, so the letter still reads through. */
 @container (min-width: 38rem) {
