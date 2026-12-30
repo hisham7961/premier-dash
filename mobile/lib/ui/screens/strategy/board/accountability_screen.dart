@@ -325,10 +325,11 @@ class _CarriedOut extends StatelessWidget {
                       Container(
                         width: Space.four,
                         height: Space.four,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: at < done ? context.shades.text : null,
-                          border: Border.all(color: context.shades.text, width: 2),
+                        decoration: bead(
+                          context,
+                          at < done ? context.shades.text : null,
+                          edge: context.shades.text,
+                          width: 2,
                         ),
                       ),
                   ],
