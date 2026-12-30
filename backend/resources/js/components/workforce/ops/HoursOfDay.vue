@@ -74,7 +74,7 @@ const clock = computed(() => [word('clock', { clock: clockOf(props.meta.zone, lo
       <p class="hours__told" aria-hidden="true"><template v-if="told"><b><bdi>{{ eachItsWay(saidIn(told.names, locale)) }}</bdi></b> {{ isolateFigures(rhythmOf(told, t, locale)) }}</template></p>
     </div>
     <div class="hours__plot" :class="{ 'is-pointed': told }" @mouseleave="pointed = null">
-      <span v-if="now.at !== null" class="hours__now" :style="now.at"><b><span>{{ word('nowWord') }}</span> <span class="num">{{ now.hour }}</span></b></span>
+      <span v-if="now.at !== null" class="hours__now" :class="{ 'is-late': now.hour >= '18:00' }" :style="now.at"><span>{{ word('nowWord') }}</span> <span class="num">{{ now.hour }}</span></span>
       <ul v-for="{ hour, faces, more } in hours" :key="hour" class="hours__one" :style="{ ...place(hour), '--high': manyAt.get(hour) }" :aria-label="hour">
         <li v-for="one in faces" :key="one.id">
           <RouterLink :to="`/workforce/schedules/${one.id}`" class="hours__face" :class="[lookOf(one) ? `is-${lookOf(one)}` : null, { 'is-told': told?.id === one.id }]" @mouseenter="pointed = one.id" @focus="pointed = one.id" @blur="pointed = null">
@@ -123,8 +123,10 @@ const clock = computed(() => [word('clock', { clock: clockOf(props.meta.zone, lo
 .is-proposed > .hours__mark { background: var(--sky-hue); color: var(--sky-on); }
 .hours__face > .hours__mark { position: absolute; inset-block-start: -4px; inset-inline-end: -4px; }
 .hours__more { display: grid; place-items: center; block-size: 56px; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text-2); }
-.hours__now { position: absolute; inset-block: 0 34px; inline-size: 2px; transform: translateX(-50%); background: var(--lime-hue); }
-.hours__now b { position: absolute; inset-block-start: 0; inset-inline-start: var(--space-2); display: flex; gap: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--lime-ink); white-space: nowrap; }
+.hours__now { position: absolute; inset-block: 0 34px; display: flex; align-items: flex-start; gap: var(--space-1); padding-inline-start: var(--space-2); transform: translateX(-1px); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--lime-ink); white-space: nowrap; }
+.hours__now::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 2px; background: var(--lime-hue); }
+.hours__now.is-late { padding-inline: 0 var(--space-2); transform: translateX(calc(1px - 100%)); }
+.hours__now.is-late::before { inset-inline: auto 0; }
 .hours__key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-block-start: var(--space-4); font-size: var(--type-1); color: var(--text-2); }
 .hours__key > span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .hours__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); inline-size: 100%; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
