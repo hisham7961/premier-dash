@@ -1,4 +1,45 @@
 {
+  "dialog:legal.crossBorder.kinds.classifyTitle": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Is this product goods, a service or something supplied over the net, and what says so?",
+      "leads": "the kind for tax and customs, under the name of the product",
+      "why": "The product is named under the title, its kind and the day come first, then what the choice rests on, then the law and the paper it was checked against."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {},
+    "exceptions": []
+  },
+  "dialog:legal.crossBorder.supply.correct": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "It names the invoice, the buyer, the day and the two countries under its title, begins with what moved and the two ends of its way, and holds what somebody said before.",
+      "question": "What moved, from where to where, and whose was it?",
+      "leads": "what moved and the two ends of its way, under the name of the invoice"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.crossBorder.supply.describeClass": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "What moved and from where to where come first because they settle the direction; whose it was and where it is kept follow; a correction names the kind it is of.",
+      "question": "What crosses the border again and again without a paper, and from where to where?",
+      "leads": "what it is and what it is called"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:legal.products.one.openFile": {
     "rethought": {
       "by": "dl4",
@@ -84,6 +125,50 @@
       "why": "What happened comes right after the product and before severity, market and day; batch and who it was about are folded.",
       "question": "What happened, with which product, and how bad was it?",
       "leads": "The product and what happened with it, in the words of whoever tells it."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/crossBorder/AnswerList": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Each question is a piece called after it and its answer stands large; a paper that is needed is amber, what is forbidden coral, and nothing is green, because a rule that is silent clears nobody."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/crossBorder/SupplyNext": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The steps of a supply in their order, one at a time: describe, fill what is missing, check it on a paper, put the rules to it; before, two buttons stood in the head and a third over the answers."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/crossBorder/SupplyPaper": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The amount leads the paper a supply was read from, with whom and when under it and the way into the books at its foot, for whoever may open them."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/crossBorder/SupplyWays": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Eight facts in two lists became two ways with their ends: full where a person recorded it, an outline where only the books say it, broken where nobody knows; the thick one is whole once the direction is settled."
     },
     "seen": {
       "by": "dl4",
@@ -179,6 +264,65 @@
       "by": "dl4",
       "on": "2026-12-30"
     }
+  },
+  "web:legal.cross-border": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which of what went to or came from abroad has nobody said the direction of, and which do I describe now?",
+      "leads": "How many are not settled, over the documents of the period as parcels at the border of the entity's own country: those nobody settled hatched on the line, exports beyond it",
+      "why": "The strip of five cells and the filter became one drawing whose heaps narrow the rows; the first document that waits stands on lime and is described from the list, and the next takes its place; what is described as a kind came up from under the table; date and kind of paper went under its number and direction into its way."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/crossBorder/BorderGate": {
+        "words": "The five counts of directions as parcels on this side of the border, on it and beyond it; a direction nothing took is named once and has no cell of nought.",
+        "looked": "opened with the owner on the list, the heap of exports pressed: four rows are left and the heap stays marked"
+      },
+      "part:legal/crossBorder/KindsDescribed": {
+        "words": "Data kept abroad and yearly services stood under twenty-five rows of documents; now each is a line beside what waits, with its open end drawn open.",
+        "looked": "opened with the owner on the list, and on the entity that is only planned, where it says that nothing is described"
+      },
+      "part:legal/crossBorder/NextToDescribe": {
+        "words": "One document at a time instead of twenty-two chips that all say not settled; it tells why an address abroad settles nothing and holds the one act of the page.",
+        "looked": "opened with the owner, its button pressed: the form names the invoice, the buyer and the two countries"
+      },
+      "part:legal/crossBorder/WayMark": {
+        "words": "Two ends and the line between them stand before the words of a route, whole where the direction is settled and broken where nobody has said it.",
+        "looked": "opened with the owner and with a reader in the rows of the list and beside each kind"
+      }
+    }
+  },
+  "web:legal.crossing-class": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What crosses the border again and again without a paper, and may it?",
+      "leads": "Not settled or its direction, over the way of the data with the end nobody named left broken",
+      "why": "A kind has no invoice, so since when it holds and who said so stand where the paper of a document stands; both were not on the page at all. The missing end is what the lime asks for, and the question no rule was asked is one line instead of a box."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "web:legal.crossing-document": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Is this invoice an export, what is still missing before anybody can say so, and what do the rules ask of it?",
+      "leads": "Its direction in a word, over its two ways drawn from what is on record: where it was sent from and to, and whose it was",
+      "why": "Four boxes under each other became one window: the table of what is recorded is the drawing under the answer, the paper stands beside it with its amount, the one step that is next is on lime and the others are quiet in the head; answers and the duties that follow stand in one row, what is missing is a line each at the foot."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {}
   },
   "web:legal.product": {
     "rethought": {

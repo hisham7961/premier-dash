@@ -116,6 +116,61 @@
    "page": "^legal\\.product$",
    "what": "60 \"NordMed Multivitamin Caps\"",
    "why": "The 60 belongs to the name of the product, which stands once as the title and no longer over the table as well."
+  },
+  {
+   "page": "^legal\\.product-file$",
+   "what": "^(مطلبان ما زالا مفتوحين\\.|التسجيلات والشهادات|شهادات المواقع التي تشمل هذا المنتج|سارية|ملف السلامة|\\d+ (requirements|demands).*open.*|Registrations and certificates|Site certificates that reach this product|In force|Safety file)$",
+   "why": "What a market asks is one course of stretches with what is missing written out beside the answer; registrations, certificates of the sites and evidence of safety are one list of papers, the first to end first, each with its kind and its last day."
+  },
+  {
+   "page": "^legal\\.product-file$",
+   "what": "^the column \"[^\"]+\" of the table \"(تصنيفه في هذا السوق|من يتحمّل مسؤوليته هنا|شهادات المواقع التي تشمل هذا المنتج|التسجيلات والشهادات|How it is classed here|Who answers for it here|Site certificates that reach this product|Registrations and certificates)\"",
+   "why": "A table of one or two rows became a line or a short piece: the code or the name large, the scheme, the site, the authority and what it covers under it, and the state as its chip or the days that are left."
+  },
+  {
+   "page": "^legal\\.product-file$",
+   "what": "\"[^\"]+\" is \"[^\"]+: [^\"]+\" now|\"(تحديث|Update)\" is \"(تحديث المعلوم|Update what is known)\" now",
+   "why": "The act says for whom or for which paper it is, so that the same word on several rows is told apart by ear as well."
+  },
+  {
+   "page": "^legal\\.product-file$",
+   "what": "\", \\d+ times before and \\d+ now|^\"(صاحب التسجيل|تاريخ التقديم|تاريخ القرار|سارٍ من|مُنحت للتركيبة|مُنحت لإصدار الملصق|النسخة في الأرشيف)\"$",
+   "why": "The window of a registration is opened from its row in the one list of papers; it asks for the same, and the tour opened it once less."
+  },
+  {
+   "page": "^legal\\.product-file$",
+   "what": "^PATCH /legal/product-files/\\d+(/classifications/\\d+)?\\?companies",
+   "why": "Update what is known stands in the head of the page and End beside the code; each opens the same window and sends the same body to the same address, as useFileActs and useClassActs hold it. The tour did not send these two on its second round."
+  },
+  {
+   "page": "^legal\\.product-file$",
+   "what": "/legal/products/(recalls|reports)( |;| was called|$)",
+   "why": "The same link in the list of pages under the search of the frame, read by the tour once in the one language of the frame and once in the other."
+  },
+  {
+   "page": "^legal\\.product-parties$",
+   "what": "^ابحث بالعنوان، واتركه فارغاً|^Search by the title, |^\"(تاريخ الإصدار|النطاق|النسخة في الأرشيف|Issued on|Scope|The copy in the archive)\"",
+   "why": "Day of issue, scope and copy are folded behind the one line of the window that names them; the needed boxes and the last day are in sight."
+  },
+  {
+   "page": "^legal\\.product-parties$",
+   "what": "\"[^\"]+\" is \"[^\"]+: [^\"]+\" now|EXAMPLE-GMP",
+   "why": "The act names the party or the site it is for, and a certificate says its last day in its own name."
+  },
+  {
+   "page": "^legal\\.product-file$",
+   "what": "^(التصنيف|EXAMPLE EX-3808|البحث)$",
+   "why": "The code stands once, large in its own piece with its scheme beside it, and that the market was looked into is said at the foot of the answer with where it was read."
+  },
+  {
+   "page": "^legal\\.product-file$",
+   "what": "^(تقرير الثبات|اختبار فعالية الحفظ|الأدلة السريرية|المخاطر والتحذيرات|ملف معلومات المنتج)$",
+   "why": "The kinds of evidence that are not in the file are named in one sentence under the papers that are, every one of them, and no longer as a row each."
+  },
+  {
+   "page": "^legal\\.product-file$",
+   "what": "^the column \"(النوع|الكمية)\" of the table \"قيود الاستيراد\"",
+   "why": "One limit is a short piece: its quantity large, its kind beside it, the rule and its days under it."
   }
  ]
 }

@@ -236,13 +236,23 @@ class _LegalPageState extends State<LegalPage> {
     title: widget.title,
     auth: widget.auth,
     page: _page,
-    nav: LegalNav(current: widget.module, auth: widget.auth, filters: widget.filters),
+    nav: _isOpen && _isOneChoice
+        ? ViewPicker(auth: widget.auth, filters: widget.filters, follows: _follows, within: _nav)
+        : _nav(),
     actions: widget.actions,
     scope: _fromOutside ? null : ScopePill(filters: widget.filters, compact: true),
     floatingAction: _rests ? null : widget.floatingAction,
     foot: widget.foot,
     body: _body,
   );
+
+  Widget _nav([Widget? scope]) =>
+      LegalNav(current: widget.module, auth: widget.auth, filters: widget.filters, scope: scope);
+
+  /// The page is of no company and of no period: what it is narrowed to is its only choice, and stands in the row of the
+  /// pages instead of taking one of its own.
+  bool get _isOneChoice =>
+      !widget.entity && !widget.several && !widget.period && _follows.isNotEmpty;
 
   Widget _body(BuildContext context) {
     // Not of the companies chosen at the top, so it stands while they change: a record opened out of
@@ -309,7 +319,8 @@ class _LegalPageState extends State<LegalPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (entity != null || _ofEvery || period != null || _follows.isNotEmpty) ...[
+        if (!_isOneChoice &&
+            (entity != null || _ofEvery || period != null || _follows.isNotEmpty)) ...[
           _Choices(
             entity: entity,
             entities: entities,

@@ -25,6 +25,7 @@ import 'duty_pieces.dart' show LoadedSheet;
 import 'form_asks.dart' show bothAsks;
 import 'legal_modules.dart';
 import 'paper_pieces.dart';
+import 'place_parts.dart';
 import 'source_pieces.dart';
 import 'source_screen.dart';
 
@@ -145,76 +146,91 @@ class _Card extends StatelessWidget {
     final over = search != null && search['is_under_way'] != true;
     final finds = over ? rowsOf(search['finds']) : const <Json>[];
 
-    return FirstFew(
-      count: finds.length,
-      most: _atFirst,
-      builder: (context, shown, more) => RowsCard(
-        title: w('title'),
-        note: w('note'),
-        action: desk.keepsSources && mayAsk ? (w('ask'), () => _ask(context, strings)) : null,
-        head: [
-          // Why the web cannot be searched, and who can change that, to whoever would be the one to ask.
-          if (desk.keepsSources && !mayAsk) ...[
-            ProseText(
-              offer['may_ask'] != true
-                  ? w('notYours')
-                  : [
-                      for (final one in missing) ?saidOf(strings, one),
-                      if (saidOf(strings, mapOf(offer['needs'])['who']) case final who?)
-                        strings('legal.needs.who', {'who': who}),
-                      w('byHand'),
-                    ].join(' '),
-            ),
-            LinkLine(strings('legal.place.toSources'), () {
-              final view = desk.filters.legal;
-              view.setView(place: _id, activity: view.activity, asOf: view.asOf);
-              openPage<void>(context, LegalModule.sources.screen(desk.auth, desk.filters));
-            }),
+    return PartOfPlace(
+      name: w('title'),
+      stands: search == null
+          ? (mayAsk ? w('never') : null)
+          : together(strings, [
+              _nameOf(context, strings, search),
+              saidOf(strings, search['state']),
+            ]),
+      act: desk.keepsSources && mayAsk ? (w('ask'), () => _ask(context, strings)) : null,
+      isOpen:
+          search?['is_under_way'] == true ||
+          finds.any((find) => mapOf(find['state'])['code'] == 'proposed'),
+      child: FirstFew(
+        count: finds.length,
+        most: _atFirst,
+        builder: (context, shown, more) => RowsCard(
+          title: null,
+          note: w('note'),
+          head: [
+            // Why the web cannot be searched, and who can change that, to whoever would be the one to ask.
+            if (desk.keepsSources && !mayAsk) ...[
+              ProseText(
+                offer['may_ask'] != true
+                    ? w('notYours')
+                    : [
+                        for (final one in missing) ?saidOf(strings, one),
+                        if (saidOf(strings, mapOf(offer['needs'])['who']) case final who?)
+                          strings('legal.needs.who', {'who': who}),
+                        w('byHand'),
+                      ].join(' '),
+              ),
+              LinkLine(strings('legal.place.toSources'), () {
+                final view = desk.filters.legal;
+                view.setView(place: _id, activity: view.activity, asOf: view.asOf);
+                openPage<void>(context, LegalModule.sources.screen(desk.auth, desk.filters));
+              }),
+            ],
+            if (search != null) ..._about(context, strings, search),
           ],
-          if (search != null) ..._about(context, strings, search),
-        ],
-        rows: [
-          for (final (at, find) in finds.take(shown).indexed) ...[
-            // The pages come first, and then the bodies behind them.
-            if (at == 0 || find['what'] != finds[at - 1]['what'])
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-                child: Semantics(
-                  header: true,
-                  child: Text(w(find['what'] == 'source' ? 'pages' : 'bodies'), style: small),
+          rows: [
+            for (final (at, find) in finds.take(shown).indexed) ...[
+              // The pages come first, and then the bodies behind them.
+              if (at == 0 || find['what'] != finds[at - 1]['what'])
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                  child: Semantics(
+                    header: true,
+                    child: Text(w(find['what'] == 'source' ? 'pages' : 'bodies'), style: small),
+                  ),
                 ),
-              ),
-            _find(context, strings, mapOf(search), find),
+              _find(context, strings, mapOf(search), find),
+            ],
           ],
-        ],
-        empty: search == null
-            ? (mayAsk ? w('never') : null)
-            : over && mapOf(search['state'])['code'] == 'done'
-            ? w('none')
-            : null,
-        foot: [
-          ...more,
-          if (over)
-            for (final line in _notes(strings, search)) ProseText(line, style: small),
-          if (others.isNotEmpty) ...[
-            ProseText(w('others'), style: small),
-            for (final one in others)
-              LinkLine(
-                _nameOf(context, strings, one),
-                () => onOpen(idOf(one['id'])),
-                below: switch ((one['waiting'] as num?)?.toInt() ?? 0) {
-                  0 => null,
-                  final n => ProseText(strings.plural('legal.lookedFor.waiting', n), style: small),
-                },
+          empty: search == null
+              ? (mayAsk ? w('never') : null)
+              : over && mapOf(search['state'])['code'] == 'done'
+              ? w('none')
+              : null,
+          foot: [
+            ...more,
+            if (over)
+              for (final line in _notes(strings, search)) ProseText(line, style: small),
+            if (others.isNotEmpty) ...[
+              ProseText(w('others'), style: small),
+              for (final one in others)
+                LinkLine(
+                  _nameOf(context, strings, one),
+                  () => onOpen(idOf(one['id'])),
+                  below: switch ((one['waiting'] as num?)?.toInt() ?? 0) {
+                    0 => null,
+                    final n => ProseText(
+                      strings.plural('legal.lookedFor.waiting', n),
+                      style: small,
+                    ),
+                  },
+                ),
+              ...restOf(
+                context,
+                shown: others.length + 1,
+                total: (offer['total'] as num?)?.toInt() ?? 0,
+                onMore: onMore,
               ),
-            ...restOf(
-              context,
-              shown: others.length + 1,
-              total: (offer['total'] as num?)?.toInt() ?? 0,
-              onMore: onMore,
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
