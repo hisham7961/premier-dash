@@ -2,10 +2,9 @@
 /*
  * Outside services: what this platform sends to somebody else's, to whom, and whether it was ever proven.
  *
- * How many are turned on leads, with the stream that goes to each of them; what a service does, how it stands and the act
- * that sets it up stand at the end of its own stream. What may leave with a fault rises into the foot of it, or the one that
- * needs somebody. A service that is set up has then a tile of its own: which key it holds and since when, and its acts. The address and the key are
- * written in a dialog, because they are written once and not read.
+ * How many are in use leads, and under it a track for each service: its key is stored, it is turned on, it was proven to answer. A track is
+ * whole as far as the service has come. The service that is pressed is read beside its next step; in a small window it opens in its own row.
+ * The address and the key are written in a dialog, because they are written once and not read.
  *
  * The owner asked to connect monitoring without editing a server file, which is the whole reason
  * this screen exists: *"Do not instruct ordinary users to edit server environment variables when a
@@ -35,24 +34,24 @@
 import { computed, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import AskOnce from '../../components/legal/AskOnce.vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
-import FactList from '../../components/legal/FactList.vue';
-import FoldedPart from '../../components/legal/FoldedPart.vue';
-import Gripping from '../../components/layout/Gripping.vue';
-import Outlets from '../../components/access/Outlets.vue';
+import AskOnce from '../../components/legal/AskOnce.vue';
+import ServiceHeld from '../../components/access/ServiceHeld.vue';
+import ServiceNext from '../../components/access/ServiceNext.vue';
+import ServiceTracks from '../../components/access/ServiceTracks.vue';
 import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
-import UiButton from '../../components/UiButton.vue';
-import UiSwitch from '../../components/UiSwitch.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { admin } from '../../api/endpoints.js';
 import { useAsk } from '../../composables/useAsk.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDateTime, formatList, formatNumber } from '../../lib/format.js';
+import { inOneLine } from '../../lib/bilingual.js';
+import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 
 const { t, locale } = useI18n();
 const ui = useUiStore();
@@ -161,7 +160,7 @@ const WIDENS = [
 const label = (row, key) => (locale.value === 'ar' ? row[`${key}_ar`] : row[key]);
 /** A service that takes reports, and not one that signs people in: only the first can be tried without a person. */
 const takesReports = (provider) => (provider.privacy_fields ?? []).length > 0;
-const at = (moment) => formatDateTime(moment, locale.value);
+const day = (moment) => (moment ? formatDate(moment, locale.value) : null);
 
 /*
  * Three states reported separately, because collapsing them is how a key with a trailing space gets
@@ -179,13 +178,6 @@ function standing(provider) {
 const isWrong = (provider) => Boolean(provider.last_error_code) || (provider.is_enabled && takesReports(provider) && !provider.verified_at);
 const failure = (provider) => t(`admin.integrations.errors.${provider.last_error_code}`, {}, provider.last_error_code);
 
-const factsOf = (provider) => [
-    { key: 'how', label: t('admin.integrations.standing'), value: standing(provider), sentence: true },
-    ...Object.entries(provider.public_fields ?? {}).map(([key, spec]) => ({ key, label: label(spec, 'label'), value: provider.public_config?.[key] })),
-    { key: 'secret', label: t('admin.integrations.storedKey'), value: provider.secret_last_four ? t('admin.odoo.keyInstalled', { last4: provider.secret_last_four }) : null, note: provider.secret_set_at ? `${t('admin.integrations.storedOn')} ${at(provider.secret_set_at)}` : null, sentence: true },
-    { key: 'checked', label: t('admin.integrations.lastChecked'), value: provider.last_checked_at ? at(provider.last_checked_at) : null },
-];
-
 /** What leaves with a fault, by name, or that nothing does beyond the fault. */
 function leaves(provider) {
     const wide = WIDENS.filter((field) => provider.privacy_policy?.[field]);
@@ -198,18 +190,82 @@ function leaves(provider) {
 /* ── What leads ─────────────────────────────────────────────────────────────────────────── */
 
 const on = computed(() => providers.value.filter((provider) => provider.is_enabled));
-/** The one that is sent the faults of this platform, where one is set up. */
-const reports = computed(() => providers.value.find((provider) => takesReports(provider) && provider.is_configured && provider.is_enabled) ?? null);
+/** The one that needs somebody: it answers with a fault, or it sends and nobody has tried it. */
 const waits = computed(() => providers.value.find(isWrong) ?? null);
 
-/** Each of them as the end of a stream. */
-const ends = computed(() => providers.value.map((provider) => ({
+const markOf = (provider) => {
+    if (!provider.is_configured) return 'none';
+    if (provider.last_error_code) return 'wrong';
+    if (!provider.is_enabled) return 'off';
+
+    return isWrong(provider) ? 'unproven' : 'on';
+};
+
+/** The three things that are true of a service or not, each with its day where the server keeps one. */
+function stepsOf(provider) {
+    const { is_configured: isSetUp, is_enabled: isOn, verified_at: provenAt, last_error_code: error } = provider;
+    const step = (key, isDone, isNext, says) => ({ key, state: isDone ? 'done' : isNext ? 'next' : 'ahead', says: says ?? t(`admin.integrations.steps.${isDone ? 'yes' : isNext ? 'next' : 'notYet'}`) });
+    const proof = error
+        ? { key: 'proven', state: 'wrong', says: failure(provider) }
+        : !takesReports(provider) && isOn
+            ? { key: 'proven', state: 'unknown', says: t('admin.integrations.steps.bySigningIn') }
+            : step('proven', isSetUp && Boolean(provenAt), isOn, day(provenAt));
+
+    return [step('stored', isSetUp, true, day(provider.secret_set_at)), step('on', isOn, isSetUp), proof];
+}
+
+function sinceOf(provider) {
+    if (provider.last_error_code) return day(provider.last_checked_at);
+    const from = day(provider.verified_at ?? provider.secret_set_at);
+
+    return from ? t('admin.integrations.since', { day: from }) : null;
+}
+
+/** Each service as its row says it, and as the piece beside says it. */
+const services = computed(() => providers.value.map((provider) => ({
     key: provider.provider,
     provider,
     name: label(provider, 'label'),
-    says: provider.last_error_code ? failure(provider) : standing(provider),
-    state: !provider.is_configured ? 'none' : provider.last_error_code ? 'wrong' : provider.is_enabled ? 'on' : 'off',
+    purpose: t(`admin.integrations.for.${takesReports(provider) ? 'reports' : 'signIn'}`),
+    does: label(provider, 'what_it_does'),
+    standing: provider.last_error_code ? failure(provider) : standing(provider),
+    // Since when: the day it was proven, was tried in vain, or its key was stored.
+    says: inOneLine([provider.last_error_code ? failure(provider).replace(/\.$/, '') : standing(provider), sinceOf(provider)], locale.value),
+    why: provider.last_error_code ? provider.last_error_detail : isWrong(provider) ? t('admin.integrations.neverChecked') : null,
+    state: markOf(provider),
+    steps: stepsOf(provider),
+    takesReports: takesReports(provider),
+    isSetUp: provider.is_configured,
+    isOn: provider.is_enabled,
 })));
+const steps = computed(() => ['stored', 'on', 'proven'].map((key) => t(`admin.integrations.steps.${key}`)));
+
+const narrow = useNarrow();
+/** `undefined` until somebody presses. Under a wide list one is always read, the one that needs somebody first; in a small window every row is closed. */
+const pressed = ref(undefined);
+const open = computed({
+    get: () => (pressed.value !== undefined ? pressed.value : narrow.value ? null : (waits.value ?? on.value[0] ?? providers.value[0])?.provider ?? null),
+    set: (key) => { pressed.value = key; },
+});
+const chosen = computed(() => services.value.find(({ key }) => key === open.value) ?? (narrow.value ? null : services.value[0]) ?? null);
+/** The piece with the next step: of the service that is read, and in a small window of the one that waits, until its row is open. */
+const beside = computed(() => (narrow.value ? services.value.find(({ key }) => key === waits.value?.provider && key !== open.value) : chosen.value) ?? null);
+const isBusyWith = (service) => (busy.value?.startsWith(`${service.key}:`) ? busy.value.slice(service.key.length + 1) : null);
+const nextOf = (service) => ({
+    service,
+    busy: isBusyWith(service),
+    refused: problemSaid.value && problemAt.value === service.key && !writing.value ? problemSaid.value : null,
+    tried: verified.value[service.key] ? { ok: verified.value[service.key].ok, says: (locale.value === 'ar' ? verified.value[service.key].detail_ar : verified.value[service.key].detail) ?? '' } : null,
+});
+const heldOf = (service) => ({
+    service,
+    provider: service.provider,
+    widens: WIDENS,
+    leaves: leaves(service.provider),
+    waits: isBusyWith(service)?.startsWith('privacy:') ? isBusyWith(service).slice(8) : null,
+    note: note.value,
+    onPrivacy: (field, next) => togglePrivacy(service.provider, field, next),
+});
 
 const isMissing = (field) => problems.value.includes(`missing:${field}`);
 /** The test of a service says why it failed on the service's own line, so that is not repeated here. */
@@ -230,89 +286,28 @@ const problemSaid = computed(() => {
         <StateBlock v-else-if="!data" state="loading" :rows="4" />
 
         <template v-else>
-            <Gripping form="bay" :wide="5" :reach="64" :rows="[320, 200]">
-                <template #lead="{ grips }">
-                    <Tile rank="lead" :title="t('admin.integrations.turnedOn')" :wide="12" :grips="grips">
-                        <div class="leads">
-                            <div class="leads__says">
-                                <p class="lead big"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</span></p>
-                                <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}</p>
+            <TileGrid>
+                <Tile rank="lead" :title="t('admin.integrations.turnedOn')" :wide="12">
+                    <ServiceTracks v-model:chosen="open" :services="services" :steps="steps" :label="t('admin.integrations.title')" :in-place="narrow">
+                        <template #first><span class="count"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><small>{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</small></span></template>
+                        <template #open="{ service }">
+                            <div class="opened">
+                                <ServiceNext v-bind="nextOf(service)" in-row @write="write(service.provider)" @toggle="toggleEnabled(service.provider, $event)" @verify="verify(service.provider)" />
+                                <ServiceHeld :key="drawn" v-bind="heldOf(service)" />
                             </div>
-                            <Outlets :services="ends" :row="112">
-                                <template #end="{ service }"><span class="does">{{ label(service.provider, 'what_it_does') }}</span></template>
-                                <template #act="{ service }">
-                                    <UiButton v-if="service.provider.is_configured" :aria-label="`${t('app.edit')}: ${service.name}`" @click="write(service.provider)">{{ t('app.edit') }}</UiButton>
-                                    <UiButton v-else :aria-label="`${t('admin.integrations.setUp')}: ${service.name}`" @click="write(service.provider)">{{ t('admin.integrations.setUp') }}</UiButton>
-                                </template>
-                            </Outlets>
-                        </div>
-                    </Tile>
-                </template>
-                <template #beside>
-                    <Tile v-if="waits" rank="signal" :title="label(waits, 'label')" :wide="12">
-                        <p class="wrong">{{ waits.last_error_code ? failure(waits) : t('admin.integrations.onUnverified') }}</p>
-                        <p class="why">{{ waits.last_error_code ? waits.last_error_detail : t('admin.integrations.neverChecked') }}</p>
-                    </Tile>
-                    <!-- What goes out with a fault, where a service takes faults at all: it is the owner's to widen. -->
-                    <Tile v-else hue="teal" :title="t('admin.integrations.leaving')" :wide="12">
-                        <p class="wrong">{{ reports ? leaves(reports) : t('admin.integrations.nothing') }}</p>
-                        <p class="why">{{ t('admin.integrations.privacyWhy') }}</p>
-                    </Tile>
-                </template>
-                <Tile v-if="note" :title="t('admin.integrations.howItGoes')" :wide="12">
-                    <p class="why">{{ note }}</p>
-                    <p class="why">{{ t('admin.integrations.saveSays') }}</p>
+                        </template>
+                    </ServiceTracks>
                 </Tile>
-            </Gripping>
-            <p v-if="problemSaid && !writing && !providers.some((provider) => provider.is_configured && provider.provider === problemAt)" class="wrong-line" role="alert">{{ problemSaid }}</p>
-            <div v-if="providers.some((provider) => provider.is_configured)" class="first">
-                <Tile v-for="provider in providers.filter((one) => one.is_configured)" :key="provider.provider" :title="label(provider, 'label')" :wide="takesReports(provider) ? 12 : 6">
-                    <div class="service">
-                    <FactList :facts="factsOf(provider)" />
-
-                    <p v-if="provider.last_error_code" class="wrong-line" role="alert">{{ failure(provider) }} <bdi v-if="provider.last_error_detail">{{ provider.last_error_detail }}</bdi></p>
-                    <p v-if="problemSaid && problemAt === provider.provider && !writing" class="wrong-line" role="alert">{{ problemSaid }}</p>
-                    <p v-if="verified[provider.provider]" role="status" :class="{ 'wrong-line': !verified[provider.provider].ok }">
-                        {{ (locale === 'ar' ? verified[provider.provider].detail_ar : verified[provider.provider].detail) ?? '' }}
-                    </p>
-
-                    <div class="acts">
-                        <UiSwitch
-                            :model-value="provider.is_enabled"
-                            :label="t(takesReports(provider) ? 'admin.integrations.enabled' : 'admin.integrations.signInEnabled')"
-                            :disabled="busy === `${provider.provider}:enabled`"
-                            @update:model-value="toggleEnabled(provider, $event)"
-                        />
-                        <UiButton v-if="takesReports(provider)" :loading="busy === `${provider.provider}:verify`" @click="verify(provider)">{{ t('admin.integrations.verify') }}</UiButton>
-                    </div>
-                    <!-- Said before it is pressed: the only way to prove an address is to send something to it. -->
-                    <p class="quiet">{{ takesReports(provider) ? t('admin.integrations.verifySends') : t('admin.integrations.errors.needs_a_real_sign_in') }}</p>
-
-                    <!-- Off by default, each one the owner's own decision, and the six that widen stand apart from the two that narrow. -->
-                    <FoldedPart v-if="takesReports(provider)" :label="t('admin.integrations.privacyHeading')" :says="leaves(provider)">
-                        <p class="quiet">{{ t('admin.integrations.privacyWhy') }}</p>
-                        <ul v-for="group in [provider.privacy_fields.filter((field) => WIDENS.includes(field)), provider.privacy_fields.filter((field) => !WIDENS.includes(field))]" :key="group[0]" class="switches">
-                            <li v-for="field in group" :key="`${field}:${drawn}`">
-                                <UiSwitch
-                                    :model-value="Boolean(provider.privacy_policy?.[field])"
-                                    :label="t(`admin.integrations.privacy.${field}`)"
-                                    :disabled="busy === `${provider.provider}:privacy:${field}`"
-                                    @update:model-value="togglePrivacy(provider, field, $event)"
-                                />
-                                <p class="quiet">{{ t(`admin.integrations.privacyWhat.${field}`) }}</p>
-                            </li>
-                        </ul>
-                    </FoldedPart>
-                    </div>
-                </Tile>
-            </div>
+                <Tile v-if="beside" class="beside" v-bind="isWrong(beside.provider) ? { rank: 'signal' } : { hue: 'sky' }" :title="beside.name" :wide="5"><ServiceNext v-bind="nextOf(beside)" @write="write(beside.provider)" @toggle="toggleEnabled(beside.provider, $event)" @verify="verify(beside.provider)" /></Tile>
+                <Tile v-if="chosen && !narrow" :title="t(chosen.isSetUp ? 'admin.integrations.held' : 'admin.integrations.asks')" :wide="7"><ServiceHeld :key="`${chosen.key}:${drawn}`" v-bind="heldOf(chosen)" /></Tile>
+            </TileGrid>
         </template>
 
         <ActDialog
             :open="writing !== null"
             holds
             :title="writing ? label(writing, 'label') : ''"
-            :body="t('admin.integrations.saveSays')"
+            :body="note ?? t('admin.integrations.saveSays')"
             :action="t('app.save')"
             :busy="busy === `${writing?.provider}:save`"
             :refusals="writing && problemSaid ? [problemSaid] : []"
@@ -346,26 +341,11 @@ const problemSaid = computed(() => {
 </template>
 
 <style scoped>
-.first { display: grid; gap: var(--space-2); }
-.leads { display: grid; align-items: center; gap: var(--space-5); }
-@media (min-width: 900px) { .leads { grid-template-columns: minmax(200px, 1fr) 4fr; } }
-.leads p { margin: 0; color: var(--text-2); line-height: var(--leading-body); }
-.service { display: flex; flex-direction: column; align-items: stretch; block-size: 100%; }
-@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
-.first p { margin: 0; line-height: var(--leading-body); }
-.leads .lead { color: var(--text); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-great); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.lead__of { font-size: var(--type-4); font-weight: 400; color: var(--text-3); }
-.wrong { margin: 0; margin-block-end: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
-.wrong-line { margin: var(--space-3) 0 0; color: var(--critical); line-height: var(--leading-body); }
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-start: var(--space-4); }
-.does { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
-.why { margin: 0; max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
-.why + .why { margin-block-start: var(--space-2); }
-.quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.count { display: flex; align-items: baseline; gap: var(--space-2); padding-inline-start: var(--space-4); font-size: var(--figure-great); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.count small { font-size: var(--type-4); font-weight: 400; color: var(--text-3); }
+.opened { display: grid; gap: var(--space-5); padding-block: var(--space-1) var(--space-2); }
+/* What is held grows as it is opened, and the next step beside it stays as large as what it says. */
+.beside:has(+ .tile details[open]) { align-self: start; }
 .form { display: grid; gap: var(--space-4); }
-.switches { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
-.switches + .switches { margin-block-start: var(--space-6); }
-.switches .quiet { margin-block-start: var(--space-1); }
-@media (min-width: 900px) { .switches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.is-gripping .leads { padding-block-end: calc(var(--space-7) + var(--space-6)); }
+@media (max-width: 640px) { .count { padding-inline-start: 0; } }
 </style>

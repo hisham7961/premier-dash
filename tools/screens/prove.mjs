@@ -33,6 +33,7 @@ import { BORROWED } from '../../docs/design/borrowed.mjs';
 import { hashes, keepFound, register, takeIn } from '../../docs/design/coverage.mjs';
 import { CENTERS } from '../../docs/design/surfaces.mjs';
 import { comparedAll, knownIn, reasonFor, written } from './compare.mjs';
+import { lookAfter } from './standstill.mjs';
 import { lost } from './tour/compared.mjs';
 import { fileName, keep, keptBefore, toldIn } from './tour/kept.mjs';
 import { draw, paired, sizeIn } from './tour/sheets.mjs';
@@ -106,8 +107,10 @@ async function tour(out, tree, database, only, { corners, more }, extra = []) {
         env: { ...process.env, TOUR_TREE: tree, DB_DATABASE: database, SHOT_TOKENS: set.tokens, SHOT_DIR: out, ...(set.playwright ? { PLAYWRIGHT_PATH: set.playwright } : {}) },
     });
     let said = '';
-    for (const pipe of [child.stdout, child.stderr]) pipe.on('data', (text) => { said = `${said}${text}`.slice(-2000); });
+    const care = lookAfter({ pid: child.pid, folder: out });
+    for (const pipe of [child.stdout, child.stderr]) pipe.on('data', (text) => { care.heard(); said = `${said}${text}`.slice(-2000); });
     const code = await new Promise((done) => { child.on('close', done); });
+    care.end();
     child = null;
     if (code !== 0 && code !== 1) stop(`The tour could not be made:\n${said}`);
 }
