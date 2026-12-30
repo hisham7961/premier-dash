@@ -187,7 +187,7 @@ const reopen = () => ({
     </template>
     <template #beside="{ grips }">
       <!-- What this reader may do next, with what follows from it; or else what holds the period; or the day it is needed by. -->
-      <Tile v-if="mayAnswer || readyToAsk" class="on-signal" hue="lime" :grips="grips" :title="act">
+      <Tile v-if="mayAnswer || readyToAsk" rank="signal" :grips="grips" :title="act">
         <p v-if="readyToAsk && (!mayAnswer || waiting.overtaken)" class="follows">{{ t(`legal.closing.signing.${mayAsk}Asked`) }}</p>
         <div class="next push">
           <UiButton v-if="mayDecide && !waiting.overtaken" variant="primary" @click="dialog.ask(sign(waiting))">{{ nameOf(waiting.stage) }}</UiButton>
