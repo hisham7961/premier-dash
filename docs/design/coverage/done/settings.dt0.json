@@ -215,6 +215,33 @@
       }
     }
   },
+  "web:admin.reconciliation": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Do the figures here say what Odoo says, and where do they not?",
+      "leads": "How many comparisons disagree, over a field of every measure by its periods, where one that differs is seen before it is read",
+      "why": "A list of eight measures hid two hundred comparisons behind presses; now all of them are on one field, the measure that is pressed says beside it how far apart the two sides are, and its periods stand under it. The account is chosen in the bar and what is compared went behind the mark in the head"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:ReconciliationPage": {
+        "words": "The account, and the one company where several may not be seen together, stand as pills in the bar",
+        "looked": "dt0: seen at both widths; the company pill only read, for the owner sees several"
+      },
+      "part:access/MeasureField": {
+        "words": "Eight measures by twelve periods as points, one that differs large and coral, one not answered dashed",
+        "looked": "dt0: seeded an invented comparison with three differences and three unanswered; pressed two measures"
+      },
+      "part:access/TwoBooks": {
+        "words": "Before the first comparison: two dotted streams into a ring that asks",
+        "looked": "dt0: seen with nothing compared, both widths"
+      }
+    }
+  },
   "web:admin.recoveries": {
     "rethought": {
       "by": "dt0",
