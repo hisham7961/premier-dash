@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 192 | 857 | 409 |
+| Ruled paper (`paper`) | 191 | 856 | 408 |
 | A flow in bands (`flow`) | 44 | 1365 | 698 |
 | A heading that states the finding (`finding`) | 70 | 126 | 80 |
-| Any of the three | 306 | 1643 of 3558 | 776 |
+| Any of the three | 305 | 1643 of 3558 | 776 |
 
 ## Where mending reaches furthest
 
@@ -124,7 +124,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:456`: "This account is not synchronised for now" (1 lines)
 - finding, `pages/admin/SyncPage.vue:462`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
-- finding, `pages/enterprise/builder/VersionPage.vue:167`: "{n} things" (1 lines)
+- finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
@@ -745,7 +745,7 @@ Built of the new parts, and not finished:
 
 - `web:enterprise.connect`: paper ×2, finding ×1, flow ×1; first pages/enterprise/connect/ConnectPage.vue:222
 - `web:enterprise.connector.writing`: paper ×2, finding ×1, flow ×1; first components/enterprise/builder/ProposedLines.vue:69
-- `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:167
+- `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:168
 - `web:enterprise.provider`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.account`: paper ×2, finding ×2, flow ×3; first components/enterprise/builder/PreviewResult.vue:55
 - `web:enterprise.source`: flow ×1; first components/ui/FirstShape.vue:43
@@ -754,11 +754,11 @@ Built of the new parts, and not finished:
 - `web:enterprise.request`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.file`: paper ×1, finding ×1, flow ×1; first components/enterprise/files/FileStatements.vue:62
 - `web:enterprise.connectors`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.catalogue`: paper ×1, flow ×1; first pages/enterprise/connect/CataloguePage.vue:196
+- `web:enterprise.catalogue`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.hosts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.stops`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.keeping`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.holders`: paper ×1, flow ×1; first pages/enterprise/connect/HoldersPage.vue:171
+- `web:enterprise.holders`: paper ×1, flow ×1; first pages/enterprise/connect/HoldersPage.vue:176
 - `web:enterprise.price_rules`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.files`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.follows`: flow ×1; first components/ui/FirstShape.vue:43

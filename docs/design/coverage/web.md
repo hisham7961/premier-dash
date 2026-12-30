@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 239 | 127 | 0 |
 | Phone pickers | 0 | 7 | 5 | 0 |
-| Parts | 1614 | 909 | 1749 | 5 |
+| Parts | 1615 | 909 | 1749 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 15 | 10 | 23 | 0 |
-| All | 3389 | 1727 | 3558 | 41 |
+| All | 3390 | 1727 | 3558 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -43,7 +43,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal and compliance (`legal`) | 579 | 293 | 763 | 812 |
 | Strategy (`strategy`) | 77 | 131 | 157 | 314 |
 | AI workforce and virtual office (`workforce`) | 73 | 111 | 162 | 264 |
-| Enterprise center (V7) (`enterprise`) | 217 | 72 | 129 | 235 |
+| Enterprise center (V7) (`enterprise`) | 217 | 72 | 130 | 235 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 462 | 3 | 951 | 1417 |
 
@@ -976,19 +976,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `file:RoomSets.copy` | file | `/api/v1/workforce/offices/{office}/room-sets/{set}/copy` |  |
 
-## Enterprise center (V7) (105 lines, 162 surfaces within them)
+## Enterprise center (V7) (105 lines, 163 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:enterprise.improvement.new` | T7 Form and steps | `/enterprise/excellence/improvements/new` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | ····· | `web:enterprise.procedure.new` | T7 Form and steps | `/enterprise/excellence/procedures/new` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| r···· | `web:enterprise.connect` | T3 Register | `/enterprise/integrations/accounts/:account/connect`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.connect` | T3 Register | `/enterprise/integrations/accounts/:account/connect`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `steps:ConnectPage`* | steps | in it | |
 | ····· | `web:enterprise.procedure.writing` | T7 Form and steps | `/enterprise/excellence/procedures/:procedure/writing`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | ····· | `web:enterprise.improvement` | T5 Record | `/enterprise/excellence/improvements/:improvement`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.assure.acts.*`* | question | in it | |
 | | `part:enterprise/assure/WorthTable`* | table | in it | |
-| r···· | `web:enterprise.connector.writing` | T5 Record | `/enterprise/connectors/writing/:proposal`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.connector.writing` | T5 Record | `/enterprise/connectors/writing/:proposal`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StepForm.shownSet`* | tabs | in it | |
 | | `dialog:enterprise.builder.try.askTitle`*, `dialog:enterprise.builder.writing.describe`*, `dialog:enterprise.builder.writing.pages`*, `dialog:enterprise.builder.writing.handIn` | dialog | in it | |
 | | `dialog:enterprise.builder.writing.drop` | question | in it | |
@@ -996,17 +996,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `form:StepForm@StepForm`* | form | in it | |
 | | `steps:StepPins`* | steps | in it | |
 | | `part:enterprise/builder/LineRead`*, `part:enterprise/builder/ProposedLines`*, `part:enterprise/builder/TryOut`*, `part:enterprise/builder/WhatWouldChange`* | part | in it | |
-| r···· | `web:enterprise.connector.version` | T5 Record | `/enterprise/connectors/written/:version`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.connector.version` | T5 Record | `/enterprise/connectors/written/:version`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:VersionPage.sure`* | question | in it | |
 | | `part:enterprise/builder/WhatDiffers`* | part | in it | |
-| r···· | `web:enterprise.provider` | T5 Record | `/enterprise/integrations/catalogue/:provider([a-z][a-z0-9_]*)` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| r···· | `web:enterprise.account` | T5 Record | `/enterprise/integrations/accounts/:account` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.provider` | T5 Record | `/enterprise/integrations/catalogue/:provider([a-z][a-z0-9_]*)` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:enterprise.account` | T5 Record | `/enterprise/integrations/accounts/:account` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:AccountPage.part` | tabs | in it | |
 | | `dialog:StorageOfAnAccount.decide`*, `dialog:enterprise.center.account.resumeTitle`*, `dialog:enterprise.center.right.takeBackTitle`*, `dialog:enterprise.center.right.allowTitle`*, `dialog:enterprise.center.right.moveTitle`*, `dialog:enterprise.center.right.backTitle`*, `dialog:enterprise.center.account.act.find_sources`*, `dialog:enterprise.center.steps.on`* | question | in it | |
 | | `dialog:enterprise.center.words.meansTitle`*, `dialog:enterprise.center.right.*Title`*, `dialog:enterprise.center.account.changeTitle`*, `dialog:enterprise.center.account.pauseTitle`, `dialog:enterprise.center.account.leaveTitle`*, `dialog:enterprise.center.account.retireTitle`, `dialog:enterprise.center.right.budgetTitle`*, `dialog:enterprise.center.steps.tryIt`*, `dialog:enterprise.center.stops.stopTitle@useConnectedAccountActs` | dialog | in it | |
 | | `steps:StepsDone`* | steps | in it | |
 | | `part:enterprise/connect/ChangesOfAnAccount`*, `part:enterprise/connect/KeyOfAnAccount`*, `part:enterprise/connect/RightAndLimits`, `part:enterprise/connect/StorageOfAnAccount`*, `part:enterprise/connect/WhatPasses`*, `part:enterprise/connect/WordsNobodyKnows`*, `part:marks/Passing`* | part | in it | |
-| r···· | `web:enterprise.source` | T5 Record | `/enterprise/integrations/sources/:source` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.source` | T5 Record | `/enterprise/integrations/sources/:source` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:SourcePage.part` | tabs | in it | |
 | ····· | `web:enterprise.plan` | T5 Record | `/enterprise/excellence/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.keep.trialTitle`*, `dialog:enterprise.keep.decideTitle`*, `dialog:enterprise.keep.handTitle`*, `dialog:enterprise.keep.endTitle`* | dialog | in it | |
@@ -1029,21 +1029,22 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:FileShape`* | filter | in it | |
 | | `panel:FormAndEffect`* | panel | in it | |
 | | `part:enterprise/files/FileLines`*, `part:enterprise/files/FileStatements`*, `part:enterprise/files/FirstLines`*, `part:marks/Strokes`* | part | in it | |
-| r···· | `web:enterprise.connectors` | T3 Register | `/enterprise/connectors/written` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.connectors` | T3 Register | `/enterprise/connectors/written` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.builder.list.begin` | dialog | in it | |
 | | `part:enterprise/builder/BeingWritten`* | part | in it | |
-| r···· | `web:enterprise.catalogue` | T3 Register | `/enterprise/integrations/catalogue` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.catalogue` | T3 Register | `/enterprise/integrations/catalogue` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:CataloguePage` | filter | in it | |
-| r···· | `web:enterprise.consent` | T3 Register | `/enterprise/connect/back` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| r···· | `web:enterprise.hosts` | T13 Structure | `/enterprise/integrations/hosts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.consent` | T3 Register | `/enterprise/connect/back` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:enterprise.hosts` | T13 Structure | `/enterprise/integrations/hosts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.center.hosts.nameTitle`* | dialog | in it | |
 | | `dialog:enterprise.center.hosts.approveSays`*, `dialog:enterprise.center.hosts.dropTitle` | question | in it | |
-| r···· | `web:enterprise.stops` | T4 Work queue | `/enterprise/settings/stops` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:enterprise.stops` | T4 Work queue | `/enterprise/settings/stops` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.center.stops.stopTitle@StopsPage`, `dialog:enterprise.center.stops.stopEveryTitle`*, `dialog:enterprise.center.stops.goOnTitle`* | dialog | in it | |
 | | `dialog:enterprise.center.stops.goOnEveryTitle`* | question | in it | |
-| r···· | `web:enterprise.keeping` | T3 Register | `/enterprise/settings/keeping` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:enterprise.keeping` | T3 Register | `/enterprise/settings/keeping` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:enterprise.center.keeping.changeTitle`, `dialog:enterprise.center.keeping.forgetTitle` | dialog | in it | |
-| r···· | `web:enterprise.holders` | T3 Register | `/enterprise/settings/holders` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:enterprise.holders` | T3 Register | `/enterprise/settings/holders` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `part:enterprise/connect/SensitiveRights`* | part | in it | |
 | ····· | `web:enterprise.price_rules` | T3 Register | `/enterprise/commerce/price-rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:PriceRulesPage.propose`* | dialog | in it | |
 | | `dialog:enterprise.commerce.endTitle`* | question | in it | |
@@ -1073,7 +1074,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.tolerances` | T3 Register | `/enterprise/cases/tolerances` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.propose` | dialog | in it | |
-| r···· | `web:enterprise.accounts` | T3 Register | `/enterprise/treasury/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.accounts` | T3 Register | `/enterprise/treasury/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/treasury/AccountCard` | part | in it | |
 | ····· | `web:enterprise.money.way` | T5 Record | `/enterprise/money/:kind([a-z]+)/:origin/:key` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/ties/SaleWords`*, `part:enterprise/ties/WayStations`* | part | in it | |
@@ -1133,17 +1134,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:enterprise/trust/BeforeAfter`* | part | in it | |
 | r···j | `web:enterprise` | T1 Command view | `/enterprise` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | rs··j | `dialog:reports.scheduleTitle@PlanAView` | dialog | components/enterprise/PlanAView.vue, on 9 pages |  |
-| rs··· | `dialog:enterprise.center.refused.play` | question | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.refused.leaveTitle` | dialog | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.runs.stopTitle` | question | components/enterprise/connect/RunList.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.runs.goOn` | question | components/enterprise/connect/RunList.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.reading.chooseTitle@StreamList` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.reading.chooseTitle@StreamList~2` | question | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.reading.now` | question | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.reading.daysTitle@StreamList` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.reading.daysTitle@StreamList~2` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.reading.compareTitle` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.reading.againTitle` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.refused.play` | question | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.refused.leaveTitle` | dialog | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.runs.stopTitle` | question | components/enterprise/connect/RunList.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.runs.goOn` | question | components/enterprise/connect/RunList.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.reading.chooseTitle@StreamList` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.reading.chooseTitle@StreamList~2` | question | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.reading.now` | question | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.reading.daysTitle@StreamList` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.reading.daysTitle@StreamList~2` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.reading.compareTitle` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.reading.againTitle` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.keep.askTitle` | dialog | components/enterprise/keep/useApprovalForm.js, on 2 pages |  |
 | ····· | `dialog:enterprise.keep.planTitle` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
 | ····· | `dialog:enterprise.keep.changeDraft` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
@@ -1157,8 +1158,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:useMoneyActs.propose@useMoneyActs~2` | dialog | composables/useMoneyActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
 | rs··· | `dialog:usePlayAgain.play` | dialog | composables/usePlayAgain.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··· | `dialog:useThingActs.ask` | dialog | composables/useThingActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
-| rs··· | `dialog:enterprise.center.steps.whoseTitle` | dialog | composables/useWhoseSource.js, on 2 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.center.steps.takeBackTitle` | question | composables/useWhoseSource.js, on 2 pages |  |
+| rs··j | `dialog:enterprise.center.steps.whoseTitle` | dialog | composables/useWhoseSource.js, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.center.steps.takeBackTitle` | question | composables/useWhoseSource.js, on 2 pages |  |
 | ····· | `dialog:useBudgetForms.amounts` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `dialog:useBudgetForms.reviseTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | ····· | `dialog:useBudgetForms.writeTitle` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
@@ -1166,7 +1167,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:useBudgetForms.changeTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:ViewFile` | filter | components/enterprise/ViewFile.vue, on 9 pages |  |
 | rs··j | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
-| rs··· | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
+| rs··j | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
 | ····· | `steps:StepsOf@StepsOf` | steps | components/enterprise/keep/StepsOf.vue, on 2 pages, not reached: its page was not opened |  |
 | ····· | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |
 | ····· | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
