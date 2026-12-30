@@ -10377,6 +10377,12 @@ export default {
                 reviewedSays: 'Reviewed by {who} on {on}.',
                 nextReview: 'Next review {on}.',
                 noExpiry: 'No expiry recorded',
+                may: 'Selling here',
+                answer: { yes: 'Supported', not_yet: 'Not yet', no: 'Not supported', unknown: 'Not known' },
+                onFile: 'What is on file',
+                lacking: 'What is missing',
+                notHeld: 'Not on file: {list}.',
+                reads: 'Class and import',
                 selling: {
                     yes: 'The file supports selling it here.',
                     no: 'The file does not support selling it here.',

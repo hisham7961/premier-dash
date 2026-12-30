@@ -10878,6 +10878,12 @@ export default {
                 reviewedSays: 'راجعها {who} في {on}.',
                 nextReview: 'المراجعة القادمة {on}.',
                 noExpiry: 'لم يُسجَّل تاريخ انتهاء',
+                may: 'البيع هنا',
+                answer: { yes: 'يدعمه الملف', not_yet: 'ليس بعد', no: 'لا يدعمه الملف', unknown: 'غير معروف' },
+                onFile: 'ما في الملف',
+                lacking: 'ما ينقصه',
+                notHeld: 'ليس في الملف: {list}.',
+                reads: 'التصنيف والاستيراد',
                 selling: {
                     yes: 'الملف يدعم بيعه هنا.',
                     no: 'الملف لا يدعم بيعه هنا.',
