@@ -18,3 +18,5 @@ the markets looked at stand once under it by name.
 - `product-parties`: the certificate of a site and its day differ, the rest is a name and a country.
 - Look at it: `/legal/products?entity=1`, `/legal/products/39` (two markets), `/10` (sold in three without a file), `/files/1`.
 - `allNote` in the words stays: the phone uses it.
+
+**Handed over:** RUN 52731719640 holds `products` alone; first reasons stand in `coverage/known/legal.dl4.json`, not yet held against its words (`told.sh 52731719640`, `left.py`).
