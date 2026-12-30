@@ -811,7 +811,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:strategy.readPage` | T5 Record | `/strategy/sources/pages/:page` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.run` | T5 Record | `/strategy/research/runs/:run` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecord` | T5 Record | `/strategy/portfolio/records/:record` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r·wk· | `web:strategy.request` | T5 Record | `/strategy/decisions/requests/:request` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.request` | T5 Record | `/strategy/decisions/requests/:request` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioCompare` | T10 Comparison | `/strategy/portfolio/compare` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioCapital` | T3 Register | `/strategy/portfolio/capital` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecords` | T3 Register | `/strategy/portfolio/records` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -834,10 +834,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:strategy.boardSession` | T5 Record | `/strategy/war-room/:session` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.decision` | T5 Record | `/strategy/decisions/:decision` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··k· | `web:strategy.brief` | T6 Paper | `/strategy/briefings/:brief` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.settings` | T9 Settings | `/strategy/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.settings` | T9 Settings | `/strategy/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.sources` | T3 Register | `/strategy/sources` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.budget` | T3 Register | `/strategy/budget` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.knowledge` | T3 Register | `/strategy/knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.assets` | T3 Register | `/strategy/assets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.brands` | T3 Register | `/strategy/brands` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1278,7 +1278,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `tabs:WorkPage.shown` | tabs | pages/workforce/work/WorkPage.vue, on 3 pages |  |
 | ····· | `dialog:reauth.title` | dialog | components/ReauthDialog.vue |  |
 | ····· | `dialog:CenterNavSheet` | dialog | components/center/CenterNavSheet.vue |  |
-| ···k· | `dialog:CenterSwitch` | dialog | components/center/CenterSwitch.vue, on 3 pages |  |
+| ·s·kj | `dialog:CenterSwitch` | dialog | components/center/CenterSwitch.vue, on 3 pages |  |
 | ····· | `dialog:strategy.web.several.title` | dialog | components/center/SeveralCompanies.vue |  |
 | ····· | `dialog:strategy.web.view.shownFor` | dialog | components/center/ViewSheet.vue |  |
 | ····· | `dialog:Stacks.read@Stacks` | question | components/charts/Stacks.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
@@ -1569,7 +1569,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 268 pages |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 267 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
@@ -1595,8 +1595,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:FactTable` | filter | components/strategy/know/FactTable.vue, on 2 pages |  |
 | rs··j | `form:ImportRecord` | form | components/strategy/know/ImportRecord.vue, on 2 pages |  |
 | rs··· | `filter:OfferList` | filter | components/strategy/know/OfferList.vue, on 2 pages |  |
-| ···k· | `steps:QuestionList` | steps | components/strategy/know/QuestionList.vue, on 2 pages |  |
-| ···k· | `panel:QuestionPanel` | panel | components/strategy/know/QuestionPanel.vue, on 2 pages |  |
+| ·s·kj | `steps:QuestionList` | steps | components/strategy/know/QuestionList.vue, on 2 pages |  |
+| ·s·kj | `panel:QuestionPanel` | panel | components/strategy/know/QuestionPanel.vue, on 2 pages |  |
 | rs··· | `filter:VersionRecord` | filter | components/strategy/know/VersionRecord.vue, on 2 pages |  |
 | ····· | `filter:MarketSeries` | filter | components/strategy/markets/MarketSeries.vue, on 2 pages |  |
 | ····· | `filter:MarketWords` | filter | components/strategy/markets/MarketWords.vue, on 2 pages |  |
