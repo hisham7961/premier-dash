@@ -82,6 +82,104 @@
             "page": "^workforce\\.work$",
             "what": "^(موظف ذكاء اصطناعي|زميل|Colleague)$",
             "why": "A square portrait with its mark is an AI employee and a round one a colleague, and both are read aloud beside the name"
+        },
+        {
+            "page": "^workforce\\.mine$",
+            "what": "^\"?(ما الذي يثبته|مستند من مستندات الشركة|أين يمكن الاطلاع عليه|من يستلمه|ما تم|ما بقي|من يراجع النتيجة)( \\*)?\"? \\((long text|search|text|choice)\\)$",
+            "after": "(إضافة إثبات|إسناد إلى غيره): (Sales of the week|السمعة)",
+            "why": "The window opens from More steps of this row and holds the same fields; a row shows one act and keeps the others behind that press"
+        },
+        {
+            "page": "^workforce\\.mine$",
+            "what": "^(يظهر بجانب العمل ولا يغيّر شيئاً آخر\\.|ابحث بعنوانه\\.|رقم إيصال أو خطاب، أو مكان، أو عنوان صفحة\\.|اختر شخصاً إن كان العمل حساساً أو كان موظف ذكي هو من يراجعه\\.|اختر)$",
+            "after": "(إضافة إثبات|إسناد إلى غيره): (Sales of the week|السمعة)",
+            "why": "The words of the window of evidence and of handing on, which opens from More steps of this row"
+        },
+        {
+            "page": "^workforce\\.mine$",
+            "what": "\"(إضافة إثبات|إسناد إلى غيره)\" is \"(إضافة إثبات|إسناد إلى غيره): ",
+            "after": "(إضافة إثبات|إسناد إلى غيره): (Sales of the week|السمعة)",
+            "why": "The act has the name of its work for whoever hears it, for several rows have the same one"
+        },
+        {
+            "page": "^workforce\\.mine$",
+            "what": "^\"إلغاء\" \\(button\\)$",
+            "after": "(إضافة إثبات|إسناد إلى غيره): (Sales of the week|السمعة)",
+            "why": "Cancel stands in the same window, which opens from More steps of this row"
+        },
+        {
+            "page": "^workforce\\.mine$",
+            "what": "^\"مراجعة النتيجة: (Sales of the week|السمعة)\" to /workforce/work/",
+            "why": "The way to the review is the one act each row shows; it is reached from the kind of work it stands under, For you to review"
+        },
+        {
+            "page": "^workforce\\.results$",
+            "what": "^2026-12-\\d\\d \"(في|On)\"$",
+            "why": "The day stands once at the side over the results made on it, and a row has only its hour"
+        },
+        {
+            "page": "^workforce\\.results$",
+            "what": "^2026-12-\\d\\d KWD \"",
+            "why": "The first figure of a result is in its row with its day; the others are read on the page of the result"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "^20 \"(موظفو الذكاء الاصطناعي|AI employees)\"$",
+            "why": "How many are at work is said once beside the open work; the same count stood in a second tile"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "^7 \"المواعيد الدورية\"$",
+            "why": "The count of the schedules is said once, at the link to them"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "^20\\d\\d-\\d\\d-\\d\\d \"(ما يأتي بعد ذلك|What comes next)\"$",
+            "why": "A day is written once over its times and no longer in each of them"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "^\"0 (قيد المراجعة|أُنجز اليوم)\" to /workforce/tower/work\\.(in_review|done_today)\\?office=\\d+$",
+            "after": "كل مكاتبي",
+            "why": "A station nothing stands at is left out of the row of an office, so that nought is no way to an empty list"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "the column \"الآن واليوم\" of the table \"برج التحكم\"",
+            "after": "كل مكاتبي",
+            "why": "The offices stand under each other in one drawing, and this column became the names of its stations"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "\"الآن واليوم\" stands under another name",
+            "after": "كل مكاتبي",
+            "why": "The figure stands under the name of what it counts: at work, open work, projects"
+        },
+        {
+            "page": "^workforce\\.(tower|work\\.item)$",
+            "what": "^\"العروض المحفوظة\" \\(button\\)$",
+            "why": "The kept views are the star at the end of the row of the pages, on every page alike"
+        },
+        {
+            "page": "^workforce\\.(tower|work\\.item)$",
+            "what": "^\"المكتب\" \\(choice\\)$",
+            "why": "The office is chosen in the bar over the page, beside the company, and on every page of the center alike"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "the link to /workforce/tower/work\\.(needs_answer|needs_approval)\\?office=\\d+ was called",
+            "after": "كل مكاتبي",
+            "why": "The words are the name of the station the work stands at, the same for every office under each other"
+        },
+        {
+            "page": "^workforce\\.mine$",
+            "what": "^GET /workforce/offices/(1/(orders/31|results\\?companies\\[\\]=1&order=31|messages\\?box=all&companies\\[\\]=1&order=31|costs/of/order/31|whom)|4/(orders/36|results\\?companies\\[\\]=1&order=36|messages\\?box=all&companies\\[\\]=1&order=36|costs/of/order/36|whom))",
+            "why": "What the page of that piece of work and the window of handing on read; both open from its row, the acts behind More steps"
+        },
+        {
+            "page": "^workforce\\.work$",
+            "what": "^(20\\d\\d-\\d\\d-\\d\\d \"يستحق في\"|2026 \"إقرار ضريبة المبيعات مثال Q3 الكويت\")$",
+            "why": "The same work stood twice on the board, in its part and in a folded box of what waits; it stands once, and all of it is in the list"
         }
     ]
 }
