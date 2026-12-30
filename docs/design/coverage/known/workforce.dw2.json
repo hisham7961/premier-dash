@@ -1,0 +1,97 @@
+{
+  "reasons": [
+    {
+      "page": "^workforce\\.health$",
+      "what": "أمور تحتاج إلى نظرة|أمران يحتاجان|things need a look",
+      "why": "The number of things that need a look is the figure of the block beside the way of the work, with each of them under it; the sentence that said the number in words is gone with the red line it stood in."
+    },
+    {
+      "page": "^workforce\\.health$",
+      "what": "^(changed )?0 \"|\"(فشل|استؤنف بعد توقف|الصفحات المقروءة|ينتظر ميزانية|أحداث وردت|أحداث تنتظر|أُعيدت المحاولة|رُفضت|Failed|Tried again|Taken up after a stop|Pages read|Waits for a budget|Events heard of|Events that wait|Refused)\"|^(فشل|استؤنف بعد توقف|الصفحات المقروءة|ينتظر ميزانية|أحداث وردت|أحداث تنتظر|Failed|Waits for a budget)$",
+      "why": "What there is none of took a row each with a nought. All of it is named in one line under the runs, Nothing under, and has its figure again as soon as there is some: failed at the station of the ended, a budget in the block of the work."
+    },
+    {
+      "page": "^workforce\\.health$",
+      "what": "^(المواعيد والأحداث|ساعة الخادم والنماذج|Schedules and events|Clock of the server and AI models)$",
+      "why": "The two headings stood over figures that are stations of the way of the work now: the clock of the server is the first, what is due and not begun the second. What the models answer stands with the runs."
+    },
+    {
+      "page": "^workforce\\.health$",
+      "what": "the column \"(المهارة|فشل|Skill|Failed)\"",
+      "why": "The table of skills is a bar for each skill with its name over it; its part that failed or was refused is drawn in the bar and said beside it where there is any."
+    },
+    {
+      "page": "^workforce\\.schedules$",
+      "what": "\"(التالي|Next)\"|18:00 \"",
+      "why": "The word Next is read out in each row and not written over each date; the hour is the large figure of the row with its day under it, Today where it is today, and 18:00 is the hour of the end of the day."
+    },
+    {
+      "page": "^workforce\\.schedules$",
+      "what": "^(كل يوم أحد الساعة|كل يوم الساعة|Every day at)",
+      "why": "The rows stand under how often they come and say who does it for whom, with the hour as a figure; the rhythms that would fit are behind one press, and those that are set already are among the rows."
+    },
+    {
+      "page": "^workforce\\.schedules$",
+      "what": "^\"?(إيقاف مؤقت|استخدام|Pause|Use this)\"?",
+      "why": "Pause is an icon at the end of each row that is named for whoever hears it or points at it; what would fit is behind one press with its button at each line."
+    },
+    {
+      "page": "^workforce\\.schedules(\\.item)?$",
+      "what": "اتركه فارغاً ليحمل|^\"(الاسم|الأولوية|ليس قبل)\"|\"question\":\"Written by the tour",
+      "why": "The name, the priority and the first day are asked by few: they stand in the same window behind More, so the tour sent what it could write without them."
+    },
+    {
+      "page": "^workforce\\.schedules$",
+      "what": "تغييرات وردت إلى هذا المكتب|لم يرد شيء بعد|لم ينته أي حدث|^\"(عرض الكل|ما نتج عنه)\"|/heard\\?",
+      "why": "Where no event was heard of there is nothing to narrow, so the filter and its way back come with the first event; the page says what will stand there in its own words."
+    },
+    {
+      "page": "^workforce\\.schedules$",
+      "what": "^\"(العروض المحفوظة|المكتب)\"",
+      "why": "The office and the saved views stand in the bar of the whole centre, as on each of its pages."
+    },
+    {
+      "page": "^workforce\\.schedules\\.item$",
+      "what": "^(من ينجزه|موظف ذكاء اصطناعي|Who does it|AI employee|مفعّل|التالي|Next|لا موعد له وهو|None while it is)",
+      "why": "The sentence names who does it beside the face, which carries the mark of an AI employee; the block beside is the state: the next hour where it is on, and paused, stopped or proposed with the act it waits for, where none comes."
+    },
+    {
+      "page": "^workforce\\.schedules\\.item$",
+      "what": "^\"(غادة|سعد|Ghada|Saad)\" to /workforce/employees/",
+      "why": "The page of the employee opens from the post under the sentence, beside the face."
+    },
+    {
+      "page": "^workforce\\.schedules\\.item$",
+      "what": "/workforce/emergency was called",
+      "why": "The place is named as the page names itself."
+    },
+    {
+      "page": "^workforce\\.schedules\\.item$",
+      "what": "/schedules/22/(go-on|end)|/methods\\?|المخزون|بتوقيت المكتب|إن غيّرت|ما لدى الموظف|ما الذي ينبغي|لا يأتي بعد الآن",
+      "why": "Resume stands on the block that says it is paused, Change and End in the head as before. The tour had no time left on this page to press them; the same windows were compared on the page of the schedule before it."
+    },
+    {
+      "page": "^workforce\\.health$",
+      "what": "^(2026-12-29|09:00) \"كما في\"|^POST /workforce/offices/1/views",
+      "why": "The hour a page is as of stands once, at the foot of the way of the work. The saved view is asked for from this page, for its bar carries it, and so it bears the name of this page."
+    },
+    {
+      "page": "^workforce\\.schedules(\\.item)?$",
+      "what": "^08:00 \"(الأربعاء|الخميس|الأحد|الاثنين)\"|^\"استئناف\"",
+      "why": "The days ahead stand as weeks whose pressed day is told beside them, so an hour is read once for the day that is open; Resume stands on the block or the row that is paused and no longer at both ends."
+    },
+    {
+      "page": "^workforce\\.schedules\\.item$",
+      "what": "^2026-12-31 \"|^اختر$|^\"(إلغاء|حفظ|نوع العمل|بكلماتك|التكرار \\*|الساعة \\*)\"",
+      "why": "The next hour is the figure of the block beside the sentence, under the word Next. The window of Change holds the same fields; on the page of a paused schedule the tour had no time left to press it, and it was opened there by hand."
+    }
+  ],
+  "faults": [
+    {
+      "page": "^workforce\\.schedules$",
+      "kind": "language",
+      "what": "توقع الطلب",
+      "why": "The title of this piece of work is what the server gave it when the schedule made it; no page may change a title"
+    }
+  ]
+}
