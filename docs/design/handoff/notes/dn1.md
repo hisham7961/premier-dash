@@ -44,7 +44,8 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). The front page, integrations, data,
 - `within` in `matters.js` draws a figure inside the block of the figure it lies in (marketing.budget); `begins` lets a line of days to come begin at today (treasury.ahead). Both are held in `composition.test.mjs`.
 - The dialog that closes a matter was opened on `guard.incident-38`: only what the guardians found alone can be closed here.
 - The phone asks for files and what-if runs with the companies in the address; the design branch had the same mend, and that one stands.
-- Reasons for integrations, data, marketing, commerce and the front page are written against 52664863436. What the walk found behind "a row" stands under the address the row leads to.
+- In bands (`PartBands.vue`) what steps back when a colour is pressed hides its figure and keeps its name readable.
+- Reasons are written against 52664863436, 52676547704 and the parts of 52680241499 that had come (front page, data, technology); every one was looked up on the page first. What the walk found behind "a row" stands under the address the row leads to.
 
 ## Weak still
 - English plurals of the server ("1 days late", "0 of 1 orders") are written in `backend/lang/en`.
