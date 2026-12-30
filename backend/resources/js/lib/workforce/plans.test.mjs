@@ -1,7 +1,7 @@
 /* What a plan is told by: its columns, how a step stands, the box of a question, and what goes back to the server. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { andKnown, answerTo, changeFrom, graphOf, isUnderWay, questionFields, standsAt, waitsFor } from './plans.js';
+import { andKnown, answerTo, changeFrom, graphOf, isUnderWay, partsOf, questionFields, settledParts, standsAt, waitsFor } from './plans.js';
 import { asks, became, project, steps, versionOf } from '../../testing/workforceChief.mjs';
 
 test('a step stands in the column it begins in, and one that is tied to none stands beside them', () => {
@@ -55,4 +55,12 @@ test('other words go without what was settled with the former ones, and are held
     const { data } = project('proposed', { proposed: versionOf(2, 'proposed', { understood: { request: 'The second aim' } }) });
     assert.equal(changeFrom({ request: 'The second aim' }, data, { country: 'SA' }), null);
     assert.deepEqual(changeFrom({ request: 'A third aim', without: ['market'] }, data, { country: 'SA', without: ['fit'] }), { request: 'A third aim', known: { without: ['market'] } });
+});
+
+test('every part of a plan is one box called after it: as it is, left out, or done by somebody else', () => {
+    const staff = [{ value: steps()[0].who.id, label: 'Sami' }, { value: 'd9', label: 'Reem' }];
+    const boxes = partsOf(steps(), { called: ({ title }) => title, stays: ({ who }) => who?.name ?? 'Nobody yet', leaveOut: 'Leave it out', staff });
+    assert.deepEqual(boxes.map(({ label }) => label), steps().map(({ title }) => title));
+    assert.deepEqual(boxes[0].options.map(({ label }) => label), [steps()[0].who.name, 'Leave it out', 'Reem'], 'who does it already is not offered twice');
+    assert.deepEqual(settledParts({ [boxes[0].key]: 'out', [boxes[1].key]: 'd9', [boxes[2].key]: '' }, steps()), { who: [{ step: 'demand', to: 'd9' }], without: ['market'] });
 });
