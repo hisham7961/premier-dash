@@ -57,8 +57,8 @@ const showIt = (key) => nextTick(() => document.getElementById(`step-${key}`)?.s
 onMounted(() => { if (step.value && at.value > 0) showIt(step.value.key); });
 
 /** @param {string|null} key null for none of them */
-function open(key) {
-    if (!mayLeave()) return;
+async function open(key) {
+    if (!await mayLeave()) return;
     theirs.value = [];
     emit('saying', null);
     const from = step.value?.key;

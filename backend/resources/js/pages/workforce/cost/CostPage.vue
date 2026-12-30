@@ -114,7 +114,7 @@ const takeFile = () => {
         <LeadArea :label="lead.label" :metric="lead.metric" :statement="lead.statement" form="step" stacked>
           <template v-if="asides.length > 0" #change><SaidLines :said="asides" /></template>
           <div class="lead">
-            <PartsOfCost v-if="Number(now.spent.total) > 0" :spent="now.spent" drawn />
+            <PartsOfCost v-if="Number(now.spent.total) > 0" :spent="now.spent" />
             <section v-if="isThisMonth && (others.length > 0 || !beside)" :aria-label="say('limits.title')">
               <h2 class="lead__title">{{ say('limits.title') }}</h2>
               <LimitsDrawn v-if="others.length > 0" :limits="others" />

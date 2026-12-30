@@ -243,3 +243,26 @@ test('a course of nothing but noughts is a low one, and says its nought', async 
     assert.equal(await tall(months.map((month) => ({ ...month, value: '0.000' }))), '132px');
     assert.equal(await tall(items), '260px');
 });
+
+test('a list of the largest has its rank, its second line and its count, and money without a second code', async () => {
+    const page = await show(await part('Bars'), { items: [{ key: 1, name: 'Rosalie', value: '300.000', note: 'CR-1', count: { state: 'ok', value: '12' } }, { key: 2, name: 'متجر نخيل', value: '100.000', note: 'CR-2', count: { state: 'estimated', value: '7' } }, { key: 3, name: 'Marsa', value: '20.000', note: 'CR-3', count: { state: 'unavailable', value: null, reason: 'not_synced' } }], ranked: true, bare: true, currency: 'KWD', decimals: 3, counted: 'sales.orders' });
+    assert.match(page.plain(), /Rosalie.*CR-1.*300\.000.*12 orders.*متجر نخيل/);
+    assert.match(page.plain(), /7 orders ?Estimate/);
+    assert.doesNotMatch(page.plain(), /Marsa.*orders/, 'a count nobody has is not a count of nought');
+    assert.doesNotMatch(page.plain(), /KWD ?KWD/);
+    assert.equal(page.plain().split('KWD').length - 1, 3, 'the code of the currency stands once beside each figure');
+    page.close();
+    const none = await show(await part('Bars'), { items: [], words: 'Nobody bought anything.' });
+    assert.match(none.plain(), /Nobody bought anything\./);
+    none.close();
+});
+
+test('a line in a word says what it is, and a dash where there is nothing', async () => {
+    const line = await part('Spark');
+    const page = await show(line, { values: [1, null, 3], label: 'Sales over the year' });
+    assert.ok([page.root, ...page.every()].some((piece) => piece.props?.['aria-label'] === 'Sales over the year'));
+    page.close();
+    const none = await show(line, { values: [null], label: 'Sales over the year' });
+    assert.match(none.plain(), /—/);
+    none.close();
+});

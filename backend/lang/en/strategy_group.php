@@ -155,6 +155,7 @@ return [
 
     'file' => [
         'title' => 'Companies beside one another',
+        'known' => 'What else is known of each',
         'columns' => ['company' => 'Company', 'what' => 'Figure', 'from' => 'From', 'to' => 'To', 'value' => 'Value', 'currency' => 'Currency', 'said' => 'Note'],
     ],
 ];

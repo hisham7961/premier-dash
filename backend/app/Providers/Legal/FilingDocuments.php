@@ -258,6 +258,8 @@ final class FilingDocuments
                     'title' => $sheet['title'],
                     'class' => ArtifactClass::DRAFT,
                     'headers' => $sheet['headers'],
+                    // What each column is: a sheet of paper puts the parts under their names and groups the sums by it.
+                    ...($format === 'pdf' ? ['columns' => $sheet['columns']] : []),
                     'types' => $sheet['types'],
                     'notes' => [...$sheet['notes'], ...($writtenIn instanceof LegalFormLayout ? [self::laidOutAs($writtenIn, $arabic)] : []), ...InstanceFacts::said($leftOut, $arabic)],
                     'rows' => self::each($sheet['rows']),

@@ -63,16 +63,7 @@ class _Preview extends StatelessWidget {
 
   final Json told;
 
-  static const _when = ['asked', 'on_schedule', 'by_itself'];
-
-  /// What needs an approval each time does happen, once somebody gave it.
-  static Reached _reached(Object? answer) => switch (mapOf(answer)) {
-    {'needs_approval': true} => Reached.afterApproval,
-    {'allowed': true} => Reached.yes,
-    _ => Reached.no,
-  };
-
-  static bool _isRefused(Json act) => _when.every((key) => _reached(act[key]) == Reached.no);
+  static bool _isRefused(Json act) => occasions.every((key) => reachedOf(act[key]) == Reached.no);
 
   static String _says(Strings strings, Reached reached) => studioSay(
     strings,
@@ -92,11 +83,11 @@ class _Preview extends StatelessWidget {
       beneath: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final when in _when)
+          for (final when in occasions)
             Quiet(
               [
-                '${studioSay(strings, 'preview.when.$when')}: ${_says(strings, _reached(act[when]))}',
-                if (_reached(act[when]) != Reached.yes) ?saysOf(strings, act[when]),
+                '${studioSay(strings, 'preview.when.$when')}: ${_says(strings, reachedOf(act[when]))}',
+                if (reachedOf(act[when]) != Reached.yes) ?saysOf(strings, act[when]),
               ].join('. '),
             ),
         ],
@@ -159,16 +150,10 @@ class _Preview extends StatelessWidget {
     ]);
   }
 
-  /// The acts gathered by how far they reach: what is the same for all of them is said once.
   Widget _reach(BuildContext context, List<Json> does, Cuts? grip) {
     final strings = Strings.of(context);
     String word(String key, [Map<String, Object?>? args]) =>
         studioSay(strings, 'preview.$key', args);
-    final groups = <String, ReachRow>{};
-    for (final act in does) {
-      final on = [for (final when in _when) _reached(act[when])];
-      (groups['$on'] ??= (names: [], on: on)).names.add(isolated(ownWords(strings, act) ?? ''));
-    }
 
     return Tile(
       rank: Rank.lead,
@@ -199,8 +184,8 @@ class _Preview extends StatelessWidget {
               Quiet(word('nothing'))
             else
               ReachField(
-                occasions: [for (final when in _when) word('when.$when')],
-                rows: [...groups.values],
+                occasions: [for (final when in occasions) word('when.$when')],
+                rows: reachRows(strings, does),
                 says: (reached) => _says(strings, reached),
               ),
             InFoot(grip, child: Quiet(word('actsNote'))),

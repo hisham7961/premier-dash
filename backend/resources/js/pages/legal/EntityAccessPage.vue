@@ -251,7 +251,7 @@ async function end() {
       :title="t('legal.access.give')"
       :body="t('legal.access.giveBody')"
       :action="t('legal.access.giveAct')"
-      :disabled="!ready"
+      :missing="!ready"
       :busy="busy"
       :refusals="refusals"
       @close="giving = false"
@@ -276,7 +276,7 @@ async function end() {
       :body="whatIsLost"
       :action="t('legal.access.takeBack')"
       danger
-      :disabled="why.trim() === ''"
+      :missing="why.trim() === ''"
       :busy="busy"
       :refusals="refusals"
       @close="ending = null"

@@ -9,13 +9,17 @@
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
+import EstimateMark from '../EstimateMark.vue';
 import { isolateFigures } from '../figureText.js';
 import { hueOf, toneOf } from './looks.js';
 import { useOpening } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { down, known, percent, reach } from './scale.js';
 import { useWidth } from './width.js';
+import { formatNumber, quantityDecimals } from '../../lib/format.js';
 import { goesFrom, remember } from '../../lib/motion.js';
+import { isAvailable } from '../../lib/metric.js';
+import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
     ...frameProps,
@@ -34,6 +38,8 @@ const props = defineProps({
     plain: { type: Boolean, default: false },
     /** So many at first, and the others by a button. */
     first: { type: Number, default: null },
+    /** The dictionary key of what is counted beside each figure ('sales.orders'): an item brings its `count` as the metric it arrives as. One nobody knows is left out and is no count of nought. */
+    counted: { type: String, default: null },
     /** The hue of the matter, for bars that have none of their own. */
     hue: { type: String, default: null },
     height: { type: Number, default: 200 },
@@ -42,7 +48,7 @@ const props = defineProps({
 const at = defineModel('at', { type: [String, Number], default: null });
 
 const say = useSay(props);
-const { t } = say;
+const { t, tn, locale } = useI18n();
 const { opens } = useOpening();
 const scale = computed(() => reach([...props.items.flatMap(({ value, before }) => [value, before]), props.most], { round: false }));
 const nought = computed(() => 1 - down(0, scale.value));
@@ -54,6 +60,8 @@ const lines = computed(() => props.items.map((item, index) => {
 
     return { item, index, value, begins: Math.min(one, other), length: Math.abs(other - one), was: known(item.before) === null ? null : 1 - down(item.before, scale.value), share: item.share ?? (value === null || all.value === 0 || value < 0 ? null : value / all.value), colour: item.colour ?? (props.whole ? (item.isRest ? 'var(--text-3)' : hueOf(index)) : null) };
 }));
+/** The whole phrase comes from the dictionary: a figure with a noun glued to it is wrong in Arabic. */
+const countOf = ({ count }) => (props.counted !== null && isAvailable(count) ? tn(props.counted, Number(count.value), { n: formatNumber(count.value, { locale: locale.value, decimals: quantityDecimals(count.value) }) }) : null);
 const legend = computed(() => (has('before') ? [{ key: 'before', name: t('chart.kit.before'), look: 'line', colour: 'var(--text)' }] : []));
 const isAll = ref(false);
 /** One or two more are shown rather than hidden behind a button. */
@@ -95,7 +103,7 @@ watch(lines, () => {
             <slot name="name" :item="one.item" :index="one.index"><component :is="opens(one.item.to) ? 'router-link' : 'span'" :to="opens(one.item.to) ?? undefined" @focus="at = one.item.key" @blur="at = null"><bdi>{{ one.item.name }}</bdi></component></slot>
             <small v-if="one.item.note || $slots.note"><slot name="note" :item="one.item" :index="one.index"><bdi>{{ one.item.note }}</bdi></slot></small>
           </span>
-          <span class="bars__figure figure-column"><slot name="figure" :item="one.item" :index="one.index">{{ say.full(one.item.value) }}</slot><small v-if="shares && one.share !== null">{{ say.share(one.share) }}</small></span>
+          <span class="bars__figure figure-column"><slot name="figure" :item="one.item" :index="one.index">{{ say.full(one.item.value) }}</slot><small v-if="shares && one.share !== null">{{ say.share(one.share) }}</small><small v-if="countOf(one.item)" class="bars__count">{{ countOf(one.item) }} <EstimateMark :metric="one.item.count" /></small></span>
           <span class="bars__track" aria-hidden="true">
             <i v-if="one.value !== null && one.value !== 0" :data-bar="one.item.key" class="bars__bar mk is-along mk--on" :class="{ 'is-below': one.value < 0, 'is-ahead': one.item.isUnsure }" :style="{ '--n': one.index, insetInlineStart: percent(one.begins), inlineSize: `max(6px, ${percent(one.length)})` }" />
             <i v-else-if="one.value === null" class="bars__none mk is-none" />

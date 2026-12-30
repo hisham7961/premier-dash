@@ -84,7 +84,7 @@ async function send() {
 </script>
 
 <template>
-  <ActDialog :open="open" :title="t('legal.filing.open.title')" :action="t('legal.filing.open.action')" :disabled="!ready" :busy="busy" :refusals="refusals" @close="emit('close')" @done="send">
+  <ActDialog :open="open" :title="t('legal.filing.open.title')" :action="t('legal.filing.open.action')" :missing="!ready" :busy="busy" :refusals="refusals" @close="emit('close')" @done="send">
     <p v-if="nothing" class="note">{{ nothing }}</p>
     <UiField v-else :label="t('legal.filing.open.duty')" for-id="filing-duty" required>
       <UiSelect id="filing-duty" v-model="chosen.obligation" :options="duties" :placeholder="t('legal.frame.choose')" />
@@ -96,7 +96,7 @@ async function send() {
     <UiField v-if="books.length > 1" :label="t('legal.filing.open.books')" for-id="filing-books" required>
       <UiSelect id="filing-books" v-model="chosen.book" :options="asOptions(books, (row) => named(row, 'name'))" :placeholder="t('legal.frame.choose')" />
     </UiField>
-    <UiField v-if="forms.length > 1" :label="t('legal.filing.form')" for-id="filing-form">
+    <UiField v-if="forms.length > 1" :label="t('legal.filing.form')" for-id="filing-form" required>
       <UiSelect id="filing-form" v-model="chosen.form" :options="asOptions(forms, (row) => versionName(row, { t, locale }))" :placeholder="t('legal.filing.open.noForm')" />
     </UiField>
     <div v-if="needsDays" class="days">

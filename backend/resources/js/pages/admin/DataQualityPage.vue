@@ -137,7 +137,7 @@ const touched = computed(() => {
 const figureName = computed(() => (figure.value === null ? null : touched.value.find(({ key }) => key === figure.value)?.name ?? null));
 const gravest = computed(() => confirmed.value[0] ?? null);
 const narrow = useNarrow('row');
-const purpose = computed(() => [text(method.value?.why_no_score), meta.value?.note ? (locale.value === 'ar' ? (meta.value.note_ar ?? meta.value.note) : meta.value.note) : null].filter(Boolean));
+const purpose = computed(() => [t('quality.subtitle'), text(method.value?.why_no_score), meta.value?.note ? (locale.value === 'ar' ? (meta.value.note_ar ?? meta.value.note) : meta.value.note) : null].filter(Boolean));
 /** One cause found many times is one row that says of how many. */
 const nameOf = (row) => (row.members
     ? [tn(`quality.together.${TOGETHER.has(row.check) ? row.check : 'any'}`, row.members.length), row.says].filter(Boolean).join(': ')

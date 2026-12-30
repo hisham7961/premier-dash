@@ -116,7 +116,7 @@ final class PortfolioController extends Controller
         ];
         $file = $runner->runView($request->user(), $format, $filters, [
             ...ReportMeta::build($filters, app()->getLocale()), 'companies' => $companies->map(static fn (LegalEntity $one): string => $one->displayName(app()->getLocale()))->implode(', '),
-        ], fn (string $locale): array => PortfolioFile::build($companies, $performance, $lines, $this->group->leftOut, $locale));
+        ], fn (string $locale): array => PortfolioFile::build($companies, $performance, $lines, $this->group->leftOut, $locale, onPaper: $format === 'pdf'));
 
         return response()->json(['data' => [
             'id' => $file->id, 'format' => $file->format, 'status' => $file->status, 'row_count' => $file->row_count, 'file_size' => $file->file_size, 'expires_at' => $file->expires_at?->toIso8601String(),

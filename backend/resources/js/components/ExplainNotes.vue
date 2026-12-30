@@ -4,7 +4,7 @@
  *
  * These sentences are the same on every visit. Open above the figures they are what a reader scrolls
  * past every day to reach the thing that changed. What explains a figure that is missing today does
- * not belong here: `FigureStrip` and `LeadFigure` say that beside the figure.
+ * not belong here: `FigureStrip` and `LeadArea` say that beside the figure.
  */
 import { computed } from 'vue';
 import NoteMark from './ui/NoteMark.vue';

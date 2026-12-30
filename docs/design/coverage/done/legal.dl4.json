@@ -823,7 +823,13 @@
       "by": "judge-dl4",
       "on": "2026-12-30",
       "words": "What each engagement opens is a matrix of dots under its number, whole for the one that holds and hatched for the one that waits. The one waiting for approval holds the lime with who, when and what it would open, and comes first on a phone."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "An engagement that waits for approval leads by the name of the adviser and its days, for nothing opens before it is decided; the count of those that stand follows it on a phone."
+      }
+    ]
   },
   "web:legal.expansion": {
     "rethought": {
@@ -1057,7 +1063,13 @@
       "by": "judge-dl4",
       "on": "2026-12-30",
       "words": "The request that was answered leads, large, with the answer as a whole teal block across from it. Those that wait carry their days as a bar with the part gone whole and the part left hatched, and a late one says yesterday in coral."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What the business answered leads in its own words across from what was asked; the first figure is a number of days in the piece of what still waits, under it."
+      }
+    ]
   },
   "web:legal.portal.review": {
     "rethought": {

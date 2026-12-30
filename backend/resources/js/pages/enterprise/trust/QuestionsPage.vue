@@ -46,6 +46,9 @@ const isSettled = computed(() => filters.value.state !== '');
 /** The changes stand by the same choice as the contradictions: what waits, or what was settled. The drawing holds as many as the server gives at once. */
 const driftPage = ref(1);
 const drifts = useEnterpriseResource((ask) => ask('/trust/drifts', { size: 50, ...(isSettled.value ? { state: filters.value.state } : {}), ...(driftPage.value > 1 ? { page: driftPage.value } : {}) }), { also: () => [filters.value.state, driftPage.value] });
+/** Where neither answer came the page says so once, and asks for both again. */
+const isLost = computed(() => Boolean(drifts.error.value && list.resource.error.value));
+const again = () => { drifts.load(); if (list.resource.error.value) list.resource.load(); };
 const changed = computed(() => drifts.data.value?.data ?? []);
 const told = computed(() => drifts.data.value?.meta ?? null);
 const mayDecide = computed(() => Boolean(told.value?.may_decide));
@@ -100,7 +103,7 @@ const look = (one) => dialog.ask({
     <NothingYet v-if="isClear" :text="word('nothingWaits')" :means="`${word('noConflicts')} ${word('noDrifts')}`" shape="reading"><UiButton size="sm" variant="secondary" @click="choose('settled')">{{ word('seeSettled') }}</UiButton></NothingYet>
     <template v-else>
       <ResourceState :resource="drifts" :rows="6">
-        <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="lead" :rows="[420]" @retry="again" /></template>
+        <template #coming="{ state, closed }"><PageComing :state="state" :told="closed" form="lead" :rows="[420]" @retry="again" /></template>
         <ChangesLead v-if="changed.length > 0 && !firstConflict && !firstDrift" v-model:near="near" v-bind="lead" @choose="(key) => { open = key; }" />
         <Gripping v-else-if="changed.length > 0" form="step" stacked :wide="8" :rows="[300]">
           <template #lead="{ grips }">
@@ -114,7 +117,7 @@ const look = (one) => dialog.ask({
         </Gripping>
         <FirstQuestion v-else-if="firstConflict" leads :conflict="firstConflict" :others="beside" :to="to" :may-decide="mayDecide" />
       </ResourceState>
-      <ResourceState v-if="!meta || (isList && (rows.length > 0 || isNarrow))" :resource="list.resource" :rows="4">
+      <ResourceState v-if="(!meta && !isLost) || (isList && (rows.length > 0 || isNarrow))" :resource="list.resource" :rows="4">
         <Register :label="word('conflicts')" :noun="word('conflicts')" :held="meta?.total ?? null" opening="line">
           <template v-if="kinds.length > 2 || isNarrow" #bar>
             <FilterBar><UiField :label="word('what')" for-id="conflicts-what"><UiSelect id="conflicts-what" :model-value="filters.dataset" :options="kinds" @update:model-value="set({ dataset: $event })" /></UiField></FilterBar>
