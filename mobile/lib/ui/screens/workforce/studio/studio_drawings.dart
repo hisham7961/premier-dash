@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../strategy/parts/words.dart' show countOf;
 import '../../../kit/kit.dart';
+import '../../../../l10n/strings.dart';
+import '../../../widgets/primitives.dart';
 import '../parts/who.dart';
+import 'step_asks.dart' show studioSay;
 
 /// One stop of the road: its name, how many are there, and who.
 typedef RoadStop = ({String key, String name, int count, List<Somebody> who});
@@ -130,6 +133,212 @@ class StageRoad extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// How far one act reaches on one occasion.
+enum Reached { yes, afterApproval, no }
+
+/// Acts that reach equally far, by their names, with one answer for each occasion.
+typedef ReachRow = ({List<String> names, List<Reached> on});
+
+/// How far the acts of an employee reach over the occasions of work: whole where they simply happen, hatched where
+/// somebody approves each one first, an empty bed where they do not happen.
+class ReachField extends StatelessWidget {
+  const ReachField({super.key, required this.occasions, required this.rows, required this.says});
+
+  /// Each occasion by its name.
+  final List<String> occasions;
+  final List<ReachRow> rows;
+
+  /// The word of an answer.
+  final String Function(Reached reached) says;
+
+  @override
+  Widget build(BuildContext context) {
+    final (shades, own) = (context.shades, InHue.of(context));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.four,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.one,
+          children: [
+            for (final (at, name) in occasions.indexed)
+              Expanded(
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        countOf(context, _on(at)),
+                        style: FigureSize.high
+                            .style(context)
+                            .copyWith(color: _on(at) == 0 ? shades.text3 : shades.text),
+                      ),
+                      Text(name, style: context.type.bodySmall?.copyWith(color: shades.text2)),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+        for (final row in rows)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              ProseText(row.names.join(Strings.of(context).isArabic ? '، ' : ', ')),
+              Semantics(
+                label: [for (final (at, name) in occasions.indexed) '$name: ${says(row.on[at])}']
+                    .join('. '),
+                child: ExcludeSemantics(
+                  child: SizedBox(
+                    height: 22,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.one,
+                      children: [
+                        for (final reached in row.on)
+                          Expanded(
+                            child: switch (reached) {
+                              Reached.afterApproval => Hatched(
+                                radius: BorderRadius.circular(Corner.mark),
+                                color: context.hues.amber.hue,
+                              ),
+                              _ => DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: reached == Reached.yes ? own.hue : context.hues.track,
+                                  borderRadius: BorderRadius.circular(Corner.mark),
+                                ),
+                              ),
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (row.on.contains(Reached.afterApproval))
+                Text(
+                  says(Reached.afterApproval),
+                  style: context.type.labelMedium?.copyWith(color: context.hues.amber.ink),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// Acts that happen on an occasion, those with an approval among them.
+  int _on(int at) =>
+      rows.where((row) => row.on[at] != Reached.no).fold(0, (sum, row) => sum + row.names.length);
+}
+
+/// How far somebody may go by themselves, as steps that rise: as many in the hue as the level is high.
+class LevelSteps extends StatelessWidget {
+  const LevelSteps(this.level, {super.key, this.of = 4, this.high = 30, this.ink});
+
+  final int level;
+  final int of;
+  final double high;
+
+  /// Where it is drawn on a block of its hue.
+  final Color? ink;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: high,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: 3,
+        children: [
+          for (var step = 1; step <= of; step++)
+            Container(
+              width: high / 4,
+              height: high * step / of,
+              decoration: BoxDecoration(
+                color: step <= level
+                    ? ink ?? InHue.of(context).hue
+                    : ink?.withValues(alpha: 0.25) ?? context.hues.track,
+                borderRadius: BorderRadius.circular(Corner.mark),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Two versions of somebody that meet at the face: the older one weaker, the one that is looked at in the hue.
+class VersionsMeet extends StatelessWidget {
+  const VersionsMeet({super.key, required this.who, required this.now, this.was});
+
+  final Somebody who;
+  final (int number, String state) now;
+  final (int number, String state)? was;
+
+  static const _face = 76.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final own = InHue.of(context);
+    Widget side((int, String) version, {required bool isNow}) {
+      final ink = isNow ? own.on : context.shades.text2;
+
+      return Expanded(
+        child: MergeSemantics(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 132),
+            padding: const EdgeInsets.all(Space.four),
+            decoration: BoxDecoration(
+              color: isNow ? own.hue : context.hues.track,
+              borderRadius: BorderRadius.circular(Corner.inner),
+            ),
+            child: Column(
+              crossAxisAlignment: isNow && was != null
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              children: [
+                Text(
+                  countOf(context, version.$1),
+                  semanticsLabel: studioSay(Strings.of(context), 'compare.version', {
+                    'n': version.$1,
+                  }),
+                  style: FigureSize.lead.style(context).copyWith(color: ink),
+                ),
+                Text(version.$2, style: context.type.labelMedium?.copyWith(color: ink)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Stack(
+      alignment: was == null ? AlignmentDirectional.centerEnd : Alignment.center,
+      children: [
+        Row(
+          spacing: Space.one,
+          children: [if (was case final was?) side(was, isNow: false), side(now, isNow: true)],
+        ),
+        Padding(
+          padding: EdgeInsetsDirectional.only(end: was == null ? Space.four : 0),
+          child: Container(
+            padding: const EdgeInsets.all(Space.one),
+            decoration: BoxDecoration(
+              color: context.shades.tile,
+              borderRadius: BorderRadius.circular(Corner.inner),
+            ),
+            child: WhoFace(who, size: _face, isMarked: false),
+          ),
+        ),
+      ],
     );
   }
 }

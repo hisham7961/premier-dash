@@ -259,7 +259,7 @@ class _InStepsState extends State<_InSteps> {
           children: [
             if (_wasChanged)
               NoteBox(tone: Urgency.warning, lines: [strings('workforce.phone.academy.changed')]),
-            _Head(
+            AskHead(
               step.title,
               at: _at,
               of: steps.length,
@@ -291,12 +291,27 @@ class _InStepsState extends State<_InSteps> {
 }
 
 /// Where somebody stands among the steps, what this one asks, what has come together so far, and what becomes of it.
-class _Head extends StatelessWidget {
-  const _Head(this.title, {required this.at, required this.of, this.note, this.made});
+class AskHead extends StatelessWidget {
+  const AskHead(
+    this.title, {
+    super.key,
+    required this.at,
+    required this.of,
+    this.where,
+    this.note,
+    this.made,
+    this.grip,
+  });
 
   final String title;
   final int at;
   final int of;
+
+  /// Which of the questions this is, where a page has its own words for it.
+  final String? where;
+
+  /// Where the questions themselves grip into it.
+  final Cuts? grip;
   final String? note;
   final Widget? made;
 
@@ -306,6 +321,7 @@ class _Head extends StatelessWidget {
 
     return Tile(
       rank: Rank.lead,
+      grip: grip,
       matter: (hues) => hues.sky,
       child: Builder(
         builder: (context) {
@@ -340,10 +356,11 @@ class _Head extends StatelessWidget {
                   children: [
                     if (of > 1)
                       Text(
-                        strings('workforce.phone.academy.step.n', {
-                          'n': countOf(context, at + 1),
-                          'of': countOf(context, of),
-                        }),
+                        where ??
+                            strings('workforce.phone.academy.step.n', {
+                              'n': countOf(context, at + 1),
+                              'of': countOf(context, of),
+                            }),
                         style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                       ),
                     Text(title, style: context.type.headlineMedium),
