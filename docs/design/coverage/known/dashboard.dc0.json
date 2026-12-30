@@ -22,7 +22,7 @@
       "why": "The list shows every finding as a row of one line, so nothing of it is folded away."
     },
     {
-      "page": "^(insights|subscriptions)$",
+      "page": "^(insights|subscriptions|abc|exports|decisions|statistics)$",
       "what": "تحتاج هذه الصفحة إلى صلاحي.*فاطلبها من Owner|This page needs .*from Owner",
       "why": "The same two sentences, the second in its own line. An account that is called after its role has no name to ask for, so the reader's word for the role is said."
     },
@@ -105,6 +105,11 @@
       "page": "^(reports|explorer|statistics|dashboards)$",
       "what": "(لا يوجد هنا ما يُقاس عليه|هذه الكميات مسجَّلة بوحدات|There is nothing here to measure against|These quantities are recorded in units)",
       "why": "The cell says the reason in short and the whole sentence stands once under the table, with the names of the rows it is true of."
+    },
+    {
+      "page": "^exports$",
+      "what": "(the column \"(الحالة|وقت الطلب|Status|Requested)\" of the table|\"(وقت الطلب|Requested)\" stands under another name|the table \"(تصدير جديد|New export)\" had 5 rows and has 4)",
+      "why": "The files stand as rows without a head: the state is a word, the time a date with its hour, and the file in the making stands by itself beside the form."
     }
   ]
 }

@@ -21,7 +21,8 @@ const day = (value) => formatDate(value, locale.value);
 
 <template>
   <div class="told">
-    <Piece class="told__came" hue="ink">
+    <!-- It leads in black where something was measured or came of it; that nothing was written down is a plain line. -->
+    <Piece class="told__came" :hue="lesson.measure || lesson.came_of_it ? 'ink' : null">
       <h2>{{ word('figures') }}</h2>
       <p v-if="lesson.measure" class="told__measure" dir="auto">{{ lesson.measure }}</p>
       <WhatCame v-if="lesson.measure" :lesson="lesson" /><p v-else class="told__none">{{ word('noFigures') }}</p>

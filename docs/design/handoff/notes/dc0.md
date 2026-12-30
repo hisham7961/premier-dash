@@ -79,3 +79,6 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 - `components/layout/ListAndReading.vue`: `--both-row` sets how high a row of the list is (64px where nobody says).
 - `components/DashboardWidget.vue`: a chart without a name of its own says by what it is grouped.
 - What a page is there for is a marked note at the foot of `reports`, `definitions` and `exports`.
+- `components/layout/Gripping.vue`: the corner a `step` gives away is cut from the box of what stands beside, so everything of the lead under it is pressed
+  (`PDF` on `exports`). While something is open in that piece nothing is cut.
+- `components/ScopePill.vue`: `exports` and `dashboards` say and change whose figures they are of, as the release before did.

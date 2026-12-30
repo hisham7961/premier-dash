@@ -11,7 +11,12 @@
       "by": "dw1",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "28 towers of skills under 28 faces are the first thing the eye meets, solid where a test was passed; 25 nobody tested stand once as faces on lime instead of a row each, so the page is a third as long as before. Blue papers and orchid remarks lead on. Holds at 390 in both languages, and waits in its own shape"
+    }
   },
   "web:workforce.academyEmployee": {
     "rethought": {
@@ -25,7 +30,12 @@
       "by": "dw1",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The face stands in a ring with one part for every exercise: whole for Khalid, one coral part for Lina, and the missing skill comes first under it. The button to test says what it takes: 22 exercises, 365 days, version 1. Whoever is not here gets a sentence and the way back"
+    }
   },
   "web:workforce.employee.look": {
     "rethought": {
@@ -62,6 +72,11 @@
       "dialog:workforce.academy.exercises.act.curriculumTitle": "Its name, for whom, then what belongs to it; what it follows and how long its test holds wait behind one line",
       "dialog:useExerciseActs.describe": "A bench of two columns: the exercise, and the books it is answered from",
       "dialog:useExerciseActs.box": "The question before what a right answer holds"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The draft lies on lime with its right answer, 700.000, as a figure and the reckoning under it, which was folded away before. What has to be known stands beside as points. The button to change says that the books are being fetched. Exercises in use lie on white and offer a newer version"
     }
   },
   "web:workforce.feedback": {
@@ -79,6 +94,11 @@
     "with": {
       "dialog:workforce.academy.remarks.act.title": "Whether it is right as two cards that say what follows, then what becomes of it as four; an exercise goes straight on to its form",
       "dialog:workforce.academy.exercises.add": "The exercise begins with what the remark was about, the books of the invented company beside it"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "What somebody said is the largest text, on orchid, with the result it is about under it; lime asks what comes of it. One already answered shows what it became, by whom and the way there. With no remark at all the page says where the buttons for one are found"
     }
   },
   "web:workforce.lesson": {
@@ -99,6 +119,11 @@
       "dialog:workforce.academy.lessons.act.proposeTitle": "Says that a second person decides, and that nothing changes until then",
       "dialog:workforce.academy.lessons.act.endTitle": "Asks why, and says what stays",
       "dialog:workforce.academy.lessons.act.offerTitle": "Asks for the words without names or figures, since every office reads them"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Before 40, expected 55, came 61 per cent on one scale and +6 points beside them is the answer the page was made for; the thread from advice over decision and cause to the better way breaks where nobody answered. The step that moves it on, propose or review, lies on lime"
     }
   },
   "web:workforce.lessons": {
@@ -113,7 +138,12 @@
       "by": "dw1",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Every row shows what was expected as a hatched bar against what came, so the lesson that went better than expected is found without reading a word. The one chosen is read beside the list, and the round arrow opens it alone. Four states and an empty list were seen"
+    }
   },
   "web:workforce.look": {
     "rethought": {
@@ -146,6 +176,11 @@
       "dialog:workforce.academy.papers.act.readTitle": "How the paper reads, then what was looked at",
       "dialog:workforce.academy.papers.act.approveTitle": "Who learns from it once it is approved",
       "dialog:workforce.academy.papers.act.endTitle": "Asks why, and says who learns from it no longer"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Lime says what has to be done to move this paper on, on the way from added over confirmed to approved, with the button for it; the words that employees are told are the largest text, and who added it and for whom stand beside them. No fact of the old column of boxes is missing"
     }
   },
   "web:workforce.materials": {
@@ -160,7 +195,12 @@
       "by": "dw1",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Each paper carries three marks of how far it is on its way into use, and the first that waits is read beside the list at once. On a handset the row opens the paper on a page of its own. Narrowing by state and kind to nothing says so and offers to clear it"
+    }
   },
   "web:workforce.rooms": {
     "rethought": {
@@ -239,6 +279,11 @@
     "with": {
       "dialog:workforce.skills.acts.putOnOne": "Asked under what is missing: it says that it holds in every office, and asks what was looked at",
       "dialog:workforce.skills.acts.turnOffOne": "Asked from the head of the page: it says that it stops at once everywhere, and asks for the reason"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "What it takes, what it leaves behind and what it gives stand as one way from side to side; next to it black says it can be used here now, or amber what is missing and what is ready instead. The two columns under it run on their own, so versions leave no hole beside the uses. Turning it off asks for a reason"
     }
   },
   "web:workforce.skillReviews": {
@@ -253,7 +298,12 @@
       "by": "dw1",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Three marks for the three that wait, each teal once its skill was read to the end and ticked; then one lime bar says how many were read and turns them on. A skill is read in full beside the list, takes and gives included. When nothing waits a sentence says it, and nothing else pretends to be there"
+    }
   },
   "web:workforce.skills": {
     "rethought": {
@@ -270,6 +320,11 @@
     "with": {
       "filter:SkillsPage": "Search, kind, department and what it leaves behind stand over the list; a shelf of the drawing narrows by its kind too",
       "tabs:SkillsPage.filters.stands": "All, ready, something missing, not permitted and not on, each with its count, over the shelves"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Six shelves hold 73 skills as books, tall where many have them, empty covers for the 32 nobody has, amber for the two that miss something. Six tables of the same words are gone. The kinds, five tabs with counts and the choices of department and effect narrow it, on a handset behind one sign"
     }
   },
   "web:workforce.studio": {
@@ -410,6 +465,11 @@
       "by": "dw1",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "An arc of 15 out of 16 with the one wrong part in coral; beside it what the result allows from now on. The answer that was wrong lies open with expected beside came, the right ones are single lines. Before, all sixteen were boxes of one weight. A refused answer of the server says so on the whole window with a way to ask again"
+    }
   }
 }
