@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Papers as sheets with a turned corner, its hue the side they came from. One that cannot be opened now has its corner hatched and says why.
- * How many copies are left is told as dots, for they can be counted. `rows`: `{ key, of, name, about, isShut, left }`.
+ * How many copies are left is told as dots, for they can be counted; how long it may be read is drawn by whoever knows it, in the slot `days`. `rows`: `{ key, of, name, about, isShut, left }`.
  */
 import DotCount from '../../layout/DotCount.vue';
 import Stretch from '../../marks/Stretch.vue';
@@ -21,6 +21,7 @@ defineProps({
       <span class="sheet__corner" aria-hidden="true"><Stretch :look="row.isShut ? 'open' : 'full'" :hue="hue" :round="0" /></span>
       <h3><bdi>{{ row.name }}</bdi></h3>
       <p v-for="line in row.about.filter(Boolean)" :key="line">{{ isolateFigures(line) }}</p>
+      <div v-if="$slots.days" class="sheet__days"><slot name="days" :row="row" /></div>
       <DotCount v-if="row.left > 0" :count="row.left" :lines="1" :hue="hue" />
       <div v-if="$slots.acts" class="sheet__acts"><slot name="acts" :row="row" /></div>
     </li>
@@ -56,6 +57,7 @@ defineProps({
     .sheets--titled h3 { margin-block-end: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-lead); text-wrap: balance; }
     .sheets--titled p { font-size: var(--type-2); }
 }
+.sheet__days { margin-block-start: var(--space-3); }
 .sheet__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-3); }
 .sheet__acts:empty { display: none; }
 @media (max-width: 640px) { .sheet { min-block-size: 0; } }
