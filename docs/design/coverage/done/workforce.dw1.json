@@ -15,7 +15,7 @@
     "judged": {
       "by": "judge-dw1",
       "on": "2026-12-30",
-      "words": "28 towers of skills under 28 faces are the first thing the eye meets, solid where a test was passed; 25 nobody tested stand once as faces on lime instead of a row each, so the page is a third as long as before. Blue papers and orchid remarks lead on. Holds at 390 in both languages, and waits in its own shape"
+      "words": "Towers over 28 faces show at once who may do what because it was shown, and the row under each is called by title and department like anywhere else in the office. Those never tested are one group with names, which is the next thing to do here."
     }
   },
   "web:workforce.academyEmployee": {
@@ -81,7 +81,7 @@
     "judged": {
       "by": "judge-dw1",
       "on": "2026-12-30",
-      "words": "The draft lies on lime with its right answer, 700.000, as a figure and the reckoning under it, which was folded away before. What has to be known stands beside as points. The button to change says that the books are being fetched. Exercises in use lie on white and offer a newer version"
+      "words": "The right answer of the draft, 700.000, is the figure on lime and its reckoning stands open below; skill, kind, role and version follow as one sentence. What a customer analyst has to know keeps its own column, and on a phone comes after the exercises."
     }
   },
   "web:workforce.feedback": {
@@ -147,7 +147,7 @@
     "judged": {
       "by": "judge-dw1",
       "on": "2026-12-30",
-      "words": "Every row shows what was expected as a hatched bar against what came, so the lesson that went better than expected is found without reading a word. The one chosen is read beside the list, and the round arrow opens it alone. Four states and an empty list were seen"
+      "words": "The bars of one row now share a scale and an edge, so 2 days against 3 and 61 per cent against 55 are read without the figures. The state is chosen and a lesson written on the same line; the first lesson stands beside the list on lime with what to do next."
     }
   },
   "web:workforce.look": {
@@ -209,7 +209,7 @@
     "judged": {
       "by": "judge-dw1",
       "on": "2026-12-30",
-      "words": "Each paper carries three marks of how far it is on its way into use, and the first that waits is read beside the list at once. On a handset the row opens the paper on a page of its own. Narrowing by state and kind to nothing says so and offers to clear it"
+      "words": "One, two or three marks tell how far a paper is, and an expired one has them grey with the day it ended. State, kind and the new paper share one line over the list; the paper read beside it begins with the act that moves it on."
     }
   },
   "web:workforce.rooms": {
@@ -417,6 +417,11 @@
       "filter:RoleChoice": "Search and department over the roles, each with a face",
       "dialog:workforce.studio.new.whose": "Asked once somebody shared was chosen",
       "dialog:workforce.studio.department.title": "Opened under the departments when the one that is needed is not there yet"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The first question is one of five ways, the second begins with the name and title and only then the face, and the colleague on black grows beside it with every answer. An assistant is asked for by whose it is before anything else. A name that is gone already is said even while the box is empty."
     }
   },
   "web:workforce.studio.preview": {
@@ -453,6 +458,11 @@
     "with": {
       "dialog:workforce.studio.templates.rename": "The title and what it is for in both languages side by side",
       "dialog:workforce.studio.templates.title": "Says that whoever began from it goes on"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Black says what somebody gets who begins with it, 4 skills, 11 rights and no set times, level with the first duty on the paper; on a phone it comes before the paper. Every step has its change at its end and the versions close the side. An address nobody has says so in two lines."
     }
   },
   "web:workforce.studio.templates": {
@@ -474,7 +484,7 @@
     "judged": {
       "by": "judge-dw1",
       "on": "2026-12-30",
-      "words": "One template in the list and the same one read beside it on violet: its purpose, the button to begin, two of four bars of reach, 4 skills and 11 rights as points. At 390 it opens alone with the way back above it; with none closed the list says so."
+      "words": "Offered or closed is chosen on the line that also writes a new one, so the page begins with its list. The one template is read beside it on violet with the button to begin; the violet stays wide and quiet while there is only one."
     }
   },
   "web:workforce.studio.version": {
@@ -496,6 +506,11 @@
       "dialog:useStudioActs.version": "Each step of the way asks in one dialog and says what cannot be changed meanwhile",
       "dialog:workforce.studio.acts.discard.title": "One sentence says that the present version goes on",
       "dialog:workforce.studio.acts.next_version.title": "Says that the present version holds until the new one is approved"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "What this version waits for is the headline, the road from written to working under it carries its days, and then six steps hang on one thread with what each decided. Khalid's approved one says that nothing is written into it any more; Joud's draft hands itself in from the same spot."
     }
   },
   "web:workforce.trial": {

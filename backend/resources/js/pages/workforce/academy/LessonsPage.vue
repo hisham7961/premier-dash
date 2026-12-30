@@ -46,8 +46,7 @@ onMounted(() => { if (numberIn(result) || numberIn(decision)) write(null, { resu
 
 <template>
   <WorkforcePage :title="t('workforce.academy.pages.lessons')" :subtitle="word('subtitle')">
-    <template v-if="list.meta.value?.may?.write" #actions><UiButton variant="primary" @click="write()">{{ word('add') }}</UiButton></template>
-    <NarrowBy :by="by" :list="list" />
+    <NarrowBy :by="by" :list="list"><template v-if="list.meta.value?.may?.write" #default><UiButton variant="primary" @click="write()">{{ word('add') }}</UiButton></template></NarrowBy>
     <WorkforceRegion :title="t('workforce.academy.pages.lessons')" plain quiet :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')">
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>
       <ListAndReading v-model:chosen="open" :items="list.rows.value" :label="t('workforce.academy.pages.lessons')" :name-of="(one) => one.title" @reading="(id) => { shown = id; }">
