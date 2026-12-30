@@ -147,3 +147,4 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `form.outcome`: seen on `/strategy/pipeline/87` with its stage read as abandoned in the browser.
 - Reasons for `market`, `entry`, `partners`, `partner`, `papers`, `paper`, `initiatives`, `forecasts`, `opportunity`, `opportunities`, `portfolioCompare` are in `known/strategy.ds2.json`. `N=400 still.mjs strategy '^strategy\.PAGE$'` says what none of them explains yet (without `N` it stops at 25 lines a page).
 - Left: a tie and a kept comparison on `portfolioCapital` (`/strategy/portfolio/capital`, the companies chosen in the bar; the server wants them named), the words of `fileTitle` and `orderTitle`, the filter of `ComparePage`, the parts named by `mine.mjs`.
+- RUN 52825491484 holds `forecasts`, `capitalOption`, `opportunity`, `entry`, `paper`; its words are still to be read.
