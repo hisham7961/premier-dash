@@ -2,7 +2,8 @@
 export default {
     pages: { events: 'What happened', event: 'What happened', follows: 'What follows', messages: 'Messages of providers' },
     subtitle: 'Orders, payouts, failures and changes at the connected sources, each told once to those who act on it.',
-    health: { fine: 'Everything is worked off as it comes', behind: 'The oldest that is due has waited for {n} minutes', turned_away: 'Messages of a provider are turned away', nothing_yet: 'Nothing has come in yet', aside: { one: '1 was set aside and waits for somebody', other: '{n} were set aside and wait for somebody' }, held: { one: '1 is held back', other: '{n} are held back' }, everywhere: 'In all companies' },
+    field: { title: 'Where and when', noSource: 'No source of its own', open: 'Nothing came of it yet', part: 'The drawing shows the {n} of this page.', events: { one: '1 event', other: '{n} events' } },
+    health: { same: 'The same in all companies.', title: 'What came in', showAside: 'Look at those set aside', showHeld: 'Look at those held back', showDoors: 'Look at the addresses', fine: 'Everything is worked off as it comes', behind: 'The oldest that is due has waited for {n} minutes', turned_away: 'Messages of a provider are turned away', nothing_yet: 'Nothing has come in yet', aside: { one: '1 was set aside and waits for somebody', other: '{n} were set aside and wait for somebody' }, held: { one: '1 is held back', other: '{n} are held back' }, everywhere: 'In all companies' },
     type: 'What', everyType: 'Everything', severity: 'How grave', anySeverity: 'Any', source: 'Source', everySource: 'Every source', turn: 'What came of it', anyTurn: 'Anything', from: 'From', to: 'To',
     none: 'Nothing happened yet. What a source tells from now on appears here.', noneFits: 'Nothing fits this choice.', showAll: 'Show all',
     when: 'When', about: 'About', heard: 'Who heard', nobody: 'Written down only', withheld: 'What it says is for those who may read this area.', pick: 'Choose: {what}',
@@ -12,7 +13,7 @@ export default {
     who: 'Who hears it', all: 'All who hear of it', why: 'Why', whyHint: 'It stays with the event, with your name.',
     follows: 'What follows',
     trace: {
-        title: 'How it came and what came of it', message: 'A message of the provider', reading: 'A reading', readingSays: 'It was found while the source was read.', openReading: 'Look at the reading', fact: 'What is known of it', none: 'Nobody hears of this kind. It is only written down.',
+        title: 'How it came and what came of it', happened: 'It happened', message: 'A message of the provider', reading: 'A reading', readingSays: 'It was found while the source was read.', openReading: 'Look at the reading', fact: 'What is known of it', none: 'Nobody hears of this kind. It is only written down.',
         event: 'Told as an event', received: 'Learned of at {at}', tries: { one: 'after 1 failure', other: 'after {n} failures' }, next: 'Next try at {at}', together: { one: '1 more event came the same way.', other: '{n} more events came the same way.' }, times: { one: 'arrived once', other: 'arrived {n} times' },
     },
     facts: 'What it says', played: 'Played again', playedBy: '{who}, {at}', underWay: { one: '1 still under way', other: '{n} still under way' },

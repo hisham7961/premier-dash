@@ -82,11 +82,12 @@ test('figures are read by what companies earn with, and stand without it where n
     const page = await open('portfolio/compare');
     const [model] = fixture('group-ground').data.groups.model;
     has(page.text(), [model.name]);
-    const heads = () => page.all('th').map((one) => one.text());
+    // What it earned is told company by company, each under its own name.
+    const heads = () => page.all('article').map((one) => one.text());
     await page.fill('Companies that earn with', model.key);
     for (const { company_id: id } of fixture('group-performance').data) {
         const { name } = fixture('group-performance').scope.companies.find((one) => one.id === id);
-        assert.equal(heads().some((head) => head.includes(name)), model.company_ids.includes(id), name);
+        assert.equal(heads().some((head) => head.trim().startsWith(name)), model.company_ids.includes(id), name);
     }
     has((await open('portfolio/compare', { answers: { [`${GROUP}/ground`]: refusal(500, { message: 'x' }) } })).text(), ['Revenue']);
 });
@@ -108,8 +109,10 @@ test('the newest report of a group is read on the page, and what older ones came
     const reports = fixture('group-reports');
     const [newest] = reports.data.reports;
     const page = await open('portfolio/compare', { answers: { [`${GROUP}/reports`]: { ...reports, data: { ...reports.data, reports: [newest, { ...newest, id: newest.id + 1 }] } } } });
-    const folds = page.all('details').map((one) => [one.text(), one.props.open]).filter(([text]) => text.startsWith('What they come to together'));
-    assert.deepEqual(folds.map(([, isOpen]) => isOpen === true || isOpen === ''), [true, false]);
+    const results = page.all('dl').filter((one) => one.text().includes(newest.totals.at(-1).what.en));
+    const folds = page.all('details').filter((one) => one.text().includes(newest.totals.at(-1).what.en));
+    assert.deepEqual([results.length, folds.length], [2, 1], 'the newest stands open on the page, and the older one alone is folded');
+    assert.ok(!(folds[0].props.open === true || folds[0].props.open === ''));
 });
 
 test('a group report that somebody may not see is told as that, and none at all as none', async () => {
