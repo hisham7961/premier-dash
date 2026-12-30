@@ -137,6 +137,8 @@ const end = (one) => dialog.ask({ title: word('endTitle'), about: nameOf(one), n
               <p class="wants__name"><bdi>{{ nameOf(asked[0]) }}</bdi></p>
               <p v-for="line in saysOf(asked[0])" :key="line">{{ line }}</p>
               <p>{{ word('sinceDay', { day: day(asked[0].from_day) }) }}</p>
+              <p class="wants__why" dir="auto">{{ asked[0].why }}</p>
+              <p>{{ signed(asked[0]) }}</p>
               <div class="acts acts--foot"><ApprovalsLink act /><UiButton v-if="more > 0" variant="ghost" @click="on = 'proposed'">{{ word('andMore', { n: formatNumber(more, { locale }) }) }}</UiButton></div>
             </Tile>
             <Tile v-else v-bind="onSignal(onLime)" class="wants" :title="word('nobodys')" :period="word('lastDays')" :wide="12" :grips="grips">
@@ -168,6 +170,7 @@ const end = (one) => dialog.ask({ title: word('endTitle'), about: nameOf(one), n
 .acts--foot { margin-block-start: auto; padding-block-start: var(--space-4); }
 .wants p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .wants .wants__name { margin-block: var(--space-3) var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.wants .wants__why { margin-block: var(--space-4) var(--space-2); font-size: var(--type-2); }
 .wants__marks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; padding: 0; list-style: none; font-size: var(--type-2); font-weight: var(--weight-name); }
 .under { margin-block-start: var(--space-5); }
 </style>

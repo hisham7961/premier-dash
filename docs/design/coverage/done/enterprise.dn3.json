@@ -64,6 +64,97 @@
       "on": "2026-12-30"
     }
   },
+  "part:enterprise/marketing/DaysOfTrial": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "An experiment along its days with where today stands, in place of two dates in a sentence"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/marketing/NextOfTrial": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "The one step an experiment waits for, on lime only where it can be taken today by this reader"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/marketing/SpanOfDifference": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "The spans of what was tried on one scale around nought, so that what chance decided is told from what was only observed"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Threads": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "Two pages draw by it now, what we need to go on and by what bills are divided; its rows are pressed and read beside it"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "web:enterprise.cost_rules": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "Where does each cost go, and which of them belongs to nobody?",
+      "leads": "The costs as streams into whose they are: whole into a project, parted where they are shared, running out where a mark has no owner; on lime what waits for a second person or the marks without an owner",
+      "why": "Three headed lists of sentences became one drawing of where the costs go. The marks without an owner stood only within a choice of the form and are now on the page, each to be given an owner by a press; the rules with their reasons follow under it with one list and its states as lenses."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:CostRulesPage.propose": {
+        "words": "Asks for the cost first and then whose it is, and opens with the mark that was pressed",
+        "looked": "Opened from a mark without an owner and from the act for shared costs, light and dark at 1440"
+      },
+      "dialog:CostRulesPage.endTitle": {
+        "words": "Names the rule and what it makes of the cost under its title",
+        "looked": "Opened from the row of a shared cost, Arabic and light at 1440"
+      },
+      "part:enterprise/tech/CostStreams": {
+        "words": "One stream for each cost, as strands where it is shared and as wide as the shares written down, broken while it waits",
+        "looked": "Seen as it is and with every state through changed answers, 1440 and 390"
+      }
+    }
+  },
+  "web:enterprise.creative_themes": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What do our ads talk about, and which of them has nobody said anything about?",
+      "leads": "How many of the creatives have a theme, each word of the company with its creatives as dots and those without one as rings; on lime the text most of them without a word share",
+      "why": "Fourteen rows of two texts became two rows: a platform counts each form of a text apart, so the forms stand under the text by account and one window gives all of them their word. The black band with a count alone became the drawing of the words, and a word that is pressed narrows the list."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.marketing.themes.say": "Names the text, asks the word first with those in use suggested, and has every form ticked that has none yet",
+      "part:enterprise/marketing/WordsOfCreatives": {
+        "words": "The words as dots in the hue each keeps in the rows, pressed to keep the list to them",
+        "looked": "Seen on the page as it is and with six and eight words through changed answers, light and dark, 1440 and 390"
+      }
+    }
+  },
   "web:enterprise.experiment": {
     "rethought": {
       "by": "dn3",
@@ -224,5 +315,51 @@
         "looked": "dn3 looked at three stores in both languages at 1440 and 390"
       }
     }
+  },
+  "web:enterprise.supply_rules": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "By what is our supply reckoned today, and does any of it want me?",
+      "leads": "Each kind of bill on its thread to what it is divided by, those nobody spoke of running to the bill itself; beside it the four weights of a supplier, and on lime what waits for an answer or the count furthest from the books",
+      "why": "A list of sentences told what somebody once said; the page now shows what holds today, the usual among it, so it answers before a first rule is written. Each of the four acts moved to the matter it changes, the stores stand beside each other in a table, and the rules as they were said come last."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.supply.store.title": "Opens from the row of a store with what holds of it filled in, for it takes the place of that",
+      "dialog:enterprise.supply.bill.title": "Opens with the kind of bill that was pressed in the drawing",
+      "dialog:enterprise.supply.score.title": "Opens on the weights that hold and says what they come to of a hundred while they are typed",
+      "dialog:enterprise.supply.shares.title": "The first of two steps: the kind of bill and the consignment, found by its number",
+      "dialog:enterprise.supply.shares.shareTitle": {
+        "words": "The second step names the consignment and says what the shares come to while they are typed",
+        "looked": "Opened from the first step with a consignment answered on its way, English and light at 1440"
+      },
+      "dialog:enterprise.supply.end.title": "Names the rule under its title and what it said, for its row lies under the window",
+      "dialog:enterprise.supply.look.title": {
+        "words": "Says both numbers under the name, which the answer is about",
+        "looked": "Opened from the lime piece with a count that differs, dark at 1440"
+      },
+      "part:enterprise/supply/BillsShared": {
+        "words": "Threads at a desk; in a hand the measures lead and the bills stand under them as buttons",
+        "looked": "Seen with nothing said and with rules that hold and wait, 1440 and 390"
+      },
+      "part:enterprise/supply/CountsApart": {
+        "words": "Count and books face to face on one scale, what the lesser one lacks hatched, in place of three figures in a sentence",
+        "looked": "Seen with three counts apart through changed answers, one of them looked at"
+      },
+      "part:enterprise/supply/ScoreWeights": {
+        "words": "Four columns on one floor, hatched while they are only the usual ones",
+        "looked": "Seen usual on the page as it is and approved through changed answers"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "In a hand the answer is by what each bill is divided, in words: the measures lead as names with their bills under them, and the first figure, a weight of the score, stands in the second piece."
+      }
+    ]
   }
 }
