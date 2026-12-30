@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35689,
-    "web_count": 32878,
+    "count": 35691,
+    "web_count": 32880,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -4361,6 +4361,7 @@
         "customers.revenue",
         "customers.scopeNote",
         "customers.searchPlaceholder",
+        "customers.shareOfBalance",
         "customers.title",
         "customers.usually",
         "customers.vat",
@@ -22203,6 +22204,7 @@
         "sales.units_sold",
         "sales.value",
         "sales.waitsAnyDay",
+        "sales.waitsLongest",
         "scope.change",
         "scope.companiesShown",
         "search.failed",
