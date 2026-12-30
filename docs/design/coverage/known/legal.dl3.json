@@ -429,6 +429,81 @@
       "page": "legal.letter",
       "what": "^(1|2|2025) \"(صفحة سطر|هذه النسخة وآخر نسخة هي|النسخة كتبها Owner في|الفقرة|The audited statements for were signed on time|طلبتم ما يلي «Please provide|القوائم المالية المدققة لعام النسخة|Please provide the audited financial|الرخصة التجارية النسخة)",
       "why": "The figures inside the reply and its older versions, told again each time one of them is opened; by hand on this letter both open with all of them."
+    },
+    {
+      "page": "legal.decision",
+      "what": "^(ما الذي تقرر|What was decided)$",
+      "why": "The day it was decided leads the page under its own name, over what was decided, so the heading that stood over the particulars says nothing more."
+    },
+    {
+      "page": "legal.related-party",
+      "what": "^(ما سجّله كل طرف عن الآخر، جنباً إلى جنب|What each side recorded about the other, side by side)\\.$",
+      "why": "A record opens with its name and its answer and has no line that says what the page is for; the table under the count holds both sides beside each other."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^(ما اتُّفق عليه، وما بلغته قيمته، وما يثبته|What was agreed, what it came to and what stands behind it)\\.$",
+      "why": "A record opens with its name and its answer and has no line that says what the page is for; the three pieces under it carry these names."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^(نوعه|مع|What it is|With)$",
+      "why": "The kind of an agreement stands over its name and the other side under it, in the head of the page, and neither needs a label there."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^(الاتفاق|Agreement): ",
+      "why": "The name of the agreement is the heading of its page, with its kind over it."
+    },
+    {
+      "page": "legal.related-party|legal.agreement",
+      "what": "^(هذا الاتفاق غير موجود هنا|يخص كياناً قانونياً آخر، أو أن الرابط قديم\\.|هو في سجل كيان قانوني آخر، أو لم يُعلن عن هذه الفترة\\.|طرف ذو علاقة|This agreement is not here|It belongs to another legal entity, or the link is old\\.|It is on the register of another legal entity, or was not declared for this period\\.|Related party)$",
+      "why": "Choosing another company beside a record leads to the register of that company, so nobody is left before a record that is not there. An old address still says it in these words."
+    },
+    {
+      "page": "legal.related-party",
+      "what": "^(لا ترتبط بهذا الكيان أي شركة في أودو|No Odoo company is linked to this entity)",
+      "why": "Choosing a company without books beside a party leads to the register of that company, which says this."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^GET /legal/entities/\\d+/arrangements/\\d+\\?",
+      "why": "Choosing another company beside an agreement leads to the register of that company; the agreement of the first is not asked for in the name of the second."
+    },
+    {
+      "page": "legal.related-party",
+      "what": "^(تسجيل واقعة|تصحيح القيد|تأكيد ما سُجِّل|بها تُعرف معاملاته\\.|اذكر الطرف وسبب العلاقة ومنذ متى|اذكر ما راجعته عليه|اختر$|Choose$)|^\"(حفظ|تأكيد|إلغاء|النوع \\*|الدولة \\*|منذ \\*|الاسم \\*|جهة الاتصال في الدفاتر|أحد كياناتك القانونية|سبب العلاقة \\*)\"|^POST /legal/entities/\\d+/related-parties/\\d+/facts",
+      "why": "Confirming a party, correcting it and noting a fact about it are the same three forms on every party; they were opened by hand on another one, in Arabic and in English, where every field and sentence stands."
+    },
+    {
+      "page": "legal.entities-compared",
+      "what": "^\"[^\"]*\" is no column of the table \"(ما على كل كيان|What each entity owes)\"|^2026 \"Cedarline Americas LLC",
+      "why": "Each entity has a row of its own with the four counts beside each other, in place of a column of its own; its name, its country and its currency open the row."
+    },
+    {
+      "page": "legal.data-rooms",
+      "what": "^\"a row\" to /legal/data-room/\\d+",
+      "why": "The way into a room is the link on its name, in place of a press anywhere on the row."
+    },
+    {
+      "page": "legal.data-rooms",
+      "what": "^(GET|POST) /legal/entities/\\d+/data-rooms|^GET /legal/modules\\?|^PUT /companies/selection sends ",
+      "why": "The room is opened by its link and the form that makes one is the same for every company; what the tour opened it with and which company was chosen in the frame differed between the two walks."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^\"(ما تحتاجه هذه الصفحة من خارج المنصة|What this page needs from outside)\"",
+      "why": "What the page needs from outside stands once at its foot, in every view of the list."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^(الدولة كلها|The whole country)$|^\"(جزء من الدولة|Part of the country)\"",
+      "why": "The part of a country is offered as before once a country is chosen under what is shown; it was found there in another view of the same list."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^# of # steps finished|^الخطوات المنتهية: # من #",
+      "why": "How many of the steps are finished is the count that leads this piece of work, with the number of all of them beside it and its first day under it."
     }
   ]
 }

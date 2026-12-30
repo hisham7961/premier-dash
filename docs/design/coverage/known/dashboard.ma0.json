@@ -274,6 +274,22 @@
       "what": "^\"رفض\"",
       "after": "^الأسئلة المحفوظة",
       "why": "The sheet of the saved questions is closed by its round cross, by its grip or by a press beside it."
+    },
+    {
+      "page": "ReportsScreen",
+      "what": "^GET /reports/(?:tax_working_paper|corporate_tax|legal_[a-z]+)\\?.*, by a press$",
+      "why": "A report is asked for once its row is pressed, and its row lies on a shelf that opens first: one press further in, with the same address and the same words."
+    },
+    {
+      "page": "StatisticsScreen",
+      "what": "^\"(?:بدون الضريبة|شاملاً الضريبة|الضريبة فقط|تفصيل كامل)\", ",
+      "why": "With or without tax is chosen in one sheet from the line over the figure; the same choice no longer stands a second time beside it."
+    },
+    {
+      "page": "SubscriptionsScreen",
+      "what": "^(?:التجديدات|العملاء)$",
+      "after": "^النمو",
+      "why": "The four tabs became one page; how many renewals and customers stand with the figure that falls due, and are not said again where nothing does."
     }
   ]
 }

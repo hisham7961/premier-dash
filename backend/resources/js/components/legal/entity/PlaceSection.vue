@@ -26,9 +26,9 @@ const rows = (open) => (places.data.value?.data ?? []).filter((place) => place.i
         <UiButton size="sm" :loading="dialog.opening.value === 'add-place'" :aria-label="t('legal.record.addTo', { what: t('legal.record.place.titles') })" @click="addPlace(warehouses)">{{ t('legal.record.add') }}</UiButton>
       </template>
       <template v-if="may.write" #acts="{ row }">
-        <UiButton v-if="!row.record.verified_at" size="sm" variant="primary" @click="checkPlace(row.record)">{{ t('legal.record.check.action') }}</UiButton>
+        <UiButton v-if="!row.record.verified_at" size="sm" variant="primary" @click="checkPlace(row.record, row)">{{ t('legal.record.check.action') }}</UiButton>
         <UiButton size="sm" @click="changePlace(row.record, warehouses)">{{ t('legal.record.change') }}</UiButton>
-        <UiButton size="sm" variant="ghost" @click="closePlace(row.record)">{{ t('legal.record.place.close') }}</UiButton>
+        <UiButton size="sm" variant="ghost" @click="closePlace(row.record, row)">{{ t('legal.record.place.close') }}</UiButton>
       </template>
     </RecordRows>
   </ResourceState>

@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35460,
-    "web_count": 32674,
+    "count": 35462,
+    "web_count": 32676,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -6077,6 +6077,7 @@
         "enterprise.ground.takes",
         "enterprise.ground.tax.excluding_tax",
         "enterprise.ground.tax.including_tax",
+        "enterprise.ground.theySay",
         "enterprise.ground.toKnow",
         "enterprise.ground.toKnow.one",
         "enterprise.ground.toKnow.other",
@@ -11886,6 +11887,7 @@
         "legal.crossBorder.ledger.why.the_currencies_differ",
         "legal.crossBorder.ledger.why.the_two_are_dated_in_different_periods",
         "legal.crossBorder.link.approve",
+        "legal.crossBorder.link.approveIntro",
         "legal.crossBorder.link.ask",
         "legal.crossBorder.link.askIntro",
         "legal.crossBorder.link.because",

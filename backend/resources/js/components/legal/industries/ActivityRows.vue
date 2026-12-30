@@ -78,12 +78,12 @@ const practice = (fact) => ({ ...fact, says: t('legal.industries.carriedOn'), no
       <div class="parts">
         <section>
           <h4>{{ t('legal.industries.licences') }}</h4>
-          <DatedRecords v-if="row.licensed.length > 0" :records="row.licensed.map(licence)" :may-write="mayWrite" @confirm="$emit('confirm', $event)" @end="$emit('end', $event)" />
+          <DatedRecords v-if="row.licensed.length > 0" :records="row.licensed.map(licence)" :may-write="mayWrite" @confirm="$emit('confirm', { ...$event, of: row.name })" @end="$emit('end', { ...$event, of: row.name })" />
           <p v-else class="none">{{ t('legal.industries.noLicences') }}</p>
         </section>
         <section>
           <h4>{{ t('legal.industries.practice') }}</h4>
-          <DatedRecords v-if="row.actual.length > 0" :records="row.actual.map(practice)" :may-write="mayWrite" @confirm="$emit('confirm', $event)" @end="$emit('end', $event)" />
+          <DatedRecords v-if="row.actual.length > 0" :records="row.actual.map(practice)" :may-write="mayWrite" @confirm="$emit('confirm', { ...$event, of: row.name })" @end="$emit('end', { ...$event, of: row.name })" />
           <p v-else class="none">{{ t('legal.industries.noPractice') }}</p>
         </section>
         <section v-if="row.code">
