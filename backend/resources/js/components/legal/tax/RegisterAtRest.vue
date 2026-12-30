@@ -68,13 +68,12 @@ const history = computed(() => (state.value?.history ?? []).map((one, at) => ({
 
 <style scoped>
 .rest {
-    padding: var(--space-4) var(--space-4);
+    padding: var(--space-4) var(--space-5);
     font-size: var(--type-1);
     line-height: var(--leading-body);
     color: var(--text-muted);
     background: var(--surface);
-    border-inline-start: 3px solid var(--warning);
-    border-radius: var(--radius-md);
+    border-radius: var(--corner-tile);
 }
 .rest > * { max-width: 62ch; margin: 0 0 var(--space-2); }
 .rest > :last-child { margin-block-end: 0; }
