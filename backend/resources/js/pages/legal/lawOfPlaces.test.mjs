@@ -115,6 +115,18 @@ test('two versions that claim the same day are both shown above the subjects', a
     assert.match(await visit('/legal/jurisdictions/1', answers), /Two versions claim this day[\s\S]*One reading \(example\)[\s\S]*Another reading \(example\)[\s\S]*No rule is in force here today\./);
 });
 
+test('a place with no law of its own says so, and names the places whose law reaches into it with the way to them', async () => {
+    const answers = whole({ governing: [], ambiguous: [] });
+    const [record, held] = [answers['/legal/jurisdictions/1'], answers['/legal/jurisdictions/1/coverage']];
+    const bare = { ...answers,
+        '/legal/jurisdictions/1': { ...record, data: { ...record.data, lineage: [{ id: 1, name: 'Example Zone', name_ar: 'Example Zone' }, { id: 3, name: 'Example Emirate', name_ar: 'Example Emirate' }, { id: 2, name: 'Example Land', name_ar: 'Example Land' }] } },
+        '/legal/jurisdictions/1/coverage': { data: { ...held.data, topics: [TOPICS[2]], summary: { in_force: 0, of: 1, in_preparation: 0, invented: 0 }, support: support('nothing_held', 'Nothing held') } } };
+
+    await visit('/legal/jurisdictions/1', bare, {}, async (page) => {
+        assert.match(page.text(), /Nobody has begun on the law of this place\. No rule is in force here today\.\s*The law of the place around it reaches here too:\s*Example Emirate,\s*Example Land/);
+    });
+});
+
 /* ── The rules on record ───────────────────────────────────────────────────────────────── */
 
 const pack = (id, topic, name, where, over = {}) => ({
