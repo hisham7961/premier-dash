@@ -23,7 +23,8 @@ import FigureText from '../ui/FigureText.vue';
 import Gripping from './Gripping.vue';
 import Tile from './Tile.vue';
 import { useOpenable } from '../../composables/useOpenable.js';
-import { isAvailable, isRange } from '../../lib/metric.js';
+import { isAvailable, isRange, unavailableText } from '../../lib/metric.js';
+import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
     label: { type: String, required: true },
@@ -47,10 +48,19 @@ const props = defineProps({
     even: Boolean,
 });
 
+const { t, locale } = useI18n();
 const openable = useOpenable();
 /** The currency is written once, by the figure that leads; a fact in another one, or beside a range, writes its own. */
 const isSaid = (metric) => isAvailable(props.metric) && !isRange(props.metric) && metric?.currency === props.metric.currency;
 const isKnown = computed(() => props.statement === null && (isAvailable(props.metric) || isRange(props.metric)));
+/** What a reader may not see is not unknown: the refusal itself stands there. */
+const isClosed = computed(() => props.metric?.reason === 'not_permitted');
+/** What is not known leads with its word, in the place of the figure, and why stands under it. */
+const whyNone = computed(() => {
+    const why = isKnown.value || isClosed.value || props.statement !== null ? null : unavailableText(props.metric, t, locale.value);
+
+    return why === t('metric.unavailable') ? null : why;
+});
 </script>
 
 <template>
@@ -62,8 +72,9 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
         <div class="area__answer">
           <p class="area__figure big" :class="{ 'area__figure--words': !isKnown }">
             <template v-if="statement !== null">{{ statement }}</template>
-            <FigureText v-else :metric="metric" :kind="kind" reason />
+            <FigureText v-else :metric="metric" :kind="kind" :reason="isClosed" />
           </p>
+          <p v-if="whyNone" class="area__reading">{{ whyNone }}</p>
           <div v-if="$slots.change" class="area__change"><slot name="change" /></div>
           <p v-if="finding" class="area__reading">{{ finding }}</p>
         </div>

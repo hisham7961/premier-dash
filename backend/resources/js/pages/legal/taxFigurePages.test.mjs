@@ -56,7 +56,7 @@ test('a figure no rule works out says so, and one that could not be is told apar
         measure('net', 'Liability for the period', { difference: noDifference }),
     ] })]));
 
-    assert.match(text, /Liability for the period Q4 2026\s+45\.000 KWD\s+One side of this comparison is not available\./);
+    assert.match(text, /Worked out, less what the books recorded Q4 2026\s+Not available\s+One side of this comparison is not available\.[\s\S]*Liability for the period\s+In the books\s*45\.000 KWD/);
     assert.match(text, /Of it, paid by customers[\s\S]*Not worked out/);
     assert.match(text, /No approved rule names a rate\./);
     assert.equal(text.match(/One side of this comparison is not available\./g).length, 1, 'why there is no difference is said once');
