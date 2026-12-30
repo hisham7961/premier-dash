@@ -33,7 +33,7 @@ const lines = computed(() => sentencesOf(props.said, locale.value));
 .holds { display: grid; gap: var(--space-3); }
 .holds ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .holds li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); }
-.holds li::before { content: ''; inline-size: 16px; block-size: 16px; margin-block-start: calc((1lh - 16px) / 2); border: 2px dashed currentColor; border-radius: var(--corner-pill); }
+.holds li::before { content: ''; inline-size: 16px; block-size: 16px; margin-block-start: var(--space-1); border: 2px dashed currentColor; border-radius: var(--corner-pill); }
 .holds p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .holds .holds__none { font-size: var(--type-3); }
 .holds--large ul { gap: var(--space-4); }

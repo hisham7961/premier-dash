@@ -27,5 +27,5 @@ const columns = computed(() => Object.entries(props.amounts).map(([month, amount
 .months { direction: ltr; position: relative; display: block; inline-size: 100%; min-inline-size: 7rem; block-size: calc(var(--space-6) + var(--space-3)); border-block-end: 2px solid var(--ring-rest); }
 .months--coral { --lit: var(--coral-hue); }
 .months--violet { --lit: var(--violet-hue); }
-.months__one { position: absolute; inset-block-end: 0; border-start-start-radius: 2px; border-start-end-radius: 2px; background: repeating-linear-gradient(135deg, var(--lit) 0 2px, transparent 2px 5px); }
+.months__one { position: absolute; inset-block-end: 0; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--lit) 0 2px, transparent 2px 5px); }
 </style>

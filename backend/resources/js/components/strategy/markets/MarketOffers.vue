@@ -173,11 +173,12 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 .prices__line .prices__rest { inset-inline-start: 0; block-size: 24px; }
 .prices__line .prices__band { block-size: 24px; }
 .prices__middle { inline-size: 2px; margin-inline-start: -1px; background: var(--tile); }
-.prices__line .prices__ours { inset-block: 0; inline-size: 12px; margin-inline-start: calc(12px / -2); background: var(--violet-hue); border: 3px solid var(--tile); border-radius: var(--corner-pill); }
+.prices__line .prices__ours { inset-block: 0; inline-size: 12px; translate: -50%; background: var(--violet-hue); border: 3px solid var(--tile); border-radius: var(--corner-pill); }
+.prices__line .prices__ours:dir(rtl) { translate: 50%; }
 .prices .prices__key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-2); }
 .prices__key b { font-weight: 500; color: var(--text); }
 .prices__key::before { content: ''; flex: none; align-self: center; inline-size: 14px; block-size: 8px; background: var(--sky-hue); border-radius: var(--corner-pill); }
-.prices__key--ours::before { inline-size: 8px; block-size: 14px; margin-inline: calc((14px - 8px) / 2); background: var(--violet-hue); }
+.prices__key--ours::before { inline-size: 8px; block-size: 14px; margin-inline: var(--space-1); background: var(--violet-hue); }
 .says { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .says > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
 .says dt { color: var(--text-3); }
