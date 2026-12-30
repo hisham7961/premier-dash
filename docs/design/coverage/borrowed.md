@@ -59,7 +59,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/abc/FewAndMuch.vue:47`: a shape with edges that curve (1 lines)
 - flow, `components/access/DataLoom.vue:58`: a shape with edges that curve (1 lines)
 - flow, `components/access/Outlets.vue:68`: a shape with edges that curve (3 lines)
-- finding, `components/access/RoleRecord.vue:68`: "{n} permissions" (1 lines)
+- finding, `components/access/RoleRecord.vue:70`: "{n} permissions" (1 lines)
 - flow, `components/access/WayThrough.vue:25`: a shape with edges that curve (1 lines)
 - flow, `components/access/WhoAnswers.vue:41`: a shape with edges that curve (1 lines)
 - flow, `components/charts/flow.js:136`: a shape with edges that curve (1 lines)
@@ -522,7 +522,7 @@ And 36 that wait for their redesign.
 Built of the new parts, and not finished:
 
 - `web:admin.permissions`: finding ×1; first pages/admin/PermissionCenterPage.vue:337
-- `web:admin.roles`: finding ×1; first components/access/RoleRecord.vue:68
+- `web:admin.roles`: finding ×1; first components/access/RoleRecord.vue:70
 - `web:admin.companies`: flow ×1; first components/access/Outlets.vue:68
 - `web:admin.odoo`: flow ×1; first components/access/Outlets.vue:68
 - `web:admin.sync`: finding ×2, flow ×1; first pages/admin/SyncPage.vue:456
@@ -533,7 +533,7 @@ Built of the new parts, and not finished:
 - `web:admin.dataQuality`: paper ×1; first components/access/FiguresTouched.vue:43
 - `web:admin.reconciliation`: finding ×1; first pages/admin/ReconciliationPage.vue:371
 - `web:admin.audit`: paper ×1; first pages/admin/AuditLogPage.vue:217
-- `web:admin.errors`: paper ×1, finding ×1; first pages/admin/ErrorsPage.vue:421
+- `web:admin.errors`: paper ×1, finding ×1; first pages/admin/ErrorsPage.vue:424
 
 And 8 that wait for their redesign.
 
