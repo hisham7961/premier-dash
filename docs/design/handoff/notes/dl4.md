@@ -1,6 +1,6 @@
 # dl4: products, borders and the advisers
 
-**Stands:** `products`, `product`, `product-file`, `product-parties`, `product-reports`, `product-report`, `product-recalls`, `product-recall`, `cross-border`, `crossing-document`, `crossing-class`. Everything else of the piece is in the shape of before.
+**Stands:** `products`, `product`, `product-file`, `product-parties`, `product-reports`, `product-report`, `product-recalls`, `product-recall`, `cross-border`, `crossing-document`, `crossing-class`, `expansion`, `expansionStudy`. Everything else of the piece is in the shape of before.
 
 **How it was thought.** What ended and what ends soon leads as `legal/products/EndsAlong`: a paper is its row, its bar along the days and
 its link at once (coral before today, amber after). What is open against a product stands on coral, the products with a file among all of
@@ -44,9 +44,12 @@ the markets looked at stand once under it by name.
   where the piece is called after its question; answers and up to three duties share one row.
 - Look at it: `/legal/cross-border/documents/1025?entity=1` (settled), `/1102` (nobody described it), `/1029` (an end is missing), `/classes/6` (no paper).
 
-**Next: `expansion`, `expansionStudy`.** Read, not begun. The list has for a study its places with `is_covered`, whom it is about, its version and author. The study
-asks four addresses (record, comparison, suggestions, and the forms' choices); its first window says in words how many places have rules on file, which
-wants to be drawn a place beside a place, with what is not known said once; `ComparisonTable`, `WhatFollows`, `RulesOnFile` and `FindingForm` are in the shape of before.
+**Expansion.** `StudyPlaces` draws the list (a place keeps its column over all studies up to six places, then they wrap), `PlaceWanted` the place most
+studies wait for. On a study `PlacesBoard` leads: a press on an answer calls `show(subject)` of `ComparisonTable`, a press on a gap opens `FindingForm` with place and
+subject. `FirstToFind` is the first remark the server gives. Costs have no scale: their conditions differ. Look at `/legal/expansion/2?entity=1`, `/1` (an older version),
+`/4` as `reader`. `StudyForm` keeps its fields in one run; folding the optional ones wants a folded part in `ActForm`.
+
+**Next: the advisers** (`advisors`, `advisor`, `engagements`, `engagement`, `pack`) and the portal. Not read yet.
 
 **Handed over:** RUN 52747019326 holds `cross-border`, `crossing-class`, `crossing-document` (52746567722 holds the same with a way that did not load: not to be read). RUN 52742405369 holds
 `product-recalls`, `product-recall`, `product-reports` and `product-report`: fetched as `legal-639df078`, its words are not worked through. Look first at the fields

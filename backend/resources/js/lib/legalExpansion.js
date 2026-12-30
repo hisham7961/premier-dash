@@ -52,6 +52,15 @@ export function answeredGroups(dimensions, places) {
 export const unanswered = (dimensions, places) => dimensions
     .filter(({ cells }) => !places.some(({ id }) => isAnswered(cells[id])));
 
+/** The places without reviewed rules, with the studies that ask about each: the one most of them wait for first. */
+export function placesWanted(studies) {
+    const asked = studies.flatMap((study) => study.places.filter(({ is_covered: covered }) => !covered).map((place) => ({ study, place })));
+
+    return [...Map.groupBy(asked, ({ place }) => place.id).values()]
+        .map((held) => ({ place: held[0].place, studies: held.map(({ study }) => study) }))
+        .sort((a, b) => b.studies.length - a.studies.length);
+}
+
 /** "5% on the declared value", or the rate alone where the rule does not say what it is charged on. */
 export function rateInWords(line, { t, tn, locale }) {
     const [unit, currency] = String(line.unit ?? '').split(':');
