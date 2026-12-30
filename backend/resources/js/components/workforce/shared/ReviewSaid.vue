@@ -20,6 +20,8 @@ const props = defineProps({
     review: { type: Object, required: true },
     /** Among others: in short, with the way to its own page. */
     leads: { type: Boolean, default: false },
+    /** The verdict, who looked, when, what was found and the note stand beside it already. */
+    rest: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -37,7 +39,7 @@ const facts = computed(() => [
     { key: 'qualification', label: word('qualification'), value: props.review.qualification },
     { key: 'asked', label: word('asked'), value: at(props.review.asked_at) },
     { key: 'given', label: word('given'), value: props.review.given_at ? at(props.review.given_at) : null },
-].filter(({ key }) => !props.leads || (IN_SHORT.includes(key) && (key !== 'asked' || !isGiven.value))));
+].filter(({ key }) => !(props.rest && isGiven.value && key === 'given')).filter(({ key }) => !props.leads || (IN_SHORT.includes(key) && (key !== 'asked' || !isGiven.value))));
 const remarks = computed(() => props.review.remarks.map((one) => saidIn(one, locale.value)));
 const aside = computed(() => (props.review.set_aside === null ? null : word('setAside', {
     checks: formatList(props.review.set_aside.checks.map((one) => inLocale(one, 'name', locale.value)), locale.value),
@@ -47,14 +49,14 @@ const aside = computed(() => (props.review.set_aside === null ? null : word('set
 
 <template>
   <article class="said">
-    <p class="said__head"><StateMark :told="told" /><StateMark v-if="review.severity && review.severity.code !== 'note'" :told="markOf('severity', review.severity)" /></p>
-    <div class="said__who">
-      <div><span class="said__label">{{ word(isGiven ? 'lookedBy' : 'waitsFor') }}</span><WhoLine :who="review.reviewer" :size="32" /></div>
+    <p v-if="!rest" class="said__head"><StateMark :told="told" /><StateMark v-if="review.severity && review.severity.code !== 'note'" :told="markOf('severity', review.severity)" /></p>
+    <div v-if="!rest || review.answers_to" class="said__who">
+      <div v-if="!rest"><span class="said__label">{{ word(isGiven ? 'lookedBy' : 'waitsFor') }}</span><WhoLine :who="review.reviewer" :size="32" /></div>
       <div v-if="review.answers_to"><span class="said__label">{{ word('answersTo') }}</span><WhoLine :who="review.answers_to" :size="32" /></div>
     </div>
     <SaidLines v-if="remarks.length > 0" :said="remarks" />
-    <blockquote v-if="review.note" class="said__note" dir="auto">{{ review.note }}</blockquote>
-    <div v-if="review.findings.length > 0" class="said__found">
+    <blockquote v-if="review.note && !rest" class="said__note" dir="auto">{{ review.note }}</blockquote>
+    <div v-if="review.findings.length > 0 && !rest" class="said__found">
       <h4>{{ word('findings') }}</h4>
       <ul>
         <li v-for="(one, index) in review.findings" :key="index">

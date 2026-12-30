@@ -7,27 +7,34 @@ import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import CapitalOptions from '../../../components/strategy/plans/CapitalOptions.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import LawCard from '../../../components/strategy/LawCard.vue';
+import PointBody from '../../../components/strategy/plans/PointBody.vue';
+import PointField from '../../../components/strategy/plans/PointField.vue';
+import PointRows from '../../../components/strategy/plans/PointRows.vue';
+import PointsWait from '../../../components/strategy/plans/PointsWait.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MarketFields from '../../../components/strategy/plans/MarketFields.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import PlacedPoints from '../../../components/strategy/plans/PlacedPoints.vue';
 import PlaceMap from '../../../components/strategy/plans/PlaceMap.vue';
-import PointList from '../../../components/strategy/plans/PointList.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
 import ScenarioCases from '../../../components/strategy/plans/ScenarioCases.vue';
-import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDateTime, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
+import { countryName } from '../../../lib/countries.js';
+import { LOOKED, PLACED } from '../../../lib/strategy/analyses.js';
 import { planAt } from '../../../lib/strategy/plans.js';
-import { sentenceOf } from '../../../lib/strategy/words.js';
+import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useAnalysisForms } from '../../../composables/useAnalysisForms.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 
@@ -40,7 +47,8 @@ const id = computed((before) => route.params.analysis ?? before);
 const read = useStrategyResource((ask) => ask(`/analyses/${id.value}`), { also: () => id.value });
 const one = computed(() => read.data.value?.data ?? null);
 const kind = computed(() => one.value.kind.value);
-const isPlaced = computed(() => ['swot', 'pestle', 'forces'].includes(kind.value));
+const isPlaced = computed(() => PLACED.includes(kind.value));
+const narrow = useNarrow('bar');
 const DRAWN = { bcg: MarketFields, positioning: PlaceMap, scenarios: ScenarioCases, capital: CapitalOptions };
 
 const turn = ref(0);
@@ -52,7 +60,7 @@ const change = computed(() => (mayWrite.value ? (point) => forms.point(one.value
 
 /** What the figures could not say when they were last looked at here. */
 const notKnown = ref([]);
-const looks = computed(() => (mayWrite.value && ['swot', 'forces'].includes(kind.value) ? [{ key: 'look', label: word('look'), said: word('looked') }] : []));
+const mayLook = computed(() => mayWrite.value && LOOKED.includes(kind.value));
 const ends = computed(() => (auth.can('strategy.prepare') ? [one.value.state.value === 'ended' ? { key: 'live', label: word('reopen'), said: word('reopened') } : { key: 'ended', label: word('end'), body: word('endBody'), said: word('isEnded') }] : []));
 async function look() {
     const answer = await center.post(`/analyses/${id.value}/look`);
@@ -60,6 +68,24 @@ async function look() {
 
     return answer;
 }
+
+/** The point that is read: what was pressed, else the one that weighs most, which the server puts first. In a hand none is open until one is pressed. */
+const pressed = ref(undefined);
+const chosen = computed(() => one.value.items.find(({ id: its }) => its === pressed.value) ?? (narrow.value ? null : one.value.items[0] ?? null));
+/** What it lacks, and where the first of it would be written. */
+const emptyPlace = computed(() => (isPlaced.value ? one.value.drawn.places.find(({ missing }) => missing) ?? null : null));
+const lacks = computed(() => {
+    if (isPlaced.value) return one.value.items.length === 0 && emptyPlace.value ? sentencesOf([emptyPlace.value.missing], locale.value) : [];
+    if (one.value.items.length === 0) return [word(`none.${kind.value}`)];
+
+    return kind.value === 'positioning' ? sentencesOf(one.value.drawn?.missing ?? [], locale.value) : [];
+});
+const wants = computed(() => one.value.state.value !== 'ended' && (one.value.suggestions.length > 0 || mayLook.value || lacks.value.length > 0));
+const isEmpty = computed(() => !isPlaced.value && one.value.items.length === 0);
+/** What stands under the drawing of its own figures, where there is something to lay out. */
+const hasRest = computed(() => ({ bcg: () => Boolean(one.value.drawn?.instead), scenarios: () => one.value.drawn?.cases.length > 0, capital: () => one.value.drawn?.options.some(({ figures }) => figures) })[kind.value]?.() ?? false);
+/** The law of each place, what somebody looked into first. */
+const laws = computed(() => [...(one.value.drawn?.law ?? [])].sort((a, b) => (a.standing.state === 'not_researched') - (b.standing.state === 'not_researched')));
 
 /** Asked for once somebody opens it. */
 const opened = ref(false);
@@ -69,42 +95,49 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
 
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
-    <StrategyPage v-if="one" :title="one.name" :subtitle="t(`strategy.plans.kinds.${kind}.for`)">
-      <section class="stands">
-        <StatusChip tone="info" :label="t(`strategy.plans.kinds.${kind}.name`)" />
-        <StatusChip v-if="one.state.value === 'ended'" :label="sentenceOf(one.state.label, locale)" />
+    <StrategyPage v-if="one" :title="one.name" :subtitle="[t(`strategy.plans.kinds.${kind}.name`), one.state.value === 'ended' ? sentenceOf(one.state.label, locale) : null].filter(Boolean)">
+      <template #actions>
         <OpenableLink v-if="one.plan" class="way" :to="planAt(one.plan.id)"><bdi>{{ one.plan.name }}</bdi></OpenableLink>
-        <p>{{ isolateFigures(about) }}</p>
-      </section>
-      <DecisionBar :acts="ends" :act="(state) => center.patch(`/analyses/${id}`, { state })" @done="again" />
-
-      <CenterRegion v-if="one.suggestions.length > 0 || looks.length > 0" :title="word('suggestions')" :subtitle="word('suggestionsNote')" :is-empty="() => one.suggestions.length === 0" :empty="word('noSuggestions')">
-        <template v-if="looks.length > 0" #actions><DecisionBar :acts="looks" :act="look" @done="again" /></template>
-        <PointList :analysis="one" :points="one.suggestions" waits placed @done="again" />
-      </CenterRegion>
-      <SaidLines v-if="notKnown.length > 0" :said="notKnown" :title="word('notKnown')" />
-
-      <CenterRegion v-if="isPlaced" :title="word('kept')" :withheld="one.withheld > 0">
-        <PlacedPoints :analysis="one" :add="add" :change="change" @done="again" />
-      </CenterRegion>
-      <template v-else>
-        <component :is="DRAWN[kind]" v-if="one.drawn" :drawn="one.drawn" />
-        <CenterRegion :title="word(`points.${kind}`)" :is-empty="() => one.items.length === 0" :empty="word(`none.${kind}`)" :withheld="one.withheld > 0">
-          <template v-if="mayWrite" #actions><UiButton size="sm" :loading="forms.dialog.opening.value === 'point'" @click="add()">{{ t('strategy.plans.points.add') }}</UiButton></template>
-          <PointList :analysis="one" :points="one.items" :change="change" @done="again" />
-        </CenterRegion>
+        <DecisionBar :acts="ends" :act="(state) => center.patch(`/analyses/${id}`, { state })" :about="one.name" @done="again" />
       </template>
 
+      <Gripping form="step" stacked :beside-first="one.suggestions.length > 0" :wide="wants || isPlaced ? 8 : 12" :rows="[260, 190]">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="isPlaced ? word('lead') : word(`drawn.${kind}`)" :wide="12" :grips="grips">
+            <p v-if="one.withheld > 0" class="quiet">{{ t('strategy.parts.region.withheld') }}</p>
+            <PointField v-if="isPlaced" :analysis="one" :chosen="chosen?.id ?? null" :reads-under="narrow" :add="add" @choose="pressed = $event">
+              <PointBody v-if="chosen" :key="chosen.id" :analysis="one" :point="chosen" :change="change" is-under @done="again" />
+            </PointField>
+            <p v-else-if="isEmpty && kind !== 'bcg'" class="empty">{{ t(`strategy.plans.kinds.${kind}.for`) }}</p>
+            <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" />
+          </Tile>
+        </template>
+        <template v-if="wants || isPlaced" #beside="{ grips }">
+          <PointsWait v-if="wants" :analysis="one" :look="mayLook ? look : null" :lacks="lacks" :add="add ? () => add(emptyPlace?.key) : null" :looked="one.looked_at ? word('lookedAt', { at: formatDateTime(one.looked_at, locale) }) : null" :may-decide="mayWrite" :grips="grips" @done="again" />
+          <Tile v-else-if="chosen" :title="sentenceOf(chosen.place.label, locale)" :wide="12" :grips="grips"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
+        </template>
+        <Tile v-if="isPlaced && wants && chosen && !narrow" :title="sentenceOf(chosen.place.label, locale)" :wide="12"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
+        <Tile v-if="!isPlaced && one.items.length > 0" :title="word(`points.${kind}`)" :wide="12">
+          <template v-if="mayWrite" #acts><UiButton size="sm" :loading="forms.dialog.opening.value === 'point'" @click="add()">{{ t('strategy.plans.points.add') }}</UiButton></template>
+          <PointRows :analysis="one" :points="one.items" :change="change" @done="again" />
+        </Tile>
+      </Gripping>
+      <SaidLines v-if="notKnown.length > 0" :said="notKnown" :title="word('notKnown')" />
+      <component :is="DRAWN[kind]" v-if="hasRest" :drawn="one.drawn" part="rest" />
+      <Tile v-if="laws.length > 0" :title="word('law')" :wide="12"><div class="laws"><LawCard v-for="law in laws" :key="law.country" :standing="law.standing" :title="countryName(law.country, locale)" brief /></div></Tile>
+
       <FoldedPart :label="word('history')" @toggle="opened = true">
-        <CenterRegion :title="word('historyTitle')" :resource="history" :is-empty="(answer) => answer.data.length === 0" :empty="word('noHistory')"><PointList :analysis="one" :points="history.data.value.data" placed /></CenterRegion>
+        <CenterRegion :title="word('historyTitle')" :resource="history" :is-empty="(answer) => answer.data.length === 0" :empty="word('noHistory')"><PointRows :analysis="one" :points="history.data.value.data" past /></CenterRegion>
       </FoldedPart>
+      <p class="quiet">{{ isolateFigures(about) }}</p>
       <LegalDialog :dialog="forms.dialog" />
     </StrategyPage>
   </RecordState>
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.empty { margin: 0; max-width: 24ch; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
+.laws { --box-inset: 0; --box-ground: transparent; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-6); }
 </style>

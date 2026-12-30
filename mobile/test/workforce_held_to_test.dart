@@ -283,10 +283,8 @@ void main() {
         },
       );
       await screen.tap('Add a newer version');
-      await screen.tap('What do you have?');
       await screen.tap('The words themselves');
       await screen.enter('Words', 'Salaries are paid on the 25th.');
-      await screen.tap('Go on');
       await screen.tap('Go on');
       expect(screen.lines, contains('Finance'));
       await screen.tap('Add a paper');

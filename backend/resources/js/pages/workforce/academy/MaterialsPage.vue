@@ -17,6 +17,7 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { useAcademyChoices } from '../../../composables/useAcademyChoices.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useMayHere } from '../../../composables/useMayHere.js';
 import { usePaperActs } from '../../../composables/usePaperActs.js';
 import { useInAddress } from '../../../composables/useInAddress.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
@@ -26,6 +27,7 @@ import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 const { t } = useI18n();
 const open = useInAddress('open');
 const list = useWorkforceList((ask, params) => ask('/academy/materials', params), ['state', 'kind']);
+const { may, waits } = useMayHere(list.resource, () => list.meta.value?.may?.teach, 'workforce.train');
 const { dialog, add } = usePaperActs(({ data }) => changed(data));
 /** The paper beside the list is asked for by itself: the list holds no words of it. */
 const shown = ref(null);
@@ -47,7 +49,7 @@ const by = computed(() => [
 
 <template>
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="t('workforce.academy.papers.subtitle')">
-    <template v-if="list.meta.value?.may?.teach" #actions><UiButton variant="primary" :loading="dialog.opening.value === 'add'" @click="add()">{{ t('workforce.academy.papers.add') }}</UiButton></template>
+    <template v-if="may" #actions><UiButton variant="primary" :disabled="waits" :loading="dialog.opening.value === 'add'" @click="add()">{{ t('workforce.academy.papers.add') }}</UiButton></template>
     <AcademyTabs><NarrowBy :by="by" :list="list" /></AcademyTabs>
     <WorkforceRegion :title="t('workforce.academy.pages.materials')" plain quiet :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : t('workforce.academy.papers.none')">
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>

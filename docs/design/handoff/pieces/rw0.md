@@ -1,0 +1,1 @@
+**What is left of the workforce.** `_rest.md` says how. Your list: `LEFT.md`, "The workforce". Read `_workforce.md` for what holds in the centre, `notes/dw{0,1,2}.md` for a page you change. The building, its rooms and the portraits keep their design.

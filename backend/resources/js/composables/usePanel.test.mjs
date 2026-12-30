@@ -19,23 +19,19 @@ test('an hour is named as a clock says it, a day by its date', () => {
     assert.equal(shortOf('2026-12-29 00:00:00', 'day', 'en'), '29 Dec');
 });
 
-test('what stands under the first screen is asked for once that has its answer, whatever the answer is', async () => {
-    const first = ['collection_trend', 'company_trend'];
-    const under = ['category_ranking', 'company_comparison', 'customer_activity', 'revenue_by_country', 'sales_by_salesperson'];
+test('what stands under the first screen is asked for right behind what leads it, and does not wait for its answer', async () => {
+    const all = ['category_ranking', 'collection_trend', 'company_comparison', 'company_trend', 'customer_activity', 'revenue_by_country', 'sales_by_salesperson'];
     const refuses = () => new Response('{}', { status: 500 });
-    const panelsAsked = async (answer) => {
+    for (const answer of [NOT_YET, refuses]) {
         const page = await openPage('/', { answers: { '/dashboard': answer }, otherwise: refuses });
-        const names = page.asked.filter(({ path }) => path.startsWith('/statistics/panels/')).map(({ path }) => path.split('/').pop()).sort();
+        const paths = page.asked.map(({ path }) => path).filter((path) => path !== '/auth/me');
         page.close();
-
-        return names;
-    };
-
-    assert.deepEqual(await panelsAsked(NOT_YET), first);
-    assert.deepEqual(await panelsAsked(refuses), [...first, ...under].sort());
+        assert.equal(paths[0], '/dashboard');
+        assert.deepEqual(paths.filter((path) => path.startsWith('/statistics/panels/')).map((path) => path.split('/').pop()).sort(), all);
+    }
 });
 
-test('the figure that leads a page is the first thing the page asks for, and a question of what stands under it waits as a panel does', async () => {
+test('the figure that leads a page is the first thing the page asks for, and a question of what stands under it comes behind it as a panel does', async () => {
     const refuses = () => new Response('{}', { status: 500 });
     const asks = async (path, answers) => {
         const page = await openPage(path, { answers, otherwise: refuses });
@@ -46,8 +42,7 @@ test('the figure that leads a page is the first thing the page asks for, and a q
     };
 
     assert.equal((await asks('/finance', { '/finance': NOT_YET }))[0], 'GET /finance');
-    const waits = await asks('/', { '/dashboard': NOT_YET });
-    assert.deepEqual(waits.slice(0, 2), ['GET /dashboard', 'GET /insights']);
-    assert.ok(!waits.includes('POST /analytics/query'));
-    assert.ok((await asks('/', { '/dashboard': refuses })).includes('POST /analytics/query'));
+    const behind = await asks('/', { '/dashboard': NOT_YET });
+    assert.deepEqual(behind.slice(0, 2), ['GET /dashboard', 'GET /insights']);
+    assert.ok(behind.indexOf('POST /analytics/query') > 1);
 });

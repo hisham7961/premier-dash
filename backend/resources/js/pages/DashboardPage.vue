@@ -242,8 +242,8 @@ const customers = computed(() => ['new', 'returning', 'total'].map((key) => ({
 /* What else these same days hold, each from the panel of the statistics that has it. */
 const trend = usePanel('company_trend');
 const taken = usePanel('collection_trend', { byDay: true });
-/* What stands under the first screen waits until that has its answer, whatever the answer is. */
-const after = computed(() => !['idle', 'loading'].includes(state.value));
+/* What stands under the first screen is asked for right behind it: the server begins with what the page leads with. */
+const after = computed(() => state.value !== 'idle');
 const active = usePanel('customer_activity', { after });
 const lines = usePanel('category_ranking', { after });
 const lands = usePanel('revenue_by_country', { after });

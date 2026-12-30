@@ -4,17 +4,31 @@
  *
  *     useFillsDown(host);     // `host` holds an element for as long as the answer is on its way
  *
- * What follows it where it stands waits, and what follows the part of a column it stands in (`COLUMNS`): what stands beside something is seen
- * at once. What has come is laid out before the rest is seen, two frames later. An answer that takes long is not waited for: after `PATIENCE`
- * the rest is seen without it. The rule itself is one line of `css/app.css`.
+ * What follows it where it stands waits, and what follows the part of a column it stands in (`COLUMNS`, and in a hand every part of the page):
+ * what stands beside something is seen at once. What has come is laid out before the rest is seen, two frames later. An answer that takes long
+ * is not waited for: after `PATIENCE` the rest is seen without it. What has been seen stays: it is not taken away again when something over it
+ * is asked anew. The rule itself is one line of `css/app.css`.
  */
 import { onBeforeUnmount, watch } from 'vue';
 
-/** What lays its parts under each other: the body of a page and a register. */
-const COLUMNS = '.body, .reg';
-/** What opens over a page has its own room and holds back nothing of the page. */
-const APART = 'dialog, [role="dialog"], [role="menu"], aside, details';
+/** What lays its parts under each other: the body of a page, a register, and a gripping pair where there is no room for it to grip. */
+const COLUMNS = '.body, .reg, .gripping:not(.is-gripping)';
+/** In a hand everything stands under each other. */
+export const isInAHand = () => globalThis.matchMedia?.('(max-width: 640px)').matches === true;
+/** What opens over a page has its own room and holds back nothing of the page, and neither does a piece in the outline of what will stand there. */
+const APART = 'dialog, [role="dialog"], [role="menu"], aside, details, [aria-hidden="true"]';
 const PATIENCE = 4000;
+
+/** All that stands after it under the same parent. */
+function after(node) {
+    const rest = [];
+    for (let one = node?.nextElementSibling; one; one = one.nextElementSibling) rest.push(one);
+
+    return rest;
+}
+/** What somebody has had before their eyes. */
+const seen = new WeakSet();
+const isSeen = (one) => !one.closest('[data-coming] ~ *, [data-waits]');
 
 /** How many things that are coming each part of a column holds. */
 const held = new WeakMap();
@@ -25,18 +39,18 @@ const letGo = (node) => { const some = (held.get(node) ?? 1) - 1; held.set(node,
 const onceItStands = (act) => requestAnimationFrame(() => requestAnimationFrame(act));
 /** What goes with the answer leaves what followed it waiting for as long. */
 function leaveWaiting(el) {
-    const rest = [];
-    for (let one = el?.nextElementSibling; one; one = one.nextElementSibling) rest.push(one);
+    const rest = after(el);
     rest.forEach((one) => one.setAttribute('data-waits', ''));
-    if (rest.length > 0) onceItStands(() => rest.forEach((one) => one.removeAttribute('data-waits')));
+    if (rest.length > 0) onceItStands(() => { rest.forEach((one) => one.removeAttribute('data-waits')); rest.filter(isSeen).forEach((one) => seen.add(one)); });
 }
 
 /** It, and the parts of the columns it stands in, from the nearest up to the page. */
 export function partsHolding(el) {
     const page = el?.closest?.('main');
-    if (!page || el.closest(APART)) return [];
+    if (!page || el.parentElement?.closest(APART)) return [];
     const parts = [el];
-    for (let node = el; node !== page; node = node.parentElement) if (node !== el && node.parentElement.matches(COLUMNS)) parts.push(node);
+    const all = isInAHand();
+    for (let node = el; node !== page; node = node.parentElement) if (node !== el && (all || node.parentElement.matches(COLUMNS))) parts.push(node);
 
     return parts;
 }
@@ -48,13 +62,13 @@ export function useFillsDown(host) {
         clearTimeout(patience);
         const some = parts;
         parts = [];
-        if (some.length > 0) onceItStands(() => some.forEach(letGo));
+        if (some.length > 0) onceItStands(() => { some.forEach(letGo); some.flatMap(after).filter(isSeen).forEach((one) => seen.add(one)); });
     };
     watch(host, (el) => {
         end();
-        parts = partsHolding(el);
+        parts = partsHolding(el).filter((part) => !seen.has(part.nextElementSibling));
         parts.forEach(hold);
         if (parts.length > 0) patience = setTimeout(end, PATIENCE);
     }, { flush: 'post' });
-    onBeforeUnmount(() => { if (parts.length > 0) leaveWaiting(parts[0]); end(); });
+    onBeforeUnmount(() => { if (parts.includes(host.value)) leaveWaiting(host.value); end(); });
 }

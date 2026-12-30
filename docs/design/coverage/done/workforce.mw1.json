@@ -18,6 +18,19 @@
       }
     }
   },
+  "phone:AddPaperScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What do I have in hand, and what is it called?",
+      "leads": "The sheet of paper itself, an outline until something is on it and then with the kind of its file and its name, beside what becomes of it; the bars over it say how far one is",
+      "why": "Three steps are two: a file brings its own name along, which stands there to be written over, file or words is one press in sight and no list behind a field, and for whom it is says everybody and asks further only of whoever wants it otherwise. The paper grows on the black piece while the questions change beneath it"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
   "phone:ExercisesScreen": {
     "rethought": {
       "by": "mw1",
@@ -25,6 +38,19 @@
       "question": "Is the right answer of this exercise right, so that I can approve it?",
       "leads": "The question that waits, large, and gripping into it on lime its one right answer as a figure with how it was worked out and the approval",
       "why": "The answer was folded behind a line and the acts behind three dots. One exercise is read as it is checked, from the question to the figure to the reckoning to the button; the others open in their row, what has to be known stands by its points, and the act that adds to a list stands at the foot of that list"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:FeedbackScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What did somebody say of a result, and are they right?",
+      "leads": "The remark in its own words, large on orchid, with the face it is about and at the foot whose words they are; gripping into it on lime the one question whether it is right",
+      "why": "Every remark was a stack of eight grey lines with two marks, and its answer a button among them that opened three choices behind one another. The first that waits for this reader leads, the question is asked where the words stand with what yes and no lead to under each, the sheet goes on from that answer with all choices in sight, and the others are rows named by their own words that open on what came of them. The state is one pick between the pair and the rows"
     },
     "seen": {
       "by": "mw1",
@@ -52,6 +78,35 @@
         "words": "The day first, then version and who asked, the result as a word",
         "looked": "seen under employee 5 in the wide window"
       }
+    }
+  },
+  "phone:LessonScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What was advised, what came of it, and what do we do differently from now on?",
+      "leads": "The difference with before, expected and came as three bars under it, or the advice in large words where nobody measured; gripping into it where the lesson stands and its next step",
+      "why": "Seven boxes of one sentence each. What was decided, seen and judged is one thread, broken where nobody has answered yet, the better way stands large on teal because it is the lesson itself, and who wrote and settled it closes the page. The buttons came out of the bar at the foot to the sentence that says what comes next, on lime only for whoever can take that step"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:LessonsScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "Did the advice bring what it promised, and which lesson can I move on now?",
+      "leads": "The first lesson that was measured, by how much it came otherwise than expected, the promise hatched and what came whole on one scale; on lime the lesson this reader can review or propose, with the button",
+      "why": "Expected, came and difference were three lines of label and value for every lesson, and what could be done was only found a page deeper. The figures became two bars, the difference is the figure, the next step is taken from the list itself, and writing a new lesson stands at the foot of the list it adds to and no longer in a bar over the page"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:LessonForm": "Three steps under one black piece that grows: the name first, and from the third step on the figures are drawn against each other while they are typed"
     }
   },
   "phonepart:BooksCard": {

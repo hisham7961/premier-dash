@@ -18,6 +18,7 @@ import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
 import { useKnowledgeActs } from '../../../composables/useKnowledgeActs.js';
+import { useMayHere } from '../../../composables/useMayHere.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { KEPT_LAYERS, KINDS, STANDS } from '../../../lib/workforce/memory.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -32,6 +33,7 @@ const { dialog, add } = useKnowledgeActs(() => list.resource.load());
 const PARTS = { kept: KeptPart, known: KnownPart, preview: PreviewPart, reads: ReadsPart, terms: TermsPart };
 const ASKS = { preview: 'preview', reads: 'read_the_log' };
 const may = computed(() => list.meta.value?.may ?? []);
+const { may: mayPropose, waits } = useMayHere(list.resource, () => may.value.includes('propose'));
 const parts = computed(() => Object.keys(PARTS).filter((key) => !ASKS[key] || may.value.includes(ASKS[key])).map((value) => ({ value, label: t(`workforce.memory.parts.${value}`) })));
 const part = computed(() => (parts.value.some(({ value }) => value === filters.value.part) ? filters.value.part : 'kept'));
 
@@ -51,8 +53,8 @@ const go = (to) => router.push({ query: { ...(filters.value.office ? { office: f
 
 <template>
   <WorkforcePage :title="t('workforce.memory.pages.memory')" :subtitle="t('workforce.memory.subtitle')">
-    <template v-if="isKnown && part === 'kept' && may.includes('propose')" #actions>
-      <UiButton variant="primary" @click="add(list.meta.value)">{{ t(`workforce.memory.list.${may.includes('keep') ? 'add' : 'propose'}`) }}</UiButton>
+    <template v-if="isKnown && part === 'kept' && mayPropose" #actions>
+      <UiButton variant="primary" :disabled="waits" @click="add(list.meta.value)">{{ t(`workforce.memory.list.${may.includes('keep') ? 'add' : 'propose'}`) }}</UiButton>
     </template>
     <ResourceState v-if="!isKnown" :resource="list.resource" />
     <template v-else>
