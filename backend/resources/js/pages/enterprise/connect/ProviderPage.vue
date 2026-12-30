@@ -97,7 +97,7 @@ function begun(answer) {
               </li>
             </ul>
             <p v-for="line in forAll" :key="line" class="quiet">{{ line }}</p>
-            <p v-if="!mayConnect" class="quiet">{{ word('mayNot') }}</p>
+            <p v-if="!mayConnect" class="quiet quiet--apart">{{ word('mayNot') }}</p>
             <p v-if="connector.why" class="quiet">{{ isolateFigures(inLanguage(locale, connector.why, connector.why_ar)) }}</p>
           </Tile>
         </template>
@@ -141,6 +141,7 @@ function begun(answer) {
 .kinds__bar i { display: block; block-size: 100%; background: var(--teal-hue); border-radius: inherit; }
 .kinds__new { grid-column: 1 / -1; }
 .kinds__new, .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet--apart { margin-block-start: var(--space-4); }
 .says { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); }
 .says a { font-weight: var(--weight-name); color: inherit; text-decoration-line: underline; }
 .why { margin: 0; max-width: 60ch; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-body); }

@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36462,
-    "web_count": 33620,
+    "count": 36463,
+    "web_count": 33621,
     "handset_count": 22719,
     "keys": [
         "abc.bandCount",
@@ -5212,6 +5212,7 @@
         "enterprise.builder.pages.writing",
         "enterprise.builder.phone.done",
         "enterprise.builder.phone.onTheWeb",
+        "enterprise.builder.preview.askedAccount",
         "enterprise.builder.preview.askedNobody",
         "enterprise.builder.preview.askedOnce",
         "enterprise.builder.preview.closed",

@@ -196,7 +196,6 @@ const notesOf = (row) => [
 .else :deep(a) { display: block; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; text-underline-offset: 4px; }
 /* The sheet gives no room at its sides to what it holds. */
 .group { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-4) var(--space-5); padding: var(--space-5); }
-.group + .group { border-block-start: 1px solid var(--border); }
 .group h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .providers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .one { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); }

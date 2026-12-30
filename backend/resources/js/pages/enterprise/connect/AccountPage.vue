@@ -200,7 +200,7 @@ const parts = computed(() => PARTS.map((value) => ({ value, label: partLabel(val
         <KeyOfAnAccount v-if="next || isOver || isStorage || isQuiet" :secrets="account.secrets" :to="partAt('right')" :renew="lead ? null : renew" />
       </Gripping>
 
-      <Tile v-if="seen" :title="t('enterprise.center.steps.tryIt')" :wide="12"><PreviewResult :seen="{ ...seen.page, asked: true }" /></Tile>
+      <Tile v-if="seen" :title="t('enterprise.center.steps.tryIt')" :wide="12"><PreviewResult :seen="{ ...seen.page, asked: 'account' }" /></Tile>
       <StorageOfAnAccount :account="account.id" :life="life" :only="isStorage ? 'others' : null" @decided="told.load()" />
       <WordsNobodyKnows v-if="part === 'reading' && keepsIt && !isBeginning" :account="account.id" :is-written="account.origin === 'written'" />
 
