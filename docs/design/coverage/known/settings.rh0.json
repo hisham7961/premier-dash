@@ -149,6 +149,37 @@
       "page": "^admin\\.dataQuality$",
       "what": "\"(تحديث|Refresh)\"",
       "why": "The act that checks everything again stands beside the count of checks and is called by what it does."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": "القراءة متخلّفة|behind,? last read|It is meant to be read every|آخر تحقق|Last verified|^قيود اليومية$|^Taxes of invoices$",
+      "why": "Readings that are behind for one cause stand as one matter: every one of them is named under it with how often it is meant to be read, and how long ago and when it was looked at is said once for all of them."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": "\"(ما العمل حيالها|What to do about it)\" \\(button\\)",
+      "why": "What to do about a matter stands open in its reading under a heading of that name, so there is nothing to press for it."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": ".",
+      "after": "^(مجهولة|سليمة|تحذيرات|Unknown|Healthy|Warnings)",
+      "why": "Each state lists its matters and each matter opens its own reading, where what was looked for, what is missing, the figures it bears on and the page it is dealt with on are written; the tour opens the first of them alone. All of them were opened and held against the release before, line by line."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": "\"(تعذّر البتّ فيها|ما تعذّرت معرفته|البيانات التي يجب أن يحملها السجل|الأشهر|فترات لم تُقارن|أشهر لم يُتحقق منها|في الدفاتر|ما يوقف الإقفال|المتوقع|الفترات التي قورنت|إلى|من|Postings)\"|\"شركة خط الأرز القابضة",
+      "why": "The examples of a matter, their days and what was counted in them stand in its reading, which every row of the list opens; the tour opens the first rows alone. All were opened and held against the release before."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": "^(هي في المرآة|لا شركة مذكورة|المبالغ في ميزان المراجعة|بند قيد لم يُعثر|الأقدم|دفعة لم يُعثر|لا جواب لها|فاتورة لم يُعثر|شغّل خطوة|They are in the mirror|No company is named|The amounts are in the trial|A journal line whose|Earliest|They are counted in|A payment whose|\"What did we actually|An invoice whose|Run the companies step|Re-run the step)|\"(السطور|المبلغ|Amount|Earliest|From|To)\"",
+      "why": "In a small window a matter is a row that opens its reading over the list: there it says what the matter means, which records were found with their days and amounts, and what to do about it, in the words of the wide window."
+    },
+    {
+      "page": "^admin\\.sync$",
+      "what": "\"(الحالة|السجل التاريخي|الأخطاء|State|Errors|History|Full history)\" is no column|\"(الأخطاء|Skipped|Errors)\"$|\"قبل ساعات\"$|2026-12-28 \"مجموعة البيانات\"",
+      "why": "How a set of data stands is a mark at its name; its history, its errors and what was skipped are said where there are any, and what is the same of all rows, their age among it, is said once under the list."
     }
   ]
 }
