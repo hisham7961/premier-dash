@@ -86,8 +86,11 @@ const keys = computed(() => (props.rows[0]?.parts ?? []).map(({ key, title }, at
 @container (max-width: 68px) { .bands__part .is-middling { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
 @container (max-width: 96px) { .bands__part .is-wide { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
 @container (max-width: 132px) { .bands__part .is-widest { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
-/* What steps back keeps its name readable: only its colour fades. */
-.bands__part.is-quiet, .is-quiet i { opacity: 0.35; }
+/* What steps back keeps its name readable: only its colour fades, and a figure is not written on what is faint. */
+.bands__part.is-quiet { opacity: 0.35; }
+.bands__part.is-quiet b { visibility: hidden; }
+.bands__keys button.is-quiet { opacity: 1; }
+.is-quiet i { opacity: 0.35; }
 .bands__end { font-size: var(--type-3); font-weight: var(--weight-figure); text-align: var(--side-of-figures); white-space: nowrap; }
 .bands__none { grid-column: 2 / -1; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 @container (max-width: 560px) {

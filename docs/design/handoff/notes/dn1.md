@@ -38,20 +38,28 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). The front page, integrations, data,
 - Seen: all four centres Arabic light 1440, a part English dark 1440, Arabic 390, six views at 1920 and at 768; the dialogs to propose weights, put off, approve and turn off, Arabic light 1440 and English dark 390. By the test alone: closing an alert (the invented matters end elsewhere).
 - 0388b569 and 8f264237 are read: most of what they name stands on another view of the walk. The sentence of a table that its bands tell whole was truly gone and is back. No reasons are written for the rest, so they stay open.
 
+## Sent back and mended (30 December, fifth hand)
+- `lib/enterprise/asSaid.js` turns the codes the server keeps for named views (returns, delivery, campaigns, claims, funnel, gateways, today, holdups) into words of the client and leaves out the code behind the name of a connected system. PHP is not touched; a code nobody has a word for stays as it was sent.
+- A view of no days never sends its reader to other days: it says what is not there yet and where it is made (`ViewPage.vue`, `BEGINS`). Failed, offline and refused stand on the piece the answer would lead on (`NoAnswer.vue`, `again`).
+- `within` in `matters.js` draws a figure inside the block of the figure it lies in (marketing.budget); `begins` lets a line of days to come begin at today (treasury.ahead). Both are held in `composition.test.mjs`.
+- The dialog that closes a matter was opened on `guard.incident-38`: only what the guardians found alone can be closed here.
+- The phone asks for files and what-if runs with the companies in the address; the design branch had the same mend, and that one stands.
+- In bands (`PartBands.vue`) what steps back when a colour is pressed hides its figure and keeps its name readable.
+- Reasons are written against 52664863436, 52676547704 and the parts of 52680241499 that had come (front page, data, technology); every one was looked up on the page first. What the walk found behind "a row" stands under the address the row leads to.
+
 ## Weak still
-- Names of systems end with a code of the server ("Dalil Ads example, invented_ads"): the sentence is written by the server.
+- English plurals of the server ("1 days late", "0 of 1 orders") are written in `backend/lang/en`.
 - commerce.leaks: nothing is missing in the invented business, so the page is four times nought; how it stands with something missing was not seen.
 - "How it was worked out" and "What this does not know" stand behind the button of the coverage; no walk presses it on every view.
-- Shared drawings with sizes that are no tokens: Course (corner 1.5) and CompareTable (5), marks and a share of the width.
 - `components/marks/marks.test.mjs` fails for GateLine, a mark of the guardrails (legal) that is not held there yet. Not this piece.
 
 ## Judged (30 December): front page, integrations, data, marketing, commerce, settings
 - All 43 views seen Arabic light 1440 beside the release before; English dark 1440, Arabic phone, four dialogs, the reader of one area and the one without the right in part. 28 lines of the center and 24 shared lines have a judge.
 - Mended by the judge: `runs` in `lib/bilingual.js` (a sentence that begins with an English name runs with its reader), the report opens with the gravest by name, rows that say the same are named once, countries by name, one hue for one cost, the block with a picture takes the tallest place, `isFirst` with `days` in `matters.js`.
-- Open: no `why` yet for about 60 parts these pages draw (`mine.mjs dn1 --words`, then `line.mjs … dn1 --same`, and the judge's words stay); four register lines say what the views no longer show (commerce.agreements, commerce.catalogue, data.report_made, tower.report); the proof of integrations has 231 differences without a reason and of data 14.
+- Open then, written since: no `why` yet for about 60 parts these pages draw (`mine.mjs dn1 --words`, then `line.mjs … dn1 --same`, and the judge's words stay); four register lines say what the views no longer show (commerce.agreements, commerce.catalogue, data.report_made, tower.report); the proof of integrations has 231 differences without a reason and of data 14.
 
 ## Judged (30 December): treasury, supply, technology, excellence, weights, alert, request
 - All 58 views seen in Arabic light at 1440 beside the release before; English dark at 1440, the phone, loading, failed, offline and forbidden in part. The seven pages, four dialogs and forms among them, have a judge.
 - Mended by the judge: rows are named by what tells them apart; two or three matters are read from afar; what is over is no call for a hand; the act of a matter stands on the lime; bands take the ink of their colour; a file of a view is asked for with its companies in the address (before, no view of the centre could make one).
 - Not seen: the dialog that closes a matter (none of the invented matters can be closed here) and a finished file of a view (the policy that holds files while the books are incomplete stands in the invented business).
-- Open on the server: codes shown as they are kept in supply.returns and supply.delivery; three sentences alike on three views of excellence; treasury.ahead begins its weekly line without today. The phone sends the companies of a file in the body still.
+- Open on the server: codes shown as they are kept in supply.returns and supply.delivery; three sentences alike on three views of excellence; treasury.ahead begins its weekly line without today.
