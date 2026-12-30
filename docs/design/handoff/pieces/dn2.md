@@ -22,3 +22,4 @@ What was seen of these pages since (30 December):
 - The first block stands low on `cases` (297 px from the top at 1440) and `events` (259); most pages of the centre begin at about 200. What a page is for stands behind the mark at the end of the row of pages (`purpose` of `PageHeader`), its filters and views in the bar.
 - `enterprise/messages` with nothing written says it twice, `money` says it inside the tile of its search: on the first day one of them speaks for the page (SYSTEM.md, "All there is on a page").
 - A page of many drawings paints its first window first: what stands under it goes into `layout/Later`, and the first question it asks the server is the one its lead waits for.
+- The window that drops a writing (`connector.writing`, `drop`) does not say which: `about` of the dialog takes its name, as every window that ends or removes something does.

@@ -66,14 +66,18 @@ const about = (row) => together([
     row.fine_of && (row.fine_of.withheld ? t('legal.compliance.cost.fineWithheld') : t('legal.compliance.cost.fineOf', { risk: said(row.fine_of, locale.value, 'title') })),
 ], locale.value);
 
+/** What was paid for, in the words it was written down with, or its kind where nobody wrote any. */
+const nameOf = (row) => said(row, locale.value, 'description') || wordFor(meta.value.categories ?? [], row.category, locale.value);
 const write = (row = null) => props.actions.ask({
     title: t(row ? 'legal.compliance.cost.revise' : 'legal.compliance.cost.add'),
+    about: row && nameOf(row),
     fields: costFields(t, meta.value),
     held: row ? costHeld(row) : [],
     save: (values) => (row ? api.reviseCost(props.entity, row.id, costPayload(values)) : api.addCost(props.entity, costPayload(values))),
 });
 const remove = (row) => props.actions.ask({
     title: t('legal.compliance.cost.remove'),
+    about: nameOf(row),
     note: t('legal.compliance.cost.removeNote'),
     fields: [],
     save: () => api.removeCost(props.entity, row.id),

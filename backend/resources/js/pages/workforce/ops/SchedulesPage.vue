@@ -6,6 +6,7 @@ import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import ComingPart from '../../../components/workforce/ops/ComingPart.vue';
 import FitsPart from '../../../components/workforce/ops/FitsPart.vue';
 import HeardPart from '../../../components/workforce/ops/HeardPart.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import ScheduleForm from '../../../components/workforce/ops/ScheduleForm.vue';
 import ScheduleRow from '../../../components/workforce/ops/ScheduleRow.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
@@ -55,7 +56,8 @@ const { opening } = acts.dialog;
     <ComingPart v-if="tab === 'coming'" />
     <HeardPart v-else-if="tab === 'heard'" />
     <template v-else>
-      <WorkforceRegion quiet :title="t('workforce.ops.pages.schedules')" :resource="resource" :rows="6" :is-empty="({ data }) => data.length === 0" :empty="filters.state ? word('noneOfThese') : `${word('none')} ${word('noneSays')}`">
+      <NothingYet v-if="list.isFirst.value" leads shape="days" :text="word('none')" :means="word('noneSays')" />
+      <WorkforceRegion v-else quiet :title="t('workforce.ops.pages.schedules')" :resource="resource" :rows="6" :is-empty="({ data }) => data.length === 0" :empty="filters.state ? word('noneOfThese') : `${word('none')} ${word('noneSays')}`">
         <template #empty>
           <UiButton v-if="filters.state" size="sm" @click="set({ state: null })">{{ word('showAll') }}</UiButton>
           <UiButton v-else-if="may('add')" size="sm" @click="acts.add()">{{ word('add') }}</UiButton>

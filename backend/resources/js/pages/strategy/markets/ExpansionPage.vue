@@ -48,6 +48,8 @@ const compared = useStrategyList((ask, { among, ...params }) => ask('/market-com
 const { filters, set, clear, isNarrowed } = compared;
 const answer = computed(() => compared.resource.data.value?.data ?? null);
 const papers = useStrategyList((ask, params) => ask('/market-entries', params), ['state'], { under: 'papers' });
+/** No market is known: a comparison and a paper both begin with one. */
+const isBare = computed(() => answer.value !== null && ranked.value.length === 0 && !isNarrowed.value);
 const dialog = useDialog((made) => (made?.data?.id ? router.push(`/strategy/expansion/${made.data.id}`) : papers.resource.load()));
 
 /** Those with a place first, in their order; the others as they came. */
@@ -93,7 +95,7 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
       <UiButton v-if="mayPrepare" variant="primary" :disabled="choices.resource.data.value === null" @click="write">{{ word('write') }}</UiButton>
     </template>
 
-    <FilterBar :hidden="narrowed">
+    <FilterBar v-if="!isBare" :hidden="narrowed">
       <UiField :label="word('forOffer')" for-id="exp-offer"><UiSelect id="exp-offer" :options="[{ value: '', label: word('anyOffer') }, ...choices.offers.value]" :model-value="filters.offer" @update:model-value="set({ offer: $event })" /></UiField>
       <UiField :label="t('strategy.markets.ranking.relation')" for-id="exp-relation"><UiSelect id="exp-relation" :options="[any, ...choices.options('relations')]" :model-value="filters.relation" @update:model-value="set({ relation: $event })" /></UiField>
       <template #more>
@@ -105,6 +107,7 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
     </FilterBar>
     <ResourceState :resource="compared.resource" :rows="8">
       <MarketRanking v-if="ranked.length > 0" :markets="ranked" :day="answer.on" :notes="notes" />
+      <NothingYet v-else-if="isBare" shape="matrix" :text="word('none')" :means="papers.isFirst.value ? word('noPapers') : null"><OpenableLink class="way" to="/strategy/markets">{{ word('allMarkets') }}</OpenableLink></NothingYet>
       <CenterRegion v-else :title="word('ranking')">
         <NothingYet :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
           <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton>
@@ -122,7 +125,7 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
       <RawBeside :markets="beside" :currency="answer.currency" />
     </CenterRegion>
 
-    <CenterRegion :title="word('papers')" :subtitle="word('papersNote')" :resource="papers.resource">
+    <CenterRegion v-if="!isBare || !papers.isFirst.value" :title="word('papers')" :subtitle="word('papersNote')" :resource="papers.resource">
       <template #actions><UiField :label="t('strategy.markets.entries.state')" for-id="exp-state"><UiSelect id="exp-state" :options="[any, ...choices.options('entry_states')]" :model-value="papers.filters.value.state" @update:model-value="papers.set({ state: $event })" /></UiField></template>
       <MarketEntryList v-if="papers.rows.value.length > 0" :entries="papers.rows.value" />
       <NothingYet v-else :text="papers.isNarrowed.value ? t('strategy.parts.region.narrowed') : word('noPapers')"><UiButton v-if="mayPrepare && !papers.isNarrowed.value" size="sm" :disabled="choices.resource.data.value === null" @click="write">{{ word('write') }}</UiButton></NothingYet>

@@ -51,7 +51,7 @@ const grid = useTellApart(columns, rows, { keep: ['what', 'severity'] });
 
 <template>
   <StrategyPage :title="t('strategy.office.pages.briefings')" :subtitle="word('subtitle')">
-    <template #actions><WriteBrief @written="resource.load(); countAgain()" /></template>
+    <template #actions><WriteBrief :leads="list.isFirst.value" @written="resource.load(); countAgain()" /></template>
     <CenterRegister :label="word('list')" :list="list" :notes="grid.notes" :lenses="lenses" :exception="waiting" :on="filters.kind || 'all'" @lens="narrow">
       <template #bar>
         <FilterBar :hidden="[filters.from, filters.to].filter(Boolean).length">
@@ -62,7 +62,7 @@ const grid = useTellApart(columns, rows, { keep: ['what', 'severity'] });
           </template>
         </FilterBar>
       </template>
-      <NothingYet v-if="rows.length === 0" :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
+      <NothingYet v-if="rows.length === 0"  shape="paper" :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')" :means="isNarrowed ? null : word('noneMeans')">
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ word('showAll') }}</UiButton>
       </NothingYet>
       <DataTable v-else :columns="grid.columns" :rows="rows" :row-to="(row) => briefAt(row.id)">
@@ -71,7 +71,7 @@ const grid = useTellApart(columns, rows, { keep: ['what', 'severity'] });
         <template #cell-taken="{ row }"><bdi :class="{ 'sr-only': grid.isQuiet(row, 'taken') }">{{ row.taken }}</bdi></template>
       </DataTable>
     </CenterRegister>
-    <SentToMe />
+    <SentToMe v-if="!list.isFirst.value" />
   </StrategyPage>
 </template>
 

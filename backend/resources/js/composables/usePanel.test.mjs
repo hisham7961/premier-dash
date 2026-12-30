@@ -34,3 +34,20 @@ test('what stands under the first screen is asked for once that has its answer, 
     assert.deepEqual(await panelsAsked(NOT_YET), first);
     assert.deepEqual(await panelsAsked(refuses), [...first, ...under].sort());
 });
+
+test('the figure that leads a page is the first thing the page asks for, and a question of what stands under it waits as a panel does', async () => {
+    const refuses = () => new Response('{}', { status: 500 });
+    const asks = async (path, answers) => {
+        const page = await openPage(path, { answers, otherwise: refuses });
+        const all = page.asked.map(({ method, path: at }) => `${method} ${at}`).filter((one) => one !== 'GET /auth/me');
+        page.close();
+
+        return all;
+    };
+
+    assert.equal((await asks('/finance', { '/finance': NOT_YET }))[0], 'GET /finance');
+    const waits = await asks('/', { '/dashboard': NOT_YET });
+    assert.deepEqual(waits.slice(0, 2), ['GET /dashboard', 'GET /insights']);
+    assert.ok(!waits.includes('POST /analytics/query'));
+    assert.ok((await asks('/', { '/dashboard': refuses })).includes('POST /analytics/query'));
+});

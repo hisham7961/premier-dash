@@ -4,32 +4,37 @@
 
 Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
 
-## Where it stands (30 December 2026, 06:00 UTC)
+## Where it stands (30 December 2026, 11:00 UTC)
 
 The whole pipeline ran green over `cb296e5b` (run 52623336772, all fifteen jobs) and, as a milestone, over `ef80424a` (run
 52657638921: two small things it named are put right and proven since). Nothing is in `main` and nothing is deployed.
-Every new head has all tests of the web and of the app run over it on GitHub (`set/whole.py`).
+Every new head has all tests of the web and of the app run over it on GitHub (`set/whole.py`), and no name of a test of the
+release before is gone (`python3 tools/release/tests_gone.py`).
 
-What was settled since for every page at once, and is told in `../SYSTEM.md` ("Head", the openings of a register) and `BRIEF.md`:
-the company, the kept views, the state of the data, what the page is for and its acts have their places in the command bar, so
-at most one row stands between the bar and the first figure; the way back, what is told of a record and what can be done on it
-stand on one line; a register with nothing to draw has its count and its filters on one low black piece (`opening="band"`);
-the corner of a record's head is as tall as what it says.
+What was settled since for every page at once, and is told in `../SYSTEM.md` ("Head", the openings of a register, "All there is on
+a page") and `BRIEF.md`:
+- the company, the kept views, the state of the data, what the page is for and its acts have their places in the command bar, so
+  at most one row stands between the bar and the first figure; the way back, what is told of a record and what can be done on it
+  stand on one line;
+- a register with nothing to draw has its count and its filters on one low black piece (`opening="band"`), and the corner of a
+  record's head is as tall as what it says;
+- where nothing is written yet, one sentence and the first act have the window, over an outline of what will stand there;
+- a page lays out its first window first, and asks first for the figure its lead waits for (`layout/Later`, `useResource` with
+  `immediate`, `after` of `usePanel`, `useQuestion`, `useRiver`);
+- a window that ends, removes or settles something says on what (`about`).
 
 | Piece | Pages | Stands |
 |---|---|---|
 | foundation (frame, drawings, registers, forms, office, phone kit) | | finished; what the judges name for all pages is mended in it as it comes |
-| `df0` finance, group, treasury | 22 | finished, judged |
-| `dl3` companies, papers, contracts | 23 | finished, judged twice; about eleven pages want their last proof |
-| `dw1` academy, studio, skills, rooms | 24 | finished, judged twice; the last proof of `workforce.rooms.arrange` is to be read |
-| `dl1` taxes and filings, `dl2` rules, controls, what would happen if | 29, 32 | finished and judged; what the judge sent back is being mended |
-| `ds1` brands, rivals, presence | 28 | mended after its judge, before the second judge |
-| `dc0` dashboard tools, closing, audit; `dn1` nine enterprise areas | 20, 13 | being finished; `notes/dc0.md`, `notes/dn1.md` |
-| `ma0` phone, everyday screens | 32 | finished, before its judge |
-| `ds0` front rooms of the strategy | | judged: six pages are being laid out anew |
-| `dl0` front rooms of the law | | before its judge |
-| `dw0` `dt0` `de0` `dg0` | | the look of the foundation; to be judged against `../SYSTEM.md`; `notes/KEY.md` says what is known already |
-| `dl4` `ds2` `dw2` `dn2` `dn3` `dp0`, `mb0` `mc0` `ml0`-`ml4` `ms0`-`ms2` `mw0`-`mw2` `mn0` `mn1` | | not begun; `pieces/KEY.md` |
+| `df0` `dl1` `dl2` `dl3` `dc0` `ds1` `dw1` `dn1` `dt0` `de0` | 22 29 32 23 20 28 24 13 | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
+| `ma0` the app's everyday screens | 32 | finished, judged, closed; the phone kit it settled is told in `../PHONE.md` |
+| `dl0` front rooms of the law | | mended after its judge, before the second judge |
+| `ds0` front rooms of the strategy | | with its second judge |
+| `dw0` front rooms of the workforce | | with its judges: work, meetings and results are passed, the people and the office are being looked at |
+| `dg0` sales, customers, stock, purchases, plans | | twenty pages passed; the question "what if" is being built once more |
+| `dp0` what all pages share, papers and letters | | being built: the first day of every page stands, then the shared parts, the drawings, the papers |
+| `dl4` products, borders, advisers; `ds2` markets, partners, the group; `dn2` what is connected | 27 27 | being built |
+| `dw2` `dn3`, `mb0` `mc0` `ml0`-`ml4` `ms0`-`ms2` `mw0`-`mw2` `mn0` `mn1` | | not begun; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
 
 `notes/KEY.md` is what each of them wrote down as they worked: what stands, what is left, what was settled, and how they look
 at a page quickly. Whoever takes a piece up reads it first, and keeps it current. `node set/mine.mjs KEY` (from the root of a
@@ -44,7 +49,7 @@ made from; `tmp/design/pairs/proof.json` and `tmp/design/away/proof.json` name i
 it is there.
 
 **What to do next, in this order**
-1. Take up what is open in the table above, each in a tree of its own (`set/mkdesign.sh KEY`), from `notes/KEY.md`; have every piece judged by somebody who did not build it (`JUDGE.md`); then begin the others (`START.md`, `pieces/KEY.md`), the web of a centre before its phone. At most eight at once. `set/wave.py` writes the workflow for the pieces and lanes it is given; `set/design-wave.js` is what it writes from: build, judge, mend, judge again, finish, each in a short part with a context of its own.
+1. Take up what is open in the table above, each in a tree of its own (`set/fresh.sh KEY`), from `notes/KEY.md`; have every piece judged by somebody who did not build it (`JUDGE.md`); then begin the others (`START.md`, `pieces/KEY.md`), the web of a centre before its phone. At most eight at once. `set/wave.py` writes the workflow for the pieces and lanes it is given; `set/design-wave.js` is what it writes from: build, judge, mend, judge again, finish, each in a short part with a context of its own.
 2. Run the whole pipeline again after a wave and mend what it names:
    `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`
 3. "After the pieces" below. The owner looks and approves before anything goes into `main`; deploying needs the owner's own word.

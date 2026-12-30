@@ -38,7 +38,7 @@ const hasSteps = computed(() => !isOver.value && (props.order.steps_known > 0 ||
     <template #under>
       <OpenableName v-if="!own && order.who" :to="order.who.to ?? null"><bdi>{{ of(order.who, 'name') }}</bdi></OpenableName>
       <bdi v-if="!own && order.who && of(order.who, 'title')">{{ of(order.who, 'title') }}</bdi>
-      <span v-else-if="!own">{{ t('workforce.parts.nobody') }}</span>
+      <span v-if="!own && !order.who">{{ t('workforce.parts.nobody') }}</span>
       <span v-if="order.from">{{ order.from }}</span>
       <DueDay v-if="order.due" :on="order.due" :late="order.is_overdue" />
       <StatusChip v-if="isMarked" :tone="order.priority === 'urgent' ? 'danger' : 'warning'" :label="t(`workforce.parts.priority.${order.priority}`)" />
