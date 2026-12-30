@@ -25,7 +25,7 @@ const props = defineProps({
 
 const narrow = useNarrow();
 const isTaken = computed(() => props.begins && actsAt.value !== null);
-const to = computed(() => (isTaken.value ? actsAt.value : narrow.value && ['scope', 'kept'].includes(props.place) ? '#row-scope' : `#bar-${props.place}`));
+const to = computed(() => (isTaken.value ? actsAt.value : `#${narrow.value && ['scope', 'kept'].includes(props.place) ? 'row' : 'bar'}-${props.place}`));
 const stays = computed(() => narrow.value && props.place === 'acts' && !isTaken.value);
 </script>
 

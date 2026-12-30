@@ -10,6 +10,7 @@ for (const one of list) { if (!one.why || one.why.length < 12) throw new Error(`
 let text = existsSync(file) ? readFileSync(file, 'utf8') : `{\n  "${part}": [\n  ]\n}\n`;
 const there = JSON.parse(text); let step = /^( +)"/m.exec(text)?.[1] ?? '  ';
 if (!there[part]) text = text.replace(/\s*\}\s*$/, `${Object.keys(there).length ? ',' : ''}\n${step}"${part}": [\n${step}]\n}\n`);
+text = text.replace(new RegExp(`^(${step}"${part}": \\[) *\\]`, 'm'), `$1\n${step}]`); // a list with nothing in it stands on one line, and is opened first
 const at = text.search(new RegExp(`^${step}"${part}": \\[`, 'm')); if (at < 0) throw new Error(`"${part}" does not stand on a line of its own in ${file}`);
 const end = at + /^( *)\](,?)\s*$/m.exec(text.slice(at + 1)).index + 1; // the bracket that closes the list stands alone on its line
 const known = new Set((there[part] ?? []).map((one) => JSON.stringify(one))), fresh = list.filter((one) => !known.has(JSON.stringify(one)));
