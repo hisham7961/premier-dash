@@ -10,6 +10,30 @@ import { IN_NO_TABLE, isOffered, opensPart } from '../lib/pages.js';
 import { useAuthStore } from '../stores/auth.js';
 import { canFollow } from '../stores/filters.js';
 
+/** As many addresses as are kept at once: the rows of a long day at the lists, and then all are looked for anew. */
+const MOST = 4000;
+const pages = new WeakMap();
+/**
+ * The page an address leads to, which is the same for as long as the window is open, and is looked for among all of them: a menu of three
+ * hundred ways asks at every page that is turned. Whom the page is open to is asked anew each time.
+ */
+function pageAt(router, address) {
+    const look = () => {
+        const found = router.resolve(address);
+        // An address that was moved is as open as the page it leads to.
+        const moved = found.matched.at(-1)?.redirect;
+
+        return moved ? router.resolve(moved) : found;
+    };
+    if (typeof address !== 'string') return look();
+    if (!pages.has(router)) pages.set(router, new Map());
+    const known = pages.get(router);
+    if (known.size > MOST) known.clear();
+    if (!known.has(address)) known.set(address, look());
+
+    return known.get(address);
+}
+
 export function useOpenable() {
     const router = useRouter();
     const auth = useAuthStore();
@@ -28,10 +52,7 @@ export function useOpenable() {
      */
     return (address, part = null) => {
         if (typeof address === 'string' ? !/^\/(?!\/)/.test(address) : !address) return null;
-        const found = router.resolve(address);
-        // An address that was moved is as open as the page it leads to.
-        const moved = found.matched.at(-1)?.redirect;
-        const page = moved ? router.resolve(moved) : found;
+        const page = pageAt(router, address);
         if (page.name === 'not-found') return null;
         // A figure of companies this reader cannot bring into view is on no page of theirs.
         if (page.name === 'finance' && !canFollow(page.query.companies, auth.companies, auth.mayCombine)) return null;

@@ -14,6 +14,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { useResource } from './useResource.js';
 import { formatBucket, formatDate } from '../lib/format.js';
 import { inLocale } from '../lib/bilingual.js';
+import { daysIn } from '../lib/intl.js';
 import { today } from '../lib/legalRisk.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -62,7 +63,7 @@ export const nameOf = (bucket, grain, locale) => (grain === 'hour' ? hourOf(buck
 export function shortOf(bucket, grain, language) {
     if (grain === 'hour') return hourOf(bucket);
     const at = new Date(`${dayOf(bucket)}T12:00:00Z`);
-    if (grain === 'month') return new Intl.DateTimeFormat(language === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { month: language === 'ar' ? 'long' : 'short', timeZone: 'UTC' }).format(at);
+    if (grain === 'month') return daysIn(language === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { month: language === 'ar' ? 'long' : 'short', timeZone: 'UTC' }).format(at);
 
-    return new Intl.DateTimeFormat(language === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(at);
+    return daysIn(language === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(at);
 }
