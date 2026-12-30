@@ -15,6 +15,8 @@ const props = defineProps({
     /** The catalogue as the server sends it: `[{ group, permissions: [{ key, … }] }]`. */
     groups: { type: Array, required: true },
     nameOf: { type: Function, required: true },
+    /** Under the table of roles it has the whole width: who holds it and what is sensitive stand beside the rest. */
+    wide: { type: Boolean, default: false },
 });
 defineEmits(['edit', 'remove']);
 
@@ -37,38 +39,43 @@ const parts = computed(() => props.groups
 </script>
 
 <template>
-  <div class="role">
-    <RecordHead :level="2" :kind="role.is_system ? t('admin.roles.system') : t('admin.roles.own')" :name="nameOf(role.key, role)" :under="role.key" :figure-label="t('admin.roles.members')">
-      <template #figure><span class="num">{{ n(role.user_count) }}</span></template>
-    </RecordHead>
+  <div class="role" :class="{ 'role--wide': wide }" role="group" :aria-label="nameOf(role.key, role)">
+    <div class="role__who">
+      <RecordHead :level="2" :kind="role.is_system ? t('admin.roles.system') : t('admin.roles.own')" :name="nameOf(role.key, role)" :under="role.key" :figure-label="t('admin.roles.members')">
+        <template #figure><span class="num">{{ n(role.user_count) }}</span></template>
+      </RecordHead>
 
-    <p v-if="role.is_owner_role" class="role__quiet">{{ t('admin.roles.immutable') }}</p>
-    <p v-else-if="role.description" class="role__quiet" dir="auto">{{ role.description }}</p>
+      <p v-if="role.is_owner_role" class="role__quiet">{{ t('admin.roles.immutable') }}</p>
+      <p v-else-if="role.description" class="role__quiet" dir="auto">{{ role.description }}</p>
 
-    <section v-if="sensitive.length > 0" class="role__sensitive">
-      <h3>{{ t('admin.roles.sensitive') }}</h3>
-      <p>{{ listed(sensitive) }}</p>
-    </section>
+      <section v-if="sensitive.length > 0" class="role__sensitive">
+        <h3>{{ t('admin.roles.sensitive') }}</h3>
+        <p>{{ listed(sensitive) }}</p>
+      </section>
+
+      <div v-if="!role.is_owner_role || !role.is_system" class="role__acts">
+        <UiButton v-if="!role.is_owner_role" @click="$emit('edit')">{{ t('app.edit') }}</UiButton>
+        <UiButton v-if="!role.is_system" variant="danger-quiet" @click="$emit('remove')">{{ t('app.delete') }}</UiButton>
+      </div>
+    </div>
 
     <!-- An owner is not held to a list, so an empty one is not read as nothing. -->
-    <section v-if="role.is_owner_role">
+    <section v-if="role.is_owner_role" class="role__what">
       <h3>{{ t('permissions.ownerTitle') }}</h3>
       <p class="role__quiet">{{ t('permissions.ownerBody') }}</p>
     </section>
-    <section v-else>
+    <section v-else class="role__what">
       <h3>{{ tn('admin.roles.holds', role.permissions.length) }}</h3>
       <FactList :facts="parts" />
     </section>
-
-    <div v-if="!role.is_owner_role || !role.is_system" class="role__acts">
-      <UiButton v-if="!role.is_owner_role" @click="$emit('edit')">{{ t('app.edit') }}</UiButton>
-      <UiButton v-if="!role.is_system" variant="danger-quiet" @click="$emit('remove')">{{ t('app.delete') }}</UiButton>
-    </div>
   </div>
 </template>
 
 <style scoped>
-.role { display: grid; gap: var(--space-5); }
+.role, .role__who { display: grid; gap: var(--space-5); align-content: start; min-width: 0; }
+.role--wide { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: var(--frame-gap); align-items: start; }
+.role--wide .role__what { min-width: 0; padding: var(--space-5); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
+.role--wide .role__who > :not(:first-child) { margin-inline: var(--space-4); }
 .role__quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .role h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: 500; }
 .role__sensitive p { margin: 0; line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }

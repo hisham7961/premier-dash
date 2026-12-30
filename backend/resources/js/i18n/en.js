@@ -15001,6 +15001,7 @@ export default {
         foundOn: 'Found {at}',
     },
     recovery: {
+        worksFrom: 'Opens from',
         gate: {
             usual: 'One person opens it',
             longer: 'A second person has to agree',
@@ -15068,6 +15069,7 @@ export default {
             number: 'Six digits to tell them by voice',
         },
         one: {
+            nextStep: 'The next step',
             title: 'Recovery of {name}',
             back: 'All recoveries',
             notHere: 'This recovery is not here',
@@ -15117,7 +15119,7 @@ export default {
     admin: {
         title: 'Administration',
         users: {
-            inviteSays: 'You choose what they may do and which companies they read.',
+            usualRole: 'Role: {role}, unless another stands beside the name.',
             showThem: 'Show them',
             title: 'Users',
             name: 'Name',
@@ -15216,7 +15218,6 @@ export default {
         companies: {
             warehouses: { one: 'one warehouse', other: '{n} warehouses' },
             currencies: 'The money of the books',
-            fromOdoo: 'They come from Odoo, and nothing is written back to it.',
             lastRead: 'Last read',
             title: 'Companies',
             name: 'Name from Odoo',

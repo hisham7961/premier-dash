@@ -3,8 +3,8 @@
  * My account: what it takes to open it, who is signed in as me, and then what is changed once a year.
  *
  * What opens it leads, because it is the one thing on the page that decides how safe the rest is, with its own drawing. Whose it is
- * grips into it, and the two things it stands on beside that, the password and the devices, are under it. How it looks is chosen by
- * looking at it.
+ * grips into it, and under that stand the password and the other accounts that open this one. Who is signed in is one piece: how many,
+ * a bead for each, and the browsers by name beside them. How it looks is chosen by looking at it.
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -26,7 +26,7 @@ import { useResource } from '../composables/useResource.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDateTime, formatList } from '../lib/format.js';
+import { formatDateTime, formatList, formatNumber } from '../lib/format.js';
 import { amongOthers, asWritten, inLocale } from '../lib/bilingual.js';
 
 const auth = useAuthStore();
@@ -71,6 +71,9 @@ const { busy, refusals, run, forget } = useAct();
 const ending = ref(null);
 const leaving = ref(false);
 const removing = ref(null);
+
+/** Of a hundred sign-ins under one name, which one: when it began and when it was last used. */
+const whenOf = (one) => (one ? [[t('settings.created'), one.created_at], [t('settings.lastUsed'), one.last_used_at]].filter(([, at]) => at).map(([name, at]) => `${name}: ${formatDateTime(at, locale.value)}`) : []);
 
 function askToEnd(session) {
     forget();
@@ -131,7 +134,7 @@ if (!auth.isFromOutside) onMounted(identities.load);
     <PageBody>
         <PageHeader :title="t('settings.title')" />
 
-        <Gripping form="step" :rows="[250, 210]">
+        <Gripping form="step" :rows="auth.isFromOutside ? [330, 120] : [230, 230]" stacked>
             <template #lead="{ grips }"><SecondFactor :grips="grips" /></template>
             <template #beside="{ grips }">
                 <Tile hue="orchid" :title="t('settings.profile')" :grips="grips">
@@ -143,53 +146,53 @@ if (!auth.isFromOutside) onMounted(identities.load);
                     <FactList class="person__facts" :facts="profile" />
                 </Tile>
             </template>
-            <Tile :title="t('settings.sessions')" icon="display" tint="teal" :loading="!sessions.data.value && !sessions.blocked.value">
-                <StateBlock v-if="sessions.blocked.value" depth="line" :state="sessions.state.value" />
-                <template v-else>
-                    <p class="held">{{ sessionRows.length }}</p>
-                    <p class="beads" :class="{ 'beads--many': beads.length > 60 }" aria-hidden="true"><i v-for="(here, i) in beads" :key="i" :class="{ now: here }" /></p>
-                </template>
-            </Tile>
-            <Tile hue="petrol" :title="t('auth.password')">
-                <div class="word"><span class="word__dots" aria-hidden="true"><i v-for="n in 8" :key="n" /></span><UiButton @click="changing = true">{{ t('auth.changePassword') }}</UiButton></div>
+            <Tile hue="petrol" :title="t('auth.password')" :wide="12">
+                <template #acts><UiButton size="sm" @click="changing = true">{{ t('auth.changePassword') }}</UiButton></template>
+                <span class="word" aria-hidden="true"><i v-for="n in 8" :key="n" /></span>
+                <!-- What else opens this account stands with the password it is used in place of. -->
+                <div v-if="!auth.isFromOutside" class="others">
+                    <h3 class="others__name">{{ t('settings.federated.title') }}</h3>
+                    <p v-if="identities.error.value" class="none">{{ identities.error.value.message }}</p>
+                    <p v-else-if="identities.data.value && !identityRows.length" class="none">{{ t('settings.federated.none') }}</p>
+
+                    <ul v-else-if="identityRows.length" class="linked">
+                        <li v-for="row in identityRows" :key="row.provider">
+                            <div class="linked__what">
+                                <p class="linked__name">{{ row.label }}</p>
+                                <!-- The address the provider gave when the link was made, not a current
+                                     one, and never the provider's subject: the subject identifies this
+                                     person across every app that uses the same provider. -->
+                                <p class="quiet"><bdi v-if="row.email_at_link">{{ row.email_at_link }}</bdi><span v-else>{{ t('settings.federated.noAddress') }}</span></p>
+                                <p class="quiet datetime facts-line">
+                                    <span>{{ t('settings.federated.linkedAt') }}: {{ formatDateTime(row.linked_at, locale) }}</span>
+                                    <span v-if="row.last_used_at">{{ t('settings.lastUsed') }}: {{ formatDateTime(row.last_used_at, locale) }}</span>
+                                </p>
+                            </div>
+                            <UiButton size="sm" variant="secondary" :aria-label="t('settings.federated.removeOf', { provider: row.label })" @click="askToRemove(row)">
+                                {{ t('settings.federated.remove') }}
+                            </UiButton>
+                        </li>
+                    </ul>
+                    <p class="quiet">{{ t('settings.federated.hint') }}</p>
+                </div>
             </Tile>
         </Gripping>
 
         <div class="rest">
-            <Tile :title="t('settings.display')" :wide="7"><WordsAndTheme /></Tile>
-            <div class="rest__side">
-            <Tile v-if="!auth.isFromOutside" :title="t('settings.federated.title')" :wide="5">
-                <p class="quiet">{{ t('settings.federated.hint') }}</p>
-                <p v-if="identities.error.value" class="none">{{ identities.error.value.message }}</p>
-                <p v-else-if="identities.data.value && !identityRows.length" class="none">{{ t('settings.federated.none') }}</p>
-
-                <ul v-else-if="identityRows.length" class="linked">
-                    <li v-for="row in identityRows" :key="row.provider">
-                        <div class="linked__what">
-                            <p class="linked__name">{{ row.label }}</p>
-                            <!-- The address the provider gave when the link was made, not a current
-                                 one, and never the provider's subject: the subject identifies this
-                                 person across every app that uses the same provider. -->
-                            <p class="quiet"><bdi v-if="row.email_at_link">{{ row.email_at_link }}</bdi><span v-else>{{ t('settings.federated.noAddress') }}</span></p>
-                            <p class="quiet datetime facts-line">
-                                <span>{{ t('settings.federated.linkedAt') }}: {{ formatDateTime(row.linked_at, locale) }}</span>
-                                <span v-if="row.last_used_at">{{ t('settings.lastUsed') }}: {{ formatDateTime(row.last_used_at, locale) }}</span>
-                            </p>
-                        </div>
-                        <UiButton size="sm" variant="danger-quiet" :aria-label="t('settings.federated.removeOf', { provider: row.label })" @click="askToRemove(row)">
-                            {{ t('settings.federated.remove') }}
-                        </UiButton>
-                    </li>
-                </ul>
+            <!-- How many, and which: one matter, and the act that ends them all beside it. -->
+            <Tile :title="t('settings.sessions')" :wide="7">
+                <template v-if="sessionRows.length" #acts><UiButton size="sm" variant="danger-quiet" @click="askToLeave">{{ t('settings.revokeAll') }}</UiButton></template>
+                <StateBlock v-if="sessions.blocked.value" depth="line" :state="sessions.state.value" @retry="sessions.load" />
+                <StateBlock v-else-if="!sessions.data.value" state="loading" :rows="3" />
+                <div v-else class="signed">
+                    <div class="signed__count">
+                        <p class="held">{{ formatNumber(sessionRows.length, { locale }) }}</p>
+                        <p class="beads" :class="{ 'beads--many': beads.length > 60 }" aria-hidden="true"><i v-for="(here, i) in beads" :key="i" :class="{ now: here }" /></p>
+                    </div>
+                    <SignedInDevices :sessions="sessionRows" @end="askToEnd" />
+                </div>
             </Tile>
-
-            <StateBlock v-if="sessions.blocked.value" class="rest__all" depth="line" :state="sessions.state.value" @retry="sessions.load" />
-            <Tile v-else :title="t('settings.sessions')" :wide="12">
-                <template #acts><UiButton size="sm" variant="danger-quiet" @click="askToLeave">{{ t('settings.revokeAll') }}</UiButton></template>
-                <StateBlock v-if="!sessions.data.value" state="loading" :rows="3" />
-                <SignedInDevices v-else :sessions="sessionRows" @end="askToEnd" />
-            </Tile>
-            </div>
+            <Tile :title="t('settings.display')" :wide="5"><WordsAndTheme /></Tile>
         </div>
 
         <footer class="about">
@@ -219,6 +222,7 @@ if (!auth.isFromOutside) onMounted(identities.load);
             size="sm"
             danger
             :title="t('settings.revokeOf', { device: ending?.name ?? '' })"
+            :about="whenOf(ending)"
             :body="t(ending?.current ? 'settings.revokeHereBody' : 'settings.revokeBody')"
             :action="t('settings.revoke')"
             :busy="busy"
@@ -252,16 +256,18 @@ if (!auth.isFromOutside) onMounted(identities.load);
 .beads--many { gap: var(--space-1); }
 .beads--many i { inline-size: 8px; block-size: 8px; }
 .beads .now { background: var(--now); outline: 2px solid var(--now); outline-offset: 2px; }
-.word { display: grid; align-content: space-between; justify-items: start; gap: var(--space-5); block-size: 100%; }
-.word__dots { display: flex; gap: var(--space-2); padding-block: var(--space-3); }
-.word__dots i { inline-size: 13px; block-size: 13px; border-radius: var(--corner-pill); background: var(--on); }
+.word { display: flex; gap: var(--space-2); padding-block: var(--space-1) var(--space-3); }
+.word i { inline-size: 13px; block-size: 13px; border-radius: var(--corner-pill); background: var(--on); }
+.others { display: grid; gap: var(--space-2); margin-block-start: auto; }
+.others p { margin: 0; }
+.others__name { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.signed { display: grid; gap: var(--space-5); align-items: start; }
+@media (min-width: 720px) { .signed { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
 .rest { display: grid; gap: var(--space-2); }
-@media (min-width: 1100px) { .rest { grid-template-columns: repeat(12, minmax(0, 1fr)); } .rest__side { grid-column: span 5; } }
-.rest__side { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.rest__side > :last-child { flex: 1; }
+@media (min-width: 1100px) { .rest { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.none { margin: var(--space-3) 0 0; font-size: var(--type-4); font-weight: var(--weight-name); }
-.linked { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.none { font-weight: var(--weight-name); }
+.linked { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .linked li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .linked__what { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
 .linked__name { margin: 0; font-weight: var(--weight-name); }

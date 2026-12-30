@@ -10,8 +10,9 @@
  * permission behavior rather than only testing stored role values."*
  *
  * What leads is how much of the platform this person has, beside the companies it counts for: a permission is half of
- * what somebody reaches, and the company grant the stronger half. Under it stand the permissions by the parts of the
- * platform, each part closed with its count; a part in which something was decided for this person says how much.
+ * what somebody reaches, and the company grant the stronger half. What is sensitive among them stands by name beside it. Under it
+ * stand the permissions by the parts of the platform: those the person has something in with their beads, and the ones that are shut to
+ * them as names alone. One permission of a hundred and fifty is found by typing its name.
  *
  *   From the role → nothing decided here; the role answers.
  *   Always allow  → a decision about this person, over the role.
@@ -37,9 +38,11 @@ import Gripping from '../../components/layout/Gripping.vue';
 import PermissionDots from '../../components/access/PermissionDots.vue';
 import CompanyGrants from '../../components/access/CompanyGrants.vue';
 import WhoDecides from '../../components/access/WhoDecides.vue';
+import FilterBar from '../../components/legal/FilterBar.vue';
 import FactList from '../../components/legal/FactList.vue';
 import NoteLine from '../../components/ui/NoteLine.vue';
 import NoteMark from '../../components/ui/NoteMark.vue';
+import SearchField from '../../components/legal/SearchField.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
@@ -174,6 +177,7 @@ const SENSITIVE = 'sensitive';
 const KEYS = [{ stands: 'open', word: 'permissions.allowed' }, { stands: 'some', word: 'permissions.byCompany.some' }, { stands: 'vain', word: 'permissions.inert' }, { stands: 'closed', word: 'permissions.notAllowed' }];
 
 const filter = ref(ALL);
+const words = ref('');
 const filterOptions = computed(() => [
     { value: ALL, label: t('permissions.filter.all') },
     { value: HELD, label: t('permissions.filter.held') },
@@ -181,7 +185,8 @@ const filterOptions = computed(() => [
     { value: SENSITIVE, label: t('permissions.filter.sensitive') },
 ]);
 
-const shown = computed(() => rows.value.filter((row) => {
+const named = (row) => words.value.trim() === '' || [row.label, row.label_ar].some((said) => said?.toLowerCase().includes(words.value.trim().toLowerCase()));
+const shown = computed(() => rows.value.filter(named).filter((row) => {
     if (filter.value === HELD) return wouldHold(row) || companiesOf(row) !== '';
     if (filter.value === DECIDED) return chosenState(row) !== INHERIT;
     if (filter.value === SENSITIVE) return row.sensitive;
@@ -200,8 +205,12 @@ const grouped = computed(() => {
 
     return [...byGroup.entries()]
         .filter(([, items]) => items.length > 0)
-        .map(([group, items]) => ({ group, items }));
+        // Shut to them: nothing in it is held, was decided or was changed here. Those stand after the others.
+        .map(([group, items]) => ({ group, items, shut: filter.value === ALL && !items.some((row) => wouldHold(row) || companiesOf(row) !== '' || chosenState(row) !== INHERIT || changed(row)) }));
 });
+const sets = computed(() => [{ key: 'theirs', of: grouped.value.filter(({ shut }) => !shut) }, { key: 'shut', of: grouped.value.filter(({ shut }) => shut) }].filter(({ of }) => of.length > 0));
+/** The sensitive ones they hold, by name: that is what most people come here to ask. */
+const grave = computed(() => rows.value.filter((row) => row.sensitive && wouldHold(row)).map(nameOf));
 
 const heldOf = (items) => { const { held, total } = summarise(items, chosenState); return { held: n(held), total: n(total) }; };
 const decidedIn = (items) => items.filter((row) => chosenState(row) !== INHERIT).length;
@@ -333,8 +342,12 @@ async function save() {
                 </template>
 
                 <template v-if="counts && sheet.state.value === 'ready'" #default>
-                    <Tile hue="coral" :title="t('permissions.tally.sensitive')"><p class="count">{{ n(counts.sensitive) }}</p></Tile>
-                    <Tile :title="t('permissions.tally.overridden')" icon="sliders" tint="teal">
+                    <Tile hue="coral" :title="t('permissions.tally.sensitive')">
+                        <p class="count">{{ n(counts.sensitive) }}</p>
+                        <ul v-if="grave.length > 0" class="grave"><li v-for="name in grave.slice(0, 3)" :key="name">{{ name }}</li></ul>
+                        <UiButton v-if="grave.length > 3" class="more" size="sm" @click="filter = HELD">{{ t('legal.compliance.showAll', { n: n(grave.length) }) }}</UiButton>
+                    </Tile>
+                    <Tile :title="t('permissions.tally.overridden')">
                         <p class="count">{{ n(counts.overridden) }}</p>
                         <p class="quiet">{{ t('permissions.tally.conflicts') }}: <b class="num">{{ n(counts.conflicts) }}</b></p>
                     </Tile>
@@ -352,16 +365,17 @@ async function save() {
                     <template #acts><SegmentedTabs v-model="filter" :options="filterOptions" :aria-label="t('permissions.filterLabel')" /></template>
 
                     <SheetPart>
+                    <div class="find"><FilterBar><SearchField id="permission-search" :model-value="words" :label="t('app.search')" @update:model-value="words = $event ?? ''" /></FilterBar></div>
                     <p class="key" aria-hidden="true">
                         <span v-for="one in KEYS" :key="one.stands"><PermissionDots :items="[{ key: one.stands, stands: one.stands }]" />{{ t(one.word) }}</span>
                         <span><PermissionDots :items="[{ key: 's', stands: 'open', sensitive: true }]" />{{ t('permissions.filter.sensitive') }}</span>
                     </p>
-                    <div class="parts">
+                    <div v-for="set in sets" :key="set.key" class="parts" :class="`parts--${set.key}`">
                     <!-- Closed with their count while everything is asked for. What was changed here and not saved stays open. -->
-                    <details v-for="block in grouped" :key="`${filter}:${block.group}`" class="part" :open="filter !== ALL || block.items.some(changed)">
+                    <details v-for="block in set.of" :key="`${filter}:${words !== ''}:${block.group}`" class="part" :class="{ 'part--shut': block.shut }" :open="filter !== ALL || words !== '' || block.items.some(changed)">
                         <summary>
                             <h3 class="part__title">{{ groupLabel(block.group) }}</h3>
-                            <PermissionDots class="part__dots" :items="beads(block.items)" />
+                            <PermissionDots v-if="!block.shut" class="part__dots" :items="beads(block.items)" />
                             <span v-if="decidedIn(block.items) > 0" class="part__decided">{{ tn('permissions.decidedHere', decidedIn(block.items)) }}</span>
                             <span class="part__held">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
                         </summary>
@@ -426,6 +440,8 @@ async function save() {
 .field { margin-block-start: var(--space-5); }
 .reach { display: grid; gap: var(--space-3); }
 .count { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.grave { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); font-weight: var(--weight-name); }
+.more { align-self: start; margin-block-start: var(--space-2); }
 .key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); }
 .key > span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
@@ -435,7 +451,14 @@ async function save() {
 
 /* Two beside each other, and the one that is open has the whole width. */
 .parts { display: grid; grid-auto-flow: dense; align-items: start; gap: var(--space-2); }
-@media (min-width: 1100px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .parts > [open] { grid-column: 1 / -1; } }
+.parts + .parts { margin-block-start: var(--space-2); }
+@media (min-width: 1100px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .parts--shut { grid-template-columns: repeat(3, minmax(0, 1fr)); } .parts > [open] { grid-column: 1 / -1; } }
+/* What is shut to them has no beads to show: a name, and how many permissions lie behind it. */
+.part.part--shut:not([open]) { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.part--shut summary { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 44px; }
+.part--shut .part__title { color: var(--text-2); font-weight: var(--weight-word); }
+.part--shut .part__held { grid-column: 3; }
+.find { margin-block-end: var(--space-3); }
 .part { padding-inline: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 5%, transparent); }
 .part summary { display: grid; grid-template-columns: auto minmax(7rem, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--space-1) var(--space-3); min-height: 60px; padding-block: var(--space-2); cursor: pointer; }
 .part__title { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
