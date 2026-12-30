@@ -11,6 +11,7 @@ import AdviceReasons from '../../../components/workforce/quality/AdviceReasons.v
 import ExerciseRows from '../../../components/workforce/academy/ExerciseRows.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
@@ -85,6 +86,7 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
   <WorkforcePage :title="title" :subtitle="one ? role : null" :whose="one ? t('workforce.academy.pages.academyEmployee') : null">
     <template v-if="one" #actions><OpenableLink class="begin__way" :to="`/workforce/employees/${id}`">{{ t('workforce.studio.build.employee') }}</OpenableLink></template>
     <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :wide="8" :rows="[230, 170]" @retry="again" /></template>
       <div v-if="one" class="learns">
         <RefusalNote :reasons="refusals" />
         <AdviceReasons v-if="advised.advice.value" :reasons="advised.reasons()" />
