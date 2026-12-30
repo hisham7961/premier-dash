@@ -86,6 +86,7 @@ const beside = computed(() => {
         ...(isCalm.value ? standing.value.map(({ count, ...one }) => ({ ...one, metric: counted(count), kind: 'count' })) : []),
         ended.value && total > ended.value && { key: 'soon', label: t('legal.products.endsWithin', { n: within }), metric: counted(total - ended.value), kind: 'count' },
         { key: 'troubled', label: t('legal.products.troubled'), metric: counted(counts.value.troubled), kind: 'count', tone: counts.value.troubled > 0 ? 'danger' : undefined },
+        ...(isStill.value ? open.value.map(({ count, ...one }) => ({ ...one, metric: counted(count), kind: 'count' })) : []),
     ].filter(Boolean);
 });
 
@@ -95,6 +96,8 @@ const open = computed(() => [
     { key: 'reports', label: t('legal.products.openReports'), count: about.value?.open_reports ?? null, to: '/legal/products/reports' },
 ].filter(({ count }) => count !== null));
 const isAnyOpen = computed(() => open.value.some(({ count }) => count > 0));
+/** Nothing ends and nothing is open: the two counts of what is open stand among the others, and no piece of its own is needed for them. */
+const isStill = computed(() => isCalm.value && !isAnyOpen.value);
 const standing = computed(() => ['supported', 'unfinished'].map((key) => ({ key, label: t(`legal.products.${key}`), count: counts.value[key] })));
 
 const lenses = computed(() => [
@@ -132,7 +135,7 @@ const onFile = (row) => row.markets.filter(({ state }) => state !== 'not_recorde
         <template v-if="about.expiring_total > expiring.length" #foot>
           <p class="told">{{ isolateFigures(t('legal.products.expiringMore', { n: expiring.length, total: about.expiring_total })) }}</p>
         </template>
-        <template #beside="{ grips }">
+        <template v-if="!isStill" #beside="{ grips }">
           <Tile :title="t('legal.products.openNow')" :hue="isAnyOpen ? 'coral' : null" :grips="grips" :wide="12">
             <ul class="open">
               <li v-for="one in open" :key="one.key">

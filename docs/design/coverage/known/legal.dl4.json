@@ -833,6 +833,11 @@
    "page": "^legal\\.product-reports?$",
    "what": "^\"ابحث في المركز\" \\(choice\\)$",
    "why": "The search of the centre belongs to the frame and opens from the round button of its row; it was closed for this reader when the page was read."
+  },
+  {
+   "page": "^legal\\.product-recall$",
+   "what": "^\"(سحب|Withdraw|Take back)\" is \"(سحب|Withdraw|Take back): ",
+   "why": "The press that takes a draft back now says which draft it is for, whom it speaks to and in which language, so that several of them are told apart by ear."
   }
  ]
 }

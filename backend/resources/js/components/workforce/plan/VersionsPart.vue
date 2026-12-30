@@ -19,6 +19,9 @@ const word = (key, values) => t(`workforce.chief.project.${key}`, values);
 const office = useWorkforceApi();
 const name = (who) => asWritten(inLocale(who, 'name', locale.value));
 
+/** Who said yes to it, or else who made it. */
+const saidOf = (one) => (one?.accepted_as ? word(`acceptedBy.${one.accepted_as}`, { name: name(one.accepted_by) }) : one?.by ? word('planned', { name: name(one.by) }) : null);
+
 /** The number of the version that is open, and the version once it is there. */
 const open = ref(null);
 const version = ref(null);
@@ -42,14 +45,13 @@ async function read(number) {
     <li v-for="one in project.plans" :key="one.number">
       <p class="versions__head"><strong>{{ isolateFigures(word('version', { n: one.number })) }}</strong> <StateMark of="plan" :state="one.state" /></p>
       <p v-if="one.because"><bdi>{{ word('because', { why: one.because }) }}</bdi></p>
-      <p v-if="one.accepted_as">{{ word(`acceptedBy.${one.accepted_as}`, { name: name(one.accepted_by) }) }}</p>
-      <p v-else-if="one.by">{{ word('planned', { name: name(one.by) }) }}</p>
+      <p v-if="saidOf(one)">{{ saidOf(one) }}</p>
       <SinceWhen :on="one.accepted_at ?? one.at" />
       <UiButton size="sm" variant="ghost" @click="read(one.number)">{{ word('see') }}</UiButton>
     </li>
   </ul>
   <UiModal :open="open !== null" size="lg" :title="word('older', { n: open ?? '' })" @close="open = null">
-    <PlanPart v-if="version" :plan="version" />
+    <PlanPart v-if="version" :plan="version" :title="saidOf(project.plans.find(({ number }) => number === open))" />
     <StateBlock v-else :state="state" :rows="6" @retry="read(open)" />
   </UiModal>
 </template>

@@ -12,7 +12,12 @@
       "on": "2026-12-30"
     },
     "with": {},
-    "exceptions": []
+    "exceptions": [],
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Names the product it was opened for, asks the kind and since when, then what that rests on, and says that a choice without an accepted text may be recorded and will show it."
+    }
   },
   "dialog:legal.crossBorder.supply.correct": {
     "rethought": {
@@ -25,6 +30,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Opened over the settled invoice: its number, party, day and way under the title, seven answers as they were recorded with only the unknown one left to choose, and that an empty answer is never guessed said beside the button."
     }
   },
   "dialog:legal.crossBorder.supply.describeClass": {
@@ -38,6 +48,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "What it is and its name come first and are the only two asked for with the day; the ends of the way follow in the order they are drawn on the page. That it is for what has no document stands at the foot."
     }
   },
   "dialog:legal.portal.ask.title": {
@@ -64,6 +79,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Company, market and role, no more, with the rule of one file for each of the three beside the button; from a line of the lime piece the country is chosen already."
     }
   },
   "dialog:legal.products.one.recordClaim": {
@@ -77,6 +97,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The words of the claim in either language side by side, with one of them enough, and the reminder that every market judges it apart from the others."
     }
   },
   "dialog:legal.products.one.recordVersion": {
@@ -90,6 +115,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Begins with the composition in force, a numbered part for each ingredient, so that only what changed is touched; that approvals do not carry over to the new version is said where it is saved."
     }
   },
   "dialog:legal.products.one.retire": {
@@ -103,6 +133,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Says the claim itself under its title, for its row lies under the window, and what stays on record and what can no longer be added; the button repeats what it does."
     }
   },
   "dialog:legal.products.recalls.add": {
@@ -116,6 +151,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The two kinds are cards that say what becomes of the goods, take back or put right where it is; markets and batches follow, and the foot says that nobody is told and Odoo is not touched."
     }
   },
   "dialog:legal.products.recalls.addTask": {
@@ -129,6 +169,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Four boxes under the name and number of the case: the work, its detail, who holds it, by when; why a name may be missing from the choice stands under that box."
     }
   },
   "dialog:legal.products.reports.add": {
@@ -142,6 +187,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "From the product to what happened to how bad it was, the order in which somebody tells it; batch, the person and how to reach them wait behind one line that names them, and that they are encrypted is said before saving."
     }
   },
   "filter:PortalFrame": {
@@ -267,6 +317,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Each question is the name of its block and the answer the largest thing in it; Kuwait on blue and a needed document on amber are told apart from across the room, with the rule one press under them."
     }
   },
   "part:legal/crossBorder/SupplyNext": {
@@ -278,6 +333,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "One step and one button in all four places it can stand: describe, correct, confirm, ask. For a reader the same sentence is on graphite and offers nothing that would be refused."
     }
   },
   "part:legal/crossBorder/SupplyPaper": {
@@ -289,6 +349,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The amount with its quiet decimals over party, day and company; a reader without the names finds the word withheld in that one line and the rest of the paper as it is."
     }
   },
   "part:legal/crossBorder/SupplyWays": {
@@ -300,6 +365,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The difference between recorded, taken from the books and unknown is drawn as full, outline and dashes, with a key for the one that is there; at 390 the band lies under its two ends and stays readable."
     }
   },
   "part:legal/portal/AskedAnswered": {
@@ -344,6 +414,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Letters stand with who speaks, since when and their state, and the line that nothing is sent from here; where there is no duty the piece is not there at all, and the foot of the page has it as a line."
     }
   },
   "part:legal/products/CaseList": {
@@ -355,6 +430,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Holds the frame of two registers that look nothing like each other, lanes for one and severities for the other, and its empty state carries the act of the page that uses it."
     }
   },
   "part:legal/products/CaseNext": {
@@ -366,6 +446,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The next stations of a case at the size of a lead with the one button that moves it; graphite without the button for whoever reads only, seen as both."
     }
   },
   "part:legal/products/CaseWork": {
@@ -377,6 +462,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "A task reads as its sentence, then its holder with the way to hand it on, then the day and the state, on a third of the width without a head of columns."
     }
   },
   "part:legal/products/EndsAlong": {
@@ -388,6 +478,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Paper, holder, bar and day on one line around one stem for today; coral behind it and amber ahead hold on four pages, the scale stretches to 419 days without losing the 21 behind, and at 390 the bar goes under its name."
     }
   },
   "part:legal/products/NotYetRecorded": {
@@ -399,6 +494,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "What holds nothing is a name, a sentence and its act on the bare ground, last on the page: five sections of a product cost five lines, and at 390 each keeps its button under its own words."
     }
   },
   "part:legal/products/ProductTabs": {
@@ -410,6 +510,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Four pages as plain words with one underlined and what narrows the open one at the other end of the line; at 390 the fourth is behind more, and the open page is never the one hidden."
     }
   },
   "part:marks/HeldMark": {
@@ -434,6 +539,11 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Open or all stands at the end of the row of the four pages, says which is on in black or white, and at 390 takes one short line under them; all also shows how many of them are open."
     }
   },
   "web:legal.advisor": {
@@ -514,6 +624,11 @@
         "words": "Two ends and the line between them stand before the words of a route, whole where the direction is settled and broken where nobody has said it.",
         "looked": "opened with the owner and with a reader in the rows of the list and beside each kind"
       }
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Twenty two parcels stand hatched on the dashed line of Kuwait and four blue ones beyond it: what nobody settled is seen as undecided and not as a word in every row. The next invoice is described from the lime piece, a heap narrows the rows, and a planned company without books gets one honest state with the kind it can describe."
     }
   },
   "web:legal.crossing-class": {
@@ -528,7 +643,12 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "A transfer of data without a paper: the broken end says that nobody named where it is sent from, the lime piece asks for exactly that, and Germany stands filled at the other end. Who recorded it and since when is all the paper it has, and questions never put are lines at the foot and no empty boxes."
+    }
   },
   "web:legal.crossing-document": {
     "rethought": {
@@ -548,7 +668,12 @@
         "what": "old clothes",
         "why": "The page is led by the direction in a word and the two ways it rests on; the amount of the paper is what it is about and stands beside them, so it comes late on a phone."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Export, and under it two ways with their four ends, white here and blue abroad, full where a person recorded it and in outline where only the books say so. Where it is taxed and that a document is needed stand as large answers with the rules folded under them, and six products keep their names whole beside the press that classifies them."
+    }
   },
   "web:legal.engagement": {
     "rethought": {
@@ -635,6 +760,11 @@
     "with": {
       "part:legal/expansion/StudyPlaces": "A line for each study with its places as bars, joined from the columns of the former table; on a phone the places wrap under the title",
       "part:legal/expansion/PlaceWanted": "The place without rules that most studies wait for, counted from the list and named with those studies"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The studies are read by their places: Kuwait, Dubai and Oman keep a column each, Iraq is hatched in both studies that ask about it. The same hatched field fills the lime piece at its full height with the name in it, so what holds two studies up is seen from the door and opened from there."
     }
   },
   "web:legal.expansionStudy": {
@@ -660,6 +790,11 @@
       "part:legal/expansion/WhatFollows": "One story, a place a part of its thread, with the act of the place at its name",
       "steps:NextSteps": "Remarks in the order they matter, four of them first, each with its grounds folded",
       "steps:PlaceAnswer": "The steps of leaving a place, numbered in the order they are done, within the opened answer"
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "A board of three places over seven subjects answers in colour, in figures with their estimate marked, and in hatching where nobody looked; a gap is filled by pressing it. What to find first is on lime with the reason. The remarks keep the width of the phone now and are read as sentences, where they had been a column of four words."
     }
   },
   "web:legal.pack": {
@@ -892,6 +1027,11 @@
         "words": "Recalls and reports of harm in one list: what is open stands on coral in the first window, what is closed in a part of its own further down, both with the way to their record.",
         "looked": "dl4 looked at the open ones on /legal/products/39"
       }
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The count of countries sold to without a file in force is answered at once by a bar for each of them, coral or teal, with its quantity; Oman and the Emirates wait on lime with their file one press away on the monitor, and the hand gel shows its open report and the sheet that ran out instead. Batches, claims and composition follow without an empty box."
     }
   },
   "web:legal.product-file": {
@@ -954,7 +1094,12 @@
         "what": "old clothes",
         "why": "The page is opened for a yes or no, so a word leads it at the size of a figure and the drawing of what is asked follows; the counts stand in its key."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Not yet, in a word at the size of a figure, and nine stretches under it say why: two coral, two hatched for a person, five teal. What is missing is named with who takes it on, a reader without the right sees the same on orchid and no button, and the papers run along their days to 2028 beside it."
+    }
   },
   "web:legal.product-parties": {
     "rethought": {
@@ -962,7 +1107,7 @@
       "on": "2026-12-30",
       "question": "Who makes our products and answers for them, and is what their sites hold still in force?",
       "leads": "How many certificates of sites are in force, over each of them along its days with today as one stem through all.",
-      "why": "A list of boxes in which every certificate was folded away became a lead that draws them; a site with none in force waits on lime with the act that records one, the countries of the sites are a piece of dots, and the parties stand under them with their sites beside the name instead of under it. The search joined the row of the pages."
+      "why": "A list of boxes in which every certificate was folded away became a lead that draws them; a site with none in force waits on lime with the act that records one, the countries of the sites are measured beside each other, a stretch for each site, and the parties stand under them with their sites beside the name instead of under it. The search joined the row of the pages."
     },
     "seen": {
       "by": "dl4",
@@ -974,6 +1119,11 @@
       "dialog:legal.products.parties.addCertificate": "Names site and maker; the last day moved up beside the number, while day of issue, scope and copy are folded.",
       "dialog:legal.products.parties.withdrawTitle": "Names certificate, number and site over the one day it asks for, since the row lies under the window.",
       "part:legal/products/SitesWhere": "New: a dot for each site beside its country, so that makers who all stand in one place are seen without counting."
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Three certificates of sites lie along their days with today through all of them, and the two halls without one stand on lime with the act for each. The countries are measured against each other now, the act that records a party stands over the parties, and at 390 the count comes 50 higher for it. Withheld names read as a site in Malaysia and leak nothing."
     }
   },
   "web:legal.product-recall": {
@@ -1012,7 +1162,12 @@
         "what": "old clothes",
         "why": "What leads is a stretch of time in words at the size of a figure; the first figure in digits is the stock of its batches, which stands beside it and at 390 under the steps."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "What a race needs is in the first window: opened today, investigating, 483 of the batch still in the stock room, the next step on lime. Four outlines show that only the buyers have a draft and that authority, distributors and public have none. What came back is held nowhere, and the page says that and does not guess."
+    }
   },
   "web:legal.product-recalls": {
     "rethought": {
@@ -1041,7 +1196,12 @@
         "what": "old clothes",
         "why": "At 390 the lanes are the answer, each with its state in words; the count over them follows the act of the page, its parts and the choice between open and all."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "The register is the drawing: a lane for the case from opened to closed, whole as far as it came and hatched ahead, with the batch and the market it reaches beside it. With one case the three pieces are only as high as what they say, and a house without a case is told so with the act that opens one."
+    }
   },
   "web:legal.product-report": {
     "rethought": {
@@ -1058,6 +1218,11 @@
     "with": {
       "dialog:legal.products.reports.move": "Names product and number; the conclusion is asked for only once the chosen step needs it.",
       "dialog:legal.products.reports.correct": "Says which report is put right; its seven answers stand in pairs and the reason last over its consequence."
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Serious leads as a word over the way from the day of the harm to the closing, market, batch and teller beside it, and what can be done next on lime. The window is as low as that now, the recall that came of it is one press away, and what was said about the person is behind its own right."
     }
   },
   "web:legal.product-reports": {
@@ -1083,7 +1248,12 @@
         "what": "old clothes",
         "why": "The drawing of severity along the days leads at 390, and the count over it comes after the act of recording, the parts of the page and the choice of open or all."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Five lanes of severity with each report hung at its day show the serious one of ten days ago further out than the light one, a ring where it is assessed and a full dot where nobody looked. The gravest leads to its page from coral, and the table under it keeps product, state and day."
+    }
   },
   "web:legal.products": {
     "rethought": {
@@ -1102,6 +1272,11 @@
         "words": "Drawn new for this page: a paper is its row, its bar and its link at once, so the table under the drawing was not needed; on a phone the bar lies under the name and its day.",
         "looked": "dl4, stands open in the first window whenever a paper ended or ends within the ninety days: /legal/products?entity=1"
       }
+    },
+    "judged": {
+      "by": "judge-dl4",
+      "on": "2026-12-30",
+      "words": "Two papers that ran out and three that will are bars either side of one stem for today, before any list is read; the recall and the two reports stand on coral beside them and the 79 products without a file are rings among six full dots. On a first day one black piece says all of it, and the list repeats no market that has no file."
     }
   }
 }

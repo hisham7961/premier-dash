@@ -277,7 +277,7 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 .course__end.is-only:dir(rtl) { translate: -50% 0; }
 .course__stem { position: absolute; inset-inline-start: calc(50% - 22px); inline-size: 44px; border-radius: var(--corner-inner) var(--corner-inner) var(--corner-mark) var(--corner-mark); background: linear-gradient(180deg, color-mix(in srgb, var(--b) 46%, transparent), color-mix(in srgb, var(--b) 8%, transparent)); }
 /* Where the words had to give way to the line, a stem ties them to the figure they speak of. */
-.course__tie { position: absolute; inline-size: 2px; margin-inline-start: -1px; margin-block-start: -13px; border-radius: 1px; background: var(--now); }
+.course__tie { position: absolute; inline-size: 2px; margin-inline-start: -1px; margin-block-start: -13px; border-radius: var(--corner-pill); background: var(--now); }
 .course__tie.is-under { margin-block-start: 15px; }
 .course__end.is-under { transform: translateY(14px); }
 .course__flag { position: absolute; inline-size: 16px; block-size: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--watch); }
