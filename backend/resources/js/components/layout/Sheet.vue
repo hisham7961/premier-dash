@@ -77,7 +77,8 @@ provide('sheet.step', computed(() => (props.title ? null : props.level)));
 .sheet__names { flex: 1 1 14rem; min-width: 0; }
 .sheet__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .sheet__period { color: var(--text-3); font-weight: 400; }
-.sheet__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* A choice wider than the sheet moves inside its own box, and none of it is cut away. */
+.sheet__acts { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; align-items: center; gap: var(--space-2); }
 .sheet__open, .sheet__body, .sheet__margin { min-width: 0; }
 .sheet__margin { padding: var(--space-5) var(--table-inset); border-block-start: 1px solid var(--line); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .sheet__foot { padding: var(--space-4) var(--table-inset); border-block-start: 1px solid var(--edge); }
