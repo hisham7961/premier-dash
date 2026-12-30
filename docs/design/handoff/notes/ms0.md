@@ -14,8 +14,16 @@
 - States of a matter take their hue and word from `hueOfStanding` and `standingSaid`: act coral, watch amber, as it is sky, in order teal, not known an outline.
 - A row under the name of its state gives `TowerTile(asks:)` and carries no chip.
 
-**Thought out, not built**
-- WorkspaceScreen: the field itself on black (`_go(first: words)`), the last conversation gripping in as "go on", the eight questions as tiles with a sign each. Closed: why, and the pages that need no assistant lead.
-- OfficeScreen: the six questions one after another on the black piece: the question, who answers, the answer, its points as rows that open, "next question" at its foot; the meeting's state is one quiet line. What waits (it stands in one of the six answers) grips in on lime. Asking on, reports and earlier meetings stand aside.
+**Stands as well:** WorkspaceScreen (`cso/workspace_screen.dart`) and OfficeScreen (`office/meeting_screen.dart`, `office/meeting_answers.dart`).
+
+- A question is written on the page that is about asking and goes to `ConversationScreen(first:)`; the page of the conversation itself is behind the round button beside Ask.
+- What the reader left last grips into the lead as "Where you stopped" (teal), with what comes in its shape until it is known.
+- How grave a point is: critical coral, high amber, medium sky, low teal; an outline is one that stands only in the brief, or a source nothing was heard from. The word stands in the line under its name.
+- A point of a brief is a `FoldRow` with a light; open, it holds `PointActs(first:)`: the way to its page, what it rests on, following it up. `pointsOf` still draws it the old way for BriefScreen and BriefingScreen: take `_Fact` out of `meeting_answers.dart` for them.
+- Asking on is a block of aqua only while it can be asked.
+- A choice of one out of few rows that already are there is a sheet of rows, and the press does it (`_Finished`).
+- `PageShape` is a list of its own and breaks inside a page: `LeadShape` in a column.
+
+**For whoever takes the briefings next:** the sheets "Make something of it" (`followUpAct`) and "Have one written" (`WriteBrief`), and the parts `NotKnownNote`, `LinesOverTime`, are shared with those pages and still as before; the first opens on one choice of two behind a field, which would be two rows.
 
 **To look at it:** `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`.
