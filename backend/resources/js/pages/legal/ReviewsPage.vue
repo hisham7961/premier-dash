@@ -43,10 +43,10 @@ const columns = computed(() => [
     ...(rows.value.some((row) => isSaid(stateOf(row))) ? [{ key: 'state', label: words('state') }] : []),
 ]);
 
-/** The latest that came to an end leads: what it concludes, and how much it found open and could not find out. */
+/** The latest that came to an end leads: what it concludes, and how much it found open and could not find out. Of a conclusion that is withheld neither is known here. */
 const latest = computed(() => (meta.value?.current_page > 1 ? null : rows.value.find(({ conclusion }) => conclusion) ?? null));
 const about = (key) => t(`legal.workspace.review.${key}`);
-const found = computed(() => ['open', 'because'].map((key) => ({ key, label: about(key), kind: 'count', metric: counted(latest.value.conclusion[key]?.length) })));
+const found = computed(() => (latest.value.conclusion.withheld ? [] : ['open', 'because'].map((key) => ({ key, label: about(key), kind: 'count', metric: counted(latest.value.conclusion[key]?.length) }))));
 
 const asking = ref(false);
 const fields = computed(() => {

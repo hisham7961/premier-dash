@@ -14,6 +14,7 @@ import ApprovalTabs from '../../components/legal/approvals/ApprovalTabs.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -168,7 +169,8 @@ async function carryOut() {
 <template>
   <LegalPage :title="words('title')" :subtitle="words('subtitle')" entity>
     <ApprovalTabs />
-    <ResourceState :resource="outside" :rows="6">
+    <ResourceState :resource="outside">
+      <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 230px" :state="state" :told="closed" form="plain" :rows="[200, 236]" @retry="again" /></template>
       <LeadArea :label="words('lead')" :metric="lead" kind="count" :facts="facts">
         <template v-if="meta.may_ask" #acts><UiButton variant="primary" @click="asking = true">{{ words('ask') }}</UiButton></template>
         <template v-if="leadNotes.length > 0" #change><ul class="leaves"><li v-for="note in leadNotes" :key="note">{{ isolateFigures(note) }}</li></ul></template>

@@ -1,30 +1,29 @@
 <script setup>
-/* Every day the adviser worked, with what came of it. A day opens above, in the place of the last one. */
-import { computed, watch } from 'vue';
-import CenterRegion from '../CenterRegion.vue';
+/* Every day the adviser worked, in words and figures: the table under the drawing of its days, folded, with the way to the days before those drawn. */
+import { computed } from 'vue';
+import ResourceState from '../../ResourceState.vue';
 import DataTable from '../../DataTable.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import ListNotes from '../../legal/ListNotes.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import { countsOf, RUN_TONES } from '../../../lib/strategy/officer.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
-import { inOneLine } from '../../../lib/legalDuty.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useTellApart } from '../../../composables/useTellApart.js';
-import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const props = defineProps({
     /** The address a day opens at: `(id) => address`. */
     at: { type: Function, required: true },
-    /** Goes up when something was done, so that the days are read again. */
-    turn: { type: Number, default: 0 },
+    /** What `useStrategyList` gave for the days, which the drawing above is made of as well. */
+    list: { type: Object, required: true },
 });
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.cso.officer.days.${key}`, values);
 const n = (value) => formatNumber(value, { locale: locale.value });
-const { resource, rows: runs, meta, set } = useStrategyList((ask, params) => ask('/officer/runs', { per_page: 10, ...params }));
-watch(() => props.turn, () => resource.load());
+const { resource, rows: runs, meta, set } = props.list;
 
 const columns = computed(() => [
     { key: 'on', label: word('on'), primary: true }, { key: 'state', label: word('state') }, { key: 'came', label: word('came'), prose: true },
@@ -38,7 +37,8 @@ const grid = useTellApart(columns, rows, { keep: ['on', 'came', 'steps'], of: (r
 </script>
 
 <template>
-  <CenterRegion framed :title="word('title')" :resource="resource" :is-empty="() => rows.length === 0" :empty="word('none')">
+  <FoldedPart :label="word('title')" :says="meta ? tn('strategy.cso.officer.days.many', meta.total, { n: n(meta.total) }) : ''" :open="(meta?.page ?? 1) > 1">
+   <ResourceState :resource="resource" :rows="4">
     <DataTable :columns="grid.columns" :rows="rows" :most="5" :row-to="(row) => at(row.id)">
       <template #cell-state="{ row }"><StatusChip :class="{ 'sr-only': grid.isQuiet(row, 'state') }" :tone="RUN_TONES[row.state]" :label="row.said" /></template>
       <template #cell-minutes="{ row }"><span class="num" :class="{ 'sr-only': grid.isQuiet(row, 'minutes') }">{{ row.minutes }}</span></template>
@@ -46,5 +46,6 @@ const grid = useTellApart(columns, rows, { keep: ['on', 'came', 'steps'], of: (r
     </DataTable>
     <ListNotes v-if="grid.notes.length > 0" :notes="grid.notes" />
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" :per-page-options="[10, 25, 50]" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
-  </CenterRegion>
+   </ResourceState>
+  </FoldedPart>
 </template>

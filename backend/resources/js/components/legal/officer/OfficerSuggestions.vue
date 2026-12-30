@@ -78,13 +78,13 @@ function settled() {
 
 <template>
   <PageSection :title="t('legal.officer.suggestions.title')" framed>
-    <div class="view">
+    <template #actions>
       <FilterBar>
         <UiField :label="t('legal.officer.suggestions.show')" for-id="suggestions-view">
           <UiSelect id="suggestions-view" v-model="view" :options="VIEWS.map((value) => ({ value, label: t(`legal.officer.suggestions.view.${value}`) }))" />
         </UiField>
       </FilterBar>
-    </div>
+    </template>
 
     <p v-if="isGone" class="gone" role="status">{{ t('legal.officer.suggestions.gone') }}</p>
     <ResourceState :resource="list" :rows="3">
@@ -148,11 +148,10 @@ function settled() {
 </template>
 
 <style scoped>
-.view { padding: var(--space-3) var(--space-5); border-block-end: 1px solid var(--line); }
 .quiet, .gone { margin: 0; padding: var(--space-4) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .gone { color: var(--text); }
 .subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.put__set + .put__set { border-block-start: 1px solid var(--line); }
+.put__set:last-child { padding-block-end: var(--space-2); }
 .put__act { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); max-width: 60rem; margin: 0; padding: var(--space-4) var(--space-5) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .put__act .put__quiet { color: var(--text-3); }
 .put { margin: 0; padding: var(--space-2) 0; list-style: none; }

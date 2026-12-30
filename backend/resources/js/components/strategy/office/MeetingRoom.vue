@@ -1,7 +1,8 @@
 <script setup>
-/* One meeting: whose brief it is over, the answers out of it, asking on beside them, and the reports that lie beside. */
+/* One meeting: its six questions with the answer of the open one leading, what waits and asking on beside them, then the reports that lie beside it and its end with what that does. */
 import { computed } from 'vue';
 import DecisionBar from '../DecisionBar.vue';
+import Gripping from '../../layout/Gripping.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import MeetingAnswers from './MeetingAnswers.vue';
 import MeetingReports from './MeetingReports.vue';
@@ -9,7 +10,10 @@ import MeetingTalk from './MeetingTalk.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
+import Tile from '../../layout/Tile.vue';
+import TileGrid from '../../layout/TileGrid.vue';
 import UiButton from '../../UiButton.vue';
+import WaitingList from './WaitingList.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -27,6 +31,12 @@ const word = (key, values) => t(`strategy.office.office.${key}`, values);
 const read = useStrategyResource((ask) => ask(`/office/meetings/${props.id}`), { also: () => props.id });
 const meeting = computed(() => read.data.value?.data ?? null);
 const work = useBriefWork(() => meeting.value.brief);
+/** What waits for this reader comes with the question of today, and stands beside all six. */
+const waiting = computed(() => {
+    const today = meeting.value.answers.find(({ key }) => key === 'today');
+
+    return today && (today.waiting_count > 0 || today.parts_that_could_not_say > 0) ? { first: today.waiting, count: today.waiting_count, has_more: today.waiting_has_more, parts_that_could_not_say: today.parts_that_could_not_say } : null;
+});
 const when = (value) => formatDateTime(value, locale.value);
 const acts = computed(() => (meeting.value.ended_at ? [] : [{ key: 'end', label: word('end'), body: word('endBody'), said: word('endedSaid') }]));
 function ended() {
@@ -39,34 +49,35 @@ function ended() {
   <NothingYet v-if="read.error.value?.status === 404" :text="`${word('missing')}. ${word('missingBody')}`"><UiButton size="sm" @click="emit('leave')">{{ word('toList') }}</UiButton></NothingYet>
   <ResourceState v-else :resource="read" :rows="8">
     <div v-if="meeting" class="room">
-      <div class="room__head">
-        <div>
-          <h2>{{ sentenceOf(meeting.brief.title, locale) }}</h2>
-          <p>{{ isolateFigures(meeting.ended_at ? word('ended', { at: when(meeting.ended_at) }) : word('opened', { at: when(meeting.opened_at) })) }}</p>
-        </div>
-        <StatusChip v-if="!meeting.ended_at" tone="positive" :label="word('running')" />
-        <DecisionBar :acts="acts" :act="() => center.post(`/office/meetings/${meeting.id}/end`, {})" @done="ended" />
-      </div>
-      <div class="room__sides">
-        <MeetingAnswers :meeting="meeting" :work="work" />
-        <div class="room__beside">
-          <p v-if="meeting.conversation_gone_at" class="room__gone">{{ isolateFigures(word('conversationGone', { at: when(meeting.conversation_gone_at) })) }}</p>
-          <MeetingTalk :meeting="meeting" />
-          <MeetingReports :meeting="meeting" :work="work" @done="read.load()" />
-        </div>
-      </div>
+      <Gripping form="step" :rows="[300, 260]">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="sentenceOf(meeting.brief.title, locale)" :wide="7" :grips="waiting ? grips : {}">
+            <p class="room__when"><StatusChip v-if="!meeting.ended_at" tone="positive" :label="word('running')" /><span>{{ isolateFigures(meeting.ended_at ? word('ended', { at: when(meeting.ended_at) }) : word('opened', { at: when(meeting.opened_at) })) }}</span></p>
+            <MeetingAnswers :key="meeting.id" :meeting="meeting" :work="work" />
+          </Tile>
+        </template>
+        <template v-if="waiting" #beside="{ grips }"><WaitingList :waiting="waiting" :grips="grips" /></template>
+        <MeetingTalk :meeting="meeting" />
+      </Gripping>
+      <p v-if="meeting.conversation_gone_at" class="room__gone">{{ isolateFigures(word('conversationGone', { at: when(meeting.conversation_gone_at) })) }}</p>
+      <TileGrid>
+        <MeetingReports :meeting="meeting" :work="work" @done="read.load()" />
+        <slot />
+        <Tile v-if="acts.length > 0" :title="word('end')" :wide="3">
+          <p class="room__end">{{ word('endBody') }}</p>
+          <DecisionBar :acts="acts" :about="sentenceOf(meeting.brief.title, locale)" :act="() => center.post(`/office/meetings/${meeting.id}/end`, {})" @done="ended" />
+        </Tile>
+      </TileGrid>
       <LegalDialog :dialog="work.dialog" />
     </div>
   </ResourceState>
 </template>
 
 <style scoped>
-.room__gone { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.room, .room__beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
-.room__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.room__head > :first-child { flex: 1 1 16rem; }
-.room h2 { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
-.room__head p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.room__sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-@media (min-width: 1100px) { .room__sides { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
+.room { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; }
+.room > :nth-child(n) { grid-column: 1 / -1; }
+.room p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.room__when { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-end: var(--space-3) !important; color: var(--text-3); }
+.room__gone { padding-inline: var(--space-5); color: var(--text-3); }
+.room__end { margin-block-end: var(--space-3) !important; color: var(--text-2); }
 </style>

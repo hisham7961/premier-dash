@@ -1,15 +1,17 @@
 <script setup>
-/* The last finished day: what is critical now, beside it what the day came to and what waits for this reader, and then the brief itself. */
+/* The last finished day leads with its figures and their course; beside it what is critical now and what waits for this reader, and then the rest of the brief. */
 import { computed } from 'vue';
 import BriefBody from './BriefBody.vue';
 import BriefHead from './BriefHead.vue';
 import GraveEvents from './GraveEvents.vue';
 import NothingYet from '../../legal/NothingYet.vue';
-import OpenableLink from '../../legal/OpenableLink.vue';
+import Gripping from '../../layout/Gripping.vue';
+import PageComing from '../../layout/PageComing.vue';
 import ResourceState from '../../ResourceState.vue';
+import Tile from '../../layout/Tile.vue';
 import WaitingList from './WaitingList.vue';
 import WriteBrief from './WriteBrief.vue';
-import { briefAt } from '../../../lib/strategy/office.js';
+import { figuresOf, gravestOf } from '../../../lib/strategy/office.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useBriefWork } from '../../../composables/useBriefWork.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -20,36 +22,28 @@ const word = (key) => t(`strategy.office.${key}`);
 const read = useStrategyResource((ask) => ask('/office/today'));
 const today = computed(() => read.data.value?.data ?? null);
 const work = useBriefWork(() => today.value.brief);
+/** What the piece that leads tells whole, so that it is not told once more under it. */
+const told = computed(() => (gravestOf(today.value.brief.sections) ? [] : figuresOf(today.value.brief.sections, (one) => sentenceOf(one, locale.value)).slice(0, 3).map(({ key }) => key)));
 </script>
 
 <template>
   <ResourceState :resource="read" :rows="8">
+    <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[300, 240]" @retry="again" /></template>
     <div v-if="today" class="today">
-      <!-- What is critical comes before the brief. That there is nothing stands beside it. -->
-      <div class="today__top" :class="{ 'today__top--grave': today.grave.length > 0 }">
-        <GraveEvents v-if="today.grave.length > 0" :events="today.grave" :looked="today.looked" @done="read.load()" />
-        <div v-if="today.brief" class="today__brief">
-          <div class="today__name">
-            <h2>{{ sentenceOf(today.brief.title, locale) }}</h2>
-            <OpenableLink :to="briefAt(today.brief.id)">{{ word('brief.toPage') }}</OpenableLink>
-          </div>
-          <BriefHead :brief="today.brief" :work="work" @done="read.load()" />
-          <WaitingList :waiting="today.waiting" />
-        </div>
-        <NothingYet v-else :text="word('briefing.none')"><WriteBrief @written="read.load()" /></NothingYet>
-        <GraveEvents v-if="today.grave.length === 0" :events="today.grave" :looked="today.looked" @done="read.load()" />
-      </div>
-      <BriefBody v-if="today.brief" :brief="today.brief" :work="work" />
-      <WaitingList v-else :waiting="today.waiting" />
+      <Gripping form="step" :rows="[300, 200]">
+        <template #lead="{ grips }">
+          <BriefHead v-if="today.brief" named :brief="today.brief" :work="work" :grips="grips" @done="read.load()" />
+          <Tile v-else rank="lead" :title="t('strategy.office.pages.briefing')" :wide="7" :grips="grips"><NothingYet :text="word('briefing.none')"><WriteBrief @written="read.load()" /></NothingYet></Tile>
+        </template>
+        <template #beside="{ grips }"><GraveEvents :events="today.grave" :looked="today.looked" :grips="grips" @done="read.load()" /></template>
+        <WaitingList :waiting="today.waiting" />
+      </Gripping>
+      <BriefBody v-if="today.brief" :brief="today.brief" :work="work" :told="told" />
     </div>
   </ResourceState>
 </template>
 
 <style scoped>
-.today { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.today__top, .today__brief { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
-@media (min-width: 1100px) { .today__top { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); align-items: start; } .today__top--grave { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); } }
-.today__name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
-.today__name h2 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
-.today__name a { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
+.today { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.today > :nth-child(n) { grid-column: 1 / -1; }
 </style>

@@ -380,4 +380,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Companies'), findsNothing);
   });
+
+  testWidgets(
+    'the name over a box is heard at the box, and what is wrong with it as soon as it is known',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      Widget asked(String? wrong) => host(
+        Column(
+          children: [
+            NamedField('Reference', wrong: wrong, child: const TextField()),
+            NamedField(
+              'Shown by',
+              child: Wrap(
+                children: [
+                  TextButton(onPressed: () {}, child: const Text('Day')),
+                  TextButton(onPressed: () {}, child: const Text('Month')),
+                ],
+              ),
+            ),
+          ],
+        ),
+        locale: 'en',
+      );
+      await tester.show(asked(null));
+      final box = tester.getSemantics(find.byType(TextField)).getSemanticsData();
+      expect(box.label, 'Reference');
+      expect(box.flagsCollection.isTextField, isTrue);
+      expect(find.bySemanticsLabel('Reference'), findsOneWidget, reason: 'and heard once');
+      // Several answers under one name stay answers of their own.
+      expect(find.bySemanticsLabel('Shown by'), findsOneWidget);
+      expect(find.bySemanticsLabel('Day'), findsOneWidget);
+      expect(find.bySemanticsLabel('Month'), findsOneWidget);
+
+      await tester.show(asked('Twelve digits'));
+      expect(
+        tester
+            .getSemantics(find.text('Twelve digits'))
+            .getSemanticsData()
+            .flagsCollection
+            .isLiveRegion,
+        isTrue,
+      );
+      handle.dispose();
+    },
+  );
 }

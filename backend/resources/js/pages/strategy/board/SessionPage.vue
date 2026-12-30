@@ -70,18 +70,18 @@ const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.
       <AlertBanner v-if="isUnderWay(one)" tone="info" :title="word('underWay')" :body="word('underWayBody')" />
       <AlertBanner v-else-if="one.state === 'failed'" :title="word('failed')" :body="word('failedBody')" />
       <AlertBanner v-else-if="!one.asks_the_same_still" :title="word('older')" :body="word('olderBody')" />
-      <DecisionBar :acts="acts" :act="act" @done="done" />
+      <DecisionBar v-if="one.state !== 'heard' || tab !== 'answer'" :acts="acts" :act="act" :about="titleOf(one.decision, locale)" @done="done" />
       <template v-if="one.state === 'heard'">
         <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('view')" @update:model-value="router.replace(at($event))" /></div>
-        <BoardAnswer v-if="tab === 'answer'" :session="one" @done="again" @open="router.replace(at('open'))" />
+        <BoardAnswer v-if="tab === 'answer'" :session="one" :may-prepare="mayPrepare" @done="again" @open="router.replace(at($event))"><template #acts><DecisionBar :acts="acts" :act="act" :about="titleOf(one.decision, locale)" @done="done" /></template><template #about><FactList :facts="facts" /></template></BoardAnswer>
         <BoardVoices v-else-if="tab === 'voices'" :session="one" @done="again" />
         <BoardFacts v-else-if="tab === 'facts'" :session="one" />
         <BoardOpenPoints v-else-if="tab === 'open'" :session="one" :forms="forms" :may-prepare="mayPrepare" @done="again" />
         <DecisionContent v-else :version="one.version" :material="material" />
       </template>
       <DecisionContent v-else :version="one.version" :material="material" />
-      <!-- What it came to is read first, and who called it when below. -->
-      <CenterRegion :title="word('about')"><FactList :facts="facts" /></CenterRegion>
+      <!-- What it came to is read first, and who called it when below. Beside the answer it stands with what comes next. -->
+      <CenterRegion v-if="one.state !== 'heard' || tab !== 'answer' || !one.result" :title="word('about')"><FactList :facts="facts" /></CenterRegion>
     </StrategyPage>
   </RecordState>
 </template>

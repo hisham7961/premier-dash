@@ -12,6 +12,11 @@ export const WORK_TONES = {
     waiting: 'neutral', waits_for_a_yes: 'warning', at_work: 'info', done: 'positive', nothing: 'neutral', partly: 'warning', refused: 'warning', failed: 'danger', left_out: 'neutral',
 };
 
+/** What a light of a day looks like: hatched has not happened yet, hollow was left out. */
+export const WORK_HUES = {
+    waits_for_a_yes: 'lime', failed: 'coral', refused: 'amber', partly: 'amber', at_work: 'azure', done: 'teal', waiting: 'none', nothing: 'rest', left_out: 'hollow',
+};
+
 /** The work of a day in the order it is read in: what asks for an answer first, then what did not succeed. */
 const GROUPS = { asks: ['waits_for_a_yes'], open: ['failed', 'refused', 'partly'], now: ['at_work'], done: ['done'], next: ['waiting'], nothing: ['nothing'], left: ['left_out'] };
 /** Those that are only opened by whoever looks for them. */
@@ -33,6 +38,23 @@ export function bySentence(items) {
     }
 
     return [...groups.values()];
+}
+
+/**
+ * What a new mandate would change of the one that holds, line by line: `[{ key, name, now, then, duty? }]`. `words` says a duty, a
+ * way of doing it and every other line in the language of the reader; what stays as it is is left out.
+ */
+export function mandateChanges(officer, words) {
+    const { proposed, terms, mandate } = officer, { duties, modes } = officer.choices;
+    const mode = (key) => { const found = modes.find((one) => one.key === key); return found ? words.sentence(found) : key; };
+    const lines = (of, one) => Object.fromEntries(words.facts(of, one).filter(({ key }) => !['proposed', 'approved', 'because', 'refused', 'refusedBecause'].includes(key)).map((fact) => [fact.key, fact]));
+    const before = lines(terms, mandate), after = lines(proposed.terms, proposed);
+
+    return [
+        ...duties.filter(({ key }) => terms.duties[key] !== proposed.terms.duties[key])
+            .map(({ key, name }) => ({ key: `duty_${key}`, name: words.sentence(name), now: mode(terms.duties[key]), then: mode(proposed.terms.duties[key]), duty: proposed.terms.duties[key] })),
+        ...Object.values(after).filter(({ key, value }) => before[key]?.value !== value).map(({ key, label, value }) => ({ key, name: label, now: before[key]?.value ?? null, then: value })),
+    ];
 }
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, '0')}:00`);

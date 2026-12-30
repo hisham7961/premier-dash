@@ -1,20 +1,21 @@
 <script setup>
 /*
- * Objectives with their key results. Each result leads with where it stands now, and beside it lies its way: from where it
- * began to what is wanted, with where it should be by now and where the past alone leads. The target and the forecast stay
- * two figures, because one is a wish and the other an expectation. A goal whose day has passed shows how it stood then, and
+ * Objectives with their key results, a line each: where it stands now, what is wanted and how far it still is. A line opens its way: from where
+ * it began, with where it should be by now and where the past alone leads. The target and the forecast stay two figures, because one is a wish
+ * and the other an expectation. A goal whose day has passed shows how it stood then, and
  * what came later beneath it.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import EvidenceDialog from '../EvidenceDialog.vue';
 import GoalWay from './GoalWay.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
 import ListNotes from '../../legal/ListNotes.vue';
 import NothingYet from '../../legal/NothingYet.vue';
-import StatusChip from '../../StatusChip.vue';
+import OpensUnder from '../../motion/OpensUnder.vue';
 import UiButton from '../../UiButton.vue';
-import { amountOf, figureOf, GOAL_TONES } from '../../../lib/strategy/plans.js';
-import { asWritten } from '../../../lib/bilingual.js';
+import UiIcon from '../../UiIcon.vue';
+import { amountOf, figureOf } from '../../../lib/strategy/plans.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { basisText, isAvailable, unavailableText } from '../../../lib/metric.js';
 import { decimalSign, formatPercent } from '../../../lib/money.js';
@@ -35,6 +36,8 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.plans.goals.${key}`, values);
 const opened = ref(null);
+const open = ref(null);
+const id = useId();
 
 /** On its way: where it began, where it should be, where it is heading, and what is wanted. */
 const STEPS = ['baseline', 'expected', 'forecast', 'target'];
@@ -55,6 +58,7 @@ const rowOf = (line) => ({
         !isAvailable(line.reached_percent) ? null : decimalSign(line.reached_percent.value) < 0 ? word('fartherOff') : word('reached', { percent: formatPercent(line.reached_percent.value, { locale: locale.value, decimals: 0 }) }),
         isAvailable(line.trend) ? word(line.is_getting_better === null || Number(line.trend.value) === 0 ? 'trendFlat' : line.is_getting_better ? 'trendBetter' : 'trendWorse', { change: signed(line.trend, line) }) : null,
         line.later ? word('later', { amount: figureOf(line.later.metric, line, locale.value), days: daysOf(line.later.days, locale.value) }) : null),
+    left: figureOf(line.left, line, locale.value),
     expected: cell(figureOf(line.expected_now, line, locale.value), isAvailable(line.variance) ? word('variance', { amount: signed(line.variance, line) }) : null),
     target: cell(amountOf(line.target, line, locale.value), line.target_on ? word('by', { day: day(line.target_on) }) : null),
     forecast: cell(figureOf(line.forecast, line, locale.value), isAvailable(line.forecast_against_target) ? word('against', { amount: signed(line.forecast_against_target, line) }) : null),
@@ -97,31 +101,30 @@ const groups = computed(() => props.objectives.map((one) => {
       </header>
       <ul v-if="one.rows.length > 0" class="goals__lines">
         <li v-for="row in one.rows" :key="row.id">
-          <div class="goals__name">
-            <h4><bdi>{{ row.name }}</bdi></h4>
-            <StatusChip :tone="GOAL_TONES[row.state.value]" :label="sentenceOf(row.state.label, locale)" />
-            <small v-if="row.why_not_known">{{ isolateFigures(sentenceOf(row.why_not_known, locale)) }}</small>
-            <small v-if="row.measured && row.measured !== row.name">{{ row.measured }}</small>
-            <small v-if="row.person"><bdi>{{ row.person.name }}</bdi></small>
-          </div>
-          <p class="goals__now">
-            <span class="goals__label">{{ word('actual') }}</span>
-            <strong v-if="row.actual.main">{{ isolateFigures(row.actual.main) }}</strong><span v-else class="goals__none">{{ t('strategy.parts.notKnown') }}</span>
-            <small v-for="line in row.actual.more" :key="line">{{ isolateFigures(line) }}</small>
-          </p>
-          <div class="goals__way">
-            <GoalWay :line="row.line" />
-            <dl>
-              <div v-for="key in STEPS" :key="key">
-                <dt class="goals__label">{{ word(key) }}</dt>
-                <dd><strong v-if="row[key].main">{{ isolateFigures(row[key].main) }}</strong><span v-else class="goals__none">{{ t('strategy.parts.notKnown') }}</span><small v-for="line in row[key].more" :key="line">{{ isolateFigures(line) }}</small></dd>
+          <button type="button" class="goal" :aria-expanded="open === row.id" :aria-controls="`${id}-${row.id}`" :aria-label="word('moreOf', { what: row.name })" @click="open = open === row.id ? null : row.id">
+            <span class="goal__name"><bdi>{{ row.name }}</bdi><small>{{ sentenceOf(row.state.label, locale) }}<i :class="`is-${row.state.value}`" aria-hidden="true" /></small></span>
+            <span class="goal__figure goal__now"><small>{{ word('actual') }}</small><strong v-if="row.actual.main">{{ isolateFigures(row.actual.main) }}</strong><em v-else>{{ t('strategy.parts.notKnown') }}</em></span>
+            <span class="goal__figure"><small>{{ word('target') }}</small><b v-if="row.target.main">{{ isolateFigures(row.target.main) }}</b><em v-else>{{ t('strategy.parts.notKnown') }}</em></span>
+            <span class="goal__figure"><small>{{ word('distance') }}</small><b v-if="row.left">{{ isolateFigures(row.left) }}</b><em v-else>{{ t('strategy.parts.notKnown') }}</em></span>
+            <UiIcon name="chevron" :size="16" />
+          </button>
+          <OpensUnder :id="`${id}-${row.id}`" :open="open === row.id">
+            <div class="goals__more">
+              <p v-if="row.why_not_known">{{ isolateFigures(sentenceOf(row.why_not_known, locale)) }}</p>
+              <p>{{ isolateFigures(inOneLine([row.measured !== row.name ? row.measured : null, row.person ? word('person', { name: asWritten(row.person.name) }) : null, ...row.actual.more].filter(Boolean), locale)) }}</p>
+              <GoalWay :line="row.line" />
+              <dl>
+                <div v-for="key in STEPS" :key="key">
+                  <dt>{{ word(key) }}</dt>
+                  <dd><strong v-if="row[key].main">{{ isolateFigures(row[key].main) }}</strong><span v-else class="goals__none">{{ t('strategy.parts.notKnown') }}</span><small v-for="line in row[key].more" :key="line">{{ isolateFigures(line) }}</small></dd>
+                </div>
+              </dl>
+              <div class="goals__does">
+                <UiButton v-if="evidenceAt && row.measure === 'metric'" size="sm" :aria-label="t('strategy.parts.evidence.openOf', { what: row.name })" @click="opened = row">{{ t('strategy.parts.evidence.open') }}</UiButton>
+                <slot name="line" :line="row" :objective="one" />
               </div>
-            </dl>
-          </div>
-          <div class="goals__does">
-            <UiButton v-if="evidenceAt && row.measure === 'metric'" size="sm" variant="ghost" :aria-label="t('strategy.parts.evidence.openOf', { what: row.name })" @click="opened = row">{{ t('strategy.parts.evidence.open') }}</UiButton>
-            <slot name="line" :line="row" :objective="one" />
-          </div>
+            </div>
+          </OpensUnder>
         </li>
       </ul>
       <NothingYet v-else :text="word('noResults')" />
@@ -133,29 +136,43 @@ const groups = computed(() => props.objectives.map((one) => {
 </template>
 
 <style scoped>
-.goals { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
-.goals__one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.goals { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.goals__one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .goals header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .goals__of { min-width: 0; }
-.goals h3 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.goals header p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.goals h3 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-lead); color: var(--text); overflow-wrap: anywhere; }
+.goals p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .goals header .goals__why { max-width: 70ch; color: var(--text-2); }
 .goals__acts, .goals__does { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .goals__does:empty { display: none; }
-.goals__lines { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
-.goals__lines li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-5); }
-.goals__name { display: grid; align-content: start; justify-items: start; gap: var(--space-1); }
-.goals h4 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; overflow-wrap: anywhere; }
-.goals small { display: block; font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
-.goals__label { display: block; font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
-.goals__now { margin: 0; }
-.goals__now strong { display: block; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; color: var(--text); font-variant-numeric: tabular-nums; }
-.goals__way dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0; }
-.goals__way dd { margin: 0; font-size: var(--type-1); }
-.goals__way dd strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.goals__lines { margin: 0; padding: 0; list-style: none; }
+.goals__lines li { border-block-start: 1px solid var(--line); }
+.goals small { display: block; font-size: var(--type-0); line-height: var(--leading-body); font-weight: var(--weight-text); color: var(--text-3); }
+.goal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 16px; align-items: center; gap: var(--space-2) var(--space-4); inline-size: 100%; min-block-size: 56px; padding: var(--space-2) 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.goal:hover .goal__name bdi { text-decoration: underline; }
+.goal > :deep(svg) { grid-area: 1 / 3; rotate: 90deg; color: var(--text-3); }
+.goal[aria-expanded='true'] > :deep(svg) { rotate: -90deg; }
+.goal__name { grid-column: 1 / 3; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-word); overflow-wrap: anywhere; }
+.goal__name small { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: var(--space-1); }
+.goal__name i { inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); background: var(--teal-hue); }
+.goal__name .is-behind { background: var(--amber-hue); }
+.goal__name .is-missed { background: var(--coral-hue); }
+.goal__name .is-not_known { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--hatch); }
+.goal__figure { min-inline-size: 0; font-size: var(--type-1); font-variant-numeric: tabular-nums; }
+.goal__figure strong { font-size: var(--type-3); font-weight: var(--weight-lead); }
+.goal__figure b { font-weight: var(--weight-word); }
+.goal__figure em { font-style: normal; color: var(--text-3); }
+.goal__now { grid-column: 1 / 3; }
+.goal__now + .goal__figure { grid-column: 1; }
+.goals__more { display: grid; gap: var(--space-3); padding-block: var(--space-1) var(--space-5); }
+.goals__more dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-2) var(--space-4); margin: 0; }
+.goals__more dt { font-size: var(--type-0); color: var(--text-3); }
+.goals__more dd { margin: 0; font-size: var(--type-1); }
+.goals__more dd strong { font-weight: var(--weight-word); font-variant-numeric: tabular-nums; }
 .goals__none { color: var(--text-3); }
-@container (min-width: 52rem) {
-    .goals__lines li { grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 7fr); }
-    .goals__does { grid-column: 1 / -1; }
+@container (min-width: 46rem) {
+    .goal { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr) 16px; }
+    .goal__name, .goal__now, .goal__now + .goal__figure { grid-column: auto; }
+    .goal > :deep(svg) { grid-area: auto; }
 }
 </style>

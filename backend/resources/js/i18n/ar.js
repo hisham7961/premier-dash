@@ -9943,7 +9943,7 @@ export default {
             saving: 'تغييرات بانتظار الحفظ',
         },
         tower: {
-            standsOf: 'كيف يقف كل التزام', dutyNo: 'الالتزام {n}', late: 'فات موعده', soon: 'ينتظر أو يحين قريباً',
+            standsOf: 'كيف يقف كل التزام', dutyNo: 'الالتزام {n}', late: 'فات موعده', soon: 'المنتظَر والقريب',
             applies: 'منطبقة',
             scoreLabel: 'الامتثال',
             scoreUnknown: 'غير معلوم',
