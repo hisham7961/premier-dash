@@ -189,10 +189,12 @@ void main() {
 
     expect(screen.asked.last.query, {'days': '30'});
     expect(screen.says('One part could not be asked'), isTrue);
-    expect(screen.lines, contains('What happens inside the company?'));
-    // Folded under its question, by its name and with its reason.
+    expect(screen.lines, contains('to act on, of 14'));
+    // On a pile of its own, by its name, with its reason and the question it would answer.
     expect(screen.says('Strategic health'), isFalse);
-    await screen.tap(screen.lines.firstWhere((line) => line.startsWith('Not known yet')));
+    await screen.tap('Not known');
+    expect(screen.lines, contains('Strategic health'));
+    expect(screen.says('What happens inside the company?'), isTrue);
     final all = await _open(
       tester,
       'strategy.tower',
@@ -361,7 +363,8 @@ void main() {
     final before = screen.times('Quiet Studio');
     await screen.tap('Load more');
     expect(screen.asked.last.query['page'], '2');
-    expect(screen.times('Quiet Studio'), before + 1);
+    // On its lane, and over its answers.
+    expect(screen.times('Quiet Studio'), before + 2);
     expect(screen.lines, isNot(contains('Load more')));
   });
 
@@ -1233,7 +1236,7 @@ void main() {
 
       await screen.tap('Open What presses');
       expect(screen.lines, contains('Control tower'));
-      expect(screen.lines, contains('What happens inside the company?'));
+      expect(screen.lines, contains('What presses, and what is settled'));
     },
   );
 
