@@ -212,4 +212,6 @@ async function decide(how) {
 .ask__said { flex-basis: 100%; }
 /* What a press asks for or undoes, before the press. */
 .before { flex: 1 1 14rem; min-width: 0; margin: 0; align-self: center; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* On a phone it has a line of its own, so that the acts stand together. */
+@media (max-width: 640px) { .before { flex-basis: 100%; } }
 </style>
