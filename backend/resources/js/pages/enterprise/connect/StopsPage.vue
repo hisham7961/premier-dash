@@ -14,6 +14,7 @@ import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MoreRows from '../../../components/MoreRows.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import NoteLine from '../../../components/ui/NoteLine.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -140,7 +141,9 @@ const goOn = ({ one, name, why: because }) => dialog.ask(async () => {
       <UiButton v-if="mayStop" size="sm" variant="danger" @click="stop()">{{ word('stop') }}</UiButton>
     </template>
     <ResourceState :resource="told" :rows="4" page>
-      <Gripping form="step" :beside-first="holding.length > 0" :wide="7" :rows="[200, 180]">
+      <!-- Nothing is connected and nothing was ever stopped: there is nothing here to stop one by one. What the bar stops is stopped there. -->
+      <NothingYet v-if="sockets.length === 0 && holding.length === 0 && before.length === 0" :text="word('noAccounts')" :means="word('subtitle')"><UiButton variant="primary" to="/enterprise/integrations/catalogue">{{ t('enterprise.center.pages.catalogue') }}</UiButton></NothingYet>
+      <Gripping v-else form="step" :beside-first="holding.length > 0" :wide="7" :rows="[200, 180]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('accounts')" :wide="12" :grips="grips">
             <p v-if="sockets.length > 0" class="count"><BigFigure class="big" :metric="{ state: 'ok', value: countOf('read') }" kind="count" /> <span class="count__of">{{ isolateFigures(tn('enterprise.center.stops.ofAccounts', sockets.length, { n: n(sockets.length) })) }}</span></p>
@@ -167,7 +170,7 @@ const goOn = ({ one, name, why: because }) => dialog.ask(async () => {
                 <strong class="held__name"><bdi>{{ row.name }}</bdi></strong>
                 <span class="held__scope">{{ row.isEverywhere ? word('everywhere') : row.scope }}</span>
                 <span class="held__long">{{ isolateFigures(row.held) }}</span>
-                <q v-if="row.why" class="held__why"><bdi>{{ row.why }}</bdi></q>
+                <span v-if="row.why" class="held__why"><bdi><q>{{ row.why }}</q></bdi></span>
                 <span v-for="line in row.about" :key="line" class="held__line">{{ isolateFigures(line) }}</span>
                 <span v-if="row.isEverywhere && !mayEverywhere" class="held__line">{{ word('everywhereSays') }}</span>
                 <UiButton v-if="row.isEverywhere ? mayEverywhere : row.one.may.includes('let_go_on')" class="held__act" size="sm" variant="primary" :aria-label="`${word('goOn')}: ${row.name}`" @click="row.isEverywhere ? goOnEverywhere(row) : goOn(row)">{{ word('goOn') }}</UiButton>
@@ -190,7 +193,7 @@ const goOn = ({ one, name, why: because }) => dialog.ask(async () => {
             <li v-for="row in before" :key="row.key" class="was">
               <div class="was__head"><strong><bdi>{{ row.name }}</bdi></strong><span v-if="row.scope">{{ row.scope }}</span></div>
               <div class="was__time"><div class="was__line" aria-hidden="true"><i :style="{ insetInlineStart: row.start, inlineSize: row.long }" /></div><b>{{ isolateFigures(row.held) }}</b></div>
-              <div class="was__says"><q><bdi>{{ row.why }}</bdi></q><span v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</span></div>
+              <div class="was__says"><span><bdi><q>{{ row.why }}</q></bdi></span><span v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</span></div>
             </li>
           </ul>
           <div class="was" aria-hidden="true"><div class="axis"><bdi>{{ since }}</bdi><bdi>{{ word('today') }}</bdi></div></div>
@@ -226,6 +229,7 @@ const goOn = ({ one, name, why: because }) => dialog.ask(async () => {
 .held__name { grid-column: 1; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .held__scope { grid-row: 2; }
 .held__long { grid-column: 2; grid-row: 1; align-self: baseline; font-size: var(--type-3); font-weight: var(--weight-figure); }
+/* What somebody wrote runs its own way with its quotation marks, and lies where the lines of the page lie. */
 .held__why { font-size: var(--type-2); }
 .held__act { justify-self: start; margin-block-start: var(--space-2); }
 .nothing { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }

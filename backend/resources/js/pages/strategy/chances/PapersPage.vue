@@ -26,6 +26,8 @@ const word = (key) => t(`strategy.chances.papers.${key}`);
 const list = useStrategyList((ask, params) => ask('/opportunities/papers', params), ['state']);
 /** One of those in view waits for an answer, or is a draft to go on with. */
 const wants = computed(() => firstPaper(list.rows.value) !== null);
+/** A second paper that is not approved stands under the first. */
+const wantsMore = computed(() => firstPaper(list.rows.value.filter((one) => one !== firstPaper(list.rows.value))) !== null);
 const states = computed(() => ['', 'draft', 'waiting', 'approved'].map((value) => ({ value, label: word(`states.${value || 'all'}`) })));
 </script>
 
@@ -36,7 +38,7 @@ const states = computed(() => ['', 'draft', 'waiting', 'approved'].map((value) =
       <BarField :label="word('state')"><UiSelect id="papers-state" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></BarField>
       <ResourceState :resource="list.resource" :rows="6">
         <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed ?? {}" form="step" :wide="8" :rows="[480, 0]" @retry="again" /></template>
-        <Gripping v-if="wants" form="step" beside-first fills :wide="8" :rows="[380, 0]">
+        <Gripping v-if="wants" form="step" beside-first stacked :wide="8" :rows="[250, 120]">
           <template #lead="{ grips }">
             <Tile rank="lead" :title="word('lead')" :wide="12" :grips="grips">
               <p v-if="list.meta.value?.withheld" class="withheld">{{ t('strategy.parts.region.withheld') }}</p>
@@ -44,6 +46,7 @@ const states = computed(() => ['', 'draft', 'waiting', 'approved'].map((value) =
             </Tile>
           </template>
           <template #beside="{ grips }"><PaperWaits :papers="list.rows.value" :grips="grips" /></template>
+          <PaperWaits v-if="wantsMore" next :papers="list.rows.value" />
         </Gripping>
         <Tile v-else-if="list.rows.value.length > 0" rank="lead" :title="word('lead')" :wide="12"><p class="withheld">{{ word('noneWaits') }}</p><p v-if="list.meta.value?.withheld" class="withheld">{{ t('strategy.parts.region.withheld') }}</p><PaperList :papers="list.rows.value" /></Tile>
         <NothingHere v-else :list="list" :none="word('none')"><OpenableLink class="way" to="/strategy/pipeline">{{ word('toPipeline') }}</OpenableLink></NothingHere>

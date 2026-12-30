@@ -55,10 +55,10 @@ const closed = computed(() => {
   <CenterFrame :state="isAboutCompanies && store.refused !== null ? 'outOfReach' : 'here'" @forget="forget">
     <template #nav><StrategyNav :ask="ask" :waits="closed === 'loading'" /></template>
     <template v-if="closed === 'loading' || (isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0)" #bar>
-      <template v-if="closed === 'loading'"><InBar place="scope" coming /><InBar v-if="page.of !== 'group'" place="kept" coming /><InBar v-if="!isRecord" place="purpose" coming /></template>
-      <ViewBar v-else :page="page" :store="store" :several-takes="['strategy.view_portfolio', 'reports.view_combined']" :ask-choices="api.choices">
-        <template #saved="{ several }"><SavedViews :page="page" :several="several" /></template>
+      <ViewBar :page="page" :store="store" :coming="closed === 'loading'" :several-takes="['strategy.view_portfolio', 'reports.view_combined']" :ask-choices="api.choices">
+        <template #saved="{ several }"><InBar v-if="closed === 'loading' && page.of !== 'group'" place="kept" coming /><SavedViews v-else-if="closed !== 'loading'" :page="page" :several="several" /></template>
       </ViewBar>
+      <InBar v-if="closed === 'loading' && !isRecord && page.to !== '/strategy'" place="purpose" coming />
     </template>
     <template v-if="closed" #instead>
       <PageBody>

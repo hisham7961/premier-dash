@@ -433,10 +433,11 @@ class _Key extends StatelessWidget {
       Container(
         width: 14,
         height: 8,
-        decoration: BoxDecoration(
-          color: isHeld ? InHue.of(context).hue : null,
-          borderRadius: BorderRadius.circular(Corner.mark),
-          border: isHeld ? null : Border.all(color: context.shades.text2),
+        decoration: bead(
+          context,
+          isHeld ? InHue.of(context).hue : null,
+          corner: Corner.mark,
+          edge: context.shades.text2,
         ),
       ),
       Flexible(

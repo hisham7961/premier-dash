@@ -130,6 +130,7 @@ export default {
         sum: '{came} rows came: {taken} fit, {refused} are refused.',
         goesOn: 'There are more pages.',
         askedOnce: 'The system was asked once. Neither its answer nor the right was kept.',
+        askedAccount: 'The provider was asked once. Its answer was not kept.',
         askedNobody: 'Nobody was asked. The example is not kept.',
         yes: 'Yes',
         no: 'No',

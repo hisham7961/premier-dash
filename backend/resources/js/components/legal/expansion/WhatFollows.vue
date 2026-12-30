@@ -40,6 +40,8 @@ const parts = computed(() => [
 </template>
 
 <style scoped>
-.record { float: inline-end; margin-inline-start: var(--space-4); }
+/* Beside the remarks where they keep a line of their own to read, and over them where they need the width. */
+.record { margin-block-end: var(--space-2); }
+@container story (min-width: 640px) { .record { float: inline-end; margin-inline-start: var(--space-4); margin-block-end: 0; } }
 .none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 </style>

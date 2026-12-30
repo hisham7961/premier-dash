@@ -162,7 +162,7 @@ const reach = computed(() => (account.value.secrets.flatMap(({ scopes }) => scop
           <Tile v-if="seen" :title="word('cameTitle')" :wide="12">
             <div class="hand">
               <p v-if="seen.page.rows_not_shown">{{ word('closedRows') }}</p>
-              <PreviewResult :seen="{ ...seen.page, asked: true }" />
+              <PreviewResult :seen="{ ...seen.page, asked: 'account' }" />
               <div v-if="!seen.isConfirmed && seen.page.taken > 0" class="acts"><UiButton size="sm" variant="secondary" :loading="busy === 'proof'" @click="confirm(false)">{{ word('rightPage') }}</UiButton><UiButton size="sm" variant="ghost" @click="confirm(true)">{{ word('trialPage') }}</UiButton></div>
               <div v-if="refused.of === 'proof'" role="alert" class="refused"><p v-for="line in refused.lines" :key="line">{{ line }}</p></div>
             </div>

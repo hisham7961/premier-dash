@@ -22,6 +22,7 @@ class LedList extends StatefulWidget {
     required this.draw,
     required this.none,
     this.start,
+    this.further = const [],
     this.isNarrowed = false,
     this.cautions,
     this.act,
@@ -52,6 +53,10 @@ class LedList extends StatefulWidget {
   /// The state a link narrows it to.
   final String? start;
 
+  /// What else it is narrowed by, each a pick of its own: how the server calls it, its name, which of the choices of the
+  /// academy, and what a link set it to.
+  final List<({String key, String name, String choices, String? start})> further;
+
   /// It is narrowed by the page itself as well.
   final bool isNarrowed;
 
@@ -64,36 +69,59 @@ class LedList extends StatefulWidget {
 }
 
 class _LedListState extends State<LedList> {
-  late String? _state = widget.start;
+  late final Map<String, String> _narrowed = {
+    'state': ?widget.start,
+    for (final one in widget.further) one.key: ?one.start,
+  };
+
+  List<({String key, String name, String choices, String? start})> get _picks => [
+    (
+      key: 'state',
+      name: Strings.of(context)('workforce.academy.state'),
+      choices: widget.states,
+      start: null,
+    ),
+    ...widget.further,
+  ];
+
+  /// Another one with every pick, so that the list is asked for again.
+  Object _asked = Object();
 
   /// The words to choose from do not change while the page is open.
   Json? _choices;
 
-  Map<String, String> get _narrowed => {'state': ?_state};
-
   Future<(Json, Json)> _load() async {
     final choices = _choices ??= await widget.academy.choices();
     // A link can name something that is no state of this list.
-    if (!rowsOf(choices[widget.states]).any((one) => one['key'] == _state)) _state = null;
+    for (final pick in _picks) {
+      if (!rowsOf(choices[pick.choices]).any((one) => one['key'] == _narrowed[pick.key])) {
+        _narrowed.remove(pick.key);
+      }
+    }
 
-    return (choices, await widget.ask(_narrowed, 1));
+    return (choices, await widget.ask({..._narrowed}, 1));
   }
 
-  Future<void> _choose(Json choices) {
+  void _set(String key, String? value) => setState(() {
+    value == null ? _narrowed.remove(key) : _narrowed[key] = value;
+    _asked = Object();
+  });
+
+  Future<void> _choose(({String key, String name, String choices, String? start}) pick, Json here) {
     final strings = Strings.of(context);
 
     return openSheet<void>(
       context,
-      title: strings('workforce.academy.state'),
+      title: pick.name,
       builder: (sheet) => Choices<String>(
         choices: [
           ('', strings('legal.view.everything'), null),
-          ...choicesOf(strings, choices[widget.states]),
+          ...choicesOf(strings, here[pick.choices]),
         ],
-        chosen: _state ?? '',
+        chosen: _narrowed[pick.key] ?? '',
         onChoose: (value) {
           Navigator.of(sheet).pop();
-          setState(() => _state = value.isEmpty ? null : value);
+          _set(pick.key, value.isEmpty ? null : value);
         },
       ),
     );
@@ -103,20 +131,23 @@ class _LedListState extends State<LedList> {
     final strings = Strings.of(context);
     final meta = mapOf(answer['meta']);
     final total = countIn(meta['total']);
-    final name = strings('workforce.academy.state');
-    final chosen = rowsOf(choices[widget.states]).where((one) => one['key'] == _state).firstOrNull;
+    String? chosen(String key, String of) => wordOf(
+      strings,
+      rowsOf(choices[of]).where((one) => one['key'] == _narrowed[key]).firstOrNull,
+    );
 
     return RegisterLine(
       shown: shown,
       total: total,
       counts: total == 0 ? null : strings.plural('list.count', total),
       picks: [
-        ScopePick(
-          label: name,
-          value: wordOf(strings, chosen) ?? name,
-          onClear: chosen == null ? null : () => setState(() => _state = null),
-          onTap: () => _choose(choices),
-        ),
+        for (final pick in _picks)
+          ScopePick(
+            label: pick.name,
+            value: chosen(pick.key, pick.choices) ?? pick.name,
+            onClear: chosen(pick.key, pick.choices) == null ? null : () => _set(pick.key, null),
+            onTap: () => _choose(pick, choices),
+          ),
       ],
       cautions: widget.cautions?.call(meta) ?? const [],
       act: widget.act,
@@ -126,7 +157,7 @@ class _LedListState extends State<LedList> {
   @override
   Widget build(BuildContext context) => AsyncSection<(Json, Json)>(
     // Narrowed to another state it keeps what is here until the answer has come.
-    beside: _state,
+    beside: _asked,
     load: _load,
     shape: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,10 +170,10 @@ class _LedListState extends State<LedList> {
 
       return PagedRows(
         first: answer,
-        page: (page) => widget.ask(_narrowed, page),
+        page: (page) => widget.ask({..._narrowed}, page),
         line: (_) => const SizedBox.shrink(),
         row: (_) => const SizedBox.shrink(),
-        empty: _state == null && !widget.isNarrowed
+        empty: _narrowed.isEmpty && !widget.isNarrowed
             ? Tile(
                 rank: Rank.lead,
                 child: Blank(

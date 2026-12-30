@@ -611,6 +611,8 @@ function ariaSort(column) {
     .table--short thead tr { padding-inline-end: 0; }
     /* Where nothing stands under the name the name has both lines, so that a long one opens no gap beside it. */
     .table--folded tbody tr:not(.tr--open):not(:has(> .td--second)) { grid-template: 'name figure' auto 'name state' 1fr / minmax(40%, 1fr) fit-content(60%); }
+    /* Where no state stands beside it the second line has the whole row, so that a span of days is read to its end. */
+    .table--folded tbody tr:not(.tr--open):has(> .td--second):not(:has(> .td--state)) { grid-template: 'name figure' auto 'second second' auto / minmax(40%, 1fr) fit-content(60%); }
     .table--folded tr:not(.tr--open) > td { display: none; }
     .table--folded tbody tr:not(.tr--open) > td.td--name,
     .table--folded tbody tr:not(.tr--open) > td.td--figure,

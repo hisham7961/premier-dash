@@ -9,6 +9,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/mark.dart' show bead;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
@@ -304,10 +305,12 @@ class DaysLine extends StatelessWidget {
                 // A gap of an hour in two years is still seen.
                 flex: (size * 1000 ~/ whole).clamp(isHole ? 14 : 1, 1000),
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: isHole ? null : colors.positive,
-                    border: isHole ? Border.all(color: colors.warning, width: 1.5) : null,
-                    borderRadius: BorderRadius.circular(2),
+                  decoration: bead(
+                    context,
+                    isHole ? null : colors.positive,
+                    corner: 2,
+                    edge: colors.warning,
+                    width: 1.5,
                   ),
                 ),
               ),

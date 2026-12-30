@@ -55,8 +55,8 @@ const mayTurn = computed(() => (closed.value === 'off' ? store.told?.data : stor
   <CenterFrame :state="isAboutCompanies && store.refused !== null ? 'outOfReach' : 'here'" @forget="forget">
     <template #nav><EnterpriseNav /></template>
     <template v-if="closed === 'loading' || (isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0)" #bar>
-      <template v-if="closed === 'loading'"><InBar place="scope" coming /><InBar v-if="!isRecord && page.group !== 'areas'" place="purpose" coming /></template>
-      <ViewBar v-else :page="page" :store="store" />
+      <ViewBar :page="page" :store="store" :coming="closed === 'loading'" />
+      <InBar v-if="closed === 'loading' && !isRecord && page.group !== 'areas'" place="purpose" coming />
     </template>
     <template v-if="closed" #instead>
       <PageBody>

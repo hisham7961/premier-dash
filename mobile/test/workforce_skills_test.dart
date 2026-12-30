@@ -100,6 +100,7 @@ void main() {
 
     testWidgets('counts under each standing what the other filters leave', (tester) async {
       final screen = await library(tester);
+      await screen.tap('Whether it can be used here');
       expect(screen.says('All (6)'), isTrue);
       await screen.tap('Not on (3)');
       expect(screen.says('Open a task'), isTrue);
@@ -110,6 +111,7 @@ void main() {
       final screen = await library(tester, start: const {'q': 'محفظة'});
       expect(screen.says('Group portfolio'), isTrue);
       expect(screen.says('Open a task'), isFalse);
+      await screen.tap('Whether it can be used here');
       expect(screen.says('All (1)'), isTrue);
     });
 
@@ -141,6 +143,7 @@ void main() {
       expect(screen.says('It can be used here now, under your rights.'), isTrue);
       expect(screen.says('Layla'), isTrue);
       expect(screen.says('1.2'), isTrue);
+      await screen.tap('Versions and review');
       expect(screen.says('Omar Saleh'), isTrue);
     });
 
@@ -194,12 +197,14 @@ void main() {
         tester,
         answers: {
           'POST /workforce/center/skills/reviews': {'data': <String, Object>{}},
+          // The next one lies open once the first was read.
+          '/workforce/center/skills/plan_draft': {
+            'data': {...mapOf(librarySkills['decision_draft']!['data']), 'key': 'plan_draft'},
+          },
         },
       );
+      // It stands open to be read, and nothing is put on before it was ticked.
       expect(screen.says('Put on'), isFalse);
-      expect(find.byType(CheckboxListTile), findsNothing);
-      await tester.tap(find.text('Read it').first);
-      await screen.settle();
       await screen.tap('I have read it');
       await screen.tap('Put on');
       await screen.enter('What you looked at', 'Read it whole.');
@@ -218,9 +223,8 @@ void main() {
           },
         },
       );
-      await tester.tap(find.text('Read it').first);
-      await screen.settle();
-      expect(find.byType(CheckboxListTile), findsNothing);
+      expect(screen.says('Looks at the result'), isTrue);
+      expect(screen.says('I have read it'), isFalse);
     });
 
     testWidgets('is read and not ticked where somebody else decides about it', (tester) async {
@@ -233,9 +237,8 @@ void main() {
           },
         },
       );
-      await tester.tap(find.text('Read it').first);
-      await screen.settle();
-      expect(find.byType(CheckboxListTile), findsNothing);
+      expect(screen.says('Looks at the result'), isTrue);
+      expect(screen.says('I have read it'), isFalse);
       expect(screen.says('or governs every office, puts it on.'), isTrue);
     });
 
