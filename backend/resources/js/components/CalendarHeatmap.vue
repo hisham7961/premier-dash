@@ -203,7 +203,7 @@ onMounted(run);
 .heat__facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
 .heat__facts dt { color: var(--text-2); }
 .heat__when { display: block; color: var(--text-3); font-size: var(--type-0); }
-.heat__facts dd { margin: 0; font-weight: 500; }
+.heat__facts dd { margin: 0; font-weight: var(--weight-word); }
 /* With the row to itself the days worth naming stand under the squares, side by side. */
 @container (min-width: 720px) { .heat__facts { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-6); } }
 </style>

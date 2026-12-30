@@ -64,7 +64,7 @@ function open() {
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     cursor: pointer;
     white-space: nowrap;
     transition: background-color var(--time-quick) var(--spring);

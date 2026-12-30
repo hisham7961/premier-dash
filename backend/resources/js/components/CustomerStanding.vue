@@ -191,7 +191,7 @@ const unmeasured = computed(() => {
 .standing__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0 0; font-size: var(--type-1); }
 .standing__facts > div { display: flex; align-items: baseline; gap: var(--space-2); }
 .standing__facts dt { color: var(--text-3); }
-.standing__facts dd { margin: 0; font-weight: 500; }
+.standing__facts dd { margin: 0; font-weight: var(--weight-word); }
 .standing__none { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .standing__notes { margin-block-start: var(--space-3); }
 </style>

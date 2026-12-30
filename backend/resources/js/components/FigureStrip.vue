@@ -90,7 +90,7 @@ function weight({ metric, tone }) {
 @container (max-width: 27.99rem) {
     .strip__figures { grid-template-columns: minmax(0, 1fr); }
     .strip__figure { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-4); padding-block: var(--space-3); }
-    .strip__figure .strip__value { margin: 0; font-size: var(--type-2); font-weight: 500; }
+    .strip__figure .strip__value { margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); }
     .strip__note { grid-column: 1 / -1; }
 }
 .strip__label {
@@ -121,7 +121,7 @@ function weight({ metric, tone }) {
     color: var(--text-3);
 }
 .strip__why { padding: var(--space-3) var(--space-5); border-block-start: 1px solid var(--line); }
-.strip__about { font-weight: 500; color: var(--text); }
+.strip__about { font-weight: var(--weight-word); color: var(--text); }
 .strip__about::after { content: ':'; }
 
 @container (min-width: 38rem) {

@@ -99,7 +99,7 @@ const text = computed(() => {
     align-items: baseline;
     gap: var(--space-1);
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
 }
 .change__label {
     color: var(--text-3);

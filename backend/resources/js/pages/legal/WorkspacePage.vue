@@ -1,7 +1,8 @@
 <script setup>
 /*
  * Asking about one legal entity: the questions and their answers, each with what it stands on, and
- * what the reader asked about it before.
+ * what the reader asked about it before. Before the first question the box leads on black, and what can be asked at once runs into it:
+ * each in the hue of its matter. Once something was asked the answers are read on the plain ground, with the earlier ones beside them.
  *
  * `?conversation=` opens one of the reader's own conversations, which is where the legal history and
  * the words of a review lead. Another entity is another conversation.
@@ -9,6 +10,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
+import QuestionStreams from '../../components/assistant/QuestionStreams.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import AskingTalk from '../../components/AskingTalk.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -40,7 +42,11 @@ const asking = useAsking(subject, {
         earlier.load();
     },
 });
-const { messages, conversation, goOn, startAgain } = asking;
+const { messages, conversation, opening, sending, goOn, startAgain } = asking;
+/** Nothing is asked yet: the page is the question. */
+const begins = computed(() => messages.value.length === 0 && !opening.value && !sending.value);
+/** The matter a question is about, by the order they are offered in: how it stands, what is owed, what is missing, what presses, what is written. */
+const HUES = ['teal', 'violet', 'amber', 'coral', 'sky', 'orchid', 'azure'];
 
 const earlier = useEntityResource((asked, signal) => api.history(asked, { kinds: ['consultation'], per_page: 8 }, signal));
 const before = computed(() => (earlier.data.value?.data ?? []).map((entry) => ({
@@ -81,19 +87,33 @@ function another() {
 <template>
   <LegalPage :title="t('legal.workspace.title')" :subtitle="t('legal.workspace.subtitle')" entity>
     <WorkspaceTabs />
-    <AlertBanner v-if="closed" tone="warning" :title="t('assistant.notReady')" :body="standing.blockers.join(' ')" />
-
-    <TileGrid>
-      <Tile :title="words('title', { name: asWritten(name) })" :wide="isNew ? 12 : 8">
+    <section v-if="begins" class="ask ink" :aria-label="words('title', { name: asWritten(name) })">
+      <h2 class="ask__name">{{ words('title', { name: asWritten(name) }) }}</h2>
+      <p class="told">{{ words('body') }}</p>
+      <!-- Why nothing can be typed is said where one would type. -->
+      <AlertBanner v-if="closed" tone="warning" :title="t('assistant.notReady')" :body="standing.blockers.join(' ')" />
+      <AskingTalk box-first :asking="asking" :closed="closed" :placeholder="words('placeholder')" :gone="{ title: words('notHere'), body: words('notHereBody') }" @again="goOn(named)">
+        <template #offers="{ offered, shut, ask }">
+          <div class="offers" :style="{ '--offers': offered.length }">
+            <QuestionStreams :hues="HUES.slice(0, offered.length)" :still="closed" />
+            <ul>
+              <li v-for="(one, at) in offered" :key="one.intent" :class="`hue-${HUES[at % HUES.length]}`"><button type="button" class="offer" :disabled="shut" @click="ask({ intent: one.intent })">{{ one.label }}</button></li>
+            </ul>
+          </div>
+        </template>
+      </AskingTalk>
+      <p class="ask__foot"><OpenableLink to="/assistant" class="link">{{ words('full') }}</OpenableLink></p>
+    </section>
+    <TileGrid v-if="!begins || !isNew">
+      <Tile v-if="!begins" :title="words('title', { name: asWritten(name) })" :wide="isNew ? 12 : 8">
         <template v-if="messages.length > 0" #acts><button type="button" class="link" @click="another">{{ words('start') }}</button></template>
-        <AskingTalk :asking="asking" :closed="closed" :placeholder="words('placeholder')" :gone="{ title: words('notHere'), body: words('notHereBody') }" @again="goOn(named)">
-          <template #start><p class="told">{{ words('body') }}</p></template>
-        </AskingTalk>
+        <AlertBanner v-if="closed" tone="warning" :title="t('assistant.notReady')" :body="standing.blockers.join(' ')" />
+        <AskingTalk :asking="asking" :closed="closed" :placeholder="words('placeholder')" :gone="{ title: words('notHere'), body: words('notHereBody') }" @again="goOn(named)" />
         <template #foot><OpenableLink to="/assistant" class="link">{{ words('full') }}</OpenableLink></template>
       </Tile>
 
-      <Tile v-if="!isNew" :title="t('legal.workspace.earlier.title')" :wide="4">
-        <ResourceState :resource="earlier" :rows="3"><RowList :rows="before" bare /></ResourceState>
+      <Tile v-if="!isNew" :title="t('legal.workspace.earlier.title')" :wide="begins ? 12 : 4">
+        <ResourceState :resource="earlier" :rows="3"><div :class="{ across: begins }"><RowList :rows="before" bare /></div></ResourceState>
         <template #foot><router-link to="/legal/workspace/history" class="link">{{ t('legal.workspace.earlier.all') }}</router-link></template>
       </Tile>
     </TileGrid>
@@ -104,7 +124,22 @@ function another() {
 
 <style scoped>
 .told { margin: 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6); border-radius: var(--corner-tile); color: var(--text); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
+.ask__name { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
+.ask__foot { margin: 0; }
+.offers ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.offer { inline-size: 100%; block-size: 100%; min-height: 56px; padding: var(--space-3) var(--space-4); border: 0; border-inline-start: 3px solid var(--hue); border-radius: var(--corner-small); background: color-mix(in srgb, var(--hue) 13%, var(--fill-b)); color: var(--text); font: inherit; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+.offer:hover:not(:disabled) { background: color-mix(in srgb, var(--hue) 26%, var(--fill-b)); }
+.offer:disabled { color: var(--text-3); cursor: not-allowed; }
 .beneath { padding-inline: var(--space-5); }
 .link { padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; cursor: pointer; }
 .link:hover { color: var(--text); }
+@media (min-width: 900px) {
+    .ask__name { font-size: var(--type-6); }
+    .offers { margin-block-start: calc(-1 * var(--space-3)); }
+    .offers ul { grid-template-columns: repeat(var(--offers), minmax(0, 1fr)); }
+    .offer { min-height: 112px; border-inline-start: 0; border-block-start: 3px solid var(--hue); border-radius: var(--corner-mark) var(--corner-mark) var(--corner-inner) var(--corner-inner); vertical-align: top; }
+    .across :deep(> ul) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
+}
+@media (max-width: 640px) { .ask { padding: var(--space-4); } }
 </style>

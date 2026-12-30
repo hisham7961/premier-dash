@@ -556,11 +556,11 @@ onMounted(() => {
     text-underline-offset: 4px;
     cursor: pointer;
 }
-.trail__step:disabled { color: var(--text); font-weight: 500; text-decoration: none; cursor: default; }
+.trail__step:disabled { color: var(--text); font-weight: var(--weight-word); text-decoration: none; cursor: default; }
 .trail__divider { color: var(--text-3); }
 
-.rank__name { font-weight: 500; }
-button.rank__name { display: block; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 500; text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; overflow-wrap: anywhere; cursor: pointer; }
+.rank__name { font-weight: var(--weight-word); }
+button.rank__name { display: block; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: var(--weight-word); text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; overflow-wrap: anywhere; cursor: pointer; }
 button.rank__name:focus-visible, .trail__step:focus-visible, .rank__format:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
 /* The figure, and beside it in a column of its own how far it moved: each of the two is read down by itself. */
 .rank :deep(.bars__figure) { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; align-items: baseline; column-gap: var(--space-4); }

@@ -43,9 +43,9 @@ const effect = useId();
 
 <style scoped>
 .work { --control-ground: var(--up); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.work__form { --table-inset: var(--space-5); min-width: 0; overflow: clip; background: var(--tile); border-radius: var(--corner-tile); }
-.work__effect { min-width: 0; padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); color: var(--text); }
-.work__title { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; }
+.work__form { --table-inset: var(--space-5); min-width: 0; overflow: clip; background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
+.work__effect { min-width: 0; padding: var(--space-5); border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); color: var(--text); }
+.work__title { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .work__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-5); }
 .work__line { display: none; }
 @media (min-width: 900px) {

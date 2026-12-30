@@ -4,16 +4,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 188 | 801 | 320 |
-| A flow in bands (`flow`) | 42 | 1335 | 583 |
+| Ruled paper (`paper`) | 190 | 806 | 322 |
+| A flow in bands (`flow`) | 42 | 1337 | 590 |
 | A heading that states the finding (`finding`) | 64 | 118 | 69 |
-| Any of the three | 294 | 1599 of 3457 | 638 |
+| Any of the three | 296 | 1601 of 3464 | 645 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1057 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1059 lines)
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (260 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
@@ -21,7 +21,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (107 lines)
 - paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (96 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (62 lines)
-- flow, `components/current/Rose.vue:28`: a shape with edges that curve (47 lines)
+- flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (47 lines)
 - flow, `components/charts/Network.vue:111`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:121`: a shape with edges that curve (44 lines)
@@ -66,7 +66,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/charts/Network.vue:111`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:121`: a shape with edges that curve (44 lines)
 - flow, `components/current/river.js:47`: a shape with edges that curve (1 lines)
-- flow, `components/current/Rose.vue:28`: a shape with edges that curve (47 lines)
+- flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
 - flow, `components/current/Shoal.vue:93`: a shape with edges that curve (1 lines)
 - flow, `components/current/streams.js:31`: a shape with edges that curve (1 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
@@ -87,7 +87,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/markets/PartnerNext.vue:43`: "Is this what it was taken for?" (18 lines)
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1057 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1059 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/workforce/work/ResultNow.vue:32`: "Result {n}" (22 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
@@ -608,7 +608,7 @@ Built of the new parts, and not finished:
 - `web:workforce.materials`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.feedback`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.quality.rules`: paper ×1, flow ×1; first components/workforce/quality/ChecksByWeight.vue:46
-- `web:workforce.person`: paper ×2, flow ×1; first pages/workforce/people/PersonPage.vue:119
+- `web:workforce.person`: paper ×2, flow ×1; first pages/workforce/people/PersonPage.vue:122
 - `web:workforce.skill`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.tower.count`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.meetings.one`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
@@ -704,7 +704,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (598 of 1373 lines)
+## Between the centers (600 of 1380 lines)
 
 Built of the new parts, and not finished:
 
@@ -831,7 +831,13 @@ Built of the new parts, and not finished:
 - `part:strategy/board/BoardVoices`: paper ×1, flow ×1; first components/strategy/board/BoardVoices.vue:99
 - `part:strategy/board/DecisionContent`: paper ×1, flow ×1; first components/strategy/board/DecisionContent.vue:128
 - `part:strategy/board/DecisionStanding`: flow ×1; first components/ui/FirstShape.vue:43
+- `part:strategy/chances/ChanceBasis`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/chances/ChanceBoard`: flow ×1; first components/ui/FirstShape.vue:43
+- `part:strategy/chances/ChanceNext`: flow ×1; first components/ui/FirstShape.vue:43
+- `part:strategy/chances/ChancePapers`: flow ×1; first components/ui/FirstShape.vue:43
+- `part:strategy/chances/ChancePicture`: paper ×1, flow ×2; first components/strategy/chances/ChanceSides.vue:49
+- `part:strategy/chances/ChanceWaits`: flow ×1; first components/ui/FirstShape.vue:43
+- `part:strategy/chances/ChanceWork`: paper ×1, flow ×1; first components/strategy/chances/ChanceWork.vue:118
 - `part:strategy/fetch/PublicLists`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/AssetRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/BroughtTables`: flow ×1; first components/ui/FirstShape.vue:43
@@ -882,6 +888,7 @@ Built of the new parts, and not finished:
 - `part:workforce/ops/TowersBeside`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/people/EmployeeHead`: paper ×2, flow ×1; first components/workforce/people/EmployeeHead.vue:74
 - `part:workforce/people/FellShort`: paper ×2, flow ×2; first components/workforce/people/FellShort.vue:38
+- `part:workforce/people/NowPart`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/people/StandingNow`: paper ×1; first components/workforce/people/StandingNow.vue:39
 - `part:workforce/plan/PlanAnswer`: paper ×1; first components/workforce/plan/PlanCourse.vue:31
 - `part:workforce/plan/WaysAtOnce`: paper ×1; first components/workforce/plan/WaysAtOnce.vue:35
@@ -912,4 +919,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 395 that wait for their redesign.
+And 390 that wait for their redesign.
