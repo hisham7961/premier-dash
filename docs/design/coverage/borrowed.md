@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 184 | 777 | 285 |
 | A flow in bands (`flow`) | 38 | 365 | 122 |
-| A heading that states the finding (`finding`) | 63 | 123 | 72 |
-| Any of the three | 285 | 973 of 3388 | 385 |
+| A heading that states the finding (`finding`) | 62 | 116 | 67 |
+| Any of the three | 284 | 973 of 3388 | 385 |
 
 ## Where mending reaches furthest
 
@@ -34,7 +34,6 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/rivals/MatchRows.vue:68`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (24 lines)
-- finding, `components/strategy/board/BoardInbox.vue:108`: "By how grave they are" (23 lines)
 - paper, `components/strategy/board/BoardInbox.vue:159`: .matters li has a line of its own (23 lines)
 - paper, `components/strategy/look/SeenLanes.vue:68`: .lanes__track .is-late lies on ruled paper (23 lines)
 - paper, `components/strategy/know/VersionLine.vue:27`: .versions .is-now::before lies on ruled paper (22 lines)
@@ -53,6 +52,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/plans/PlanAsks.vue:34`: "Version {n} is a draft" (20 lines)
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
+- finding, `pages/workforce/academy/TrialPage.vue:71`: "It is at work on them" (20 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -77,7 +77,6 @@ A place in a shared part goes from every surface at once.
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
 - finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
 - flow, `components/marks/Ranks.vue:31`: a shape with edges that curve (1 lines)
-- finding, `components/strategy/board/BoardInbox.vue:108`: "By how grave they are" (23 lines)
 - finding, `components/strategy/know/AssetList.vue:110`: "Nobody can open it" (18 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - finding, `components/strategy/look/ResearchPlanned.vue:67`: "These words would be sent" (20 lines)
@@ -546,10 +545,10 @@ Built of the new parts, and not finished:
 - `tabs:SkillsPage.filters.stands`: finding ×1; first pages/workforce/skills/SkillsPage.vue:64
 - `dialog:Stacks.read@Stacks`: paper ×1; first components/charts/ChartFrame.vue:131
 - `dialog:Stacks.read@Stacks~2`: paper ×1; first components/charts/ChartFrame.vue:131
-- `dialog:strategy.board.inbox.putOff`: paper ×1, finding ×1; first components/strategy/board/BoardInbox.vue:159
-- `dialog:strategy.board.inbox.bring`: paper ×1, finding ×1; first components/strategy/board/BoardInbox.vue:159
-- `dialog:strategy.board.inbox.acts.*`: paper ×1, finding ×1; first components/strategy/board/BoardInbox.vue:159
-- `dialog:BoardInbox.doIt`: paper ×1, finding ×1; first components/strategy/board/BoardInbox.vue:159
+- `dialog:strategy.board.inbox.putOff`: paper ×1; first components/strategy/board/BoardInbox.vue:159
+- `dialog:strategy.board.inbox.bring`: paper ×1; first components/strategy/board/BoardInbox.vue:159
+- `dialog:strategy.board.inbox.acts.*`: paper ×1; first components/strategy/board/BoardInbox.vue:159
+- `dialog:BoardInbox.doIt`: paper ×1; first components/strategy/board/BoardInbox.vue:159
 - `dialog:strategy.know.versions.makeTitle`: paper ×1; first components/strategy/know/VersionLine.vue:27
 - `dialog:strategy.rivals.overview.changeKind`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `dialog:strategy.rivals.overview.changeTerms`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
@@ -604,7 +603,7 @@ Built of the new parts, and not finished:
 - `part:strategy/CenterFigure`: paper ×1; first components/layout/LeadArea.vue:143
 - `part:strategy/ScoreRose`: flow ×1; first components/current/Rose.vue:28
 - `part:strategy/board/BoardAnswer`: paper ×3; first components/strategy/board/BoardTurns.vue:33
-- `part:strategy/board/BoardInbox`: paper ×1, finding ×1; first components/strategy/board/BoardInbox.vue:159
+- `part:strategy/board/BoardInbox`: paper ×1; first components/strategy/board/BoardInbox.vue:159
 - `part:strategy/board/BoardVoices`: paper ×1; first components/strategy/board/BoardVoices.vue:98
 - `part:strategy/board/DecisionContent`: paper ×1; first components/strategy/board/DecisionContent.vue:128
 - `part:strategy/know/DecideChosen`: finding ×1; first components/strategy/know/DecideChosen.vue:28
