@@ -13,6 +13,104 @@
       "words": "No fields at all: the agreed conclusion and its reasons are read back, and one button records them. Seen with an invented approval, in Arabic."
     }
   },
+  "dialog:legal.crossBorder.pricing.change": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The argument comes back as it was written, under the name of the goods and the party. The range shows six decimals as the server keeps them, which is plain and not wrong."
+    }
+  },
+  "dialog:legal.crossBorder.pricing.draft": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Asks what it is about, the related party, what was priced and the two days, and no more: method and range come with the file itself. It fits without scrolling on the desk."
+    }
+  },
+  "dialog:legal.crossBorder.pricing.file": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "One question, the kind of file, answered with Excel beforehand, under the goods and the party, and one line that says the file holds what the page shows."
+    }
+  },
+  "dialog:legal.filing.describe@usePublishedActs": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Eight answers in the order of the title page of a form, with whether it is invented as the last. At 390 it scrolls under its name and its acts stay in place."
+    }
+  },
+  "dialog:legal.filing.describe@usePublishedActs~2": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "A layout of the file is described from its form, so it asks for the kind of file first and never for the authority, and starts with the days of that form. Opened from the draft of 2027 on the desk and in the dark at 390."
+    }
+  },
+  "dialog:legal.filing.published.addFiles": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "One place to drop schemas or choose them, the limit of 8 MB in its own words, and the act stays asleep until a file is there."
+    }
+  },
+  "dialog:legal.filing.published.another": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Carries the two titles over from the version one stands on and asks only for the new version, where it is published and its days; which one it follows is said under the name."
+    }
+  },
+  "dialog:legal.filing.published.ask": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Two lines and two acts: which version goes for approval, and that nothing changes until it is decided. Opened on the taxonomy of 2027."
+    }
+  },
+  "dialog:legal.filing.published.change": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Opened on the draft of a layout: titles, place of publication and days, with the name, version and that it is invented as one line over them."
+    }
+  },
+  "dialog:legal.filing.published.discard": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Says which draft goes, and that nothing was made from it; at 390 it takes a third of the screen and no more."
+    }
+  },
+  "dialog:legal.filing.published.removeFile": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Names return.xsd in the sentence and takes it out by a red act that says what it does."
+    }
+  },
+  "dialog:legal.filing.published.withdraw": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The red act stands beside the sentence that nothing new will be made with it and that earlier filings stay as they are. Opened on the taxonomy of 2026."
+    }
+  },
+  "dialog:legal.filing.reports.change": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The report on the chamber of commerce comes back whole: its two figures as chips, the company ticked among the ways to split it, its days. The act to save stays in place while the rest scrolls."
+    }
+  },
+  "dialog:legal.shared.askApproval@usePricingActs": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Goods with the party in one line, then that another person decides and that a later change makes a new version; the act is the one dark button in it."
+    }
+  },
   "dialog:legal.taxRegister.standing.ask": {
     "judged": {
       "by": "judge-dl1",
@@ -27,11 +125,81 @@
       "words": "Two things are asked, what the payment was for and from which day the invoices count; the supplier is the one whose document was open. The foot says that the full rate stays until an adviser concludes."
     }
   },
+  "filter:BookPicker": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Entity and period are two pills in the bar beside the company, one row less over the first figure on reports, adjustments and pricing. At 390 the row slides and the second pill shows that there is more."
+    }
+  },
   "part:legal/ContestedRules": {
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "One strip above the figures with the key of the rule that was approved twice, and what has to happen to one of them. Seen over the tax position and over the limits, light and dark."
+    }
+  },
+  "part:legal/crossBorder/ResultInRange": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "A bar for the range on a faint track and one white mark for the result; at 390 it keeps its height and the mark stays inside. Its two ends are said in words under it."
+    }
+  },
+  "part:legal/filings/CustomReportForm": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Figures, how they are split, days and format are asked in that order, and a report that is being changed brings its own choices along; it was opened from the list and from the report itself."
+    }
+  },
+  "part:legal/filings/FilingStairs": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Five steps that rise from prepared to answered; the one that waits is hatched, those to come are outlines, and in Arabic they rise the way the language is read. Who and when stand under each step that is done."
+    }
+  },
+  "part:legal/filings/FilingsTabs": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Six pages of filings in one underlined row; on a phone the first two and the page one stands on, with the rest behind the last word. A reader who may not see reports and adjustments is shown four."
+    }
+  },
+  "part:legal/filings/FormSheet": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The box in its frame, the name, the value at the end of the row. A seven digit amount with its currency stays whole at 390 since the columns give way, and a line of the platform itself no longer shows its long key as a box."
+    }
+  },
+  "part:legal/filings/PublishedFiles": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The files of a taxonomy by name and kind; a draft offers adding and taking out, an approved one shows the same list with no act at all."
+    }
+  },
+  "part:legal/filings/PublishedLibrary": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Forms and taxonomies share one arrangement: versions over the years, the draft on the lime, the authorities with a dot for each version, then the list."
+    }
+  },
+  "part:legal/filings/PublishedStanding": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Where a description stands leads, the days it is for stand beside it with the acts, and the authority holds the facts. For somebody who may not act the lime is graphite and the three blocks keep their size."
+    }
+  },
+  "part:legal/filings/VersionSpans": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "A bar runs on to the edge where no end is known and is cut where one is; the years stand under all of them, left to right in both languages, which was wrong in Arabic until today."
     }
   },
   "part:legal/tax/BooksAndRules": {
@@ -161,8 +329,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The steps say who prepared and what comes next. Contents, documents, signing and the authority each open; review, refusal, the choice of a form, a document and an amendment were sent."
+      "on": "2026-12-30",
+      "words": "Opened filings 1 to 6: rejected, accepted, handed in, an approval that fell, draft and waiting for review. The staircase says how far each came with who and when, and the lime asks for the one step that is next. An outside adviser and a reader get the same stairs with no lime, and the reader is told that figures are not for this role. Large amounts now stay in the card at 390."
     }
   },
   "web:legal.filing.adjustments": {
@@ -180,8 +348,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The books are a post with two sides, and an empty side says that nothing is there; the place without a rule is on the signal."
+      "on": "2026-12-30",
+      "words": "The lead says in large words that the split of the profit is not settled, and under it what is added and what is taken out stand as two sides with their acts. The Emirates wait on the lime with the reason, and that row no longer repeats it; what is recorded for the year is one link in blue. A bookkeeper without the right gets the page that says so."
     }
   },
   "web:legal.filing.connections": {
@@ -199,8 +367,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "Every authority is a socket whose pins fill as it is allowed; the form names the authority it was opened at, and nothing is sent while sending is off."
+      "on": "2026-12-30",
+      "words": "Every authority is a socket of three pins under its country, and one of twenty has two filled: the state of all is read before a word. The lime names that one with its next step, and is graphite for a reader who may not take it."
     }
   },
   "web:legal.filing.form": {
@@ -218,8 +386,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The form is seen as its numbered boxes by who fills them. On a phone each box has the full width, and another version, withdrawing and deleting ask first."
+      "on": "2026-12-30",
+      "words": "The boxes A1 to C2 stand in the lead as the authority prints them, coloured by who fills each, and B4 without a source is hatched. The draft of 2027 asks for approval on the lime and the approved ones offer another version quietly."
     }
   },
   "web:legal.filing.forms": {
@@ -237,8 +405,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The versions lie on the years they are for, the draft hatched; the authorities show how many of theirs are in use."
+      "on": "2026-12-30",
+      "words": "Three versions run as bars over 2026 to 2028 and the draft is hatched from 2027 on; in Arabic they ran against their years and now stand over them. The table under it folds into named rows on a phone."
     }
   },
   "web:legal.filing.layout": {
@@ -256,8 +424,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "One line of the file is drawn to its true lengths; the five boxes without a place are named behind the line that counts them."
+      "on": "2026-12-30",
+      "words": "A line of the file is drawn to scale, thirty characters cut at 1, 2 and 17, and the written sample stands under it on a ruler. The name of the form in the blue block leads back to it, so the head keeps no spare act."
     }
   },
   "web:legal.filing.report": {
@@ -275,8 +443,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "With nothing recorded it says so where the amounts would be, and the format of the file is still in sight."
+      "on": "2026-12-30",
+      "words": "With rows, revenue by country runs as three bars and the table under it carries the estimates by name; with none, the lead says so in large words. A figure that is no longer worked out gives one line on what to choose. XLSX stands on the lime as the thing to take."
     }
   },
   "web:legal.filing.reports": {
@@ -294,8 +462,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The drafts look like the papers they make, hatched because nothing is filed; the statements and the working papers are read by name, one that is closed to the books says so."
+      "on": "2026-12-30",
+      "words": "Three draft papers with a hatched foot fill the lead with what each holds; statements from the books and working papers stand as two lists beside it, and one that is not available says so apart from its name."
     }
   },
   "web:legal.filing.taxonomies": {
@@ -313,8 +481,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "One taxonomy in use and one draft are told apart on the years before the table is read."
+      "on": "2026-12-30",
+      "words": "One version in use and one draft of the taxonomy stand over their years as the forms do; the draft of 2027 opens from the lime, and at 390 the years still stand under the bars they belong to."
     }
   },
   "web:legal.filing.taxonomy": {
@@ -332,8 +500,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "Each figure is joined by a line to the name it is reported under, which is the whole matter of the page."
+      "on": "2026-12-30",
+      "words": "Each figure of ours is joined by a line to the concept of the authority, and a long concept now breaks between its words. Files, entry point and unmatched figures stand under it in that order."
     }
   },
   "web:legal.filings": {
@@ -389,8 +557,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The result, its place in the range and the conclusion are one sight, and what keeps the file from approval stands beside them with the next step."
+      "on": "2026-12-30",
+      "words": "22% stands large over the range from 18 to 26 with the mark where it falls, so the finding is seen before it is read. Bought and sold are two bars in blue, the lime says why it cannot be approved yet, and the two acts stand at the end of the row of pages."
     }
   },
   "web:legal.supply-kinds": {
@@ -408,8 +576,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "One filled dot among eighty-five says how much is left to do. What the rows share is said once; where the books hold no product it says that and offers no search."
+      "on": "2026-12-30",
+      "words": "One dot of eighty-five is filled: how little of what is sold has a kind on record is seen at once. The product whose kind was named and not confirmed waits on the lime with its act; search and choice hold one row over the list. A company without products gets one line."
     }
   },
   "web:legal.tax": {
@@ -655,8 +823,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The range and the post of the result are read without a word; the draft on the signal opens its file."
+      "on": "2026-12-30",
+      "words": "One file for the quarter: its result lies in the range it was compared with, the draft waits on the lime and opens the file. On a phone the row now goes by the goods and the party and no longer by the method."
     }
   },
   "web:legal.treaties": {
@@ -674,8 +842,8 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "A line runs from the country to the one it has a treaty with, and the countries nobody looked at stand without a line. A version with its rates, its review and its withdrawal open from the row."
+      "on": "2026-12-30",
+      "words": "Kuwait stands white on the map with one line in blue to the Emirates and six countries nobody looked at as outlines, which says more than the list of before. Opened, the treaty shows both versions with their rates, and the draft of 2027 waits on the lime."
     }
   },
   "web:legal.withholding": {
