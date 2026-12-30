@@ -28,7 +28,7 @@ const rows = computed(() => read.data.value?.data.departments ?? []);
 const open = computed(() => rows.value.filter((one) => one.closed_at === null));
 const closed = computed(() => rows.value.filter((one) => one.closed_at !== null));
 const names = computed(() => Object.fromEntries(rows.value.map((one) => [one.id, inLocale(one, 'name', locale.value)])));
-const { dialog, add, change, close, reopen } = useDepartmentForms(() => props.tree, () => rows.value, () => { read.load(); emit('changed'); });
+const { dialog, add, change, fill, close, reopen } = useDepartmentForms(() => props.tree, () => rows.value, () => { read.load(); emit('changed'); });
 
 const many = (key, n) => tn(`workforce.people.department.${key}`, n, { n: formatNumber(n) });
 const says = (one) => [
@@ -37,7 +37,7 @@ const says = (one) => [
     one.manager && `${word('manager')} ${inLocale(one.manager, 'name', locale.value)}`,
     word('counts', { employees: many('employees', one.employees), people: many('people', one.people) }),
 ].filter(Boolean);
-defineExpose({ change: (id) => { const one = rows.value.find((row) => row.id === id); if (one) change(one); } });
+defineExpose({ fill: (id) => { const one = rows.value.find((row) => row.id === id); if (one) fill(one); } });
 </script>
 
 <template>

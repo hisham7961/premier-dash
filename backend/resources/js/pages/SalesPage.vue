@@ -37,7 +37,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { emptyText, isAvailable, unavailableText } from '../lib/metric.js';
 import { formatBucket, formatDate, formatNumber } from '../lib/format.js';
-import { formatPercent } from '../lib/money.js';
+import { formatPercent, moneyDecimals } from '../lib/money.js';
 import { periodSaid } from '../lib/periodSaid.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -131,8 +131,15 @@ const notes = computed(() => {
 const TO_INVOICE = '/orders?invoice_status=to%20invoice';
 const LATE = '/deliveries?late=1';
 const counts = useCounted({
-    invoice: { to: TO_INVOICE, ask: (signal) => records.orders({ invoice_status: 'to invoice', per_page: 1 }, signal) },
+    invoice: { to: TO_INVOICE, ask: (signal) => records.orders({ invoice_status: 'to invoice', per_page: 1, sort: 'date', direction: 'asc' }, signal) },
     late: { to: LATE, ask: (signal) => records.deliveries({ late: 1, per_page: 1 }, signal) },
+});
+
+/** The one that has waited longest is named, with whose it is and what it is worth. */
+const oldest = computed(() => {
+    const one = counts.first('invoice');
+
+    return one === null ? null : { name: one.customer?.name ?? one.number, when: formatDate(one.date_order, locale.value), value: one.amount_total, currency: one.currency, decimals: moneyDecimals(one.currency_decimals), to: `/orders/${one.id}` };
 });
 
 const waiting = computed(() => [
@@ -208,7 +215,13 @@ watch(() => filters.query, loadAll, { deep: true });
                 <template v-if="isBeside" #beside="{ grips }">
                     <Tile v-if="waiting.length === 0 && counts.isAsking.value" :title="t('finance.needsYou')" loading />
                     <NeedsYou v-else :title="t('finance.needsYou')" :items="waiting" :nothing="t('sales.nothingWaits')" :grips="grips">
-                        <template #first="{ item }"><DotCount v-if="item.count" class="waits__dots" :count="item.count" :lines="9" /></template>
+                        <template #first="{ item }">
+                            <DotCount v-if="item.count" class="waits__dots" :count="item.count" :lines="9" />
+                            <OpenableLink v-if="item.key === 'invoice' && oldest" class="waits__oldest" :to="oldest.to">
+                                <span>{{ t('sales.waitsLongest') }}<small>{{ oldest.when }}</small></span>
+                                <strong><bdi>{{ oldest.name }}</bdi><FigureText :value="oldest.value" :currency="oldest.currency" :decimals="oldest.decimals" /></strong>
+                            </OpenableLink>
+                        </template>
                         <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
                     </NeedsYou>
                 </template>
@@ -217,7 +230,7 @@ watch(() => filters.query, loadAll, { deep: true });
                     <Tile v-for="one in waiting.slice(1)" :key="one.key" :title="one.kind" :hue="one.hue" :to="one.to">
                         <p class="also__figure big"><FigureText :metric="one.figure.metric" :kind="one.figure.kind ?? 'money'" /></p>
                         <p v-if="one.title ?? one.note" class="also__says">{{ one.title ?? one.note }}</p>
-                        <DotCount v-if="one.count" class="also__dots" :count="one.count" :lines="9" />
+                        <DotCount v-if="one.count" class="also__dots" large :count="one.count" :lines="9" />
                     </Tile>
                 </template>
             </LeadArea>
@@ -244,6 +257,10 @@ watch(() => filters.query, loadAll, { deep: true });
 
 <style scoped>
 .waits__act { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
+.waits__oldest { display: grid; gap: var(--space-1); margin-block-end: var(--space-4); padding-block-start: var(--space-3); border-block-start: 1px solid currentcolor; color: inherit; font-size: var(--type-1); text-decoration: none; }
+.waits__oldest > * { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
+.waits__oldest small { font-size: inherit; }
+.waits__oldest strong { font-weight: var(--weight-name); }
 .waits__dots { margin-block: var(--space-4) auto; }
 .also__figure { margin: 0; font-size: var(--type-5); }
 .also__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
