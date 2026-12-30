@@ -4,21 +4,21 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 203 | 844 | 380 |
-| A flow in bands (`flow`) | 43 | 1344 | 670 |
+| Ruled paper (`paper`) | 203 | 843 | 380 |
+| A flow in bands (`flow`) | 43 | 1343 | 671 |
 | A heading that states the finding (`finding`) | 72 | 128 | 82 |
-| Any of the three | 318 | 1617 of 3532 | 733 |
+| Any of the three | 318 | 1616 of 3531 | 734 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1055 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1054 lines)
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (267 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (267 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (202 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (168 lines)
-- paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (109 lines)
+- paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (108 lines)
 - paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (96 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (62 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
@@ -90,7 +90,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
 - finding, `components/strategy/plans/ScenarioCases.vue:52`: "The last twelve months as they were and under each scenario" (18 lines)
 - flow, `components/Threads.vue:51`: a shape with edges that curve (28 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1055 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1054 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/brand.dart:69`: a shape with edges that curve (4 lines)
@@ -698,7 +698,7 @@ Built of the new parts, and not finished:
 
 And 80 that wait for their redesign.
 
-## Enterprise center (V7) (107 of 236 lines)
+## Enterprise center (V7) (106 of 235 lines)
 
 Built of the new parts, and not finished:
 
@@ -727,6 +727,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.tolerances`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:enterprise.weights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.accounts`: paper ×1, flow ×1; first components/enterprise/treasury/AccountCard.vue:56
+- `web:enterprise.money.way`: paper ×2, flow ×1; first components/enterprise/ties/WayStations.vue:68
 - `web:enterprise.event`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.match`: paper ×1, flow ×1; first components/enterprise/links/BothSides.vue:73
 - `web:enterprise.thing`: paper ×3, flow ×1; first pages/enterprise/links/ThingPage.vue:103
@@ -734,7 +735,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.events`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.messages`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.matches`: paper ×1, flow ×1; first components/enterprise/links/QuestionLanes.vue:61
-- `web:enterprise.money`: paper ×2, flow ×1; first pages/enterprise/ties/MoneyPage.vue:120
+- `web:enterprise.money`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.questions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:enterprise.authority`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `part:enterprise/CompaniesOfTheCenter`: flow ×1; first components/ui/FirstShape.vue:43
@@ -746,7 +747,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 64 that wait for their redesign.
+And 62 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 

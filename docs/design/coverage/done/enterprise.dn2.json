@@ -192,6 +192,19 @@
     },
     "with": {}
   },
+  "dialog:useMoneyActs.ask": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "Its window names both records under the title when a tie is made, confirmed or taken apart, for the row lies under it; what follows is said beside the button.",
+      "leads": "Both records by kind and name, then the one reason that is wanted.",
+      "question": "What do I say about these two records, and what follows from it?"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:usePlayAgain.play": {
     "rethought": {
       "by": "dn2",
@@ -314,6 +327,28 @@
       "by": "dn2",
       "on": "2026-12-30",
       "why": "The names of two records beside each other, or once with both places under it where they carry the same name"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/ties/SideLine": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "Looked at again in what the search finds: kind, name, place, day and amount are what tells two records of one number apart, so all five stay."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/ties/TieList": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "A tie is a pair of names with a thread between them and its reasons; that it stands is said for the ear alone, what is asked comes first, and more than five fold."
     },
     "seen": {
       "by": "dn2",
@@ -905,6 +940,41 @@
         "words": "A secret that is missing, messages set aside, turned away, a provider gone quiet, an address that could be made: the first with its step, the rest as lines",
         "looked": "web-designer, in five states with answers of the tests"
       }
+    }
+  },
+  "web:enterprise.money": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "How far does our money hang together from the shop to the bank, and where did this number go?",
+      "leads": "The way of the money: orders, payments, payouts and the bank as lengths that are whole where they are tied, a line for each currency.",
+      "why": "A table of twelve rows became the way itself: four stages side by side, hatched where a record is not tied yet; refunds, disputes, returns and parcels stand under it, what cannot be tied has a block with its reason, and the search with what it finds is the lime beside the lead."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "form:MoneyPage": "One field and its act on lime; what is found stands under it and opens its way."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "At 390 the search stands first, for whoever opens Follow the money on a phone has a number in hand; the count of tied records comes under it at 487 of 844."
+      }
+    ]
+  },
+  "web:enterprise.money.way": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Where did the money of this sale go, and has the bank seen it?",
+      "leads": "What comes to the company, with the stages it passed on a thread that breaks where the next one is only asked.",
+      "why": "Four sections in grey became one way: the records hang on a thread in their order, the asked one on a broken end; its question stands on lime with both answers, the difference on coral, the names of the sale as lengths on one measure, and what is tied is one line for each pair."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
     }
   },
   "web:enterprise.provider": {
