@@ -14,6 +14,8 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** What the engine made of the paper: `{ currency, cases }`. */
     figures: { type: Object, required: true },
+    /** What leads in place of the lowest cash, where the page asks for something else of the same plan: a sum with its basis. */
+    takes: { type: Object, default: null },
 });
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.markets.entry.${key}`, values);
@@ -37,8 +39,9 @@ const facts = computed(() => [['net_cash', 'money'], ['payback_months', 'decimal
 
 <template>
   <div class="cash">
-    <p class="cash__figure"><FigureText :metric="depth" tone="neutral" /></p>
-    <p class="cash__note"><span>{{ line('lowest_cashNote') }}</span><bdi v-if="depth?.meta?.month">{{ formatBucket(depth.meta.month, 'month', locale, { long: true }) }}</bdi></p>
+    <p class="cash__figure"><FigureText :metric="takes ?? depth" tone="neutral" /></p>
+    <p v-if="takes" class="cash__note"><slot name="takes" /></p>
+    <p v-else class="cash__note"><span>{{ line('lowest_cashNote') }}</span><bdi v-if="depth?.meta?.month">{{ formatBucket(depth.meta.month, 'month', locale, { long: true }) }}</bdi></p>
     <dl class="cash__facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText :metric="fact.metric" :kind="fact.kind" tone="neutral" /></dd></div></dl>
     <Course v-if="steps.length > 1" class="cash__course" :steps="steps" :lines="lines" :band="band" :band-name="band ? word('cashBand') : null" :currency="figures.currency" :decimals="decimalsOf(depth?.value)" :height="250" :label="word('cashTitle')" :unsure-name="t('outlook.estimate')" />
     <ExplainNotes :title="t('strategy.parts.chart.method')" :notes="[word('cashHow'), word(band ? 'cashEstimateBand' : 'cashEstimate')]" />
