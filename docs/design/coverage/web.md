@@ -5,10 +5,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 88 | 30 | 65 | 0 |
+| Rows of tabs | 89 | 30 | 66 | 0 |
 | Dialogs and forms over a page | 712 | 0 | 339 | 1 |
 | Questions before an act | 153 | 9 | 82 | 0 |
-| Forms in a page | 57 | 21 | 36 | 4 |
+| Forms in a page | 58 | 21 | 37 | 4 |
 | Filters and searches | 140 | 46 | 104 | 0 |
 | Side panels | 40 | 0 | 34 | 0 |
 | Steps and wizards | 29 | 0 | 14 | 0 |
@@ -23,7 +23,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Parts | 1486 | 853 | 1630 | 5 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3254 | 1663 | 3431 | 41 |
+| All | 3256 | 1663 | 3433 | 41 |
 
 5 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 73 | 109 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 103 | 230 |
 | Settings and administration (`settings`) | 79 | 42 | 54 | 54 |
-| Between the centers (`shared`) | 461 | 3 | 886 | 1351 |
+| Between the centers (`shared`) | 463 | 3 | 886 | 1353 |
 
 ## Entrance (31 lines, 4 surfaces within them)
 
@@ -845,7 +845,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:strategy.coverage` | T3 Register | `/strategy/coverage` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.watchlists` | T3 Register | `/strategy/watchlists` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.presence` | T3 Register | `/strategy/presence` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.channels` | T3 Register | `/strategy/channels` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -876,7 +876,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·k· | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | rs·k· | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| rs·k· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs··· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.briefings` | T6 Paper | `/strategy/briefings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.workspace` | T4 Work queue | `/strategy/workspace` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | rs·k· | `web:strategy.officer` | T11 Conversation | `/strategy/officer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -932,7 +932,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.organisation` | T13 Structure | `/workforce/organisation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.employees` | T3 Register | `/workforce/employees` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.people` | T3 Register | `/workforce/people` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.mine` | T4 Work queue | `/workforce/my-work` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:workforce.mine` | T4 Work queue | `/workforce/my-work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.studio` | T8 Workbench | `/workforce/studio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.skills` | T3 Register | `/workforce/skills` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.work` | T4 Work queue | `/workforce/work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1223,7 +1223,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (461 lines, 0 surfaces within them)
+## Between the centers (463 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1277,7 +1277,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `tabs:TemplatesPage.which` | tabs | pages/workforce/studio/TemplatesPage.vue, on 3 pages |  |
 | rs·kj | `tabs:MeetingsPage.part@MeetingsPage` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
 | rs·kj | `tabs:MeetingsPage.part@MeetingsPage~2` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
-| rs·kj | `tabs:MessagesPage.box` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
+| ···k· | `tabs:MessagesPage.box@MessagesPage` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
+| ···k· | `tabs:MessagesPage.box@MessagesPage~2` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
 | rs·kj | `tabs:WorkPage.shown` | tabs | pages/workforce/work/WorkPage.vue, on 3 pages |  |
 | ····· | `dialog:reauth.title` | dialog | components/ReauthDialog.vue |  |
 | ····· | `dialog:CenterNavSheet` | dialog | components/center/CenterNavSheet.vue |  |
@@ -1660,6 +1661,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:ResearchPage` | filter | pages/strategy/look/ResearchPage.vue, on 2 pages |  |
 | rs·kj | `filter:BriefingsPage` | filter | pages/strategy/office/BriefingsPage.vue, on 2 pages |  |
 | rs·k· | `form:OfficePage` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
+| ···k· | `form:OfficePage~2` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
 | rs·kj | `form:AskPage` | form | pages/workforce/chief/AskPage.vue, on 3 pages |  |
 | ···k· | `filter:ProjectsPage` | filter | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
 | rs·kj | `filter:ApprovalsPage` | filter | pages/workforce/gov/ApprovalsPage.vue, on 3 pages |  |

@@ -4,28 +4,28 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 188 | 791 | 303 |
-| A flow in bands (`flow`) | 40 | 1332 | 544 |
+| Ruled paper (`paper`) | 188 | 792 | 304 |
+| A flow in bands (`flow`) | 40 | 1334 | 546 |
 | A heading that states the finding (`finding`) | 58 | 113 | 63 |
-| Any of the three | 286 | 1595 of 3431 | 599 |
+| Any of the three | 286 | 1597 of 3433 | 601 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1054 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1056 lines)
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (260 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (166 lines)
 - paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (105 lines)
-- paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (95 lines)
+- paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (96 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (62 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (47 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (47 lines)
 - flow, `components/charts/Network.vue:111`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:121`: a shape with edges that curve (44 lines)
-- paper, `components/AnswerTurn.vue:498`: .block-table--wide tr + tr has a line of its own (37 lines)
+- paper, `components/AnswerTurn.vue:498`: .block-table--wide tr + tr has a line of its own (38 lines)
 - paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (37 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (35 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
@@ -83,7 +83,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/look/ResearchPlanned.vue:67`: "These words would be sent" (20 lines)
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1054 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1056 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/workforce/work/ResultNow.vue:32`: "Result {n}" (22 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
@@ -554,7 +554,7 @@ Built of the new parts, and not finished:
 - `web:strategy.plans`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.objectives`: paper ×1, flow ×1; first components/strategy/plans/GoalLines.vue:149
 - `web:strategy.accountability`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
-- `web:strategy.office`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:105
+- `web:strategy.office`: flow ×1, paper ×2; first components/ui/FirstShape.vue:43
 - `web:strategy.officer`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:strategy/office/TowerScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 - `phonesheet:filters.title@listing`: paper ×1; first screens/legal/searched_list.dart:678
@@ -669,7 +669,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (590 of 1350 lines)
+## Between the centers (592 of 1352 lines)
 
 Built of the new parts, and not finished:
 
@@ -683,7 +683,8 @@ Built of the new parts, and not finished:
 - `tabs:TemplatesPage.which`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:MeetingsPage.part@MeetingsPage`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:MeetingsPage.part@MeetingsPage~2`: flow ×1; first components/ui/FirstShape.vue:43
-- `tabs:MessagesPage.box`: flow ×1; first components/ui/FirstShape.vue:43
+- `tabs:MessagesPage.box@MessagesPage`: flow ×1; first components/ui/FirstShape.vue:43
+- `tabs:MessagesPage.box@MessagesPage~2`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:WorkPage.shown`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:CenterSwitch`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:Stacks.read@Stacks`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
@@ -743,7 +744,8 @@ Built of the new parts, and not finished:
 - `filter:WorkList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:FindsPage`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `filter:ResearchPage`: finding ×1, flow ×1; first components/strategy/look/ResearchPlanned.vue:67
-- `form:OfficePage`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:105
+- `form:OfficePage`: flow ×1, paper ×2; first components/ui/FirstShape.vue:43
+- `form:OfficePage~2`: flow ×1, paper ×2; first components/ui/FirstShape.vue:43
 - `form:AskPage`: paper ×4, flow ×3; first components/workforce/plan/MissingPart.vue:74
 - `filter:ApprovalsPage`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `panel:OfficePage`: flow ×1; first components/ui/FirstShape.vue:43
