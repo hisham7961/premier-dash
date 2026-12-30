@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 233 | 122 | 0 |
 | Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1520 | 857 | 1651 | 5 |
+| Parts | 1527 | 857 | 1654 | 5 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3292 | 1667 | 3454 | 41 |
+| All | 3299 | 1667 | 3457 | 41 |
 
 5 that the release before had and this one has not.
 
@@ -40,12 +40,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 9 | 2 | 17 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 17 | 23 |
 | Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
-| Legal and compliance (`legal`) | 580 | 293 | 730 | 802 |
+| Legal and compliance (`legal`) | 580 | 293 | 736 | 804 |
 | Strategy (`strategy`) | 77 | 125 | 130 | 287 |
 | AI workforce and virtual office (`workforce`) | 73 | 109 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 214 | 72 | 106 | 230 |
 | Settings and administration (`settings`) | 79 | 42 | 54 | 54 |
-| Between the centers (`shared`) | 462 | 3 | 907 | 1373 |
+| Between the centers (`shared`) | 462 | 3 | 908 | 1374 |
 
 ## Entrance (31 lines, 4 surfaces within them)
 
@@ -336,7 +336,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rswk· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 | rswk· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
-## Legal and compliance (267 lines, 619 surfaces within them)
+## Legal and compliance (267 lines, 623 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -390,8 +390,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/products/CaseBatches`*, `part:legal/products/CaseTexts`* | part | in it | |
 | r···· | `web:legal.product-report` | T6 Paper | `/legal/products/reports/:report` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.products.reports.move`, `dialog:legal.products.reports.correct` | dialog | in it | |
-| ····· | `web:legal.crossing-document` | T5 Record | `/legal/cross-border/documents/:id` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····· | `web:legal.crossing-class` | T5 Record | `/legal/cross-border/classes/:id` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.crossing-document` | T5 Record | `/legal/cross-border/documents/:id` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.crossing-class` | T5 Record | `/legal/cross-border/classes/:id` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | r···j | `web:legal.related-party` | T5 Record | `/legal/cross-border/related-parties/:id` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/crossBorder/LedgerTable` | table | in it | |
 | | `part:legal/crossBorder/LedgerTotals`, `part:legal/crossBorder/PairRows` | part | in it | |
@@ -656,7 +656,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:legal.industries` | T3 Register | `/legal/industries` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.industries.form.recordTitle`, `dialog:legal.industries.form.placeTitle` | dialog | in it | |
 | | `part:legal/industries/ActivityLine`*, `part:legal/industries/ActivityRows`*, `part:legal/industries/PlaceAsks`*, `part:legal/industries/RequirementRows` | part | in it | |
-| ····· | `web:legal.cross-border` | T3 Register | `/legal/cross-border` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.cross-border` | T3 Register | `/legal/cross-border` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| | `part:legal/crossBorder/BorderGate`*, `part:legal/crossBorder/KindsDescribed`*, `part:legal/crossBorder/NextToDescribe`*, `part:legal/crossBorder/WayMark`* | part | in it | |
 | ····· | `web:legal.advisors` | T3 Register | `/legal/advisors` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.adviser.invite.title` | dialog | in it | |
 | r···j | `web:legal.data-rooms` | T3 Register | `/legal/data-room` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
@@ -692,9 +693,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:legal.shared.askApproval@usePricingActs` | question | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
 | rs··j | `dialog:legal.crossBorder.pricing.approve` | question | components/legal/crossBorder/usePricingActs.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:legal.crossBorder.pricing.file` | dialog | components/legal/crossBorder/usePricingActs.js, on 2 pages |  |
-| ····· | `dialog:legal.crossBorder.supply.correct` | dialog | components/legal/crossBorder/useSupplyActs.js, on 4 pages |  |
-| ····· | `dialog:legal.crossBorder.supply.describeClass` | dialog | components/legal/crossBorder/useSupplyActs.js, on 4 pages |  |
-| ····· | `dialog:legal.crossBorder.kinds.classifyTitle` | dialog | components/legal/crossBorder/useSupplyActs.js, on 4 pages, not reached: no press led to it |  |
+| rs··· | `dialog:legal.crossBorder.supply.correct` | dialog | components/legal/crossBorder/useSupplyActs.js, on 4 pages |  |
+| rs··· | `dialog:legal.crossBorder.supply.describeClass` | dialog | components/legal/crossBorder/useSupplyActs.js, on 4 pages |  |
+| rs··· | `dialog:legal.crossBorder.kinds.classifyTitle` | dialog | components/legal/crossBorder/useSupplyActs.js, on 4 pages, not reached: no press led to it |  |
 | rs··j | `dialog:legal.document.upload.newer` | dialog | components/legal/documents/UploadDialog.vue, on 2 pages |  |
 | rs·kj | `dialog:legal.duty.add.open` | dialog | components/legal/duty/AddDuty.vue, on 2 pages |  |
 | rs··j | `dialog:legal.record.companies.link` | dialog | components/legal/entity/CompaniesSection.vue, on 2 pages |  |
@@ -1581,7 +1582,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 257 pages |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 258 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |

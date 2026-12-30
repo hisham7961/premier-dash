@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 189 | 804 | 320 |
-| A flow in bands (`flow`) | 42 | 1335 | 580 |
+| Ruled paper (`paper`) | 188 | 801 | 320 |
+| A flow in bands (`flow`) | 42 | 1335 | 583 |
 | A heading that states the finding (`finding`) | 64 | 118 | 69 |
-| Any of the three | 295 | 1600 of 3454 | 635 |
+| Any of the three | 294 | 1599 of 3457 | 638 |
 
 ## Where mending reaches furthest
 
@@ -395,7 +395,7 @@ Built of the new parts, and not finished:
 
 And 33 that wait for their redesign.
 
-## Legal and compliance (348 of 802 lines)
+## Legal and compliance (347 of 804 lines)
 
 Built of the new parts, and not finished:
 
@@ -413,6 +413,8 @@ Built of the new parts, and not finished:
 - `web:legal.product-file`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.product-recall`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.product-report`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.crossing-document`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:legal.crossing-class`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.pricing-file`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.filing.report`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.discovery.duties`: finding ×1, paper ×1, flow ×1; first pages/legal/WhatAppliesPage.vue:109
@@ -492,6 +494,7 @@ Built of the new parts, and not finished:
 - `web:legal.technology`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.products`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.industries`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:legal.cross-border`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.data-rooms`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.filings`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.overview`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
@@ -540,7 +543,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 208 that wait for their redesign.
+And 204 that wait for their redesign.
 
 ## Strategy (187 of 287 lines)
 
@@ -701,7 +704,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (598 of 1372 lines)
+## Between the centers (598 of 1373 lines)
 
 Built of the new parts, and not finished:
 
