@@ -134,7 +134,7 @@ speaks larger where it has room. "Waiting for the business" is not said again on
 ## Closed: the proofs worked through, the head of a record on a phone
 
 - Every proof up to 52814389350 is worked through: each line has its reason in `coverage/known/legal.dl4.json`, and each window named as gone was opened by hand and is whole.
-- `PaperSheets fills` is as high as its piece, up to 340, and never lower than what it holds: three papers of a room lay under the next piece at 390 and 834. A page whose piece
+- `PaperSheets fills` is as high as its piece, up to 340, and never lower than what it holds: three papers of a room lay under the next piece at 390 and 834. A page whose piece is as high as its papers sets `block-size: auto`.
 - `LegalTrail` (every record of the law, strategy, workforce, enterprise, groups): on a phone whose record it is goes on in a second line beside the way back; `PageHeader` lets a few words
   of a record share that row. A record begins 27 to 54px higher. The field and the house of a portal page stand in one line, as on an engagement (`whose` of `PortalFrame`).
 - `CaseNext` writes the second state small in English ("Being assessed or closed").
