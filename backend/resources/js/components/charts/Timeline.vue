@@ -13,6 +13,7 @@ import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { percent, thinned } from './scale.js';
 import { useWidth } from './width.js';
 import { formatDate } from '../../lib/format.js';
+import { daysIn } from '../../lib/intl.js';
 
 const DAY = 86400000;
 const props = defineProps({
@@ -71,7 +72,7 @@ const ticks = computed(() => {
 
     return out.map((tick) => ({ ...tick, at: share(tick.time) }));
 });
-const formatter = (options) => new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar-u-nu-latn' : 'en', { timeZone: 'UTC', ...options });
+const formatter = (options) => daysIn(locale.value === 'ar' ? 'ar-u-nu-latn' : 'en', { timeZone: 'UTC', ...options });
 const written = computed(() => thinned(ticks.value.map(({ text }) => text), width.value));
 const said = computed(() => [...(unknown.value.length > 0 ? [tn('chart.kit.unknown', unknown.value.length, { n: unknown.value.length, names: say.names(unknown.value) })] : []), ...props.notes]);
 const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('chart.kit.begins'), t('chart.kit.ends'), t('chart.kit.share')], rows: props.items.map((item) => ({ key: item.key, cells: [item.name, item.start ? formatDate(item.start, locale.value) : say.unknown(), item.end ? formatDate(item.end, locale.value) : say.unknown(), item.done === null || item.done === undefined ? say.unknown() : say.share(item.done, 0)] })) });

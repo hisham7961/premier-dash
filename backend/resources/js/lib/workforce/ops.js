@@ -5,6 +5,7 @@
 import { asWritten, inLocale, saidIn } from '../bilingual.js';
 import { formatDateTime } from '../format.js';
 import { whatChanged } from '../formFields.js';
+import { daysIn } from '../intl.js';
 
 /** The list a number of the tower opens, by the same query. One of another office than the one in view names it. */
 export const listOf = (count, office = null) => `/workforce/tower/${count}${office === null ? '' : `?office=${office}`}`;
@@ -52,7 +53,7 @@ export const besideIn = (counts) => BESIDE.map((key) => ({ key, count: countOf(c
 /** `Asia/Kuwait` as people call its time: Kuwait Time, توقيت الكويت. */
 export function clockOf(zone, locale) {
     try {
-        return new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: 'shortGeneric' }).formatToParts(new Date()).find(({ type }) => type === 'timeZoneName').value;
+        return daysIn(locale, { timeZone: zone, timeZoneName: 'shortGeneric' }).formatToParts(new Date()).find(({ type }) => type === 'timeZoneName').value;
     } catch {
         return zone;
     }
@@ -160,6 +161,6 @@ export function byDay(times, days, today) {
 }
 
 /** The day it is where the office is. */
-export const todayIn = (zone, now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+export const todayIn = (zone, now = new Date()) => daysIn('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 /** A day before or after another. */
 export const dayFrom = (day, by) => new Date(Date.parse(`${day}T00:00:00Z`) + by * 86400000).toISOString().slice(0, 10);
