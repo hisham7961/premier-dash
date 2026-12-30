@@ -1,7 +1,7 @@
 export default {
     pages: { approvals: 'Approvals', approval: 'An approval', governance: 'What employees may do', emergency: 'Pause and stop', trail: 'Trail' },
     classes: { public: 'Public', internal: 'Internal', confidential: 'Confidential', restricted: 'Restricted' },
-    approvals: {
+    approvals: { oldest: 'the oldest since {day}',
         next: 'After it', subtitle: 'Every request of this office and its companies, wherever it is decided.',
         mine: 'Waits for you', mineNone: 'Nothing here waits for you.', beyond: { one: 'One more waits for you.', other: '{n} more wait for you.' },
         others: 'All other requests', othersNote: 'Those that wait stand first, with the reason why you do not decide them.',
