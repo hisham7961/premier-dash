@@ -22,6 +22,9 @@ function lineOf(...names) {
 
     return nodes;
 }
+globalThis.requestAnimationFrame = (act) => setTimeout(act, 0);
+/** What has come is laid out, and then the rest is seen. */
+const itStands = async () => { for (let i = 0; i < 3; i += 1) await new Promise((then) => { setTimeout(then, 0); }); };
 const marked = (nodes) => nodes.filter(({ marks }) => marks.has('data-coming')).map(({ name }) => name);
 const nodes = { createElement: () => ({}), createText: () => ({}), createComment: () => ({}), insert() {}, remove() {}, patchProp() {}, setText() {}, setElementText() {}, parentNode: () => null, nextSibling: () => null };
 /** A part that asks for what `host` holds. What it draws is of no matter: what is held is given by hand. */
@@ -49,14 +52,16 @@ test('it is held while the answer is on its way and let go with it, once for eac
     const line = lineOf('main', '.body', 'the part', 'the state');
     const [one, other] = [ref(line.at(-1)), ref(null)];
     const apps = [await holding(one), await holding(other)];
-    one.value = null; await nextTick();
+    one.value = null; await nextTick(); await itStands();
     assert.deepEqual(marked(line), []);
     one.value = line.at(-1); other.value = line.at(-1); await nextTick();
     assert.deepEqual(marked(line), ['the part', 'the state']);
-    one.value = null; await nextTick();
+    one.value = null; await nextTick(); await itStands();
     assert.deepEqual(marked(line), ['the part', 'the state'], 'the other one is still coming');
     apps[1].unmount();
-    assert.deepEqual(marked(line), [], 'a part that goes lets go at once');
+    assert.deepEqual(marked(line), ['the part', 'the state'], 'what comes in its place is laid out first');
+    await itStands();
+    assert.deepEqual(marked(line), [], 'and then the rest is seen');
     apps[0].unmount();
 });
 
@@ -67,8 +72,22 @@ test('after a while the rest is seen without it', async () => {
     const app = await holding(host);
     host.value = line.at(-1); await nextTick();
     assert.deepEqual(marked(line), ['the part', 'the state']);
-    mock.timers.tick(4000);
+    mock.timers.tick(4000); mock.timers.tick(1); mock.timers.tick(1);
     assert.deepEqual(marked(line), []);
     app.unmount();
     mock.timers.reset();
+});
+
+test('what followed a part that goes with its answer waits until what has come in its place is laid out', async () => {
+    const line = lineOf('main', '.body', 'the state');
+    const [after] = lineOf('what follows');
+    line.at(-1).nextElementSibling = after;
+    const host = ref(null);
+    const app = await holding(host);
+    host.value = line.at(-1); await nextTick();
+    assert.equal(after.marks.has('data-waits'), false, 'the mark before it holds it already');
+    app.unmount();
+    assert.equal(after.marks.has('data-waits'), true);
+    await itStands();
+    assert.equal(after.marks.has('data-waits'), false);
 });

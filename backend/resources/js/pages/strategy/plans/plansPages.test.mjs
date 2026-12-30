@@ -65,6 +65,21 @@ test('work that is late says so with its day, and its calculation shows the wors
     assert.ok(!late.includes('Autumn campaign'), 'nothing of work that is done is late');
 });
 
+test('the work that wants a hand first is read beside the months, and any other in its place once it is pressed', async () => {
+    const page = await open('initiatives');
+    has(page.text(), ['Two countries in a year', 'Late', 'Due', 'Aug 31, 2026', 'A thread leads from a piece of work to the one that waits for it.']);
+    assert.ok(!page.text().includes('Waits for: '), 'what is read first waits for nothing');
+    await page.click(page.all('button').map((one) => one.text().trim()).find((said) => said.includes('A shop in Bahrain')).replace(/[\u2060\u2066-\u2069]/g, ''));
+    has(page.text(), ['Mar 31, 2027', 'Waits for: ', '12,000 BHD', 'What it brings and costs']);
+
+    const none = structuredClone(fixture('initiatives'));
+    none.data[0].roadmap.lines = none.data[0].roadmap.lines.filter(({ is_late: late }) => !late);
+    const empty = await open('initiatives?which=late', { answers: { '/initiatives': none } });
+    has(empty.text(), ['None of its work is like this.']);
+    await empty.click('Show all');
+    has(empty.text(), ['Autumn campaign', 'A shop in Bahrain']);
+});
+
 test('a version that waits is approved as it was read, with the target it makes easier said first', async () => {
     const waiting = fixture('plans-one-waiting');
     const page = await open('plans/1?version=2', { answers: { '/plans/1': waiting, 'POST /plans/1/versions/2/approve': fixture('plans-1') } });

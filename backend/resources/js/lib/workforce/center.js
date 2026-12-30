@@ -59,12 +59,15 @@ export const workforceNavigation = (opens, path) => navigationOf(WORKFORCE_CENTE
 /** The office where it is theirs, or else the first page of the center that is. Null for whoever may open none. */
 export const wayIntoWorkforce = (opens) => wayInto(WORKFORCE_CENTER, opens);
 
+/** Most readers are led from the address of the center to its first page: the code of it comes along and not one step later. */
+const theFirstComesAlong = () => { EVERY_PAGE.find(({ to }) => to === wayIntoWorkforce(() => true))?.component().catch(() => {}); };
+
 /**
  * The routes of the center, for `router.js`. Until a piece lists a page at the address of the center
  * itself, whoever writes that address is led to the first page that is theirs.
  */
 export const workforceRoutes = () => [
-    ...(EVERY_PAGE.some(({ to }) => to === WORKFORCE_HOME) ? [] : [{ path: WORKFORCE_HOME, name: 'workforce', component: () => import('../../pages/workforce/FirstPage.vue') }]),
+    ...(EVERY_PAGE.some(({ to }) => to === WORKFORCE_HOME) ? [] : [{ path: WORKFORCE_HOME, name: 'workforce', component: () => { theFirstComesAlong(); return import('../../pages/workforce/FirstPage.vue'); } }]),
     ...EVERY_PAGE.map((page) => ({
         path: page.to,
         name: page.id,
