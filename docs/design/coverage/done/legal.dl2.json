@@ -1286,8 +1286,8 @@
       "by": "dl2",
       "on": "2026-12-30",
       "question": "How much of what the law asks do we know, in which place, and of which company can nobody say?",
-      "leads": "duties that apply, as one bar of every answer with the same bar for each place under it; beside it on amber what nobody can say and the companies to ask about",
-      "why": "The page was a strip of counts over three tables whose columns were mostly noughts. One bar now carries all four answers, a place without an approved rule stands first with no bar at all, companies nobody has gone through stand in one line, and the activities nobody has researched stand together under one word."
+      "leads": "duties that apply, as one bar of every answer with the same bar for each place under it; beside it on amber what nobody can say and the companies to ask about, and under that the companies and places of which nothing is known, by name",
+      "why": "The page was a strip of counts over three tables whose columns were mostly noughts. One bar now carries all four answers, a place without an approved rule stands first with no bar at all, the companies nobody has gone through are named where they are counted, and the activities nobody has researched stand together under one word."
     },
     "seen": {
       "by": "dl2",
@@ -1474,7 +1474,7 @@
       "on": "2026-12-30",
       "question": "What does the law of this place consist of, and what is missing?",
       "leads": "The seal of the place, a field for each subject, with what it is worth in words; beside it what nobody recorded.",
-      "why": "The table of subjects and the table of all rules are one list whose rules open beside it, each rule a clause with what it says. What was looked for and what is drafted stand on one side, the authorities and what they publish on the other; pages that were not kept are folded with their number."
+      "why": "The table of subjects and the table of all rules are one list whose rules open beside it, each rule a clause with what it says, a subject one line. Who writes the law of the place, where it is read, what is drafted from it and the rates it publishes are parts of one sheet, so that what nobody recorded is a line there and not a box; pages that were not kept are folded with their number."
     },
     "seen": {
       "by": "dl2",
@@ -1558,11 +1558,11 @@
         "looked": "dl2, in the browser and in the test of the page"
       },
       "part:legal/law/Authorities": {
-        "words": "Beside what is looked for",
+        "words": "The first part of the sheet under the law, two offices beside each other",
         "looked": "dl2, in the browser and in the test of the page"
       },
       "part:legal/law/DraftsFromTexts": {
-        "words": "Under what the public bodies publish",
+        "words": "A part of the sheet, after where the law is looked for",
         "looked": "dl2, in the browser and in the test of the page"
       },
       "part:legal/law/FormsOfPlace": {
@@ -1773,7 +1773,7 @@
       "on": "2026-12-30",
       "question": "Which law is in force where, and what is being written?",
       "leads": "One sheet of subjects and places: every version in force stands where it belongs, what is not in force is hatched, and an empty place is a subject nobody recorded there. What is being prepared grips into it on lime with how many of its rules are ready.",
-      "why": "The table of packs and the list of what is in hand are one sheet and one block; the days nearly all of them hold for are said once."
+      "why": "The table of packs and the list of what is in hand are one sheet and one block. What most versions are called and the days they hold for are said once under the sheet, so that a cell in force is a plain field and one that differs writes how."
     },
     "seen": {
       "by": "dl2",
