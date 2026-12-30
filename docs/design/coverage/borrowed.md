@@ -4,21 +4,21 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 192 | 810 | 334 |
-| A flow in bands (`flow`) | 43 | 1339 | 614 |
+| Ruled paper (`paper`) | 192 | 813 | 338 |
+| A flow in bands (`flow`) | 43 | 1341 | 620 |
 | A heading that states the finding (`finding`) | 65 | 120 | 72 |
-| Any of the three | 300 | 1605 of 3492 | 669 |
+| Any of the three | 300 | 1607 of 3496 | 675 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1057 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1059 lines)
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (260 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
-- paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
-- paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (106 lines)
+- paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (164 lines)
+- paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (105 lines)
 - paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (96 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (62 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
@@ -87,7 +87,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
 - flow, `components/Threads.vue:51`: a shape with edges that curve (28 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1057 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1059 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/workforce/work/ResultNow.vue:32`: "Result {n}" (22 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
@@ -569,6 +569,7 @@ Built of the new parts, and not finished:
 - `web:strategy.entry`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `web:strategy.market`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.partner`: finding ×1, flow ×1; first components/strategy/markets/PartnerNext.vue:43
+- `web:strategy.capitalOption`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `web:strategy.brief`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.sources`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:105
 - `web:strategy.budget`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
@@ -586,9 +587,11 @@ Built of the new parts, and not finished:
 - `web:strategy.markets`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.gaps`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `web:strategy.partners`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:strategy.forecasts`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.health`: flow ×2, paper ×1; first components/current/Rose.vue:28
 - `web:strategy.plans`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.objectives`: paper ×1, flow ×1; first components/strategy/plans/GoalLines.vue:149
+- `web:strategy.capitalOptions`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.portfolio`: paper ×1, flow ×2; first components/strategy/group/WhoTheyAre.vue:114
 - `web:strategy.accountability`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `web:strategy.office`: flow ×1, paper ×2; first components/ui/FirstShape.vue:43
@@ -601,7 +604,7 @@ Built of the new parts, and not finished:
 - `phonepart:LinesOverTime`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 141 that wait for their redesign.
+And 138 that wait for their redesign.
 
 ## AI workforce and virtual office (126 of 250 lines)
 
@@ -722,12 +725,13 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (604 of 1402 lines)
+## Between the centers (606 of 1406 lines)
 
 Built of the new parts, and not finished:
 
 - `tabs:LaidOptions.by`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:ImportRecord.state`: flow ×1; first components/ui/FirstShape.vue:43
+- `tabs:ForecastsPage.which`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `tabs:FindsPage.filters.strength`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `tabs:BrandScorePage.days`: paper ×2, flow ×2; first components/layout/NeedsYou.vue:105
 - `tabs:ComparisonsPage.view`: paper ×3, flow ×1; first components/layout/NeedsYou.vue:105
@@ -863,7 +867,9 @@ Built of the new parts, and not finished:
 - `part:strategy/fetch/PublicLists`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/group/ComparisonRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/group/LaidOptions`: flow ×1; first components/ui/FirstShape.vue:43
+- `part:strategy/group/OptionStanding`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/group/ScenarioRecord`: flow ×1; first components/ui/FirstShape.vue:43
+- `part:strategy/guard/ForecastLead`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `part:strategy/know/AssetRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/BroughtTables`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/DecideChosen`: finding ×1; first components/strategy/know/DecideChosen.vue:28
@@ -945,4 +951,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 386 that wait for their redesign.
+And 385 that wait for their redesign.
