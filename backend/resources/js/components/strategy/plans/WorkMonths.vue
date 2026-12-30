@@ -146,7 +146,7 @@ const pick = (key) => emit('choose', props.readsUnder && props.chosen === key ? 
 .work:hover { background: var(--control); }
 .work.is-read { background: var(--control); box-shadow: inset 0 0 0 1px var(--line); }
 .work__is { display: grid; align-content: center; gap: var(--space-1); min-width: 0; padding-block: var(--space-2); }
-.work__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.work__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .work__who { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .work__who strong { font-weight: var(--weight-name); color: var(--text-2); }
 .is-late .work__who strong { color: var(--critical); }
@@ -173,7 +173,6 @@ const pick = (key) => emit('choose', props.readsUnder && props.chosen === key ? 
     .months__scale { padding-inline-start: 0; }
     .work { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-1) var(--space-2); }
     .work > .track { block-size: 40px; }
-    .work.is-read .work__name { -webkit-line-clamp: none; }
     .work.is-read { background: transparent; box-shadow: none; }
 }
 </style>

@@ -83,7 +83,7 @@ function spanOf({ amounts, amount, from, to, currency, change_percent: change, c
 
     return !amounts && Number(change ?? 0) !== 0 ? `${each} ${tn('strategy.chances.paper.lines.changes', Number(every ?? 1), { percent: number(change), n: number(every ?? 1) })}` : each;
 }
-const lineColumns = computed(() => [['name', { primary: true, prose: true }], ['amount', { prose: true }], ['when'], ['basis'], ['source', { prose: true }]].map(([key, more]) => ({ key, label: word(`lines.${key}`), ...more })));
+const lineColumns = computed(() => [['name', { primary: true, prose: true }], ['amount', { prose: true, figure: true }], ['when'], ['basis'], ['source', { prose: true }]].map(([key, more]) => ({ key, label: word(`lines.${key}`), ...more })));
 const lineRows = computed(() => (way.value.plan?.lines ?? []).map((line) => ({ ...line, id: line.key, drawn: amountsOf(line), top: topOf(line.currency), hue: line.kind === 'revenue' ? 'violet' : 'coral', kind: t(`strategy.parts.project.kinds.${line.kind}`), amount: spanOf(line), source: line.source ? asWritten(line.source) : word('lines.noSource') })));
 </script>
 
