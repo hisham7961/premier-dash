@@ -60,13 +60,8 @@ const counted = computed(() => {
     form="bay" across even :reach="72" :rows="[450, 236]" beside-first
   >
     <Abacus v-if="isNamed" :label="t('legal.tower.standsOf')" :things="things" :rows="rows" :name-of="(one) => t('legal.tower.dutyNo', { n: one.key })" />
-    <template #foot><NoteLine :notes="counted" class="counted" /></template>
+    <template #foot><NoteLine :notes="counted" /></template>
     <template v-if="$slots.beside" #beside><slot name="beside" /></template>
     <template v-if="$slots.others" #others><slot name="others" /></template>
   </LeadArea>
 </template>
-
-<style scoped>
-/* These are counts and no sentences: none ends at a stop, so the room between them tells one from the next. */
-.counted :deep(p + p) { margin-inline-start: var(--space-4); }
-</style>

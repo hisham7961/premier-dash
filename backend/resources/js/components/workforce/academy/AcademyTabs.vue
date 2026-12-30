@@ -9,4 +9,6 @@ const PAGES = [['', 'tabs.staff'], ['/materials', 'pages.materials'], ['/exercis
 const tabs = computed(() => PAGES.map(([to, key]) => ({ to: `/workforce/academy${to}`, label: t(`workforce.academy.${key}`) })));
 </script>
 
-<template><ModuleTabs :tabs="tabs" :label="t('workforce.academy.pages.academy')" /></template>
+<template>
+  <ModuleTabs :tabs="tabs" :label="t('workforce.academy.pages.academy')"><template v-if="$slots.default" #default><slot /></template></ModuleTabs>
+</template>

@@ -2038,7 +2038,7 @@
 {"id":"part:legal/FactList","kind":"part","name":"FactList","file":"components/legal/FactList.vue","center":"shared","onPages":132},
 {"id":"part:legal/FileChoice","kind":"part","name":"FileChoice","file":"components/legal/FileChoice.vue","center":"shared","on":["legal.filing.layout","legal.filing.taxonomy","legal.closing.period","legal.filing","legal.rules"]},
 {"id":"part:legal/FileField","kind":"part","name":"FileField","file":"components/legal/FileField.vue","center":"shared","onPages":265},
-{"id":"part:legal/FilterBar","kind":"part","name":"FilterBar","file":"components/legal/FilterBar.vue","center":"shared","onPages":113},
+{"id":"part:legal/FilterBar","kind":"part","name":"FilterBar","file":"components/legal/FilterBar.vue","center":"shared","onPages":116},
 {"id":"part:legal/FindingRows","kind":"part","name":"FindingRows","file":"components/legal/FindingRows.vue","center":"legal","onPages":7},
 {"id":"part:legal/FoldedPart","kind":"part","name":"FoldedPart","file":"components/legal/FoldedPart.vue","center":"shared","onPages":119},
 {"id":"part:legal/FormFields","kind":"part","name":"FormFields","file":"components/legal/FormFields.vue","center":"shared","onPages":265},
