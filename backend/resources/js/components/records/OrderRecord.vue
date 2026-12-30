@@ -179,6 +179,13 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
     standing: [t(`deliveries.kinds.${one.kind}`, {}, ''), t(`deliveries.states.${one.state}`, {}, one.state ?? '')],
     to: `/deliveries/${one.id}`,
 })));
+
+/* The papers there are stand beside each other. Of a kind there is none of, one line under them says so; what the server would not tell keeps its place and its sentence. */
+const papers = computed(() => [
+    { key: 'invoices', title: t('orders.relatedInvoices'), told: props.order.invoices, items: invoices.value, nothing: t('orders.noInvoices'), icon: 'invoices', hue: 'coral' },
+    ...(props.order.shipments ? [{ key: 'shipments', title: t('orders.relatedShipments'), told: props.order.shipments, items: shipments.value, nothing: t('orders.noShipments'), icon: 'deliveries', hue: 'amber' }] : []),
+].map((one) => ({ ...one, isNone: one.items.length === 0 && (one.told?.state ?? 'ok') === 'ok' })));
+const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ nothing }) => nothing));
 </script>
 
 <template>
@@ -227,16 +234,14 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
         <div v-if="remarks.length" class="order__remarks"><NoteLine :notes="remarks" /></div>
       </SheetPart>
 
-      <div class="papers">
-        <SheetPart :title="t('orders.relatedInvoices')" :level="inList ? 3 : 2">
-          <Related :title="t('orders.relatedInvoices')" :told="order.invoices" :items="invoices" :nothing="t('orders.noInvoices')" icon="invoices" hue="coral">
-            <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
+      <div v-if="papers.some(({ isNone }) => !isNone)" class="papers">
+        <SheetPart v-for="paper in papers.filter(({ isNone }) => !isNone)" :key="paper.key" :title="paper.title" :level="inList ? 3 : 2">
+          <Related :title="paper.title" :told="paper.told" :items="paper.items" :nothing="paper.nothing" :icon="paper.icon" :hue="paper.hue">
+            <template v-if="paper.key === 'invoices'" #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
           </Related>
         </SheetPart>
-        <SheetPart v-if="order.shipments" :title="t('orders.relatedShipments')" :level="inList ? 3 : 2">
-          <Related :title="t('orders.relatedShipments')" :told="order.shipments" :items="shipments" :nothing="t('orders.noShipments')" icon="deliveries" hue="amber" />
-        </SheetPart>
       </div>
+      <p v-if="none.length" class="order__without">{{ none.join(' ') }}</p>
 
       <template #margin>
         <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 3 : 2">
@@ -253,5 +258,6 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
 :deep(.note__lines) { white-space: normal; }
 .order { display: grid; gap: var(--frame-gap); min-width: 0; }
 .order__counts, .order__unit { display: block; font-size: var(--type-0); color: var(--text-3); }
+.order__without { margin: 0; padding-inline: var(--table-inset); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .order__none, .order__remarks { padding: var(--space-4) var(--table-inset); }
 </style>

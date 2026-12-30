@@ -1,0 +1,77 @@
+{
+  "part:records/OrderRecord": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "One order in full, the same part on its own page and beside the list: head, way, lines, papers, sums. Papers there are none of are one line and no longer two empty panels"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:order": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What is this order worth, and how far is it on its way to the money?",
+      "leads": "The value in violet beside its number and its customer, with the three stations confirmed, invoiced, delivered gripping into it",
+      "why": "Seven boxes of facts became one head with its way; the lines come before the filing and each carries its share of the order as a bar; invoices and goods stand beside each other only where there are any, and what there is none of is one line under the lines; sums and filing went to the margin"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:orders": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "Which orders came in, and which of them has nobody invoiced yet?",
+      "leads": "The count of the orders over the columns of the months of this year, with those to invoice on lime beside it",
+      "why": "The table became a list beside a reading: a row is its day, whose it is and what it is worth, with invoiced and delivered as two short marks; the chosen order stands in full beside it, so that twenty five are read without leaving the page; the state most of them share is said once"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:OrdersPage": {
+        "words": "The three ways of standing (confirmed, to invoice, quotations) are words in a row, search and state beside them and the order of the rows at the end; at 390 state and order lie behind one mark",
+        "looked": "dg0 looked at them at 1440 and at 390, narrowed to /orders?invoice_status=to%20invoice and to a search that finds nothing"
+      },
+      "part:records/Horizon": {
+        "words": "The confirmed orders of each month of this year as posts over the list they are of, the month that runs in the wave",
+        "looked": "dg0 saw it over the list at 1440 and behind its mark at 390"
+      }
+    }
+  },
+  "web:sales": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What was sold in these days, did it rise or fall, and what of it waits for me?",
+      "leads": "The value of the orders on the columns of its days, black, with how it moved and which one day carried it",
+      "why": "The tiles of figures became the facts beside the lead and the line became columns; what waits left its registers and rises into the foot of the lead, one dot for each order, with the one that has waited longest named, dated and priced; late goods and open quotations are blocks of their matter; the weekday shares left the calendar and stand under the days they are of"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:HeatCalendar.told": {
+        "words": "What the day under the pointer was worth, said in the foot of the drawing beside its scale; it is words of the calendar and opens no window",
+        "looked": "dg0 pressed a day of the calendar of /sales, 1440 Arabic light"
+      },
+      "filter:RankingPanel": "By what the sales are grouped, on what they are ranked and which end first stand in one row over the bars; how many rows is asked at the foot, where the rows end",
+      "panel:RankingPanel": "Who and what the sales came from as bars of one hue with the change at the end of the row, a row being the way to its own page",
+      "part:CalendarHeatmap": "The days of the period as squares, with the busiest, the quietest and the days without trade named under them",
+      "part:RankingPanel": "One ranking the reader asks anew takes the place of a ranking for each dimension",
+      "part:WeekShares": {
+        "words": "Seven bars, a share for each day of the week, moved out of the calendar into the row of what waits",
+        "looked": "dg0 opened /sales at 1440 and 390 in both languages; it stands in the page without a press"
+      },
+      "part:charts/HeatCalendar": "A square for each day in the violet of what is sold, stronger where more was sold; half a year of them takes a row of its own"
+    }
+  }
+}

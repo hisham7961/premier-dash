@@ -20,7 +20,7 @@ import WorkWay from './WorkWay.vue';
 import WrongNow from './WrongNow.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
-import { clockStands, elseNow, listOf, todayIn, waitsForYou, wrongIn } from '../../../lib/workforce/ops.js';
+import { BENDS, clockStands, elseNow, listOf, todayIn, waitsForYou, wrongIn } from '../../../lib/workforce/ops.js';
 import { saidIn } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
@@ -76,7 +76,7 @@ useWhileUnderWay(() => now.value !== null, () => { read.again(); staff.again(); 
           <dl class="now">
             <div v-for="{ group, counts: some } in beside" :key="group">
               <dt>{{ t(`workforce.ops.counts.groups.${group}`) }}</dt>
-              <dd><router-link v-for="one in some" :key="one.key" :to="listOf(one.key)"><strong class="num">{{ formatNumber(one.count, { locale }) }}</strong> <span>{{ t(`workforce.ops.counts.${one.key}`) }}</span></router-link></dd>
+              <dd><router-link v-for="one in some" :key="one.key" :to="listOf(one.key)"><strong class="num">{{ formatNumber(one.count, { locale }) }}</strong> <span>{{ BENDS.has(one.key) ? tn(`workforce.ops.counts.said.${one.key}`, one.count) : t(`workforce.ops.counts.${one.key}`) }}</span></router-link></dd>
             </div>
             <div v-for="one in now.not_counted" :key="one.group"><dt>{{ t(`workforce.ops.counts.groups.${one.group}`) }}</dt><dd class="now__unknown">{{ saidIn(one.why, locale) }}</dd></div>
           </dl>

@@ -113,6 +113,17 @@ test('whoever may not give work reads what can be asked for, and finds no field'
     page.close();
 });
 
+test('a way that needs nothing said besides is asked for with one press, and one that asks for more is not offered so', async () => {
+    const [launch] = playbooks().data;
+    const ways = { data: [launch, { ...launch, key: 'morning', name: 'The morning', fits: true, takes: [] }, { ...launch, key: 'collecting', name: 'Collecting', fits: false, takes: [] }], meta: { may: ['ask'] } };
+    const page = await open('/workforce/ask', { [`${HERE}/playbooks`]: ways, [`POST ${HERE}/ask`]: { data: plan() } });
+    assert.match(read(page), /Ready to ask The morning/);
+    assert.doesNotMatch(read(page), /Ready to ask.*(Launch|Collecting).*What can be asked for/);
+    await page.fire(page.all('button').find((piece) => /^The morning/.test(piece.text())), 'click');
+    assert.deepEqual(sent(page), [['/ask', { request: 'The morning', known: { playbook: 'morning' } }]]);
+    page.close();
+});
+
 test('an office that is off is asked nothing, and one that is paused says so and is still read', async () => {
     for (const path of ['/workforce/ask', '/workforce/projects', '/workforce/projects/4']) {
         const off = await open(path, {}, { offices: workforceOffices({ off: [21, 22, 30] }) });

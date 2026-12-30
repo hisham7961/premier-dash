@@ -15,7 +15,7 @@ take is in the `README.md` there.
 | **What waits for the reader** (approvals, my work, reviews) | The first matter on the signal, with its act | The next five, then what others wait for behind its filters | `NeedsYou`, or `LineRows` whose first row is `prime` | `pages/…/gov/ApprovalsPage.vue`, `people/MyWorkPage.vue` |
 | **A list of records** (employees, results, meetings, messages) | How many there are, as the server counted them (`meta.total`) | Tabs, search and filters in one line; the rows; the pager only where there is more than one page | `layout/Register` with `#bar`, the rows, `#foot` | `work/ResultsPage.vue`; with a table `people/EmployeesPage.vue` |
 | **One record** (an employee, a piece of work, a result, a request, a meeting) | A tile with the face, the state as the largest word, why, since when, and what its reader can do | What it holds, in the wide column; what it rests on, what it cost and who has to do with it, in the narrow one | `shared/LeadTile`, `WorkforceRegion` | `work/OrderPage.vue`, `work/ResultPage.vue` |
-| **A form that is a page** (asking the chief of staff, a new employee) | The first field, in the size of a sentence, with examples that can be taken | What can be asked for, two columns | a tile with `ui/UiTextArea`, then `LineRows two` | `chief/AskPage.vue` |
+| **A form that is a page** (asking the chief of staff, a new employee) | The first field, in the size of a sentence, with examples that can be taken | What can be asked for, by matter | a tile with `ui/UiTextArea`, then `plan/WaysPart` | `chief/AskPage.vue` |
 | **A picture** (the office, the rooms, one's own look) | The house, as wide as the page: the model under the sky of its hour, or the plan with its floors laid above one another | What tells of it lies over it on glass; whoever needs somebody has the one block of lime, which grips into its corner | `components/office/*` and `office/standing.js` on the palette `--hq-…` of `css/office.css` | `office/OfficePage.vue` |
 
 ## What each thing looks like
@@ -70,7 +70,7 @@ take is in the `README.md` there.
 | `/workforce/results`, `/:id` | What came out, and may I rely on it | How many, then the results under the number of their day; for one, whether it is a draft or final and the way to its review | The day and the usual state are said once. How much a finding matters is said once for all of its weight |
 | `/workforce/messages`, `/:id` | What was written to me | How many in this box | Box, search and choice share one line |
 | `/workforce/meetings`, `/:id` | What is on, and what came of it | How many are on or coming, by their day; for one, state and aim | What nothing was written on is one region that names it |
-| `/workforce/ask` | What do I want to know or have done | The field, in the size of a sentence, with examples | What can be asked for stands under it in two columns |
+| `/workforce/ask` | What do I want to know or have done | The words of the request, large on ink, with Show the plan; four ways that need nothing said besides on sky | The plan answers in their place on lime; all ways are folded by matter. The matters are in `lib/workforce/ways.js` |
 
 ## The academy, the studio and the skills
 

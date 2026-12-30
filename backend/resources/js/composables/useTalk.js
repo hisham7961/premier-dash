@@ -62,8 +62,8 @@ export function useWriting() {
                 { key: 'words', type: 'long', label: word('words'), required: true },
                 { key: 'due_on', type: 'date', label: word('due'), when: isAsked },
                 { key: 'expects', type: 'text', label: word('expects'), when: isAsked, wide: true },
-                { key: 'refs', type: 'rows', label: word('refs'), hint: word('refsHint'), add: word('refsAdd'), startsEmpty: true, of: [{ key: 'ref', type: 'pick', label: word('ref'), search: records }] },
-                { key: 'mentions', type: 'several', label: word('mentions'), hint: word('mentionsHint'), options: people.filter(({ id }) => !isAnEmployee(id)).map((one) => ({ value: one.id, label: asWritten(inLocale(one, 'name', locale.value)) })) },
+                { key: 'refs', type: 'rows', rest: true, label: word('refs'), hint: word('refsHint'), add: word('refsAdd'), startsEmpty: true, of: [{ key: 'ref', type: 'pick', label: word('ref'), search: records }] },
+                { key: 'mentions', type: 'several', rest: true, label: word('mentions'), hint: word('mentionsHint'), options: people.filter(({ id }) => !isAnEmployee(id)).map((one) => ({ value: one.id, label: asWritten(inLocale(one, 'name', locale.value)) })) },
             ],
             send: ({ refs, mentions, about: found, department, to: receiver, ...said }) => office.post('/messages', {
                 ...said, key, about: about === null ? pointed(found ?? department) : { kind: about.kind, id: about.id },

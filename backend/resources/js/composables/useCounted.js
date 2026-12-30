@@ -5,6 +5,7 @@
  *         invoice: { to: '/orders?invoice_status=to%20invoice', ask: (signal) => records.orders({ invoice_status: 'to invoice', per_page: 1 }, signal) },
  *     });
  *     waits.of('invoice')      the server's own count, null while it is not known
+ *     waits.first('invoice')   the one row that came with the count: the oldest, where the ask puts the oldest first
  *     waits.isAsking.value     something is still on its way: say nothing yet, not that nothing waits
  *     waits.isKnown.value      somebody was asked, and every one of them has answered
  *
@@ -23,6 +24,7 @@ export function useCounted(asks) {
 
     return {
         of: (key) => { const one = all.find((each) => each.key === key); return one ? total(one) : null; },
+        first: (key) => all.find((each) => each.key === key)?.data.value?.data?.[0] ?? null,
         isAsking: computed(() => asked.value.some((one) => total(one) === null && !one.blocked.value)),
         isKnown: computed(() => asked.value.length > 0 && asked.value.every((one) => total(one) !== null)),
         load: () => asked.value.forEach((one) => one.load()),

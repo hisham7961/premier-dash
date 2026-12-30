@@ -224,6 +224,16 @@ test('an employee that reviews others names who does so in its place when it ret
     page.close();
 });
 
+test('a department nobody leads is filled by its lead alone, and the rest of it goes back as it was', async () => {
+    const page = await open('/workforce/organisation', { [`PUT ${O}/departments/2`]: { data: {} } });
+    await press(page, /^Fill: /);
+    assert.match(clean(page.text()), /Who leads Purchasing/);
+    await page.fill('Led by', 'd12');
+    await page.click('Fill');
+    assert.deepEqual(sent(page), [['PUT', `${O}/departments/2`, { name_en: 'Purchasing', name_ar: 'المشتريات', parent_id: null, lead_deployment_id: 12, manager_user_id: 3, lock_version: 3 }]]);
+    page.close();
+});
+
 test('taking somebody in chooses among those who reach the office already', async () => {
     const page = await open('/workforce/people', { [`POST ${O}/people`]: { data: {} } });
     await page.click('Take in a colleague');

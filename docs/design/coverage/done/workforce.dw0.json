@@ -17,6 +17,62 @@
       "words": "It leads straight on to the reader's first page. Without the right to the centre it is one gate across a current that stops, the right that is missing by name, and a request to copy; 1440 and 390 looked at."
     }
   },
+  "web:workforce.approvals": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "How much waits for my word, and what is first",
+      "leads": "All that waits, a dot for each, by the center it comes from",
+      "why": "The number and its centers became a drawing, the first request grips in on lime, and two lists became one as wide as the page"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "62 on ink, a dot for each, 41 of them legal and grey since 9 August; the oldest on a low lime piece with Decide, the four after it under it, each a step away. The long list begins with the newest. A colleague with nothing to decide reads that in one line, without lime."
+    }
+  },
+  "web:workforce.approvals.one": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What exactly do I say yes to",
+      "leads": "What is asked, line by line, with the answer beside it on lime",
+      "why": "The acts stand beside what is asked and say what a yes brings about; the limits stand under them and no longer below the page"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What is asked is read line by line on ink and the answer lies in its shoulder on lime: the state in one large word, what a yes holds for, both acts. Under it risk and limits; who may decide, the request, its steps and its cost close into one block without a hole. Both windows name the request."
+    }
+  },
+  "web:workforce.ask": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What do I want to know or have done, and what would the office do about it?",
+      "leads": "The request itself, in the reader's own words and in large letters on ink, with Show the plan on lime; beside it four ways that need nothing said besides, and once asked the plan answers in their place on lime",
+      "why": "The box and its button were a form over a list of 23 equal rows. The words now lead on ink, the plan stands beside them with the faces of whoever does it, its cost and the way to ask for it; what was understood is under the words it was taken from; the 23 ways fold into six matters that name them; what is missing says each reason once."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "with": {},
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the words of a request and not by a figure; the first number it has is how many parts a plan has, once one was asked for."
+      }
+    ]
+  },
   "web:workforce.day": {
     "rethought": {
       "by": "dw0",
@@ -75,6 +131,90 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "21 portraits grouped by what they are at now, where a table of equal lines stood. Those who fell short grip in on amber with so many of so many. Under it the table says only what differs from the usual."
+    }
+  },
+  "web:workforce.meetings": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What is on now, and what comes next",
+      "leads": "The meeting that is on, at a table with a seat for each person",
+      "why": "The one that is on left the list and leads as a table; the coming ones stand under their day, the one without a time by itself; held ones stay a list"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "A meeting that is on leads by its name, its table and its state; the first figure of the page is the day of the next one, which comes after it"
+      }
+    ],
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The meeting that is on is a blue table with a seat for each of its three people, half the ink; beside it the 30 of the next one stands large on sky and the one nobody gave a time on amber. Held ones are a list under the number of their day. At 390 the table is whole in the first window."
+    }
+  },
+  "web:workforce.meetings.one": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Who came, and what came of it",
+      "leads": "The table with its state on it and everybody asked in round it, whole rings for who joined",
+      "why": "Nine boxes became one pair and one story; the minutes begin with what was decided, and what came of it grips into the table"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Who sits at the table and the state on it lead; a figure tells only how much stands in the minutes, and that is read after them"
+      }
+    ],
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Faces sit round a table that says Running, two rings whole and one broken for Huda who did not come. On teal the last words of Nasser and the open question, with what is kept at its foot. Ended, it tells In short, agenda and minutes as one story from the decisions down; planned, the agenda stands numbered."
+    }
+  },
+  "web:workforce.messages": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What was written to me that I have not read",
+      "leads": "The unread or escalated message in full, beside its list",
+      "why": "The list and the open message stand beside each other; unread ones come first, larger and marked"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The escalation lies open beside the list with the face of whoever wrote it and its sentence at 30 px, Answer right under it; the three unread ones carry a lime mark and larger words, the read one is quiet. At 390 the list alone, a card a message."
+    }
+  },
+  "web:workforce.messages.one": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What does this one message say, and what do I answer",
+      "leads": "Its words, large, with the work it is about and the answer under them",
+      "why": "A page behind the list became the reading side of the list, and its address opens it there"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Opened from its row on a phone it takes the page, with the way back to the inbox over it: kind, from whom to whom, the hour, then the words as the largest thing and the one act. What it is about is a link where the reader may go, and else the title says it once."
     }
   },
   "web:workforce.mine": {
@@ -198,6 +338,25 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "A low black band with 38 and the search, then results under the large number of their day, who and when across from them. Final is said where it holds. A search that finds nothing says so in a line and offers all of them."
+    }
+  },
+  "web:workforce.results.item": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What came of this work, and may I rely on it?",
+      "leads": "The first known figure on ink with what it was before and a drawing of its rows; beside it whether it counts, with the act of the review",
+      "why": "The answer was three sentences over a table that said not known in every second row: the figure leads now, unknown ones share one reason, notices fold behind their count, and sources stand in the part they carry"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:workforce.work.result.file.title": {
+        "words": "Format and what of the result, with the rights that are asked again said beside the button",
+        "looked": "opened by Take it as a file on result 51, English, dark, 1440"
+      }
     }
   },
   "web:workforce.tower": {
