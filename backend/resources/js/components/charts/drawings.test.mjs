@@ -78,6 +78,13 @@ test('the arrow keys move from period to period, and each says its name and its 
     page.close();
 });
 
+test('a line says its last figure where it ends as it is: a score of 60.5 is not cut to 60, and only thousands are shortened', async () => {
+    const Course = await part('Course');
+    const plate = async (figures) => (await show(Course, { steps: months, lines: [{ key: 'x', name: 'Score', values: figures }] })).marks('course__end').map((one) => one.text().replace(/[\u2066-\u2069]/g, '')).join();
+    assert.equal(await plate(['58', '59', '59.5', '60.5']), '60.5');
+    assert.equal(await plate(['1200', '1300', '1400', '1500.5']), '1.5K');
+});
+
 test('time runs from left to right in Arabic too, and things that are no time follow the reading direction', async () => {
     const time = await show(await part('Columns'), { items, title: 'Sales' }, { locale: 'ar' });
     assert.equal(time.marks('plot')[0].props.dir, 'ltr');
