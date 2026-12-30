@@ -131,6 +131,94 @@
       "on": "2026-12-30"
     }
   },
+  "form:NotesPart": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The box keeps its place over the notes; each note hangs on a line whose hue says whether we or the adviser wrote it, and the ground is that of its piece"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/ActivityList": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "It lies on the piece that opens it and has no ground of its own; who and when stand at the end of the line"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/AdvisorTabs": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Two pages in one row over the first piece: who they are, and what each may be given"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/AssignedRows": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "What most of them agree on, for reading and until which day, is said once under them; a row says only what differs, in two columns where there is room"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/EngagementScope": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The same marks as the matrix of the engagements: whole where a part may be given, a ring where it stays closed"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/HoldsAlong": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "New: what holds between two days, a row each on one measure, what is behind stepped back and what is left whole; three pages of the advisers read their days from it"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/RequestRows": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The kind and who asked share a line, the work about it no longer repeats the words and the day of the request, and a mark of the drawing leads to its row"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/ReviewRows": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Each has an address on the page, so that the drawing over it leads to the answer; what moved since is amber"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "part:legal/crossBorder/AnswerList": {
     "rethought": {
       "by": "dl4",
@@ -265,6 +353,39 @@
       "on": "2026-12-30"
     }
   },
+  "web:legal.advisor": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "May this person sign anything for us today, and if not, what is missing?",
+      "leads": "The field a signature of theirs counts in today, over the way it rests on: invited, opened, confirmed, licensed; the one step that is missing stands beside it on lime",
+      "why": "The server always said in which fields a signature counts and no page showed it. The notice, the facts of the account and the confirmation became stations of one way, and engagements and licences share one measure of days, so a licence that ends before the work does is seen."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.adviser.invite.takeBack": "Names the person and until when the link would have worked",
+      "dialog:legal.adviser.licence.record": "Whose it is stands over the fields; field and place come first, what was shown last",
+      "dialog:legal.adviser.licence.takeOff": {
+        "words": "Names the body, the field and the number it takes off",
+        "looked": "dl4 pressed it at the row of the institute on the page of the tax adviser"
+      },
+      "dialog:legal.adviser.vouch.act": {
+        "words": "Names the person and what they sign in with, so that the right one is called",
+        "looked": "dl4 through the page test, for the owner made the link and may not confirm"
+      },
+      "dialog:legal.adviser.vouch.takeBack": {
+        "words": "Names whose confirmation ends and what stays as it was signed",
+        "looked": "dl4 pressed it on the green piece of the tax adviser"
+      },
+      "part:legal/advisors/WhoseAccount": {
+        "words": "New: the colleague's own words beside the way once all of it is done, or why somebody else has to confirm",
+        "looked": "dl4, on the tax adviser (confirmed) and on the law office (not yet)"
+      }
+    }
+  },
   "web:legal.advisors": {
     "rethought": {
       "by": "dl4",
@@ -339,6 +460,48 @@
       "on": "2026-12-30"
     },
     "with": {}
+  },
+  "web:legal.engagement": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What does this adviser want from me first, what do they still owe us, and how long is it theirs to ask?",
+      "leads": "The days that are left over a drawing of what went between the two sides: their requests over the band of the engagement, our questions under it; the request whose day comes first stands on lime with its answer",
+      "why": "Nine blocks under each other told each side by itself and named the days in sentences. Both are on one measure of time now, the first request is answered from the first window, what was assigned says once what most rows agree on, and the page is a third shorter."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.adviser.assign.act": "The kind decides which field follows; purpose, last day and copies say what holds when they are left empty",
+      "dialog:legal.adviser.assign.takeBack": "Names the record and its kind under the title before it asks why",
+      "dialog:legal.adviser.ask.title": "What about, which record, what to know, by when; what a verdict does not do stands beside the button",
+      "dialog:legal.adviser.ask.takeBack": "Names the record the question is about, its version and its day",
+      "dialog:legal.adviser.answer.title": "The request and the day it is needed by stand over the two fields",
+      "dialog:EngagementPage.answer": {
+        "words": "The words of an answer and the paper that goes with it, under the name of the request",
+        "looked": "dl4 pressed the answer on lime on the engagement of the tax adviser"
+      },
+      "dialog:legal.adviser.end.title": "Names whom and for which entity it ends, and says that all of it closes at once",
+      "dialog:legal.adviser.pack.title": "What for and which days, with this year until today filled in",
+      "part:legal/advisors/AssignedPart": {
+        "words": "The six latest stand in two columns and the rest behind their count; it tells the page how many there are",
+        "looked": "dl4, on the engagements with eleven records and with none"
+      },
+      "part:legal/advisors/BetweenUs": {
+        "words": "New: two rows of marks over and under the band of the engagement, whole until today, hatched until the day they are needed by, coral once late",
+        "looked": "dl4, with nine matters, with one that is late, and with none"
+      },
+      "part:legal/advisors/EngagedBeside": {
+        "words": "New: why nothing can be signed yet on amber, what they owe us on sky",
+        "looked": "dl4, on the auditor of the free zone and on the tax adviser"
+      },
+      "part:legal/advisors/WorkFile": {
+        "words": "The file of the year is a small piece beside what was assigned and no section of its own",
+        "looked": "dl4, as the owner, who holds the rights it asks for"
+      }
+    }
   },
   "web:legal.engagements": {
     "rethought": {
