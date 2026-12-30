@@ -231,12 +231,12 @@ const decide = (row) => dialog.ask({
             <Tile v-if="undecided.length > 0" v-bind="onSignal(may.settings === true)" :title="t('admin.tax.unassigned')" :grips="grips">
               <p class="large">{{ tn('admin.tax.uncategorisedCount', undecided.length) }}</p>
               <p class="says">{{ t('admin.tax.uncategorisedWarning') }}</p>
-              <UiButton v-if="may.settings === true" class="act" size="sm" @click="decide(undecided[0])">{{ t('admin.tax.assign') }}</UiButton>
+              <UiButton v-if="may.settings === true" class="act" variant="primary" size="sm" @click="decide(undecided[0])">{{ t('admin.tax.assign') }}</UiButton>
             </Tile>
             <Tile v-else v-bind="onSignal(asksHere)" :title="t('admin.tax.registration')" :grips="grips">
               <p v-if="isUnsaid" class="asks">{{ isolateFigures(t('legal.taxRegister.findings.unsaid', { company: asWritten(current.company) })) }}</p>
               <p v-else class="large">{{ current.settings.registration_number ?? t(`admin.tax.states.${current.settings.registration_state}`) }}</p>
-              <UiButton v-if="asksHere" class="act" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
+              <UiButton v-if="asksHere" class="act" variant="primary" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
             </Tile>
           </template>
           <template #others>

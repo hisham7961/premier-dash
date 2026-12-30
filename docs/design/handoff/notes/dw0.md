@@ -20,3 +20,28 @@ First part of two: `workforce`, `office`, `tower`, `tower.count`, `day`, `organi
 - "توقع الطلب" on English pages is the title the server gives; it stays the server's word and has no reason yet.
 - `employees`: the tile of those who fell short is as high as the team beside it and holds two or three rows; it has more room than it says.
 - The front page `/workforce` leads on to the first page of the reader. Only its refusal is a sight of its own, and it is the shared one.
+
+## Second part
+
+Stand: `work`, `work.item`, `results`. Not touched yet, only in the clothes of the foundation: `results.item`, `meetings`, `meetings.one`, `messages`, `messages.one`, `ask`, `approvals`, `approvals.one`.
+
+**What moved, for the comparison of the proof.** Work: the counts of the four parts stand on the lanes and no longer at the heads of the columns, "All n" is at the foot of a column, what asks something of the reader is told once on lime (before: once in a band and again in folded boxes), "Given to you" shows three and leads to all; a part that holds nothing says so on its lane and has no column. The switch of board and list is in the row of the pages. One piece of work: purpose and what is expected stand with the newest result, the other terms under "How it was given"; the way to the review stands with the result. Results: the full date of a row is its day at the side and its hour in the row.
+
+**How to look.** `/workforce/work/74` (in review), `/43` (waits for other work), `/54` (completed), `/workforce/results/51`, `/workforce/meetings/5` (on now) and `/1` (ended), `/workforce/approvals/401`, all with `?office=1`; the owner has no messages, `--as=workforce_chief` has. An answer that is wanted (the lime beside the state of a piece of work) was seen only by the tests.
+
+**Drafts for the pages that are left.** Meetings: the one that is on, with a seat a person, on ink, and the coming ones along their days on sky. One meeting: a table with whoever came sitting round it, whole for who joined, a ring for who did not; what came of it grips in; then the minutes as a `Story`. Result: its first line and figure lead, draft or final and the review on lime. Approvals: the first on lime with its act, the others by the centre they come from. One approval: what exactly and its limits beside the two acts.
+
+## Judged on 30 December
+
+Passed: `workforce`, `office`, `tower`, `tower.count`, `day`, `organisation`, `employees`, `employee`, `people`, `person`, `mine`, `work`, `work.item`, `results`. Back, for they are the build of before in the new clothes: `results.item`, `meetings`, `meetings.one`, `messages`, `messages.one`, `ask`, `approvals`, `approvals.one`; the drafts above say what would pass.
+
+**What the judge moved, for the comparison.** Person: with more than eight to work with (and a part here) they have a piece as wide as the page, and "Their place here" grips into the lead. People: where all stand alike it is one line under them and no list. My work: a row under the first shows one act, the others are behind "More steps". The empty list of former colleagues says that nobody has left.
+
+Of the proof of `work`, `work.item`, `results` (52708330766) only the filters of a phone have their reason; the words "AI employee" and "Colleague", the departments and the days in full still want one or go back on the page (`still.mjs`).
+
+## The second part, 30 December, evening
+
+**Built anew:** `meetings.one` (`talk/MeetingTable`, `CameOfIt`, the minutes as a `Story`), `meetings` (`talk/MeetingsAhead`; held and searched ones stay a `Register`), `messages` and `messages.one` (one page, `MessagesPage`, for both addresses; `talk/MessageReading` stands beside the list; one counts as read only when it is opened by its address), `approvals` (`gov/WaitingByCenter` on ink, the first on lime, one list under them), `approvals.one` (what is asked on ink, the state, what a yes brings about and both acts on lime, the limits under it).
+**Shared:** `eachItsWay` of `lib/bilingual.js` holds together what follows the colon of a title in the other script (`PageHeader`, `OneLine`).
+**Left:** `ask` and `results.item` as they were. Ask: the form of `chief/AskPage.vue` on ink with letters of `--type-5`, the ways of `WaysPart` few and the rest folded, grouped by matter. Result: the draft above. The dialog behind Fill of `organisation`; the reasons for 52708330766 and 52712045345; the shared faults of `LeadArea` (a lead as high as the list beside it) and of the first rows at 390.
+**What moved, for the comparison:** the minutes begin with what was decided; the agenda and what is kept stand under what came of it; "Planned" is not said of a row that has its day; the requests of this reader stand in the one list of approvals and no longer twice; the kind of a request is the name of the lime piece.

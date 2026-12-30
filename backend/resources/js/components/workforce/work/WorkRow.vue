@@ -10,6 +10,8 @@ const props = defineProps({
     row: { type: Object, required: true },
     /** Without who has it, where that is said above. */
     own: { type: Boolean, default: false },
+    /** What its list says of all or nearly all of them already, as `OrderRow` takes it. */
+    usual: { type: Object, default: null },
 });
 
 const { t } = useI18n();
@@ -17,5 +19,8 @@ const order = computed(() => rowOf(props.row, (key) => t(`workforce.work.${key}`
 </script>
 
 <template>
-  <OrderRow :order="order" :own="own"><slot :order="order" /></OrderRow>
+  <OrderRow :order="order" :own="own" :usual="usual">
+    <template v-if="$slots.acts" #acts><slot name="acts" :order="order" /></template>
+    <template v-if="$slots.default" #default><slot :order="order" /></template>
+  </OrderRow>
 </template>

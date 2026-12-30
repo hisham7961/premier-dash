@@ -141,7 +141,7 @@ test('a working one of whose lines has no figure says that its total is not know
     const lines = [...LINES.slice(0, 3), line('net', 'total', 'Net payable or reclaimable', { amount: unavailable('a_part_is_missing', 'One of its lines has no figure.', 'في أحد سطوره رقم غير معروف.') })];
     const text = await read(WORKINGS, workings(working({ lines })));
 
-    assert.match(text, /Value added tax Q4 2026\s+Not known\s+One of its lines has no figure\. First Trading\s+Category: Nutrition\s+60\.000 KWD\s+Keep this working/);
+    assert.match(text, /Value added tax Q4 2026\s+Not known\s+One of its lines has no figure\. From the books of First Trading\s+Category: Nutrition\s+60\.000 KWD\s+Keep this working/);
     assert.doesNotMatch(text.slice(0, text.indexOf('Keep this working')), /Category: Devices/, 'what is settled holds nothing up');
 });
 

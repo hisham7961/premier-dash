@@ -212,7 +212,7 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
             <Tile v-bind="onSignal(mayRecord)" :title="t('legal.taxLedger.balances.dueOn')" :grips="grips">
               <template v-if="first.due_on"><p class="large">{{ day(first.due_on) }}</p><p class="says"><DaysAway :on="first.due_on" /></p></template>
               <p v-else class="says">{{ t('legal.taxLedger.balances.noDay') }}</p>
-              <UiButton v-if="mayRecord" class="act" @click="act.pay(first)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
+              <UiButton v-if="mayRecord" class="act" variant="primary" @click="act.pay(first)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
             </Tile>
           </template>
           <template #others>

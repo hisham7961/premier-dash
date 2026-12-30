@@ -5146,6 +5146,8 @@ export default {
             },
             partial: 'Some companies behind this entity are outside your access, so their books are not here.',
             noBooks: 'No verified Odoo company stands behind this entity and it has no books of its own yet, so there are none to read.',
+            fromBooks: 'From the books of {name}',
+            itsBooks: '{who}, from the books of {name}',
             openLedger: 'Open what is owed and paid',
             compare: {
                 lead: 'Worked out, less what the books recorded',
@@ -15245,7 +15247,7 @@ export default {
             },
         },
         odoo: {
-            readsOnly: 'Reading only',
+            modelsOf: 'of {total} tables can be read',
             goLiveNeedsKey: 'The live connection waits for the key of this account.',
             theAccount: 'The account itself',
             whatIsRead: 'What is read',
@@ -15398,7 +15400,11 @@ export default {
             removeBody: 'The account {name}, its key and its settings are deleted from here for good. Nothing changes in Odoo.',
             keyKept: 'The key is kept encrypted, and only its last four characters are shown from now on.',
             keyReplaces: 'It takes the place of the key installed now. It is kept encrypted, and only its last four characters are shown from now on.',
-            modelsReadable: '{n} of {total} can be read',
+            companiesAndTables: 'Companies and tables',
+            modelsClosed: {
+                one: '{n} is closed to this user',
+                other: '{n} are closed to this user',
+            },
             models: {
                 readable: 'Read today',
                 closed: 'In your Odoo, but the integration user cannot read them',
@@ -15495,6 +15501,7 @@ export default {
             testPassed: 'The account answered and may be read.',
             setup: {
                 title: 'What is left to do for {name}',
+                everyStep: 'Every step of the setup',
                 progress: '{done} of {total} steps are done.',
                 nextStep: 'What to do next',
                 goBackBody: '{name} is no longer read from its Odoo, and everybody who sees it is shown demo figures, marked as demo, until you go live again. Everything is then read from the beginning.',
@@ -15632,6 +15639,10 @@ export default {
             testConfirmFor: 'Send a live, read-only test request to the account {name} now?',
         },
         sync: {
+            allArrived: 'All of them arrived {age}.',
+            arrives: 'What comes in from Odoo',
+            barsAre: 'The figure is how many records of it are held here.',
+            lookedUp: 'Runs and checks',
             matters: {
                 money: 'Money and books',
                 sales: 'Sales',
@@ -15971,6 +15982,9 @@ export default {
             none: 'Neither',
         },
         thresholds: {
+            elsewhere: 'Where nothing narrower is set',
+            unmonitored: 'A product that none of these reaches is not monitored.',
+            daysSay: 'days before it expires a batch is told of.',
             expirySays: 'So long before it expires a batch is told of.',
             lowSays: 'Fewer than this in stock counts as low.',
             whatItSays: 'What a threshold says',
@@ -16082,6 +16096,11 @@ export default {
             },
         },
         integrations: {
+            for: { reports: 'Error reports', signIn: 'For whoever has an account here' },
+            since: 'since {day}',
+            steps: { stored: 'Set up', on: 'Turned on', proven: 'Proven to answer', yes: 'Yes', next: 'Comes next', notYet: 'Not yet', bySigningIn: 'Only a real sign-in proves it' },
+            held: 'What is stored',
+            asks: 'What it asks for',
             howItGoes: 'Before you set one up',
             nothing: 'Nothing',
             leaving: 'What may leave with a fault',
@@ -18063,6 +18082,12 @@ export default {
     },
 
     quality: {
+        readIt: 'Read it in full',
+        touches: {
+            one: 'spoil one figure',
+            other: 'spoil {n} figures',
+        },
+        touchesNone: 'and no figure rests on them',
         together: {
             stale_records: { one: '1 set of data', other: '{n} sets of data' },
             missing_optional_fields: { one: '1 model does not expose every optional field', other: '{n} models do not expose every optional field' },
@@ -18458,6 +18483,10 @@ export default {
     },
 
     accounts: {
+        haveOne: { expenses: 'of {n} expense accounts have a category', revenues: 'of {n} revenue accounts have a category' },
+        into: 'Where does it belong?',
+        nextOne: 'Take another first',
+        put: 'Put it there',
         whoseItIs: 'Where this is kept',
         moreOfThem: 'and {n} more',
         title: 'Account categories',
@@ -18492,6 +18521,7 @@ export default {
         },
         emptyBody: 'Nothing has been mirrored from this company\u2019s chart of accounts yet.',
         roles: {
+            accounts: 'Accounts and their role',
             named: 'Accounts with a role: {n} of {total}. The checks that need a role leave the others out.',
             none: 'No role',
             of: 'Role of {account}',
@@ -18729,6 +18759,7 @@ export default {
     },
 
     benchmarks: {
+        lookUp: 'What the scores rest on',
         madeWithSays: 'Fingerprints of the questions, the tools and the prompts',
         madeWith: 'Made with',
         chooseModels: 'Choose the models',
