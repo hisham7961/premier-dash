@@ -81,6 +81,14 @@ const lanes = computed(() => sides.value.map((side) => {
     };
 }));
 
+/** In a narrow piece the name of a side stands after the stem of today where that is near the edge it would begin at, and never under it. */
+const clear = computed(() => {
+    if (stem.value === null) return 0;
+    const before = locale.value === 'ar' ? 100 - stem.value : stem.value;
+
+    return before < 50 ? before : 0;
+});
+
 const months = computed(() => {
     const list = [];
     const day = new Date(first.value * 86_400_000);
@@ -106,7 +114,7 @@ const toRow = (key) => {
 </script>
 
 <template>
-  <div class="between">
+  <div class="between" :style="{ '--clear': `${clear}%` }">
     <p class="between__months" dir="ltr" aria-hidden="true">
       <b v-if="stem !== null" :style="{ insetInlineStart: `${stem}%` }"><bdi>{{ t('legal.shared.today') }}</bdi></b>
       <i v-for="month in months" :key="month.on" :style="{ insetInlineStart: `${month.x}%` }"><bdi>{{ month.name }}</bdi></i>
@@ -148,7 +156,7 @@ const toRow = (key) => {
 </template>
 
 <style scoped>
-.between { display: grid; gap: var(--space-2); }
+.between { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .between p, .between h3 { margin: 0; }
 .between__months { position: relative; block-size: var(--space-5); font-size: var(--type-0); color: var(--text-3); }
 .between__months > * { position: absolute; transform: translateX(-50%); font-style: normal; white-space: nowrap; }
@@ -158,6 +166,7 @@ const toRow = (key) => {
 .between__stem i { position: absolute; inset-block: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--text); }
 .between__side { display: grid; gap: var(--space-2); }
 .between__side h3 { font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--hue-ink); }
+@container (max-width: 480px) { .between__side h3 { padding-inline-start: calc(var(--clear) + min(var(--space-2), var(--clear))); } }
 .between__band + .between__side { grid-template-rows: auto auto; }
 .between__band { position: relative; block-size: var(--space-3); }
 .between__band .stretch { position: absolute; block-size: 100%; }

@@ -77,6 +77,8 @@ const open = auth.isFromOutside ? null : useCompanyResource(
     () => `${shown.value?.id ?? ''}|${against.value}`,
 );
 const detail = computed(() => open?.data.value?.data ?? null);
+/** What it would change for the companies and the rules that may be one duty say a sentence and an act each: they share a row. */
+const isPaired = computed(() => Boolean(next.value) && hasEffect.value && mayKeep.value && detail.value.rules.length > 1 && detail.value.forms_of_company.length === 0);
 const hasEffect = computed(() => !pack.value.test_only && (detail.value?.rules.length ?? 0) > 0);
 /** What it can be held against: any other version of the same pack. */
 const others = computed(() => (pack.value?.versions ?? [])
@@ -200,9 +202,9 @@ function done(answer) {
           <TriedOut v-if="next" :run="detail.tried_out" :look="{ wide: 5 }" :may-try="mayChange && next.step !== 'tried_out' && detail.rules.length > 0" :busy="busy" @again="act('tried_out')" />
           <PackEffect v-else-if="hasEffect" :key="shown.id" :pack="Number(id)" :version="shown.id" :wide="5" />
           <PackChanges v-if="others.length > 0" :changes="detail.changes" :against="others" :chosen="compared" @choose="against = $event" />
-          <PackEffect v-if="next && hasEffect" :key="shown.id" :pack="Number(id)" :version="shown.id" />
+          <PackEffect v-if="next && hasEffect" :key="shown.id" :pack="Number(id)" :version="shown.id" :wide="isPaired ? 6 : 12" />
           <Tile v-if="detail.forms_of_company.length > 0" :title="t('legal.place.form.title')" :wide="12" class="forms"><FormsTable :forms="detail.forms_of_company" :in-force="false" /></Tile>
-          <RulePairs :pack="Number(id)" :rules="detail.rules" @changed="changed" />
+          <RulePairs :pack="Number(id)" :rules="detail.rules" :wide="isPaired ? 6 : 12" @changed="changed" />
         </TileGrid>
       </ResourceState>
 
