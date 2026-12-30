@@ -20,6 +20,8 @@ const props = defineProps({
     rows: { type: Array, required: true },
     hues: { type: Array, required: true },
     ofHundred: Boolean,
+    /** Rows that share no scale: every band is as long as the others and shows how it is divided. */
+    isOwn: Boolean,
     /** The part a reader came for: its figure stands large at the end of the row. */
     asked: { type: String, default: null },
     label: { type: String, required: true },
@@ -33,7 +35,7 @@ const drawn = computed(() => props.rows.map((row) => {
     const sum = parts(row).reduce((all, { place }) => all + place, 0);
 
     return {
-        ...row, name: words(row.title), long: props.ofHundred ? 100 : (sum / most.value) * 100,
+        ...row, name: words(row.title), long: props.ofHundred || props.isOwn ? 100 : (sum / most.value) * 100,
         parts: parts(row).filter(({ place }) => place > 0),
         note: row.note ? words(row.note) : null,
         unknown: row.parts.filter(({ value }) => placeOf(value) === null).map(({ title }) => words(title)),
@@ -54,7 +56,7 @@ const keys = computed(() => (props.rows[0]?.parts ?? []).map(({ key, title }, at
         <p class="bands__band" :style="{ inlineSize: `${Math.max(4, row.long)}%` }">
           <span v-for="one in row.parts" :key="one.key" class="bands__part" :class="[`hue-${one.hue}`, { 'is-quiet': near && near !== one.key }]" :style="{ flexGrow: one.place }" :title="`${words(one.title)}: ${say(one.value)}`"><span class="sr-only">{{ words(one.title) }}: </span><b class="num">{{ say(one.value) }}</b></span>
         </p>
-        <p class="bands__end big"><ViewFigure :metric="row.end" /></p>
+        <p v-if="row.end" class="bands__end big"><ViewFigure :metric="row.end" /></p>
         <p v-if="row.note" class="bands__none">{{ t('enterprise.ground.notKnownOf', { names: row.note }) }}</p>
         <p v-else-if="row.unknown.length > 0" class="bands__none">{{ t('enterprise.ground.notKnownOf', { names: formatList(row.unknown, locale) }) }}</p>
       </li>

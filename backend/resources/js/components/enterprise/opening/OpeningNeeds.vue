@@ -4,7 +4,7 @@
  * dealt with. Beyond the first few the rest unfold. Rows of a table say under their names what the table says of them, and how many
  * wait stands over the first. `ways` in its place: what would make the figures known, as acts.
  */
-import { computed, ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 import BigFigure from './BigFigure.vue';
 import NoteLine from '../../ui/NoteLine.vue';
 import OpenableName from '../../OpenableName.vue';
@@ -14,16 +14,22 @@ import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { isAvailable, isRange } from '../../../lib/metric.js';
 import { written } from '../../../lib/enterprise/figures.js';
+import { withoutCompany } from '../../../lib/enterprise/named.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 
 const FIRST = 3;
-const props = defineProps({ block: { type: Object, required: true }, /** What waits as a figure, as `useTiles` reads it. */ figure: { type: Object, default: null }, grips: { type: Object, default: () => ({}) } });
+const props = defineProps({ block: { type: Object, required: true }, /** How many are named under the first: more beside a tall picture. */ most: { type: Number, default: FIRST }, /** What waits as a figure, as `useTiles` reads it. */ figure: { type: Object, default: null }, grips: { type: Object, default: () => ({}) } });
 const { t, tn, locale } = useI18n();
 const opens = useOpenable();
 const isAll = ref(false);
-const words = (one) => isolateFigures(sentenceOf(one, locale.value));
+const whose = inject('enterprise.whose', null);
+const words = (one) => isolateFigures(withoutCompany(sentenceOf(one, locale.value), whose?.value));
+
+/** Rows are called by the column that tells them apart. */
+const nameKey = computed(() => props.block.name ?? props.block.columns?.[0].key);
+const nameOf = ({ cells }) => { const cell = cells[nameKey.value]; return words(cell?.said ?? cell) ?? t('enterprise.ground.unnamed'); };
 
 /** What a cell says in a line under a name: a word by itself, a day and a figure with the name of their column. Nothing where nobody knows it. */
 function cellOf(column, value, isNamed = false) {
@@ -34,7 +40,7 @@ function cellOf(column, value, isNamed = false) {
 
     return said === null || isNamed ? said : `${words(column.title)}: ${said}`;
 }
-const columnsBeside = computed(() => (props.block.kind === 'rows' ? props.block.columns.slice(1) : []));
+const columnsBeside = computed(() => (props.block.kind === 'rows' ? props.block.columns.filter(({ key }) => key !== nameKey.value) : []));
 /** What every row here says alike is said once at the foot. */
 const alike = computed(() => (props.block.rows?.length > 1 ? columnsBeside.value.filter((column) => { const said = props.block.rows.map(({ cells }) => cellOf(column, cells[column.key])); return said[0] !== null && said.every((one) => one === said[0]); }) : []));
 /** With the whole table told here all of its words stand under the name; where the table follows, those the view asks for. */
@@ -52,12 +58,12 @@ const foot = computed(() => [
     ...(props.block.isWhole ? [columnsBeside.value.filter(({ key, type }) => type === 'figure' && props.block.rows.every(({ cells }) => cells[key] && !isAvailable(cells[key]) && !isRange(cells[key])))].filter(({ length }) => length > 0).map((none) => t('enterprise.ground.notKnownOf', { names: formatList(none.map(({ title }) => words(title)), locale.value) })) : []),
     ...(props.block.says && (props.block.kind !== 'rows' || props.block.isWhole) ? [words(props.block.says)] : []),
 ].map((one, at, every) => (at < every.length - 1 && !/[.!?؟]$/.test(one) ? `${one}.` : one)));
-const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((row) => ({ said: words(row.cells[props.block.columns[0].key]?.said ?? row.cells[props.block.columns[0].key]) ?? t('enterprise.ground.unnamed'), more: under(row).join(' · '), link: row.link, tone: null })) : props.block.kind === 'leads'
+const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((row) => ({ said: nameOf(row), more: under(row).join(' · '), link: row.link, tone: null })) : props.block.kind === 'leads'
     ? props.block.leads.filter(({ link }) => opens(link)).map(({ title, says, link }) => ({ said: words(title), more: words(says), link }))
     : props.block.sentences.map(({ said, link, tone }) => ({ said: words(said), link, tone }))));
 const first = computed(() => all.value[0] ?? null);
-const others = computed(() => all.value.slice(1, isAll.value ? undefined : 1 + FIRST));
-const hidden = computed(() => all.value.length - 1 - FIRST);
+const others = computed(() => all.value.slice(1, isAll.value ? undefined : 1 + props.most));
+const hidden = computed(() => all.value.length - 1 - props.most);
 </script>
 
 <template>
@@ -83,6 +89,7 @@ const hidden = computed(() => all.value.length - 1 - FIRST);
 .needs-of__tone { margin-inline-end: var(--space-1); color: inherit; vertical-align: middle; }
 .needs-of__figure { margin: 0 0 var(--space-3); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .needs-of--one .needs-of__first { margin-block-start: auto; }
+.needs-of__figure + .needs-of__more { margin-block: calc(-1 * var(--space-1)) var(--space-4); }
 .needs-of__under { display: block; font-size: var(--type-0); }
 .needs-of__first { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .needs-of__first--long { font-size: var(--type-2); line-height: var(--leading-body); }
@@ -94,11 +101,12 @@ const hidden = computed(() => all.value.length - 1 - FIRST);
 .needs-of__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 /* A list that is told nowhere else is as large as what is read, and fills its piece. */
 .needs-of--whole .needs-of__others { gap: var(--space-4); font-size: var(--type-2); }
-.needs-of--whole .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
+.needs-of--whole @media (max-width: 640px) { .needs-of__others { grid-auto-rows: auto; } }
+.needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
 .needs-of--whole .needs-of__under { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); }
 .needs-of__more { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 /* Beside a tall drawing its rows part the height among them. */
-.needs-of__others { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 1fr); max-block-size: 560px; display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.needs-of__others { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 72px); display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs-of__others li { padding-block-start: var(--space-2); border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); overflow-wrap: anywhere; }
 .needs-of__all { align-self: flex-start; min-block-size: 36px; margin-block-start: var(--space-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; }
 .needs-of__says { margin: auto 0 0; padding-block-start: var(--space-3); color: inherit; font-size: var(--type-0); line-height: var(--leading-body); }
