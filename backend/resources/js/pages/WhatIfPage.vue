@@ -41,7 +41,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { whatIf as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { figure, isolate } from '../components/figureText.js';
-import { formatDecimal } from '../lib/money.js';
+import { formatDecimal, formatPercent } from '../lib/money.js';
 import { isAvailable } from '../lib/metric.js';
 import { refusalsOf } from '../lib/refusals.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -114,6 +114,17 @@ function add(key) {
     if (needsVolume.value.includes(key) && !chosen.value.some((row) => row.lever === VOLUME)) {
         chosen.value.push({ lever: VOLUME, change_percent: 0, added: true });
     }
+}
+
+/* Four steps each lever is tried with at one press; any other number is typed beside the answer. */
+const STEPS = [-10, -5, 5, 10];
+const stepSaid = (step) => formatPercent(String(step), { locale: locale.value, decimals: 0, signed: true });
+const isUntried = computed(() => !simulated.value && !chosen.value.length && !running.value && !refusal.value.length);
+
+function tryOut(key, step) {
+    add(key);
+    chosen.value.find((row) => row.lever === key).change_percent = step;
+    run();
 }
 
 function drop(index) {
@@ -237,7 +248,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 
         <template v-else-if="!isAsking">
             <LeadArea
-                :class="{ 'is-untried': !simulated }"
+                :class="{ 'is-untried': !simulated && !isUntried }"
                 :label="simulated && lead ? lead.label : t('whatIf.resultTitle')"
                 :period="simulated ? `${t('whatIf.column.scenario')} \u00b7 ${t('whatIf.estimated')}` : null"
                 :metric="lead?.scenario ?? null"
@@ -246,13 +257,28 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
                 :facts="facts"
                 :aria-busy="running"
             >
+                <!-- Before anything is tried the levers themselves are the drawing: what each would do is one press away, to either side of where it stands now. -->
+                <template v-if="isUntried">
+                    <ul class="board hue-violet">
+                        <li v-for="lever in modelled" :key="lever.lever" class="board__row">
+                            <button type="button" class="board__name" @click="add(lever.lever)">{{ name(lever) }}</button>
+                            <button v-for="step in STEPS" :key="step" type="button" class="board__step" :class="{ 'is-far': Math.abs(step) === 10, 'is-first-over': step === 5 }" :aria-label="`${name(lever)}, ${stepSaid(step)}`" @click="tryOut(lever.lever, step)"><bdi>{{ stepSaid(step) }}</bdi></button>
+                        </li>
+                    </ul>
+                    <NoteLine :notes="[t('whatIf.boardHow'), t('whatIf.leversSubtitle', { limit: modelled.length }), needsVolume.length ? saidOf(levers.data.value?.meta, 'requires_volume_because') : null].filter(Boolean)" />
+                    <NoteLine
+                        v-if="notModelled.length"
+                        :notes="[t('whatIf.notModelledTitle'), ...notModelled.map((lever) => `${name(lever)} \u2014 ${why(lever) ?? t('whatIf.notModelledUnknown')}`)]"
+                        marked
+                    />
+                </template>
                 <template v-if="simulated">
                     <Range :rows="course" from-nought :currency="lead?.scenario?.currency ?? null" :decimals="lead?.scenario?.decimals ?? 3" :label="t('whatIf.resultTitle')" :height="320" :notes="[t('whatIf.howDrawn')]" />
                     <!-- Every simulated line carries the same sentence, so it is said once. -->
                     <NoteLine :notes="[simulationBasis]" />
                 </template>
 
-                <template #beside>
+                <template v-if="!isUntried" #beside>
                     <Tile :title="t('whatIf.leversTitle')" :wide="12">
                         <p class="levers__how">{{ t('whatIf.leversSubtitle', { limit: modelled.length }) }}</p>
                         <div class="levers">
@@ -355,6 +381,16 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 <style scoped>
 /* Before anything is tried there is one line to say, and it takes the height of a line. */
 .is-untried :deep(.area__lead) { align-self: start; }
+/* A lever a row, less to one side of where it stands and more to the other; the further step is the longer one. */
+.board { display: grid; gap: var(--space-2); margin: var(--space-4) 0; padding: 0; list-style: none; }
+.board__row { display: grid; gap: var(--space-1); grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.board__name { grid-column: 1 / -1; min-block-size: var(--frame-touch); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: var(--weight-name); text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; cursor: pointer; }
+.board__step { min-block-size: var(--frame-touch); border: 0; border-radius: var(--corner-pill); background: none; box-shadow: inset 0 0 0 1px var(--hue); color: var(--text); font: inherit; font-size: var(--type-2); font-weight: var(--weight-figure); cursor: pointer; }
+.board__step.is-far { grid-column: span 2; background: var(--hue); color: var(--on); }
+.board__step.is-first-over { margin-inline-start: var(--space-2); }
+.board__step:hover, .board__step.is-far:hover { background: var(--signal); color: var(--on-signal); }
+.board__name:focus-visible, .board__step:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+@media (min-width: 900px) { .board__row { grid-template-columns: minmax(0, 2fr) repeat(6, minmax(0, 1fr)); align-items: center; } .board__name { grid-column: auto; } }
 .levers { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 .levers__how { margin: 0; color: var(--text-3); font-size: var(--type-1); }
 .chosen { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
