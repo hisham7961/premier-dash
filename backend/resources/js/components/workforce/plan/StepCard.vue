@@ -45,7 +45,7 @@ const notes = computed(() => [
 
 <template>
   <article class="step" :class="{ 'step--out': isOut }">
-    <span class="step__face" data-face><WhoFace v-if="step.who" :who="step.who" :size="40" /><span v-else class="step__open" /></span>
+    <span class="step__face" data-mark><WhoFace v-if="step.who" :who="step.who" :size="40" /><span v-else class="step__open" /></span>
     <div class="step__words">
       <h4><OpenableName :to="became?.to ?? null"><bdi>{{ own(step, 'title') }}</bdi></OpenableName></h4>
       <StateMark v-if="stands" :of="stands.of" :state="stands.state" :why="why" />
@@ -63,7 +63,7 @@ const notes = computed(() => [
 .step { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-3); }
 .step__face { display: grid; flex: none; }
 .step__open { inline-size: 40px; block-size: 40px; border: 2px dashed var(--text-3); border-radius: var(--corner-pill); }
-.step__words { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.step__words { display: grid; justify-items: start; gap: 0; min-width: 0; }
 .step h4 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }
 .step p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .step .step__who { font-weight: var(--weight-name); }
