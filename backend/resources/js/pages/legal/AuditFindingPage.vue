@@ -105,7 +105,7 @@ function finished() {
   <LegalPage :title="finding ? words(finding, 'title') : t('legal.audit.title')" whose :within="{ query: { company: finding?.company.id } }">
 
     <RecordState :resource="resource" :title="t('legal.audit.finding.notHere')" :body="t('legal.audit.finding.notHereBody')">
-      <Gripping form="step" :wide="8" :reach="120" :rows="[250, 200]">
+      <Gripping form="step" :wide="8" :reach="120" :rows="values.length > 0 ? [250, 200] : [250, 0]">
         <template #lead="{ grips }">
           <Tile rank="lead" :grips="grips" :title="t('legal.audit.finding.one')">
             <p class="chips">
@@ -148,6 +148,8 @@ function finished() {
             </div>
           </Tile>
         </template>
+        <!-- With values to set beside each other the lead is tall, and the facts stand next to it; without them it is as low as what it says, and the facts run under both. -->
+        <Teleport defer to="#finding-facts" :disabled="values.length > 0">
         <Tile :title="t('legal.audit.company')" :period="finding.company.name">
           <dl class="facts">
             <div v-if="finding.party">
@@ -183,7 +185,9 @@ function finished() {
           </dl>
           <template #foot><router-link :to="{ name: 'legal.audit.check', params: { check: finding.check }, query: { entity: entityId, company: finding.company.id } }" class="others">{{ t('legal.audit.finding.others') }}</router-link></template>
         </Tile>
+        </Teleport>
       </Gripping>
+      <div v-show="values.length === 0" id="finding-facts" />
 
       <TileGrid v-if="finding.explanation || finding.requests.length > 0">
         <Tile v-if="finding.explanation" :hue="finding.explanation.stands ? 'sky' : null" :wide="finding.requests.length > 0 ? 5 : 12" :title="t('legal.audit.finding.explanation')">
