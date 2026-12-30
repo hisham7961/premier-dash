@@ -77,4 +77,15 @@ Stand: portal, portal.room, portal.papers, portal.requests, portal.reports. Look
 - `PortalFrame`: the choice of the engagement, or the name of the one house, stands in the bar; `form` is the shape while it comes; an engagement that does not stand shows its days (`HoldsAlong`).
 - `portal/WantsAnswer` (lime) and `HouseLead` (ink, `BetweenUs own`) are the start; `AskedAnswered` a question facing its answer; `PaperSheets` papers as sheets.
 - `raising()` takes a locale that may be a ref where a template calls it. `AssignedRows` has `says-usual`.
-- Left: `portal.review`, `portal.reviews`, `portal.notes`, `portal.log`. Seen only as a click that was still loading: a paper of a room while it is read. A report drawn up by an adviser (`report:` pages) is in no invented engagement: it was looked at with a row added to `adviser_assignments` and taken out again.
+- Seen only as a click that was still loading: a paper of a room while it is read. A report drawn up by an adviser (`report:` pages) is in no invented engagement: it was looked at with a row added to `adviser_assignments` and taken out again.
+
+## The portal, its questions, notes and log (part 9 of 9)
+
+Stand: portal.review, portal.reviews, portal.notes, portal.log. With them every page of the piece stands. Look as `adviser` at `/legal/portal/reviews?entity=1`, `/legal/portal/reviews/4?entity=1` (to answer), `5` (a signature that cannot be given), `1` (amber), `2` (teal), `3` (taken back), `/legal/portal/notes?entity=1`, `/legal/portal/log?entity=1`; as `lawyer` with `?entity=2` for the empty ones.
+
+- `portal/Facing` is the frame of a thing asked and what came back; `AskedAnswered` (requests) and `AnswersGiven` (questions) stand in it. `portal/verdicts.js` holds the hue of a verdict and the lines that stand behind it.
+- `portal/AskedDays`: a square a day from the asking to the day it is wanted by. It writes with the ink of a block and needs no hue on one.
+- `advisors/NoteForm` and `advisors/NoteTalk` were one part; `NotesPart` of an engagement holds both. Orchid is the adviser, sky the business, on every page of the two.
+- The log is sorted by day and side from the lines of the page that is open; the adviser is known in it by name, for the log gives no number of a person.
+- `StandingLead`, `HoldingBar` and `RatesTable` were used by nothing and are gone.
+- `tools/shift.mjs` opens every page as the owner: for the portal its token has to be the adviser's.

@@ -8,14 +8,18 @@ import { computed } from 'vue';
 import ChartFigure from '../ChartFigure.vue';
 import DataTable from '../../DataTable.vue';
 import FigureValue from '../../FigureValue.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import SaidLines from '../SaidLines.vue';
 import ScatterPlot from '../ScatterPlot.vue';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { daysOf, sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ drawn: { type: Object, required: true } });
+const props = defineProps({
+    drawn: { type: Object, required: true },
+    /** What leads the page, or what stands under it (`rest`). */
+    part: { type: String, default: 'lead' },
+});
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.plans.fields.${key}`, values);
 
@@ -33,7 +37,15 @@ const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
 </script>
 
 <template>
-  <div class="fields">
+  <Tile v-if="part === 'rest'" :title="word('instead')" :period="daysOf({ start: drawn.instead.from, end: drawn.instead.to }, locale)" :wide="12">
+    <p class="fields__none">{{ sentenceOf(drawn.instead.said, locale) }}</p>
+    <p v-if="rows.length === 0" class="fields__none">{{ sentenceOf(drawn.instead.why_none, locale) }}</p>
+    <DataTable v-else :columns="columns" :rows="rows" :most="12">
+      <template #cell-sales="{ row }"><FigureValue :metric="row.sales" /></template>
+      <template v-for="key in ['growth', 'share', 'margin']" :key="key" #[`cell-${key}`]="{ row }"><FigureValue :metric="row[key]" kind="percent" /></template>
+    </DataTable>
+  </Tile>
+  <div v-else class="fields">
     <ChartFigure v-if="points.length > 0" :title="word('title')" :says="word('says')" :method="[...sentencesOf(drawn.notes, locale), drawn.lines_are_usual ? word('usualLines') : null].filter(Boolean)">
       <ScatterPlot
         :points="points" :groups="groups"
@@ -43,18 +55,10 @@ const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
     </ChartFigure>
     <SaidLines v-if="drawn.refusal" :said="[drawn.refusal, ...drawn.missing]" :title="word('notDrawn')" />
     <SaidLines v-else-if="drawn.missing.length > 0" :said="drawn.missing" :title="word('missing')" />
-    <PageSection v-if="drawn.instead" :title="word('instead')" :subtitle="`${sentenceOf(drawn.instead.said, locale)} ${daysOf({ start: drawn.instead.from, end: drawn.instead.to }, locale)}`">
-      <p v-if="rows.length === 0" class="fields__none">{{ sentenceOf(drawn.instead.why_none, locale) }}</p>
-      <DataTable v-else class="fields__table" :columns="columns" :rows="rows" :most="12">
-        <template #cell-sales="{ row }"><FigureValue :metric="row.sales" /></template>
-        <template v-for="key in ['growth', 'share', 'margin']" :key="key" #[`cell-${key}`]="{ row }"><FigureValue :metric="row[key]" kind="percent" /></template>
-      </DataTable>
-    </PageSection>
   </div>
 </template>
 
 <style scoped>
 .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .fields__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-@media (min-width: 761px) { .fields__table { overflow: clip; background: var(--tile); border-radius: var(--corner-tile); } }
 </style>

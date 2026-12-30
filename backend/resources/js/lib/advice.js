@@ -47,3 +47,12 @@ export function recordLine(subject, { t, locale }) {
 /** The name of what a question is about. A record that is gone keeps no name of its own. */
 export const recordName = (subject, { t, locale }) => inLocale(subject, 'title', locale)
     ?? (subject.gone ? t('legal.adviser.gone', { kind: inLocale(subject.kind_label, 'name', locale) }) : inLocale(subject.kind_label, 'name', locale));
+
+/** What a line of the log is about: a page that was opened by the part of the center it is in and the record, a refusal by its reason. */
+export function logAbout({ area_label: area, about, why }, { t, locale }) {
+    const line = [area && inLocale(area, 'name', locale), about && inLocale(about, 'name', locale), why && t(`legal.adviser.log.why.${why}`, {}, '')].filter(Boolean).join(': ');
+
+    return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
+export const logSays = ({ action }, t) => t(`admin.audit.actions.${action}`, {}, t('legal.adviser.log.other'));

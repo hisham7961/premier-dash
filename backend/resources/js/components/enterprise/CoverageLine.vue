@@ -102,5 +102,6 @@ const rests = computed(() => [
     .rests :deep(.drop__opener .chip) { inline-size: 14px; padding: 0; overflow: hidden; border-radius: 0; background: none; }
     .rests__state { display: block; margin-block-end: var(--space-2); }
 }
+@media (max-width: 899px) { .rests :deep(.drop__opener) { min-height: 44px; } }
 @media (max-width: 1359px) { .rests__word { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }
 </style>
