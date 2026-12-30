@@ -2,7 +2,7 @@
 
 Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, and says in `looked` how.
 
-582 surfaces. On 77 pages there was more to press than one visit presses.
+583 surfaces. On 77 pages there was more to press than one visit presses.
 
 ## No press led to it (221)
 
@@ -49,10 +49,10 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Entrance: `phone:WayBackScreen`, `phone:StopRecoveryScreen`
 - AI workforce and virtual office: `phone:PlanVersionScreen`, `phone:workforce/studio/CompareScreen`, `phone:PreviewScreen`
 
-## Its page was not opened (40)
+## Its page was not opened (41)
 
+- Enterprise center (V7): `tabs:StepForm.shownSet`, `dialog:enterprise.assure.acts.*`, `dialog:enterprise.builder.try.askTitle`, `dialog:enterprise.assure.acceptDo`, `dialog:VersionPage.sure`, `dialog:enterprise.builder.writing.describe`, `dialog:enterprise.builder.writing.pages`, `dialog:enterprise.keep.trialTitle`, `dialog:enterprise.keep.decideTitle`, `dialog:enterprise.keep.handTitle`, `dialog:enterprise.keep.endTitle`, `dialog:enterprise.keep.aboutTitle`, `dialog:enterprise.keep.endProcedureTitle`, `dialog:BudgetPage.askTitle`, `dialog:BudgetPage.throwTitle`, `dialog:WhereItGoes.keepTitle`, `dialog:PlanPage.endTitle`, `dialog:PlanPage.seenTitle`, `dialog:AgreementPage.askTitle`, `dialog:AgreementPage.dropTitle`, `dialog:AgreementPage.takeUp`, `dialog:AgreementPage.endTitle`, `dialog:AgreementPage.creditTitle@AgreementPage`, `dialog:AgreementPage.creditTitle@AgreementPage~2`, `dialog:AgreementPage.takeBackTitle`, `dialog:enterprise.trust.answerTitle`, `filter:FieldRows`, `form:StepForm@StepForm`, `steps:StepPins`, `form:FileShape`, `filter:FileShape`, `steps:StepsOf@StepsOf`, `steps:ConnectPage`, `form:FilePage`
 - Legal and compliance: `tabs:ConditionEditor.node.op`, `dialog:legal.law.caseOf`, `dialog:legal.law.lookAt`, `form:WriteRulePage`
-- Enterprise center (V7): `dialog:enterprise.assure.acts.*`, `dialog:enterprise.builder.try.askTitle`, `dialog:enterprise.assure.acceptDo`, `dialog:VersionPage.sure`, `dialog:enterprise.builder.writing.describe`, `dialog:enterprise.builder.writing.pages`, `dialog:enterprise.keep.trialTitle`, `dialog:enterprise.keep.decideTitle`, `dialog:enterprise.keep.handTitle`, `dialog:enterprise.keep.endTitle`, `dialog:enterprise.keep.aboutTitle`, `dialog:enterprise.keep.endProcedureTitle`, `dialog:BudgetPage.askTitle`, `dialog:BudgetPage.throwTitle`, `dialog:WhereItGoes.keepTitle`, `dialog:PlanPage.endTitle`, `dialog:PlanPage.seenTitle`, `dialog:AgreementPage.askTitle`, `dialog:AgreementPage.dropTitle`, `dialog:AgreementPage.takeUp`, `dialog:AgreementPage.endTitle`, `dialog:AgreementPage.creditTitle@AgreementPage`, `dialog:AgreementPage.creditTitle@AgreementPage~2`, `dialog:AgreementPage.takeBackTitle`, `dialog:enterprise.trust.answerTitle`, `filter:FieldRows`, `form:StepForm@StepForm`, `form:FileShape`, `filter:FileShape`, `steps:StepsOf@StepsOf`, `steps:WritingPage`, `steps:ConnectPage`, `form:FilePage`
 - Entrance: `form:ForcePasswordPage`, `form:LoginPage`, `form:LoginPage~2`
 
 ## It is called by a name the source does not say (30)

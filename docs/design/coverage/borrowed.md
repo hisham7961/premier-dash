@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 191 | 807 | 324 |
-| A flow in bands (`flow`) | 42 | 1337 | 592 |
-| A heading that states the finding (`finding`) | 64 | 118 | 69 |
-| Any of the three | 297 | 1601 of 3464 | 647 |
+| Ruled paper (`paper`) | 192 | 808 | 325 |
+| A flow in bands (`flow`) | 42 | 1337 | 595 |
+| A heading that states the finding (`finding`) | 64 | 119 | 71 |
+| Any of the three | 298 | 1601 of 3465 | 650 |
 
 ## Where mending reaches furthest
 
@@ -70,8 +70,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/current/Shoal.vue:93`: a shape with edges that curve (1 lines)
 - flow, `components/current/streams.js:31`: a shape with edges that curve (1 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
-- finding, `components/enterprise/builder/PreviewResult.vue:38`: "{n} rows refused" (4 lines)
-- finding, `components/enterprise/builder/ProposedLines.vue:48`: "Filled in by themselves: {n}. Look at them." (1 lines)
+- finding, `components/enterprise/builder/PreviewResult.vue:41`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/connect/StorageOfAnAccount.vue:49`: "A reading waits for you" (1 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
 - finding, `components/legal/closing/ClosingStanding.vue:199`: "{n} things are holding it." (1 lines)
@@ -123,6 +122,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:456`: "This account is not synchronised for now" (1 lines)
 - finding, `pages/admin/SyncPage.vue:462`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
+- finding, `pages/enterprise/builder/VersionPage.vue:167`: "{n} things" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
@@ -638,17 +638,20 @@ Built of the new parts, and not finished:
 
 And 89 that wait for their redesign.
 
-## Enterprise center (V7) (107 of 230 lines)
+## Enterprise center (V7) (107 of 231 lines)
 
 Built of the new parts, and not finished:
 
-- `web:enterprise.connect`: paper ×1, finding ×1, flow ×1; first pages/enterprise/connect/ConnectPage.vue:222
+- `web:enterprise.connect`: paper ×2, finding ×1, flow ×1; first pages/enterprise/connect/ConnectPage.vue:222
+- `web:enterprise.connector.writing`: paper ×2, finding ×1, flow ×1; first components/enterprise/builder/ProposedLines.vue:69
+- `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:167
 - `web:enterprise.provider`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.account`: finding ×2, paper ×1, flow ×3; first components/enterprise/builder/PreviewResult.vue:38
+- `web:enterprise.account`: paper ×2, finding ×2, flow ×3; first components/enterprise/builder/PreviewResult.vue:55
 - `web:enterprise.source`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.experiment`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.alert`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.request`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.connectors`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.catalogue`: paper ×1, flow ×1; first pages/enterprise/connect/CataloguePage.vue:196
 - `web:enterprise.hosts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.stops`: flow ×1; first components/ui/FirstShape.vue:43
@@ -677,7 +680,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 73 that wait for their redesign.
+And 70 that wait for their redesign.
 
 ## Settings and administration (28 of 54 lines)
 
