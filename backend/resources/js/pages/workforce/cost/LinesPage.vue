@@ -52,7 +52,7 @@ const usualSaid = computed(() => { const one = list.rows.value.find(isUsual); re
 
 const dialog = useDialog(() => list.resource.load());
 const bill = (row) => dialog.ask({
-    title: say('billTitle'), body: [say(row.billed_at ? 'mendBody' : 'billBody'), mayBillLess.value ? null : say('less')].filter(Boolean).join(' '), action: say('billAct'), said: say('billed'),
+    title: say('billTitle'), about: row.order ? calledIn({ of: row.order.id, name: row.order.name, name_ar: row.order.name_ar }, 'order', t, locale.value) : t('workforce.cost.none.order'), body: [say(row.billed_at ? 'mendBody' : 'billBody'), mayBillLess.value ? null : say('less')].filter(Boolean).join(' '), action: say('billAct'), said: say('billed'),
     fields: [{ key: 'amount', type: 'number', label: say('billAmount'), required: true }, { key: 'receipt', type: 'text', label: say('billReceipt'), required: true }],
     send: (body) => api.put(`/costs/entries/${row.id}/bill`, body),
 });
