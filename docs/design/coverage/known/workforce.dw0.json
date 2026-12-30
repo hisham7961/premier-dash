@@ -283,6 +283,247 @@
             "what": "^مكان آخر لـ",
             "after": "نقل",
             "why": "The window names the department the employee leaves once it is read, and has this title only while it comes"
+        },
+        {
+            "page": "^workforce\\.(approvals\\.one)$",
+            "what": "^(Asked by|مقدّم الطلب)$",
+            "why": "Who asks stands with face, name and part over what is asked, on the piece that leads, and once more with the day under What happened with it"
+        },
+        {
+            "page": "^workforce\\.(ask|day)$",
+            "what": "^POST /workforce/offices/\\d+/views\\?companies\\[\\]=1 sends .*\"page\":\"workforce\\.employees\"",
+            "why": "A kept view names the page it was kept on. The mark that keeps it stands in the bar over every page of the centre and was pressed on another page of the same tour"
+        },
+        {
+            "page": "^workforce\\.(day|employees)$",
+            "what": "^\"(العروض المحفوظة|المكتب|نطاق العرض)\" \\((button|choice)\\)$",
+            "why": "The choice of the office, of who is shown and the kept views stand in the two rows of the bar over the page; the bar is read once for the pages it stands over"
+        },
+        {
+            "page": "^workforce\\.(employees)$",
+            "what": "^تغيير المعروض$",
+            "why": "It is what the choice of who is shown is called for whoever hears it, and that choice stands in the bar over the page"
+        },
+        {
+            "page": "^workforce\\.(employees)$",
+            "what": "^\"(المستوى|منذ|Level|Since)\" \\(button\\)$",
+            "why": "On a phone the order of the rows is chosen in the sheet behind Filters, by name, standing, level and since when, with its direction beside it"
+        },
+        {
+            "page": "^workforce\\.(day)$",
+            "what": "^(لم يكتمل شيء\\.|اكتمل|Finished)$",
+            "why": "What was finished is the first sentence of the piece that leads, with the days before beside it as columns; the part itself is there on a day that has something finished"
+        },
+        {
+            "page": "^workforce\\.(day)$",
+            "what": "(2026-12-30|08:00) \"(مواعيد دورية|By schedule)\"",
+            "why": "What starts tomorrow by schedule is under Tomorrow, so its day is said once in the head and an hour all of them share stands once over them"
+        },
+        {
+            "page": "^workforce\\.(day)$",
+            "what": "-12-29 \"(Tuesday|الثلاثاء)\"",
+            "why": "The day before is reached by the arrow beside the day; among the columns of the days only one on which something was finished has its name"
+        },
+        {
+            "page": "^workforce\\.(employee)$",
+            "what": "^(معتمد|نشط)$",
+            "after": "السجل",
+            "why": "History stands under the fourth name of the row of parts and says each state of a version and of the employee; it was read with employee 4 and holds every word named"
+        },
+        {
+            "page": "^workforce\\.(employee)$",
+            "what": "(مصروفات غير معروفة الصنف|المصروفات التشغيلية باستثناء الإهلاك|قيود المصروفات|غير معروف|كما في|نقاط غير معروفة|نقطة واحدة غير معروفة|مصدر واحد|المصروفات التشغيلية نحو)",
+            "why": "Beside the talk with an employee a result has its title and its first line, two of them in sight and the rest behind Show all; its other figures, sources and what is not known are one press away on the result itself"
+        },
+        {
+            "page": "^workforce\\.(meetings\\.one)$",
+            "what": "^(ما يُحفظ|What is kept)$",
+            "why": "What is kept of a meeting is one line at the foot of the piece that tells how it runs, under its own words and no heading"
+        },
+        {
+            "page": "^workforce\\.(meetings\\.one)$",
+            "what": "^(موظف ذكاء اصطناعي|AI employee)$",
+            "why": "Who sits at the table has a face, and that of an AI employee bears its mark; the word is told to whoever hears it"
+        },
+        {
+            "page": "^workforce\\.(meetings\\.one|projects\\.item)$",
+            "what": "(لا يرى القارئ منها إلا ما يملك صلاحيته|ذكر زملاء|يجدونها في رسائلهم الواردة|\"إضافة سجل\" \\(button\\)|\\(checkbox\\)|\"نتيجة أو عمل أو اجتماع\" \\(search\\))",
+            "after": "كتابة رسالة",
+            "why": "In the window that writes a message the records to go with it and the colleagues to be named are folded under Records and mentions, with every colleague and the search behind that one press"
+        },
+        {
+            "page": "^workforce\\.(meetings\\.one|work\\.item|person)$",
+            "what": "^POST /workforce/offices/\\d+/(messages|orders)\\?companies\\[\\]=1 sends .*\"key\":\"web-",
+            "why": "The same fields with the same values go to the same address; only the key that keeps one press from being counted twice is made anew each time"
+        },
+        {
+            "page": "^workforce\\.(mine)$",
+            "what": "\"(ينتظر جوابك|للمراجعة منك|مسند إليك|اعتُذر عنه وعليك إسناده إلى غيره|متوقف وأنت المسؤول عنه)( 0)?\"",
+            "why": "For a reader of whom nobody asks anything one sentence says so in place of five counts of nought; whoever has one thing waiting has all five rows with their counts"
+        },
+        {
+            "page": "^workforce\\.(mine)$",
+            "what": "^\"إلغاء\"$",
+            "why": "The windows of evidence and of handing on have their Cancel as before; the tour opened one window less"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^(\"المقر كله 0 من 25\" \\(button\\)|\"الطابق (1|الأرضي) .*\\((button)\\)|\"الطابق (1|الأرضي) 0 من \\d+\" is )",
+            "why": "How many work in the whole house is the pill beside the plan; a floor has its name and its count, and its rooms are the plates on its plan"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "(المصاريف التي ارتفعت|Which expenses grew|\"طارق\" to /workforce/employees/14)",
+            "after": "عرض الإدارة",
+            "why": "The management view lists all who have a desk; three rows are in sight and Tarek stands behind Show all 25, where his row opens his panel with his finished work"
+        },
+        {
+            "page": "^workforce\\.(people)$",
+            "what": "^\"(الدور|Colleague|Part)\" is no column of the table \"(الزملاء|Colleagues)\"|^the table \"(الزملاء|Colleagues)\" had 4 rows and has 1$",
+            "why": "The colleagues stand as people with a face, name, part and manager; whom the work goes through is on the piece that leads, and the table is left to who is to be put in order"
+        },
+        {
+            "page": "^workforce\\.(people)$",
+            "what": "^POST /workforce/offices/\\d+/people\\?companies\\[\\]=1 sends \\{\"part\":\"member\",\"user_id\"",
+            "why": "Who joins and as what is all the server asks for; title, department, manager and day stand in the same window, folded under the choice, and are sent as soon as they are filled in"
+        },
+        {
+            "page": "^workforce\\.(performance\\.item)$",
+            "what": "^(الأشهر المنتهية، كما حُسبت وقتها\\.|Months that are over, as they were counted then\\.)$",
+            "why": "Where no month has been counted the piece of the work says so in one row; the sentence stands over the months as soon as there is one"
+        },
+        {
+            "page": "^workforce\\.(performance\\.item)$",
+            "what": "^the column \"(الحالة|State)\" of the table \"(الإصدارات|Versions)\"|^\"(الإصدار|النتائج)\" is no column of the table \"الإصدارات\"",
+            "why": "A single version is a row of the piece of the work with its state behind its name; two or more are lines on one scale, each with its state and its results"
+        },
+        {
+            "page": "^workforce\\.(performance\\.item)$",
+            "what": "(لا تُقاس إلا نتائج العمل|Only the results of the work are measured)",
+            "why": "The days stand in the head of the measures, that counts stand without a share at their foot, and what is measured at all is the line of How each is counted"
+        },
+        {
+            "page": "^workforce\\.(performance\\.item)$",
+            "what": "^0 \"(النتائج|open tasks)\"",
+            "why": "The number of results is the large figure of the piece of the work and the open tasks are the first row under it, each said once"
+        },
+        {
+            "page": "^workforce\\.(performance\\.item)$",
+            "what": "is no column of the table \"جنباً إلى جنب\"",
+            "why": "The two stand as two lines under each measure on one scale, each named by its hue in the key over them"
+        },
+        {
+            "page": "^workforce\\.(person)$",
+            "what": "(^مسؤول عن # عملاً مفتوحاً|^Answers for # open pieces of work|^12 \"(مسؤول عن عملاً مفتوحاً|Answers for open pieces of work)\")",
+            "why": "Answers for stands on the piece that leads with its number large, beside To do and the other work that goes through their hands"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "^(يبدأ فوراً أيضاً ولا ينتظره شيء|Also at once, and nothing waits for it)$",
+            "why": "A part nobody waits for has a line of its own that runs straight to the result, beside those that begin at once; it is told in words to whoever hears the plan"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "^(ورقة قرار|باختصار)$",
+            "why": "The kind of the result and its short words are the piece that leads: its title is The joined result and the first figure follows with no heading between"
+        },
+        {
+            "page": "^workforce\\.(tower)$",
+            "what": "^the link to /workforce/tower/schedules\\.proposed was called",
+            "why": "The words bend with the number beside them, one proposed schedule and two proposed schedules, as the server counts them; the link is the same"
+        },
+        {
+            "page": "^workforce\\.(work)$",
+            "what": "( to /(workforce|legal|strategy)/|إجمالاً|عاجل|^E[A-Z]$|^صفحة # من #$|محللة العملاء|مراقبة تكاليف الذكاء الاصطناعي|^فشل$|رفضت المراجعة النتيجة|^GET /workforce/offices/\\d+/tasks\\?.*part=open)",
+            "after": "البحث عن عمل",
+            "why": "After Show all work the list is all 71 pieces in three pages with their state, people and links; the tour had chosen the office first and its press on the search did not come to pass, which was tried by hand in both languages"
+        },
+        {
+            "page": "^workforce\\.(work\\.item)$",
+            "what": "^POST /workforce/offices/\\d+/orders/59/(redirect|reassign|cancel)",
+            "why": "The windows that redirect, hand on and call off a piece of work open from its head and hold every field; with this one the tour ended before it pressed them, on others of the same page they are sent"
+        },
+        {
+            "page": "^workforce\\.(employee)$",
+            "what": "^(POST|PUT) /workforce/offices/\\d+/deployments/\\d+/(promotion|place|moves)\\?",
+            "why": "The windows that promote, move and retire open at once with their name, and their act opens as soon as the reading of who could take the place is there; the tour pressed before that, and by hand every field is in them"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "\"(منذ|من يعملون الآن|يراجعون|لديهم عمل لم يبدأ|بانتظار أحد|متاحون|من|غير معروف|خارج العمل|بدأت خطوة أو انتهت المكتمل من|البيانات والذكاء الاصطناعي من)\"$",
+            "why": "Each state stands once with its count under the plan and each room with its own on the plan; the management view narrows its one list, where it had opened a second one that said the counts again"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "^(1 \"النتيجة\"|2026-12-18 KWD|2026-12-18 \"عدد العملاء|5038707\\.284 KWD \"النقد)",
+            "why": "The first figure of the result leads with the day it holds for; the others stand with their days in the first lines behind What stands behind the result"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "^التكلفة والحدود$",
+            "after": "قراءته",
+            "why": "The cost and the limits of the version stand under Limits in the window that reads it"
+        },
+        {
+            "page": "^workforce\\.(work)$",
+            "what": "^(تغيير المعروض|\"(العروض المحفوظة|المكتب|نطاق العرض)\" \\((button|choice)\\))$",
+            "why": "The choice of the office, of who is shown and the kept views stand in the two rows of the bar over the page, which is read once for all pages under it"
+        },
+        {
+            "page": "^workforce\\.(work)$",
+            "what": "^(لا أحد يعمل على شيء الآن\\.|لا شيء متوقف\\.)$",
+            "after": "المكتب كله",
+            "why": "A part that holds nothing says nought on its lane and has no column of its own, so no empty column has to say it"
+        },
+        {
+            "page": "^workforce\\.(work)$",
+            "what": "\"(صفحة من|خيارات أخرى|تجديد غرفة التجارة قبل الكويت)\"$",
+            "why": "Page, further choices and the day of a piece of work are said where the list stands; the board that repeated them has its own lanes now"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^\"[^\"]+، (متاح|في الانتظار|ينتظر إجابة|ينتظر اعتماداً|موقوف مؤقتاً|خارج العمل|يراجع|يعمل)(، [^\"]*)?\"$",
+            "why": "Who sits in the house is pressed on the plan and in the one list of the management view; the second list beside it that named all of them again is gone"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^(\"(تقريب|إبعاد|رؤية الكل|إظهار كل الأسماء|كل المقرات|ملء الشاشة)\"$|1 \"الطابق\")",
+            "why": "The plan has the same presses under it on every floor; the tour stood before it a few times less, because one list no longer opens another"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "^(ما يستحق الانتباه|What stands out|Paper for a decision|In short)$",
+            "why": "The notices of the result stand with their count behind What stands behind the result, under Worth a look; its kind and short words are the piece that leads, named The joined result"
+        },
+        {
+            "page": "^workforce\\.(projects\\.item)$",
+            "what": "^2026-12-18 \"Distinct customers as of",
+            "why": "The count of the customers stands with its day in the first lines behind What stands behind the result"
+        },
+        {
+            "page": "^workforce\\.(work)$",
+            "what": "^(2026-12-2[34] \"متأخر منذ\"|\"السابق\" \\(button\\))$",
+            "after": "البحث عن عمل",
+            "why": "After Show all work a late piece says since when beside its state, and the pages of the list have both arrows; the tour had not reached that list"
+        },
+        {
+            "page": "^workforce\\.(work)$",
+            "what": "^2 \"(من خطوات|التالي)\"$",
+            "why": "How many steps of a piece of work are done and what comes next stand in its row of the list and on its own page"
+        }
+    ],
+    "faults": [
+        {
+            "page": "^workforce\\.(employees|office|day|work|tower|mine|results)$",
+            "kind": "language",
+            "what": "توقع الطلب",
+            "why": "The title of this piece of work is what the server gave it when a schedule made it; no page may change a title"
+        },
+        {
+            "page": "^workforce\\.work$",
+            "kind": "language",
+            "what": "(أبدِ رأيك في|راقب عن قرب)",
+            "why": "The server wrote these titles in the language of whoever set the work in the centre it comes from; a list shows a title as it was given"
         }
     ]
 }

@@ -127,3 +127,9 @@ Every line of `mine.mjs dw0` that is not of `dw2` (costs, quality, memory, proje
 **The windows** promote, move, transfer, retire of an employee were opened filled (`/workforce/employees/5`), Arabic light 1440, retire at 390 in English dark. None was sent.
 **Left as it is:** the title "توقع الطلب" on English pages is the server's. Memory, projects and public knowledge are the build of before and belong to `dw2`.
 **Proofs:** 52751978276 has ended and was not fetched; 52758059152 holds `work.item`, `results.item`, `tower`, `mine`, `employee`, `memory`.
+
+## The piece closed, 30 December
+
+**Stands now.** `results.item`, `projects.item`, `performance.item`: at 390 the first figure stands over who made it (all under 45 % of the window). `projects.item`: the other figures of the result are the first lines behind What stands behind the result (they had been lost). `employees`: at 390 the order of the rows is in the sheet of the filters (`SortField`), the title of the work in hand is whole in an opened row. `office`: the plate of a room is 24 high at 390. `employee`: a draft keeps the place of its one line while both answers come. `work.item`: the number of a result is no heading.
+**Reasons** are written for all that was fetched but `office` (what follows a press on the plate of a room, about 100 lines of one window) and `results.item` (52758059152 holds it as it stands).
+**The register.** `mine.mjs dw0` counts the parts of the pages of `dw2` to dw0, for they stand on `workforce` and `not-found` as well and a tie goes to the first: costs, rules, memory, schedules, quality and their windows are `dw2`'s. Without words of dw0: the windows Change the plan, Ask for approval and Say what came of it of a project, which were not opened.
