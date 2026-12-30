@@ -45,6 +45,38 @@
       "what": "^(?:عقد إيجار مستودع الشويخ|تكليف مستشار خارجي لكيان قانوني واحد|\"إدارة العقود\" to /legal/controls/contracts\\?entity=\\d+|\"الضوابط\" to /legal/guardrails\\?entity=\\d+)$",
       "after": "^(?:ابحث في المركز|البحث في المركز|البحث في هذا المكتب|Find in the center|Search the center|Search this office)$",
       "why": "The name of the record and the way back to its register, read late by the page behind the open search. Both stand on the page of the record itself (legal.controls.record, legal.guardrail-decision), where the search was opened."
+    },
+    {
+      "page": "frame",
+      "what": "^\"[^\"]+ (?:معرفة السوق|الفرص والاستراتيجية|المتابعة الآلية للأعمال|القطاعات والمنتجات|المنتجات والأسواق|عبر الحدود|الإعدادات)\" \\(option\\)$",
+      "after": "^الصفحات \\d+$",
+      "why": "The search of a centre was typed the same word in both releases by hand: it lists the same pages and records under the same headings, ninety-three in the law and fifty-six in the strategy. The round reads the list a moment after the word is typed and presses what stands first in it, so which of the finds it tells changes with the moment."
+    },
+    {
+      "page": "frame",
+      "what": "^\"(?:الأسواقمعرفة السوق|بلاغات الضررالمنتجات والأسواق|الأطراف ذات العلاقةعبر الحدود)\" to /(?:strategy/markets|legal/products/reports|legal/cross-border/related-parties)(?:\\?entity=\\d+)?$",
+      "after": "^(?:ابحث في المركز|البحث في المركز|البحث في هذا المكتب|Find in the center|Search the center|Search this office)$",
+      "why": "The search of a centre was typed the same word in both releases by hand: it lists the same pages and records under the same headings, ninety-three in the law and fifty-six in the strategy. The round reads the list a moment after the word is typed and presses what stands first in it, so which of the finds it tells changes with the moment."
+    },
+    {
+      "page": "frame",
+      "what": "^the link to /legal/products was called \"المنتجات والأسواقالقطاعات والمنتجات\" and is \"المنتجات والأسواق\"$",
+      "why": "In the list of finds the name of a page is followed by the section it belongs to, as it was. The same page stands in the row of pages by its name alone, and the round read it there."
+    },
+    {
+      "page": "frame",
+      "what": "^\\d+ \"(?:الصفحات|أخرى)\" stands under another name: \"(?:العملاء|المنتجات)\"$",
+      "why": "How many of a kind the search found stands beside the name of that kind, as it did. The round found the same number first at another kind."
+    },
+    {
+      "page": "strategy.partners",
+      "what": "^\"(?:العروض المحفوظة|Kept views|Saved views)\" \\(button\\)$",
+      "why": "The kept views of the page are the star at the end of the row of its pages, on this page as on every other of the centre."
+    },
+    {
+      "page": "strategy.partners",
+      "what": "^\"(?:الشركة|Company)\" \\(choice\\)$",
+      "why": "Whose partners they are is chosen in the command bar, in the same place on every page of the centre."
     }
   ]
 }
