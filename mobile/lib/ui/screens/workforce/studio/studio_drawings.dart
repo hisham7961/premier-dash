@@ -79,9 +79,9 @@ class StageRoad extends StatelessWidget {
                     Positioned(
                       bottom: at * _step,
                       child: Container(
+                        padding: const EdgeInsets.all(2),
                         decoration: BoxDecoration(
                           color: shades.tile,
-                          border: Border.all(color: shades.tile, width: 2),
                           borderRadius: BorderRadius.circular(Corner.mark),
                         ),
                         child: WhoFace(who, size: _face - 4, isMarked: false),
@@ -99,10 +99,13 @@ class StageRoad extends StatelessWidget {
                   Container(
                     width: isHere ? 18 : 12,
                     height: isHere ? 18 : 12,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isHere ? shades.text : (stop.count > 0 ? own.hue : shades.tile),
-                      border: Border.all(color: own.hue, width: 3),
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: own.hue),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isHere ? shades.text : (stop.count > 0 ? own.hue : shades.tile),
+                      ),
                     ),
                   ),
                   line(!isLast),
