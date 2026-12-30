@@ -257,7 +257,7 @@ class _Room extends StatelessWidget {
         says: isOfMoney ? told(context, 'days.label') : told(context, 'units.pages'),
         measure: isOfMoney
             ? Measure(currency: '${spent['currency']}', decimals: spent['decimals'] as int?)
-            : const Measure(decimals: 0),
+            : Measure(decimals: placesOf(days.first['pages'])),
         high: 84,
       ),
     );
