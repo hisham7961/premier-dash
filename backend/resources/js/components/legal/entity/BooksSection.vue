@@ -60,12 +60,12 @@ const read = () => dialog.ask({
     send: (sent) => api.readBooks(entityId.value, sent),
 });
 const handIn = (book) => dialog.ask({
-    title: t('legal.books.hand.hand-in'), body: tn('legal.books.handInBody', book.rows.new), action: t('legal.books.hand.hand-in'), said: t('legal.books.hand.hand-inSaid'),
+    title: t('legal.books.hand.hand-in'), about: book.file_name, body: tn('legal.books.handInBody', book.rows.new), action: t('legal.books.hand.hand-in'), said: t('legal.books.hand.hand-inSaid'),
     send: () => api.bookStep(entityId.value, book.id, 'hand-in', {}),
 });
 const closing = (book) => (book.state === 'accepted' ? 'accepted' : 'read');
 const close = (book) => dialog.ask({
-    title: t(`legal.books.close.${closing(book)}`), body: t(`legal.books.closeBody.${closing(book)}`), action: t(`legal.books.close.${closing(book)}`), danger: book.state === 'accepted',
+    title: t(`legal.books.close.${closing(book)}`), about: book.file_name, body: t(`legal.books.closeBody.${closing(book)}`), action: t(`legal.books.close.${closing(book)}`), danger: book.state === 'accepted',
     fields: [{ key: 'reason', type: 'text', label: t('legal.shared.why'), required: book.state === 'accepted', wide: true }],
     send: (sent) => (book.state === 'accepted' ? api.withdrawBooks : api.closeBooks)(entityId.value, book.id, sent),
 });

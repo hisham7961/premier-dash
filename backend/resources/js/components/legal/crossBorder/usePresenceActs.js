@@ -42,9 +42,9 @@ export function usePresenceActs(dialog, entity) {
             send: (body) => api.recordPresence(entity.value, { ...body, ...(held ? { replaces_id: held.id } : {}) }),
         }), 'presence'),
 
-        confirm: (presence) => dated.confirm((body) => api.confirmPresence(entity.value, presence.id, body)),
-        end: (presence) => dated.end((body) => api.endPresence(entity.value, presence.id, body)),
-        refuse: (presence) => dated.refuse(presence, (body) => api.endPresence(entity.value, presence.id, body)),
+        confirm: (presence) => dated.confirm((body) => api.confirmPresence(entity.value, presence.id, body), presence.says),
+        end: (presence) => dated.end((body) => api.endPresence(entity.value, presence.id, body), presence.says),
+        refuse: (presence) => dated.refuse(presence, (body) => api.endPresence(entity.value, presence.id, body), presence.says),
 
         askConclusion: (answer) => dialog.ask({
             title: t('legal.crossBorder.presence.askConclusion'),

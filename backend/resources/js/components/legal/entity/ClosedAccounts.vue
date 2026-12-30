@@ -30,7 +30,7 @@ const mark = () => props.dialog.ask({
     send: ({ account }) => { const [code, name] = JSON.parse(account); return api.closeAccount(props.entityId, { code, name, sensitive: true }); },
 });
 const open = (one) => props.dialog.ask({
-    title: t('legal.books.rights.open'), body: t('legal.books.rights.openBody'), action: t('legal.books.rights.open'),
+    title: t('legal.books.rights.open'), about: [one.name, one.code].filter(Boolean).join(' '), body: t('legal.books.rights.openBody'), action: t('legal.books.rights.open'),
     send: () => api.closeAccount(props.entityId, { code: one.code, name: one.name, sensitive: false }),
 });
 </script>

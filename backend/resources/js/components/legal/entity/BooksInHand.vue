@@ -44,7 +44,9 @@ const lists = computed(() => LISTS.map((key) => ({
 
 const cut = computed(() => LISTS.some((key) => (hand.data.value?.data[key] ?? []).length >= (hand.data.value?.meta?.at_most ?? Infinity)));
 
+/** Several wait under each other, so a step says which of them it is taken with, and for how much. */
 const step = (record, name, more = {}) => dialog.ask({
+    about: recordName(record, words.value), note: record.amount ? amount(record.amount, record.currency, locale.value) : null,
     title: t(`legal.books.hand.${name}`), body: t(`legal.books.hand.${name}Body`), action: t(`legal.books.hand.${name}`), said: t(`legal.books.hand.${name}Said`),
     send: (sent) => api.bookStep(entityId.value, record.id, name, sent), ...more,
 });

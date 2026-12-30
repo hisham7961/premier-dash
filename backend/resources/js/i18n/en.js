@@ -11218,6 +11218,7 @@ export default {
                 title: 'Links between your entities',
                 none: 'No two entities are linked, so each ledger is shown from one side only.',
                 ask: 'Ask for a link',
+                approveIntro: 'Entries the two booked with each other are read side by side, by whoever may open both already. No accounts are joined and nobody gets access to anything new.',
                 askIntro: 'A link needs the approval of somebody else. It joins no accounts and gives nobody access to anything new.',
                 one: 'One entity',
                 other: 'The other',

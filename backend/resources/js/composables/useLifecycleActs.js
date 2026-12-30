@@ -51,7 +51,7 @@ export function useLifecycleActs() {
     });
 
     const giveUp = (one) => dialog.ask({
-        title: t('legal.lifecycle.giveUp'), body: t('legal.lifecycle.giveUpBody'), action: t('legal.lifecycle.giveUp'), danger: true, fields: [why()],
+        title: t('legal.lifecycle.giveUp'), about: nameOf(one, locale.value), body: t('legal.lifecycle.giveUpBody'), action: t('legal.lifecycle.giveUp'), danger: true, fields: [why()],
         send: (sent) => api.giveUpCase(entityId.value, one.id, sent),
     });
 
@@ -205,8 +205,8 @@ export function useLifecycleActs() {
         };
     }, 'succeed');
 
-    const withdrawSuccession = (row) => dialog.ask({
-        title: t('legal.record.never.title'), body: t('legal.record.never.body'), action: t('legal.record.never.action'), danger: true, fields: [why()],
+    const withdrawSuccession = (row, name) => dialog.ask({
+        title: t('legal.record.never.title'), about: name, body: t('legal.record.never.body'), action: t('legal.record.never.action'), danger: true, fields: [why()],
         send: (sent) => api.withdrawSuccession(entityId.value, row.id, sent),
     });
 

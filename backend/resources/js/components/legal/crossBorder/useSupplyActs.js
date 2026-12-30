@@ -67,9 +67,9 @@ export function useSupplyActs(dialog, entity) {
             send: (body) => api.recordClass(entity.value, { ...body, ...(replaces ? { replaces_id: replaces } : {}) }),
         }),
 
-        confirm: (record) => dated.confirm((body) => api.confirmRecord(entity.value, record.id, body)),
-        end: (record) => dated.end((body) => api.endRecord(entity.value, record.id, body)),
-        refuse: (record) => dated.refuse(record, (body) => api.endRecord(entity.value, record.id, body)),
+        confirm: (record) => dated.confirm((body) => api.confirmRecord(entity.value, record.id, body), record.says),
+        end: (record) => dated.end((body) => api.endRecord(entity.value, record.id, body), record.says),
+        refuse: (record) => dated.refuse(record, (body) => api.endRecord(entity.value, record.id, body), record.says),
 
         /** @param {object} product `{ product_id, name, classification }` */
         classify: (product) => dialog.ask({
@@ -86,7 +86,7 @@ export function useSupplyActs(dialog, entity) {
             send: (body) => api.classify(entity.value, { ...body, product_id: product.product_id }),
         }),
 
-        confirmKind: (classification) => dated.confirm((body) => api.confirmClassification(entity.value, classification.id, body)),
+        confirmKind: (classification, name) => dated.confirm((body) => api.confirmClassification(entity.value, classification.id, body), name),
 
         /** Put the approved rules to one document or kind again, and say what came of it. */
         ask: async (about, id, after) => {
