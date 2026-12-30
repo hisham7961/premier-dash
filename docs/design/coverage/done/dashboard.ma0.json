@@ -2194,7 +2194,9 @@
     "rethought": {
       "by": "ma0",
       "on": "2026-12-30",
-      "why": "The name of the account is the pick. Another is chosen from a sheet and the page is read again in its place."
+      "why": "The name of the account is the pick. Another is chosen from a sheet and the page is read again in its place.",
+      "question": "Which account is this page about",
+      "leads": "the name of the account that is chosen, on the pick itself"
     },
     "seen": {
       "by": "ma0",

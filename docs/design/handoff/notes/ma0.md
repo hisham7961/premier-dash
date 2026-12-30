@@ -74,4 +74,14 @@ Changed while judging: the shape of waiting (`PageShape`), sheets keep the groun
 
 Finance, invoices, account kinds, cash plan, payments and all pages of the group (`judge-ma0`, second judge). Changed while judging: a payment that came in has no word (one that went out has); the cash plan draws its course once, and its columns only where assumptions end elsewhere; the cash block of finance reads the first week under nought between today's balance and the lowest; books that agree say it once for all; the list of versions comes with the first one that is neither in force nor being prepared; an entry, a posting with an invoice and a slow payer show that they open; the code of an account stays before its name on the black piece. The parts phone-finance-b9ece70b, phone-finance-eced411d and phone-treasury-aadf09d0 are read, their reasons are in `known/`. Not seen by this judge: the pages of the group without rights, an empty register of invoices, a wrong or offline answer.
 
-Left: `PanelScreen` has no piece that leads and says "highest first" over an order made by another figure. The filled book of subscriptions was not seen.
+
+## Finished (30 December)
+
+- A panel leads with the whole of its first figure, or with its first row by name where the whole cannot be added up (`AnalysisLead.of`); the pick names the figure of the order (`StatisticsPanelInfo.orderedBy`), a course is "latest first". What the server is asked is what it was.
+- Subscriptions were seen filled: `docs/design/handoff/set/subscriptions.sql` invents eighteen of them for a demo database, some due, two late, two lost. The seed of the demo itself has none.
+- `SheetFrame` and `pickDay` are the two new pieces of the kit; `LongSheet`, `LongPiece` and the public `FigureColumn` are gone, for nothing used them. `RowSheet` and `RowsSheet` are grounds of rows and not sheets over the page.
+- A drawing begins at its last known place; where that is nought it names its highest instead and chooses none.
+- A refusal the server gives no words for is said in words of the app, never by its number.
+- A day in a row of the invoices and payments leaves out the year that runs (`Formats.dayInList`).
+
+Left: `/dashboard` and `/dashboards/{id}/render` choose the period before by different rules, so the same revenue of 487,329.958 stands at -10.73% on home and at +14.43% on a dashboard of one's own; that is the server's to settle. `LeadWords` and `AmountRow` are parts that the register has no line for.

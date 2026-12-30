@@ -170,12 +170,12 @@
     },
     {
       "page": "^GroupMatchesScreen$",
-      "what": "^\\d{4}-\\d\\d-\\d\\d \"(?:Cedarline Medical Supplies فاتورة |بلا مقابل\")|^مع Cedarline ",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(?:Cedarline Medical Supplies فاتورة |بلا مقابل\")|^مع Cedarline |^\\d{4}-\\d\\d-\\d\\d \"Cedarline (?:Trading FZ|Medical Supplies) (?:فاتورة|Invoice|Bill)",
       "why": "The papers without a pair have a button of their own on the piece that leads. The days they are looked for in are named from and to in the filters, and each paper is a row with its company, its kind and its day."
     },
     {
       "page": "^GroupReportScreen$",
-      "what": "^\"رجوع\", ",
+      "what": "^\"رجوع\"",
       "why": "The way back stands in the head as on every page; the walk came back from fewer lines."
     },
     {

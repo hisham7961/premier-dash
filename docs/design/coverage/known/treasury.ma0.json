@@ -50,7 +50,7 @@
     },
     {
       "page": "CashFlowScreen",
-      "what": "^\\d+ figures called \"Closing with assumptions|^Money somebody expects|^Mirrored ",
+      "what": "\"Closing with assumptions\"|^\\d+ figures called \"Closing with assumptions|^Money somebody expects|^Mirrored ",
       "why": "What a planned amount does to a balance stands in the week it falls into; what these amounts are is said once; how old the copy is stands once on the page."
     },
     {
