@@ -1091,11 +1091,11 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:legal/BoxedRegion` | part | components/legal/BoxedRegion.vue |  |
 | ····j | `part:legal/DaysAway` | part | components/legal/DaysAway.vue, on 35 pages |  |
 | rs··· | `part:legal/FactGrid` | table | components/legal/FactGrid.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |
-| ····j | `part:legal/FactList` | part | components/legal/FactList.vue, on 122 pages |  |
+| ····j | `part:legal/FactList` | part | components/legal/FactList.vue, on 123 pages |  |
 | rs··j | `part:legal/FileChoice` | part | components/legal/FileChoice.vue, on 5 pages |  |
 | ····j | `part:legal/FileField` | part | components/legal/FileField.vue, on 266 pages |  |
 | ····j | `part:legal/FilterBar` | part | components/legal/FilterBar.vue, on 119 pages |  |
-| ····j | `part:legal/FoldedPart` | part | components/legal/FoldedPart.vue, on 140 pages |  |
+| ····j | `part:legal/FoldedPart` | part | components/legal/FoldedPart.vue, on 141 pages |  |
 | ····j | `part:legal/FormFields` | part | components/legal/FormFields.vue, on 266 pages |  |
 | ····j | `part:legal/HiddenByOpening` | part | components/legal/HiddenByOpening.vue, on 29 pages, not reached: its page has more to press than one visit presses |  |
 | ···kj | `part:legal/LegalBasis` | part | components/legal/LegalBasis.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
