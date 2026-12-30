@@ -50,8 +50,6 @@ export function useCapitalForms(done) {
                 { key: 'title', type: 'text', wide: true, label: word('title'), required: true },
                 { key: 'act', type: 'choice', label: word('act'), required: true, options: choices(ACTS, 'acts') },
                 { key: 'subject', type: 'choice', label: word('subject'), required: true, options: choices(SUBJECTS, 'subjects') },
-                { key: 'country', type: 'choice', label: word('country'), hint: word('countryHint'), options: countryOptions(locale.value) },
-                { key: 'activity', type: 'choice', label: word('activity'), options: activities },
                 { key: 'because', type: 'long', label: word('because'), required: true },
                 { key: 'takes', type: 'choice', wide: true, label: word('takes'), hint: word('takesHint'), required: true, options: choices(['amount', 'plan', 'later'], 'form.ways') },
                 { key: 'amount', type: 'number', label: word('amount'), required: true, when: isAmount },
@@ -61,7 +59,10 @@ export function useCapitalForms(done) {
                 { key: 'amount_basis', type: 'choice', label: word('basis'), required: true, options: BASES.map((value) => ({ value, label: t(`strategy.parts.project.bases.${value}`) })), when: isAmount },
                 { key: 'amount_source', type: 'text', wide: true, label: word('source'), hint: word('sourceHint'), required: true, when: isAmount },
                 ...project.filter(({ key }) => !['currency', 'starts_on'].includes(key)),
-                evidenceField(known),
+                // Which law and which work it is of, and what it rests on, may be said later: they wait behind one line.
+                { key: 'country', type: 'choice', rest: true, label: word('country'), hint: word('countryHint'), options: countryOptions(locale.value) },
+                { key: 'activity', type: 'choice', rest: true, label: word('activity'), options: activities },
+                { ...evidenceField(known), rest: true },
             ],
             send: (body) => {
                 const said = {

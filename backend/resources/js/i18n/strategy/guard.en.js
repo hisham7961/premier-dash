@@ -358,6 +358,8 @@ export default {
         toIncidents: 'To the incidents',
     },
     forecasts: {
+        all: 'All that was said', withinOf: '{n} of {all} within the range', notYet: 'No forecast of it is over yet', offOnAverage: 'Off by {percent} on average', offByOf: 'off by {percent}',
+        reliabilityHow: 'A dot is a forecast whose days are over, full where what came in was within its range.', drawn: '{name}: what was said and what came in', drawnHow: 'The hatched reach is where it was expected, the line in it what was expected, and the dot what came in.',
         subtitle: 'What is expected for the months ahead, as it was first said, beside what came in.',
         reliability: 'How good they were',
         reliabilityNote: 'Forecasts whose days are over, compared with what came in. Below three nothing is said.',
