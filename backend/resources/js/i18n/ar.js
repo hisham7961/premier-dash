@@ -16312,6 +16312,10 @@ export default {
             testConfirmFor: 'إرسال طلب اختبار مباشر للقراءة فقط إلى حساب {name} الآن؟',
         },
         sync: {
+            allArrived: 'وصلت كلها {age}.',
+            arrives: 'ما يصل من أودو',
+            barsAre: 'الرقم هو عدد السجلات المحفوظة هنا منها.',
+            lookedUp: 'عمليات القراءة والتحقق',
             matters: {
                 money: 'المال والدفاتر',
                 sales: 'المبيعات',

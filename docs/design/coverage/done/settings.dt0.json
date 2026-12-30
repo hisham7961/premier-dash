@@ -272,6 +272,28 @@
       }
     }
   },
+  "web:admin.sync": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Does everything arrive from Odoo on time, and what holds the rest back?",
+      "leads": "How many of the data sets are on time, over a band for each of five matters that can be pressed",
+      "why": "The account is chosen in the bar; a matter that is pressed narrows the list under it; the hour all of them share is said once and the rows show how much each holds as a bar; the heavy actions stand beside the list and the six grey boxes became lines"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:SyncPage": "The Odoo account, one pill of the bar, only where more than one is connected",
+      "part:access/DataLoom": {
+        "words": "Each matter is a press now: its band keeps its light, the others step back, and the list shows its sets",
+        "looked": "dt0: pressed Goods and stock at 1440 in English"
+      },
+      "part:odoo/FirstReading": "The first reading of a new account while it runs, with what waits for it",
+      "part:odoo/InvoiceLines": "One line among the runs and checks: settled, or how many invoices still want their lines"
+    }
+  },
   "web:admin.users": {
     "rethought": {
       "by": "dt0",

@@ -40,7 +40,6 @@ import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AuthorizedHosts from '../../components/odoo/AuthorizedHosts.vue';
-import UiIcon from '../../components/UiIcon.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
@@ -48,6 +47,7 @@ import UiSwitch from '../../components/UiSwitch.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
+import FoldedLines from '../../components/layout/FoldedLines.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import ConnectionCompanies from '../../components/odoo/ConnectionCompanies.vue';
@@ -790,9 +790,7 @@ onMounted(async () => {
 
                             <!-- What is settled once: each part says what it stands at, and opens by itself where it needs somebody. -->
                             <div class="matters">
-                            <section class="matter">
-                                <h3 class="matter__name"><UiIcon name="recover" :size="18" />{{ t('admin.odoo.wayIn') }}</h3>
-                                <div class="parts">
+                            <FoldedLines :title="t('admin.odoo.wayIn')" icon="recover">
                                 <FoldedPart
                                     :label="t('admin.odoo.apiKey')"
                                     :says="key?.installed ? `${t('admin.odoo.keyInstalled', { last4: key.last_four })}. ${keyEnds}` : t('admin.odoo.keyMissing')"
@@ -847,11 +845,9 @@ onMounted(async () => {
                                 <ProtocolCard :key="connection.id" :account="connection" :choices="data?.meta?.choices" @saved="protocolSaved" />
                                 <PrivateDestination :connection-id="connection.id" :name="connection.name" @changed="load" />
 
-                                </div>
-                            </section>
-                            <section class="matter">
-                                <h3 class="matter__name"><UiIcon name="sync" :size="18" />{{ t('admin.odoo.companiesAndTables') }}</h3>
-                                <div class="parts">
+                            </FoldedLines>
+                            <div class="matter">
+                            <FoldedLines :title="t('admin.odoo.companiesAndTables')" icon="sync">
                                 <!-- The account's companies, under the account: two databases can hold companies with the same name and number. -->
                                 <FoldedPart :label="t('admin.odoo.companies')" :says="tn('admin.odoo.companyCount', companies.length)">
                                     <p class="quiet">{{ t('admin.odoo.companiesHint') }}</p>
@@ -883,9 +879,8 @@ onMounted(async () => {
                                 </FoldedPart>
 
                                 <ReleaseDifferences v-if="capabilities.data.value?.meta?.release" :release="capabilities.data.value.meta.release" />
-                                </div>
-                                <h3 class="matter__name"><UiIcon name="nameTag" :size="18" />{{ t('admin.odoo.theAccount') }}</h3>
-                                <div class="parts">
+                            </FoldedLines>
+                            <FoldedLines :title="t('admin.odoo.theAccount')" icon="nameTag">
                                 <FoldedPart :label="t('admin.odoo.nameAndEnd')" :says="connection.name" :open="nameError !== ''">
                                     <form class="form" @submit.prevent="saveName">
                                         <UiField class="form__wide" :label="t('admin.odoo.accountName')" :hint="t('admin.odoo.accountNameHint')" :error="nameError" for-id="odoo-account-rename">
@@ -901,8 +896,8 @@ onMounted(async () => {
                                         <UiButton size="sm" variant="danger-quiet" :disabled="busy" @click="removeOpen = true">{{ t('admin.odoo.removeAccountAction') }}</UiButton>
                                     </div>
                                 </FoldedPart>
-                                </div>
-                            </section>
+                            </FoldedLines>
+                            </div>
                             </div>
                     </div>
                 </Tile>
@@ -967,23 +962,11 @@ onMounted(async () => {
 .account p + p { margin-block-start: var(--space-2); }
 .quiet { font-size: var(--type-1); color: var(--text-3); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.parts .acts { margin-block-start: var(--space-3); }
-/* Each matter is a line: its name, what it stands at, and it opens. No box to a line. */
-.parts { container-type: inline-size; --table-ground: transparent; --table-inset: 0px; }
-.parts :deep(.fold--part) { border-radius: 0; border-block-start: 1px solid var(--line); }
-.parts :deep(.fold--part summary) { min-height: 52px; padding-block: var(--space-2); }
-.parts :deep(.fold--part[open] .fold__within) { padding-inline-start: var(--space-5); }
-@container (min-width: 480px) {
-    .parts :deep(.fold--part summary) { grid-template-columns: auto minmax(0, 5fr) minmax(0, 6fr); gap: 0 var(--space-3); }
-    .parts :deep(.fold--part summary::before) { grid-row: 1; }
-    .parts :deep(.fold--part .fold__says) { grid-column: 3; color: var(--text-2); }
-}
+.matters .acts { margin-block-start: var(--space-3); }
 .account__says { display: grid; gap: var(--space-3); min-width: 0; }
 .account p + p { margin-block-start: 0; }
 .matters { display: grid; gap: var(--space-5); align-items: start; }
-.matter { display: grid; gap: var(--space-2); min-width: 0; }
-.account .matter__name { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.matter .parts + .matter__name { margin-block-start: var(--space-4); }
+.matter { display: grid; gap: var(--space-5); min-width: 0; }
 @media (min-width: 1080px) { .matters { gap: var(--space-7); grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .read { display: grid; flex: 1; gap: var(--space-3); align-content: space-between; }
 .read p { margin: 0; }

@@ -15637,6 +15637,10 @@ export default {
             testConfirmFor: 'Send a live, read-only test request to the account {name} now?',
         },
         sync: {
+            allArrived: 'All of them arrived {age}.',
+            arrives: 'What comes in from Odoo',
+            barsAre: 'The figure is how many records of it are held here.',
+            lookedUp: 'Runs and checks',
             matters: {
                 money: 'Money and books',
                 sales: 'Sales',

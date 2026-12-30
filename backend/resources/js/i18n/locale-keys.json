@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35618,
-    "web_count": 32807,
+    "count": 35622,
+    "web_count": 32811,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -2170,6 +2170,9 @@
         "admin.sync.account",
         "admin.sync.accountOff",
         "admin.sync.accountScope",
+        "admin.sync.allArrived",
+        "admin.sync.arrives",
+        "admin.sync.barsAre",
         "admin.sync.completeness.all",
         "admin.sync.completeness.checkedAt",
         "admin.sync.completeness.company",
@@ -2303,6 +2306,7 @@
         "admin.sync.lastSuccess",
         "admin.sync.lateFirst",
         "admin.sync.latest",
+        "admin.sync.lookedUp",
         "admin.sync.matters.goods",
         "admin.sync.matters.money",
         "admin.sync.matters.people",
