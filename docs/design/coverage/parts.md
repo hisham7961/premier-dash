@@ -263,17 +263,17 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `part:legal/BoxedRegion` | part | components/legal/BoxedRegion.vue, on 4 pages |  |
 | ····j | `part:legal/ContestedRules` | part | components/legal/ContestedRules.vue, on 4 pages, not reached: no press led to it |  |
 | rs··· | `part:legal/CountList` | part | components/legal/CountList.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/DatedRecords` | part | components/legal/DatedRecords.vue, on 6 pages |  |
+| rs··j | `part:legal/DatedRecords` | part | components/legal/DatedRecords.vue, on 6 pages |  |
 | rs·k· | `part:legal/DayLead` | part | components/legal/DayLead.vue, on 3 pages |  |
 | rs··· | `part:legal/Desk` | part | components/legal/Desk.vue, on 10 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:legal/DueDay` | part | components/legal/DueDay.vue, on 8 pages |  |
-| rs·k· | `part:legal/EachCompany` | part | components/legal/EachCompany.vue, on 14 pages, not reached: no press led to it |  |
+| rs·kj | `part:legal/EachCompany` | part | components/legal/EachCompany.vue, on 14 pages, not reached: no press led to it |  |
 | rs··· | `part:legal/FindingRows` | part | components/legal/FindingRows.vue, on 7 pages |  |
 | rs··· | `part:legal/LeftOut` | part | components/legal/LeftOut.vue, on 4 pages, not reached: no press led to it |  |
 | ···k· | `part:legal/LegalRegister` | part | components/legal/LegalRegister.vue, on 5 pages |  |
 | rs··j | `part:legal/LifeSpan` | part | components/legal/LifeSpan.vue, on 5 pages, not reached: no press led to it |  |
 | ···k· | `part:legal/NameCell` | part | components/legal/NameCell.vue, on 8 pages |  |
-| rs·k· | `part:legal/NoneIn` | part | components/legal/NoneIn.vue, on 16 pages |  |
+| rs·kj | `part:legal/NoneIn` | part | components/legal/NoneIn.vue, on 16 pages |  |
 | ····· | `part:legal/OptionalSection` | part | components/legal/OptionalSection.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:legal/Paper` | part | components/legal/Paper.vue, on 22 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:legal/QuoteText` | part | components/legal/QuoteText.vue, on 5 pages |  |
@@ -291,31 +291,31 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/advisors/ReviewRows` | part | components/legal/advisors/ReviewRows.vue, on 3 pages |  |
 | ···k· | `part:legal/approvals/ApprovalTabs` | part | components/legal/approvals/ApprovalTabs.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:legal/case/CaseForm` | part | components/legal/case/CaseForm.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/compliance/AppliesHere` | part | components/legal/compliance/AppliesHere.vue, on 2 pages |  |
-| rs··· | `part:legal/compliance/DateDue` | part | components/legal/compliance/DateDue.vue, on 8 pages |  |
-| rs··· | `part:legal/compliance/DeclaredForm` | part | components/legal/compliance/DeclaredForm.vue, on 7 pages |  |
-| rs··· | `part:legal/compliance/DeclaredValue` | part | components/legal/compliance/DeclaredValue.vue, on 2 pages |  |
-| rs··· | `part:legal/compliance/DueRows` | part | components/legal/compliance/DueRows.vue, on 4 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/compliance/EntryDates` | part | components/legal/compliance/EntryDates.vue, on 4 pages |  |
-| rs··· | `part:legal/compliance/EntryLead` | part | components/legal/compliance/EntryLead.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/compliance/EntryRows` | part | components/legal/compliance/EntryRows.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/compliance/EvidenceList` | part | components/legal/compliance/EvidenceList.vue, on 6 pages |  |
-| rs·k· | `part:legal/compliance/FoldedRow` | part | components/legal/compliance/FoldedRow.vue, on 4 pages |  |
-| rs··· | `part:legal/compliance/HoldsLine` | part | components/legal/compliance/HoldsLine.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/AppliesHere` | part | components/legal/compliance/AppliesHere.vue, on 2 pages |  |
+| rs··j | `part:legal/compliance/DateDue` | part | components/legal/compliance/DateDue.vue, on 8 pages |  |
+| rs··j | `part:legal/compliance/DeclaredForm` | part | components/legal/compliance/DeclaredForm.vue, on 7 pages |  |
+| rs··j | `part:legal/compliance/DeclaredValue` | part | components/legal/compliance/DeclaredValue.vue, on 2 pages |  |
+| rs··j | `part:legal/compliance/DueRows` | part | components/legal/compliance/DueRows.vue, on 4 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/EntryDates` | part | components/legal/compliance/EntryDates.vue, on 4 pages |  |
+| rs··j | `part:legal/compliance/EntryLead` | part | components/legal/compliance/EntryLead.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/EntryRows` | part | components/legal/compliance/EntryRows.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/EvidenceList` | part | components/legal/compliance/EvidenceList.vue, on 6 pages |  |
+| rs·kj | `part:legal/compliance/FoldedRow` | part | components/legal/compliance/FoldedRow.vue, on 4 pages |  |
+| rs··j | `part:legal/compliance/HoldsLine` | part | components/legal/compliance/HoldsLine.vue, on 3 pages, not reached: no press led to it |  |
 | rs··· | `part:legal/compliance/ListedMark` | part | components/legal/compliance/ListedMark.vue, on 6 pages, not reached: its page has more to press than one visit presses |  |
-| rs··· | `part:legal/compliance/ModuleApplies` | part | components/legal/compliance/ModuleApplies.vue, on 2 pages |  |
-| rs··· | `part:legal/compliance/NoticeList` | part | components/legal/compliance/NoticeList.vue, on 2 pages |  |
+| rs··j | `part:legal/compliance/ModuleApplies` | part | components/legal/compliance/ModuleApplies.vue, on 2 pages |  |
+| rs··j | `part:legal/compliance/NoticeList` | part | components/legal/compliance/NoticeList.vue, on 2 pages |  |
 | rs··· | `part:legal/compliance/ReadInItsPaper` | part | components/legal/compliance/ReadInItsPaper.vue, on 2 pages |  |
-| rs··· | `part:legal/compliance/RecordDeadlines` | part | components/legal/compliance/RecordDeadlines.vue, on 2 pages |  |
-| rs··· | `part:legal/compliance/RegistersOfEvery` | part | components/legal/compliance/RegistersOfEvery.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/compliance/ReportTable` | table | components/legal/compliance/ReportTable.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/compliance/RequirementGroups` | part | components/legal/compliance/RequirementGroups.vue, on 6 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/compliance/RequirementSource` | part | components/legal/compliance/RequirementSource.vue, on 2 pages |  |
-| rs··· | `part:legal/compliance/RunRows` | part | components/legal/compliance/RunRows.vue, on 6 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/compliance/WorkflowRun` | part | components/legal/compliance/WorkflowRun.vue, on 6 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/compliance/panels/DecidedLikenesses` | part | components/legal/compliance/panels/DecidedLikenesses.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/RecordDeadlines` | part | components/legal/compliance/RecordDeadlines.vue, on 2 pages |  |
+| rs··j | `part:legal/compliance/RegistersOfEvery` | part | components/legal/compliance/RegistersOfEvery.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/ReportTable` | table | components/legal/compliance/ReportTable.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/RequirementGroups` | part | components/legal/compliance/RequirementGroups.vue, on 6 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/RequirementSource` | part | components/legal/compliance/RequirementSource.vue, on 2 pages |  |
+| rs··j | `part:legal/compliance/RunRows` | part | components/legal/compliance/RunRows.vue, on 6 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/WorkflowRun` | part | components/legal/compliance/WorkflowRun.vue, on 6 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/compliance/panels/DecidedLikenesses` | part | components/legal/compliance/panels/DecidedLikenesses.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:legal/compliance/panels/MethodsTried` | part | components/legal/compliance/panels/MethodsTried.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/contracts/ItsDraft` | part | components/legal/contracts/ItsDraft.vue, on 2 pages |  |
+| rs··j | `part:legal/contracts/ItsDraft` | part | components/legal/contracts/ItsDraft.vue, on 2 pages |  |
 | rs··· | `part:legal/crossBorder/AnswerBlock` | part | components/legal/crossBorder/AnswerBlock.vue, on 5 pages |  |
 | ····· | `part:legal/crossBorder/AnswerList` | part | components/legal/crossBorder/AnswerList.vue, on 2 pages |  |
 | rs··· | `part:legal/crossBorder/CrossBorderTabs` | part | components/legal/crossBorder/CrossBorderTabs.vue, on 14 pages, not reached: no press led to it |  |
@@ -350,15 +350,15 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/filings/PublishedLibrary` | part | components/legal/filings/PublishedLibrary.vue, on 2 pages |  |
 | ····· | `part:legal/filings/PublishedStanding` | part | components/legal/filings/PublishedStanding.vue, on 3 pages |  |
 | ····· | `part:legal/filings/VersionSpans` | part | components/legal/filings/VersionSpans.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:legal/governance/AuthorityRows` | part | components/legal/governance/AuthorityRows.vue, on 3 pages |  |
-| rs··· | `part:legal/governance/StandingSection` | part | components/legal/governance/StandingSection.vue, on 2 pages |  |
+| rs··j | `part:legal/governance/AuthorityRows` | part | components/legal/governance/AuthorityRows.vue, on 3 pages |  |
+| rs··j | `part:legal/governance/StandingSection` | part | components/legal/governance/StandingSection.vue, on 2 pages |  |
 | rs··· | `part:legal/guardrails/AnswerDialog` | part | components/legal/guardrails/AnswerDialog.vue, on 2 pages |  |
 | rs··· | `part:legal/guardrails/ChoiceList` | part | components/legal/guardrails/ChoiceList.vue, on 6 pages |  |
 | rs··· | `part:legal/guardrails/GateLanes` | part | components/legal/guardrails/GateLanes.vue, on 3 pages, not reached: no press led to it |  |
 | rs··· | `part:legal/guardrails/HowReached` | part | components/legal/guardrails/HowReached.vue, on 2 pages |  |
 | rs··· | `part:legal/guardrails/OutcomeChip` | part | components/legal/guardrails/OutcomeChip.vue, on 4 pages, not reached: no press led to it |  |
 | rs··· | `part:legal/guardrails/TryPolicy` | part | components/legal/guardrails/TryPolicy.vue, on 2 pages |  |
-| rs··· | `part:legal/industries/IndustryTabs` | part | components/legal/industries/IndustryTabs.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/industries/IndustryTabs` | part | components/legal/industries/IndustryTabs.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/law/BarePlaces` | part | components/legal/law/BarePlaces.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/law/CaseRows` | part | components/legal/law/CaseRows.vue, on 2 pages, not reached: no press led to it |  |
 | ···k· | `part:legal/law/ConditionTree` | part | components/legal/law/ConditionTree.vue, on 2 pages |  |
@@ -870,7 +870,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:CompanyChip` | part | components/CompanyChip.vue, on 423 pages |  |
 | ····· | `part:CompanyMark` | part | components/CompanyMark.vue, on 423 pages |  |
 | ····· | `part:CopyButton` | part | components/CopyButton.vue, on 7 pages, not reached: no press led to it |  |
-| ····· | `part:DataTable` | table | components/DataTable.vue, on 211 pages |  |
+| ····· | `part:DataTable` | table | components/DataTable.vue, on 210 pages |  |
 | ····· | `part:DateFilterSheet` | part | components/DateFilterSheet.vue, on 423 pages |  |
 | ····· | `part:DateRangePill` | part | components/DateRangePill.vue, on 418 pages |  |
 | ····j | `part:DayLine` | part | components/DayLine.vue, on 20 pages, not reached: its page has more to press than one visit presses |  |
@@ -890,12 +890,12 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:MetricNotes` | part | components/MetricNotes.vue, on 6 pages |  |
 | ····· | `part:MetricTile` | part | components/MetricTile.vue |  |
 | ····· | `part:MoneyText` | part | components/MoneyText.vue, on 114 pages |  |
-| ····· | `part:MoreRows` | part | components/MoreRows.vue, on 255 pages |  |
-| ····· | `part:OpenableName` | part | components/OpenableName.vue, on 287 pages |  |
+| ····· | `part:MoreRows` | part | components/MoreRows.vue, on 254 pages |  |
+| ····· | `part:OpenableName` | part | components/OpenableName.vue, on 288 pages |  |
 | ····· | `part:PageBody` | part | components/PageBody.vue, on 424 pages |  |
 | ···k· | `part:PageCertainty` | part | components/PageCertainty.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:PageHeader` | part | components/PageHeader.vue, on 415 pages |  |
-| ····· | `part:PageSection` | part | components/PageSection.vue, on 198 pages |  |
+| ····· | `part:PageSection` | part | components/PageSection.vue, on 195 pages |  |
 | ···k· | `part:ProgressBar` | drawing | components/ProgressBar.vue, on 26 pages |  |
 | ····· | `part:ResourceState` | part | components/ResourceState.vue, on 375 pages |  |
 | ····· | `part:RowNotes` | part | components/RowNotes.vue, on 7 pages |  |
@@ -1004,7 +1004,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:layout/Related` | part | components/layout/Related.vue, on 6 pages |  |
 | ····· | `part:layout/RoundWay` | part | components/layout/RoundWay.vue, on 281 pages |  |
 | ····· | `part:layout/RowLine` | part | components/layout/RowLine.vue, on 34 pages |  |
-| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 120 pages |  |
+| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 122 pages |  |
 | rs··· | `part:layout/Story` | part | components/layout/Story.vue, on 8 pages |  |
 | rs··· | `part:layout/StoryPart` | part | components/layout/StoryPart.vue, on 8 pages |  |
 | ····· | `part:layout/Tile` | part | components/layout/Tile.vue, on 217 pages |  |
@@ -1092,7 +1092,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:records/Passage` | part | components/records/Passage.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:records/RecordAway` | part | components/records/RecordAway.vue, on 13 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:records/RecordFacts` | part | components/records/RecordFacts.vue, on 14 pages |  |
-| ····· | `part:records/Share` | part | components/records/Share.vue, on 212 pages |  |
+| ····· | `part:records/Share` | part | components/records/Share.vue, on 211 pages |  |
 | ····j | `part:records/Sides` | part | components/records/Sides.vue, on 2 pages |  |
 | ····· | `part:records/Sums` | part | components/records/Sums.vue, on 6 pages |  |
 | ····· | `part:records/Tally` | part | components/records/Tally.vue, on 2 pages, not reached: no press led to it |  |

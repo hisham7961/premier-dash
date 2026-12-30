@@ -370,9 +370,9 @@ Built of the new parts, and not finished:
 - `web:legal.scenario`: finding ×1; first pages/legal/ScenarioPage.vue:225
 - `web:legal.document`: paper ×4; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.controls.record`: paper ×2; first components/legal/compliance/NoticeList.vue:123
-- `web:legal.controls.requirement`: paper ×2; first pages/legal/ComplianceRequirementPage.vue:238
+- `web:legal.controls.requirement`: paper ×2; first pages/legal/ComplianceRequirementPage.vue:245
 - `web:legal.technology.record`: paper ×2; first components/legal/compliance/NoticeList.vue:123
-- `web:legal.technology.requirement`: paper ×2; first pages/legal/ComplianceRequirementPage.vue:238
+- `web:legal.technology.requirement`: paper ×2; first pages/legal/ComplianceRequirementPage.vue:245
 - `web:legal.controls.module`: finding ×1, paper ×5; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.technology.module`: finding ×1, paper ×5; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.status`: paper ×1; first components/layout/LeadArea.vue:143
