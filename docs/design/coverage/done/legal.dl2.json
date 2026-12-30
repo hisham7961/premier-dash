@@ -531,6 +531,41 @@
       }
     }
   },
+  "web:legal.industries": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What does this company do, is each thing it does licensed and really carried on, and what does that bring upon it?",
+      "leads": "Each activity as one line of two halves, the licence and the practice: whole where confirmed, hatched where only claimed, bare where nothing is recorded, a knot where both meet; over them how many requirements they bring. On lime the activities to confirm, each with its button.",
+      "why": "Five equal figures, a list, two lists of requirements and a table of countries said the same matters four times. The two halves are drawn and what presses is sorted first; confirming, once two openings deep, stands on the signal; the table of countries and the lists of requirements became one piece a country, which says once why the company answers to it, how many of its activities are researched there and what is asked."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.industries.form.recordTitle": "opens from under the lines, or on lime for a company with no activity",
+      "dialog:legal.industries.form.placeTitle": "opens on the piece of what is recorded about countries",
+      "part:legal/industries/ActivityRows": {
+        "words": "the lines themselves; a row opens on both records, the rules by country and, folded, what is worth researching",
+        "looked": "dl2 pressed the fourth line at 1440 and the first at 390"
+      },
+      "part:legal/industries/RequirementRows": "stands under its country, what nobody could settle first and then the nearest day"
+    }
+  },
+  "web:legal.industry-coverage": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "Which country, and which kind of business, has nobody read the rules of?",
+      "leads": "A board with a country a line and an activity a hole in it: lit where a rule was approved, hatched where one is only written down, a bare ring where nothing was read, so that the emptiness is seen. Beside it, on amber, the activities no country has anything about, by name.",
+      "why": "Thirteen rows of which eleven ended in the same words became one drawing in which what is missing is the empty part. The activities missing everywhere and the countries with no rule of any kind are counted and named, and on a phone they are read first. A line still opens on every activity, where those with nothing are one sentence of names."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
   "web:legal.jurisdiction": {
     "rethought": {
       "by": "dl2",

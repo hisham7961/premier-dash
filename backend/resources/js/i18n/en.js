@@ -10704,6 +10704,8 @@ export default {
                 none: 'No country is on record yet.',
                 approvedFor: { one: 'Approved rules about {n} activity', other: 'Approved rules about {n} activities' },
                 noneApproved: 'No activity researched',
+                nowhere: 'Not researched in any country',
+                lawless: 'No rule of any kind',
                 forEverybody: { one: '{n} rule for every business', other: '{n} rules for every business' },
                 counts: '{recorded} recorded, {sourced} with a source, {approved} approved',
                 recordedRules: 'Recorded',

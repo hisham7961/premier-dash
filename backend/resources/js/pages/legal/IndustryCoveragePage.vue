@@ -2,20 +2,20 @@
 /*
  * Which activities have been researched in which country.
  *
- * It exists for the rows with nothing in them. A country nobody has read the rules of is listed like
- * the others and says so, because an absence nobody shows is the one somebody relies on.
+ * It exists for what has nothing in it: the empty part of the board leads, and beside it stand the activities nobody has read
+ * about anywhere and the countries nothing at all is held for. An absence nobody shows is the one somebody relies on.
  */
 import { computed, watch } from 'vue';
-import FindingRows from '../../components/legal/FindingRows.vue';
+import CoverageBoard from '../../components/legal/industries/CoverageBoard.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import FigureText from '../../components/ui/FigureText.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import IndustryTabs from '../../components/legal/industries/IndustryTabs.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import NothingYet from '../../components/legal/NothingYet.vue';
-import OpeningRows from '../../components/legal/OpeningRows.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import TablePager from '../../components/TablePager.vue';
+import Tile from '../../components/layout/Tile.vue';
 import { industries as api } from '../../api/endpoints.js';
 import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -23,9 +23,8 @@ import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalRisk.js';
-import { formatNumber } from '../../lib/format.js';
+import { formatList } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { COVERAGE_TONES } from '../../lib/legalIndustries.js';
 
 const { t, tn, locale } = useI18n();
 
@@ -50,28 +49,14 @@ const covered = computed(() => places.value.filter((place) => (chosen.value
     ? place.activities[chosen.value.code].coverage === 'rules_approved'
     : approved(place) > 0)).length);
 
-const said = (one) => (one.recorded === 0 ? null : t('legal.industries.coverage.counts', {
-    recorded: formatNumber(one.recorded, { locale: locale.value }),
-    sourced: formatNumber(one.sourced, { locale: locale.value }),
-    approved: formatNumber(one.approved, { locale: locale.value }),
-}));
-
-/* One activity, country by country. */
-const forOne = computed(() => (chosen.value === null ? [] : places.value.map((place) => {
-    const one = place.activities[chosen.value.code];
-
-    return { key: place.id, name: inLocale(place, 'name', locale.value), state: t(`legal.industries.reason.${one.reason}`), tone: COVERAGE_TONES[one.reason], says: said(one) };
-})));
-
-/* Every activity, a country at a time. */
-const forAll = computed(() => places.value.map((place) => ({
-    ...place,
-    key: place.id,
-    name: inLocale(place, 'name', locale.value),
-    about: tn('legal.industries.coverage.forEverybody', place.rules_for_everybody),
-    state: approved(place) > 0 ? tn('legal.industries.coverage.approvedFor', approved(place)) : t('legal.industries.coverage.noneApproved'),
-    tone: approved(place) > 0 ? 'positive' : 'neutral',
-})));
+/** Whether every country on record is on this page: only then can it be said of all of them. */
+const isWhole = computed(() => meta.value?.last_page === 1 && places.value.length > 0);
+const isBare = ({ reason }) => reason === 'no_rules_researched';
+/** What is missing, by name: of one activity the countries, of all of them the activities no country has anything about. */
+const missing = computed(() => (chosen.value
+    ? places.value.filter((place) => isBare(place.activities[chosen.value.code])).map((place) => inLocale(place, 'name', locale.value))
+    : activities.value.filter(({ code }) => places.value.every((place) => isBare(place.activities[code]))).map(nameOf)));
+const lawless = computed(() => places.value.filter((place) => place.rules_for_everybody === 0 && Object.values(place.activities).every(isBare)).map((place) => inLocale(place, 'name', locale.value)));
 </script>
 
 <template>
@@ -79,41 +64,42 @@ const forAll = computed(() => places.value.map((place) => ({
     <IndustryTabs />
 
     <ResourceState :resource="resource" :rows="6">
-      <LeadFigure
-        :label="chosen ? t('legal.industries.coverage.leadFor', { activity: nameOf(chosen) }) : t('legal.industries.coverage.lead')"
-        :metric="meta.last_page === 1 ? counted(covered) : null"
-        kind="count"
-      >
-        <p class="scope">{{ isolateFigures(tn('legal.industries.coverage.ofTotal', meta.total)) }}</p>
-        <p class="scope">{{ inLocale(meta, 'note', locale) }}</p>
-      </LeadFigure>
-
-      <PageSection :title="t('legal.industries.coverage.title')" :subtitle="t('legal.industries.coverage.note')">
-        <NothingYet v-if="places.length === 0" :text="t('legal.industries.coverage.none')" />
-        <FindingRows v-else-if="chosen" :rows="forOne" />
-        <OpeningRows v-else :rows="forAll">
-          <template #default="{ row }">
-            <ul class="lines">
-              <li v-for="one in activities" :key="one.code">
-                <span>{{ nameOf(one) }}</span>
-                <span v-if="said(row.activities[one.code])" class="lines__counts">{{ isolateFigures(said(row.activities[one.code])) }}</span>
-                <StatusChip :tone="COVERAGE_TONES[row.activities[one.code].reason]" :label="t(`legal.industries.reason.${row.activities[one.code].reason}`)" />
-              </li>
-            </ul>
-          </template>
-        </OpeningRows>
-        <TablePager v-if="meta.last_page > 1" :meta="meta" @page="setPage" @per-page="setPerPage" />
-      </PageSection>
+      <Gripping form="step" :wide="8" beside-first>
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="chosen ? t('legal.industries.coverage.leadFor', { activity: nameOf(chosen) }) : t('legal.industries.coverage.lead')" :wide="12" :grips="grips">
+            <p v-if="places.length === 0" class="nothing">{{ t('legal.industries.coverage.none') }}</p>
+            <template v-else>
+              <p v-if="isWhole" class="count"><FigureText class="big" :metric="counted(covered)" kind="count" /></p>
+              <p class="says">{{ isolateFigures(tn('legal.industries.coverage.ofTotal', meta.total)) }}</p>
+              <CoverageBoard :places="places" :activities="activities" :chosen="chosen" />
+              <TablePager v-if="meta.last_page > 1" :meta="meta" @page="setPage" @per-page="setPerPage" />
+            </template>
+          </Tile>
+        </template>
+        <template v-if="isWhole && missing.length > 0" #beside="{ grips }">
+          <Tile hue="amber" :title="t(chosen ? 'legal.industries.reason.no_rules_researched' : 'legal.industries.coverage.nowhere')" :wide="12" :grips="grips">
+            <p class="count"><FigureText class="big" :metric="counted(missing.length)" kind="count" /></p>
+            <ul class="names"><li v-for="name in missing" :key="name"><bdi>{{ name }}</bdi></li></ul>
+            <p class="says says--last">{{ t('legal.industries.coverage.note') }}</p>
+          </Tile>
+        </template>
+        <Tile v-if="isWhole && !chosen && lawless.length > 0" :title="t('legal.industries.coverage.lawless')">
+          <p class="count count--less"><FigureText class="big" :metric="counted(lawless.length)" kind="count" /></p>
+          <DotCount :count="lawless.length" :of="meta.total" :lines="2" />
+          <p class="lawless"><bdi>{{ formatList(lawless, locale) }}</bdi></p>
+        </Tile>
+      </Gripping>
+      <ListNotes :notes="[inLocale(meta, 'note', locale)]" />
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
-.scope { margin: 0 0 var(--space-2); }
-.lines { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
-.lines li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); }
-.lines li + li { border-block-start: 1px solid var(--border); }
-.lines li > :first-child { flex: 1 1 12rem; }
-.lines li > :last-child { margin-inline-start: auto; }
-.lines__counts { font-size: var(--type-1); color: var(--text-muted); }
+.count { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.count--less { font-size: var(--type-6); }
+.says { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.says--last { margin-block-start: auto; padding-block-start: var(--space-4); }
+.nothing { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.names { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.lawless { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 </style>
