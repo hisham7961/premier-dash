@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { LRI, PDI, WJ, figure, isolate, isolateFigures } from './figureText.js';
+import { LRI, PDI, WJ, figure, isolate, isolateFigures, sentenceIn } from './figureText.js';
 
 const wrap = (text) => LRI + text + PDI;
 
@@ -121,4 +121,13 @@ test('a question asked in Latin letters is one thing in an Arabic sentence, with
 
     assert.equal(isolateFigures(`ينتظر جوابك: ${asked}`), `ينتظر جوابك: ${wrap(asked)}`);
     assert.equal(isolateFigures('حملة New people: تغيّرت'), `حملة ${wrap('New people')}: تغيّرت`, 'a colon before Arabic is not a part of the name');
+});
+
+test('a sentence of ours that begins with a name of the other script runs with its reader, and the names in it stand apart', () => {
+    const RLI = '\u2067';
+
+    assert.equal(sentenceIn('قنديلة للعناية has a new channel: تبيع عبر تطبيقها وحده', 'en'), `\u200E${RLI}قنديلة للعناية${PDI} has a new channel: ${RLI}تبيع عبر تطبيقها وحده${PDI}`);
+    assert.equal(sentenceIn('سيروم قنديلة 30 مل costs 7.900 KWD', 'en'), `\u200E${RLI}سيروم قنديلة 30 مل${PDI} costs 7.900 KWD`);
+    assert.equal(sentenceIn('Tirazel Care خفض السعر', 'ar'), `\u200F${LRI}Tirazel Care${PDI} خفض السعر`);
+    assert.equal(sentenceIn(null, 'en'), null);
 });

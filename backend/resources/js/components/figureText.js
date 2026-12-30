@@ -156,3 +156,17 @@ export function isolateFigures(text) {
 
     return out + plain.replace(pieces, fence);
 }
+
+const ARABIC_NAME = /[\u0600-\u06ff][\u0600-\u06ff'’]*(?:[ \d.,\-]*[\u0600-\u06ff][\u0600-\u06ff'’]*)*/g;
+
+/**
+ * A whole sentence in the reader's language, whatever script the names in it have and whichever of them it begins with. In a
+ * line that runs to the right the Arabic names are set apart and not the words around them: fencing « has a new channel » would
+ * leave two Arabic names with nothing but a space between them, and the line would read from its end.
+ */
+export function sentenceIn(text, locale) {
+    if (typeof text !== 'string' || text === '') return text;
+    if (locale === 'ar') return `\u200F${isolateFigures(text)}`;
+
+    return `\u200E${RUNS_THE_OTHER_WAY.test(text) && !/[\u2066-\u2068]/.test(text) ? text.replace(ARABIC_NAME, (name) => `\u2067${name}${PDI}`) : text}`;
+}

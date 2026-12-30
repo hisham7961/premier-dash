@@ -17,8 +17,8 @@ import UiSelect from '../../UiSelect.vue';
 import WatchOutlook from './WatchOutlook.vue';
 import { daysOf, sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { formatDate } from '../../../lib/format.js';
-import { inTheWayOfThePage, labelOf } from '../../../lib/strategy/rivals.js';
-import { isolateFigures } from '../../figureText.js';
+import { labelOf } from '../../../lib/strategy/rivals.js';
+import { isolateFigures, sentenceIn } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
@@ -32,7 +32,7 @@ const { resource, meta, filters, set } = list;
 const lines = (all) => sentencesOf(all, locale.value).join(' ');
 
 const rows = computed(() => list.rows.value.map((one) => ({
-    key: one.id, one, name: inTheWayOfThePage(isolateFigures(sentenceOf(one.said, locale.value)), locale.value), to: `/strategy/changes?outlook=${one.id}`,
+    key: one.id, one, name: sentenceIn(sentenceOf(one.said, locale.value), locale.value), to: `/strategy/changes?outlook=${one.id}`,
     about: [
         one.out_of_date ? sentenceOf(one.out_of_date, locale.value) : null,
         one.expected_from ? word('expected', { days: daysOf({ start: one.expected_from, end: one.expected_to ?? one.expected_from }, locale.value) }) : null,
