@@ -21,6 +21,7 @@
 | `ui/Untold` | what the figures of one part do not say: the reason once and under it the names it holds for. A drawing leaves out what has no figure and it is named here; a block of colour whose figure is withheld is a plain piece; that nothing waits is never said where the figure it hangs on is withheld | `groups` from `untoldOf(items, { t, locale, least })` in `lib/untold.js` |
 | `legal/FoldedPart` | the same matter once more in words, behind its name | |
 | `marks/Stretch` | one bar in a box its parent gives it: `full` holds, `open` is an estimate or waits, `unknown`, `empty`, and `rest` is what a full one is measured against. For a page's own drawing that needs hatching; a whole chart is one of `CHARTS.md` | `look hue round` |
+| `marks/Fan` | what one thing reaches: a thread to each of its ends, each by its name. `ends` `[{ key, name, isCode }]`, `hue`, `look="waits"` where nothing passes yet (broken threads, open sockets). What they come from stands before it on the page: the connectors of one's own, a version and a writing | |
 | `marks/Passing` | what passes through one gate: a thread for each thing, whole, late, with gaps, cut or never come. `kinds` `[{ key, hue, count, look }]`; its words stand beside it on the page | |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |

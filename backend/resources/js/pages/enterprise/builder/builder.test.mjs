@@ -70,7 +70,7 @@ test('the list says what waits, what is in force and what is being written, and 
         [`POST ${at}/proposals`]: ({ body }) => { sent.push(body); return { data: proposal() }; }, ...writing(),
     });
     const text = read(page);
-    for (const words of ['Shop of invention, version 2', 'Waiting for approval', 'Shop of invention, version 1', 'In force', 'One proposed line waits for you', 'The shop asks by another word now']) assert.ok(text.includes(words), words);
+    for (const words of ['Shop of invention', 'Version 2', 'Waiting for your approval', 'Version 1', 'In force', 'Orders of a store', 'One proposed line waits for you', 'The shop asks by another word now']) assert.ok(text.includes(words), words);
     await page.click('Write a connector');
     await page.fill('Name in English', 'Second shop');
     await page.fill('Name in Arabic', 'متجر ثان');
@@ -85,7 +85,7 @@ test('whoever may only read is asked for nothing that is refused to them', async
     const page = await open('/enterprise/connectors/written?entity=7', { [`${at}/versions`]: { data: [], meta: { may_write: false, sees_writing: false } } });
     const text = read(page);
     page.close();
-    assert.ok(text.includes('No connector of your own is in force') && !text.includes('Write a connector') && !text.includes('Being written'));
+    assert.ok(text.includes('No connector of your own was written yet') && text.includes('Whoever may write connectors begins one.') && !text.includes('Write a connector') && !text.includes('Being written'));
 });
 
 test('a version shows its server before its fields, and goes back only on a yes', async () => {
@@ -94,6 +94,7 @@ test('a version shows its server before its fields, and goes back only on a yes'
     const text = read(page);
     for (const words of ['api.shop.example', 'GET /orders', 'read:orders', 'Different from version 1', '2 came, 1 fitted, 1 did not.', 'Changed since the try']) assert.ok(text.includes(words), words);
     assert.ok(text.indexOf('Servers New') < text.indexOf('Orders: Amount') || text.indexOf('Orders: Amount') > text.indexOf('Different from version 1'));
+    await page.click('More: Shop of invention, version 2');
     await page.click('Go back one version');
     assert.deepEqual(sent, []);
     assert.ok(read(page).includes('Go back to the version before?'));
