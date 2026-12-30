@@ -26,7 +26,7 @@ import SaidLines from '../../../components/strategy/SaidLines.vue';
 import ScenarioCases from '../../../components/strategy/plans/ScenarioCases.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { formatDateTime, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { countryName } from '../../../lib/countries.js';
@@ -94,7 +94,10 @@ const changes = computed(() => Object.fromEntries(laid.value.filter(pointOf).map
 /** What stands under the drawing of its own figures, where there is something to lay out. */
 const hasRest = computed(() => ({ bcg: () => Boolean(one.value.drawn?.instead), scenarios: () => one.value.drawn?.cases.length > 0, capital: () => one.value.drawn?.options.some(({ figures }) => figures) })[kind.value]?.() ?? false);
 /** The law of each place, what somebody looked into first. */
-const laws = computed(() => [...(one.value.drawn?.law ?? [])].sort((a, b) => (a.standing.state === 'not_researched') - (b.standing.state === 'not_researched')));
+const laws = computed(() => [...(one.value.drawn?.law ?? [])].filter(({ standing }) => standing.state !== 'not_permitted').sort((a, b) => (a.standing.state === 'not_researched') - (b.standing.state === 'not_researched')));
+/** The places whose law this reader may not see stand together, for the same sentence holds of each. */
+const closedLaws = computed(() => (one.value.drawn?.law ?? []).filter(({ standing }) => standing.state === 'not_permitted'));
+const closedPlaces = computed(() => inOneLine(closedLaws.value.map(({ country }) => countryName(country, locale.value)), locale.value));
 
 /** Asked for once somebody opens it. */
 const opened = ref(false);
@@ -136,7 +139,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
       </Gripping>
       <SaidLines v-if="notKnown.length > 0" :said="notKnown" :title="word('notKnown')" />
       <component :is="DRAWN[kind]" v-if="hasRest" :drawn="one.drawn" part="rest" />
-      <Tile v-if="laws.length > 0" :title="word('law')" :wide="12"><div class="laws"><LawCard v-for="law in laws" :key="law.country" :standing="law.standing" :title="countryName(law.country, locale)" brief /></div></Tile>
+      <Tile v-if="laws.length + closedLaws.length > 0" :title="word('law')" :wide="12"><p v-if="closedLaws.length > 0" class="closed"><strong>{{ closedPlaces }}</strong> {{ sentenceOf(closedLaws[0].standing.said, locale) }}</p><div v-if="laws.length > 0" class="laws"><LawCard v-for="law in laws" :key="law.country" :standing="law.standing" :title="countryName(law.country, locale)" brief /></div></Tile>
 
       <FoldedPart :label="word('history')" @toggle="opened = true">
         <CenterRegion :title="word('historyTitle')" :resource="history" :is-empty="(answer) => answer.data.length === 0" :empty="word('noHistory')"><PointRows :analysis="one" :points="history.data.value.data" past /></CenterRegion>
@@ -152,5 +155,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .empty { --shape: clamp(160px, 20vw, 280px); --mark: var(--violet-lit); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); block-size: 100%; margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
 .empty span { flex: 1 1 16rem; max-width: 24ch; }
+.closed { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-3); }
+.closed strong { margin-inline-end: var(--space-2); font-weight: var(--weight-name); color: var(--text); }
 .laws { --box-inset: 0; --box-ground: transparent; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-6); }
 </style>
