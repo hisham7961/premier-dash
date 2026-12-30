@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 168 | 805 | 303 |
+| Ruled paper (`paper`) | 167 | 803 | 302 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 55 | 104 | 57 |
-| Any of the three | 261 | 982 of 3343 | 384 |
+| Any of the three | 260 | 980 of 3343 | 383 |
 
 ## Where mending reaches furthest
 
@@ -164,7 +164,7 @@ And 1 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:dashboard`: paper ×3, flow ×3; first components/MetricNotes.vue:58
+- `web:dashboard`: paper ×2, flow ×3; first components/charts/ChartFrame.vue:131
 - `web:statistics`: paper ×2; first components/AnalysisView.vue:385
 - `web:explorer`: paper ×2; first components/AnalysisView.vue:385
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
@@ -224,7 +224,7 @@ Built of the new parts, and not finished:
 - `web:outlook`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:budgets`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:what-if`: paper ×5, flow ×2; first components/layout/SheetPart.vue:37
-- `web:reorder`: paper ×2; first components/MetricNotes.vue:58
+- `web:reorder`: paper ×1; first components/layout/SheetPart.vue:37
 
 And 2 that wait for their redesign.
 
@@ -247,7 +247,7 @@ Built of the new parts, and not finished:
 - `web:consolidation.group`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:account-kinds`: finding ×1; first pages/AccountKindsPage.vue:184
 - `web:invoice`: paper ×2; first components/records/Sums.vue:56
-- `web:finance`: paper ×4, flow ×2; first components/layout/SheetPart.vue:37
+- `web:finance`: paper ×3, flow ×2; first components/layout/SheetPart.vue:37
 - `web:invoices`: paper ×2; first components/records/Sums.vue:56
 - `dialog:consolidation.chart.changeTitle`: paper ×1; first components/layout/SheetPart.vue:37
 - `dialog:consolidation.chart.removeTitle`: paper ×1; first components/layout/SheetPart.vue:37
@@ -291,7 +291,7 @@ Built of the new parts, and not finished:
 
 Built of the new parts, and not finished:
 
-- `web:sales`: paper ×5; first components/MetricNotes.vue:58
+- `web:sales`: paper ×4; first components/layout/LeadArea.vue:132
 - `web:orders`: paper ×2; first components/records/Sums.vue:56
 - `part:records/OrderRecord`: paper ×2; first components/records/Sums.vue:56
 - `phone:SalesScreen`: paper ×1, flow ×2; first kit/rows.dart:160
@@ -308,13 +308,12 @@ Built of the new parts, and not finished:
 - `phone:CustomersScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 - `phone:CustomerDetailScreen`: paper ×1, flow ×2; first kit/rows.dart:160
 
-## Stock and products (5 of 7 lines)
+## Stock and products (4 of 7 lines)
 
 Built of the new parts, and not finished:
 
 - `web:product`: paper ×3; first components/charts/ChartFrame.vue:131
-- `web:inventory`: paper ×5; first components/MetricNotes.vue:58
-- `web:stock`: paper ×1; first components/MetricNotes.vue:58
+- `web:inventory`: paper ×4; first components/layout/LeadArea.vue:132
 - `phone:InventoryScreen`: paper ×1, flow ×2; first kit/rows.dart:160
 - `phone:StockScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 
@@ -552,7 +551,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (225 of 1289 lines)
+## Between the centers (224 of 1289 lines)
 
 Built of the new parts, and not finished:
 
@@ -643,4 +642,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:495
 
-And 139 that wait for their redesign.
+And 138 that wait for their redesign.
