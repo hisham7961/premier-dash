@@ -51,10 +51,12 @@ const endsOf = (one) => one.datasets.map(({ key, label }) => ({ key, name: say(l
 const byWhom = (name, at) => (name ? word('writtenBy', { name: asWritten(name), day: formatDate(at, locale.value) }) : null);
 const plug = (one) => ({
     key: one.id, name: nameOf(one.names), n: one.version, nth: word('version', { n: one.version }), to: to(`/enterprise/connectors/written/${one.id}`), ends: endsOf(one), because: one.because, by: byWhom(one.written_by, one.written_at),
-    whose: one.is_own ? (one.shared_says ? say(one.shared_says) : one.is_shared ? word('shared') : null) : word('ofAnother'), isWrong: Boolean(one.is_own && one.shared_says),
+    whose: one.is_own ? (one.shared_says ? say(one.shared_says) : one.is_shared ? word('shared') : null) : word('ofAnother'), isWrong: Boolean(one.is_own && one.shared_says), isMine: mayApprove && one.is_own && !one.may.includes('withdraw'),
 });
 const all = computed(() => versions.data.value?.data ?? []);
-const waiting = computed(() => all.value.filter(({ state }) => state === 'waiting').map(plug));
+const waiting = computed(() => all.value.filter(({ state }) => state === 'waiting').map(plug).sort((one, other) => Number(other.isMine) - Number(one.isMine)));
+/** Whoever wrote it may take it back and not decide on it. */
+const isYours = computed(() => waiting.value[0]?.isMine === true);
 const inForce = computed(() => all.value.filter(({ state }) => state === 'in_force').map(plug));
 const earlier = computed(() => all.value.filter(({ state }) => !['waiting', 'in_force'].includes(state)).map((one) => {
     const its = plug(one);
@@ -93,7 +95,7 @@ const begin = () => dialog.ask(async () => {
     <template v-if="mayWrite" #actions><UiButton variant="primary" :loading="dialog.opening.value !== null" @click="begin">{{ word('begin') }}</UiButton></template>
     <ResourceState :resource="versions" :rows="4" page>
       <NothingYet v-if="isFirst" :text="word('never')" :means="mayWrite ? word('says') : `${word('says')} ${word('whoBegins')}`" />
-      <Gripping v-else form="step" stacked :beside-first="isWaiting && mayApprove" :wide="7" :rows="[200, 160]">
+      <Gripping v-else form="step" stacked :beside-first="isYours" :wide="7" :rows="[200, 160]">
         <template #lead="{ grips }">
           <BeingWritten v-if="paperLeads" rank="lead" :resource="writing" :papers="proposals" :note="word('noneInForce')" :grips="grips" />
           <Tile v-else rank="lead" :title="word('inForce')" :wide="12" :grips="grips">
@@ -112,7 +114,7 @@ const begin = () => dialog.ask(async () => {
           </Tile>
         </template>
         <template v-if="isWaiting || (showsWriting && !paperLeads)" #beside="{ grips }">
-          <Tile v-if="isWaiting" v-bind="onSignal(mayApprove)" :title="word(mayApprove ? 'waitsForYou' : 'waiting')" :wide="12" :grips="grips">
+          <Tile v-if="isWaiting" v-bind="onSignal(isYours)" :title="word(isYours ? 'waitsForYou' : 'waiting')" :wide="12" :grips="grips">
             <h3 class="first"><bdi>{{ waiting[0].name }}</bdi></h3>
             <p class="says"><bdi v-if="waiting[0].because" dir="auto"><q>{{ waiting[0].because }}</q></bdi></p>
             <p class="says">{{ isolateFigures(waiting[0].nth) }}<template v-if="waiting[0].by"><br>{{ isolateFigures(waiting[0].by) }}</template></p>

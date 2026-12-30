@@ -108,9 +108,10 @@ test('proposed lines are taken on by a person, and a step is kept with what has 
         [`PUT ${at}/proposals/5/steps/fields`]: ({ body }) => { sent.push({ ...body, part: JSON.parse(body.part) }); return { data: proposal({ lines: [], lock_version: 6 }) }; },
     }));
     const text = read(page);
-    for (const words of ['Orders: Amount', '["sum","money"]', 'sum: the whole', 'Questions that change something: 3', 'There is nothing at this address.', 'How fast it may be asked is not told.', 'About system']) assert.ok(text.includes(words), words);
+    for (const words of ['Orders: Amount', '["sum","money"]', 'sum: the whole', 'Questions that change something: 3', 'There is nothing at this address.', 'How fast it may be asked is not told.', 'One proposed line waits for you']) assert.ok(text.includes(words), words);
     await page.fill('All of them', true);
     await page.click('Take these on');
+    assert.ok(read(page).includes('About system'), 'with no line left to look at, a step is in hand');
     await page.click('Step fields');
     await page.fill('Place of State', 'status');
     await page.fire(page.all('form')[0], 'submit');
@@ -136,7 +137,8 @@ test('an example shows its first rows and what is refused, and nothing of a pers
 test('in Arabic every page is in Arabic, and no figure drifts', async () => {
     const pages = [
         ['/enterprise/connectors/written/3?entity=7', { [`${at}/versions/3`]: { data: whole2({ may: ['withdraw'] }) } }, ['متجر مخترع، النسخة 2', 'سحب']],
-        ['/enterprise/connectors/writing/5?entity=7', writing(), ['أسطر مقترحة', 'حفظ الخطوة', 'جرّبه', 'تسليم للاعتماد']],
+        ['/enterprise/connectors/writing/5?entity=7', writing(), ['أسطر مقترحة', 'جرّبه', 'تسليم للاعتماد']],
+        ['/enterprise/connectors/writing/5?entity=7', writing({ lines: [], waiting: 0 }), ['حفظ الخطوة', 'لا ينقص شيء', 'جاهز للتسليم']],
     ];
 
     for (const [path, answers, words] of pages) {
