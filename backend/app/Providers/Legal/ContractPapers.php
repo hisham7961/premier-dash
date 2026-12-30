@@ -179,22 +179,27 @@ final readonly class ContractPapers implements KeepsDraftPapers
         )), $languages));
         $columns = count($languages);
         $title = e((string) $text->title);
+        $letters = view('paper.letters')->render();
 
         return <<<HTML
             <!DOCTYPE html><html><head><meta charset="utf-8"><title>{$title}</title><style>
+            {$letters}
             @page{size:A4;margin:18mm 16mm 24mm}
-            html,body{margin:0;font-family:"Noto Sans Arabic","DejaVu Sans",sans-serif;font-size:10pt;line-height:1.6;color:#1a1a1a}
-            header,.clause{display:grid;grid-template-columns:repeat({$columns},minmax(0,1fr));column-gap:9mm;align-items:start}
-            header{padding-bottom:6mm;margin-bottom:6mm;border-bottom:.4pt solid #999}
-            h1{font-size:16pt;line-height:1.35;margin:1mm 0 2mm}
-            h2{font-size:10.5pt;margin:0 0 1mm;break-after:avoid}
-            p{margin:0}
-            .clause{margin-bottom:5mm}
+            body{font-size:10pt;line-height:1.6}
+            header,.clause{display:grid;grid-template-columns:repeat({$columns},minmax(0,1fr));column-gap:10mm;align-items:start}
+            header{margin-bottom:12mm}
+            h1{font-size:21pt;font-weight:700;line-height:1.3;margin:2mm 0 2.5mm;text-wrap:balance}
+            header p{font-size:11pt}
+            header .note{font-size:9pt}
+            h2{font-size:11.5pt;font-weight:600;line-height:1.45;margin:0 0 1.2mm;break-after:avoid}
+            h2 bdi{font-weight:400;color:var(--ink-3)}
+            .clause{margin-bottom:7mm}
             .words{white-space:pre-line;overflow-wrap:anywhere;orphans:3;widows:3}
-            .note{font-size:8.5pt;color:#555;margin-top:1mm}
-            .open{margin-top:8mm;padding-top:5mm;border-top:.4pt solid #999;break-inside:avoid}
-            mark{background:none;color:inherit;border-bottom:.8pt dotted #333}
-            [dir=rtl]{line-height:1.8}
+            .note{font-size:8.5pt;color:var(--ink-2);margin-top:1mm}
+            /* What nobody has settled yet is framed as what is not known. */
+            .open{margin-top:10mm;padding:5mm 6mm;border:.7pt dashed var(--ink-3);border-radius:3mm;break-inside:avoid}
+            mark{background:none;color:inherit;border-bottom:.8pt dotted var(--ink)}
+            [dir=rtl]{line-height:1.85}
             </style></head><body><header>{$front}</header>{$body}</body></html>
             HTML;
     }
@@ -208,16 +213,17 @@ final readonly class ContractPapers implements KeepsDraftPapers
             'version' => (string) $version->version,
             'day' => PeriodName::day($on, $in),
         ]))), [ContractVocabulary::ARABIC, ContractVocabulary::ENGLISH]));
+        $letters = view('paper.letters')->render();
         $across = e(self::word('draft', ContractVocabulary::ARABIC)).'<br>'.e(self::word('draft', ContractVocabulary::ENGLISH));
 
         return <<<HTML
             <!DOCTYPE html><html><head><meta charset="utf-8"><style>
             @page{size:{$side}pt {$side}pt;margin:0}
-            html,body{margin:0;font-family:"Noto Sans Arabic","DejaVu Sans",sans-serif}
+            {$letters}
             section{width:{$side}pt;height:{$side}pt;position:relative;overflow:hidden;break-after:page}
             section:last-child{break-after:auto}
             .foot{position:absolute;left:0;right:0;bottom:0;padding:5pt 18pt;font-size:10pt;line-height:1.4;color:#333;background:rgba(255,255,255,.75)}
-            .across{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-32deg);font-size:96pt;line-height:1.25;color:rgba(60,60,60,.11);text-align:center}
+            .across{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-32deg);font-size:96pt;font-weight:700;line-height:1.25;color:rgba(60,60,60,.11);text-align:center}
             </style></head><body>
             <section><div class="foot">{$foot}</div></section>
             <section><div class="across"><div>{$across}</div></div></section>
