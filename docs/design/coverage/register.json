@@ -1835,7 +1835,7 @@
 {"id":"part:accounts/KindLead","kind":"part","name":"KindLead","file":"components/accounts/KindLead.vue","center":"finance","within":"web:account-kinds","on":["account-kinds"]},
 {"id":"part:assistant/EarlierTalks","kind":"part","name":"EarlierTalks","file":"components/assistant/EarlierTalks.vue","center":"assistant","within":"web:assistant","on":["assistant"]},
 {"id":"part:assistant/FilesAsked","kind":"part","name":"FilesAsked","file":"components/assistant/FilesAsked.vue","center":"assistant","within":"web:assistant","why":"no press led to it","met":false,"on":["assistant"]},
-{"id":"part:assistant/QuestionStreams","kind":"part","name":"QuestionStreams","file":"components/assistant/QuestionStreams.vue","center":"assistant","within":"web:assistant","why":"no press led to it","met":false,"on":["assistant"]},
+{"id":"part:assistant/QuestionStreams","kind":"part","name":"QuestionStreams","file":"components/assistant/QuestionStreams.vue","center":"shared","why":"no press led to it","met":false,"on":["legal.workspace","assistant"]},
 {"id":"part:assistant/SourcesRead","kind":"part","name":"SourcesRead","file":"components/assistant/SourcesRead.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":8},
 {"id":"part:assistant/ThinkingStream","kind":"part","name":"ThinkingStream","file":"components/assistant/ThinkingStream.vue","center":"assistant","within":"web:assistant","why":"no press led to it","met":false,"on":["assistant"]},
 {"id":"part:builder/KindSketch","kind":"part","name":"KindSketch","file":"components/builder/KindSketch.vue","center":"dashboard","within":"web:dashboards","why":"no press led to it","met":false,"on":["dashboards"]},
