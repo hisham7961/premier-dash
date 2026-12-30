@@ -4,18 +4,18 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 192 | 815 | 343 |
-| A flow in bands (`flow`) | 43 | 1341 | 635 |
+| Ruled paper (`paper`) | 192 | 819 | 348 |
+| A flow in bands (`flow`) | 43 | 1343 | 637 |
 | A heading that states the finding (`finding`) | 67 | 120 | 74 |
-| Any of the three | 302 | 1605 of 3501 | 688 |
+| Any of the three | 302 | 1608 of 3503 | 693 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1059 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (260 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (262 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (262 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (164 lines)
 - paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -27,13 +27,13 @@ A place in a shared part goes from every surface at once.
 - paper, `components/AnswerTurn.vue:498`: .block-table--wide tr + tr has a line of its own (38 lines)
 - paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (38 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
+- paper, `kit/rows.dart:147`: a line between one row and the next (34 lines)
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (30 lines)
 - flow, `components/Threads.vue:51`: a shape with edges that curve (28 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - paper, `components/workforce/plan/MissingPart.vue:74`: .gaps li has a line of its own (27 lines)
 - paper, `components/strategy/rivals/MatchRows.vue:68`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
-- paper, `kit/rows.dart:147`: a line between one row and the next (26 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
 - paper, `components/workforce/plan/PlanCourse.vue:31`: .course__wave + .course__wave::before has a line of its own (24 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (24 lines)
@@ -98,8 +98,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/brand.dart:92`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (260 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (262 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (262 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:413`: a shape with edges that curve (1 lines)
@@ -620,7 +620,7 @@ Built of the new parts, and not finished:
 
 And 137 that wait for their redesign.
 
-## AI workforce and virtual office (126 of 250 lines)
+## AI workforce and virtual office (129 of 252 lines)
 
 Built of the new parts, and not finished:
 
@@ -663,8 +663,13 @@ Built of the new parts, and not finished:
 - `web:workforce.rooms`: paper ×2, flow ×1; first components/workforce/arrange/ModesPart.vue:64
 - `web:workforce.approvals`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `web:workforce.trail`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
+- `phone:AcademyScreen`: paper ×2, flow ×2; first kit/rows.dart:147
+- `phone:ExercisesScreen`: paper ×2; first screens/legal/searched_list.dart:678
+- `phone:LearnerScreen`: paper ×2, flow ×2; first kit/rows.dart:147
+- `phonepart:AddedByOffice`: paper ×1; first kit/rows.dart:147
+- `phonepart:BooksCard`: paper ×1; first kit/rows.dart:147
 
-And 87 that wait for their redesign.
+And 85 that wait for their redesign.
 
 ## Enterprise center (V7) (107 of 232 lines)
 

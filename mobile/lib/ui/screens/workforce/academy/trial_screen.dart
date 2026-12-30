@@ -154,7 +154,7 @@ class TrialScreen extends StatelessWidget {
           ),
         if (!isOn && right.isNotEmpty)
           RowsCard(
-            title: academyMany(strings, 'trial.rightOnes', right.length),
+            title: academySay(strings, 'trial.rightTitle'),
             rows: [for (final answer in right) _Answer(answer)],
             most: 5,
           ),
