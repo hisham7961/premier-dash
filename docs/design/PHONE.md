@@ -41,6 +41,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 | `FindPick` | searching a register from that line: the term in sight, the field in a sheet with the keyboard up | `FindPick(term: q, says: 'Name or number', onFind: find)` |
 | `MoreRows` | the last row: the next page in the shape of the rows it will be, what went wrong, the press that asks again | `MoreRows(isReading: true)` |
 | `ToTop` | back to the first row, under the thumb, once the reader is well inside a long register | `ToTop(isShown: deep, onPressed: up)` |
+| `CenterNav(purpose:)`, `AreaSwitch(about:)`, `WaysList(about:)` | what a page of a centre is for: one sentence, the one the web keeps behind its mark. It stands under the name of the page in the sheet of all pages, and is heard with the button that opens it; whoever has one page alone reads it under the row. A page does not begin with it. Which sentence belongs to which page stands in `ui/screens/center/purposes.dart` | `purpose: purposeOf(strings, page, under: page)` |
 
 ## What leads
 

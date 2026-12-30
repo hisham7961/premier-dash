@@ -4,7 +4,7 @@
 
 Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
 
-## Where it stands (30 December 2026, 22:00 UTC)
+## Where it stands (30 December 2026, 23:30 UTC)
 
 The whole pipeline ran green over `cb296e5b` (run 52623336772, all fifteen jobs) and, as a milestone, over `ef80424a` (run
 52657638921: two small things it named are put right and proven since). Nothing is in `main` and nothing is deployed.
@@ -35,10 +35,9 @@ a page") and `BRIEF.md`:
 |---|---|---|
 | foundation (frame, drawings, registers, forms, office, phone kit) | | finished; what the judges name for all pages is mended in it as it comes |
 | `dc0` `de0` `df0` `dg0` `dl0` `dl1` `dl2` `dl3` `dl4` `dn1` `dn2` `ds0` `ds1` `dt0` `dw0` `dw1` `ma0` | the first round | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
-| `ds2` markets, partners, the group | 29 | judged twice and mended; being closed |
-| `dp0` what all pages share, papers and letters | | judged and being mended |
-| `ml2` rules, sources and what would happen if, `mw1` the academy and the studio, both in the app | 29 25 | being judged: of `ml2` the first twenty screens, nine are still to be built |
-| `ms0` the front rooms of the strategy in the app | 28 | its last seven screens are being built |
+| `ds2` markets, partners, the group | 29 | judged three times and mended; at its last judge |
+| `dp0` what all pages share, papers and letters | | judged and mended; being closed |
+| `ml2` rules, sources and what would happen if, `mw1` the academy and the studio, `ms0` the front rooms of the strategy, all in the app | 29 25 28 | built; `mw1` has passed its judges and goes to its last mend, `ml2` and `ms0` are being judged |
 | `dw2` costs, quality and memory of the workforce, `dn3` what people write about the connected companies, `ml3` borders and industries in the app | 26 29 30 | being built |
 | `mb0` `mc0` `ml0` `ml1` `ml4` `ms1` `ms2` `mw0` `mw2` `mn0` `mn1` | | not begun; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
 | `rh0` `rl0` `rs0` `rw0` `rn0` `rp0` what is left of each centre once its pieces are closed | | not begun; `LEFT.md` holds the list of each, `pieces/_rest.md` how it is worked; `rh0` and `rl0` can begin |
