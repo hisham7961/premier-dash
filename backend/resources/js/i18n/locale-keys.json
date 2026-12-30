@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35570,
-    "web_count": 32768,
+    "count": 35572,
+    "web_count": 32770,
     "handset_count": 22679,
     "keys": [
         "abc.bandCount",
@@ -33477,6 +33477,7 @@
         "workforce.people.employee.act.suspended",
         "workforce.people.employee.act.testing",
         "workforce.people.employee.act.transfer",
+        "workforce.people.employee.allReady",
         "workforce.people.employee.approvedBy",
         "workforce.people.employee.assistantOf",
         "workforce.people.employee.budget.day",
@@ -33557,6 +33558,7 @@
         "workforce.people.employee.unknown",
         "workforce.people.employee.until",
         "workforce.people.employee.version",
+        "workforce.people.employee.withWhom",
         "workforce.people.employee.work",
         "workforce.people.employee.workAll",
         "workforce.people.employee.workNone",

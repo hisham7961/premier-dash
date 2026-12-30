@@ -41,19 +41,27 @@ const goals = computed(() => (terms.value?.goals ?? []).map((one) => [saidIn(one
     <div class="terms">
       <LevelNote :level="one.level" />
       <p v-if="one.in_force && one.open_version" class="terms__note">{{ isolateFigures(word('openVersion', { n: formatNumber(one.open_version.number) })) }}</p>
-      <FactList :facts="facts" />
-      <template v-for="[name, list] in [['duties', lines(terms.duties)], ['goals', goals]]" :key="name">
+      <div class="terms__two">
+        <dl class="figures"><div v-for="fact in facts.filter((one) => !one.sentence)" :key="fact.key"><dt>{{ fact.label }}</dt><dd>{{ isolateFigures(fact.value) }}</dd></div></dl>
+        <FactList :facts="facts.filter((one) => one.sentence)" />
+      </div>
+      <div class="terms__two"><template v-for="[name, list] in [['duties', lines(terms.duties)], ['goals', goals]]" :key="name">
         <section v-if="list.length > 0"><h3>{{ word(name) }}</h3><ul><li v-for="line in list" :key="line"><bdi>{{ isolateFigures(line) }}</bdi></li></ul></section>
-      </template>
+      </template></div>
       <OpenableLink class="way" to="/workforce/governance">{{ word('governance') }}</OpenableLink>
     </div>
   </WorkforceRegion>
 </template>
 
 <style scoped>
-.terms { display: grid; gap: var(--space-3); }
-.terms h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.terms { display: grid; gap: var(--space-5); container-type: inline-size; }
+.terms__two { display: grid; gap: var(--space-5); align-items: start; }
+@container (min-width: 700px) { .terms__two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--space-4); margin: 0; }
+.figures dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.figures dd { margin: 0; font-size: var(--type-5); line-height: 1.3; font-weight: var(--weight-figure); }
+.terms h3 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .terms ul { margin: 0; list-style: disc; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .terms__note { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.way { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 </style>

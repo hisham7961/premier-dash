@@ -39,7 +39,7 @@ export default {
         shared: 'Works in several offices. Its place, work and memory are each office’s own.', assistantOf: 'Assistant of', heldBack: 'Not at work today',
         duties: 'What it does', goals: 'What it is measured by',
         work: 'Work in hand', workNone: 'Nothing is in its hands.', workAll: 'All its work', results: 'Results', resultsNone: 'No result yet.', resultsAll: 'All its results', closedWork: 'Not open to you',
-        skills: 'Skills', skillsNone: 'It has no skills yet.', ready: 'Ready', notReady: 'Not ready',
+        skills: 'Skills', skillsNone: 'It has no skills yet.', ready: 'Ready', allReady: 'All of them are ready.', withWhom: 'Works with', notReady: 'Not ready',
         limits: 'Level and limits', version: 'Terms', approvedBy: 'Approved by {name} on {day}', openVersion: 'Version {n} is on its way', noTerms: 'No terms hold for it yet, so it does no work.', model: 'Model it works with', models: { none: 'None: fixed steps only', thrifty: 'The least costly that will do', balanced: 'By what each step asks for', careful: 'The most careful there is' }, escalate: 'Turns to',
         limit: { at_once: 'Work at once', depth: 'Levels it may hand down', children: 'Parts of one piece of work', attempts: 'Attempts', seconds: 'Minutes for one run', pages: 'Public pages for one piece', tokens: 'Tokens for one piece' },
         budget: { run: 'Money for one run', day: 'Money a day', month: 'Money a month' }, noMoney: 'It may not spend anything.',
