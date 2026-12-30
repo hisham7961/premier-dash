@@ -23,6 +23,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The four answers are four large choices with what each one does under its name, the reason is asked for under them, and what is about to be let through stands above. It reads the same on a phone, where it comes from below."
     }
   },
   "dialog:legal.law.mark": {
@@ -54,6 +59,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The kinds of question are a list of names with one sentence each, chosen with one press, and the form that follows carries the chosen name as its title. Nothing else is asked at this step."
     }
   },
   "dialog:legal.source.bringOf": {
@@ -912,6 +922,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "What is answered stays readable above the choices, and the fields change with the choice: once, until a day, or refused. The button names the act and not a mere yes."
     }
   },
   "part:legal/guardrails/ChoiceList": {
@@ -923,6 +938,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Two choices in a row and one under the other on a phone, each a name with its meaning. The chosen one has a strong edge and a filled dot, and one that cannot be taken yet says what is missing rather than only fading."
     }
   },
   "part:legal/guardrails/GateLanes": {
@@ -934,6 +954,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Lanes that end alike are held together by one coloured edge with the answer and its policy at the end, so five sentences became three and the one that is refused stands out. Every lane keeps its own Why. On a phone the end stands under its lanes and still belongs to them."
     }
   },
   "part:legal/guardrails/HowReached": {
@@ -945,6 +970,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "First the policy, what it does and what was found as three pairs, then what it asks for beside what was there, then the records that were read. Severity has a column only where a record carries one. Twenty-three records show their first four and open on a press."
     }
   },
   "part:legal/guardrails/OutcomeChip": {
@@ -956,6 +986,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "A small word with its sign for what a policy does, used where a second policy is named beside the one that spoke. In amber with an eye it is told from a refusal without its colour too."
     }
   },
   "part:legal/guardrails/TryPolicy": {
@@ -967,6 +1002,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Three lengths of time and one button; the answer comes as a lane at the gate, the days it looked at, how many operations were done and what each would have met. It was tried on the policy about files, and the hatched bar over all five says it at a glance on a phone as well."
     }
   },
   "part:legal/industries/IndustryTabs": {
@@ -1096,6 +1136,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Today, in this scenario and the difference in three aligned columns, with the note of a line under its name and the last line as the result. The difference is the column the eye ends on, and the notes stay grey beneath the table."
     }
   },
   "part:legal/scenario/ScenarioForm": {
@@ -1107,6 +1152,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "It asks only what this kind of question needs, says in a line what that will be used for, and folds the day of the rules, who may see it and the rate under one sentence that states what they begin with. At 390 the buttons stay in reach while the fields run."
     }
   },
   "part:legal/scenario/TableCell": {
@@ -1118,6 +1168,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "An amount with its currency small beside it, a date, a word or a chip for what is not settled, each kept to the edge its column reads from. What is unknown is grey and small and does not pass for a nought."
     }
   },
   "part:legal/source/BringText": {
@@ -1212,6 +1267,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "One line and one post say four things without a word: it passes, it passes with a mark, it stops at a hatched post, it ends at a solid one. It reads at the height of a row and as the drawing of a whole piece, where the post keeps clear of the sentence above it, and it turns round with the language."
     }
   },
   "part:marks/Seal": {
@@ -1292,6 +1352,11 @@
         "words": "an amount as a length, a span hatched, nothing where there is no figure",
         "looked": "dl2 on two companies, both themes"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "375,950 dinars sold abroad stand on the bar of all sales, so the share is seen at once and home stays pale. Countries are lanes with sold, received and paid drawn against one another, with the count of invoices under each. For an entity without books here every missing figure is named beside one reason instead of a page of empty rows."
     }
   },
   "web:legal.by-country-records": {
@@ -1311,6 +1376,11 @@
         "words": "the records under the day each is of",
         "looked": "dl2 with invoices and payments, 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "A ledger by day: the day once, the other party first, the paper under it, the amount at the end and credit notes marked at their edge. Country and kind are said once under the days and on a row only where it differs. The strip on top is low, with the count and the period, and the way back to the country is one press."
     }
   },
   "web:legal.change": {
@@ -1710,6 +1780,11 @@
         "words": "Who was asked, who let it through, until when and why, with taking it back at the one it belongs to.",
         "looked": "dl2, on a held operation of the invented world; a release that stands and is taken back in the page tests"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The sentence says who held what and why, and the gate under it says the same without words: held at a hatched post, let through in teal, passed with an amber mark. The answer is lime only for somebody who may give it. What was tried and what came of it lie over each other in the whole width of their place, and how it was reached is one sheet with the comparison and the records."
     }
   },
   "web:legal.guardrail-policy": {
@@ -1730,6 +1805,11 @@
         "looked": "dl2, ending opened on policy 2 of the invented world; agreeing, putting in force and going back pressed in the page tests"
       },
       "part:legal/guardrails/PolicyWords": "With one version every word is a fact under its name; with two they stand side by side, and only what would change is lit and marked."
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "A policy in force, one that is only proposed and one that refuses are told apart by the gate alone: solid, hatched, ended. What it says is short pairs of four in a row, and trying it over 90 days answered with a lane and five operations of which all would have waited. Ending it asks for a reason and says what follows."
     }
   },
   "web:legal.guardrail-policy-write": {
@@ -1746,6 +1826,11 @@
     },
     "with": {
       "filter:GuardrailPolicyForm": "How many days back the words are tried on is chosen beside the button that tries them."
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The gate beside the form changes with the choice, so what a policy will do is seen before it is written; choices that need one operation are quiet and say so. The rare conditions are folded under two lines. At 390 the gate comes first and the fields under it. Proposing it repeats its own heading on the button, which is bearable."
     }
   },
   "web:legal.guardrails": {
@@ -1767,6 +1852,11 @@
         "words": "The hold that waited longest and that this reader may answer, on lime beside the gate, with its reason and the one act.",
         "looked": "dl2, as the owner with three holds, in both languages and grounds, at 1440 and 390, its answer opened"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The big number of who waits, then six operations that run at one gate: violet stops at the hatched post with three beads before it, amber passes with a mark, coral ends. The answer stands once at the end of those that share it. With one, three or no holds of the chosen entity both pieces beside each other are filled, at 1440 and at 1920."
     }
   },
   "web:legal.industries": {
@@ -2054,6 +2144,11 @@
         "words": "what was counted large, the time it has run as a lane",
         "looked": "dl2 opened the correction from it"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "One country for an adviser to look at, then the country itself: on amber the answer in large words and that it is no legal opinion, beside it what is on record, four people for 190 days, with time hatched while nobody has confirmed it. An entity with nothing abroad is one black piece whose sentence says that this proves nothing. Recording, correcting and asking for a conclusion were opened; the dialog that records a conclusion was not, for it wants the password again."
     }
   },
   "web:legal.rule": {
@@ -2224,6 +2319,11 @@
         "words": "The tables of what is sold, spent and left, each under the company it is about; what is not known left this part and stands beside the question.",
         "looked": "dl2, on scenarios 3, 4, 7 and 11"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Each kind of question leads with its own answer: 829,560 dirhams of people split into three hatched bars, one duty that would end, beads for duties that apply and that are not settled. Hatching keeps supposed from known throughout, what the rules still ask is the one lime piece, and a role without the right to a figure is told which right it needs. On a phone the currency of a changed figure goes under its amount."
     }
   },
   "web:legal.scenarioCompare": {
@@ -2237,6 +2337,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Four scenarios stand beside each other in English on black, each count with its beads, so the one with fourteen other duties is found without reading. What is the same in all is one sky strip under the table. On a phone each line becomes a small group with the scenarios by name and nothing runs out of the window."
     }
   },
   "web:legal.simulator": {
@@ -2256,6 +2361,11 @@
         "words": "Beads on three threads instead of a column of states: what cannot be worked out is hatched before the draft, the plan is the largest bead at the end.",
         "looked": "dl2, on the list of the invented world with 12 scenarios, pointed at and opened by a bead, in both languages, grounds and at 390"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The threads from draft to plan are read before the table is: two beads at the start, one large at the end, and lime names the one that can move on. On a phone the threads hang and each stage has its number and name in one row. Choosing two builds the bar for comparing at the foot. A reader without the right to act sees the same without the lime."
     }
   },
   "web:legal.source": {
