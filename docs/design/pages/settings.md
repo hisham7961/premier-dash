@@ -40,7 +40,7 @@ these four and in this order.
 | `admin.benchmarks` | Which model answers how well? | What is asked, by kind; then the runs, with the scores of one beside them |
 | `admin.dataQuality` | What is wrong in the data, and which figures does it spoil? | The conditions that need somebody, on the signal |
 | `admin.reconciliation` | Where does Premier say something else than Odoo? | The comparisons that disagree, beside whose books and which days |
-| `admin.accounts` | Which account has nobody classified? | Those accounts, with what they distort |
+| `admin.accounts` | Which account has nobody classified? | How many have a category, over a drawer for each category; the next account waits beside it on the signal |
 | `admin.brands` | Which products belong to no brand? | A shelf for each brand, and one for the products of none |
 | `admin.thresholds` | When does stock count as low, and for what? | The order they are asked in, and how many stand on each level |
 | `admin.audit` | Who did what, and is this log still whole? | What the last reading of the whole log found, in its own sentence |
@@ -68,7 +68,7 @@ A page of the centre leads with one drawing of its own, on the piece that stays 
 | `admin.reconciliation` | Two streams, Odoo and Premier, into one ring, which is hatched until somebody has compared | `access/TwoBooks.vue` |
 | `admin.benchmarks` | A field for each kind of question, as wide as there are questions of it | `access/QuestionField.vue` |
 | `admin.dataQuality` | A bead for each finding, heaped by what it came to; the heap that is pressed is the one read below | `access/FoundHeaps.vue` |
-| `admin.accounts` | A brick with its number for each account, on the category it was put into | `access/AccountBricks.vue` |
+| `admin.accounts` | A drawer for each category or role with its accounts in it, hatched while it is empty | `access/MeaningDrawers.vue` |
 | `admin.errors` | A bar for each kind of legal work against its limit | `legal/work/LegalWorkHealth.vue` |
 | `admin.recoveries`, `admin.recovery` | The hours of a recovery: hatched until the link opens, and now upon it. While nobody waits, the two waits against each other | `recovery/WayBack.vue`, `recovery/WaitGate.vue` |
 | `admin.ai` | A gate for each thing that has to be true before a question can be answered; the stream stops at the first that is shut | `access/WayThrough.vue` |
@@ -101,7 +101,7 @@ The words beside a drawing say what it says; it is not read aloud.
 | `admin.benchmarks` | Runs, models, questions | Three tabs | The runs, the start and the questions under one another |
 | `admin.dataQuality` | What a finding means, what it touches, what to do | On every card | The reading beside the list |
 | `admin.reconciliation` | The periods of a measure | A second table | The reading beside the measures |
-| `admin.accounts` | What a category means | On every account, and a list at the end | Over the accounts it holds; those without an account are folded |
+| `admin.accounts` | What a category means | On every account, and a list at the end | Under the drawers, for the one that is pressed, and over the accounts it holds |
 | `admin.brands` | The number of products of no brand | Under the title | The last shelf, open |
 | `admin.thresholds` | The order of precedence | A paragraph | The order of the rows |
 | `admin.audit` | Subject, address, what changed | Columns | The reading of the entry |

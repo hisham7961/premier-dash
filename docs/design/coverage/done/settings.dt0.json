@@ -21,6 +21,37 @@
       "on": "2026-12-30"
     }
   },
+  "web:admin.accounts": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What does each account mean, and which has nobody said it of?",
+      "leads": "How many accounts have a category, over a drawer for each category with its accounts in it",
+      "why": "Number bricks said which accounts there are and not where they go. Now the categories are drawers, empty ones hatched, and the next account nobody has classified waits on lime: a drawer is pressed, says what it means, and the account goes into it. The roles are drawers of the same kind"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:AccountCategoriesPage.side": {
+        "words": "Expenses, revenues and roles, over the lead",
+        "looked": "dt0: all three opened"
+      },
+      "filter:AccountCategoriesPage": {
+        "words": "In the lime piece where the account belongs, and on every account its category",
+        "looked": "dt0: put an account under rent and saw the drawer fill and the next one come; asked for payroll and saw the question first"
+      },
+      "part:AccountRoleSheet": {
+        "words": "Five of nineteen accounts have a role; ten roles as drawers, the pressed one says what it means and which right opens it",
+        "looked": "dt0: seen ar 1440, en 1280 and en 390; accountRoles.test.mjs holds the choices"
+      },
+      "part:access/MeaningDrawers": {
+        "words": "A drawer for each meaning with the numbers of its accounts, hatched while empty",
+        "looked": "dt0: pressed, filled and seen at both widths in both looks"
+      }
+    }
+  },
   "web:admin.audit": {
     "rethought": {
       "by": "dt0",

@@ -18478,6 +18478,10 @@ export default {
     },
 
     accounts: {
+        haveOne: { expenses: 'of {n} expense accounts have a category', revenues: 'of {n} revenue accounts have a category' },
+        into: 'Where does it belong?',
+        nextOne: 'Take another first',
+        put: 'Put it there',
         whoseItIs: 'Where this is kept',
         moreOfThem: 'and {n} more',
         title: 'Account categories',
@@ -18512,6 +18516,7 @@ export default {
         },
         emptyBody: 'Nothing has been mirrored from this company\u2019s chart of accounts yet.',
         roles: {
+            accounts: 'Accounts and their role',
             named: 'Accounts with a role: {n} of {total}. The checks that need a role leave the others out.',
             none: 'No role',
             of: 'Role of {account}',
