@@ -49,6 +49,7 @@ const hasSteps = computed(() => !isOver.value && (props.order.steps_known > 0 ||
       <SinceWhen v-if="usual?.stage && order.since" :since="order.since" />
       <StateMark :of="order.of ?? 'order'" :state="order.stage" :class="{ 'sr-only': usual?.stage }" />
     </template>
+    <template v-if="$slots.acts" #acts><slot name="acts" /></template>
     <template v-if="$slots.default" #default><slot /></template>
   </OneLine>
 </template>

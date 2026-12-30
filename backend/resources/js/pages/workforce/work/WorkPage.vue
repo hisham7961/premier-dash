@@ -1,16 +1,20 @@
 <script setup>
 /*
- * The work of an office: first what waits for the reader, then what goes on, what is held up and why, what comes
- * next and what was done, or all of it as a list. What the law and the strategy ask for stands among it.
+ * The work of an office: all of it as discs on four lanes by how it stands, and gripping into that what waits for the reader's word; then the
+ * first of each lane, or all of it as a list. What the law and the strategy ask for stands among it.
  *
  * `?to=d12` opens the form with somebody chosen, and `?task=9` with work of another center.
  */
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import Gripping from '../../../components/layout/Gripping.vue';
+import InHand from '../../../components/workforce/work/InHand.vue';
 import GiveWork from '../../../components/workforce/work/GiveWork.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkBoard from '../../../components/workforce/work/WorkBoard.vue';
+import WorkLanes from '../../../components/workforce/work/WorkLanes.vue';
 import WorkList from '../../../components/workforce/work/WorkList.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
@@ -44,6 +48,12 @@ const ways = computed(() => ['board', 'list'].map((value) => ({ value, label: wo
 const now = computed(() => board.data.value?.data ?? null);
 const meta = computed(() => (shown.value === 'list' ? list.meta.value : board.data.value?.meta) ?? null);
 const mayGive = computed(() => meta.value?.may.includes('give') === true);
+/** What the reader does already is no question to them. */
+const ASKS = ['asks_you', 'to_approve', 'to_review'];
+const yours = computed(() => (now.value?.yours ?? []).filter(({ total }) => total > 0));
+const asks = computed(() => yours.value.filter(({ what }) => ASKS.includes(what)));
+const others = computed(() => yours.value.filter(({ what }) => !ASKS.includes(what)));
+const toList = (part) => list.address({ as: 'list', part });
 const isEmpty = (answer) => answer.data.parts.every(({ total }) => total === 0);
 
 useWhileUnderWay(() => shown.value === 'board' && (now.value?.parts.find(({ part }) => part === 'now')?.total ?? 0) > 0, () => board.again(), 15000);
@@ -60,16 +70,18 @@ function close() {
 
 <template>
   <WorkforcePage :title="word('pages.work')" :subtitle="word('subtitle')">
-    <template v-if="mayGive" #actions><UiButton @click="isGiving = true">{{ word('give.open') }}</UiButton></template>
-
-    <WorkforceRegion v-if="shown === 'board'" plain quiet :title="word('yours.title')" :resource="board" :rows="3"><YoursPart :groups="now.yours" /></WorkforceRegion>
-
-    <div class="ways">
+    <template #actions>
       <SegmentedTabs :options="ways" :model-value="shown" :aria-label="word('board.label')" @update:model-value="list.set({ as: $event === 'list' ? 'list' : null, part: null, from: null, who: null, q: null, sort: null })" />
-      <p v-if="shown === 'board' && meta" class="ways__when">{{ isolateFigures(word('board.asOf', { when: formatTime(meta.as_of, locale) })) }}</p>
-    </div>
-    <WorkforceRegion v-if="shown === 'board' && now" plain quiet :title="word('pages.work')" :resource="board" :is-empty="(answer) => !isNarrowed && isEmpty(answer)" :empty="word('board.nothingSays')">
-      <WorkBoard :parts="now.parts" :to-list="(part) => list.address({ as: 'list', part })" />
+      <UiButton v-if="mayGive" :variant="shown === 'board' && asks.length > 0 ? 'secondary' : 'primary'" @click="isGiving = true">{{ word('give.open') }}</UiButton>
+    </template>
+
+    <YoursPart v-if="shown === 'board' && now && isEmpty({ data: now })" :groups="[]" />
+    <WorkforceRegion v-if="shown === 'board'" plain quiet :title="word('pages.work')" :resource="board" :rows="6" :is-empty="(answer) => !isNarrowed && isEmpty(answer)" :empty="word('board.nothingSays')">
+      <Gripping form="step" :reach="220">
+        <template #lead="{ grips }"><Tile rank="lead" :title="word('order.stands')" :period="isolateFigures(word('board.asOf', { when: formatTime(meta.as_of, locale) }))" :grips="grips"><WorkLanes :parts="now.parts" :to-list="toList" /></Tile></template>
+        <template #beside="{ grips }"><YoursPart :groups="asks" :grips="grips" /></template>
+      </Gripping>
+      <WorkBoard :parts="now.parts" :to-list="toList"><InHand v-for="(group, at) in others" :key="group.what" :group="group" :hue="at === 0 ? 'orchid' : 'graphite'" /></WorkBoard>
       <template #empty><UiButton v-if="mayGive" size="sm" @click="isGiving = true">{{ word('give.open') }}</UiButton></template>
     </WorkforceRegion>
     <WorkList v-else-if="shown === 'list'" :list="list" />
@@ -77,8 +89,3 @@ function close() {
     <GiveWork v-if="isGiving" :to="named" :task="task" @close="close" />
   </WorkforcePage>
 </template>
-
-<style scoped>
-.ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.ways__when { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-</style>
