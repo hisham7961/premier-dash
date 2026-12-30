@@ -81,13 +81,13 @@ function use() {
 </script>
 
 <template>
-  <ActDialog :open="open" :title="t('legal.letter.write.addSource')" :action="t('legal.letter.write.use')" :disabled="!ready" @close="emit('close')" @done="use">
+  <ActDialog :open="open" :title="t('legal.letter.write.addSource')" :action="t('legal.letter.write.use')" :missing="!ready" @close="emit('close')" @done="use">
     <ResourceState :resource="sources" :rows="2">
       <UiField :label="t('legal.letter.write.sourceKind')" :for-id="`${id}-kind`">
         <UiSelect :id="`${id}-kind`" v-model="kind" :options="kinds" />
       </UiField>
       <template v-if="kind === 'document'">
-        <UiField :label="t('legal.letter.write.document')" :for-id="`${id}-document`">
+        <UiField :label="t('legal.letter.write.document')" :for-id="`${id}-document`" required>
           <UiSelect :id="`${id}-document`" v-model="document" :placeholder="t('legal.document.choice.choose')" :options="papers" />
         </UiField>
         <UiField v-if="passages.length > 0" :label="t('legal.letter.write.passages')" :for-id="`${id}-passage`">
@@ -99,7 +99,7 @@ function use() {
       </template>
       <template v-else-if="kind === 'rule'">
         <p v-if="rules.length === 0" class="none">{{ t('legal.letter.write.noRules') }}</p>
-        <UiField v-else :label="t('legal.letter.write.rule')" :for-id="`${id}-rule`">
+        <UiField v-else :label="t('legal.letter.write.rule')" :for-id="`${id}-rule`" required>
           <UiSelect :id="`${id}-rule`" v-model="rule" :placeholder="t('legal.frame.choose')" :options="rules" />
         </UiField>
       </template>

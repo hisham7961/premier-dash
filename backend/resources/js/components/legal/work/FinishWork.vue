@@ -68,9 +68,9 @@ async function finish() {
 </script>
 
 <template>
-  <ActDialog :open="open" :title="title" :action="action" :body="body" :busy="busy" :refusals="refusals" :disabled="!ready" @close="emit('close')" @done="finish">
+  <ActDialog :open="open" :title="title" :action="action" :body="body" :busy="busy" :refusals="refusals" :missing="!ready" @close="emit('close')" @done="finish">
     <slot />
-    <UiField :label="t('legal.inbox.doneNote')" :for-id="`${id}-note`">
+    <UiField :label="t('legal.inbox.doneNote')" :for-id="`${id}-note`" :required="needed && !shown">
       <UiTextArea :id="`${id}-note`" v-model="note" />
     </UiField>
     <template v-if="entity !== null">

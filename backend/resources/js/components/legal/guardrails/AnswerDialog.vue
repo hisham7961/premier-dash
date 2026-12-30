@@ -88,7 +88,7 @@ async function send() {
     :title="t('legal.guardrail.answerTitle')"
     :action="t(`legal.guardrail.answers.${choice ?? 'none'}.act`)"
     :danger="choice === 'refuse'"
-    :disabled="!ready"
+    :missing="!ready"
     :busy="busy"
     :refusals="refusals"
     @close="emit('close')"

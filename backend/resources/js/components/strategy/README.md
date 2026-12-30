@@ -83,7 +83,7 @@ They were made for one page and serve any that has the same question.
 | `ScatterPlot` | `points, across, up, groups` (three at most), `label, height` | Two measures of the same things. It brings its own list |
 | `StepMatrix` | `entries, across, up, across-steps, up-steps` | Likelihood against effect and the like. It brings its own list |
 
-`TrendChart`, `ForecastChart`, `BarList` and `WaterfallChart` of `components/` serve for time, an expectation,
+`TrendChart`, `ForecastChart`, `charts/Bars` and `WaterfallChart` of `components/` serve for time, an expectation,
 a ranking and a change taken apart.
 
 ## Said once

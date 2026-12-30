@@ -3,9 +3,12 @@
  * A box with its name over it and what is said of it under it: how it is filled in, or why it was not taken. `changed` marks a box
  * whose words are not saved yet. Every form tells its troubles in this one way.
  */
+import { computed, ref } from 'vue';
 import UiIcon from './UiIcon.vue';
 import { isolateFigures } from './figureText.js';
 import { sayFieldLabel } from '../composables/useFieldLabel.js';
+import { useI18n } from '../i18n/index.js';
+import { useAskedFor } from '../composables/useAskedFor.js';
 
 const props = defineProps({
     label: { type: String, required: true },
@@ -17,16 +20,21 @@ const props = defineProps({
 });
 
 const labelId = sayFieldLabel(props.forId !== null);
+const { t } = useI18n();
+const box = ref(null);
+/** Asked for by the dialog around it, until something is written. */
+const { isAsked } = useAskedFor(box, () => props.required);
+const wrong = computed(() => props.error ?? (isAsked.value ? t('legal.compliance.form.needed') : null));
 </script>
 
 <template>
-    <div class="field" :class="{ 'field--wrong': error, 'field--changed': changed }">
+    <div ref="box" class="field" :class="{ 'field--wrong': wrong, 'field--changed': changed }" @input="isAsked = false" @change="isAsked = false">
         <label :id="labelId" class="t-label field__label" :for="forId">
             {{ label }}
             <span v-if="required" aria-hidden="true" class="field__required">*</span>
         </label>
         <slot />
-        <p v-if="error" class="t-body-sm field__error" role="alert"><UiIcon name="alert" :size="15" class="field__sign" /><span>{{ error }}</span></p>
+        <p v-if="wrong" class="t-body-sm field__error" role="alert"><UiIcon name="alert" :size="15" class="field__sign" /><span>{{ wrong }}</span></p>
         <p v-else-if="hint" class="t-body-sm field__hint">{{ isolateFigures(hint) }}</p>
     </div>
 </template>

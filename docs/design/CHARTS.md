@@ -224,8 +224,8 @@ is told by pointing and read out. A figure that would touch its neighbour gives 
 
 `ChartFrame` alone holds a drawing the kit does not have; `Plot` in it gives the axis, the names below and the figure over the chosen place.
 
-The charts of before (`TrendChart`, `AnalysisChart`, `ForecastChart`, `WaterfallChart`, `CalendarHeatmap`, `BarList`, `RankingPanel`,
-`Sparkline`, `StepGraph`, `CourseChart`, `ScatterPlot`) take what they took and are drawn by these. New pages take these.
+The charts of before (`TrendChart`, `AnalysisChart`, `ForecastChart`, `WaterfallChart`, `CalendarHeatmap`, `RankingPanel`,
+`StepGraph`, `CourseChart`, `ScatterPlot`) take what they took and are drawn by these. New pages take these.
 
 ## Movement
 

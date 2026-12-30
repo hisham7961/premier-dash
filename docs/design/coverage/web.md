@@ -6,26 +6,26 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
 | Rows of tabs | 90 | 30 | 65 | 0 |
-| Dialogs and forms over a page | 712 | 0 | 340 | 1 |
-| Questions before an act | 154 | 9 | 82 | 0 |
+| Dialogs and forms over a page | 713 | 0 | 341 | 1 |
+| Questions before an act | 152 | 9 | 80 | 0 |
 | Forms in a page | 57 | 22 | 36 | 4 |
 | Filters and searches | 141 | 46 | 105 | 0 |
 | Side panels | 39 | 0 | 32 | 0 |
 | Steps and wizards | 34 | 0 | 18 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
 | Pages of an error | 1 | 0 | 1 | 1 |
-| Files made by an act | 37 | 0 | 37 | 3 |
+| Files made by an act | 36 | 0 | 36 | 3 |
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 245 | 130 | 0 |
 | Phone pickers | 0 | 7 | 5 | 0 |
-| Parts | 1645 | 935 | 1776 | 5 |
+| Parts | 1647 | 935 | 1778 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
-| Drawings | 15 | 10 | 23 | 0 |
-| All | 3422 | 1759 | 3590 | 41 |
+| Drawings | 13 | 10 | 21 | 0 |
+| All | 3420 | 1759 | 3588 | 41 |
 
-7 that the release before had and this one has not.
+8 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
@@ -42,10 +42,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
 | Legal and compliance (`legal`) | 579 | 293 | 765 | 814 |
 | Strategy (`strategy`) | 77 | 134 | 173 | 322 |
-| AI workforce and virtual office (`workforce`) | 73 | 114 | 168 | 267 |
+| AI workforce and virtual office (`workforce`) | 72 | 114 | 168 | 267 |
 | Enterprise center (V7) (`enterprise`) | 218 | 72 | 148 | 238 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 463 | 3 | 963 | 1430 |
+| Between the centers (`shared`) | 462 | 3 | 963 | 1429 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -808,12 +808,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `file:LegalCorrespondence.evidence` | file | `/api/v1/legal/entities/{entity}/correspondence/{correspondence}/evidence/{document}/download` |  |
 | ····j | `file:LegalDocument.download` | file | `/api/v1/legal/entities/{entity}/documents/{document}/download` |  |
 | ····j | `file:LegalTransferPricing.export` | file | `/api/v1/legal/entities/{entity}/transfer-pricing/{workpaper}/export` |  |
-| ····· | `file:FilingDocument.download` | file | `/api/v1/legal/filings/documents/{document}/download` |  |
+| rs··· | `file:FilingDocument.download` | file | `/api/v1/legal/filings/documents/{document}/download` |  |
 | ····j | `file:PackVersion.file` | file | `/api/v1/legal/packs/{pack}/versions/{version}/file` |  |
 | ····j | `file:AdviserPortal.download` | file | `/api/v1/legal/portal/entities/{entity}/documents/{document}/download` |  |
 | ····j | `file:AdviserAssigned.report` | file | `/api/v1/legal/portal/entities/{entity}/reports/{report}/file` |  |
-| ····j | `file:AdviserPortal.reviewFile` | file | `/api/v1/legal/portal/entities/{entity}/reviews/{review}/file` |  |
-| ····j | `file:AdviserAssigned.take` | file | `/api/v1/legal/portal/entities/{entity}/rooms/{room}/documents/{paper}/copy` |  |
+| rs··j | `file:AdviserPortal.reviewFile` | file | `/api/v1/legal/portal/entities/{entity}/reviews/{review}/file` |  |
+| rs··j | `file:AdviserAssigned.take` | file | `/api/v1/legal/portal/entities/{entity}/rooms/{room}/documents/{paper}/copy` |  |
 | ····j | `file:LegalTaxWorking.workpaper` | file | `/api/v1/legal/tax-workings/{working}/workpaper` |  |
 
 ## Strategy (77 lines, 0 surfaces within them)
@@ -896,7 +896,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `file:Paper.export` | file | `/api/v1/strategy/companies/{entity}/opportunities/papers/{paper}/versions/{version}/export` |  |
 | rs··j | `file:Channel.exports` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
 | rs··j | `file:Channel.bring` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
-| ····· | `file:Portfolio.export` | file | `/api/v1/strategy/group/export` |  |
+| rs··· | `file:Portfolio.export` | file | `/api/v1/strategy/group/export` |  |
 
 ## AI workforce and virtual office (73 lines, 0 surfaces within them)
 
@@ -970,11 +970,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:workforce.governance` | T3 Register | `/workforce/governance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.emergency` | T4 Work queue | `/workforce/emergency` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.trail` | T12 Calendar and timeline | `/workforce/trail` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.quality` | T2 Analysis | `/workforce/quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.quality` | T2 Analysis | `/workforce/quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.performance` | T2 Analysis | `/workforce/performance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `file:RoomSets.copy` | file | `/api/v1/workforce/offices/{office}/room-sets/{set}/copy` |  |
+| ····· | `file:RoomSets.copy` | gone | backend/app/Http/Controllers/Api/V1/Workforce/Provision/RoomSetsController.php |  |
 
 ## Enterprise center (V7) (106 lines, 179 surfaces within them)
 
@@ -1255,7 +1255,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (463 lines, 0 surfaces within them)
+## Between the centers (462 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1311,6 +1311,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ·s·k· | `tabs:MessagesPage.box@MessagesPage` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
 | ·s·k· | `tabs:MessagesPage.box@MessagesPage~2` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
 | rs·kj | `tabs:WorkPage.shown` | tabs | pages/workforce/work/WorkPage.vue, on 3 pages |  |
+| ····· | `dialog:app.leaving.title` | dialog | components/LeaveSheet.vue, not reached: it is no part of a page |  |
 | ····j | `dialog:reauth.title` | dialog | components/ReauthDialog.vue |  |
 | ····j | `dialog:CenterNavSheet` | dialog | components/center/CenterNavSheet.vue |  |
 | rs·kj | `dialog:CenterSwitch` | dialog | components/center/CenterSwitch.vue, on 3 pages |  |
@@ -1585,8 +1586,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:workforce.studio.templates.title` | question | pages/workforce/studio/TemplatePage.vue, on 3 pages |  |
 | rs··j | `dialog:workforce.studio.templates.make` | dialog | pages/workforce/studio/TemplatesPage.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.work.result.file.title` | dialog | pages/workforce/work/ResultPage.vue, on 3 pages |  |
-| ····· | `question:legal.letter.write.leave@UiModal` | question | components/UiModal.vue, on 424 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `question:legal.letter.write.leave@useUnsaved` | question | composables/useUnsaved.js, on 16 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `panel:AnswerTurn` | panel | components/AnswerTurn.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
 | ····j | `form:AskPanel` | form | components/AskPanel.vue |  |
 | ····j | `panel:AskPanel` | panel | components/AskPanel.vue |  |
@@ -1598,11 +1597,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `filter:TablePager` | filter | components/TablePager.vue, on 145 pages |  |
 | ····j | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····j | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
-| ····j | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
-| ····j | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
+| ·s··j | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
+| ·s··j | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | rs··j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
 | ····j | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
-| ·s··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 246 pages |  |
+| ·s··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 245 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages |  |
 | ····j | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
@@ -1615,7 +1614,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
 | rs·k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
-| ····j | `steps:Stations` | steps | components/marks/Stations.vue, on 20 pages |  |
+| ·s··j | `steps:Stations` | steps | components/marks/Stations.vue, on 20 pages |  |
 | ····· | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
 | ····· | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |
 | rs·kj | `filter:DecisionList` | filter | components/strategy/board/DecisionList.vue, on 2 pages |  |

@@ -11,16 +11,20 @@ export const tabShown = ref(null);
 /** Whoever names the window now. A state on a page stands over its heading and gives the name back when it goes. */
 const naming = [];
 
+/** The page that is open, by the first of its names. */
+export const pageName = () => naming.at(-1)?.first ?? null;
+
 /** @param {() => Array<?string>} parts what the page is called, the nearest first */
 export function useWindowName(parts) {
     const { t, locale } = useI18n();
     if (typeof document === 'undefined') return;
 
-    const mine = { said: '' };
+    const mine = { said: '', first: null };
     naming.push(mine);
     watchEffect(() => {
         // Some of them are sentences, and in a row of names their stop stands before the comma.
         const said = new Set([...parts(), t('app.name')].filter(Boolean).map((one) => one.replace(/\.$/, '')));
+        mine.first = [...said][0];
         mine.said = [...said].join(locale.value === 'ar' ? '، ' : ', ');
         document.title = naming.at(-1).said;
     });

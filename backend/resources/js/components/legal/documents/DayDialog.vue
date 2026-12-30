@@ -23,9 +23,9 @@ watch(() => props.open, (open) => { if (open) chosen.value = props.day ?? ''; },
 </script>
 
 <template>
-  <ActDialog :open="open" :title="title" :action="action" :body="body" size="sm" :busy="busy" :refusals="refusals" :disabled="!chosen" @close="emit('close')" @done="emit('chosen', chosen)">
+  <ActDialog :open="open" :title="title" :action="action" :body="body" size="sm" :busy="busy" :refusals="refusals" :missing="!chosen" @close="emit('close')" @done="emit('chosen', chosen)">
     <slot />
-    <UiField :label="label" for-id="chosen-day">
+    <UiField :label="label" for-id="chosen-day" required>
       <UiInput id="chosen-day" v-model="chosen" type="date" />
     </UiField>
   </ActDialog>
