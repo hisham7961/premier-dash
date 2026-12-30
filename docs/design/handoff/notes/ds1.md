@@ -115,5 +115,5 @@ Proofs RUN 52646936644 and RUN 52648727519 have come (parts strategy-a5a41189 an
   the course of an outlook stands under it (`rivals/EffectRecord`); a single outcome is told large (`board/CameOf`); what speaks against all finds of a group is said
   at its head (`look/FindsPage`); the lime tile of a site and of the advice carries the name of the matter (`presence/WorstFinding`, `presence/AdviceList`).
 - Every dialog, tab, filter and part of the centre that this piece holds has its words in `done/shared.ds1.json`; the changed ones wait for a judge.
-- `{words}` in the hint for a public list is meant: an open search has exactly that in its address (`ListDesk`). The marks round Arabic words are those of the house (`app.css`).
+- The hint for a public list says in words how the place of the words is marked in the address of an open search. The marks round Arabic words are those of the house (`app.css`).
 - Reasons for what the proofs name are in `known/strategy.ds1.json`.
