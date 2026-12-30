@@ -269,7 +269,7 @@ class _Place extends StatelessWidget {
                 if (desk.opens('obligations')) ('legal.place.toCalendar', LegalModule.calendar),
               ])
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.five),
+                  padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
                   child: EntryRow(
                     name: strings(words),
                     goesOn: true,
@@ -650,11 +650,6 @@ class _Place extends StatelessWidget {
         ),
     ];
   }
-}
-
-extension on String {
-  /// Nothing where there is nothing to say.
-  String? get ifAny => isEmpty ? null : this;
 }
 
 /// The law of the place by subject, each opening on its rules in force. What nearly all subjects share is said once.
