@@ -142,3 +142,4 @@ Every line of `mine.mjs dw0` that is not of `dw2` (costs, quality, memory, proje
 **What moved, for the comparison.** Projects: "Why here" stands on the first alone, the other rows keep the reason without the label; that it waits for a person is its mark and its word. Performance: "Open the details" is the name of the employee on a desk and stands in the opened row at 390; the tasks of an employee stand in On their tables now; what cannot be said is under What cannot be said yet, by name; the sentence about what is measured stands at the foot.
 **Look at** `/workforce/projects`, `?state=over`, `?state=to_decide`, `?q=zzzz`; `/workforce/performance`, `?days=30`.
 **Not come to.** `memory`, `publicKnowledge` (build of before, `dw2`), `quality.item` (long), the lines of `office` after the plate of a room.
+- Proof of `projects` and `performance`: the last line of dw0 in `tmp/design/proofs.txt`.
