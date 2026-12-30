@@ -174,7 +174,11 @@ class RecoveryCodes extends StatelessWidget {
       child: Wrap(
         spacing: 24,
         runSpacing: 6,
+        // The codes run left to right and stand where the reader begins.
         textDirection: TextDirection.ltr,
+        alignment: Directionality.of(context) == TextDirection.rtl
+            ? WrapAlignment.end
+            : WrapAlignment.start,
         children: [for (final one in codes) Letters(one)],
       ),
     );
@@ -271,6 +275,7 @@ class Letters extends StatelessWidget {
   Widget build(BuildContext context) => SelectableText(
     letters,
     textDirection: TextDirection.ltr,
+    textAlign: readersEdge(context),
     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
       height: 1.5,
       fontFeatures: const [FontFeature.tabularFigures(), FontFeature.slashedZero()],

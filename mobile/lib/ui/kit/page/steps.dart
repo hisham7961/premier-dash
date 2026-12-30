@@ -11,6 +11,7 @@ import '../act.dart';
 import '../head.dart';
 import '../panes.dart';
 import '../rows.dart';
+import '../sheet.dart';
 import '../signs.dart';
 import '../tile.dart';
 import '../touch.dart';
@@ -124,23 +125,12 @@ class _StepFormState extends State<StepForm> {
   Future<void> _leave() async {
     if (!widget.isChanged) return Navigator.of(context).pop();
     final strings = Strings.of(context);
-    final leaves = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        content: Text(strings('legal.letter.write.leave')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(strings('app.cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(strings('legal.letter.write.discard')),
-          ),
-        ],
-      ),
+    final leaves = await askSure(
+      context,
+      title: strings('legal.letter.write.leave'),
+      act: strings('legal.letter.write.discard'),
     );
-    if (leaves == true && mounted) Navigator.of(context).pop();
+    if (leaves && mounted) Navigator.of(context).pop();
   }
 
   @override
