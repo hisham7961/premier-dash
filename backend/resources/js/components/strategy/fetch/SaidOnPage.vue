@@ -39,7 +39,7 @@ defineProps({ things: { type: Array, required: true }, leads: { type: Boolean, d
 .things dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; }
 .things .is-long { grid-column: span 2; }
 .things dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.things dd { display: grid; justify-items: start; gap: 2px; margin: 0; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.things dd { display: grid; justify-items: start; gap: var(--space-1); margin: 0; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .things__value { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .is-leading > li:not(.is-short) .things__value { font-size: var(--type-4); }
 .is-leading > li:not(.is-short) .is-long .things__value { font-size: var(--type-2); }
