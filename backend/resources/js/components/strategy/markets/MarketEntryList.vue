@@ -78,6 +78,7 @@ const link = (one) => `/strategy/expansion/${one.id}`;
 .cash > * { position: absolute; }
 .cash .cash__need { inset-block-start: 6px; block-size: 14px; }
 .cash__nought { inset-block: 0; inline-size: 2px; background: var(--text-3); }
-.cash__net { inset-block-start: 4px; inline-size: 18px; block-size: 18px; margin-inline-start: -9px; border: 3px solid var(--panel, var(--surface-1)); border-radius: var(--corner-pill); background: var(--coral-ink); }
+.cash__net { inset-block-start: 4px; inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); background: var(--coral-ink); }
+[dir="rtl"] .cash__net { transform: translateX(50%); }
 .cash__net.is-up { background: var(--violet-hue); }
 </style>

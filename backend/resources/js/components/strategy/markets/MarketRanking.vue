@@ -66,7 +66,7 @@ const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
 </template>
 
 <style scoped>
-.ranking { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tiles, 10px); }
+.ranking { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .why p { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .why .why__figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
