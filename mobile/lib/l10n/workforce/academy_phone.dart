@@ -20,6 +20,12 @@ const Map<String, String> academyPhoneEn = {
   'workforce.phone.academy.onlySome': 'Only a part of what was said is shown.',
   'workforce.phone.academy.onlyOne': 'Only the lessons of one employee are shown.',
   'workforce.phone.academy.all': 'Show everything',
+  'workforce.phone.academy.inUse': 'In use here',
+  'workforce.phone.academy.noneTried': 'exercises, none tried yet',
+  'workforce.phone.academy.next': 'What comes next',
+  'workforce.phone.academy.others': 'The other exercises',
+  'workforce.phone.academy.allOf': 'Show all {n}',
+  'workforce.phone.academy.fewer': 'Show fewer',
 };
 
 const Map<String, String> academyPhoneAr = {
@@ -39,4 +45,10 @@ const Map<String, String> academyPhoneAr = {
   'workforce.phone.academy.onlySome': 'يُعرض جزء مما قيل فقط.',
   'workforce.phone.academy.onlyOne': 'تُعرض دروس موظف واحد فقط.',
   'workforce.phone.academy.all': 'عرض الكل',
+  'workforce.phone.academy.inUse': 'المستخدم هنا',
+  'workforce.phone.academy.noneTried': 'تمارين، لم يُجرَّب أي منها بعد',
+  'workforce.phone.academy.next': 'الخطوة التالية',
+  'workforce.phone.academy.others': 'التمارين الأخرى',
+  'workforce.phone.academy.allOf': 'عرض الكل ({n})',
+  'workforce.phone.academy.fewer': 'عرض أقل',
 };
