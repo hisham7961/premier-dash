@@ -186,7 +186,7 @@ A part that only one page uses stands in the line of that page.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ···k· | `part:records/OrderRecord` | part | components/records/OrderRecord.vue, on 2 pages |  |
+| rs·k· | `part:records/OrderRecord` | part | components/records/OrderRecord.vue, on 2 pages |  |
 
 ## Supply (2 lines, 0 surfaces within them)
 
@@ -988,7 +988,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:enterprise/blocks/TimelineBlock` | part | components/enterprise/blocks/TimelineBlock.vue, on 12 pages |  |
 | ····· | `part:enterprise/blocks/TrustBlock` | part | components/enterprise/blocks/TrustBlock.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:enterprise/opening/BigFigure` | part | components/enterprise/opening/BigFigure.vue, on 14 pages |  |
-| ····· | `part:frame/BarField` | part | components/frame/BarField.vue, on 140 pages |  |
+| ····· | `part:frame/BarField` | part | components/frame/BarField.vue, on 141 pages |  |
 | ····· | `part:frame/CenterLight` | part | components/frame/CenterLight.vue |  |
 | ···k· | `part:frame/DataState` | part | components/frame/DataState.vue, on 4 pages |  |
 | ····· | `part:frame/InBar` | part | components/frame/InBar.vue, on 423 pages, not reached: its page has more to press than one visit presses |  |
@@ -1021,7 +1021,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/FactList` | part | components/legal/FactList.vue, on 132 pages |  |
 | rs··j | `part:legal/FileChoice` | part | components/legal/FileChoice.vue, on 5 pages |  |
 | ····· | `part:legal/FileField` | part | components/legal/FileField.vue, on 265 pages |  |
-| ····· | `part:legal/FilterBar` | part | components/legal/FilterBar.vue, on 118 pages |  |
+| ····· | `part:legal/FilterBar` | part | components/legal/FilterBar.vue, on 116 pages |  |
 | ····· | `part:legal/FoldedPart` | part | components/legal/FoldedPart.vue, on 120 pages |  |
 | ····· | `part:legal/FormFields` | part | components/legal/FormFields.vue, on 265 pages |  |
 | ····· | `part:legal/HiddenByOpening` | part | components/legal/HiddenByOpening.vue, on 28 pages, not reached: its page has more to press than one visit presses |  |
@@ -1034,7 +1034,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/ListNotes` | part | components/legal/ListNotes.vue, on 191 pages |  |
 | ····· | `part:legal/ModuleTabs` | part | components/legal/ModuleTabs.vue, on 98 pages |  |
 | ····· | `part:legal/NothingYet` | part | components/legal/NothingYet.vue, on 267 pages |  |
-| ····· | `part:legal/OpenableLink` | part | components/legal/OpenableLink.vue, on 214 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `part:legal/OpenableLink` | part | components/legal/OpenableLink.vue, on 215 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:legal/OpeningRows` | part | components/legal/OpeningRows.vue, on 9 pages |  |
 | ····· | `part:legal/RatesTable` | table | components/legal/RatesTable.vue |  |
 | ····· | `part:legal/RecordState` | part | components/legal/RecordState.vue, on 81 pages, not reached: its page has more to press than one visit presses |  |
@@ -1063,7 +1063,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:marks/Capsules` | part | components/marks/Capsules.vue, not reached: it is no part of a page |  |
 | ····· | `part:marks/Climb` | part | components/marks/Climb.vue, not reached: it is no part of a page |  |
 | rs··· | `part:marks/Dial` | part | components/marks/Dial.vue, on 3 pages |  |
-| rs··j | `part:marks/Hundred` | part | components/marks/Hundred.vue, on 19 pages |  |
+| rs··j | `part:marks/Hundred` | part | components/marks/Hundred.vue, on 20 pages |  |
 | ···k· | `part:marks/Legend` | part | components/marks/Legend.vue, on 3 pages |  |
 | rs··j | `part:marks/NearField` | part | components/marks/NearField.vue, on 2 pages, not reached: no press led to it |  |
 | ···k· | `part:marks/Pair` | part | components/marks/Pair.vue, on 2 pages |  |
