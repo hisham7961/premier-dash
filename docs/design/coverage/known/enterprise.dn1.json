@@ -362,7 +362,7 @@
     },
     {
       "page": "enterprise.marketing",
-      "what": "\"(الجمعة البيضاء|عيد الاتحاد الإماراتي|White Friday|National day)[^\"]*\"( is |, \\d+ times)|^\\*?[\\d-]* ?\"(تخفيضات|New people[^\"]*|White Friday|New people الميزانية من إلى)\"|^\\d \"(تخفيضات|عيد الاتحاد الإماراتي|الجمعة البيضاء|White Friday|New people[^\"]*)\"|^\\*-1[12]-1[12] \"تخفيضات\"",
+      "what": "\"(الجمعة البيضاء|عيد الاتحاد الإماراتي|White Friday|National day)[^\"]*\"|^\\*?[\\d-]* ?\"(تخفيضات|New people[^\"]*|White Friday|New people الميزانية من إلى)\"|^\\d \"(تخفيضات|عيد الاتحاد الإماراتي|الجمعة البيضاء|White Friday|New people[^\"]*)\"|^\\*-1[12]-1[12] \"تخفيضات\"",
       "why": "What happened on the way stands under the line with its number, its day and its name. It stood a second time in a table of the same days. The number and the day were read as one figure, and have a space between them now."
     },
     {
@@ -389,6 +389,112 @@
       "page": "enterprise.commerce",
       "what": "^(NK-|ord-)?[\\d-]+[^\"]* لا يوجد هن|^\\d+ \"[^\"]*(لا يوجد هنا ما يُقاس عليه|لا توجد تكلفة مسجلة)|^NK-|^LOT-",
       "why": "Which orders a missing cost is true of was joined to its neighbours in another grouping. The reason is said once under the table for all it is true of, the first of them by their numbers."
+    },
+    {
+      "page": "enterprise.(marketing|commerce|technology)",
+      "what": "^PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
+      "why": "The companies of an area are chosen in its bar and stand in its address. The bar of the days does not ask for them a second time, so nothing is kept for all pages by a press here."
+    },
+    {
+      "page": "enterprise.(marketing|commerce|technology)",
+      "what": "^\"(من|إلى|From|To)\"(, 2 times|$)|^\"(خيارات أخرى( 1)?|عرض الأرقام في جدول|السابق|التالي|إلغاء التصفية)\"( \\(button\\))?(, 2 times|$)|^\"لكل صفحة\"|^\\d+ \"(صفحة من|خيارات أخرى|ملاحظات مهمة)\"",
+      "why": "What belongs to the table alone stands once: its pages at its foot, the days compared with and the filters behind the sign that counts them, the notes behind the mark in the bar."
+    },
+    {
+      "page": "enterprise.marketing",
+      "what": "^\\S+ \"(الإنفاق على الإعلانات|طلبات تنسبها المنصات إلى نفسها|تكلفة الطلب المنسوب للمنصات|مرة تقدير|تكلفة النقرة|تقدير|الميزانية اليومية|Spent on advertising|Orders the platforms claim|Cost of an order the platforms claim|times Estimate|Cost of a click)\"|^2026-12-(20|07) \"بعد من إلى\"",
+      "why": "A figure stands once in a window: what the opening tells of a campaign or of the month is not in a second row of figures under it. The days before and after a change are named at each figure they belong to."
+    },
+    {
+      "page": "enterprise.marketing",
+      "what": "^/enterprise/marketing\\?view=marketing\\.campaigns&campaign=4327",
+      "why": "The campaign has its own address with the days and the currency chosen, and was walked there by the owner. The reader of marketing is led to it by the same row."
+    },
+    {
+      "page": "enterprise.marketing",
+      "what": "^(تكلفة بضاعة هذه الطلبات|تكلفة استلام المدفوعات|خسائر الاعتراضات|تكلفة البضاعة غير معروفة|لا يذكر # من أصل|Cost of the goods of these orders|Lost to disputes of these orders|The cost of the goods is not known|What taking the payment cost|# و8 ديسمبر)",
+      "why": "What is not told of a cost stands once under the drawing with its numbers: \"Cost of the goods is not told for 490 of 1413 and is taken off for the others alone\", the marketplace, the payment fee and the delivery likewise, read there on 2026-12-30. The days told out of the ordinary stand under their own dates."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^(Marsa Shop example|Nakhla Marketplace example)( وNakhla[^ ]* \\S+ \\S+)? |^(في # من أصل|لا يذكر # من أصل|لا تُعرف تكلفة إرسال|For # of # orders|What taking the payment cost|Medora Probiotic)|^\\S+ \"Not known for all of these days",
+      "why": "A note of a store stands once for every cost it is true of, with the numbers of orders nobody told: \"Payment fee is not told for 47 of 816, delivery for 18 of 816\", read on the page of the channels on 2026-12-30."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^(# (orders of an article|orders with the code|new customers)|Of some orders the fees|Some costs of these orders|A company whose records|The records of these companies|Stock of the last two weeks)|^\\S+ \"(payments now|new customers|pieces of the article|stores with|Looked at|Found)",
+      "why": "What a question needs at least and why it has no answer stand in its row, which is opened on a telephone. Opened on 2026-12-30, four of them, and each said it."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^(نعم|Yes|مؤكد|Certain|Live|Shipped|غير معروف|قاعدة|A rule)$",
+      "why": "What is alike in every row is said once for all of them under the table."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^0 \"(المبيعات بعد المرتجع|الطلبات)\"",
+      "why": "The walk before went by a row to the orders of a marketplace and put them in order by what was left, lowest first, so an order that came back whole stood on top. The row leads to the same orders, at an address of their own that is walked by itself."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^\\S+ \"(تقدير|المبلغ|Amount|الطلبات|Crescent Wound Dressing Caps)\"",
+      "why": "The costs of the goods stood with no sign in the picture and with a minus in the table behind it. They have their minus in both now, and what the opening tells is not told again in the row under it."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^(هذا الرابط يطلب ما ليس|ربما اختُصر الرابط)|^\"عرض الصفحة من دونه\"",
+      "why": "The walk before had left this page for an address whose part does not exist. The address of the order is walked by itself and answers whole."
+    },
+    {
+      "page": "enterprise",
+      "what": "^(مؤكد|مرجَّح|Likely|القانون والأوراق.*|حارس .*|المال|فروق المال|غير معروف|Law and papers|Market guardian.*|Profit guardian.*|Money|Not known|Differences in money|غير متاح)$",
+      "why": "Who told an alert, how sure it is and until when stand in its row, which is opened on a telephone. Three were opened on 2026-12-30: \"Sure, Law and papers\", \"Likely, Market guardian, Notices\"."
+    },
+    {
+      "page": "enterprise",
+      "what": "^\"(المجالات|Areas)\" to /enterprise$",
+      "why": "The areas open from one button in the bar as a list, each with its own address."
+    },
+    {
+      "page": "enterprise",
+      "what": "^\\S+ \"(مرتفع|As of|filters set|محسوب من الأشهر[^\"]*|Customers who order[^\"]*)\"|^\"إغلاق\", 3|^(من دون ضريبة|كل مبلغ بعملته|آخر قراءة .*|Without tax|Each amount in its own currency|Last read .*)$",
+      "why": "How far the answer can be relied on, up to when, in which currency and with or without tax stand behind the mark in the bar. A note true of several targets is said once for them."
+    },
+    {
+      "page": "enterprise.technology",
+      "what": "^(لا يوجد مصدر متصل لهذه|No connected source of these)",
+      "why": "The opening says what is missing and who would tell it: \"Nothing is connected for this yet. No billing service is connected, so nobody tells who subscribes\", with the way to connect one."
+    },
+    {
+      "page": "enterprise.technology",
+      "what": "^\\S+ \"(تكلفة الخدمات|المعروف من[^\"]*|Cost of services|مهام أُغلقت|الإصدارات|نسبة نجاح الاختبارات|البنود|Issues closed|Releases|Test runs passed|Issues open now)\"",
+      "why": "A figure of a project stands once in the window: what the opening tells is not in the row of figures under it as well."
+    },
+    {
+      "page": "enterprise",
+      "what": "^(\\S+|4 figures called) ?\"(سابقاً|البيع: |المالية: |الخزينة: |التسويق: )|^3242351|^سابقاً: # USD$",
+      "after": "^(المقارنة|العملة)$",
+      "why": "The walk before chose the days before and the dollar one after the other on this address. Both were chosen on 2026-12-30 and every area told its figure in dollars and what it was before."
+    },
+    {
+      "page": "enterprise",
+      "what": "^\"a row\" to /strategy/pipeline/|^GET /(strategy|workforce)/\\S*|^PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
+      "why": "An opportunity still leads to its own page: pressed on 2026-12-30, the row of the areas opened /strategy/pipeline with the way back. The companies are chosen in the bar of the center and stand in the address, so the bar of the days does not ask for them."
+    },
+    {
+      "page": "enterprise",
+      "what": "^1 \"(Grow at home begin in Oman النسخة|Invoiced sales in a month)|^\"خيارات أخرى 1\"",
+      "why": "A plan, a version or a way of working out that is alike in every row is said once under the table."
+    },
+    {
+      "page": "enterprise",
+      "what": "^\\d+ figures called \"سابقاً",
+      "why": "What each area was before stands under its figure as \"Before\". The walk before chose other days to compare with on this address; they were chosen on 2026-12-30 and every area told its own."
+    },
+    {
+      "page": "enterprise",
+      "what": "^(متوسطة|medium)$",
+      "why": "How grave a decision is, is said once under a list whose rows are all alike: \"Severity: Medium, on every row here\", read on 2026-12-30."
     }
   ]
 }
