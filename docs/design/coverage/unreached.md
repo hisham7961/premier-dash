@@ -2,7 +2,7 @@
 
 Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, and says in `looked` how.
 
-584 surfaces. On 77 pages there was more to press than one visit presses.
+583 surfaces. On 77 pages there was more to press than one visit presses.
 
 ## No press led to it (222)
 
@@ -49,9 +49,9 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Entrance: `phone:WayBackScreen`, `phone:StopRecoveryScreen`
 - AI workforce and virtual office: `phone:PlanVersionScreen`, `phone:workforce/studio/CompareScreen`, `phone:PreviewScreen`
 
-## Its page was not opened (41)
+## Its page was not opened (42)
 
-- Enterprise center (V7): `tabs:StepForm.shownSet`, `dialog:enterprise.assure.acts.*`, `dialog:enterprise.builder.try.askTitle`, `dialog:enterprise.assure.acceptDo`, `dialog:VersionPage.sure`, `dialog:enterprise.builder.writing.describe`, `dialog:enterprise.builder.writing.pages`, `dialog:enterprise.keep.trialTitle`, `dialog:enterprise.keep.decideTitle`, `dialog:enterprise.keep.handTitle`, `dialog:enterprise.keep.endTitle`, `dialog:enterprise.keep.aboutTitle`, `dialog:enterprise.keep.endProcedureTitle`, `dialog:BudgetPage.askTitle`, `dialog:BudgetPage.throwTitle`, `dialog:WhereItGoes.keepTitle`, `dialog:PlanPage.endTitle`, `dialog:PlanPage.seenTitle`, `dialog:AgreementPage.askTitle`, `dialog:AgreementPage.dropTitle`, `dialog:AgreementPage.takeUp`, `dialog:AgreementPage.endTitle`, `dialog:AgreementPage.creditTitle@AgreementPage`, `dialog:AgreementPage.creditTitle@AgreementPage~2`, `dialog:AgreementPage.takeBackTitle`, `dialog:enterprise.trust.answerTitle`, `filter:FieldRows`, `form:StepForm@StepForm`, `steps:StepPins`, `form:FileShape`, `filter:FileShape`, `steps:StepsOf@StepsOf`, `steps:ConnectPage`, `form:FilePage`
+- Enterprise center (V7): `tabs:StepForm.shownSet`, `dialog:enterprise.assure.acts.*`, `dialog:enterprise.builder.try.askTitle`, `dialog:enterprise.assure.acceptDo`, `dialog:VersionPage.sure`, `dialog:enterprise.builder.writing.describe`, `dialog:enterprise.builder.writing.pages`, `dialog:enterprise.keep.trialTitle`, `dialog:enterprise.keep.decideTitle`, `dialog:enterprise.keep.handTitle`, `dialog:enterprise.keep.endTitle`, `dialog:enterprise.keep.aboutTitle`, `dialog:enterprise.keep.endProcedureTitle`, `dialog:BudgetPage.askTitle`, `dialog:BudgetPage.throwTitle`, `dialog:WhereItGoes.keepTitle`, `dialog:PlanPage.endTitle`, `dialog:PlanPage.seenTitle`, `dialog:AgreementPage.askTitle`, `dialog:AgreementPage.dropTitle`, `dialog:AgreementPage.takeUp`, `dialog:AgreementPage.endTitle`, `dialog:AgreementPage.creditTitle@AgreementPage`, `dialog:AgreementPage.creditTitle@AgreementPage~2`, `dialog:AgreementPage.takeBackTitle`, `dialog:enterprise.trust.answerTitle`, `filter:FieldRows`, `form:StepForm@StepForm`, `steps:StepPins`, `form:FileDecision`, `filter:FileShape`, `steps:StepsOf@StepsOf`, `form:FormAndEffect`, `panel:FormAndEffect`, `steps:ConnectPage`
 - Legal and compliance: `tabs:ConditionEditor.node.op`, `dialog:legal.law.caseOf`, `dialog:legal.law.lookAt`, `form:WriteRulePage`
 - Entrance: `form:ForcePasswordPage`, `form:LoginPage`, `form:LoginPage~2`
 
@@ -77,9 +77,9 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Enterprise center (V7): `web:enterprise.connect`, `web:enterprise.procedure.writing`, `web:enterprise.improvement`, `web:enterprise.connector.writing`, `web:enterprise.connector.version`, `web:enterprise.plan`, `web:enterprise.procedure`, `web:enterprise.experiment`, `web:enterprise.project_plan`, `web:enterprise.request`, `web:enterprise.conflict`, `web:enterprise.file`, `web:enterprise.leak`, `web:enterprise.budget`, `web:enterprise.agreement`
 - Legal and compliance: `web:legal.taxWorking`
 
-## It is no part of a page (8)
+## It is no part of a page (6)
 
-- Between the centers: `steps:Funnel`, `form:FormAndEffect`, `panel:FormAndEffect`, `steps:FormSteps`
+- Between the centers: `steps:Funnel`, `steps:FormSteps`
 - Entrance: `form:InvitationPage`, `form:RecoverPage`, `form:RecoverPage~2`, `form:StopRecoveryPage`
 
 ## It led to dashboard (3)
