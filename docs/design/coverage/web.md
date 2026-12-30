@@ -1001,9 +1001,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.project_plan` | T5 Record | `/enterprise/technology/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:PlanPage.endTitle`* | question | in it | |
 | | `dialog:PlanPage.seenTitle`* | dialog | in it | |
-| r···· | `web:enterprise.alert` | T5 Record | `/enterprise/tower/alerts/:alert([a-z][a-z._]*-\d+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.alert` | T5 Record | `/enterprise/tower/alerts/:alert([a-z][a-z._]*-\d+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.putOff`, `dialog:enterprise.tower.close`* | dialog | in it | |
-| r···· | `web:enterprise.request` | T5 Record | `/enterprise/tower/requests/:request`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.request` | T5 Record | `/enterprise/tower/requests/:request`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.conflict` | T5 Record | `/enterprise/questions/conflicts/:conflict`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:enterprise.trust.answerTitle`* | dialog | in it | |
 | ····· | `web:enterprise.file` | T5 Record | `/enterprise/integrations/files/:id`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1051,7 +1051,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:CostRulesPage.propose`* | dialog | in it | |
 | | `dialog:CostRulesPage.endTitle`* | question | in it | |
 | ····· | `web:enterprise.tolerances` | T3 Register | `/enterprise/cases/tolerances` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.propose` | dialog | in it | |
 | ····· | `web:enterprise.accounts` | T3 Register | `/enterprise/treasury/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/treasury/AccountCard` | part | in it | |
@@ -1079,10 +1079,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r·w·j | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.marketing` | T2 Analysis | `/enterprise/marketing` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.commerce` | T2 Analysis | `/enterprise/commerce` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r···· | `web:enterprise.treasury` | T2 Analysis | `/enterprise/treasury` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r···· | `web:enterprise.supply` | T2 Analysis | `/enterprise/supply` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r·w·· | `web:enterprise.technology` | T2 Analysis | `/enterprise/technology` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r·w·· | `web:enterprise.excellence` | T2 Analysis | `/enterprise/excellence` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···j | `web:enterprise.treasury` | T2 Analysis | `/enterprise/treasury` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···j | `web:enterprise.supply` | T2 Analysis | `/enterprise/supply` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r·w·j | `web:enterprise.technology` | T2 Analysis | `/enterprise/technology` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r·w·j | `web:enterprise.excellence` | T2 Analysis | `/enterprise/excellence` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.settings` | T9 Settings | `/enterprise/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.events` | T3 Register | `/enterprise/events` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/hub/HubHealth` | part | in it | |
@@ -1557,7 +1557,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `form:AskingTalk` | form | components/AskingTalk.vue, on 7 pages |  |
 | ····· | `panel:HeroPanel` | panel | components/HeroPanel.vue |  |
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
-| ····· | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
+| ····j | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
 | ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
 | ····· | `filter:SortField` | filter | components/SortField.vue, on 5 pages |  |
 | ····· | `filter:TablePager` | filter | components/TablePager.vue, on 144 pages |  |
