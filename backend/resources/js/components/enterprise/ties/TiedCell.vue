@@ -41,7 +41,7 @@ const isWhole = computed(() => props.one.tied === props.one.count);
 
 <style scoped>
 .tied { display: grid; align-content: start; min-width: 0; }
-.tied__band { display: flex; gap: var(--space-1); block-size: 44px; margin-block-end: var(--space-2); }
+.tied__band { display: flex; gap: var(--space-1); block-size: var(--band, 44px); margin-block-end: var(--space-2); }
 .tied__part { flex: 1 1 0; block-size: 100%; min-inline-size: 6px; }
 .tied p { margin: 0; line-height: var(--leading-body); }
 .tied__sum { font-size: var(--type-3); font-weight: var(--weight-figure); }

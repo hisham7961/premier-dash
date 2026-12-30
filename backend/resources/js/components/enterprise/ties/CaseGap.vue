@@ -42,15 +42,17 @@ const about = computed(() => {
       <template v-if="one.due_on">{{ word('dueOn', { day: formatDate(one.due_on, locale) }) }}</template>
       {{ word(one.tolerance_version ? 'toleratedBy' : 'tolerated', { version: one.tolerance_version }) }} <ViewFigure :metric="one.tolerance" />
     </p>
+    <div v-if="one.rests.length > 0" class="gap__rests"><h3 class="sr-only">{{ word('rests') }}</h3><p v-for="rest in one.rests" :key="rest.key">{{ isolateFigures(say(rest)) }}</p></div>
   </div>
 </template>
 
 <style scoped>
-.gap { margin-block-start: var(--space-3); }
+/* Beside a long decision the drawing takes the room that is left, up to twice its height, and the rest stands at the foot. */
+.tile__body > .gap { display: flex; flex: 1 1 auto; flex-direction: column; margin-block-start: var(--space-3); }
 .gap p { margin: 0; }
 .gap .gap__sum { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .gap .gap__why { margin-block-start: var(--space-1); font-size: var(--type-2); color: var(--text-2); }
-.gap__drawn { --facing: 88px; margin-block-start: var(--space-5); }
+.gap__drawn { --facing: auto; flex: 1 1 auto; min-block-size: 88px; max-block-size: 176px; margin-block-start: var(--space-5); }
 .gap dl { margin: 0; }
 .gap dt { font-size: var(--type-1); color: var(--text-2); }
 .gap dd { margin: 0; font-weight: var(--weight-figure); }
@@ -62,5 +64,6 @@ const about = computed(() => {
 .gap .gap__parts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-block-start: var(--space-4); }
 .gap__about { margin-block-start: var(--space-5); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 .gap .gap__note { margin-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-@media (max-width: 640px) { .gap__drawn { --facing: 56px; } .gap__sides dd { font-size: var(--type-3); } .gap .gap__sum { font-size: var(--type-5); } }
+.gap__rests { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-6); margin-block-start: auto; padding-block-start: var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); }
+@media (max-width: 640px) { .gap .gap__drawn { flex: none; block-size: 56px; min-block-size: 0; } .gap__sides dd { font-size: var(--type-3); } .gap .gap__sum { font-size: var(--type-5); } }
 </style>

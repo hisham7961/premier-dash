@@ -40,8 +40,8 @@ const way = computed(() => answer.data.value?.data ?? null);
 const title = computed(() => (way.value === null ? null : `${say(way.value.start.kind.title)} ${way.value.start.name}`));
 
 const isOne = (side, other) => side.key === other.key && side.origin === other.origin && side.kind.key === other.kind.key;
-/** The first tie that is only asked leads the reader; the others of its kind wait in the list. */
-const inHand = computed(() => way.value?.ties.find((tie) => tie.state.key === 'proposed' && tie.amount !== undefined) ?? null);
+/** The first tie that is only asked leads the reader; the others of its kind wait in the list, and so does one between two records nobody shows them. */
+const inHand = computed(() => way.value?.ties.find((tie) => tie.state.key === 'proposed' && tie.amount !== undefined && !(tie.from.hidden && tie.to.hidden)) ?? null);
 const mayAnswer = computed(() => way.value?.may.decide === true && inHand.value !== null && !inHand.value.from.hidden && !inHand.value.to.hidden);
 const standing = computed(() => (way.value?.ties ?? []).filter((tie) => tie !== inHand.value));
 /** Records that are only asked about hang on the way by a broken thread. */
