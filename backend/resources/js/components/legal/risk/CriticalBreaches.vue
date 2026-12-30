@@ -63,7 +63,7 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
 .breaches__list { display: grid; flex: 1 1 auto; align-content: space-evenly; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .breaches__note { margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .breach { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
-.breach:first-child .breach__amount { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }
+.breach:first-child .breach__amount { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); }
 .breach__amount { font-size: var(--type-3); overflow-wrap: anywhere; }
 .breach__amount :deep(.fig__code) { font-size: var(--type-2); font-weight: 400; }
 .breach__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }

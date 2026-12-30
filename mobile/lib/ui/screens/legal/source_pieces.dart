@@ -11,8 +11,7 @@ import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -136,46 +135,116 @@ class ChangeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
+    final small = context.type.bodySmall;
     final source = mapOf(change['source']);
     final day = isolated(formatsOf(context).date(change['detected_at'] as String?));
 
-    return PanelRow(
-      onTap: onTap,
-      children: [
-        Text(
-          ofOne
-              ? strings('legal.change.foundOn', {'date': day})
-              : isolated(nameOf(strings, source) ?? ''),
-          style: theme.textTheme.titleMedium,
-        ),
-        if (!ofOne)
-          ProseText(
-            strings('legal.change.placeFound', {
-              'place': placeOfSource(strings, source, places),
-              'date': day,
-            }),
-            style: small,
-          ),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
+      child: EntryRow(
+        name: ofOne
+            ? strings('legal.change.foundOn', {'date': day})
+            : isolated(nameOf(strings, source) ?? ''),
         // A source nobody has accepted: what changed in it changes no law here.
-        if (!ofOne && mapOf(source['review_state'])['code'] == 'observed')
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StatusChip(
-              strings('legal.lawSearch.found.states.observed'),
-              tone: PremierColors.of(context).info,
+        state: !ofOne && mapOf(source['review_state'])['code'] == 'observed'
+            ? NewsMark(strings('legal.lawSearch.found.states.observed'))
+            : null,
+        about: ofOne
+            ? null
+            : strings('legal.change.placeFound', {
+                'place': placeOfSource(strings, source, places),
+                'date': day,
+              }),
+        beneath: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 2,
+          children: [
+            ProseText(howItDiffers(strings, change['size']), style: context.type.bodyLarge),
+            ProseText(
+              together(strings, [
+                saidOf(strings, change['kind']),
+                concerns(strings, change['entities_concerned']),
+                heldBy(strings, change),
+              ]),
+              style: small,
             ),
-          ),
-        ProseText(howItDiffers(strings, change['size']), style: theme.textTheme.bodyLarge),
-        ProseText(saidOf(strings, change['kind']) ?? '', style: small),
-        // Before anybody has read it there is no day to miss.
-        if (change['takes_effect_on'] case final String from)
-          LabelledDay(strings('legal.change.from'), from)
-        else if (change['read_at'] != null)
-          ProseText(strings('legal.change.noDay'), style: small),
-        ProseText(concerns(strings, change['entities_concerned']), style: small),
-        ProseText(heldBy(strings, change), style: small),
+            // Before anybody has read it there is no day to miss.
+            if (change['takes_effect_on'] case final String from)
+              LabelledDay(strings('legal.change.from'), from)
+            else if (change['read_at'] != null)
+              ProseText(strings('legal.change.noDay'), style: small),
+          ],
+        ),
+        goesOn: true,
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// A changed text that waits, in full and with the way to read it. Of [ofOne] source the source is not named again.
+class ChangeInFull extends StatelessWidget {
+  const ChangeInFull(
+    this.change, {
+    super.key,
+    required this.onRead,
+    this.ofOne = false,
+    this.places = const [],
+  });
+
+  final Json change;
+  final VoidCallback onRead;
+  final bool ofOne;
+  final List<Json> places;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final source = mapOf(change['source']);
+    final small = context.type.bodySmall;
+    final day = isolated(formatsOf(context).date(change['detected_at'] as String?));
+    final differs = howItDiffers(strings, change['size']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.three,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.one,
+          children: [
+            Text(
+              ofOne ? differs : isolated(nameOf(strings, source) ?? ''),
+              style: context.type.titleLarge,
+            ),
+            if (!ofOne) ProseText(differs, style: context.type.titleSmall),
+            ProseText(
+              ofOne
+                  ? strings('legal.change.foundOn', {'date': day})
+                  : strings('legal.change.placeFound', {
+                      'place': placeOfSource(strings, source, places),
+                      'date': day,
+                    }),
+              style: small,
+            ),
+            // A source nobody has accepted: what changed in it changes no law here.
+            if (!ofOne && mapOf(source['review_state'])['code'] == 'observed')
+              NewsMark(strings('legal.lawSearch.found.states.observed')),
+            ProseText(
+              together(strings, [
+                saidOf(strings, change['kind']),
+                concerns(strings, change['entities_concerned']),
+              ]),
+              style: small,
+            ),
+            ProseText(heldBy(strings, change), style: small),
+            if (change['takes_effect_on'] case final String from)
+              LabelledDay(strings('legal.change.from'), from)
+            else if (change['read_at'] != null)
+              ProseText(strings('legal.change.noDay'), style: small),
+          ],
+        ),
+        Act(strings('legal.source.read'), kind: ActKind.bone, onPressed: onRead),
       ],
     );
   }
@@ -205,32 +274,21 @@ List<FormAsk> sourceAsks(
   ];
 
   return [
-    ...strings.isArabic ? names.reversed : names,
     FormAsk.choice('jurisdiction_id', strings('legal.source.place'), [
       for (final place in places) ('${place['id']}', isolated(nameOf(strings, place) ?? ''), null),
     ], required: true),
-    FormAsk.choice('authority_id', strings('legal.source.authority'), [
-      for (final one in authoritiesFor(place, authorities))
-        (
-          '${one['id']}',
-          isolated(nameOf(strings, one) ?? ''),
-          mapOf(one['jurisdiction'])['id'] == place?['id']
-              ? null
-              : nameOf(strings, one['jurisdiction']),
-        ),
-    ], hint: strings('legal.source.authorityHint')),
     FormAsk.choice(
       'kind',
       strings('legal.source.kind'),
       choicesOf(strings, worded['kinds']),
       required: true,
     ),
+    ...strings.isArabic ? names.reversed : names,
     FormAsk.words(
       'url',
       strings('legal.source.address'),
       hint: strings('legal.source.addressHint'),
     ),
-    FormAsk.words('document_identifier', strings('legal.source.document')),
     FormAsk.choice('original_language', strings('legal.source.language'), [
       for (final code in lawLanguages) (code, languageName(strings, code), null),
     ], required: true),
@@ -251,9 +309,35 @@ List<FormAsk> sourceAsks(
       strings('legal.source.mayCopy'),
       hint: strings('legal.source.mayCopyHint'),
     ),
+    FormAsk.choice('authority_id', strings('legal.source.authority'), [
+      for (final one in authoritiesFor(place, authorities))
+        (
+          '${one['id']}',
+          isolated(nameOf(strings, one) ?? ''),
+          mapOf(one['jurisdiction'])['id'] == place?['id']
+              ? null
+              : nameOf(strings, one['jurisdiction']),
+        ),
+    ], hint: strings('legal.source.authorityHint')),
+    FormAsk.words('document_identifier', strings('legal.source.document')),
     FormAsk.words('terms_note', strings('legal.source.terms'), lines: 3),
   ];
 }
+
+/// What of it may stay open: asked for behind one line that names it.
+const sourceMayWait = {'authority_id', 'document_identifier', 'terms_note'};
+
+/// The same for a text. What is said beside its words is no law, and is written where somebody has it to say.
+const textMayWait = {
+  'supersedes_id',
+  'published_on',
+  'article_section',
+  'applicability_note',
+  'exceptions_note',
+  'translation',
+  'translation_language',
+  'interpretation',
+};
 
 /// One place's authorities are not another's, so the choice is made again.
 void settleSource(String name, Json answers) {
@@ -510,16 +594,20 @@ class Pick extends StatelessWidget {
 /// They are shown as they came, in their own direction. A copy that is no longer what was read has
 /// no words to show, and says so. What somebody wrote beside them stands under its own name, so that
 /// nobody takes it for the law itself.
-class TextScreen extends StatelessWidget {
+class TextScreen extends StatefulWidget {
   const TextScreen({
     super.key,
     required this.title,
     required this.load,
     this.when,
+    this.facts = const [],
     this.parts = const [],
   });
 
   final String title;
+
+  /// Whose it is, the days it covers and how it was last held against the original: a line each.
+  final List<String> facts;
 
   /// When it came in, for a copy.
   final String? when;
@@ -530,65 +618,216 @@ class TextScreen extends StatelessWidget {
   final Future<Json> Function() load;
 
   @override
+  State<TextScreen> createState() => _TextScreenState();
+}
+
+class _TextScreenState extends State<TextScreen> {
+  /// Which of the parts beside the words is read. Null is the text itself.
+  int? _part;
+
+  /// What names a part of a law at the head of a line: "Article 12.", "المادة 7:".
+  static final _named = RegExp(
+    r'^\s*(article|section|chapter|part|schedule|المادة|مادة|الباب|الفصل|القسم)\s+[^\s.:،]{1,12}\s*[.:\-–]',
+    caseSensitive: false,
+  );
+
+  /// The same where the name is all the line says.
+  static final _heading = RegExp(
+    r'^\s*(article|section|chapter|part|schedule|المادة|مادة|الباب|الفصل|القسم)\s+\S{1,16}(\s*[:.\-–(].*)?$',
+    caseSensitive: false,
+  );
+
+  /// A line that closes with a stop after more than the name is the article itself, however short.
+  static bool _isHeading(String line) =>
+      line.length < 90 &&
+      _heading.hasMatch(line) &&
+      !(line.trimRight().endsWith('.') && line.trim().split(' ').length > 3);
+
+  @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: HeadBar(title: ScreenTitle(strings('legal.source.text'))),
       body: AsyncView<Json>(
-        load: load,
+        load: widget.load,
         builder: (context, copy, _) {
           final words = '${copy['words'] ?? ''}';
+          final parts = widget.parts;
           final notes = [
-            ?(copy['note'] as String?),
+            if (copy['note'] case final String note when note.trim().isNotEmpty) note,
             if (copy['is_intact'] == false) strings('legal.source.altered'),
             if (copy['addresses_an_assistant'] == true) strings('legal.source.aimed'),
             if (copy['truncated'] == true) strings('legal.source.cut'),
             ?picturesIn(strings, copy),
           ];
-          final head = [
-            Semantics(
-              header: true,
-              child: Text(isolated(title), style: theme.textTheme.titleLarge),
-            ),
-            if (when case final day?) Text(isolated(day), style: theme.textTheme.bodySmall),
-            for (final note in notes) ProseText(note, style: theme.textTheme.bodyMedium),
-            if (words.isEmpty && notes.isEmpty && parts.isEmpty)
-              ProseText(
-                saidOf(strings, copy['state']) ?? strings('legal.source.noWords'),
-                style: theme.textTheme.bodyMedium,
-              ),
-          ];
-          // A law can run to hundreds of pages, so it is laid out line by line as it is reached.
-          final lines = words.isEmpty ? const <String>[] : words.split('\n');
-          Widget line(String words) =>
-              Text(words, textDirection: directionOf(words), style: theme.textTheme.bodyLarge);
-          final beside = [
-            for (final part in parts) ...[
-              const Divider(height: 24),
-              Semantics(header: true, child: Text(part.title, style: theme.textTheme.titleMedium)),
-              if (part.note case final note?) ProseText(note, style: theme.textTheme.bodySmall),
-              for (final words in part.words.split('\n')) line(words),
-            ],
-          ];
+          // Without words of its own the first of what stands beside them is read.
+          final at = _part ?? (words.isEmpty && parts.isNotEmpty ? 0 : null);
+          final part = at == null ? null : parts[at];
+          final read = part?.words ?? words;
+          final lines = read.trim().isEmpty ? const <String>[] : read.split('\n');
+
+          final room = pageRoom(context);
+          final grip = Gripping.isFor(context)
+              ? SheetGrip(MediaQuery.sizeOf(context).width - room.horizontal)
+              : null;
+          final lead = _lead(context, notes, grip?.above);
+          final sides = EdgeInsets.only(left: room.left, right: room.right);
 
           return SelectionArea(
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 32),
-              itemCount: head.length + lines.length + beside.length,
-              itemBuilder: (context, index) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: switch (index - head.length) {
-                  < 0 => head[index],
-                  final at when at < lines.length => line(lines[at]),
-                  final at => beside[at - lines.length],
-                },
-              ),
+            child: CustomScrollView(
+              // Each of them is read from its top.
+              key: ValueKey(at),
+              slivers: [
+                SliverPadding(
+                  padding: sides + EdgeInsets.only(top: room.top),
+                  sliver: grip == null
+                      ? SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: CutCorner.gap),
+                            child: lead,
+                          ),
+                        )
+                      : SliverGripping(overlap: grip.overlap, child: lead),
+                ),
+                SliverPadding(
+                  padding: sides + EdgeInsets.only(bottom: room.bottom),
+                  sliver: RowsGround(
+                    grip: grip?.below,
+                    head: Padding(
+                      padding: Tile.room.copyWith(bottom: Space.three),
+                      child: _head(context, strings, words, at, grip?.below),
+                    ),
+                    rows: lines.isEmpty
+                        ? SliverToBoxAdapter(
+                            child: Padding(
+                              padding: Tile.room.copyWith(top: 0),
+                              child: ProseText(
+                                saidOf(strings, copy['state']) ?? strings('legal.source.noWords'),
+                                style: context.type.bodyLarge,
+                              ),
+                            ),
+                          )
+                        // A law can run to hundreds of pages, so it is laid out line by line as it is reached.
+                        : SliverList.builder(
+                            itemCount: lines.length,
+                            itemBuilder: (context, index) => _line(context, lines[index], index),
+                          ),
+                  ),
+                ),
+              ],
             ),
           );
         },
       ),
     );
   }
+
+  /// Whose words they are, and what is to be known before they are believed.
+  Widget _lead(BuildContext context, List<String> notes, Cuts? grip) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.three,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(isolated(widget.title), style: context.type.headlineSmall),
+          ),
+          for (final words in notes) ProseText(words, style: context.type.bodyMedium),
+          FractionallySizedBox(
+            widthFactor: grip == null ? 1 : 0.46,
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  for (final fact in [
+                    ...widget.facts,
+                    if (widget.when case final day?) isolated(day),
+                  ])
+                    ProseText(fact, style: context.type.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// Which of the words are read, and what else can be read beside them.
+  Widget _head(BuildContext context, Strings strings, String words, int? at, Cuts? grip) {
+    final parts = widget.parts;
+    final part = at == null ? null : parts[at];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        BesideGrip(
+          grip,
+          child: Semantics(
+            header: true,
+            child: Headline(part?.title ?? strings('legal.source.words')),
+          ),
+        ),
+        if (parts.length + (words.isEmpty ? 0 : 1) > 1)
+          Segments<int?>(
+            chosen: at,
+            choices: [
+              if (words.isNotEmpty) (null, strings('legal.source.text')),
+              for (final (index, part) in parts.indexed) (index, part.title),
+            ],
+            onChoose: (part) => setState(() => _part = part),
+          ),
+        if (part?.note case final note?) ProseText(note, style: context.type.bodySmall),
+      ],
+    );
+  }
+
+  /// A line as it came, in its own direction. One that names an article stands over what it says.
+  Widget _line(BuildContext context, String words, int index) {
+    if (words.trim().isEmpty) return const SizedBox(height: Space.two);
+    final isHeading = _isHeading(words);
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        Tile.room.left,
+        isHeading && index > 0 ? Space.five : 0,
+        Tile.room.right,
+        Space.two,
+      ),
+      child: Semantics(
+        header: isHeading,
+        child: Text.rich(
+          TextSpan(
+            children: switch (isHeading ? null : _named.firstMatch(words)) {
+              final name? => [
+                TextSpan(text: name[0], style: context.type.titleSmall?.copyWith(height: 1.75)),
+                TextSpan(text: words.substring(name.end)),
+              ],
+              null => [TextSpan(text: words)],
+            },
+          ),
+          textDirection: directionOf(words),
+          style: isHeading
+              ? context.type.titleMedium
+              : context.type.bodyLarge?.copyWith(height: 1.75),
+        ),
+      ),
+    );
+  }
 }
+
+/// How a source is read, as a lane from the day of its last reading to the day it is to be read again.
+Widget laneOf(Json source, {double high = 12}) => ReadingLane(
+  read: DateTime.tryParse('${source['last_succeeded_at'] ?? ''}')?.toLocal(),
+  every: (source['staleness_days'] as num?)?.toInt(),
+  isLate: const {'overdue', 'out_of_reach', 'withdrawn'}.contains(healthOf(source)),
+  high: high,
+);

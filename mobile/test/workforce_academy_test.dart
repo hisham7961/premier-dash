@@ -374,16 +374,16 @@ void main() {
         },
       );
       await screen.tap('Add a paper');
-      await screen.tap('What do you have?');
       await screen.tap('The words themselves');
       await screen.enter('Words', 'Shelves are counted.');
       await screen.tap('Go on');
-      await screen.tap('Go on');
+      await screen.tap('Add a paper');
       expect(screen.says('This is needed first.'), isTrue, reason: 'no title yet');
       await screen.enter('Title', 'Counting');
       await screen.tap('Kind');
       await screen.tap('Procedure');
-      await screen.tap('Go on');
+      expect(screen.says('Everybody in this office'), isTrue, reason: 'said, and not asked');
+      await screen.tap('For whom');
       await screen.tap('For whom');
       await screen.tap('A department');
       await screen.tap('A department');
@@ -397,7 +397,6 @@ void main() {
         reason: 'the step of the words is open',
       );
       await screen.enter('Words', 'Shelves are counted twice.');
-      await screen.tap('Go on');
       await screen.tap('Go on');
       await screen.tap('Add a paper');
       expect(sentTo(screen, 'POST', '$office/academy/materials').last, {
@@ -424,10 +423,10 @@ void main() {
       await screen.tap('Add a paper');
       await screen.tap('Choose from files');
       await screen.tap('Go on');
+      expect(find.text('count'), findsWidgets, reason: 'a file has a name of its own');
       await screen.enter('Title', 'Counting');
       await screen.tap('Kind');
       await screen.tap('Procedure');
-      await screen.tap('Go on');
       await screen.send('Add a paper');
 
       expect(sentTo(screen, 'POST', '$office/academy/materials').single, {
@@ -634,11 +633,8 @@ void main() {
         _feedback,
         answers: {'POST $office/academy/feedback/41/review': _done},
       );
-      expect(find.text('Answer it'), findsOneWidget, reason: 'only where the server says so');
-      await screen.tap('Answer it');
-      await screen.tap('Is it right?');
+      expect(find.text('Is it right?'), findsOneWidget, reason: 'only where the server says so');
       await screen.tap('Yes');
-      await screen.tap('What is to be made of it?');
       await screen.tap('A correction it remembers');
       await screen.enter('What the employee is to remember', 'Take the returns off first.');
       await screen.tap('Decide');
@@ -661,8 +657,6 @@ void main() {
         _feedback,
         answers: {'POST $office/academy/feedback/41/review': _done},
       );
-      await screen.tap('Answer it');
-      await screen.tap('Is it right?');
       await screen.tap('No');
       expect(screen.says('What is to be made of it?'), isFalse);
       await screen.enter('A word to whoever said it', 'Returns are in it.');
@@ -679,10 +673,7 @@ void main() {
         _feedback,
         answers: {'POST $office/academy/feedback/41/review': _done},
       );
-      await screen.tap('Answer it');
-      await screen.tap('Is it right?');
       await screen.tap('Yes');
-      await screen.tap('What is to be made of it?');
       await screen.tap('An exercise');
       await screen.tap('Decide');
       expect(sentTo(screen, 'POST', '$office/academy/feedback/41/review'), isEmpty);
@@ -727,6 +718,7 @@ void main() {
       expect(screen.says('This is about work that is closed to you.'), isTrue);
       expect(screen.says('Open the result'), isFalse);
       expect(screen.says('Answer it'), isFalse);
+      expect(screen.says('Is it right?'), isFalse);
     });
   });
 

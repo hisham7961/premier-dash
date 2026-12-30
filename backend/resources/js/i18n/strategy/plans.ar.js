@@ -325,6 +325,8 @@ export default {
         which: 'أي نوع يجيب عن ماذا',
     },
     study: {
+        lead: 'الموقف الآن', next: 'الخطوة التالية', allSuggestions: 'كل المقترحات', law: 'ما يقوله القانون في كل مكان',
+        drawn: { bcg: 'النمو والحصة', positioning: 'الموقع في السوق', scenarios: 'صافي الربح في كل سيناريو', capital: 'المبلغ المطلوب لكل خيار' },
         missing: 'هذا التحليل غير موجود هنا',
         missingBody: 'قد يكون لشركة أخرى، أو أن الرابط قديم.',
         begun: 'بدأه {name}، {at}',
@@ -349,6 +351,8 @@ export default {
         noHistory: 'لم يُستبدل شيء ولم يُستبعد.',
     },
     points: {
+        byWeight: 'كلما زادت الأهمية كبر الخط وغلظ الفرع.',
+        read: { place: 'مكانها', weight: 'الأهمية', on: 'كما في', rests: 'مصدرها' },
         add: 'إضافة نقطة',
         noneHere: 'لم يُكتب شيء هنا.',
         change: 'تعديل',
@@ -416,6 +420,7 @@ export default {
         figures: { revenue: 'المبيعات', cost_of_sales: 'تكلفة المبيعات', gross_profit: 'إجمالي الربح', gross_margin_percent: 'هامش إجمالي الربح', operating_expenses: 'المصاريف التشغيلية', net_profit: 'صافي الربح', break_even: 'المبيعات اللازمة للتعادل' },
     },
     capital: {
+        ceiling: 'السقف {amount}',
         caption: 'أين يمكن أن يُستخدم المال، جنباً إلى جنب', cash: 'النقد المتوفر', amount: 'المبلغ المطلوب', beside: 'مقارنةً بالمتوفر', approved: 'أين وصل', worstBelow: 'وتحته الحالة الأسوأ',
         cashNotKnown: 'لا يمكن القول إن كان النقد يغطيه، لاختلاف العملتين أو لأن أحد المبلغين غير معروف.', moreThanCash: 'أكبر من النقد المتوفر.', withinCash: 'يغطيه النقد المتوفر.',
         limitNotKnown: 'لا يمكن القول إن كان ضمن كل سقف محدد في ملف الشركة، لأن أحدها بعملة أخرى.',

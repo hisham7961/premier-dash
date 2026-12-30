@@ -189,7 +189,7 @@ html[dir='rtl'] .panel__head { padding: var(--space-4) var(--space-5) var(--spac
 }
 .panel__close:hover { background: var(--bone); color: var(--on-bone); }
 .panel__close:focus-visible { border-radius: var(--corner-pill); }
-.panel__body { padding: var(--space-3) var(--space-5) var(--space-5); }
+.panel__body { padding: var(--space-3) var(--space-5) var(--space-4); }
 .panel__footer {
     position: sticky;
     inset-block-end: 0;
@@ -199,8 +199,8 @@ html[dir='rtl'] .panel__head { padding: var(--space-4) var(--space-5) var(--spac
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-2);
-    padding: var(--space-4) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
-    background: linear-gradient(transparent, var(--float) 22%);
+    padding: var(--space-5) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--float) var(--space-4));
 }
 /* A question that asks for nothing to be filled in is its name, what follows and the two ways out. */
 .panel__body:has(> form:empty:only-child) { display: none; }

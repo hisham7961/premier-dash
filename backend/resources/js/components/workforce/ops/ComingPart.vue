@@ -49,7 +49,7 @@ const hour = (at) => formatDateTime(at, locale.value, meta.value.zone).split(/[,
 .days__name small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .days__one--none .days__name { font-weight: 400; color: var(--text-muted); }
 .days__one ul li { display: flex; align-items: baseline; gap: var(--space-3); min-height: 32px; font-size: var(--type-1); line-height: var(--leading-read); }
-.days__hour { flex: none; font-size: var(--type-2); font-weight: 300; color: var(--text-muted); }
+.days__hour { flex: none; font-size: var(--type-2); font-weight: var(--weight-figure); color: var(--text-muted); }
 .days__what { overflow-wrap: anywhere; }
 .days__what small { font-size: var(--type-1); color: var(--text-muted); }
 .days__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }

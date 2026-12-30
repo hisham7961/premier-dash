@@ -1018,6 +1018,7 @@ class FormSheet extends StatefulWidget {
     this.offer,
     this.doing,
     this.boxes,
+    this.mayWait = const {},
   });
 
   static List<FormAsk> _nothing(Json answers) => const [];
@@ -1041,6 +1042,10 @@ class FormSheet extends StatefulWidget {
   /// Which box each problem the server can name is about. Where it is given, a refusal stands at its box as
   /// well, until that is answered anew.
   final Map<String, String>? boxes;
+
+  /// The questions, by name, that decide nothing at once: they stand behind one line that names them, but for those that
+  /// were answered when the sheet was opened.
+  final Set<String> mayWait;
 
   /// Changes the other answers that follow from the one just given.
   final void Function(String name, Json answers)? settle;
@@ -1123,6 +1128,11 @@ class _FormSheetState extends State<FormSheet> with Acts {
     if (done && mounted) Navigator.of(context).pop(answer ?? true);
   }
 
+  String? _wrongAt(FormAsk ask) => _tried ? _error(ask) ?? _refusedAt[ask.name] : null;
+
+  Widget _field(FormAsk ask) =>
+      ask.field(_answers[ask.name], (answer) => _answer(ask.name, answer), error: _wrongAt(ask));
+
   void _answer(String name, Object? answer) => setState(() {
     _changed = _changed || _answers[name] != answer;
     _answers[name] = answer;
@@ -1138,6 +1148,12 @@ class _FormSheetState extends State<FormSheet> with Acts {
   Widget build(BuildContext context) {
     final asks = widget.asks(_answers);
     _asked.addAll(asks.map((ask) => ask.name));
+    final waits = [
+      for (final ask in asks)
+        if (widget.mayWait.contains(ask.name) && '${widget.held[ask.name] ?? ''}'.trim().isEmpty)
+          ask,
+    ];
+    final isWrong = waits.any((ask) => _wrongAt(ask) != null);
 
     return AsksBeforeLeaving(
       changed: _changed && !busy,
@@ -1157,10 +1173,19 @@ class _FormSheetState extends State<FormSheet> with Acts {
         children: [
           ...widget.head,
           for (final ask in asks)
-            ask.field(
-              _answers[ask.name],
-              (answer) => _answer(ask.name, answer),
-              error: _tried ? _error(ask) ?? _refusedAt[ask.name] : null,
+            if (!waits.contains(ask)) _field(ask),
+          if (waits.isNotEmpty)
+            FoldRow(
+              // What is wrong in it is seen where it stands.
+              key: ValueKey(isWrong),
+              isOpen: isWrong,
+              name: Strings.of(context)('legal.frame.mayWait'),
+              about: formatsOf(context).list([for (final ask in waits) ask.label]),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
+                children: [for (final ask in waits) _field(ask)],
+              ),
             ),
         ],
       ),

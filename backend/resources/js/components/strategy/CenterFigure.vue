@@ -69,7 +69,7 @@ const hasMore = computed(() => (props.lead && notes.value.length > 0) || (days.v
 <style scoped>
 .figure { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
 .figure__label { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-2); }
-.figure__value { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; color: var(--text); font-variant-numeric: tabular-nums; }
+.figure__value { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); color: var(--text); font-variant-numeric: tabular-nums; }
 .figure__about { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .figure__about > p { margin: 0; }
 .figure__parts { display: grid; max-width: 28rem; margin: var(--space-2) 0 0; }

@@ -325,6 +325,8 @@ export default {
         which: 'Which kind answers what',
     },
     study: {
+        lead: 'Where things stand', next: 'The next step', allSuggestions: 'All suggestions', law: 'What the law says in each place',
+        drawn: { bcg: 'Growth and share', positioning: 'Place in the market', scenarios: 'Net profit in each case', capital: 'What each option asks for' },
         missing: 'This analysis is not here',
         missingBody: 'It may belong to another company, or the link is old.',
         begun: 'Begun by {name}, {at}',
@@ -349,6 +351,8 @@ export default {
         noHistory: 'Nothing was replaced or left out.',
     },
     points: {
+        byWeight: 'The more it matters, the larger its words and the thicker its branch.',
+        read: { place: 'Where', weight: 'Weight', on: 'As of', rests: 'Its source' },
         add: 'Add a point',
         noneHere: 'Nothing is written here.',
         change: 'Change',
@@ -416,6 +420,7 @@ export default {
         figures: { revenue: 'Sales', cost_of_sales: 'Cost of sales', gross_profit: 'Gross profit', gross_margin_percent: 'Gross margin', operating_expenses: 'Operating expenses', net_profit: 'Net profit', break_even: 'Sales needed to break even' },
     },
     capital: {
+        ceiling: 'Ceiling {amount}',
         caption: 'Where money could go, side by side', cash: 'Cash there is', amount: 'Asks for', beside: 'Beside what there is', approved: 'How far it is', worstBelow: 'Beneath it, the worse case',
         cashNotKnown: 'Whether the cash covers it cannot be said, because the currencies differ or one of the two is not known.', moreThanCash: 'It is more than the cash there is.', withinCash: 'The cash there is covers it.',
         limitNotKnown: 'Whether it keeps to every ceiling of the company profile cannot be said, because one is in another currency.',

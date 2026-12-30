@@ -7,14 +7,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
-import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../kit/kit.dart';
-import '../../../widgets/figures.dart' show figureNotes;
-import '../../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../../widgets/primitives.dart' show ProseText;
-import '../parts/said.dart';
 import '../parts/words.dart' show beside;
+import 'brief_points.dart';
 import 'office_parts.dart';
 
 /// Who looks after what, in the order they answer.
@@ -25,15 +22,6 @@ const _signs = <String, IconData>{
   'opportunities': Signs.idea,
   'plans': Signs.target,
   'missing': Signs.help,
-};
-
-/// How grave a point is: acted on, watched, and what is in order. Null is a point nothing is told of here.
-HueStep? _hueOf(Object? severity, Spectrum hues) => switch (severity) {
-  'critical' => hues.coral,
-  'high' => hues.amber,
-  'medium' => hues.sky,
-  null => null,
-  _ => hues.teal,
 };
 
 /// The questions before anybody answered: the signs alone.
@@ -150,12 +138,6 @@ class _MeetingAnswersState extends State<MeetingAnswers> {
   }
 }
 
-/// How many of its sources the brief heard nothing from, with those whose names are not told.
-int _unknownIn(Json notKnown) => [
-  for (final key in const ['silent', 'failed', 'lines_with_gaps', 'sources'])
-    listOf(notKnown[key]).length + howMany(notKnown['${key}_without_a_name']),
-].fold(0, (sum, one) => sum + one);
-
 /// How many points an answer has, the grave ones at the foot and lit, those that stand in the brief alone as outlines,
 /// and under them the sign of its question.
 class _Column extends StatelessWidget {
@@ -174,11 +156,11 @@ class _Column extends StatelessWidget {
   Widget build(BuildContext context) {
     final facts = rowsOf(one['facts']);
     final waiting = howMany(one['waiting_count']);
-    final unknown = _unknownIn(mapOf(one['not_known']));
+    final unknown = unknownIn(mapOf(one['not_known']));
     final all = facts.length + howMany(one['more']);
     final hues = context.hues;
     final lights = [
-      for (final fact in facts) _hueOf(fact['severity'], hues),
+      for (final fact in facts) hueOfGravity(fact['severity'], hues),
       for (var more = 0; more < howMany(one['more']) + unknown; more++) null,
     ].take(_most).toList();
 
@@ -283,7 +265,7 @@ class _Answer extends StatelessWidget {
             first: isWindow ? 5 : 2,
             says: Strings.of(context)('statistics.showAll', {'n': '${facts.length}'}),
             [
-              for (final fact in facts) _Fact(fact, brief: brief, desk: desk),
+              for (final fact in facts) BriefPoint(fact, brief: brief, desk: desk),
               if (more > 0)
                 ProseText(sayMany(context, 'office.more', more), style: context.type.bodySmall),
             ],
@@ -295,75 +277,6 @@ class _Answer extends StatelessWidget {
       ],
     );
   }
-}
-
-/// A point of the answer: how grave it is and its day. It opens where it stands, on what it rests on, what can be made
-/// of it and the page it came from.
-class _Fact extends StatelessWidget {
-  const _Fact(this.fact, {required this.brief, required this.desk});
-
-  final Json fact;
-  final Json brief;
-  final OfficeDesk desk;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final said = sentence(context, fact['said']) ?? '';
-    final (severity, stale) = (fact['severity'], fact['stale']);
-    final open = desk.tap(context, fact['link'] as String?);
-    final notes = [
-      if (mapOrNull(fact['figure']) case final figure?)
-        for (final note in figureNotes([('', Metric.from(figure['metric']))], strings, basis: true))
-          // The sentence says the figure. What it leaves out is only on what the figure rests.
-          if (!said.contains(note.text)) note.text,
-    ];
-
-    return FoldRow(
-      name: strings.isArabic ? isolateFiguresInProse(said) : said,
-      about: beside(strings, [
-        // That nothing presses is not said of every point.
-        if (severity is String && severity != 'low') strings('strategy.parts.severity.$severity'),
-        if (stale == null) dayOf(context, fact['on']),
-      ]),
-      lead: _Light(_hueOf(severity, context.hues)),
-      beneath: stale == null ? null : Freshness(asOf: fact['on'] as String?, stale: stale),
-      within: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          for (final note in notes) ProseText(note, style: context.type.bodySmall),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: PointActs(
-              fact,
-              said: said,
-              brief: brief,
-              desk: desk,
-              first: open == null ? null : Act(strings('kit.open'), onPressed: open),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Light extends StatelessWidget {
-  const _Light(this.hue);
-
-  final HueStep? hue;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: Space.three,
-    height: Space.three,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: hue?.hue,
-      border: hue == null ? Border.all(color: context.shades.text3) : null,
-    ),
-  );
 }
 
 /// To the question before this one and to the next. Which one this is stands in the row above.

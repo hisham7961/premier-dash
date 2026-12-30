@@ -44,7 +44,7 @@ const change = (index, row) => { rows.value = rows.value.map((held, at) => (at =
 .rows__one { display: grid; gap: var(--space-2); }
 .rows__one + .rows__one { margin-block-start: var(--space-4); }
 .rows__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--type-1); }
-.rows__nth { font-size: var(--type-3); font-weight: 300; color: var(--text); }
+.rows__nth { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
 .rows__drop { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; cursor: pointer; }
 .rows__drop:hover { color: var(--text); text-decoration-color: currentColor; }
 .rows__add { justify-self: start; }
