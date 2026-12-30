@@ -3,7 +3,7 @@
 [ $# -ge 2 ] || { echo "t.sh DB PATHS…"; exit 2; }
 db=$1; shift
 # The worlds everybody's pictures are held against are no place for a test, which begins by emptying its database.
-case $db in pd_world*|pd_dcover*|pd_guide) echo "$db is a world the pictures need; take another database, as pd_red"; exit 2;; esac
+case $db in pd_world*|pd_dcover*|pd_guide|pd_before|pd_design|pd_lead|pd_first|pd_second) echo "$db is a world the pictures need; take another database, as pd_red"; exit 2;; esac
 cd "${T_DIR:-/home/user/premier-dash/backend}" || exit 1
 case $db in pd_*) bash /tmp/premier-v4/tools/ready.sh $db >/dev/null 2>&1 && set -- "$@" --bootstrap /tmp/premier-v4/tools/ready.php;; esac
 DB_DATABASE=$db timeout "${T_LIMIT:-1500}" php vendor/bin/phpunit --no-progress --colors=never "$@" > /tmp/premier-v4/t-$db.log 2>&1
