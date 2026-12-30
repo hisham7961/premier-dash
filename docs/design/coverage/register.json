@@ -2023,7 +2023,7 @@
 {"id":"part:legal/ApprovalStep","kind":"part","name":"ApprovalStep","file":"components/legal/ApprovalStep.vue","center":"legal","onPages":10},
 {"id":"part:legal/ApprovalsLink","kind":"part","name":"ApprovalsLink","file":"components/legal/ApprovalsLink.vue","center":"legal","why":"no press led to it","met":false,"onPages":11},
 {"id":"part:legal/AskOnce","kind":"part","name":"AskOnce","file":"components/legal/AskOnce.vue","center":"settings","why":"no press led to it","met":false,"onPages":8},
-{"id":"part:legal/BoxedRegion","kind":"part","name":"BoxedRegion","file":"components/legal/BoxedRegion.vue","center":"legal","on":["legal.crossing-document","legal.crossing-class","legal.agreement","legal.related-parties"]},
+{"id":"part:legal/BoxedRegion","kind":"part","name":"BoxedRegion","file":"components/legal/BoxedRegion.vue","center":"legal","on":["legal.crossing-document","legal.crossing-class"]},
 {"id":"part:legal/ConditionTree","kind":"part","name":"ConditionTree","file":"components/legal/ConditionTree.vue","center":"legal","within":"web:legal.risk","why":"no press led to it","met":false,"on":["legal.risk"]},
 {"id":"part:legal/ContestedRules","kind":"part","name":"ContestedRules","file":"components/legal/ContestedRules.vue","center":"legal","why":"no press led to it","met":false,"on":["legal.scenario","legal.taxPosition","legal.otherTaxes","legal.thresholds"]},
 {"id":"part:legal/CountList","kind":"part","name":"CountList","file":"components/legal/CountList.vue","center":"legal","why":"no press led to it","met":false,"on":["legal.entity-access","legal.settings","legal.correspondence"]},
