@@ -115,13 +115,13 @@ const areFew = computed(() => all.value.length > 1 && all.value.length <= 3 && f
     .needs-of--few .needs-of__first:not(.needs-of__first--long) { font-size: var(--type-4); }
     .needs-of--few .needs-of__first--long { font-size: var(--type-3); line-height: var(--leading-head); }
     .needs-of--few .needs-of__more, .needs-of--few .needs-of__under { font-size: var(--type-2); }
-    .needs-of--few .needs-of__others { grid-auto-rows: minmax(min-content, 128px); margin-block-start: var(--space-5); font-size: var(--type-2); }
+    .needs-of--few .needs-of__others { grid-auto-rows: minmax(min-content, 128px); margin-block-start: var(--space-2); font-size: var(--type-2); }
     .needs-of--few .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
     .needs-of--few .needs-of__under { font-weight: var(--weight-text); }
 }
-/* Beside a tall drawing its rows part the height among them. */
+/* Beside a tall drawing its rows part the height among them, each at the foot of its share: so the first is as far from the second as that from the third. */
 .needs-of__others { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 72px); display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.needs-of__others li { padding-block-start: var(--space-2); overflow-wrap: anywhere; }
+.needs-of__others li { align-self: end; padding-block-start: var(--space-2); overflow-wrap: anywhere; }
 .needs-of__all { align-self: flex-start; min-block-size: 36px; margin-block-start: var(--space-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; }
 .needs-of__says { margin: auto 0 0; padding-block-start: var(--space-3); color: inherit; font-size: var(--type-0); line-height: var(--leading-body); }
 .needs-of__says :deep(button) { color: inherit; text-decoration-color: currentColor; }
