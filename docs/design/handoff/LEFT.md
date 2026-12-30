@@ -23,7 +23,8 @@ What builders and judges named and no piece takes up any more, because it is of 
 - `ds1`: the choice of a version in the knowledge was seen by nobody; the price box of a page that is read writes 7.9 without its third decimal; the state's word in `RowList` stands 4 px high. The invented world has no calibration, better model, twin of a find, waiting table, third version, paper, earlier answer or rival on our own networks: they were judged with invented answers.
 - `df0`: nothing but the last proof.
 - `ma0`: the sheets that the kit opens (`openSheet`, `showDoings`, `askSure`, `pickDay`) count in the register since 30 December: its screens want a few words for each (`with`), and a look at those nobody named. `StatisticsScreen` with one company repeats the figure of the page beside it.
-- `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
+- `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay. `legal.workspace` goes back: the question, what was asked before and nothing else, on white, is the page of before in its own width. What wants a lead there is what the reader would ask about (what stands open for this company, as a black opening with the ready questions in it), and what is switched off is one line of it.
+- `dw1`: `workforce.rooms.versions` opens with a form for two versions; the arrangement in force should lead, drawn, and the comparison follow it.
 
 ## Register
 
