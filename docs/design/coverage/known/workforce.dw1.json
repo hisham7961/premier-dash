@@ -325,6 +325,26 @@
             "page": "workforce\\.studio\\.new",
             "what": "^(الخطأ في هذا المجال أثقل|يعتمد أدوار هذا المجال|قراءة السجلات، قراءة الأرقام|يستطيع أن يبدأ بنفسه)|^\\d \"السؤال من\"$",
             "why": "What a role may do, who approves its field and that a mistake weighs more there comes with the role that is chosen, in the same words. The tour chose another role than before."
+        },
+        {
+            "page": "workforce\\.(materials|exercises|feedback)",
+            "what": "^GET /workforce/offices/1/academy/(materials|exercises|curricula|feedback)\\?.*per_page=50",
+            "why": "How many rows stand on a page is chosen in the pager, which stands once there is a second page. With one page all rows are there already."
+        },
+        {
+            "page": "workforce\\.feedback",
+            "what": "it is on /workforce/academy/feedback\\?office=1 now$",
+            "why": "On a handset a remark opens in its place in the list when it is pressed, with the employee and the result it speaks of. The tour pressed the rows of the whole list and not again those of the open ones."
+        },
+        {
+            "page": "workforce\\.employee\\.look",
+            "what": "^\"(الهيئة كلها|The whole figure|Whole figure)\" \\(button\\)",
+            "why": "The button that brings the figure nearer is called so once it is pressed. It waits for the figure to be drawn; the tour pressed it for one employee and went on before the other's stood."
+        },
+        {
+            "page": "workforce\\.rooms$",
+            "what": "^PUT /workforce/offices/1/deployments/13/place",
+            "why": "Moving to another department is opened from the row of whoever moves and sends the same to the same address. The rows after the eighth stand behind \"Show all\", and the tour wrote the form of another row."
         }
     ]
 }

@@ -29,7 +29,7 @@ import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource, useStrategyView } from '../../../composables/useStrategyView.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const { scope } = useStrategyView();
 
@@ -53,7 +53,7 @@ const lead = computed(() => {
     if (!isAllowed) return { label: t('strategy.spend.lead.paid'), statement: t('strategy.spend.lead.nothing'), note: t('strategy.spend.lead.nothingNote') };
     if (left === null) return { label: t('strategy.spend.lead.noLimit'), metric: spent, note: here.value };
 
-    return { label: t('strategy.spend.lead.left'), metric: left, note: [t('strategy.spend.lead.leftNote', { limit: written(limit), days: now.value.days_left }), here.value].filter(Boolean).join(' ') };
+    return { label: t('strategy.spend.lead.left'), metric: left, note: [t('strategy.spend.lead.leftOf', { limit: written(limit), days: tn('strategy.markets.units.days', now.value.days_left, { n: now.value.days_left }) }), here.value].filter(Boolean).join(' ') };
 });
 
 const wasSpent = computed(() => Number(money.value.spent?.value) > 0);

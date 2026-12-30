@@ -84,5 +84,5 @@ button.beads__way { cursor: pointer; }
 @media (hover: hover) { button.beads__way:hover .beads__say > span { text-decoration: underline; text-underline-offset: 4px; } }
 .beads__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 @media (max-width: 640px) { .beads__field { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, 11px); grid-auto-rows: 11px; gap: var(--space-1); } .beads__group { flex: 1 1 100%; } .beads--few .beads__group { flex: 1 1 30%; } .beads--few .beads__field { grid-template-columns: repeat(auto-fill, 22px); grid-auto-rows: 22px; } .beads__way { inline-size: 100%; } }
-@media (prefers-reduced-motion: no-preference) { .beads__field { animation: mark-appear var(--time-slow) var(--spring) both; } }
+@media (prefers-reduced-motion: no-preference) { .beads__field { animation: mark-appear var(--time-slow) var(--spring) backwards; } }
 </style>

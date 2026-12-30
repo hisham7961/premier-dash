@@ -268,7 +268,7 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
     </RecordHead>
 
     <Sheet apart :level="inList ? 3 : 2">
-      <SheetPart :title="t('orders.lines')" :level="inList ? 4 : 3" flush>
+      <SheetPart :title="t('orders.lines')" :level="inList ? 3 : 2" flush>
         <DataTable v-if="items.length" :columns="columns" :rows="items" :empty-text="t('table.noResults')">
           <template #cell-description="{ row }">
             <bdi>{{ row.description || row.product_name || '\u2014' }}</bdi>
@@ -310,7 +310,7 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
       </SheetPart>
 
       <div v-if="papers.some(({ isNone }) => !isNone)" class="papers">
-        <SheetPart v-for="paper in papers.filter(({ isNone }) => !isNone)" :key="paper.key" :title="paper.title" :level="inList ? 4 : 3">
+        <SheetPart v-for="paper in papers.filter(({ isNone }) => !isNone)" :key="paper.key" :title="paper.title" :level="inList ? 3 : 2">
           <Related :title="paper.title" :told="paper.told" :items="paper.items" :nothing="paper.nothing" :icon="paper.icon" :hue="paper.hue">
             <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals ?? companyPlaces" :show-currency="false" /></template>
           </Related>
@@ -321,11 +321,11 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
       <p v-if="none.length" class="inv__without">{{ none.join(' ') }}</p>
 
       <template #margin>
-        <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3">
+        <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 3 : 2">
           <Sums :lines="money" :parts="isOwed ? [{ key: 'owed', value: invoice.amount_outstanding, hue: 'coral', isOpen: true }] : []" :whole="invoice.amount_total" rest-hue="azure" :currency="invoice.currency" :decimals="places" />
           <NoteLine v-if="twoCurrencies" class="inv__note" :notes="[t('invoices.signedNote')]" />
         </SheetPart>
-        <SheetPart :title="t('record.filing')" :level="inList ? 4 : 3">
+        <SheetPart :title="t('record.filing')" :level="inList ? 3 : 2">
           <RecordFacts :facts="facts" />
           <CrossingLink v-if="auth.can('legal.view')" :invoice="invoice" />
         </SheetPart>
@@ -339,7 +339,7 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
       <NoteLine v-if="ledger.state !== 'ok'" :notes="[locale === 'ar' ? (ledger.reason_ar ?? ledger.reason) : ledger.reason]" />
       <template v-else>
         <NoteLine v-if="ledger.partial" :notes="[t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry }), saidIn(ledger.incomplete, locale)]" />
-        <JournalSides v-if="ledger.lines.length" :lines="ledger.lines" :decimals="places" :level="inList ? 5 : 4" />
+        <JournalSides v-if="ledger.lines.length" :lines="ledger.lines" :decimals="places" :level="inList ? 4 : 3" />
         <dl v-if="ledger.lines.length && ledger.balance_shown !== null" class="inv__ledgerFoot">
           <div><dt>{{ t('ledger.inCompanyCurrency') }}</dt><dd>{{ ledger.currency }}</dd></div>
           <div>

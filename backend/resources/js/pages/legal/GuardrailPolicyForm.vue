@@ -272,6 +272,6 @@ const title = computed(() => (existing.value && policy.value
     .write { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; align-items: start; }
     .write__form { grid-column: 1; grid-row: 1 / 3; }
     .write__gate { grid-column: 2; grid-row: 1; min-block-size: 380px; }
-    .write__send { position: sticky; inset-block-start: var(--space-4); grid-column: 2; grid-row: 2; }
+    .write__send { position: sticky; inset-block-start: 148px; grid-column: 2; grid-row: 2; }
 }
 </style>

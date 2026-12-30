@@ -5,10 +5,10 @@
  * `beside` puts the name into a column of its own, for a form or a record whose parts are few lines each. `flush` lets a
  * table or a list run to the edges; its text keeps the line of the heading by itself.
  */
-import { useId } from 'vue';
+import { computed, inject, useId } from 'vue';
 import NoteLine from '../ui/NoteLine.vue';
 
-defineProps({
+const props = defineProps({
     title: { type: String, default: null },
     note: { type: String, default: null },
     flush: { type: Boolean, default: false },
@@ -17,13 +17,15 @@ defineProps({
 });
 
 const heading = useId();
+const step = inject('sheet.step', null);
+const stands = computed(() => (step?.value ? Math.min(props.level, step.value) : props.level));
 </script>
 
 <template>
   <section class="part" :class="{ 'part--flush': flush, 'part--beside': beside }" :aria-labelledby="title ? heading : null">
     <header v-if="title || $slots.acts" class="part__head">
       <div class="part__names">
-        <component :is="`h${level}`" v-if="title" :id="heading" class="part__title">{{ title }}</component>
+        <component :is="`h${stands}`" v-if="title" :id="heading" class="part__title">{{ title }}</component>
         <NoteLine v-if="note" :notes="[note]" />
       </div>
       <slot name="acts" />

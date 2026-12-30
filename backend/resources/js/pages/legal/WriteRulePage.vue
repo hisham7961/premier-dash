@@ -3,7 +3,8 @@
  * Writing a rule, or putting a draft of one right: what it decides, what it looks at, whom it
  * reaches, what it gives, the days it covers and the cases it has to pass.
  *
- * It is built from the server's grammar, choice by choice. What is saved is a draft that applies to
+ * Beside the boxes the rule stands as it reads so far, in words, with what it still wants. It is built from the server's grammar,
+ * choice by choice. What is saved is a draft that applies to
  * nobody, and where it says so is added on its own page.
  */
 import { computed, reactive, ref, watch } from 'vue';
@@ -14,11 +15,14 @@ import ConditionEditor from '../../components/legal/law/ConditionEditor.vue';
 import FormFields from '../../components/legal/FormFields.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import RuleSoFar from '../../components/legal/law/RuleSoFar.vue';
 import RowList from '../../components/legal/RowList.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { legalPacks, legalRules as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -26,7 +30,7 @@ import { formatList } from '../../lib/format.js';
 import { notChosen, openWith, sendable, stillNeeded } from '../../lib/formFields.js';
 import { inOneLine, said } from '../../lib/legalDuty.js';
 import { offered } from '../../lib/legalLaw.js';
-import { conditionOf, inputFields, inputHeld, inputOf, inputsIn, leafFields, nameFor, opened, outcomeFields, outcomeHeld, outcomeOf, readOf, rootOf } from '../../lib/legalRuleForm.js';
+import { conditionOf, heldInWords, inputFields, inputHeld, inputOf, inputsIn, leafFields, nameFor, opened, outcomeFields, outcomeHeld, outcomeOf, readOf, rootOf } from '../../lib/legalRuleForm.js';
 import { useAct } from '../../composables/useAct.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
@@ -74,7 +78,7 @@ const aboutFields = computed(() => [
         { key: 'kind', type: 'choice', label: t('legal.law.decides'), options: offered(offers.value?.kinds, locale.value), required: true },
         { key: 'key', type: 'text', label: t('legal.law.shortName'), hint: t('legal.law.shortNameHint'), required: true },
     ]),
-    { key: 'notes', type: 'long', label: t('legal.place.notes') },
+    { key: 'notes', type: 'long', label: t('legal.place.notes'), rest: true },
 ]);
 const kind = computed(() => offers.value?.kinds.find(({ code }) => code === (rule.value?.kind ?? about.value.kind)) ?? null);
 const siblings = computed(() => (into.value?.rules ?? []).filter(({ rule_id: one }) => one !== rule.value?.id));
@@ -83,7 +87,7 @@ const dayFields = computed(() => [
     { key: 'version_label', type: 'text', label: t('legal.law.versionName'), hint: t('legal.law.versionNameHint'), required: true },
     { key: 'effective_from', type: 'date', label: t('legal.source.from') },
     { key: 'effective_to', type: 'date', label: t('legal.source.until'), hint: t('legal.law.untilHint') },
-    { key: 'review_note', type: 'long', label: t('legal.law.noteForReader'), hint: t('legal.law.noteForReaderHint') },
+    { key: 'review_note', type: 'long', label: t('legal.law.noteForReader'), hint: t('legal.law.noteForReaderHint'), rest: true },
 ]);
 
 const reads = computed(() => Object.entries(inputs.value).map(([name, input]) => readOf(name, input, offers.value)));
@@ -129,6 +133,20 @@ async function look(body) {
 const drop = (name) => { inputs.value = Object.fromEntries(Object.entries(inputs.value).filter(([one]) => one !== name)); };
 
 /* ── Saving it ─────────────────────────────────────────────────────────────────────────── */
+
+/* ── What it says so far ──────────────────────────────────────────────────────────────── */
+
+const soFar = computed(() => ({
+    name: asWritten(locale.value === 'ar' ? about.value.title_ar || about.value.title : about.value.title || about.value.title_ar) ?? '',
+    decides: kind.value ? said(kind.value, locale.value) : '',
+    root: root.value,
+    fields: conditions.value,
+    operators: offers.value.operators,
+    gives: heldInWords(givesFields.value, outcome.value, words.value),
+    days: heldInWords(dayFields.value.filter(({ type }) => type !== 'long'), days.value, words.value),
+    cases: cases.value.map(({ expects }) => expects),
+    lacking: lacking(),
+}));
 
 const { busy, refusals, run } = useAct();
 const errors = ref([]);
@@ -183,42 +201,46 @@ const title = computed(() => (sheet.value
     <StateBlock v-if="source.error.value?.status === 404" state="empty" :title="t(asked.correct ? 'legal.law.ruleNotHere' : 'legal.law.packNotHere')" :body="t('legal.place.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="source" :rows="8">
       <form v-if="root" class="writing" @submit.prevent="save">
-        <PageSection :title="t('legal.law.whatDecides')">
-          <FormFields v-model="about" :fields="aboutFields" />
-        </PageSection>
+        <Sheet>
+          <SheetPart :title="t('legal.law.whatDecides')">
+            <FormFields v-model="about" :fields="aboutFields" />
+          </SheetPart>
 
-        <PageSection :title="t('legal.law.reads')" :subtitle="t('legal.law.readsNote')">
-          <template #actions><UiButton size="sm" @click="looking = ''">{{ t('legal.law.addLook') }}</UiButton></template>
-          <RowList v-if="looks.length > 0" :rows="looks">
-            <template #acts="{ row }">
-              <UiButton variant="ghost" size="sm" :aria-label="t('legal.source.correctOf', { name: row.name })" @click="looking = row.key">{{ t('legal.source.correct') }}</UiButton>
-              <UiButton v-if="!used.has(row.key)" variant="ghost" size="sm" :aria-label="t('legal.place.removeOf', { name: row.name })" @click="drop(row.key)">{{ t('legal.place.remove') }}</UiButton>
-            </template>
-          </RowList>
-          <NothingYet v-else :text="t('legal.law.looksAtNothing')" />
-        </PageSection>
+          <SheetPart :title="t('legal.law.reads')" :note="t('legal.law.readsNote')">
+            <template #acts><UiButton size="sm" @click="looking = ''">{{ t('legal.law.addLook') }}</UiButton></template>
+            <RowList v-if="looks.length > 0" bare :rows="looks">
+              <template #acts="{ row }">
+                <UiButton variant="ghost" size="sm" :aria-label="t('legal.source.correctOf', { name: row.name })" @click="looking = row.key">{{ t('legal.source.correct') }}</UiButton>
+                <UiButton v-if="!used.has(row.key)" variant="ghost" size="sm" :aria-label="t('legal.place.removeOf', { name: row.name })" @click="drop(row.key)">{{ t('legal.place.remove') }}</UiButton>
+              </template>
+            </RowList>
+            <NothingYet v-else :text="t('legal.law.looksAtNothing')" />
+          </SheetPart>
 
-        <PageSection :title="t('legal.law.asks')" :subtitle="t('legal.law.asksNote')">
-          <ConditionEditor :node="root" :reads="reads" :offers="offers" />
-        </PageSection>
+          <SheetPart :title="t('legal.law.asks')" :note="t('legal.law.asksNote')">
+            <ConditionEditor :node="root" :reads="reads" :offers="offers" />
+          </SheetPart>
 
-        <PageSection :title="t('legal.law.gives')">
-          <FormFields v-if="givesFields.length > 0" v-model="outcome" :fields="givesFields" />
-          <NothingYet v-else :text="t(kind ? 'legal.law.givesOnly' : 'legal.law.chooseKind')" />
-        </PageSection>
+          <SheetPart :title="t('legal.law.gives')">
+            <FormFields v-if="givesFields.length > 0" v-model="outcome" :fields="givesFields" />
+            <NothingYet v-else :text="t(kind ? 'legal.law.givesOnly' : 'legal.law.chooseKind')" />
+          </SheetPart>
 
-        <PageSection :title="t('legal.law.whichDays')">
-          <FormFields v-model="days" :fields="dayFields" />
-        </PageSection>
+          <SheetPart :title="t('legal.law.whichDays')">
+            <FormFields v-model="days" :fields="dayFields" />
+          </SheetPart>
 
-        <PageSection v-if="kind" :title="t('legal.law.itsCases')" :subtitle="t('legal.law.itsCasesNote')">
-          <CasesEditor v-model="cases" :kind="kind" :reads="reads.filter(({ name }) => used.has(name))" :outcome="given" />
-        </PageSection>
-
-        <div class="foot">
-          <RefusalNote :reasons="[...errors, ...refusals]" />
-          <UiButton type="submit" variant="primary" :loading="busy">{{ t('legal.law.saveDraft') }}</UiButton>
-          <p>{{ t('legal.law.saveDraftNote') }}</p>
+          <SheetPart v-if="kind" :title="t('legal.law.itsCases')" :note="t('legal.law.itsCasesNote')">
+            <CasesEditor v-model="cases" :kind="kind" :reads="reads.filter(({ name }) => used.has(name))" :outcome="given" />
+          </SheetPart>
+        </Sheet>
+        <div class="reading">
+          <Tile rank="lead" :title="t('legal.law.soFar')" :wide="12"><RuleSoFar v-bind="soFar" /></Tile>
+          <div class="foot">
+            <RefusalNote :reasons="[...errors, ...refusals]" />
+            <UiButton type="submit" variant="primary" :loading="busy">{{ t('legal.law.saveDraft') }}</UiButton>
+            <p>{{ t('legal.law.saveDraftNote') }}</p>
+          </div>
         </div>
       </form>
     </ResourceState>
@@ -237,7 +259,13 @@ const title = computed(() => (sheet.value
 </template>
 
 <style scoped>
-.writing { display: grid; gap: var(--space-5); max-width: 60rem; }
-.foot { display: grid; gap: var(--space-2); justify-items: start; }
-.foot p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.writing { display: grid; gap: var(--space-4); align-items: start; }
+.reading { display: grid; gap: var(--space-4); }
+.foot { display: grid; gap: var(--space-2); justify-items: start; padding-inline: var(--space-3); }
+.foot p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* It stands under the bar of the frame, which stays. */
+@media (min-width: 1100px) {
+    .writing { grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem); }
+    .reading { position: sticky; inset-block-start: 148px; max-block-size: calc(100dvh - 164px); overflow: auto; }
+}
 </style>

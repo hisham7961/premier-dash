@@ -13,6 +13,11 @@
     },
     "with": {
       "phonesheet:AccountKindsScreen._ask": "The kind is chosen first and alone; from when it holds and what it rests on follow, and the note is last. Approving a proposal of another asks for the same sheet with its answers laid in."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "12,642 without a kind is one amber point at the start of a long scale, so its size is seen before it is read. The accountant's proposal is read and answered on lime; the sheet that proposes a kind names the account and says from which day the books are open."
     }
   },
   "phone:FinanceScreen": {
@@ -26,6 +31,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Net profit over its days, and the fall from revenue gripping into it where seven steps end in the same 285,361 the piece says. Cash is a whole azure block, what is late a whole coral one; on a tablet the two stand beside the profit. It holds at 360 with letters half again as large."
     }
   },
   "phone:GroupEntriesScreen": {
@@ -39,6 +49,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "One entry not decided is the headline and the button for a new one stands with it. Two rows, each called by its reason, the draft marked and the approved one plain; each shows now that it opens."
     }
   },
   "phone:GroupLineScreen": {
@@ -52,6 +67,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "9,152,325 of bank and cash over two bars, what the companies hold and the thousand the group entered; five parts under it add up to it, those in another currency open to their rate, the others lead to their entries."
     }
   },
   "phone:GroupMatchesScreen": {
@@ -71,6 +91,11 @@
       "phonepart:DocumentLines": "The two documents of a pair stand beside each other with the same facts on the same height, so the eye finds the difference; the numbers lead on to the documents where the reader may open them.",
       "phonepart:LoneDocuments": "Documents between companies of the group that have no partner, as rows by amount; the pick \"alone\" opens them. Not opened by a press of the walk; read in the source.",
       "phonepart:GroupContacts": "The contacts nobody has said to be a company of the group, each settled on its row; the pick carries their number. Not opened by a press of the walk; read in the source."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The pair with 90.000 between its papers is on lime with why they belong together, both numbers side by side and one under the other in large letters. The papers without a pair and the one contact to settle are each one press away on the black piece."
     }
   },
   "phone:GroupPage": {
@@ -89,6 +114,11 @@
       "phonesheet:GroupRecord.askAndSettle": "Every question of a group is asked on one sheet, and what came of it is said in a toast while the page asks again by itself.",
       "phonetabs:GroupPage.build": "The pages of a group are no row of tabs on the phone: each is a row of the group with what is in force under it, and the way back is one gesture.",
       "phonepart:NotThere": "A lock where the reader may not see it and a tray where there is nothing, with the sentence of the server; met in the readers step and in the source, not in the owner's walk."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The same head, the same way back and the group's name over every black piece hold structure, policy, accounts, entries, pairs and reports together, so a reader always knows which group he is in."
     }
   },
   "phone:GroupPartScreen": {
@@ -102,6 +132,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The sum of 443 entries of one bank account, with the share that was taken and the last day that counts; the entries run under it by day with debit or credit under each amount. The code of the account stands before its name in Arabic too."
     }
   },
   "phone:GroupReportScreen": {
@@ -120,6 +155,11 @@
       "phonepart:Against": "A statement of several columns for 340 points: what all come to stands at the reader's end, one other column beside it, a name over its two figures where it would have a third of the line; a wide window shows every column at once.",
       "phonepart:ReportPart": "Line by line, against its parts, company by company, and what it was worked out with. A measure that agrees stays folded and one that does not stands open with its six sides; a company that is in it whole wears no mark.",
       "phonepart:AmountRow": "Each line of the group report is an amount after its name, and two words where there is none; the reason stands once."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "1,736,179 over revenue, gross profit and expenses, whose it is in violet as nine parts to one, and eight things to settle that open to the page where each is settled. The statement walks one side at a time on a phone and shows all four columns on a tablet."
     }
   },
   "phone:GroupReportsScreen": {
@@ -133,6 +173,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Three reports are three rows of days, two marked as not complete and the whole one bare; the latest is read above with its two bars. That a report stays as it was worked out is said once."
     }
   },
   "phone:GroupScreen": {
@@ -146,6 +191,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "What the group came to stands with its doubt, not complete, beside the name, and five pairs to check on lime directly under it. Before it was a list of links under a sentence saying that a report may be asked for."
     }
   },
   "phone:GroupsScreen": {
@@ -163,6 +213,11 @@
     "with": {
       "phonesheet:GroupsScreen._new": "Three questions in the order of the thinking: the name, the head company, the companies. How each is taken in is written afterwards and the sheet says so before the button.",
       "phonetabs:GroupsScreen.build": "No tabs stand here any more: standing groups are in sight and those put away are one fold with their number."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "One group leads with its head company, the days of its latest report and the five pairs that wait; its two companies stand under it with their currencies and nothing more. The rest of the window stays empty and is not filled up."
     }
   },
   "phone:InvoicesScreen": {
@@ -176,6 +231,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "4.9 million owed, and the last of five bars shows at a glance that four of them are over ninety days old. The oldest unpaid grips in, 806 days late in coral, with what is still open under the amount in the invoice's own currency."
     }
   },
   "phone:consolidation/PaperScreen": {
@@ -195,6 +255,11 @@
       "phonepart:Placings": "Where the accounts of one company stand among those of the group: the company is a pick, those without a place lead and are counted.",
       "phonepart:EntryBody": "The lines of an entry with debit and credit as a word under the amount, the company under the account, then why it was entered and what proves it.",
       "phonepart:StructureBody": "Each company with its share as a bar of a hundred and how it is taken in under its name; a pair that looks like one business twice is asked about on its row."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Seen as structure, policy, accounts, an approved entry and a draft: each says at once whether reports use it. The draft says that it counts for nothing yet, and handing it up is the one button at the thumb."
     }
   },
   "phone:consolidation/VersionsScreen": {
@@ -203,11 +268,16 @@
       "on": "2026-12-29",
       "question": "Which version governs, and what came before it",
       "leads": "the version in force with its day and who approved it, and the button that begins the next one",
-      "why": "A card of versions became the governing one as the piece that leads, its content drawn under it as on the paper itself, and every version as a row with who wrote and who decided."
+      "why": "A card of versions became the governing one as the piece that leads, its content drawn under it as on the paper itself and the one being prepared on lime with its day; the list of every version comes only once there is one before them."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Version 1 leads with its day and who approved it, and what it says is drawn right under it. The policy's second version waits on lime with the day it would begin; no list repeats either of them."
     }
   },
   "phone:consolidation/_AskSheet": {
@@ -221,6 +291,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Four fields and one button that says it works the report out; what tells a combined view from a formal one is said over the choice, and under the last day that balances are of that day."
     }
   },
   "phonepart:AmountRow": {
@@ -243,6 +318,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A wide white button under the bars, the only act of the group's black piece, and it opens the sheet with the usual answers filled in."
     }
   },
   "phonepart:GroupActs": {
@@ -254,6 +334,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Save as a file and work it out again stand side by side under the bars of a report, and one under the other where the letters are large; the act that decides is filled, the other is words."
     }
   },
   "phonepart:GroupLead": {
@@ -265,6 +350,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The black piece of ten pages of a group, always in the same order: whose, what, whether it is whole, how much, and the act. A Latin account keeps its code before its name in an Arabic page."
     }
   },
   "phonepart:GroupRecord": {
@@ -276,6 +366,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A line, a part and a paper opened straight by their address drew whole, each with its head at once and its rows after it."
     }
   },
   "phonepart:GroupRows": {
@@ -287,6 +382,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The two companies of the structure and the two lines of an entry lie on one ground under one name, apart by air, with no rule between them."
     }
   },
   "phonepart:LatestReport": {
@@ -298,6 +398,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The same black piece on the group and on its reports: result, two bars and the button that asks for the next, with the round button in the corner that opens it whole."
     }
   },
   "phonepart:NewPaper": {
@@ -309,6 +414,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "New version of the structure is the one white button on the black piece of its page; the policy, which has a draft already, shows none and leads to that draft."
     }
   },
   "phonepart:PagedCard": {
@@ -320,6 +430,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "443 entries begin with the first of them in sight and their number as the only heading; two entries say two, in the Arabic dual."
     }
   },
   "phonepart:PolicyFacts": {
@@ -331,6 +446,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Seven answers of a policy as pairs, two beside each other where both are short and alone where one is a sentence; nothing is cut in either language."
     }
   },
   "phonepart:ReportTile": {
@@ -342,6 +462,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Called by its days in bold; not complete in amber under it only where it is so, and kind, currency and who asked on one quiet line."
     }
   },
   "phonepart:consolidation/Reasons": {
@@ -353,6 +478,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Eight reasons in full sentences, each closed by the name of the page it is settled on in bold, so the reader sees where the row takes him before he presses."
     }
   }
 }

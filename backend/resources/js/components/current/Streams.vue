@@ -10,7 +10,7 @@
  * fall under nought belong into `Stacks`. `totals` is written only as it was sent.
  */
 import { computed, ref, useId } from 'vue';
-import { hueAt, nameOf } from '../charts/looks.js';
+import { fillOf, hueAt, nameOf } from '../charts/looks.js';
 import { usePointer } from '../charts/pointer.js';
 import { reach, thinned } from '../charts/scale.js';
 import { useWidth } from '../charts/width.js';
@@ -59,7 +59,7 @@ const said = computed(() => `${props.label}: ${props.steps.map((step, i) => `${s
         <g v-for="tick in scale.ticks" :key="tick"><line :x1="SIDE" :x2="width" :y1="y(tick)" :y2="y(tick)" class="streams__rule" /><text x="0" :y="y(tick) + 4" class="streams__sum">{{ short(tick) }}</text></g>
         <rect v-for="gap in gaps" :key="`g${gap.i}`" :x="gap.x" :width="gap.w" :y="TOP" :height="height - TOP - FOOT" rx="8" fill="url(#hatch-plain)" class="streams__gap" />
         <g v-for="(one, k) in bands" :key="one.key" class="streams__one" :class="{ 'is-quiet': near !== null && near !== one.key }" :style="{ '--n': k }" @pointerenter="near = one.key" @pointerleave="near = null">
-          <template v-for="piece in one.pieces" :key="piece.key"><path :d="piece.d" :fill="piece.isOpen ? `url(#hatch-${one.hue})` : `url(#${id}-${one.hue})`" /><path :d="piece.line" class="streams__seam" /></template>
+          <template v-for="piece in one.pieces" :key="piece.key"><path :d="piece.d" :fill="piece.isOpen ? fillOf('hatch', one.hue) : `url(#${id}-${one.hue})`" /><path :d="piece.line" class="streams__seam" /></template>
         </g>
         <template v-if="pile.edges[shown]?.length">
           <line :x1="x(shown)" :x2="x(shown)" :y1="y(pile.edges[shown].at(-1))" :y2="height - FOOT" class="streams__at" />
@@ -99,6 +99,6 @@ li i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); }
 li span { color: var(--text-2); line-height: var(--leading-head); overflow-wrap: break-word; text-align: match-parent; }
 li.is-near span { color: var(--text); }
 li b { font-weight: var(--weight-name); }
-@media (prefers-reduced-motion: no-preference) { .streams__one { animation: stream-in var(--time-slow) var(--spring) calc(var(--n) * 60ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .streams__one { animation: stream-in var(--time-slow) var(--spring) calc(var(--n) * 60ms) backwards; } }
 @keyframes stream-in { from { opacity: 0; transform: translateY(12px); } }
 </style>

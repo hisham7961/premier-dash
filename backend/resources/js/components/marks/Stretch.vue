@@ -6,6 +6,8 @@
  *
  *     <Stretch look="open" :style="{ inlineSize: `${share}%` }" class="bar" />
  */
+import { fillOf } from '../charts/looks.js';
+
 defineProps({
     look: { type: String, default: 'full' }, // full | open | unknown | empty | rest
     hue: { type: String, default: 'sky' },
@@ -16,7 +18,7 @@ defineProps({
 <template>
   <svg class="stretch" :class="[`stretch--${look}`, `hue-${hue}`]" aria-hidden="true">
     <rect v-if="look === 'empty'" x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" :rx="round" />
-    <rect v-else width="100%" height="100%" :rx="round" :fill="look === 'open' ? `url(#hatch-${hue})` : look === 'unknown' ? 'url(#hatch-plain)' : null" />
+    <rect v-else width="100%" height="100%" :rx="round" :fill="look === 'open' ? fillOf('hatch', hue) : look === 'unknown' ? 'url(#hatch-plain)' : null" />
   </svg>
 </template>
 

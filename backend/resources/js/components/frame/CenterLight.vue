@@ -28,8 +28,9 @@ const DRAWN = {
     threads: () => ({ lines: many(12, (n) => `M-10 ${34 + n * 19}C150 ${34 + n * 19} 230 ${240 - ((n * 7) % 12) * 19} 410 ${240 - ((n * 7) % 12) * 19}`) }),
     seal: () => ({ rings: many(9, (n) => ({ x: 306, y: 206, r: 26 + n * 24 })) }),
     circuit: () => ({
-        lines: many(8, (n) => `M-10 ${46 + n * 26}H${70 + n * 22}l26 ${n % 2 ? 26 : -26}H${230 + (n % 3) * 34}l20 ${n % 2 ? -20 : 20}H410`),
-        points: many(8, (n) => ({ x: 70 + n * 22, y: 46 + n * 26, r: 3.4 })),
+        lines: many(8, (n) => `M-10 ${46 + n * 26}H${70 + n * 22}l26 ${n % 2 ? 26 : -26}H${300 + (n % 3) * 27}l20 ${n % 2 ? -20 : 20}H410`),
+        // Where a line turns first, and where it has turned for the last time: the narrow foot of the rail sees only the latter.
+        points: [...many(8, (n) => ({ x: 70 + n * 22, y: 46 + n * 26, r: 3.4 })), ...many(8, (n) => ({ x: 320 + (n % 3) * 27, y: 46 + n * 26 + (n % 2 ? 6 : -6), r: 3.4 }))],
     }),
     swarm: () => ({ points: many(12, (row) => many(20, (n) => ({ x: 8 + n * 20 + (row % 2) * 10, y: 24 + row * 20, r: 1 + ((row * n + n) % 5) * 0.62 }))).flat() }),
     branches: () => ({ lines: many(11, (n) => `M-10 150C120 150 150 ${150 + (n - 5) * 4} 410 ${150 + (n - 5) * 27}`), points: [{ x: 98, y: 150, r: 4 }] }),

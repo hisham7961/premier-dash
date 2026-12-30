@@ -56,6 +56,6 @@ defineExpose({ petals });
 .rose__back:not(.rose__back--none) { fill: var(--rest); }
 .rose__back--none { stroke: var(--hatch); stroke-opacity: 0.6; }
 .rose__mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: var(--leading-tight); pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) { .rose__petal { transform-origin: 50% 50%; animation: petal var(--time-slow) cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--n) * var(--time-quick) + var(--time-quick)) both; } }
+@media (prefers-reduced-motion: no-preference) { .rose__petal { transform-origin: 50% 50%; animation: petal var(--time-slow) cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--n) * var(--time-quick) + var(--time-quick)) backwards; } }
 @keyframes petal { from { transform: scale(0.35); opacity: 0; } }
 </style>

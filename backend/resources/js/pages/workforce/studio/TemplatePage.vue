@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import Colleague from '../../../components/workforce/studio/Colleague.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RoleStands from '../../../components/workforce/studio/RoleStands.vue';
@@ -57,7 +58,7 @@ async function send({ terms }) {
 const dialog = useDialog(() => record.load());
 const read = useWhatWasRead(() => told.value?.lock_version, () => record.load());
 const rename = () => dialog.ask(read.asked({
-    title: word('rename'), action: t('app.save'), said: word('isSaved'),
+    title: word('rename'), body: word('renameBody'), action: t('app.save'), said: word('isSaved'),
     fields: [{ key: 'title', type: 'both', label: word('title'), required: 'either' }, { key: 'about', type: 'bothLong', label: word('about') }],
     held: { title: told.value.title, title_ar: told.value.title_ar, about: told.value.about, about_ar: told.value.about_ar },
     send: ({ title, title_ar, about, about_ar }) => read.send((seen) => api.put(`/studio/templates/${id}`, { lock_version: seen, title_en: title ?? null, title_ar: title_ar ?? null, about_en: about ?? null, about_ar: about_ar ?? null })),
@@ -74,6 +75,7 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
       <UiButton v-if="begins" variant="primary" :to="begins">{{ word('begin') }}</UiButton>
     </template>
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+      <template #coming="{ state, closed, again }"><PageComing form="paper" :state="state" :told="closed" @retry="again" /></template>
       <div v-if="told" class="template">
         <div class="template__steps">
           <p v-if="told.closed_at" class="quiet" role="status">{{ word('isClosed', { when: formatDate(told.closed_at, locale) }) }}</p>

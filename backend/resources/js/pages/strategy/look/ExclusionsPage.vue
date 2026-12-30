@@ -91,9 +91,10 @@ const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map
           </Tile>
         </template>
         <template #beside="{ grips }">
-          <Tile :rank="mayWatch ? 'signal' : null" :title="word(mayWatch ? 'add' : 'what')" :wide="12" :grips="grips"><p class="note">{{ word('addNote') }}</p><div v-if="mayWatch"><UiButton variant="primary" :disabled="answer === null" @click="add">{{ word('add') }}</UiButton></div></Tile>
+          <Tile :rank="mayWatch ? 'signal' : null" :title="word('what')" :wide="12" :grips="grips"><p class="note">{{ word('addNote') }}</p><div v-if="mayWatch"><UiButton variant="primary" :disabled="answer === null" @click="add">{{ word('add') }}</UiButton></div></Tile>
         </template>
-        <Tile v-if="rows.length > 0" :title="word('holds')" hue="petrol" :wide="12"><div class="held"><b class="num">{{ formatNumber(held, { locale }) }}</b><ul><li v-for="one in counted" :key="one.key">{{ isolateFigures(t('strategy.look.run.each', { what: one.name, n: one.count })) }}</li></ul></div></Tile>
+        <!-- How many of each kind there are is seen as long as they are few. -->
+        <template v-if="rows.length > 8" #default><Tile :title="word('holds')" hue="petrol" :wide="12"><div class="held"><b class="num">{{ formatNumber(held, { locale }) }}</b><ul><li v-for="one in counted" :key="one.key">{{ isolateFigures(t('strategy.look.run.each', { what: one.name, n: one.count })) }}</li></ul></div></Tile></template>
       </Gripping>
     </ResourceState>
     <FoldedPart v-if="answer && lifted.length > 0" :label="word('liftedOnes', { n: formatNumber(left.data.value.meta?.lifted ?? lifted.length, { locale }) })"><RowList bare :rows="lifted" /></FoldedPart>

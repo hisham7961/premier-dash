@@ -52,7 +52,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
 .ages { min-width: 0; }
 svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); }
 .ages__band { fill: var(--text); }
-.ages__band { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 50ms); }
+.ages__band { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 50ms); }
 @keyframes rise { from { transform: scaleY(0.02); } }
 .ages__band.credit { fill: none; stroke: var(--text); stroke-width: 2; }
 .ages__floor { stroke: var(--text); opacity: 0.6; }

@@ -8522,6 +8522,7 @@ export default {
             taxOn: 'On an amount of',
             taxComesTo: 'The tax should come to',
             saveDraft: 'Save the draft',
+            soFar: 'The rule so far',
             saveDraftNote: 'A draft applies to nobody. On its own page you name the text it rests on, and ask for it to be approved.',
         },
         source: {
@@ -10704,6 +10705,8 @@ export default {
                 none: 'No country is on record yet.',
                 approvedFor: { one: 'Approved rules about {n} activity', other: 'Approved rules about {n} activities' },
                 noneApproved: 'No activity researched',
+                nowhere: 'Not researched in any country',
+                lawless: 'No rule of any kind',
                 forEverybody: { one: '{n} rule for every business', other: '{n} rules for every business' },
                 counts: '{recorded} recorded, {sourced} with a source, {approved} approved',
                 recordedRules: 'Recorded',
@@ -11045,6 +11048,7 @@ export default {
                     other: 'For {n} documents Odoo does not say whether the customer is a business, so they are on neither side. Once the customers are complete in Odoo they move to the right one.',
                 },
                 state: 'State',
+                records: { documents: 'Documents', payments: 'Payments', each: 'Each in the currency it was paid in.', eachBeforeTax: 'Each before tax, in its own currency.' },
                 byState: 'Sales by state',
                 byStateNote: 'The state is the one on the customer’s address in Odoo.',
                 noState: 'No state in Odoo',
@@ -13009,6 +13013,7 @@ export default {
         overdue_90_plus: 'Over 90 days',
         ageingCredit: 'In credit',
         ageingTotal: 'Total',
+        withheld: 'Not open to your role',
         // The count of settled invoices behind a customer's payment habit, in the slowest
         // payers table. Written as "finance.invoices" on the page and missing from both
         // dictionaries, so the heading printed the dotted key itself.

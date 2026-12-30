@@ -10,7 +10,7 @@
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
 import { usePointer } from '../charts/pointer.js';
-import { footOf } from '../charts/looks.js';
+import { fillOf, footOf } from '../charts/looks.js';
 import { barOf, courseOf, stepsOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
 import { formatNumber } from '../../lib/format.js';
@@ -102,7 +102,7 @@ const bubble = computed(() => {
       </g>
       <line v-if="bubble && bubble.v !== null && axis" class="posts__level" :x1="box.left" :x2="box.right" :y1="bubble.y" :y2="bubble.y" />
       <g v-for="post in posts" :key="post.key" class="post" :class="{ 'post--now': post.i === nowAt, 'post--near': post.i === near }" :style="{ '--i': post.i }">
-        <path v-if="post.v !== 0" :d="post.d" class="post__body" :fill="post.v === null ? 'url(#hatch-plain)' : post.i === nowAt ? undefined : `url(#hue-${hue})`" />
+        <path v-if="post.v !== 0" :d="post.d" class="post__body" :fill="post.v === null ? 'url(#hatch-plain)' : post.i === nowAt ? undefined : fillOf('hue', hue)" />
         <template v-if="post.bead"><circle :cx="post.mid" :cy="post.y + 1" r="9" class="post__bite" /><circle :cx="post.mid" :cy="post.y + 1" r="4.6" class="post__bead" /></template>
         <text v-if="feet && thick >= 38 && post.tall > 58 && post.i !== at" class="post__foot" :x="post.mid" :y="box.bottom - 11">{{ short(post.v) }}</text>
         <text v-if="names && written.has(post.i)" class="post__name" :x="Math.max(String(post.short ?? post.name).length * 3.1, Math.min(post.mid, width - String(post.short ?? post.name).length * 3.1))" :y="height - 6">{{ post.short ?? post.name }}</text>
@@ -124,7 +124,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .posts__axis line.floor { stroke-dasharray: none; stroke: var(--rest-lit); }
 .posts__axis text { font-size: var(--type-0); fill: var(--text-3); }
 .posts__level { stroke: var(--now); stroke-dasharray: 4 5; opacity: 0.75; }
-.post__body { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * var(--pace)); }
+.post__body { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * var(--pace)); }
 @keyframes rise { from { transform: scaleY(0.02); } }
 .post--now .post__body { fill: var(--now-fill); }
 .post--near:not(.post--now) .post__body { filter: brightness(1.18); }

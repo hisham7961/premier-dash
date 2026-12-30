@@ -32,8 +32,9 @@ const across = computed(() => { const rows = (n) => Math.ceil(most.value / each.
 const pitch = computed(() => Math.min((slot.value - 5) / across.value, (reach.value - 26) / Math.ceil(most.value / each.value / across.value)));
 const floor = computed(() => Math.min(reach.value, Math.ceil(Math.ceil(most.value / each.value / across.value) * pitch.value) + 26));
 const tall = computed(() => floor.value + under.value);
-const dots = computed(() => props.items.flatMap((one, i) => Array.from({ length: Math.round(Number(one.value ?? 0) / each.value) }, (_, k) => ({
-    key: `${one.key}-${k}`, i, row: Math.floor(k / across.value), x: slot.value * (i + 0.5) + ((k % across.value) - (across.value - 1) / 2) * pitch.value, y: floor.value - (Math.floor(k / across.value) + 0.5) * pitch.value,
+/** The dots of each column. A column falls into its place as one. */
+const piles = computed(() => props.items.map((one, i) => Array.from({ length: Math.round(Number(one.value ?? 0) / each.value) }, (_, k) => ({
+    k, x: slot.value * (i + 0.5) + ((k % across.value) - (across.value - 1) / 2) * pitch.value, y: floor.value - (Math.floor(k / across.value) + 0.5) * pitch.value,
 }))));
 const n = (v) => formatNumber(v, { locale: locale.value, decimals: 0 });
 const at = computed(() => near.value ?? props.items.length - 1);
@@ -48,7 +49,7 @@ defineExpose({ each });
 <template>
   <div ref="host" class="field" :class="`hue-${hue}`">
     <svg class="fits" :width="width" :height="tall" role="img" tabindex="0" :aria-label="said" v-on="on">
-      <circle v-for="dot in dots" :key="dot.key" :cx="dot.x" :cy="dot.y" :r="pitch * 0.43" class="dot" :class="{ 'dot--now': dot.i === at }" :style="{ '--row': dot.row, '--i': dot.i }" />
+      <g v-for="(pile, i) in piles" :key="items[i].key" class="pile" :class="{ 'pile--now': i === at }" :style="{ '--i': i }"><circle v-for="dot in pile" :key="dot.k" :cx="dot.x" :cy="dot.y" :r="pitch * 0.43" /></g>
       <g v-for="one in heads" :key="one.key" class="head" :class="{ 'head--now': one.i === at }">
         <text v-if="slot > 20 || one.i === at" :x="one.x" :y="one.y" class="head__count">{{ one.value === null ? '–' : n(one.value) }}</text>
         <text v-if="names && one.i % every === (items.length - 1) % every" :x="nameAt(one)" :y="tall - 5" class="head__name">{{ one.short ?? one.name }}</text>
@@ -62,8 +63,8 @@ defineExpose({ each });
 .field__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 .field { min-width: 0; }
 svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); font-variant-numeric: tabular-nums; }
-.dot { fill: var(--hue); animation: drop var(--time-slow) var(--spring) both; animation-delay: calc(var(--row) * 12ms + var(--i) * 14ms); }
-.dot--now { fill: var(--now); }
+.pile { fill: var(--hue); animation: drop var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 20ms); }
+.pile--now { fill: var(--now); }
 @keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
 .head text { text-anchor: middle; font-size: var(--type-0); fill: var(--text-3); }
 .head--now text { fill: var(--text); font-weight: var(--weight-name); }

@@ -13,6 +13,7 @@ import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { known } from '../charts/scale.js';
 import { useOpenable } from '../../composables/useOpenable.js';
+import { fillOf } from '../charts/looks.js';
 
 const props = defineProps({
     label: { type: String, required: true },
@@ -35,7 +36,7 @@ const more = (one) => (one.way ? { to: one.way } : props.picks ? { type: 'button
     <li v-for="(one, n) in drawn" :key="one.key" class="hor__one" :class="[`hue-${one.hue ?? hue}`, { 'is-quiet': near !== null && near !== one.key }]" :style="{ '--tall': one.tall, '--n': n }" @pointerenter="near = one.key" @pointerleave="near = null">
       <component :is="kind(one)" class="hor__way" :class="{ 'is-lit': chosen === one.key, 'is-now': one.isNow, 'is-not': one.isNot, 'is-low': one.tall < 0.3 }" v-bind="more(one)" :title="one.name">
         <span class="hor__say"><strong class="num">{{ say(one.value) }}</strong></span>
-        <i class="hor__mark" aria-hidden="true"><svg v-if="one.isNow && !one.isNot" width="100%" height="100%"><rect width="100%" height="100%" :fill="`url(#wave-${one.hue ?? hue})`" /></svg></i>
+        <i class="hor__mark" aria-hidden="true"><svg v-if="one.isNow && !one.isNot" width="100%" height="100%"><rect width="100%" height="100%" :fill="fillOf('wave', one.hue ?? hue)" /></svg></i>
         <span class="hor__name"><span class="sr-only">{{ one.name }}</span><span aria-hidden="true">{{ one.short ?? one.name }}</span></span>
       </component>
     </li>
@@ -78,5 +79,5 @@ button.hor__way, a.hor__way { cursor: pointer; }
     .hor--many .hor__one:nth-last-child(even) :is(.hor__say, .hor__name) { visibility: hidden; }
     .hor--many .hor__say { font-size: var(--type-0); }
 }
-@media (prefers-reduced-motion: no-preference) { .hor__mark { animation: mark-rise var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
+@media (prefers-reduced-motion: no-preference) { .hor__mark { animation: mark-rise var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) backwards; } }
 </style>

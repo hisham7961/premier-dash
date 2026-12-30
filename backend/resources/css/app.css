@@ -305,7 +305,8 @@ summary::before {
 html[dir='rtl'] summary::before { transform: rotate(180deg); }
 details[open] > summary::before,
 html[dir='rtl'] details[open] > summary::before { transform: rotate(90deg); }
-details[open] > summary:focus ~ * { animation: come-to-light var(--time-base) var(--spring); }
+/* Said of the children, not of whatever stands after a summary: `~ *` would have everything on a page styled again each time something comes beside it. */
+details[open]:has(> summary:focus) > :not(summary) { animation: come-to-light var(--time-base) var(--spring); }
 @keyframes come-to-light {
     from { opacity: 0; transform: translateY(-4px); }
 }
@@ -375,7 +376,7 @@ html[dir='rtl'] .mirror {
  * a long list cannot push its tail a second behind the rest.
  */
 .reveal {
-    animation: reveal-in var(--time-slow) var(--spring) both;
+    animation: reveal-in var(--time-slow) var(--spring) backwards;
 }
 .reveal--1 { animation-delay: 40ms; }
 .reveal--2 { animation-delay: 80ms; }
@@ -395,7 +396,7 @@ html[dir='rtl'] .mirror {
  * indistinguishable from a settled one to anyone reading it aloud.
  */
 .figure-swap {
-    animation: figure-in var(--time-quick) var(--spring) both;
+    animation: figure-in var(--time-quick) var(--spring) backwards;
 }
 
 @keyframes figure-in {

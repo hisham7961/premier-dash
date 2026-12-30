@@ -86,7 +86,9 @@ test('the days of a found text stay four days, and one it does not give is said 
     });
 
     assert.match(text, /Only observed\s*Found by itself\. Nobody has said yet what it is, and nothing is cited from it\./);
-    assert.match(text, /Published\s*Feb 3, 2026\s*Changed by its publisher\s*The text does not say\s*Takes effect\s*Mar 1, 2026\s*The text names more than one day[^\n]*\s*Read here\s*Dec 20, 2026/);
+    // The day it takes effect leads, with what is in doubt about it, and the three others stand under it by their names.
+    assert.match(text, /Takes effect\s*Mar 1, 2026\s*The text names more than one day/);
+    assert.match(text, /Published\s*Feb 3, 2026\s*Changed by its publisher\s*The text does not say\s*Read here\s*Dec 20, 2026/);
     assert.match(text, /This Act takes effect on 1 March 2026\./);
     assert.match(text, /Article 1\. The rate is five percent\./);
     assert.doesNotMatch(text, /Reading it over the network|Record a text/);

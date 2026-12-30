@@ -4,17 +4,30 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Going back to a version makes a new one out of it and loses none, which is said before the button and answers the only worry"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The act names the version it goes back to and says beside the button that a newer one is made of it, because whoever presses it fears to lose the later work",
+      "question": "Do I lose what came after it?",
+      "leads": "That a newer version is made of the old one and nothing goes"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "dialog:useExerciseActs.box": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "The question before what a right answer holds"
+      "on": "2026-12-30",
+      "why": "The question before what a right answer holds",
+      "question": "What exactly has the right answer to hold?",
+      "leads": "The question itself, then the values that must come"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -25,12 +38,14 @@
   "dialog:useExerciseActs.describe": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "A bench of two columns: the exercise, and the books it is answered from"
+      "on": "2026-12-30",
+      "why": "A bench of two columns: the exercise, and the books it is answered from",
+      "question": "What do I ask, and what is right?",
+      "leads": "The question, with the invented books it is worked out from at its side"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -42,7 +57,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Each step of the way asks in one dialog and says what cannot be changed meanwhile"
+      "why": "Each step of the way asks in one dialog and says what cannot be changed meanwhile",
+      "question": "What happens to this version when I pass it on?",
+      "leads": "The step in its title, and what is closed meanwhile beside the button"
     },
     "seen": {
       "by": "dw1",
@@ -57,12 +74,14 @@
   "dialog:workforce.academy.exercises.act.approveCurriculumTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Says what is counted by it from then on"
+      "on": "2026-12-30",
+      "why": "Says what is counted by it from then on",
+      "question": "From when does this count for those it is for?",
+      "leads": "The name of the curriculum and that they are tested anew"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -73,12 +92,14 @@
   "dialog:workforce.academy.exercises.act.changeTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "The question and what a right answer holds, with the books of the invented company beside them"
+      "on": "2026-12-30",
+      "why": "The question and what a right answer holds, with the books of the invented company beside them",
+      "question": "What is wrong with this exercise as it stands?",
+      "leads": "Its question as it was written, ready to be changed"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -89,12 +110,14 @@
   "dialog:workforce.academy.exercises.act.curriculumTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Its name, for whom, then what belongs to it; what it follows and how long its test holds wait behind one line"
+      "on": "2026-12-30",
+      "why": "Its name, for whom, then what belongs to it; what it follows and how long its test holds wait behind one line",
+      "question": "What must somebody in this office know?",
+      "leads": "The name and whom it is for"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -105,12 +128,14 @@
   "dialog:workforce.academy.exercises.act.endTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Asks why, and says what stays"
+      "on": "2026-12-30",
+      "why": "The reason became the only box, since it is what the next reader asks, and beside the button stands that tests already taken keep their result",
+      "question": "Why should nobody be tested on it any more?",
+      "leads": "The box for the reason"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -121,12 +146,14 @@
   "dialog:workforce.academy.exercises.act.skillTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Only the skill is asked, out of those of the library that read and prepare; the form follows"
+      "on": "2026-12-30",
+      "why": "Only the skill is asked, out of those of the library that read and prepare; the form follows",
+      "question": "Which skill shall be tested?",
+      "leads": "One list of skills, and nothing else yet"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -137,12 +164,14 @@
   "dialog:workforce.academy.exercises.add": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "The exercise begins with what the remark was about, the books of the invented company beside it"
+      "on": "2026-12-30",
+      "why": "The exercise begins with what the remark was about, the books of the invented company beside it",
+      "question": "How do I turn this remark into something they are tested on?",
+      "leads": "The question, already begun with what the remark was about"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -150,31 +179,30 @@
       "words": "Set an exercise starts here, from the page and out of a remark: first its skill, then the form; on a handset both are sheets that rise from the foot with the same two buttons in the same place"
     }
   },
-  "dialog:workforce.academy.lessons.act.change": {
+  "dialog:workforce.academy.lessons.act.changeTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "In the order it is told: what was noticed, why, what to do, what should come of it"
+      "on": "2026-12-30",
+      "why": "Its title was the single word on the button; it says now that a lesson is changed, as the dialog of an exercise does, and what is measured stays folded",
+      "question": "What has become known about this lesson since?",
+      "leads": "Its title and what was advised; the figures are offered by name under them"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
-    },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Goes through the lesson in the order it is told and carries the measure with before, expected and came side by side; what is rarely filled is offered by name at the foot and costs no room before"
+      "on": "2026-12-30"
     }
   },
   "dialog:workforce.academy.lessons.act.endTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Asks why, and says what stays"
+      "on": "2026-12-30",
+      "why": "One box for the reason, as whoever reads the lesson later will ask for it, and beside the button that no employee is told of it any more",
+      "question": "Why does this lesson hold no longer?",
+      "leads": "The box for the reason, and that the lesson can still be read"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -185,12 +213,14 @@
   "dialog:workforce.academy.lessons.act.offerTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Asks for the words without names or figures, since every office reads them"
+      "on": "2026-12-30",
+      "why": "Asks for the words without names or figures, since every office reads them",
+      "question": "May the other offices learn from this too?",
+      "leads": "The words every office will read, without names or figures"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -201,12 +231,14 @@
   "dialog:workforce.academy.lessons.act.proposeTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Says that a second person decides, and that nothing changes until then"
+      "on": "2026-12-30",
+      "why": "Says that a second person decides, and that nothing changes until then",
+      "question": "Who has to agree before anybody works by it?",
+      "leads": "That a second person decides and nothing changes until then"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -217,12 +249,14 @@
   "dialog:workforce.academy.lessons.act.reviewTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Whether the advice was the cause as cards, why one thinks so, then what to do next time"
+      "on": "2026-12-30",
+      "why": "Whether the advice was the cause as cards, why one thinks so, then what to do next time",
+      "question": "Did it come of the advice, or would it have come anyway?",
+      "leads": "Cards on whether the advice was the cause, each a full answer"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -233,12 +267,14 @@
   "dialog:workforce.academy.papers.act.approveTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Who learns from it once it is approved"
+      "on": "2026-12-30",
+      "why": "Who learns from it once it is approved",
+      "question": "Who may learn from this paper, and until when?",
+      "leads": "What follows from the yes, then the days it holds"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -249,12 +285,14 @@
   "dialog:workforce.academy.papers.act.endTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Asks why, and says who learns from it no longer"
+      "on": "2026-12-30",
+      "why": "Asks why, and says who learns from it no longer",
+      "question": "Why should nobody be told this any more?",
+      "leads": "The reason, with that the paper stays to be read"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -265,12 +303,14 @@
   "dialog:workforce.academy.papers.act.readTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "How the paper reads, then what was looked at"
+      "on": "2026-12-30",
+      "why": "How the paper reads, then what was looked at",
+      "question": "Are these the words of the paper?",
+      "leads": "Its words in a high box, to be put right where they were read wrongly"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -281,12 +321,14 @@
   "dialog:workforce.academy.papers.act.replaceTitle": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "The new file, and what happens to the one it replaces"
+      "on": "2026-12-30",
+      "why": "The new file, and what happens to the one it replaces",
+      "question": "Where is the newer edition?",
+      "leads": "The file, before the name that comes with it"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -297,12 +339,14 @@
   "dialog:workforce.academy.remarks.act.title": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Whether it is right as two cards that say what follows, then what becomes of it as four; an exercise goes straight on to its form"
+      "on": "2026-12-30",
+      "why": "Whether it is right as two cards that say what follows, then what becomes of it as four; an exercise goes straight on to its form",
+      "question": "Is this remark right, and what do we make of it?",
+      "leads": "Two cards, right or not, each with what follows"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -314,7 +358,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Says before the button that what was placed by hand is lost and that earlier versions stay"
+      "why": "Says before the button that what was placed by hand is lost and that earlier versions stay",
+      "question": "What do I lose when the office arranges it again?",
+      "leads": "What was placed by hand goes, earlier versions stay"
     },
     "seen": {
       "by": "dw1",
@@ -330,7 +376,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The same question as on the page of the rooms"
+      "why": "The same question as on the page of the rooms",
+      "question": "Shall this room or floor arrange itself again?",
+      "leads": "That the pieces set by hand in this draft are given up"
     },
     "seen": {
       "by": "dw1",
@@ -346,7 +394,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Says first who published meanwhile, then asks for the note, and names what the button replaces"
+      "why": "Says first who published meanwhile, then asks for the note, and names what the button replaces",
+      "question": "Who will sit somewhere else tomorrow?",
+      "leads": "The people who change desk, or that somebody published meanwhile"
     },
     "seen": {
       "by": "dw1",
@@ -362,7 +412,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The desk is chosen in one field and where it goes from there is said beside the button"
+      "why": "The desk is chosen in one field and where it goes from there is said beside the button",
+      "question": "Where shall this person sit?",
+      "leads": "One list of desks, free ones and those of others"
     },
     "seen": {
       "by": "dw1",
@@ -378,7 +430,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The other office first, then the name it gets there"
+      "why": "The other office first, then the name it gets there",
+      "question": "Which other office wants this room?",
+      "leads": "The office it goes to"
     },
     "seen": {
       "by": "dw1",
@@ -394,7 +448,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "One sentence says what stays, and the button is the red one"
+      "why": "One sentence says what stays, and the button is the red one",
+      "question": "Do rooms made from it disappear too?",
+      "leads": "The name of the room, and that those already built stay"
     },
     "seen": {
       "by": "dw1",
@@ -410,7 +466,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The name in both languages side by side"
+      "why": "The name in both languages side by side",
+      "question": "What shall this kept room be called?",
+      "leads": "Its name in Arabic and English as it is now"
     },
     "seen": {
       "by": "dw1",
@@ -426,7 +484,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "One sentence says what is lost and what stays"
+      "why": "One sentence says what is lost and what stays",
+      "question": "What is gone when I give up this draft?",
+      "leads": "That the house stays as it was published"
     },
     "seen": {
       "by": "dw1",
@@ -442,7 +502,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The name in both languages, as where it is renamed"
+      "why": "The name in both languages, as where it is renamed",
+      "question": "Under which name do I find this room again?",
+      "leads": "The two boxes for its name"
     },
     "seen": {
       "by": "dw1",
@@ -458,7 +520,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "A question in the same dialog as the others"
+      "why": "A question in the same dialog as the others",
+      "question": "Do I mean this piece or this room?",
+      "leads": "The thing by its name, and that what stands on it goes with it and can be brought back"
     },
     "seen": {
       "by": "dw1",
@@ -473,12 +537,14 @@
   "dialog:workforce.skills.acts.putOnOne": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Asked under what is missing: it says that it holds in every office, and asks what was looked at"
+      "on": "2026-12-30",
+      "why": "Asked under what is missing: it says that it holds in every office, and asks what was looked at",
+      "question": "Do I vouch for this skill in every office?",
+      "leads": "That it holds everywhere, over the box for what I looked at"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -489,12 +555,14 @@
   "dialog:workforce.skills.acts.turnOffOne": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Asked from the head of the page: it says that it stops at once everywhere, and asks for the reason"
+      "on": "2026-12-30",
+      "why": "Asked from the head of the page: it says that it stops at once everywhere, and asks for the reason",
+      "question": "What stops when I switch it off?",
+      "leads": "That it stops at once and everywhere"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -506,7 +574,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "One sentence says that the present version goes on"
+      "why": "One sentence says that the present version goes on",
+      "question": "Does the colleague lose anything if I drop this draft?",
+      "leads": "That the version at work goes on"
     },
     "seen": {
       "by": "dw1",
@@ -522,7 +592,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Says that the present version holds until the new one is approved"
+      "why": "Says that the present version holds until the new one is approved",
+      "question": "Do they work on while I change them?",
+      "leads": "That the present version holds until the next is approved"
     },
     "seen": {
       "by": "dw1",
@@ -538,7 +610,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Says what holds where nobody is named"
+      "why": "Says what holds where nobody is named",
+      "question": "Who approves this field afterwards?",
+      "leads": "That whoever governs the office does until somebody is named"
     },
     "seen": {
       "by": "dw1",
@@ -554,7 +628,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The person, then why, and beside the button that nobody else approves from then on"
+      "why": "The person, then why, and beside the button that nobody else approves from then on",
+      "question": "Who knows this field well enough to say yes?",
+      "leads": "The person, before the reason"
     },
     "seen": {
       "by": "dw1",
@@ -570,7 +646,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Only who it is, and that they go on as they are until the new version is approved"
+      "why": "Only who it is, and that they go on as they are until the new version is approved",
+      "question": "Whose terms do I want to change?",
+      "leads": "The one list of colleagues at work"
     },
     "seen": {
       "by": "dw1",
@@ -586,7 +664,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Only who it is, and that they go on as they are until the new version is approved"
+      "why": "Only who it is, and that they go on as they are until the new version is approved",
+      "question": "What do I change on this one, as it was advised?",
+      "leads": "The colleague the advice speaks of, chosen already"
     },
     "seen": {
       "by": "dw1",
@@ -602,7 +682,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Opened under the departments when the one that is needed is not there yet"
+      "why": "Opened under the departments when the one that is needed is not there yet",
+      "question": "Which department is missing here?",
+      "leads": "The usual departments that are not open yet"
     },
     "seen": {
       "by": "dw1",
@@ -618,7 +700,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Asked once somebody shared was chosen"
+      "why": "Asked once somebody shared was chosen",
+      "question": "For which person is it to work?",
+      "leads": "The list of people of this office"
     },
     "seen": {
       "by": "dw1",
@@ -634,7 +718,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Asks why, and says when the proposal comes back"
+      "why": "Asks why, and says when the proposal comes back",
+      "question": "Why not now?",
+      "leads": "The reason, and when it is proposed again"
     },
     "seen": {
       "by": "dw1",
@@ -650,7 +736,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "One sentence and the button"
+      "why": "One sentence and the button",
+      "question": "Shall it be proposed again?",
+      "leads": "That it stands among the others at once"
     },
     "seen": {
       "by": "dw1",
@@ -666,7 +754,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Says that the present terms go on until the draft is approved"
+      "why": "Says that the present terms go on until the draft is approved",
+      "question": "What does the colleague gain by the new version?",
+      "leads": "That a draft with these skills is made and the present terms go on"
     },
     "seen": {
       "by": "dw1",
@@ -682,7 +772,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "What it begins from, then its title and what it is for in both languages"
+      "why": "What it begins from, then its title and what it is for in both languages",
+      "question": "What shall the template take over?",
+      "leads": "A role, an employee or nothing, before any name"
     },
     "seen": {
       "by": "dw1",
@@ -698,23 +790,22 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The title and what it is for in both languages side by side"
+      "why": "Said nothing beside Save. It tells now that the title holds at once, makes no new version, and is shown with whoever began from the template",
+      "question": "Whom does another title reach?",
+      "leads": "The title in both languages as it stands"
     },
     "seen": {
       "by": "dw1",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Title and purpose in Arabic and in English in a square of four fields, all filled, so one sees both languages together"
     }
   },
   "dialog:workforce.studio.templates.title": {
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Says that whoever began from it goes on"
+      "why": "Says that whoever began from it goes on",
+      "question": "What happens to those who began from it?",
+      "leads": "That they go on, and nobody can begin with it now"
     },
     "seen": {
       "by": "dw1",
@@ -731,6 +822,17 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Stone, wood and metal one under the other, then width, depth and the cut corner in metres with the note that they are the same on every floor"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Kept in its order: the material first, since it is what one sees, then the measures, which hold for the whole house and stand in no room",
+      "question": "What is the house made of, and how large is it?",
+      "leads": "Three materials, one under the other"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "filter:ChosenPanel": {
@@ -738,13 +840,26 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "With nothing chosen it lists the eight rooms of the floor; each opens by a press, so the whole workshop can be used without touching the picture"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The list of rooms that stands here while nothing is chosen was kept as the way in without a pointer; its rows grew to a height a finger meets",
+      "question": "Which room do I want to go to?",
+      "leads": "The rooms of the floor by name"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "filter:ComparePage@ComparePage~2": {
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The other version is chosen on the piece that says what follows from the difference"
+      "why": "The other version is chosen on the piece that says what follows from the difference",
+      "question": "Compared with which other version?",
+      "leads": "The version it is held against now"
     },
     "seen": {
       "by": "dw1",
@@ -760,7 +875,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Its lines are written where they stand in the paper"
+      "why": "Its lines are written where they stand in the paper",
+      "question": "What are their duties, line by line?",
+      "leads": "The lines already written, each in its box"
     },
     "seen": {
       "by": "dw1",
@@ -772,18 +889,44 @@
       "words": "Three duties of Joud, each a line that can be written in, its English behind a press under it and a small cross at its end; a goal has its measure beside it"
     }
   },
+  "filter:NarrowBy": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "question": "Which of these papers or lessons do I want to see?",
+      "leads": "The state, before the kind",
+      "why": "One choice for each key as before, over the list and as wide as its words; it holds no search, since these lists are short and read whole"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    }
+  },
   "filter:PieceFields": {
     "judged": {
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "A desk: its kind, where it stands, 90 degrees, its colour, then who sits there and where that is changed; turn, copy and remove close it"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Kept whole and open, two to a row: a piece has few fields, and who sits at a desk is told under them with the place where that is changed",
+      "question": "Which kind is it, and which way does it look?",
+      "leads": "Its kind and place, before the colour"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "filter:RoleChoice": {
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Search and department over the roles, each with a face"
+      "why": "Search and department over the roles, each with a face",
+      "question": "Is there a role for what I need?",
+      "leads": "The search, before any department"
     },
     "seen": {
       "by": "dw1",
@@ -800,13 +943,26 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Runs from the two names over kind, department, floor and colour to measures, four walls, doors and what stands in it. Long, but in the order in which one builds"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Names, kind and department stay before the measures because they decide what the room is; walls, doors and what stands in it follow in one run",
+      "question": "What is this room for, and how large?",
+      "leads": "Its name and what kind of room it is"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "filter:SkillsEditor": {
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Search and shelf over the skills, those chosen first"
+      "why": "Search and shelf over the skills, those chosen first",
+      "question": "Which skills shall they have, and what is missing?",
+      "leads": "Those already chosen, over all that can be"
     },
     "seen": {
       "by": "dw1",
@@ -821,12 +977,14 @@
   "filter:SkillsPage": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "Search, kind, department and what it leaves behind stand over the list; a shelf of the drawing narrows by its kind too"
+      "on": "2026-12-30",
+      "why": "Search, kind, department and what it leaves behind stand over the list; a shelf of the drawing narrows by its kind too",
+      "question": "Is there a skill for this work?",
+      "leads": "The search over all shelves"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -839,6 +997,17 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Faces first, then two rows of colours, then one button; the figure beside it changes with the press and nothing is saved before the button"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Figure and choices share the window five to seven, the figure first, so that a colour is judged on the person and not on its swatch",
+      "question": "How will they look in the office?",
+      "leads": "The figure itself, wearing each choice at once"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "form:StepForm@StepForm~2": {
@@ -846,6 +1015,17 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "What is missing stands in amber over the fields it is about; every box says under it what it wants, and Save and go on is the one dark button"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Its question opens in its place in the paper, where it used to take the place of all the others, with what is missing over the fields that settle it",
+      "question": "What does this part still want from me?",
+      "leads": "What is missing, on amber over its fields"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "panel:ChosenPanel": {
@@ -853,6 +1033,17 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Title of the thing and Done in one row, then its fields; read with a room, a desk and a door in it, each with only what belongs to it"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The name of the thing grew to the size of a heading and the way out stays beside it; whatever the thing has not is left out and not drawn empty",
+      "question": "What is this I have pressed, and what can I change on it?",
+      "leads": "Its name with the way out beside it, then the few fields that belong to such a thing"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "panel:NewEmployeePage": {
@@ -860,6 +1051,17 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Question to one side, the colleague who comes of it to the other; at 390 the question leads and the colleague follows under it"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The preview in small words became the colleague as a black piece beside the question; what a role needs here and what it would do follow under it",
+      "question": "Who is it, and where will they work?",
+      "leads": "The question at the size of a heading, and beside it the colleague that comes of the answers"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "panel:PreviewPage": {
@@ -867,6 +1069,17 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Acts on white, the colleague and what never happens in two dark pieces beside them; one goes from what is allowed to what is not without scrolling"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The acts were a table of signs under three headings and what never happens a line of text. The first are bars of reach on white, the second a dark piece of its own",
+      "question": "How far may this colleague go without me?",
+      "leads": "Thirteen, eight and nought over the bars: asked, at a set time, from itself"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "panel:TemplatePage": {
@@ -874,6 +1087,17 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Paper on the wide side, its sum on black, what it needs and its versions on the narrow one; the first line of the paper lines up with the sentence above it"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Whoever was begun from it had a panel that was mostly empty; they stand in the black piece now, under the level and counts that the paper adds up to",
+      "question": "What would somebody begun from this have and do?",
+      "leads": "The duties at the head of the paper, with what they add up to on black"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "panel:VersionPage": {
@@ -881,6 +1105,17 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Lime, the way with five stops, then the paper; the black colleague stays beside them while one scrolls down to the open part"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "A small face with a line under it became the black piece beside the paper, with level and counts, and it keeps in sight while a part is written",
+      "question": "What is still to be written before somebody else reads it?",
+      "leads": "The next step on lime over the paper, and the stops it has passed"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "panel:Workshop": {
@@ -888,6 +1123,61 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Picture and side in one piece at 1440, the side scrolling by itself; at 390 the picture alone to look at, with the word that furniture is moved on a wider window"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The picture has the height of the window, tools and floors lie over it and the shelf beside it scrolls by itself; they were stacked over and under it",
+      "question": "How do I change the rooms without breaking the office?",
+      "leads": "The office itself over the whole height, with the shelf of things beside it"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/Story": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, for papers with parts of their own: the names hang on a thread and stay in sight while a part is read, so a lesson or an employee is one run and not five panels"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/StoryPart": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Name, note and count stand at the start and what is told beside them; on a handset the name goes over its part, and one nobody has answered hangs on a broken thread"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/TaskArc": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, for a trial and for all exercises of one employee: each task is a part one can press, grouped by skill, where a percentage would hide the one that failed"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:office/PlanDrawing": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The flat outline can be laid down now, walls and furniture as high as they are, so two floors stand over each other; rooms that differ from another plan are outlined"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:office/PlanMarks": {
@@ -895,6 +1185,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Around the shared office on the plan: a heavy frame with a handle on each wall, over a grid one only notices when looking for it"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "What is chosen wears the colour of choice of the office instead of its former teal, so handles and frame are told apart from furniture"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/AcademyTabs": {
@@ -902,6 +1201,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Four parts of the academy as words on one line, the open one underlined; at 390 the last two go behind More, and no tab is cut"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Left as four words under one title: it took no colour, because on each of the four pages the lime belongs to what waits"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/AddedByOffice": {
@@ -909,6 +1217,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Seen with a curriculum of the office in use: its name, that no exercise belongs to it and so nobody can be said to know it, and its points with their marks"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "It is drawn only where the office has added something. An employee without it no longer meets an empty panel, only a word at the end of the page"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/AnswerPoints": {
@@ -916,6 +1233,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "In the one wrong answer of Lina what had to come and what came stand large beside each other; what was right in the same answer is a ticked line under it"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Taken out of the table of an answer: the point that was wrong is large with both values, and those that were right shrank to a line each"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/ExerciseForm": {
@@ -923,6 +1249,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "The bench: exercise on one side, books of the invented company on the other, each scrolling for itself on 1440, one after the other at 390"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The invented books lay under the fields and one scrolled to and fro to work out the answer. They stand beside the boxes now"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/ExerciseRows": {
@@ -930,6 +1265,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Twenty-two exercises in three columns, a teal tick or a coral cross in front, kind in grey under the question; a press opens what was expected and how it was worked out"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The last result went from a word in its own column into the mark in front of the question, and the reckoning folds under it, three questions to a row"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/ForWhom": {
@@ -937,6 +1281,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "One quiet line, everybody, a role or a department, at the same place on exercise and curriculum, small enough not to compete with the question"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Its place changed and not its words: it stands after what an exercise or a curriculum says, for one reads what it is before whom it is for"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/HoldsNow": {
@@ -944,6 +1297,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "On the page of an employee: verdict, the three skills in use as full chips and the missing one as an outline, so the two lists differ without reading their headings"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Two bulleted lists of names became chips, full for what may be used and a frame for what is still to be shown, with the verdict once over them"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/LessonRead": {
@@ -951,6 +1313,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Holds the same order beside the list and alone on its page: step on lime, drawing, thread, people at the end. Beside the list only the way to its own page is added"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "A lesson had to be opened to be read. This is its whole page beside the list, with what moves it on at the top and the people it went through at the end"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/LessonRow": {
@@ -958,6 +1329,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Title, state and the measure with two thin bars, hatched for expected and full for came, so the better one is found by looking down the list"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Expected and came were figures in words; as two bars, one hatched, they show by running down the list which advice held"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/LessonTold": {
@@ -965,6 +1345,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "The drawing lies on black where there is something measured and on white where there is not, so a lesson without figures no longer shows an empty black field"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Five panels in the order they were filled in became one thread, and before it the figure the whole lesson is about, expected beside came"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/NeverTested": {
@@ -972,6 +1361,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "25 faces with names on lime, each with as many empty frames as it has skills to show; what holds of all is said once over them and a face leads to its exercises"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Each of them was a row that said may nothing, never tested and open. That is said once now, and the people are faces with a frame for each skill"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/OwnCurriculum": {
@@ -979,6 +1377,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Name, for whom and its points as a list, papers and exercises under it as links; the draft offers approval, the one in use a newer version"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The points moved up under its name because they are what has to be known; for whom it is and until when a test of it holds went below them"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/OwnExercise": {
@@ -986,6 +1393,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Question left, right answer as a figure beside it, reckoning under both; the act that fetches books turns on this exercise alone and not on its neighbours"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The exercise is read as it is thought: question, answer as a figure beside it, reckoning. A draft that waits for a yes lies on lime and leads its column"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/PaperRead": {
@@ -993,6 +1409,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "The step it waits for on lime beside the way from added to approved, then the text of the paper at reading size, with who added it, its language and for whom at the side"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Its buttons stood in the head, several of one weight. The next step is on lime with what it does, and the way into use is drawn under it"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/PaperRow": {
@@ -1000,6 +1425,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Name first, then three small marks of its way with the word for where it stands; one that has ended is quieter, and a paper that tried to give orders is marked with how often"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "From, until and state filled a row of text. Three marks say how far the paper is, and dates are left to the reading beside the list"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/PracticeBooks": {
@@ -1007,6 +1441,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "The invented company in two tables, its goods with price and cost and what happened day by day, figures under each other, beside the form whose answer is worked out from them"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Goods and days stay two plain tables, as books are, and went from under the boxes to beside them; no drawing, because one reads single values off them"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/RemarkRead": {
@@ -1014,6 +1457,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Orchid carries the remark in its own language and direction, the result it speaks of stands under it, and lime below asks for an answer or tells what came of it"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "What somebody said is the largest thing on it, in orchid as words of people; the answer it waits for has a piece of its own under it and says what it may turn into"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/RemarkRow": {
@@ -1021,6 +1473,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Face of the employee, right or wrong as the first word, then the reason in its own direction; what waits for an answer is told apart by its mark, not by colour alone"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Everything about a remark and its answer was in the row. It keeps the face, the verdict and one line of the words said; the rest is read beside the list"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/SkillNames": {
@@ -1028,6 +1489,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Chips that break into rows without leaving a gap, filled for what may be used, outlined for what is still to be shown; twelve names of three words fit at 390"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, for the names were bullets on one page and a sentence with commas on the next: a full chip is one passed for, a frame one still to be shown"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/SkillTowers": {
@@ -1035,6 +1505,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Highest first, a storey for each skill, solid once passed and a frame until then; on a handset the row is pushed sideways and faces stay under their towers"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, because the academy opened with a list of what waits and nobody saw how far the office is: a tower for each employee, a storey for each skill"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/StandingRow": {
@@ -1042,6 +1521,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Face, name, chips of what it uses and the day until which the test holds; a test that ends soon or belongs to an earlier version is the only thing with a mark"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Tested and in force lost its word, and so did the link at the end of each row. A mark stands only where a test ran out, ends soon or was of an earlier version"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/TestedOn": {
@@ -1049,6 +1537,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "The ring round the face has as many parts as the test had exercises, grouped by skill, and a part leads to its exercise below; coral is seen at once among 21 teal ones"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New: exercises lay folded skill by skill behind a count. The ring round the face shows all of them at once, and each part leads down to its question"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/TestedPart": {
@@ -1056,6 +1553,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "The same standing on the page of the employee, in one piece with a link to the academy; loaded and waiting were both seen there at 390"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Left short on the page of an employee: what holds, in the same chips as in the academy, and the way there instead of the exercises over again"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/TestsBefore": {
@@ -1063,6 +1569,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "One line for each test: how it ended, when, and with which version of the employee; the date leads to the test, and a long history turns into pages"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "It went from the side to the end and is no panel where there are no earlier tests, since the page is about what holds today"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/TrialAnswer": {
@@ -1070,6 +1585,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "A wrong answer is open with question, points and the way it is worked out; a right one is a line with a tick that opens on demand, three to a row on a desk"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Each answer brought a table with four columns. One that was right is a line that opens, one that was wrong stands open with expected and came side by side"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/WhatCame": {
@@ -1077,6 +1601,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Three bars on one scale with their figures at the end; one not known yet has a hatched track and the words for it and is never drawn as nought"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Three figures under each other became bars on one scale, the expected one hatched, for the question is how far it was off and not how much it was"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/academy/WhatStands": {
@@ -1084,6 +1617,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Writes one value wherever an answer is told, a figure with its currency unbroken in Arabic, a word in the language of the reader, or that nothing came"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Left as the one writer for a value of an answer, so that an amount, a word and nothing at all are told alike in the test, the exercise and the wrong point"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/ArrangeStage": {
@@ -1091,6 +1633,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Shows the plan, pale, with a word that the office is being built until the model is there, so the place is never empty; if the model cannot be drawn the plan stays and works"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The plan of the floor is drawn at once and gives way to the model when it stands; names give way to one another instead of lying on each other"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/ByHand": {
@@ -1098,6 +1649,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Says by hand in words with what that means for this room, and has only the way back next to it; the same piece holds office, floor and room"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Left in its words and its one way back; the state is the name of the piece and what follows from it the line under it, alike for office, floor and room"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/CataloguePart": {
@@ -1105,6 +1665,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Desks, a printer and a reception as small models on the light of the stage, two to a row with their names, and one line on how they get into the room"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Tiles grew to two in a row with the thing lit on its shelf, because at three a desk could not be told from a counter; the frames round them went"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/DraftStands": {
@@ -1112,6 +1681,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Draft saved, 00:42, beside Publish; with the line cut it said not saved and that there is no connection, and claimed nothing else"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The state of the draft is written as text and no longer as a grey note; that somebody published meanwhile lost its stripe and lies on amber"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/FigureStage": {
@@ -1119,6 +1697,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "The figure from head to shoes with its shadow on the ground, and turn, walk a few steps and closer under it; until it has come the portrait waits in its place"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Its height follows the window, where a fixed shape left the feet under the edge of a low one, and the buttons stand under the ground and not on it"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/FloorsPart": {
@@ -1126,6 +1713,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "From the roof down, with 8 and 17 people on them; order, name and removal as small signs, and why a floor with people on it cannot go"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The floor that is shown has a frame in the colour of choice and the others none, so that the one in the picture is found among those in the list"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/HousePlan": {
@@ -1133,6 +1729,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Two floors in the same light, furniture in wood and green, faces at the desks. With 25 people on it none covers another so far that it cannot be told"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "One floor at a time became the whole house laid open, its floors over each other, and a floor by itself is one press away with the names of its rooms"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/IconAct": {
@@ -1140,6 +1745,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Round signs on the picture in three groups; the magnet that is on is black, what cannot be done now is pale, and its name comes with the pointer"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The square with a line round it became round and bare; a tool that is switched on is filled, so that the state of the magnet is seen across the picture"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/KeysHelp": {
@@ -1147,6 +1761,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Folded under the picture until asked for; open it is one sentence on the hand and eight keys drawn as keys, five to a row at 1440"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "It left the column of the picture and lies folded across the foot of the workshop: whoever wants the keys wants them once"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/MeasureField": {
@@ -1154,6 +1777,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "26.3 and 14.9 with the unit in the name of the field; the wall moves when the field is left and not with each digit"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Left as it worked: the wall follows when the field is left and not with each digit, and what holds is written back where it is another"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/ModesPart": {
@@ -1161,6 +1793,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Office, floor and room under each other, each with its state and one button; the lines between them are thin and carry an order that would be lost without them"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Floors stay folded with by hand, partly or by itself on their fold, so one opens only the floor where somebody has taken something over"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/NameFields": {
@@ -1168,6 +1809,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Arabic over English; an empty one shows as a hint the name the room has from its department"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Left without a button: leaving the field takes the name, and a room whose name is emptied is called after its department again"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/ProblemList": {
@@ -1175,6 +1825,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Read with the line cut in the workshop: a sentence for what does not work, over the picture and under the row of the draft, in words and without a code"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "It keeps its place over the picture, because it is the reason why Publish is closed, and each line has the way to where it is wrong"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/PublishDialog": {
@@ -1182,6 +1841,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "First who published meanwhile, then whether anybody loses a seat, then the note; nothing in it is boxed twice and its warning is a tinted piece without a stripe"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The order was right and stayed: who published meanwhile, who changes desk, what else happens, then the note. The stripe at the side of its warning went"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/RoomSetsPart": {
@@ -1189,6 +1857,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "One kept room in one row: its name, 8.4 by 4.8 metres with 6 desks, who kept it and when, then rename, copy and delete, the last in red"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "One row for each kept room with its measures under the name: an office keeps few of them, and they are taken out in the workshop and not here"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/SeatsPart": {
@@ -1196,6 +1873,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "25 people and 6 free desks over the search, then each by face with desk, room and floor; at 390 every person is a piece of its own with the button inside"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "People and free desks are counted over the search, a person is found by name or room, and giving another desk and moving to a department stay two acts"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/arrange/StageBar": {
@@ -1203,6 +1889,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Two choices at the start of the picture and the tools at its end, on frosted pills that stay readable by day, in the evening and before the sky"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The strip over the picture broke into groups that lie on it as glass, so the picture reaches to its edge; on a handset two of them remain"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/shared/LookChoice": {
@@ -1210,6 +1905,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Fifteen portraits, the chosen one in a black frame, then swatches that carry the name of their colour, so a choice never hangs on seeing colour; nothing breaks at 390"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Two drop-down lists for the colours became swatches with their names, and the faces grew, so that everything one can choose is in sight at once"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/skills/ShelfOfSkills": {
@@ -1217,6 +1921,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Name, what for, and as many blue dots as employees have the skill, in three columns; ready is not repeated 68 times, what is in the way is in amber"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Six tables with a column that said ready in nearly every row became shelves of names; who has a skill is counted in dots and only what is in the way is said"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/skills/SkillRead": {
@@ -1224,6 +1937,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Everything a reviewer has to know in one column, what for, way, terms and checks, and only at its end the tick; it is not offered where the reader may not decide"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Every waiting skill was told in full in one long list. The list keeps the names and this reads one beside it, with the tick after what has to be known"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/skills/SkillShelves": {
@@ -1231,6 +1953,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Books of six kinds on two rows of black shelves, tall for many holders; pressing a shelf leaves its skills below and the other shelves go quiet"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New at the head of the library: a book for each skill, as tall as many have it, so that what nobody uses is seen before anything is read"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/skills/SkillStands": {
@@ -1238,6 +1969,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Black with a tick where it can be used now; amber for reading a scan names the missing part, who can add it and which skill does nearly the same today"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "One of five panels of equal weight before. It is black where the skill can be used and amber where it cannot, with what is missing and who can add it"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/skills/SkillTerms": {
@@ -1245,6 +1985,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Data, cost, who looks at the result and what it asks for as names over values, in words a person of the office understands; no schema of a program is shown"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "What goes in and out left this list for the drawing of the way, so data, cost, who looks at it and what it asks for remain, four names with their values"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/skills/SkillUses": {
@@ -1252,6 +2001,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Lately used, by whom, when, and how long as a bar on one scale; a use that did not end well says so, one that did says nothing"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The table lost its column for how each use ended: a use is a row with the person and a bar for the time it took, and only one that failed has a word"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/skills/SkillVersions": {
@@ -1259,6 +2017,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Contract and tests with their ticks, then each version with who read it on a plain row in the same piece, without a box within the box"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Its versions lost the box they had within the box and are plain rows under the two sentences on contract and tests, with whoever read each"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/skills/SkillWay": {
@@ -1266,6 +2033,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Three to five signs go in, solid when needed and outlined when optional, the middle says what stays behind, one comes out; under each other at 390 with the direction kept"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, out of the schema in words: what it takes, what stays behind and what it gives are drawn from side to side, and a dashed sign can be left out"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/ActReach": {
@@ -1273,6 +2049,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Three figures over blocks that are as wide as the acts reach and as high as they are many. With a gap at each occasion a strip is counted, not measured"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, out of the table with a sign in each of three columns: a bar shows how far an act goes, hatched where somebody has to agree, and equal ones share one"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/ApproversPart": {
@@ -1280,6 +2065,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Law and tax has its colleague with who named her on a line of its own, whatever language the reason is in; the field without anybody is hatched"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The three fields stand beside each other in place of three rows with space between, and a field that nobody approves is hatched and not a word in grey"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/BeginWith": {
@@ -1287,6 +2081,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "The five ways on black, the chosen one on lime with the reason one would take it; going from one to the next leaves the question where it is"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Four panels under each other, one for each way to begin, became one choice of five beside what the chosen one offers"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/Colleague": {
@@ -1294,6 +2097,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Face over the cloth, name, post, four bars of reach and three counts as points; without a name yet it says so, and it changes while one types"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, out of a small face with a name beside the form: level, skills, rights and set times are counted under it and follow each answer"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/LevelChoice": {
@@ -1301,6 +2113,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Four levels from answers to leads, each with a sentence of what it means at work; the second is chosen and lies on a grey ground"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The boxes lost their lines and the chosen level lies on a ground; each keeps its sentence, because a number from one to four says nothing by itself"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/NextStage": {
@@ -1308,6 +2129,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Lime with one button for Joud, two things to settle for Hashem, white and without lime for Najla, whose tests are not through: the colour tells whose turn it is"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Steps, conditions and people were three lists. It says one thing now, the next act or what is in its way, and is lime only for whoever can do it"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/OpenDepartment": {
@@ -1315,6 +2145,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "A quiet line under the list of departments, only where one is not open; what was opened is chosen in the list at once"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Left a line under the list of departments and no button beside the others: it is wanted once, by whoever does not find theirs"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/ProposalOne": {
@@ -1322,6 +2161,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Person or empty place, a figure with the skills behind it, four small marks of the level and two buttons; two to a row and each reads in one glance"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, cut out of the list of proposals, where level, risk and cost were lines of a table in each: they are four small marks and a word beside the buttons"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/ProposalsPart": {
@@ -1329,6 +2177,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "The reason, the day of the count and that it costs nothing are said once over seven proposals; what was laid aside waits folded below with its way back"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Reason, day and cost stood in each of the proposals in the same words. They are said once over a kind, and those put aside are folded under it"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/RoleStands": {
@@ -1336,6 +2193,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Four ticks: made for this business, books there, customers there, all skills ready; what lacks or may not be looked up has a sign and words of its own"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Left as one line with a sign for each need, and the way out at its end where something lacks or is closed to this reader; it went beside the paper"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/SaysPart": {
@@ -1343,6 +2209,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "What it may do unasked and when asked, folded behind 11 and 6; open, both lists stand under their question and touch nothing beside them in either language"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "What it may do unasked and when asked folds behind a number; that it never sends, buys or signs, and what it costs, is always in sight"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/StageRoad": {
@@ -1350,6 +2225,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "One blue line with four stops and the people below, 4 beside draft and not at the far end of its column; the longest column decides the height"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, for tabs that showed one stage at a time: a road with the faces at its stops, so that one sees where the way to work is held up"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/StepsBoard": {
@@ -1357,6 +2241,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Ten parts hang on one line whose dot says kept, changed or open. On a phone Change stands beside the title and the words get the full width"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "A part that was opened took the place of the other nine and left a list of names. It opens in the paper now and the parts around it stay readable"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/TemplateRead": {
@@ -1364,6 +2257,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Violet for what it is and the button, black for how far it goes, white for duties, skills and what the office has for it; nothing on it is a table"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, so that a template is weighed before it is opened: level, counts and duties are read beside the list, with the way to begin on the violet head"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/TemplateRow": {
@@ -1371,6 +2273,15 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "A violet sheet with its lines, the title and one small line of department, version and day; the one being read has a black ground"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "What it is for and the way to begin left the row, for both are read beside it; a sheet, its name and one small line remain"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/studio/TwoVersions": {
@@ -1378,13 +2289,24 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Not mentioned beside the new instruction, plain beside brief: old on grey, new on blue, in one line each. A chip says which of them asks for new tests"
+    },
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "New, out of a list of changes in words: only what differs is shown, each on one line across both versions, and what was taken away is struck out"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
     }
   },
   "tabs:CataloguePart.group": {
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The kinds of furniture over their pictures"
+      "why": "The kinds of furniture over their pictures",
+      "question": "Which kind of furniture do I need?",
+      "leads": "The kind that is open, over its pictures"
     },
     "seen": {
       "by": "dw1",
@@ -1400,7 +2322,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The whole house or one floor, over the picture"
+      "why": "The whole house or one floor, over the picture",
+      "question": "The whole house, or one floor?",
+      "leads": "The whole house, which stands open first"
     },
     "seen": {
       "by": "dw1",
@@ -1415,12 +2339,14 @@
   "tabs:SkillsPage.filters.stands": {
     "rethought": {
       "by": "dw1",
-      "on": "2026-12-29",
-      "why": "All, ready, something missing, not permitted and not on, each with its count, over the shelves"
+      "on": "2026-12-30",
+      "why": "All, ready, something missing, not permitted and not on, each with its count, over the shelves",
+      "question": "Which of the skills can be used today?",
+      "leads": "All of them with their count, then those that are ready"
     },
     "seen": {
       "by": "dw1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dw1",
@@ -1432,7 +2358,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Model or plan, on the picture"
+      "why": "Model or plan, on the picture",
+      "question": "Do I want the model or the plain plan?",
+      "leads": "The model, where the machine can draw it"
     },
     "seen": {
       "by": "dw1",
@@ -1448,7 +2376,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Arrange, by day, in the evening or from outside, on the picture"
+      "why": "Arrange, by day, in the evening or from outside, on the picture",
+      "question": "How does it look by day, in the evening, from outside?",
+      "leads": "To arrange, which is what the page is for"
     },
     "seen": {
       "by": "dw1",
@@ -1464,7 +2394,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Offered and closed over the list; where nothing is closed it says so"
+      "why": "Offered and closed over the list; where nothing is closed it says so",
+      "question": "Can it still be begun with?",
+      "leads": "Those that are offered"
     },
     "seen": {
       "by": "dw1",
@@ -1480,7 +2412,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The floor whose two pictures are compared"
+      "why": "The floor whose two pictures are compared",
+      "question": "On which floor did something change?",
+      "leads": "A floor on which the two versions differ"
     },
     "seen": {
       "by": "dw1",
@@ -1496,7 +2430,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "The floors under the picture"
+      "why": "The floors under the picture",
+      "question": "Which floor am I working on?",
+      "leads": "The floor that is in the picture"
     },
     "seen": {
       "by": "dw1",
@@ -1512,7 +2448,9 @@
     "rethought": {
       "by": "dw1",
       "on": "2026-12-30",
-      "why": "Add, chosen, floors and building at the side"
+      "why": "Add, chosen, floors and building at the side",
+      "question": "Do I add something or change what stands there?",
+      "leads": "Adding, until something in the picture is pressed"
     },
     "seen": {
       "by": "dw1",
