@@ -5,10 +5,10 @@ import { useDatedRecordActs } from '../../../composables/useDatedRecordActs.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { refusalsOf } from '../../../lib/refusals.js';
 import { choices as listed, today } from '../../../lib/legalRisk.js';
-import { DATA_CATEGORIES, SUPPLY_KINDS } from '../../../lib/crossBorder.js';
+import { DATA_CATEGORIES, SUPPLY_KINDS, routeText } from '../../../lib/crossBorder.js';
+import { formatDate } from '../../../lib/format.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
-
-const COUNTRIES = ['supplier_country', 'customer_country', 'storage_country', 'dispatch_country', 'destination_country'];
 
 /**
  * @param {ReturnType<typeof import('../../../composables/useDialog.js').useDialog>} dialog
@@ -33,13 +33,20 @@ export function useSupplyActs(dialog, entity) {
         /** @param {object} supply the answer about one document; what people recorded is where the form starts */
         describe: (supply) => dialog.ask({
             title: t(supply.description ? 'legal.crossBorder.supply.correct' : 'legal.crossBorder.supply.describe'),
+            about: supply.document.name,
+            note: inOneLine([supply.document.counterparty, formatDate(supply.document.date, locale.value), routeText(supply.countries, { t, locale: locale.value })], locale.value),
             body: t('legal.crossBorder.supply.describeIntro'),
             size: 'lg',
             held: heldOf(supply.values),
+            // What moved and from where to where settles a direction; whose it was and where it lay is asked after it.
             fields: [
                 kind(),
+                country('dispatch_country'),
+                country('destination_country'),
                 { key: 'customer_is_a_business', type: 'yes_no', label: t('legal.crossBorder.field.customer_is_a_business') },
-                ...COUNTRIES.map((key) => country(key)),
+                country('supplier_country'),
+                country('customer_country'),
+                country('storage_country'),
                 against(),
             ],
             send: (body) => api.describe(entity.value, supply.id, body),
@@ -47,6 +54,7 @@ export function useSupplyActs(dialog, entity) {
 
         describeClass: (held = {}, replaces = null) => dialog.ask({
             title: t('legal.crossBorder.supply.describeClass'),
+            about: replaces ? held.transaction_class : null,
             body: t('legal.crossBorder.supply.classesNote'),
             size: 'lg',
             held: { effective_from: today(), ...held },
@@ -55,12 +63,12 @@ export function useSupplyActs(dialog, entity) {
                 { key: 'transaction_class', type: 'text', label: t('legal.crossBorder.supply.name'), required: true },
                 { key: 'data_category', type: 'choice', label: t('legal.crossBorder.field.data_category'), options: listed(DATA_CATEGORIES, t, 'legal.crossBorder.data'), when: (values) => !isSupply(values) },
                 kind({ when: isSupply }),
-                country('supplier_country', { when: isSupply }),
-                country('customer_country', { when: isSupply }),
-                { key: 'customer_is_a_business', type: 'yes_no', label: t('legal.crossBorder.field.customer_is_a_business'), when: isSupply },
-                country('storage_country'),
                 country('dispatch_country'),
                 country('destination_country'),
+                country('storage_country'),
+                { key: 'customer_is_a_business', type: 'yes_no', label: t('legal.crossBorder.field.customer_is_a_business'), when: isSupply },
+                country('supplier_country', { when: isSupply }),
+                country('customer_country', { when: isSupply }),
                 { key: 'effective_from', type: 'date', label: t('legal.crossBorder.supply.since'), required: true },
                 against(),
             ],
