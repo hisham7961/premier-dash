@@ -48,7 +48,7 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). The front page, integrations, data,
 - 52676547704, 52680241499, 52686474648 and 52696894219 are worked through: compared again with the reasons, nothing is open in the twelve pages a walk reaches. `enterprise.request` is not one of them: no address in the invented business leads to it, so it was seen only by hand. Every reason was looked up on the page first; what the walk found behind "a row" stands under the address the row leads to.
 - A block of a view of no days says "There is nothing to show here", not "for these days" (`ViewBlock.vue`, `enterprise.isOfDays`).
 - `marks/Split.vue`: a part that steps back pales and keeps its share readable.
-- Faults left are the server's words (plurals such as "1 days late", names of invented systems) and tower.health and commerce.audit with a state for the reader of marketing.
+- Names as the company typed them and the English plurals of the server have their reason under `faults` in the known file. One fault is left: `tower.health` answers 500 to the reader of marketing, on the server, as it did in the release before.
 - Not this piece: on a phone /admin/odoo is 17 px wider than its window with "Go back to demo data" open.
 
 ## Weak still
