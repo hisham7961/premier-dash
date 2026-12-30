@@ -135,10 +135,11 @@ const sections = computed(() => {
 const notes = ref([]);
 const isGone = (line) => folded.has(sections.value.under.get(line.key));
 
-/** What is noted at several lines in the same words is said once under the statement, and each of those lines wears its number. */
+/** A sentence that is noted at several lines is said once under the statement, and each of those lines wears its number. A few words stay where they are. */
+const SENTENCE = 60;
 const noted = computed(() => {
     const times = new Map();
-    statement.value.rows.forEach((line) => { const words = inLocale(line, 'note', locale.value); if (words) times.set(words, (times.get(words) ?? 0) + 1); });
+    statement.value.rows.forEach((line) => { const words = inLocale(line, 'note', locale.value); if (words?.length > SENTENCE) times.set(words, (times.get(words) ?? 0) + 1); });
 
     return [...times].filter(([, many]) => many > 1).map(([words]) => words);
 });

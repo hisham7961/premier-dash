@@ -8,12 +8,12 @@
     },
     {
       "page": "^legal\\.audit$",
-      "what": "\"(What could not be looked at|Open)\", 3 times before",
+      "what": "\"(What could not be looked at|Open)\"$",
       "why": "The same figure stands once with its name."
     },
     {
       "page": "^legal\\.audit$",
-      "what": "gone: POST /legal/entities/\\d+/audit-runs",
+      "what": "POST /legal/entities/\\d+/audit-runs",
       "why": "A new comparison is asked for on the tab of the law of earlier periods, by the same dialog with the same three questions, and it sends the same; in that window the tour did not come to its last press."
     },
     {
@@ -33,7 +33,7 @@
     },
     {
       "page": "^legal\\.closing\\.period$",
-      "what": "figure: \\d{4}-\\d{2} \"Cedarline",
+      "what": "\\d{4}-\\d{2} \"Cedarline",
       "why": "The month is said in the name of the page and in its lead; the company stands beside it."
     },
     {
@@ -43,17 +43,17 @@
     },
     {
       "page": "^legal\\.closing\\.period$",
-      "what": "gone: (PUT /legal/closing/periods/\\d+/(reviewer|adviser-requests/\\d+)|POST /legal/closing/periods/\\d+/missing-data)\\?",
+      "what": "(PUT /legal/closing/periods/\\d+/(reviewer|adviser-requests/\\d+)|POST /legal/closing/periods/\\d+/missing-data)\\?",
       "why": "The three acts stand on the period and ask the same: who reviews it in its parts, what is missing in its own list, and which answer of the adviser it waits for. In that window the tour did not come to their last press."
     },
     {
       "page": "^legal\\.closing$",
-      "what": "gone: GET /legal/closing/periods/\\d+\\?",
+      "what": "GET /legal/closing/periods/\\d+\\?",
       "why": "The tour opened another period of the same list: each row leads to its own."
     },
     {
       "page": "^legal\\.audit\\.check$",
-      "what": "gone: GET /legal/entities/\\d+/books-audit/(findings(/\\d+)?\\?|checks/)",
+      "what": "GET /legal/entities/\\d+/books-audit/(findings(/\\d+)?\\?|checks/)",
       "why": "The states are pressed in one bar over the findings, a finding is opened by its row and the same check over other days is asked for at the foot: the same questions to the server, for the finding and the days the tour came to."
     }
   ]
