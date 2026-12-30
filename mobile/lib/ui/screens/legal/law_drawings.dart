@@ -115,3 +115,100 @@ class _Seal extends Painted {
     }
   }
 }
+
+/// What a rule says, as one clause: on whom it falls, a stem that leads on from there, and what it lays down.
+class Clause extends StatelessWidget {
+  const Clause({super.key, required this.falls, required this.gives});
+
+  final Widget falls;
+  final Widget gives;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (isFirst, part) in [(true, falls), (false, gives)])
+        CustomPaint(
+          painter: _Stem(context, isFirst: isFirst),
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(start: Space.six, bottom: isFirst ? Space.five : 0),
+            child: part,
+          ),
+        ),
+    ],
+  );
+}
+
+class _Stem extends Painted {
+  _Stem(super.context, {required this.isFirst})
+    : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final bool isFirst;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [isFirst, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // At the height of the small word that names each part.
+    final mark = Offset(isRight ? size.width - 6 : 6, line * 0.65);
+    final stroke = Paint()
+      ..color = own.hue
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    if (isFirst) {
+      canvas
+        ..drawCircle(mark, 5, stroke)
+        ..drawLine(mark + const Offset(0, 5), Offset(mark.dx, size.height), stroke);
+    } else {
+      canvas
+        ..drawLine(Offset(mark.dx, 0), mark, stroke)
+        ..drawCircle(mark, 6, Paint()..color = own.hue);
+    }
+  }
+}
+
+/// The way of a version to force, a stretch a step: whole where it is done, on the signal where it stands.
+class WayMarks extends StatelessWidget {
+  const WayMarks(this.states, {super.key});
+
+  /// Of each step: `done`, `now`, `open`.
+  final List<String> states;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _Way(context, states), size: const Size(double.infinity, 12));
+}
+
+class _Way extends Painted {
+  _Way(super.context, this.states) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final List<String> states;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [...states, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (states.isEmpty) return;
+    const gap = 3.0;
+    final wide = (size.width - gap * (states.length - 1)) / states.length;
+    for (final (at, state) in states.indexed) {
+      final from = at * (wide + gap);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(isRight ? size.width - from - wide : from, 0, wide, size.height),
+          Radius.circular(size.height / 2),
+        ),
+        Paint()
+          ..color = switch (state) {
+            'done' => own.hue,
+            'now' => hues.lime.hue,
+            _ => shades.text.withValues(alpha: 0.14),
+          },
+      );
+    }
+  }
+}

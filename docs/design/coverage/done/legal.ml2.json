@@ -44,6 +44,22 @@
       "phonepart:PlacesActs": "adding a place stands at the foot of the list, and leads where no place is recorded yet"
     }
   },
+  "phone:RuleVersionScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What does this rule lay down and on whom, does it bind yet, and what keeps it from binding?",
+      "leads": "The rule as one clause: on whom it falls, a stem, and what it lays down with its rate, its days or its amount as the large figure; the next step grips into it on lime, or the day it is in force from on sky",
+      "why": "Six boxes of a sentence each and a list of eleven steps became one clause with the way to force as a bar of steps. Only the step it stands at is told in words, with its act; the whole way, what it looks at and its other versions are folded in one panel with how each stands. That its cases came out right is said once at their heading, and trying the rule stands under them, for both prove the same."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:legal.law.tryIt": "asks only what the rule looks at; the answer comes as the largest word under the cases, with the way it was reached"
+    }
+  },
   "phone:RulesScreen": {
     "rethought": {
       "by": "ml2",
@@ -60,6 +76,28 @@
       "phonepart:Dots": "how many rules of a version are ready, a ring for each that is not",
       "phonepart:BringPack": "the act at the foot of what is being prepared; its sheet is as it was",
       "phonepart:HeldFields": "the subjects of one place as a line of fields, pressed as a whole row"
+    }
+  },
+  "phonepart:CaseRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "A case is a row with what it expects, and says how it came out only where not all of them came out right; why one failed stands under its name."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:DifferenceLines": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "What the version says now stands in the ink of a name and what it was is quiet beneath it, so that the change is read without two sentences of equal weight."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
     }
   }
 }
