@@ -134,6 +134,8 @@ void main() {
       ]),
     );
 
+    // Nothing in them waits, so they lie under their name.
+    await page.tap('Exchange rates it publishes');
     for (final said in [
       'Exchange rates it publishes',
       'Example customs rates December 2026',
@@ -159,6 +161,7 @@ void main() {
     );
 
     final kept = await open(tester, _lists(const []), permissions: _keeps);
+    await kept.tap('Exchange rates it publishes');
     expect(kept.says('None is on record.'), isTrue);
     expect(kept.lines, contains('Record exchange rates'));
   });
@@ -238,8 +241,10 @@ void main() {
         'POST $_rates/7/withdraw': {'data': _list()},
       },
     );
+    await used.tap('Exchange rates it publishes');
     await used.tap('Take back');
     await used.enter('Why', 'A figure was misread.');
+    await used.tap('Exchange rates it publishes');
     await used.tap('Take back');
     expect(used.asked.lastWhere((one) => one.method == 'POST').path, '$_rates/7/withdraw');
   });

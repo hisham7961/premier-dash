@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 189 | 802 | 318 |
-| A flow in bands (`flow`) | 42 | 1335 | 577 |
-| A heading that states the finding (`finding`) | 60 | 115 | 66 |
-| Any of the three | 291 | 1600 of 3455 | 632 |
+| Ruled paper (`paper`) | 189 | 804 | 320 |
+| A flow in bands (`flow`) | 42 | 1335 | 580 |
+| A heading that states the finding (`finding`) | 64 | 118 | 69 |
+| Any of the three | 295 | 1600 of 3454 | 635 |
 
 ## Where mending reaches furthest
 
@@ -36,6 +36,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/rivals/MatchRows.vue:68`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
 - paper, `components/workforce/plan/PlanCourse.vue:31`: .course__wave + .course__wave::before has a line of its own (24 lines)
+- paper, `kit/rows.dart:147`: a line between one row and the next (24 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (24 lines)
 - paper, `components/strategy/look/SeenLanes.vue:68`: .lanes__track .is-late lies on ruled paper (23 lines)
 - paper, `components/workforce/plan/WaysAtOnce.vue:35`: li + li > .ready__one has a line of its own (23 lines)
@@ -48,7 +49,6 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/quality/ChecksByWeight.vue:46`: .weight ul + .weight__aside has a line of its own (22 lines)
 - paper, `components/workforce/studio/ActReach.vue:70`: .reach__run--yes::after lies on ruled paper (22 lines)
 - finding, `components/workforce/work/ResultNow.vue:32`: "Result {n}" (22 lines)
-- paper, `kit/rows.dart:147`: a line between one row and the next (22 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
 - paper, `components/strategy/board/DecisionContent.vue:128`: .open li has a line of its own (21 lines)
 - paper, `components/strategy/plans/GoalLines.vue:149`: .goals__lines li has a line of its own (21 lines)
@@ -153,6 +153,10 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/company_books.dart:313`: "{n} entries" (1 lines)
 - finding, `screens/legal/company_months.dart:275`: "{n} entries" (2 lines)
 - finding, `screens/legal/cost_of_change.dart:112`: "No amount is worked out for these" (3 lines)
+- finding, `screens/legal/jurisdiction_screen.dart:225`: "Percentages of something the platform cannot read" (1 lines)
+- finding, `screens/legal/jurisdictions_screen.dart:100`: "No country is on record yet" (1 lines)
+- finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
+- finding, `screens/legal/rules_screen.dart:239`: "Nobody is preparing a rule." (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
@@ -169,7 +173,7 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Dashboard and analysis (59 of 168 lines)
+## Dashboard and analysis (58 of 167 lines)
 
 Built of the new parts, and not finished:
 
@@ -225,7 +229,6 @@ Built of the new parts, and not finished:
 - `phonepart:WeekShares`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:FlowDown`: flow ×4; first kit/draw/flow.dart:210
 - `phonepart:Gauge`: flow ×2; first kit/draw/drawing.dart:519
-- `phonepart:Dots`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:LeadTile`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:LeadWords`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:StepForm`: paper ×1; first kit/rows.dart:147
@@ -392,7 +395,7 @@ Built of the new parts, and not finished:
 
 And 33 that wait for their redesign.
 
-## Legal and compliance (347 of 802 lines)
+## Legal and compliance (348 of 802 lines)
 
 Built of the new parts, and not finished:
 
@@ -523,17 +526,21 @@ Built of the new parts, and not finished:
 - `part:legal/products/CaseWork`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/products/SeeToFirst`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:ControlTowerScreen`: paper ×3, flow ×2; first screens/legal/duty_pieces.dart:108
+- `phone:JurisdictionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/jurisdiction_screen.dart:225
+- `phone:JurisdictionsScreen`: finding ×2, flow ×2; first screens/legal/jurisdictions_screen.dart:100
 - `phone:RecordPage`: paper ×1; first screens/legal/paper_pieces.dart:632
 - `phone:RisksScreen`: paper ×6, flow ×2; first screens/legal/risks_screen.dart:455
+- `phone:RulesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rules_screen.dart:239
 - `phonesheet:filters.title@searched_list`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 - `phonepart:ConfirmedFindings`: paper ×1; first screens/legal/duty_pieces.dart:108
 - `phonepart:UncoveredSubjects`: paper ×1; first screens/legal/paper_pieces.dart:632
+- `phonepart:LawSeal`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:FoldedParts`: paper ×1; first screens/legal/paper_pieces.dart:632
 - `phonepart:SearchedList`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 211 that wait for their redesign.
+And 208 that wait for their redesign.
 
 ## Strategy (187 of 287 lines)
 
