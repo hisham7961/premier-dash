@@ -163,3 +163,11 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `useForm` tells two things apart: `changed` (any difference, for a page) and `wrote` (something filled in that would be lost, for a window). A window no longer asks whether to leave where only something was taken out or a row stands empty; the tour called that "does not close by Escape" on `analysis`.
 - A stage that is the usual one takes no line in the folded row of `ChanceList`; `remedies` is headed "On their way" with the count beside it; the lines between the rows of `WatchLanes`, `IncidentBeside` and the parts of `PaperWriting` went.
 - **Next, small:** `ProjectFigures` writes "estimate" at every one of its 24 figures though its heading says it; `ScenarioCases` shows how a column says it once.
+- RUN 52836765860 holds `opportunities`, `remedies`, `guard`, `incident`, `analysis`, `paper` as they stand now; its words are still to be read.
+
+## Judged (31 December)
+
+- Mended by the judge: a waiting opportunity lost its next step, day, owner and review day (`ChanceNext follows` in `ChanceWaits`, held by a page test); a day gone by is a line of its own on `incident`; "estimate" is said once under `ProjectFigures`; the name of the upright line in `Points` breaks inside a narrow field; `LaidOptions` shows where the money would go only where something fits the order.
+- Proof 52836765860 is read; its reasons are in `known/strategy.ds2.json`. All 69 lines of the piece are judged. `RemedyResult`, `IncidentParts` and the growth-share picture were read with an answer laid into the page, for the invented world holds none.
+- `pd_ds2` now holds a tie between two uses of capital and a kept order (`/strategy/portfolio/records/4`).
+- Open: `/strategy/analyses/4` answers 500 from `AnalysisDrawn.php:155` in this world, and the page shows its failed state. On `guard` the first group of guardians that are off leaves the rest of its row empty.

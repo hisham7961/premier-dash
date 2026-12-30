@@ -268,7 +268,7 @@
     "with": {
       "dialog:workforce.cost.file.title": {
         "words": "The window names the month and the way it is told apart as they stand on the page, and asks for nothing but the format.",
-        "looked": "dw2 as owner and as workforce_manager, by Take it as a file at the end of the row of pages"
+        "looked": "dw2 as owner, English at 390, by Take it as a file under the name of the page"
       }
     }
   },

@@ -9,7 +9,7 @@ import OpenableLink from '../../legal/OpenableLink.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { againstUsual } from '../../../lib/enterprise/trust.js';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { named } from '../../../lib/enterprise/named.js';
@@ -68,13 +68,13 @@ const look = computed(() => (props.leads ? onSignal(props.mayDecide) : {}));
       <p class="question__quiet">{{ say(conflict.weight) }}</p>
       <div class="question__acts"><UiButton :variant="leads && mayDecide ? 'primary' : 'secondary'" :to="to(conflict)" :aria-label="calledBy(word(mayDecide ? 'answerIt' : 'openIt'), name)">{{ word(mayDecide ? 'answerIt' : 'openIt') }}</UiButton></div>
       <ul v-if="others.length > 0" class="question__others">
-        <li v-for="one in others" :key="one.id"><OpenableLink :to="to(one)">{{ isolateFigures(nameOf(one)) }}</OpenableLink><span>{{ isolateFigures(inOneLine([say(one.kind_title), between(one), day(one.day)], locale)) }}</span><span>{{ say(one.weight) }}</span></li>
+        <li v-for="one in others" :key="one.id"><OpenableLink :to="to(one)">{{ isolateFigures(nameOf(one)) }}</OpenableLink><span>{{ isolateFigures(inOneLine([say(one.kind_title), amidLine(between(one)), day(one.day)], locale)) }}</span><span>{{ say(one.weight) }}</span></li>
       </ul>
     </template>
     <template v-else>
       <p v-if="read" class="question__sum"><FigureText :value="read.found" :currency="read.currency" :kind="kind" /></p>
       <dl v-if="read" class="question__bars">
-        <div v-for="bar in bars" :key="bar.key"><dt>{{ word(bar.key) }}</dt><dd v-if="bar.key === 'usual'"><FigureText :value="read.usual" :currency="read.currency" :kind="kind" /></dd><dd v-else class="sr-only"><FigureText :value="read.found" :currency="read.currency" :kind="kind" /></dd><i :class="`is-${bar.key}`" :style="{ inlineSize: `max(4px, ${bar.share}%)` }" aria-hidden="true" /></div>
+        <div v-for="bar in bars" :key="bar.key" :class="{ 'sr-only': bar.share === 0 }"><dt>{{ word(bar.key) }}</dt><dd v-if="bar.key === 'usual'"><FigureText :value="read.usual" :currency="read.currency" :kind="kind" /></dd><dd v-else class="sr-only"><FigureText :value="read.found" :currency="read.currency" :kind="kind" /></dd><i :class="`is-${bar.key}`" :style="{ inlineSize: `max(4px, ${bar.share}%)` }" aria-hidden="true" /></div>
       </dl>
       <p v-else class="question__what">{{ isolateFigures(say(drift.says)) }}</p>
       <p><bdi>{{ drift.source }}</bdi></p>
@@ -97,9 +97,9 @@ const look = computed(() => (props.leads ? onSignal(props.mayDecide) : {}));
 .question p.question__sum { margin-block-start: var(--space-3); font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .question p.question__what { margin-block: var(--space-3) var(--space-1); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .question__bars { display: grid; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); font-size: var(--type-1); }
-.question__bars div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.question__bars div:not(.sr-only) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-2); }
 .question__bars dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.question__bars i { box-sizing: border-box; flex: none; block-size: 14px; border-radius: var(--corner-mark); background: var(--amber); }
+.question__bars i { grid-column: 1 / -1; box-sizing: border-box; block-size: 14px; border-radius: var(--corner-mark); background: var(--amber); }
 .question__bars .is-usual { background: var(--text-3); }
 .question--leads .question__bars i { background: currentcolor; }
 .question--leads .question__bars .is-usual { border: 2px solid currentcolor; background: none; }

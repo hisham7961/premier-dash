@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, FoldRow;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, EntryRow, FoldRow;
 import 'package:premier_dashboard/ui/screens/strategy/plans/goals_part.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/plans_screen.dart' show PlansCompared;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
@@ -61,6 +61,8 @@ Map<String, Object> _answers() => {
   '$_at/analyses': centerAnswer('analyses'),
   for (var id = 1; id < 8; id++) '$_at/analyses/$id': centerAnswer('analyses-$id'),
   '$_at/analyses/1/history': centerAnswer('analyses-one-history'),
+  for (final other in const [4, 6, 7])
+    '$_at/analyses/$other/history': centerAnswer('analyses-one-history'),
   '$_at/strategic-health': centerAnswer('strategic-health'),
 };
 
@@ -835,8 +837,10 @@ void main() {
         at: const {'analysis': '1'},
         answers: {'POST $_at/analyses/1/items': (201, centerAnswer('analyses-1'))},
       );
-      await tester.tap(find.text('Add a point').first);
+      // The place that is held in the lead is the one it is added to.
+      await tester.tap(find.byKey(const ValueKey('place-strength')));
       await screen.settle();
+      await screen.tap('Add a point');
       await screen.enter('What it is', 'The shop is on the main street');
       await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
       await screen.settle();
@@ -869,7 +873,8 @@ void main() {
 
     testWidgets('of shares is drawn, or says why it is not', (tester) async {
       final drawn = await _open(tester, 'strategy.analysis', at: const {'analysis': '4'});
-      expect(find.byType(ScatterField), findsOneWidget);
+      await _unfoldAll(tester);
+      expect(find.byType(MarkField), findsOneWidget);
       expect(drawn.says('This is no market share. It stands in for one'), isTrue);
 
       final refused = await _open(
@@ -878,19 +883,21 @@ void main() {
         at: const {'analysis': '4'},
         answers: {'$_at/analyses/4': centerAnswer('analyses-one-refused')},
       );
-      expect(find.byType(ScatterField), findsNothing);
+      expect(find.byType(MarkField), findsNothing);
+      await _unfoldAll(tester);
       expect(refused.says('The matrix cannot be drawn'), isTrue);
       expect(refused.lines, contains('No sales were found in these twelve months.'));
     });
 
     testWidgets('of places names who has none', (tester) async {
       final screen = await _open(tester, 'strategy.analysis', at: const {'analysis': '5'});
-      expect(find.byType(ScatterField), findsOneWidget);
+      expect(find.byType(MarkField), findsOneWidget);
       expect(screen.lines, contains('Not on the map, because a place is missing: Pier Cosmetics'));
     });
 
     testWidgets('of scenarios stands beside what was, and names what is not known', (tester) async {
       final screen = await _open(tester, 'strategy.analysis', at: const {'analysis': '6'});
+      await _unfoldAll(tester);
       expect(screen.lines, contains('As it was'));
       expect(screen.says('+4,617 KWD beside what it was'), isTrue);
       expect(screen.says('Not known for any case: Cost of sales'), isTrue);
@@ -898,6 +905,7 @@ void main() {
 
     testWidgets('of capital does not say that cash covers what nobody can compare', (tester) async {
       final screen = await _open(tester, 'strategy.analysis', at: const {'analysis': '7'});
+      await _unfoldAll(tester);
       expect(screen.says('Whether the cash covers it cannot be said'), isTrue);
       expect(screen.lines, isNot(contains('The cash there is covers it.')));
       expect(screen.lines, contains('Not calculated'));
@@ -972,6 +980,17 @@ Future<void> _more(WidgetTester tester, LegalScreen screen, String words) async 
 }
 
 /// An act of the first row that has any.
+/// Opens every row that opens, and what opens within it, so that what it holds is read as well.
+Future<void> _unfoldAll(WidgetTester tester) async {
+  for (var at = 0; at < find.byType(FoldRow).evaluate().length; at++) {
+    if (tester.widget<FoldRow>(find.byType(FoldRow).at(at)).isOpen) continue;
+    final row = find.descendant(of: find.byType(FoldRow).at(at), matching: find.byType(EntryRow));
+    await tester.ensureVisible(row.first);
+    await tester.tap(row.first);
+    await tester.pumpAndSettle();
+  }
+}
+
 /// What is known of a key result stands under its row.
 Future<void> _unfoldGoals(WidgetTester tester) async {
   for (final row in find.byType(GoalRow).evaluate().toList().reversed) {

@@ -46,6 +46,9 @@ export function motionAllowed() {
     return !globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 }
 
+/** How a window goes to a place in its page: gliding, or at once for whoever asked for less movement. The browser asks nobody itself. */
+export const glide = () => (motionAllowed() ? 'smooth' : 'auto');
+
 const canMove = (el) => typeof el?.animate === 'function' && motionAllowed();
 
 /**

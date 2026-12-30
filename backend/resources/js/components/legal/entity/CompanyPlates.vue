@@ -78,6 +78,7 @@ const plate = (row) => ({
 .plate__edge { inline-size: 44px; block-size: 8px; }
 .plate__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 /* The whole plate is pressed; the ring of the keyboard goes round it. */
+.plate__name { position: static; }
 .plate__name::after { position: absolute; inset: 0; border-radius: var(--corner-tile); content: ''; }
 .plate__name:focus-visible { outline: none; }
 .plate__name:focus-visible::after { outline: 2px solid var(--signal-ink); outline-offset: 2px; }

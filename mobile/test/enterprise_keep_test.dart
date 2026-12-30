@@ -309,10 +309,12 @@ void main() {
       'Within 3 days.',
       'See the profit',
       '41',
-      'No source tells of these steps, so they are not measured: Thank the customer..',
+      'No source tells of these steps, so they are not measured: Thank the customer.',
     ]) {
       expect(now.says(words), isTrue, reason: words);
     }
+    // The step brings a stop of its own: the sentence it closes has no second one.
+    expect(now.says('Thank the customer..'), isFalse);
 
     final then = await open('2025-06-01');
     expect(then.says('This is what held on that day. It may not be what holds today.'), isTrue);

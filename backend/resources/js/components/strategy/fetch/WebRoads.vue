@@ -27,6 +27,7 @@ const chosen = defineModel({ type: String, default: null });
 .roads li:hover { background: color-mix(in srgb, var(--up) 60%, transparent); }
 .roads button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 /* The whole road is pressed, and the ring of focus goes round all of it. */
+.roads button { position: static; }
 .roads button::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .roads button:focus-visible { outline: none; }
 .roads button:focus-visible::after { outline: 2px solid var(--signal-ink); border-radius: var(--corner-inner); }

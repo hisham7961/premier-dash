@@ -30,7 +30,7 @@ import { refusalsOf } from '../../../lib/refusals.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useFilterStore } from '../../../stores/filters.js';
-import { motionAllowed } from '../../../lib/motion.js';
+import { glide } from '../../../lib/motion.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useNarrow } from '../../../composables/useNarrow.js';
 import { useResource } from '../../../composables/useResource.js';
@@ -132,7 +132,7 @@ async function run() {
     try {
         outcome.value = { of: JSON.stringify(body), body, told: (await api.run(props.model, props.companies, body)).data };
         await nextTick();
-        top.value?.scrollIntoView?.({ block: 'start', behavior: motionAllowed() ? 'smooth' : 'auto' });
+        top.value?.scrollIntoView?.({ block: 'start', behavior: glide() });
     } catch (error) {
         outcome.value = null;
         refused.value = refusalsOf(error, t, locale.value);

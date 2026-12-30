@@ -77,6 +77,17 @@
       "on": "2026-12-30"
     }
   },
+  "filter:ReviewsPage": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Its first field, the state, became the four presses over the days, so that the rest of the fields narrow what the drawing shows and not whether it waits."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
   "filter:SchedulesPage": {
     "rethought": {
       "by": "dw2",
@@ -244,6 +255,72 @@
       "on": "2026-12-30"
     }
   },
+  "part:workforce/quality/AdviceDrawn": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "New: faces, the line between them and a row of dots for each sentence, one drawing for all seven kinds of advice, large in the lead and small in the others."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/AdviceFollowed": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "New: of an advice that was followed the act comes first as the way to it, then for whom, why and who did it; three stand open and the older ones fold."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/ModelEvidence": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "New: the seven columns about the models of a kind are told under each model, the cases still missing as rings, time and cost as lengths beside the other models."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/ModelLevels": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "New: a table that said None yet and a percentage for each kind is one scale now, so that 95 and 80 are seen as places a model has to reach."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/QualityTabs": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Kept as one short row of the pages of quality or of performance, because three words that are read every day want no menu; what a list is narrowed by stands in its own head."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/ReviewDays": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Made for the head of the reviews: a dot for each on its day, filled in the hue of the verdict, a ring while it waits. Over more than thirty-five days only those with a review stand beside each other."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
   "tabs:ComingPart.days": {
     "rethought": {
       "by": "dw2",
@@ -304,6 +381,48 @@
         "words": "This office or the whole installation, for whoever may see both; the same way is drawn for each",
         "looked": "the owner, by The whole installation"
       }
+    }
+  },
+  "web:workforce.models": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "Which approved model may I give which kind of work, and what does that answer rest on?",
+      "leads": "Five rails on one scale, a kind each: teal from where an answer is good enough, every model where its right answers put it, and beside the kind the names that fit.",
+      "why": "The table of answers and the table of cases were two that said each other's half. The first became the drawing with the floor as its edge, the tabs over the second became the rails that are pressed, and seven columns became a piece beside it where time and cost of the models lie next to each other. What was never evaluated is said once and not five times as not known."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.performance.advice": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "Is there something I should change about the AI staff now, what speaks for it, and where do I decide it?",
+      "leads": "The advice that cannot wait, in the largest words, with the face it is about and what speaks for it as dots, and the way to its form on lime.",
+      "why": "Three lists in three boxes became one order of weight: who should rest leads, work that lies on one desk comes next, and every sentence that counts something draws it. What was carried out stands beside on teal with what came of it first; where a history leads to one of them, that one takes the lead."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:workforce.quality.reviews": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What did the reviews of this office say, day by day, and which of them still wait?",
+      "leads": "Every review as a dot on its day in the hue of its verdict, rings for those that wait, and on lime the reader's own",
+      "why": "Four fields stood over twenty-five rows that each said the same kind, reason and state. The state became four presses, the other three stand in one bar, the rows stand in two columns under Waiting and Reviewed, and what most agree on is said once under them. A day that is pressed is told in words and its rows light up."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:ReviewsPage": "Kind, verdict and reviewer in one line beside the four states; the reviewer a link brought is called by name"
     }
   },
   "web:workforce.schedules": {

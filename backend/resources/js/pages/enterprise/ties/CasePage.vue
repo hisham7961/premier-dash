@@ -7,6 +7,8 @@ import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CaseDecision from '../../../components/enterprise/ties/CaseDecision.vue';
 import CaseGap from '../../../components/enterprise/ties/CaseGap.vue';
+import CaseSteps from '../../../components/enterprise/ties/CaseSteps.vue';
+import CouldBe from '../../../components/enterprise/ties/CouldBe.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
@@ -14,14 +16,11 @@ import KeptBack from '../../../components/enterprise/ties/KeptBack.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
-import SideLine from '../../../components/enterprise/ties/SideLine.vue';
 import TieList from '../../../components/enterprise/ties/TieList.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import TileGrid from '../../../components/layout/TileGrid.vue';
-import UiButton from '../../../components/UiButton.vue';
-import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
-import { amidLine, calledBy, inOneLine } from '../../../lib/bilingual.js';
-import { formatDate, formatDateTime } from '../../../lib/format.js';
+import { amidLine, inOneLine } from '../../../lib/bilingual.js';
+import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
@@ -55,8 +54,21 @@ const standing = computed(() => one.value.ties.filter((tie) => tie !== asked.val
 /** What it could be besides the record that is asked already. */
 const choices = computed(() => one.value.choices.filter((choice) => ![asked.value?.from, asked.value?.to].some((side) => side?.key === choice.key && side.origin === choice.origin)));
 const hasChoices = computed(() => choices.value.length > 0 && may.value);
-/** Nothing is asked of a case that is closed: the one or two records that closed it have their room under what closed it. */
-const isClosed = computed(() => one.value.closes === null && one.value.side !== null && !hasChoices.value && [1, 2].includes(standing.value.length) && !one.value.more_ties);
+/**
+ * A decision of a line or two leaves room under it for one short part of the case: the one or two records tied to it or that it could be,
+ * what was kept back, or else what happened. Beside a question to answer or a request there is none.
+ */
+const near = computed(() => {
+    const { request, side, more_ties: more, way, steps } = one.value;
+    if (request || asked.value) return null;
+    if (side !== null && [1, 2].includes(standing.value.length) && !more) return 'ties';
+    if (hasChoices.value && choices.value.length < 3) return 'choices';
+    if (way.length > 0) return 'way';
+
+    return steps.length < 4 ? 'steps' : null;
+});
+/** What it could be stands in the row of its own where it is no short list. */
+const isAChoice = computed(() => hasChoices.value && near.value !== 'choices');
 const may = computed(() => one.value.may.decide && one.value.request === null);
 const title = computed(() => (one.value === null ? null : one.value.about.key ? `${say(one.value.about.kind.title)} ${one.value.about.name}` : tn('enterprise.ties.ofADay', one.value.about.number, { day: formatDate(one.value.about.day, locale.value) })));
 </script>
@@ -65,35 +77,28 @@ const title = computed(() => (one.value === null ? null : one.value.about.key ? 
   <EnterprisePage :title="title ?? t('enterprise.ties.pages.case')" :subtitle="told">
     <ResourceState :resource="answer" :rows="8" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[320]" @retry="again" /></template>
-      <Gripping form="step" :stacked="isClosed" :wide="8" :rows="[260, 72]">
+      <Gripping form="step" :stacked="near !== null" :wide="8" :rows="near ? [176, 200] : [260, 72]">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('difference')" :wide="12" :grips="grips"><CaseGap :one="one" :untied="one.side !== null && one.ties.length === 0" /></Tile></template>
         <template #beside="{ grips }">
           <CaseDecision :one="one" :asked="asked" :may="may" :may-follow="mayFollow" :grips="grips" @accept="accept(one)" @follow="follow" @confirm="confirm" @undo="undo" @approve="approve" @refuse="refuse" />
         </template>
-        <Tile v-if="isClosed" :title="word('tiedTo')" :wide="12">
-          <TieList class="tied" :ties="standing" :about="one.side" :may-decide="may" @confirm="confirm" @undo="undo" />
+        <Tile v-if="near" :title="word({ ties: 'tiedTo', choices: 'couldBe', way: 'wayTitle', steps: 'stepsTitle' }[near])" :wide="12">
+          <TieList v-if="near === 'ties'" class="tied" :ties="standing" :about="one.side" :may-decide="may" @confirm="confirm" @undo="undo" />
+          <CouldBe v-else-if="near === 'choices'" :choices="choices" @tie="tie(one.side, $event)" />
+          <KeptBack v-else-if="near === 'way'" :gross="one.gross" :way="one.way" :expected="one.expected" />
+          <CaseSteps v-else class="tied" :steps="one.steps" />
         </Tile>
       </Gripping>
       <TileGrid class="under">
-        <Tile v-if="one.way.length > 0" :title="word('wayTitle')" :wide="12"><KeptBack :gross="one.gross" :way="one.way" :expected="one.expected" /></Tile>
-        <Tile v-if="one.side && standing.length > 0 && !isClosed" :title="word('tiedTo')" :wide="hasChoices ? 7 : 12">
-          <TieList class="tied" :class="{ 'tied--wide': !hasChoices }" :ties="standing" :about="one.side" :may-decide="may" @confirm="confirm" @undo="undo" />
+        <Tile v-if="one.way.length > 0 && near !== 'way'" :title="word('wayTitle')" :wide="12"><KeptBack :gross="one.gross" :way="one.way" :expected="one.expected" /></Tile>
+        <Tile v-if="one.side && standing.length > 0 && near !== 'ties'" :title="word('tiedTo')" :wide="isAChoice ? 7 : 12">
+          <TieList class="tied" :class="{ 'tied--wide': !isAChoice }" :ties="standing" :about="one.side" :may-decide="may" @confirm="confirm" @undo="undo" />
           <p v-if="one.more_ties" class="quiet">{{ word('moreTies') }}</p>
         </Tile>
-        <Tile v-if="hasChoices" :title="word('couldBe')" :wide="standing.length > 0 ? 5 : 12">
-          <p class="quiet">{{ word('couldBeNote') }}</p>
-          <ul class="choices"><li v-for="choice in choices" :key="choice.key"><SideLine :side="choice" /><UiButton size="sm" variant="secondary" :aria-label="calledBy(word('tie.act'), choice.name)" @click="tie(one.side, choice)">{{ word('tie.act') }}</UiButton></li></ul>
-        </Tile>
+        <Tile v-if="isAChoice" :title="word('couldBe')" :wide="standing.length > 0 && near !== 'ties' ? 5 : 12"><CouldBe :choices="choices" @tie="tie(one.side, $event)" /></Tile>
       </TileGrid>
-      <FoldedPart class="under" :label="word('stepsTitle')" :says="isolateFigures(tn('enterprise.ties.stepsOf', one.steps.length, { day: formatDate(one.steps[0]?.at, locale) }))">
-        <ol class="steps">
-          <li v-for="step in one.steps" :key="step.id">
-            <div><strong>{{ say(step.what.title) }}</strong><span v-if="step.reason">{{ say(step.reason.title) }}</span></div>
-            <p><time :datetime="step.at">{{ formatDateTime(step.at, locale) }}</time><span v-if="step.by">{{ word('by', { name: step.by }) }}</span></p>
-            <p v-if="step.why" class="steps__why"><span><bdi><q>{{ step.why }}</q></bdi></span></p>
-            <p v-if="step.expected || step.observed" class="steps__sums"><span v-if="step.expected">{{ word('expected') }} <ViewFigure :metric="step.expected" /></span><span v-if="step.observed">{{ word('observed') }} <ViewFigure :metric="step.observed" /></span></p>
-          </li>
-        </ol>
+      <FoldedPart v-if="near !== 'steps'" class="under" :label="word('stepsTitle')" :says="isolateFigures(tn('enterprise.ties.stepsOf', one.steps.length, { day: formatDate(one.steps[0]?.at, locale) }))">
+        <CaseSteps :steps="one.steps" />
       </FoldedPart>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
@@ -105,13 +110,4 @@ const title = computed(() => (one.value === null ? null : one.value.about.key ? 
 .quiet { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .tied { margin-block-start: var(--space-3); }
 .tied--wide :deep(.ties) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
-.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-4) var(--space-7); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
-.choices li { display: grid; align-content: start; justify-items: start; gap: var(--space-2); }
-.choices li > :first-child { inline-size: 100%; }
-.steps { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.steps li { padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--line); overflow-wrap: anywhere; }
-.steps li:first-child { border-color: var(--teal-hue); }
-.steps div, .steps p { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; color: var(--text-2); }
-.steps strong { color: var(--text); font-weight: var(--weight-name); }
-.steps .steps__why { color: var(--text); }
 </style>

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { enterpriseCenter } from '../../../testing/enterprise.mjs';
 import { plain } from '../../../testing/enterpriseViews.mjs';
-import { nextOf } from '../../../lib/enterprise/improvements.js';
+import { awaits, besideNext, nextOf, notLateBefore, roadOf } from '../../../lib/enterprise/improvements.js';
 
 const said = (text) => ({ key: 'enterprise_assure.x', text, text_ar: `ع ${text}` });
 const at = '/enterprise/companies/7';
@@ -30,13 +30,17 @@ const its = 'excellence/improvements/3';
 
 test('the five words stand beside each other, a cost nobody knows is not nought, and a moved ground is said', async () => {
     const page = await open(its, { [`${at}/improvements/3`]: improvement({ stage: 'verified', outcome: 'lost' }, [amount('estimated', '50.000'), amount('verified', '-20.000', { by: 'Second Person', note: 'Bills compared', beside: 'A holiday', moved: { at: '2026-05-04T00:00:00Z', amount: money('-25.000') } })]) });
-    has(page, ['Estimated', 'Approved', 'Carried out', 'Measured', 'Verified', 'Not said yet', 'not known', '50', '20', 'Second Person', 'A loss', 'Why: Bills compared', 'What else happened: A holiday', 'The figure behind it says something else now', '25', 'They are never added.']);
+    has(page, ['Estimated', 'Approved', 'Carried out', 'Verified', 'not known', '50', '20', 'Second Person', 'A loss', 'Why: Bills compared', 'What else happened: A holiday', 'The figure behind it says something else now', '25', 'They are never added.']);
+    // A word nobody said yet is no amount: it has neither a bar nor a row.
+    hasNot(page, ['Measured']);
+    assert.equal(page.all('li').filter((one) => /^(Estimated|Approved|Carried out|Measured|Verified)\s*[−-]?\d/.test(plain(one.text()))).length, 2);
     page.close();
 });
 
 test('whoever may only read is offered nothing to press', async () => {
     const page = await open(its, { [`${at}/improvements/3`]: improvement() });
-    hasNot(page, ['Write down what was found', 'Drop it', 'Recommend', 'Add a record', 'Verify the result']);
+    assert.deepEqual(page.all('button').map((one) => plain(one.text())).filter((one) => ['Write down what was found', 'Drop it', 'Recommend', 'Add a record', 'Verify the result', 'More'].includes(one)), []);
+    hasNot(page, ['Write down what was found', 'Drop it', 'Add a record', 'Verify the result']);
     has(page, ['Seats nobody opens', 'Discovered', 'It hangs on no record yet.']);
     page.close();
 });
@@ -111,4 +115,21 @@ test('the act offered first is the one that brings it on', () => {
     assert.equal(nextOf(one({ found: 'x', may: ['find', 'recommend'] })), 'recommend');
     assert.equal(nextOf(one({ stage: 'carried_out', may: ['measure'] })), 'measure');
     assert.equal(nextOf(one({ stage: 'carried_out', values: [{ kind: 'measured', version: 1 }], may: ['measure', 'verify'] })), 'verify');
+});
+
+test('the road says what was passed, where it stands and what is ahead, and a dropped one ends where it was dropped', () => {
+    const step = (what, at) => ({ what, by: 'First Person', at });
+    const road = (over) => roadOf({ ended_at: null, done_on: null, steps: [step('assigned', '2026-04-04'), step('approved', '2026-04-03'), step('recommended', '2026-04-02'), step('opened', '2026-04-01')], ...over }).map(({ stage, state, day }) => [stage, state, day]);
+    assert.deepEqual(road({ stage: 'assigned' }), [['discovered', 'done', '2026-04-01'], ['investigated', 'done', null], ['recommended', 'done', '2026-04-02'], ['approved', 'done', '2026-04-03'], ['assigned', 'now', '2026-04-04'], ['carried_out', 'ahead', null], ['verified', 'ahead', null], ['learned', 'ahead', null]]);
+    assert.deepEqual(road({ stage: 'dropped', steps: [step('dropped', '2026-04-05'), step('opened', '2026-04-01')] }), [['discovered', 'done', '2026-04-01'], ['dropped', 'done', '2026-04-05']]);
+});
+
+test('what it waits for is told to whoever may not do it, and the other way to the same end stands beside the step', () => {
+    const one = (over) => ({ stage: 'discovered', found: null, values: [], may: [], lesson: null, ...over });
+    assert.equal(awaits(one({ stage: 'carried_out' })), 'measure');
+    assert.equal(awaits(one({ stage: 'carried_out', values: [{ kind: 'measured', version: 1 }] })), 'verify');
+    assert.equal(awaits(one({ stage: 'verified', lesson: { state: 'proposed' } })), 'read_lesson');
+    assert.deepEqual(besideNext(one({ stage: 'recommended', found: 'x', may: ['ask', 'to_board', 'drop'] })), ['to_board']);
+    assert.equal(notLateBefore({ state: 'explained', reason: 'grace', due_on: '2026-05-01' }), '2026-05-01');
+    assert.equal(notLateBefore({ state: 'explained', reason: 'too_little_evidence', due_on: '2026-05-01' }), null);
 });

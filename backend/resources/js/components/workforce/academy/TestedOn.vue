@@ -8,6 +8,7 @@ import SkillNames from './SkillNames.vue';
 import TaskArc from '../../marks/TaskArc.vue';
 import WhoFace from '../shared/WhoFace.vue';
 import { useI18n } from '../../../i18n/index.js';
+import { glide } from '../../../lib/motion.js';
 import { whoOf } from '../../../lib/workforce/staff.js';
 
 const props = defineProps({
@@ -22,7 +23,7 @@ const items = computed(() => [...props.one.skills.flatMap(({ skill, exercises })
 const open = (key) => {
     const row = document.getElementById(`ex-${key}`);
     row?.querySelector('details')?.setAttribute('open', '');
-    row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    row?.scrollIntoView({ block: 'center', behavior: glide() });
     row?.querySelector('summary')?.focus({ preventScroll: true });
 };
 </script>

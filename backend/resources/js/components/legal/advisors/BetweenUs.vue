@@ -12,6 +12,7 @@ import { formatDate, formatMonthOfYear } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { recordName } from '../../../lib/advice.js';
+import { glide } from '../../../lib/motion.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -109,7 +110,7 @@ const chosen = computed(() => all.value.find(({ key }) => key === near.value) ??
 const has = (look) => all.value.some((one) => one.look === look);
 const toRow = (key) => {
     const row = document.getElementById(key);
-    row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    row?.scrollIntoView({ block: 'center', behavior: glide() });
 };
 </script>
 

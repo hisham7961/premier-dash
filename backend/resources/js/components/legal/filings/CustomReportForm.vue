@@ -117,7 +117,7 @@ async function send() {
     :title="t(spec?.report ? 'legal.filing.reports.change' : 'legal.filing.reports.make')"
     :action="t('legal.filing.reports.form.save')"
     :body="loses ? t('legal.filing.reports.form.loses') : null"
-    :disabled="!ready"
+    :missing="!ready"
     :busy="busy"
     :refusals="refusals"
     @close="close"

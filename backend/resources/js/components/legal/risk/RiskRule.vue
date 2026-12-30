@@ -112,7 +112,8 @@ async function submit() {
     :body="t('legal.risk.rule.intro')"
     :busy="busy"
     :refusals="refusals"
-    :disabled="!chosen"
+    :missing="!chosen"
+    :disabled="offered.on !== null && offered.rules.length === 0"
     @close="emit('close')"
     @done="submit"
   >

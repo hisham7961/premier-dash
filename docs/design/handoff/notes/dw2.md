@@ -42,3 +42,40 @@
 **The proof 52825188757 (`schedules`, `schedules.item`, `health`) is worked through.** Put back: the way to the page of the employee, from the post under the sentence of a schedule; a budget and failed runs among what health has none of. The line of the present hour has its word in a box of its own. The rest is meant, with its reasons in `coverage/known/workforce.dw2.json`; against the pages as they were fetched nothing is left open.
 
 **The proof 52834122199 (the four pages of costs) is read.** Mended after it: parts of a line are joined by a comma, the word Today over the nearest limit has a box of its own, the state of a pressed employee is read on its ground, and long posts keep their words whole on a phone. Reasons are written; open are a few lines of `costs.lines` that ask the server after a press on the office, and Escape on the form of Change once it is written in.
+
+## 30 December, third of six parts: `quality`, `quality.item`, `quality.reviews`, `quality.rules`
+
+**Stands now.**
+- `quality`: what waits, on the desks it waits at (`quality/DesksWaiting`): a number, the oldest work, the faces as ways to the reviews; the reader's own first, then what nobody was asked to look at. Lime beside it where one waits for the reader, else what the reviews said takes that place. Checks are dots, faults rows with their figure.
+- `quality.reviews`: each review as a dot on its day (`quality/ReviewDays`) in the head of a `Register` (`across`), the reader's own on lime, four states as presses, rows in two columns under the state.
+- `quality.item` (dw0, judged) and `quality.rules` (dp0): looked at and left.
+
+**Settled.**
+- `ReviewList once` says under the rows what more than half of them agree on, and a row only what differs; `said` takes what a heading says already. `ReviewRow` joins its words by `inOneLine`, the later ones by `amidLine`.
+- Hues of a verdict: teal accepted, amber sent back, coral refused, grey for what could not be decided or is no longer needed, a ring for what waits, lime for the reader's own.
+- The overview asks the list of those that wait as well (fifty); where that is refused the first ones of its own answer stand on their desks. How many wait for the reader is always the count of the server.
+
+**Where things went.** The list To be reviewed next is the desks (titles are the name of each face, the desk leads to its rows); Waits for and the reader's name are one word, Waits for you; the State field is the four presses; names of the checks that held are behind their line.
+
+**How to look.** The world has no check that failed, no contradiction and nobody missing as a reviewer: seen with invented answers put in by the browser, as were an office with nothing waiting and one without a review.
+
+**Proofs.** 52839170917 (`schedules`, `schedules.item`, `health`) is read: nothing is left open. 52844300480 (the four pages of costs) is read: faults none; open are what `costs.lines` asks the server after a press on the office (`costs/entries` with a department, `now`), the word of the pager and one kept view, where the tour went on to `costs.budgets` in the middle of its walk. 52850622980 holds the four pages of quality and is not read; nothing is written yet for what moved in them (the list To be reviewed next, the field State, the names of the checks).
+
+**Seen and left.** At 900 wide the month in the bar of `costs.lines` breaks in the middle of its word (`ديسم/بر`): the field of the bar is shared.
+
+## 30 December, fourth of six parts: `performance`, `performance.item`, `performance.advice`, `models`
+
+**Stands now.**
+- `performance` and `performance.item`: as `dw0` made them and its judge passed them; looked at and left.
+- `models`: every kind of work on one scale (`quality/ModelLevels`), teal from where an answer is good enough, a mark for each model; the pressed kind is told beside it (`quality/ModelEvidence`), or under its own rail in a hand. The names that fit stand at the kind. Where no model fits any kind that is said once, large.
+- `performance.advice`: the advice that cannot wait leads (hold, then moving work, then the order of the server), its counts as dots (`quality/AdviceDrawn`), its form on lime. Carried out stands beside on teal (`quality/AdviceFollowed`), in a hand after the other advice. `?done=ID` puts that one in the lead.
+
+**Settled.**
+- A sentence of the server that counts something (`count`, `of`) is drawn by those two numbers and stays written under its dots. Found against somebody is coral, held is teal, open work amber; what never was is a ring.
+- A scale of shares begins a step under the lowest that stands on it and says its ends.
+
+**Where things went.** Models: the table What fits is the rails; the tabs of the kinds are the rails that are pressed; the seven columns are told under each model; not known, four times a row, is one line (known once it was evaluated) and rings for the cases still missing; Never handed to a cheaper model is a lock with its words under the rails. Advice: the three lists are one order; "No role is held twice with little work" is not said where nothing is to share, "Nothing was carried out" stands at the foot of the lead.
+
+**How to look.** The world has no advice, nothing carried out and no model that was evaluated: all of it was seen with invented answers put in by the browser (one, many, only moving work, a reader who may not act, one that was followed, none).
+
+**Proofs.** 52850622980 (the four pages of quality) is done and not read. No reason is written yet for what moved in quality, models and advice.

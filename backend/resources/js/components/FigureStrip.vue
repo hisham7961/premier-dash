@@ -110,6 +110,7 @@ function weight({ metric, tone }) {
 .strip__value--danger { color: var(--critical); }
 .strip__value--warning { color: var(--watch); }
 .strip__link { color: inherit; text-decoration: none; }
+.strip__link { position: static; }
 .strip__link::after { content: ''; position: absolute; inset: 0; }
 .strip__link:focus-visible { outline: none; }
 .strip__link:focus-visible::after { outline: 2px solid var(--signal-ink); outline-offset: -3px; border-radius: var(--corner-mark); }

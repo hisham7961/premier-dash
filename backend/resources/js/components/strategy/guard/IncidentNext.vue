@@ -9,12 +9,13 @@ import DecisionBar from '../DecisionBar.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import Tile from '../../layout/Tile.vue';
 import { asWritten, inOneLine } from '../../../lib/bilingual.js';
-import { chosenOf, isLive, nextWay } from '../../../lib/strategy/incidents.js';
+import { chosenOf, isLive, nextWay, withDaysGone } from '../../../lib/strategy/incidents.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { onSignal } from '../../../lib/signal.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { stepOf } from '../../../lib/strategy/guard.js';
+import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 import { workActs } from '../../../lib/strategy/remedyActs.js';
 
@@ -32,7 +33,8 @@ const day = (value) => formatDate(value, locale.value);
 
 const STEPS = ['detect', 'diagnose', 'approve', 'work', 'measure', 'learn'];
 const at = computed(() => STEPS.indexOf(stepOf(props.incident)));
-const way = computed(() => nextWay(props.incident));
+/** The way it goes, with `hasGone` where its day went by before anybody said yes or began. */
+const way = computed(() => withDaysGone([nextWay(props.incident)].filter(Boolean), today())[0] ?? null);
 const main = computed(() => props.can.acts.value.filter((one) => one.main));
 /** One that was turned down or dropped leaves the choice open again. */
 const ways = computed(() => (chosenOf(props.incident).some(({ state }) => !['dropped', 'refused'].includes(state)) ? [] : props.incident.remedies.filter(({ state }) => state === 'offered')));
@@ -55,7 +57,7 @@ const title = computed(() => ({
 const last = computed(() => [...props.incident.history].sort((one, other) => other.at.localeCompare(one.at))[0] ?? null);
 const about = computed(() => (way.value ? [
     way.value.holder ? asWritten(way.value.holder.name) : t('strategy.guard.incident.nobody'),
-    way.value.done_on ? null : way.value.due_on ? t('strategy.guard.remedies.due', { day: day(way.value.due_on) }) : null,
+    way.value.done_on || way.value.hasGone ? null : way.value.due_on ? t('strategy.guard.remedies.due', { day: day(way.value.due_on) }) : null,
     way.value.done_on && way.value.measure_on ? word('measuredOn', { day: day(way.value.measure_on) }) : null,
 ].filter(Boolean) : []));
 </script>
@@ -94,6 +96,7 @@ const about = computed(() => (way.value ? [
     <div v-if="way && isLive(incident)" class="next__way" :class="{ 'is-second': waits === 'take' }">
       <small v-if="waits === 'take'">{{ said(way.state_said) }}</small>
       <p class="next__says">{{ said(way.name) }}</p>
+      <p v-if="way.hasGone" class="next__gone">{{ isolateFigures(t('strategy.guard.remedies.dayGone', { day: day(way.due_on) })) }}</p>
       <p>{{ isolateFigures(inOneLine(about, locale)) }}</p>
       <AlertBanner v-if="way.is_late" :body="t('strategy.guard.remedies.lateSince', { day: day(way.due_on) })" />
       <DecisionBar v-if="waits === 'take'" class="next__begin" :acts="steps.map((one) => ({ ...one, main: false }))" :act="step" :about="said(way.name)" @done="emit('done')" />
@@ -122,6 +125,7 @@ const about = computed(() => (way.value ? [
 .next__at { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); margin: var(--space-1) 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .next__at span { grid-column: calc(var(--at) + 1) / -1; }
 .next__at.is-late-on span { grid-column: 1 / calc(var(--at) + 2); text-align: end; }
+.next .next__gone { margin-block-end: 0; font-weight: var(--weight-name); }
 .next__ways { margin: 0; padding: 0; list-style: none; }
 .next__ways li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-block-start: 1px solid color-mix(in srgb, currentcolor 28%, transparent); }
 .next__ways li > span { min-width: 0; }

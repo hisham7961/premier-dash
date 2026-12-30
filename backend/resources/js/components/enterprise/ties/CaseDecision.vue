@@ -51,7 +51,7 @@ const last = computed(() => props.one.steps.at(-1) ?? null);
         <UiButton v-if="mayFollow" variant="ghost" @click="$emit('follow')">{{ t('enterprise.assure.followDo') }}</UiButton>
       </div>
     </template>
-    <template v-else-if="!one.accepted && last"><p class="decision__says">{{ say((last.reason ?? last.what).title) }}</p><p>{{ formatDateTime(last.at, locale) }}</p></template>
+    <template v-else-if="!one.accepted && last"><p class="decision__says">{{ say(last.what.title) }}</p><p v-if="last.reason && last.reason.key !== one.reason.key">{{ say(last.reason.title) }}</p><p>{{ formatDateTime(last.at, locale) }}</p></template>
     <template v-if="one.accepted">
       <p class="decision__says"><span><bdi><q>{{ one.accepted.why }}</q></bdi></span></p>
       <p>{{ word('acceptedBy', { name: one.accepted.by ?? word('somebody') }) }}</p>
