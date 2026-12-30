@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 201 | 846 | 392 |
+| Ruled paper (`paper`) | 200 | 845 | 392 |
 | A flow in bands (`flow`) | 43 | 1351 | 683 |
 | A heading that states the finding (`finding`) | 72 | 128 | 82 |
-| Any of the three | 316 | 1626 of 3546 | 753 |
+| Any of the three | 315 | 1625 of 3541 | 753 |
 
 ## Where mending reaches furthest
 
@@ -795,7 +795,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (610 of 1421 lines)
+## Between the centers (609 of 1416 lines)
 
 Built of the new parts, and not finished:
 
@@ -1036,4 +1036,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 374 that wait for their redesign.
+And 373 that wait for their redesign.
