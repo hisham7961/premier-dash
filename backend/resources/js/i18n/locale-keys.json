@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35878,
-    "web_count": 33066,
+    "count": 35880,
+    "web_count": 33068,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -26418,6 +26418,7 @@
         "strategy.look.finds.newest",
         "strategy.look.finds.noFit",
         "strategy.look.finds.none",
+        "strategy.look.finds.noneMeans",
         "strategy.look.finds.noneWaits",
         "strategy.look.finds.ofAll",
         "strategy.look.finds.ofFound",
@@ -27363,6 +27364,7 @@
         "strategy.office.briefings.list",
         "strategy.office.briefings.nobody",
         "strategy.office.briefings.none",
+        "strategy.office.briefings.noneMeans",
         "strategy.office.briefings.noneSent",
         "strategy.office.briefings.notAnswered",
         "strategy.office.briefings.read",
