@@ -27,7 +27,7 @@ const notes = computed(() => [
   <div class="seen" role="status">
     <span v-if="seen.came > 0" class="bar" aria-hidden="true"><i v-if="seen.taken > 0" class="bar__taken" :style="{ flexGrow: seen.taken }" /><i v-if="seen.refused_all > 0" class="bar__refused" :style="{ flexGrow: seen.refused_all }" /></span>
     <p class="sum">{{ word('sum', { came: number(seen.came), taken: number(seen.taken), refused: number(seen.refused_all) }) }} <template v-if="seen.goes_on">{{ word('goesOn') }}</template></p>
-    <p class="quiet">{{ word(seen.asked ? 'askedOnce' : 'askedNobody') }}</p>
+    <p class="quiet">{{ word(seen.asked === 'account' ? 'askedAccount' : seen.asked ? 'askedOnce' : 'askedNobody') }}</p>
     <section v-for="row in seen.rows" :key="row.key" class="row">
       <h4><bdi>{{ row.key }}</bdi></h4>
       <dl>
@@ -53,7 +53,7 @@ const notes = computed(() => [
 .quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 h4 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .row { padding-block: var(--space-4); border-block-start: 1px solid var(--border); }
-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
+dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
 .notes { grid-template-columns: 1fr; padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
 dt { font-size: var(--type-1); color: var(--text-muted); }
 dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

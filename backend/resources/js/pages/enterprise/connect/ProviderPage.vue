@@ -32,7 +32,6 @@ import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/us
 import { useEnterpriseStore } from '../../../stores/enterprise.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
-import { onSignal } from '../../../lib/signal.js';
 import { opensPart } from '../../../lib/pages.js';
 
 const { t, tn, locale } = useI18n();
@@ -86,9 +85,9 @@ function begun(answer) {
   <ResourceState :resource="told" :rows="8" page>
     <EnterprisePage :title="named(connector)" :subtitle="t(`enterprise.center.catalogue.areas.${connector.area}`)">
       <template #actions><StatusChip :tone="CONNECTOR[connector.state] ?? 'neutral'" :label="inLanguage(locale, connector.state_label, connector.state_label_ar)" /></template>
-      <Gripping v-if="connector.can_be_connected" form="step" :wide="7" :rows="mayConnect ? [170, 160] : [96, 64]">
+      <Gripping v-if="connector.can_be_connected" form="step" :wide="mayConnect ? 7 : 12" :rows="[170, 160]">
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="word('tellsTitle')" :period="formatNumber(datasets.length, { locale })" :wide="12" :grips="grips">
+          <Tile rank="lead" :title="word('tellsTitle')" :period="formatNumber(datasets.length, { locale })" :wide="12" :grips="mayConnect ? grips : undefined">
             <ul class="kinds" :aria-label="word('back')">
               <li v-for="row in datasets" :key="row.key">
                 <b class="kinds__name">{{ row.name }}</b><span class="kinds__back"><span class="quiet">{{ word('back') }}</span> {{ row.back }}</span>
@@ -98,15 +97,15 @@ function begun(answer) {
               </li>
             </ul>
             <p v-for="line in forAll" :key="line" class="quiet">{{ line }}</p>
+            <p v-if="!mayConnect" class="quiet quiet--apart">{{ word('mayNot') }}</p>
             <p v-if="connector.why" class="quiet">{{ isolateFigures(inLanguage(locale, connector.why, connector.why_ar)) }}</p>
           </Tile>
         </template>
-        <template #beside="{ grips }">
-          <Tile v-bind="onSignal(mayConnect)" :title="word('beginTitle')" :wide="12" :grips="grips">
-            <PlainForm v-if="mayConnect" :action="word('begin')" :fields="fields" :send="begin" :about="connector.key" @done="begun">
-              <template #before-sending><p class="says">{{ word('whose') }}: <strong>{{ inLocale(store.company, 'name', locale) }}</strong>. {{ word('whoseHint') }} {{ word('beginSays') }}</p></template>
+        <template v-if="mayConnect" #beside="{ grips }">
+          <Tile rank="signal" :title="word('beginTitle')" :wide="12" :grips="grips">
+            <PlainForm :action="word('begin')" :fields="fields" :send="begin" :about="connector.key" @done="begun">
+              <template #before-sending><p class="says">{{ word('whose') }}: <strong>{{ inLocale(store.company, 'name', locale) }}</strong></p><p class="says">{{ word('whoseHint') }} {{ word('beginSays') }}</p></template>
             </PlainForm>
-            <p v-else class="says">{{ word('mayNot') }}</p>
           </Tile>
         </template>
       </Gripping>
@@ -121,11 +120,11 @@ function begun(answer) {
       <Tile v-if="accounts.length > 0" hue="teal" :title="word('have')" :wide="12"><RowList :rows="accounts" bare /></Tile>
       <Sheet v-if="connector.can_be_connected || documents.length > 0" :title="word('asksTitle')" :quiet="!connector.can_be_connected">
         <SheetPart v-if="connector.can_be_connected"><WhatItAsks :connector="connector" :besides="costs" with-needs /></SheetPart>
-        <SheetPart v-if="gaps.length > 0" :title="word('gaps')"><ul class="gaps"><li v-for="gap in gaps" :key="gap">{{ isolateFigures(gap) }}</li></ul></SheetPart>
-        <SheetPart v-if="connector.can_be_connected && connector.by_file_named.length > 0" :title="t('enterprise.center.catalogue.byFile')">
+        <SheetPart v-if="gaps.length > 0" beside :title="word('gaps')"><ul class="gaps"><li v-for="gap in gaps" :key="gap">{{ isolateFigures(gap) }}</li></ul></SheetPart>
+        <SheetPart v-if="connector.can_be_connected && connector.by_file_named.length > 0" beside :title="t('enterprise.center.catalogue.byFile')">
           <p class="says">{{ kindsByFile }}. {{ t('enterprise.center.catalogue.fileSays') }} <OpenableLink to="/enterprise/integrations/files">{{ t('enterprise.center.catalogue.file') }}</OpenableLink></p>
         </SheetPart>
-        <SheetPart v-if="documents.length > 0" :title="word('documents')" :note="connector.connect.read_on ? word('readOn', { day: formatDate(connector.connect.read_on, locale) }) : null">
+        <SheetPart v-if="documents.length > 0" beside :title="word('documents')" :note="connector.connect.read_on ? word('readOn', { day: formatDate(connector.connect.read_on, locale) }) : null">
           <ul class="papers"><li v-for="address in documents" :key="address"><a :href="address" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">{{ address }}</bdi></a></li></ul>
         </SheetPart>
       </Sheet>
@@ -142,6 +141,7 @@ function begun(answer) {
 .kinds__bar i { display: block; block-size: 100%; background: var(--teal-hue); border-radius: inherit; }
 .kinds__new { grid-column: 1 / -1; }
 .kinds__new, .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet--apart { margin-block-start: var(--space-4); }
 .says { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); }
 .says a { font-weight: var(--weight-name); color: inherit; text-decoration-line: underline; }
 .why { margin: 0; max-width: 60ch; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-body); }
@@ -149,7 +149,7 @@ function begun(answer) {
 .byFile p { margin: 0; font-size: var(--type-2); }
 /* Said once under the bars, so here it is for the ear alone. */
 .asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
-.gaps, .papers { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
-.papers { padding: 0; list-style: none; }
+.gaps, .papers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.gaps, .papers { padding: 0; list-style: none; }
 .papers a { color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
 </style>

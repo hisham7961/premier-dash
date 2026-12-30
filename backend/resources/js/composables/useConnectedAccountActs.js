@@ -106,7 +106,7 @@ export function useConnectedAccountActs({ account, life, connector, dialog, done
         find_sources: () => ({ title: word('account.act.find_sources'), about: account.value.name, body: word('steps.looking'), action: word('steps.look'), fields: [], after, send: () => api.post(at('/sources')) }),
         activate: () => ({ title: word('steps.on'), about: account.value.name, body: word('steps.onSays'), action: word('steps.on'), said: word('steps.onDone'), fields: [], after, send: () => api.post(at('/activate'), versioned()) }),
         test: () => ({
-            title: word('steps.tryIt'), body: word('steps.trying'), action: word('steps.tryIt'), after,
+            title: word('steps.tryIt'), body: word('steps.trying'), action: word('steps.tryIt'), said: t('enterprise.builder.preview.askedAccount'), after,
             fields: [
                 ...((account.value.sources ?? []).filter(({ state }) => state === 'given').length > 1 ? [{ key: 'source_id', type: 'choice', label: word('steps.whichSource'), required: true, options: account.value.sources.filter(({ state }) => state === 'given').map((one) => ({ value: String(one.id), label: one.name })) }] : []),
                 ...(connector.value.datasets.length > 1 ? [{ key: 'dataset', type: 'choice', label: word('steps.which'), options: connector.value.datasets.map((one) => ({ value: one.key, label: named(one) })) }] : []),
