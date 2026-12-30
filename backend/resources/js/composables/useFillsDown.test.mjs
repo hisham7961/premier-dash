@@ -39,6 +39,7 @@ async function holding(host) {
 test('it and the parts of the columns it stands in are found, from the nearest up to the page', () => {
     const line = lineOf('main', '.body', 'the register', '.reg', 'its rows', 'the state');
     assert.deepEqual(partsHolding(line.at(-1)).map(({ name }) => name), ['the state', 'its rows', 'the register']);
+    assert.deepEqual(partsHolding(lineOf('main', '.body', '.gripping:not(.is-gripping)', 'its lead', 'the state').at(-1)).map(({ name }) => name), ['the state', 'its lead', '.gripping:not(.is-gripping)'], 'a pair in one column is a column');
     assert.deepEqual(partsHolding(lineOf('main', '.body', 'grid', 'piece', 'the state').at(-1)).map(({ name }) => name), ['the state', 'grid'], 'the pieces beside its own in a grid are held back by nothing');
 });
 

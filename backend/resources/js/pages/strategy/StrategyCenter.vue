@@ -9,6 +9,7 @@
 import { computed, onScopeDispose } from 'vue';
 import CenterFrame from '../../components/center/CenterFrame.vue';
 import ClosedCenter from '../../components/center/ClosedCenter.vue';
+import InBar from '../../components/frame/InBar.vue';
 import PageBody from '../../components/PageBody.vue';
 import SavedViews from '../../components/strategy/SavedViews.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -51,8 +52,9 @@ const closed = computed(() => {
 <template>
   <CenterFrame :state="isAboutCompanies && store.refused !== null ? 'outOfReach' : 'here'" @forget="forget">
     <template #nav><StrategyNav :ask="ask" /></template>
-    <template v-if="isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0" #bar>
-      <ViewBar :page="page" :store="store" :several-takes="['strategy.view_portfolio', 'reports.view_combined']" :ask-choices="api.choices">
+    <template v-if="closed === 'loading' || (isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0)" #bar>
+      <InBar v-if="closed === 'loading'" place="scope" coming />
+      <ViewBar v-else :page="page" :store="store" :several-takes="['strategy.view_portfolio', 'reports.view_combined']" :ask-choices="api.choices">
         <template #saved="{ several }"><SavedViews :page="page" :several="several" /></template>
       </ViewBar>
     </template>

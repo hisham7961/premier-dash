@@ -10,10 +10,11 @@
  * reader may not open leaves the tile whole. `rank`: `lead` stays black in the light theme, `signal` is the one block of lime,
  * `glass` lies over a drawing, `quiet` has no ground. Slots: `acts` in the head, `foot` at the bottom.
  */
-import { computed, provide, useId } from 'vue';
+import { computed, provide, ref, useId } from 'vue';
 import Piece from './Piece.vue';
 import RoundWay from './RoundWay.vue';
 import UiIcon from '../UiIcon.vue';
+import { useFillsDown } from '../../composables/useFillsDown.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 
 const props = defineProps({
@@ -43,6 +44,9 @@ const heading = useId();
 /* A table that stands in it is called what it is called. */
 provide('table.named', { 'aria-labelledby': heading });
 const ground = computed(() => props.hue ?? ({ lead: 'ink', signal: 'lime', glass: 'glass', quiet: 'bare' })[props.rank] ?? null);
+/** Where nobody knows how high it will stand, what stands under it waits for it. */
+const waits = ref(null);
+useFillsDown(computed(() => (props.loading === true ? waits.value : null)));
 </script>
 
 <template>
@@ -56,7 +60,7 @@ const ground = computed(() => props.hue ?? ({ lead: 'ink', signal: 'lime', glass
       <component :is="`h${level}`" :id="heading" class="tile__title">{{ title }}<span v-if="period" class="tile__period">{{ ' ' }}<bdi>{{ period }}</bdi></span></component>
       <div v-if="$slots.acts" class="tile__acts"><slot name="acts" /></div>
     </header>
-    <div class="tile__body"><span v-if="loading" class="tile__waits" :class="{ 'tile__waits--stands': loading > 1 }" :style="loading > 1 ? { minBlockSize: `${loading}px` } : null" aria-hidden="true"><i /><i /></span><slot v-else /></div>
+    <div class="tile__body"><span v-if="loading" ref="waits" class="tile__waits" :class="{ 'tile__waits--stands': loading > 1 }" :style="loading > 1 ? { minBlockSize: `${loading}px` } : null" aria-hidden="true"><i /><i /></span><slot v-else /></div>
     <footer v-if="$slots.foot && !loading" class="tile__foot"><slot name="foot" /></footer>
     <template v-if="way" #cut><RoundWay :to="way" :labelledby="heading" /></template>
   </Piece>

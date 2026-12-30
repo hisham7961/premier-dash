@@ -10,8 +10,8 @@
  */
 import { onBeforeUnmount, watch } from 'vue';
 
-/** What lays its parts under each other: the body of a page and a register. */
-const COLUMNS = '.body, .reg';
+/** What lays its parts under each other: the body of a page, a register, and a gripping pair where there is no room for it to grip. */
+const COLUMNS = '.body, .reg, .gripping:not(.is-gripping)';
 /** What opens over a page has its own room and holds back nothing of the page. */
 const APART = 'dialog, [role="dialog"], [role="menu"], aside, details';
 const PATIENCE = 4000;

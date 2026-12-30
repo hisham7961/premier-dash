@@ -10,6 +10,7 @@ import { computed, onScopeDispose } from 'vue';
 import CenterFrame from '../../components/center/CenterFrame.vue';
 import ClosedCenter from '../../components/center/ClosedCenter.vue';
 import EnterpriseNav from '../../components/enterprise/EnterpriseNav.vue';
+import InBar from '../../components/frame/InBar.vue';
 import PageBody from '../../components/PageBody.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import WaitingOpening from '../../components/enterprise/opening/WaitingOpening.vue';
@@ -51,7 +52,10 @@ const mayTurn = computed(() => (closed.value === 'off' ? store.told?.data : stor
 <template>
   <CenterFrame :state="isAboutCompanies && store.refused !== null ? 'outOfReach' : 'here'" @forget="forget">
     <template #nav><EnterpriseNav /></template>
-    <template v-if="isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0" #bar><ViewBar :page="page" :store="store" /></template>
+    <template v-if="closed === 'loading' || (isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0)" #bar>
+      <InBar v-if="closed === 'loading'" place="scope" coming />
+      <ViewBar v-else :page="page" :store="store" />
+    </template>
     <template v-if="closed" #instead>
       <PageBody>
         <!-- What comes is waited for in its own shape, before and after it is known whose it is. -->

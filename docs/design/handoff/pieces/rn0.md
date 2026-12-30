@@ -1,0 +1,1 @@
+**What is left of the connected companies.** `_rest.md` says how. Your list: `LEFT.md`, "The connected companies". Read `_enterprise.md` for what holds in the centre, `notes/dn{1,2,3}.md` for a page you change.
