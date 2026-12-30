@@ -241,6 +241,25 @@ used. For two runs to say the same, they need the same world, the same clock (`-
 - **The clock of the app** is the machine's. `tour/clock.c`, built with the C compiler of the machine, sets it to `--now`; where
   there is none, the days on its pages are those of the day of the run.
 
+## How fast, for whom, in motion, on a telephone
+
+What is asked of both releases besides what they say. Each of them takes a server that shows the invented world and its
+`tokens.json`; GitHub does all of it with `only=proof` and `pages=look` or `pages=device` (`proof/parts.mjs --looks`).
+
+| | |
+| --- | --- |
+| `access.mjs` | every page in two windows before axe-core, whose file is given to it (`--axe=…/axe.min.js`): what somebody who cannot see the page, or who goes through it with keys, is left without |
+| `speed.mjs` | how long until a page is drawn and has come, how much the processor is held, what is sent, how much jumps, and how many pictures come in time while the page is moved; at a desk, and in a telephone's window with a processor four times slower |
+| `film.mjs` | a film of the scenes in `looks/desk.json` and `looks/hand.json`, made picture by picture, and with `--beside` two films next to each other |
+| `mobile/test/film.dart` | the same of the app, with the scenes of `looks/app.json`; both releases are filmed by the one file |
+| `guide.mjs` | the pictures of the user guide, taken anew (`guide.json` says of what) |
+| `device/` | the app as it is built, on Android's emulator and Apple's simulator: installed, signed in to a server on the same machine and walked through |
+
+- **Speed is only told by a machine that has nothing else to do.** The two releases are measured one after the other on the same
+  machine, and what counts is the one beside the other, not the number alone.
+- **A film has one clock**, that of its pictures. However long a picture takes to be drawn, a motion is as even in the film as it is
+  on a good screen; what a page waits for from the server is left out.
+
 ## The fixtures
 
 Captured from this application's own API running against the generated demo dataset

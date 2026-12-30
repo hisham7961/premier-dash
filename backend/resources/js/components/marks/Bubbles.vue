@@ -53,7 +53,7 @@ const unknown = computed(() => props.items.filter(({ value }) => value === null 
 
 <template>
   <div ref="host" class="bubbles" :class="{ 'bubbles--few': drawn.length <= 40 }">
-    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
+    <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <g v-for="(one, i) in lettered" :key="one.key" class="bubble" :class="[`bubble--${one.kind ?? 'rest'}`, { near: near === i }]" :style="{ '--i': i }">
         <circle :cx="one.x" :cy="one.y" :r="one.r" />
         <text v-for="(words, n) in one.lines" :key="n" :x="one.x" :y="one.says ? one.y - 1 - 14 * (one.lines.length - 1 - n) : one.y + 4 + 14 * (n - (one.lines.length - 1) / 2)" class="bubble__name">{{ words }}</text>
