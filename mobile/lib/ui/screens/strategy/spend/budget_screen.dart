@@ -15,7 +15,7 @@ import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../office/brief_points.dart' show LargeSentence;
-import '../parts/said.dart' show shareOf;
+import '../parts/said.dart' show placesOf, shareOf;
 import '../parts/words.dart' show beside;
 import '../strategy_links.dart';
 import '../strategy_page.dart';
