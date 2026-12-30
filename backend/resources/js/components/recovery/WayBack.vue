@@ -62,8 +62,8 @@ const points = computed(() => {
 .back__held, .back__runs { position: absolute; inset-block: 0; border-radius: var(--corner-pill); }
 .back__held { box-sizing: border-box; inset-inline-start: 0; border: 1.5px dashed var(--edge); background: repeating-linear-gradient(45deg, var(--body) 0 2px, transparent 2px 9px); }
 .back__runs { inset-inline-end: 0; background: linear-gradient(to right, var(--teal-hue), var(--aqua-hue)); }
-.back__gate { position: absolute; inset-block: -6px; inline-size: 8px; margin-inline-start: -4px; border-radius: var(--corner-pill); background: var(--text); }
-.back__now { position: absolute; inset-block-start: 50%; inline-size: 18px; block-size: 18px; margin: -9px; border-radius: var(--corner-pill); background: var(--now); box-shadow: 0 0 0 5px color-mix(in srgb, var(--now) 30%, transparent); }
+.back__gate { position: absolute; inset-block: -6px; --thick: 8px; inline-size: var(--thick); margin-inline-start: calc(var(--thick) / -2); border-radius: var(--corner-pill); background: var(--text); }
+.back__now { position: absolute; inset-block-start: 50%; --round: 18px; inline-size: var(--round); block-size: var(--round); margin: calc(var(--round) / -2); border-radius: var(--corner-pill); background: var(--now); box-shadow: 0 0 0 5px color-mix(in srgb, var(--now) 30%, transparent); }
 .back__points { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); direction: ltr; margin: 0; }
 .back__points div { direction: initial; min-inline-size: 0; }
 html[dir='rtl'] .back__points div { direction: rtl; }
