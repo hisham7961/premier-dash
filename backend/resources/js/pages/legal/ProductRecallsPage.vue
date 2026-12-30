@@ -1,26 +1,28 @@
 <script setup>
-/* Cases of taking a product back, or of correcting it where it is. Recording one tells nobody. */
-import { computed, onMounted } from 'vue';
+/*
+ * Cases of taking a product back, or of correcting it where it is: how far each came on the one way all of them go, and which batches
+ * they are about. The list is the drawing. Recording a case tells nobody.
+ */
+import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CaseList from '../../components/legal/products/CaseList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import ProductTabs from '../../components/legal/products/ProductTabs.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import RecallBatches from '../../components/legal/products/RecallBatches.vue';
+import RecallWays from '../../components/legal/products/RecallWays.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { productFiles as api } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCaseActs } from '../../components/legal/products/useCaseActs.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { formatDate, formatList } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { recallTone } from '../../lib/legalProducts.js';
+import { counted } from '../../lib/legalRisk.js';
 import { useI18n } from '../../i18n/index.js';
-import { useTerminologyStore } from '../../stores/terminology.js';
 
 const { t, locale } = useI18n();
-const terminology = useTerminologyStore();
-terminology.load();
 const auth = useAuthStore();
 const dialog = useDialog();
 const { opening } = dialog;
@@ -38,13 +40,21 @@ onMounted(async () => {
     await acts.openRecall({ product: its ? { id: its.id, name: its.name } : null, report: { batch }, seen: batch ? t('legal.products.recalls.seen', { batch }) : null });
 });
 
-const columns = computed(() => [
-    { key: 'title', label: t('legal.products.recalls.title'), primary: true, prose: true },
-    { key: 'product', label: terminology.term('product', t('legal.products.product')) },
-    { key: 'markets', label: t('legal.products.recalls.markets') },
-    { key: 'state', label: t('legal.shared.status'), sortable: true },
-    { key: 'opened_at', label: t('legal.products.recalls.opened'), sortable: true, nowrap: true },
-]);
+/** The case that is looked at, in the ways or among the batches. */
+const near = ref(null);
+const isWhole = (meta) => meta.last_page === 1;
+/** How many of them are open is known where all of them were sent. */
+const facts = (rows, meta, isOpen) => (!isOpen && isWhole(meta) ? [{ key: 'open', label: t('legal.products.openRecalls'), metric: counted(rows.filter((row) => !row.is_settled).length), kind: 'count' }] : []);
+/** The markets the open cases reach, the one most of them reach first, a dot for each case. */
+const where = (rows) => {
+    const places = new Map();
+    rows.filter((row) => !row.is_settled).forEach((row) => row.markets.forEach((one) => {
+        const place = places.get(one.id) ?? { id: one.id, name: inLocale(one, 'name', locale.value), cases: [] };
+        places.set(one.id, { ...place, cases: [...place.cases, row.id] });
+    }));
+
+    return [...places.values()].sort((a, b) => b.cases.length - a.cases.length);
+};
 </script>
 
 <template>
@@ -53,17 +63,22 @@ const columns = computed(() => [
       <UiButton variant="primary" :loading="opening === 'recall'" @click="acts.openRecall()">{{ t('legal.products.recalls.add') }}</UiButton>
     </template>
 
-    <ProductTabs />
-
-    <CaseList :label="t('legal.products.tabs.recalls')" :columns="columns" :load="api.recalls" path="/legal/products/recalls" :none="t('legal.products.recalls.none')">
-      <template #title="{ row }">
-        <router-link :to="`/legal/products/recalls/${row.id}`" class="title" @click.stop><bdi>{{ row.title }}</bdi></router-link>
-        <span class="under"><span class="num">{{ row.reference }}</span> {{ t(`legal.products.recalls.kind.${row.kind}`) }}</span>
-      </template>
-      <template #product="{ row }"><bdi>{{ row.product }}</bdi></template>
-      <template #markets="{ row }">{{ row.markets.length > 0 ? formatList(row.markets.map((market) => inLocale(market, 'name', locale)), locale) : t('legal.shared.notRecorded') }}</template>
-      <template #state="{ row }"><StatusChip :tone="recallTone(row.state)" :label="t(`legal.products.recalls.state.${row.state}`)" /></template>
-      <template #opened_at="{ row }">{{ formatDate(row.opened_at, locale) }}</template>
+    <CaseList v-slot="{ rows, meta, isOpen, setSort }" :label="t('legal.products.tabs.recalls')" :load="api.recalls" :none-open="t('legal.products.recalls.noneOpen')" :none="t('legal.products.recalls.none')">
+      <LeadArea form="step" stacked :label="t(isOpen ? 'legal.products.openRecalls' : 'legal.products.recalls.all')" :metric="counted(meta.total)" kind="count" :facts="facts(rows, meta, isOpen)">
+        <RecallWays v-model:near="near" :rows="rows" :label="t('legal.products.tabs.recalls')" :sort="meta.sort" :direction="meta.direction" @sort="setSort" />
+        <template v-if="rows.some((row) => !row.is_settled)" #beside="{ grips }">
+          <RecallBatches v-model:near="near" :rows="rows.filter((row) => !row.is_settled)" :grips="grips" />
+        </template>
+        <template v-if="where(rows).length > 0" #others>
+          <Tile :title="t('legal.products.recalls.where')" hue="sky" :wide="12">
+            <ul class="where">
+              <li v-for="place in where(rows)" :key="place.id" :class="{ 'is-quiet': near !== null && !place.cases.includes(near) }">
+                <b>{{ place.name }}</b><DotCount :count="place.cases.length" :lines="1" />
+              </li>
+            </ul>
+          </Tile>
+        </template>
+      </LeadArea>
     </CaseList>
 
     <LegalDialog :dialog="dialog" />
@@ -71,7 +86,8 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.title { font-weight: 500; color: var(--text); text-decoration: none; }
-.title:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
+.where { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.where li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-4); transition: opacity var(--time-quick); }
+.where li.is-quiet { opacity: 0.55; }
+.where b { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 </style>
