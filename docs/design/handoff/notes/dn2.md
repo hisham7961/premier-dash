@@ -170,3 +170,12 @@ Looked at once more (part 16): `matches` and `holders`, in both languages and gr
 - `holders`: under the rights of one person the line about who else holds them is gone, and so are the names under each right; both come back with "Show every right".
 - `still.mjs` over a single page names what belongs to the frame ("Areas", "Settings and links"); it is asked over several pages at once.
 - RUN 52830375261, first half (30 pages): nothing gone. It named three things, all mended: the drawing of `cases` (`marks/Reflection`) opened by the mouse alone and is one stop of the keyboard now (arrows, Home, End, Enter; each bar has its words for the ear); the rules between the rows of `FacingRows` are gone; the threads of `authority` are nearly of one weight, broken or whole. "Late" on `cases` and `money` has its exception in the register.
+- RUN 52837174132: matches, match, thing, holders, cases, authority. Not read yet, nor the second half of 52830375261.
+
+Judged again (part 17): every page, dialog, drawing and part of the piece has its judge; the proofs 52837174132 and the first half of 52830375261 are worked through and `still.mjs` names nothing on them.
+
+- `case`: under a short decision stands the one part that helps with it (`near` in `CasePage`: the tied records, a candidate or two, what was kept back, or what happened), so the lime is as large as what it says; `CaseSteps` and `CouldBe` are its parts, `KeptBack` measures its own room and not the window. A case that agrees says so once.
+- `StoppedWork` leads to the page of stops, for whoever may open it. `cases` offers the tolerances only to who may open them. In Arabic the names on lime in `authority` stand beside their marks. `questions`: a source told as nought has no bar, and a bar always has a line of its own.
+- Left to the server: a bank movement read from a file is named by a hash (case 27 of company 1, "It could be one of these").
+- The second half of 52830375261 had not answered yet; it stands for the pages as they were before this part.
+- RUN 52847391896: cases, case, money.way, questions, tolerances, authority after this part. Not read yet.

@@ -89,7 +89,8 @@ async function submit() {
     :body="t('legal.risk.estimate.intro')"
     :busy="busy"
     :refusals="refusals"
-    :disabled="!chosen"
+    :missing="!chosen"
+    :disabled="answer.rules.length === 0"
     @close="emit('close')"
     @done="submit"
   >

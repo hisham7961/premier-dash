@@ -64,6 +64,19 @@
       "on": "2026-12-30"
     }
   },
+  "phone:InitiativesScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Which work of the plans is late or held up, and what is finished next?",
+      "leads": "All pieces of work as lanes on the same months with today drawn through them, and the four counts that narrow them",
+      "why": "A sentence, a row of tabs and a bar under each row became one field of lanes; what is late or held up grips in on lime with its reason and saying how far it is, which took a way through the plan before. Each plan is a panel by its name with the way to it in its corner."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phone:ObjectivesScreen": {
     "rethought": {
       "by": "ms0",
@@ -114,6 +127,19 @@
         "looked": "strategy_frame_test opens it from the mark, keeps one and opens it again"
       },
       "phonepart:StrategyNav": "The pages of the centre by the name of their group, since the head says the page, with the signs beside it"
+    }
+  },
+  "phone:StrategySettingsScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Is the strategic center on, since when, and for which companies?",
+      "leads": "The word On or Off at the size of a hero figure, with who turned it and the way to turn it in its foot",
+      "why": "Eight rows with a word and a button each became switches that ask before they turn; how many companies it works for stands on teal with a mark for each. The rights are two folded rows, the sensitive ones first, and what is set elsewhere are ways."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
     }
   },
   "phone:WarRoomScreen": {
@@ -249,6 +275,23 @@
       }
     ]
   },
+  "phone:strategy/know/OnboardingScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What does nobody know yet about this company, and what was found that needs my word?",
+      "leads": "One question in large letters under a run of all questions, where a press on any piece brings it up",
+      "why": "The purpose and the bar of progress stood before the question; now the question leads, what the records say about it grips in on lime with yes and no of one size, and the purpose stands with the list it puts in order. What is settled is folded with its count."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:strategy.know.onboarding.purposeHint": "The purpose is chosen from rows in a sheet that says what it decides, opened from the head of the questions to come",
+      "phonepart:IsItSo": "Yes and no stand in one line and as wide as each other where the finding is what the page asks"
+    }
+  },
   "phone:strategy/office/OfficeScreen": {
     "rethought": {
       "by": "ms0",
@@ -304,6 +347,19 @@
         "words": "All matters of one company on one line, what presses first",
         "looked": "ms0 drew /strategy with two companies in view"
       }
+    }
+  },
+  "phone:strategy/plans/HealthScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "How sound is this company as a whole, and what is that made of?",
+      "leads": "The score in the open middle of a rose, a petal for each part, as wide as it weighs and as long as it stands",
+      "why": "The score, the folded list of its parts and the panel of how each is made were three pieces; now the rose draws them, a finger on a petal reads it, and each part opens once beneath with its weight and what it is made of. How it moved grips into the rose on teal. The lowest part that is known is named at rest."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
     }
   },
   "phone:strategy/plans/PlanScreen": {
@@ -912,7 +968,18 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-30",
-      "why": "Ten lines of words for each piece of work became a light, one line and its days on the time of the plan; what it costs, waits for and serves stands under it with its milestones and its acts"
+      "why": "Rows of work leave their bar out where the page draws all of them above, and the panel leads to its plan by the round button in its corner"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:WorkSpan": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The bar of days takes a height and can step back, so that many stand as lanes in one field on the page of all work and stay a bar under a row of a plan"
     },
     "seen": {
       "by": "ms0",

@@ -61,10 +61,10 @@ function setAuthority(chosen) {
     <UiField :label="t('legal.document.field.reference')" :for-id="`${id}-reference`">
       <UiInput :id="`${id}-reference`" :model-value="modelValue.reference" @update:model-value="set({ reference: $event })" />
     </UiField>
-    <UiField :label="t('legal.document.field.titleAr')" :for-id="`${id}-ar`">
+    <UiField :label="t('legal.document.field.titleAr')" :for-id="`${id}-ar`" :required="!anyKind">
       <UiInput :id="`${id}-ar`" dir="auto" :model-value="modelValue.title_ar" @update:model-value="set({ title_ar: $event })" />
     </UiField>
-    <UiField :label="t('legal.document.field.titleEn')" :for-id="`${id}-en`">
+    <UiField :label="t('legal.document.field.titleEn')" :for-id="`${id}-en`" :required="!anyKind">
       <UiInput :id="`${id}-en`" dir="auto" :model-value="modelValue.title" @update:model-value="set({ title: $event })" />
     </UiField>
     <UiField :label="t('legal.document.field.issued')" :for-id="`${id}-issued`">

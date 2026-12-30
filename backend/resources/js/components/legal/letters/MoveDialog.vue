@@ -73,7 +73,7 @@ async function save() {
     :body="body"
     :busy="busy"
     :refusals="refusals"
-    :disabled="external && !isProof(proof)"
+    :missing="external && !isProof(proof)"
     @close="emit('close')"
     @done="save"
   >

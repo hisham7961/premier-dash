@@ -120,7 +120,8 @@ class _PapersScreenState extends State<PapersScreen> {
             acts: paperActs(
               strings,
               academy,
-              next,
+              // The day it is for this office is said once for the whole list, and stands in the box of the approval.
+              {...next, 'today': told.meta['today']},
               auth: widget.auth,
               filters: widget.filters,
               onAdded: _open,

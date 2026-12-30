@@ -16,6 +16,11 @@
         "words": "All of an office on one line, one slim tower each, the chosen one lit",
         "looked": "the thumb on the drawing, and the row it stands on in the pictures"
       }
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The office is one field of towers: three stand filled at the edge and twenty-five are outlines, so the state of the training is read before a word; the thumb brings the face of each. Papers, remarks and lessons wait beside it with their numbers. On a tablet what is in use stands under the faces now, where a column was empty"
     }
   },
   "phone:AddPaperScreen": {
@@ -29,6 +34,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "An empty sheet with a plus and two steps over it, file or words chosen in sight. Nothing else is asked before there is something on the sheet, and what becomes of it is said beside it"
     }
   },
   "phone:EmployeeLookScreen": {
@@ -55,6 +65,21 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:CurriculumForm": {
+        "words": "Three questions, with the name and each point that has to be known growing on the black piece over them",
+        "looked": "opened from the curriculum of the sales analyst with the button for a newer one, English and dark; it stood there with its name and two points"
+      },
+      "phonepart:PracticeBooks": {
+        "words": "The invented company is one row that opens on its books, for a price is looked up only while an answer is checked",
+        "looked": "opened by the tour of the proof, on the phone and the tablet"
+      }
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The question in the size of a headline and 700.000 under it on lime with its reckoning: it can be checked and approved without opening anything. The sheets that approve and end name the exercise they were opened from"
     }
   },
   "phone:FeedbackScreen": {
@@ -68,6 +93,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "One complaint fills the orchid piece in its own words and the question whether it is right has two buttons with what follows under each. The role of the one it is about stands under the name again, and the sheet quotes the remark it covers"
     }
   },
   "phone:LearnerScreen": {
@@ -91,6 +121,11 @@
         "words": "The day first, then version and who asked, the result as a word",
         "looked": "seen under employee 5 in the wide window"
       }
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Khalid with a whole ring, Tariq with a broken one: whether somebody was tested is seen from the ring alone. The test lies beside it and is lime only while something is left to show. Role and count, said twice, stand once now"
     }
   },
   "phone:LessonScreen": {
@@ -104,6 +139,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Before, expected and came stand under each other on one scale, 40, 55 and 61, then a thread that breaks where nobody decided. The better way is the one block of teal and is remembered; a lesson without figures leads with its advice instead"
     }
   },
   "phone:LessonsScreen": {
@@ -120,6 +160,11 @@
     },
     "with": {
       "phonepart:LessonForm": "Three steps under one black piece that grows: the name first, and from the third step on the figures are drawn against each other while they are typed"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Six points more than promised, hatched against whole, is the first thing on the page; the draft that wants a review is on lime with its button. The ended lesson keeps its difference at the end of its row"
     }
   },
   "phone:MyLookScreen": {
@@ -197,7 +242,12 @@
       "by": "mw1",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Three covers of which one is out: one skill is read from its purpose to its version, and only then comes the tick that brings the next. Nothing can be put on from the top of the page"
+    }
   },
   "phone:SkillScreen": {
     "rethought": {
@@ -211,7 +261,12 @@
       "by": "mw1",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "What it takes runs through the book into what it gives, dashed where it is only asked for at times. What is missing and what serves meanwhile lie over the button; that nobody used it is a sentence with those who have it and no empty box"
+    }
   },
   "phone:SkillsScreen": {
     "rethought": {
@@ -227,6 +282,11 @@
     },
     "with": {
       "phonesheet:Library.ScopePick": "One choice at a time, each with how many skills it leaves under what else is chosen"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Six shelves tell in one window which departments are served and where nobody has the skill yet. Each row carries the same book as its shelf with how many have it at the end of the name, which shortened every row by a line"
     }
   },
   "phone:StepScreen": {
@@ -309,7 +369,12 @@
       "by": "mw1",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Fifteen columns stand and one hangs in coral under the line: the mistake is found at a glance and laid open beneath with expected beside came. The right ones are lines with their points counted"
+    }
   },
   "phone:workforce/academy/PaperScreen": {
     "rethought": {
@@ -323,7 +388,12 @@
       "by": "mw1",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The words of the paper are read on a sheet with a turned corner, and the next step grips into it. That it is in use was said four times on one page and is said by the piece with the acts alone; three people stand on its way"
+    }
   },
   "phone:workforce/academy/PapersScreen": {
     "rethought": {
@@ -342,6 +412,11 @@
         "words": "The sheets over each other as far as they have no room, the one under the thumb lifted out of them",
         "looked": "the first page of the papers in both languages, the thumb on the approved one"
       }
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Five sheets on black, one full, one half, one empty: how far the papers are needs no list. The one to approve is pressed where it lies, and its sheet has the first day filled in from the list too, as it had from the page"
     }
   },
   "phone:workforce/office/VersionsScreen": {
@@ -402,6 +477,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The step, the question and what has grown so far on one black piece; the paper, the lesson and the new employee look like one conversation"
     }
   },
   "phonepart:BookShelf": {
@@ -413,6 +493,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "A book is a skill in the shelf, in its row, in the review and in the middle of the threads: amber is in the way, an outline is nobody, height is how many"
     }
   },
   "phonepart:BooksCard": {
@@ -424,6 +509,27 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "What was bought, sold and paid stands with its day and its price at the end of the line; long as it is, it lies closed until somebody checks a figure"
+    }
+  },
+  "phonepart:ExerciseForm": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "why": "The question in large words and the right answer as the figure it is grow on the black piece while they are typed, so that whoever sets an exercise sees it as the page will show it to whoever approves it"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Seen with the draft that is changed: its question and its right answer stand on the black piece and follow the typing, the books of the invented company lie folded under the step that asks for the figure"
     }
   },
   "phonepart:FigureView": {
@@ -457,6 +563,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "What may be used and until when, with what is still missing as outlines under it: seen after the test of Lina with three and one"
     }
   },
   "phonepart:HouseSheets": {
@@ -479,6 +590,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The last words of a lead end before the corner the next piece takes; with the longest names, in both languages, nothing ran under the lime"
     }
   },
   "phonepart:LedPair": {
@@ -490,6 +606,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "One lead and one matter that waits, gripping on the phone and whole under each other at one and a half times the letters, on papers, tests, lessons and skills by the same call"
     }
   },
   "phonepart:LevelSteps": {
@@ -545,6 +666,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Whole pieces for what holds and outlines for what does not: the same names in the ring page and after a test are told apart without their headings, in both grounds"
     }
   },
   "phonepart:PanelOfFew": {
@@ -556,6 +682,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Four or six rows and a button with the full count: seventy-three skills became a page that ends, and a shelf that is read alone shows all of itself"
     }
   },
   "phonepart:Point": {
@@ -567,6 +698,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "A small teal mark and a line that wraps under itself, at large letters too; two of them read as two things and no longer as text with dots"
     }
   },
   "phonepart:Quiet": {
@@ -578,6 +714,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "One sentence in the second ink that keeps its dates and counts in order in Arabic; it never stands before a figure, always after it"
     }
   },
   "phonepart:ReachField": {
@@ -600,6 +741,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "276.667 KWD and 700.000 are read as answers, with the sentence of what is looked at over them and the sum they came from under them; an answer in words stays at the size of words"
     }
   },
   "phonepart:RoleStands": {
@@ -633,6 +779,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Data, cost, reader and rights stand two abreast and the long list of further rights has the whole line; nothing the drawing over it tells comes twice"
     }
   },
   "phonepart:SkillVersions": {
@@ -644,6 +795,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "One line in time with who looked and what they wrote; that the contract holds stands over it as a mark, and in the library it is folded until something breaks it"
     }
   },
   "phonepart:SkillWay": {
@@ -655,6 +811,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "It hands the drawing only what the server says, and what is asked for at times arrives dashed; a skill with one result draws one thread and no empty places"
     }
   },
   "phonepart:StepsCard": {
@@ -677,6 +838,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Six results on one side and two inputs on the other keep their lines apart, in Arabic from the right; long names take two lines and the threads move with them"
     }
   },
   "phonepart:WayOn": {
@@ -688,6 +854,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "The arrow follows words that begin exactly under the sentence before, with the whole height of a finger to press, on black, lime and orchid alike"
     }
   },
   "phonepart:WentStrip": {
@@ -699,6 +870,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Every point that was compared is a piece over or under the line; sixteen columns fit 340 points and the pressed one is lit from top to bottom"
     }
   },
   "phonepart:WhatCame": {
@@ -710,6 +886,11 @@
     "seen": {
       "by": "mw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-mw1",
+      "on": "2026-12-30",
+      "words": "Hatched for what was hoped, whole for what came, on one scale: the shortfall of 289.500 is seen as a gap in the row, in the lead and while it is typed"
     }
   }
 }

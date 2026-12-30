@@ -8,9 +8,9 @@ import '../plans/analyses_screen.dart';
 import '../plans/analysis_screen.dart';
 import '../plans/goals_part.dart';
 import '../plans/health_screen.dart';
+import '../plans/initiatives_screen.dart';
 import '../plans/plan_screen.dart';
 import '../plans/plans_screen.dart';
-import '../plans/work_part.dart';
 import '../strategy_modules.dart';
 
 const plansPages = <StrategyModule>[

@@ -29,14 +29,15 @@ export function useNeeds() {
 /**
  * @param {import('vue').Ref<HTMLElement|null>} box
  * @param {() => boolean} isRequired
+ * @param {() => boolean} [isEmpty] for a box whose controls do not tell it: a file that was let fall, a choice with a search over it
  */
-export function useAskedFor(box, isRequired) {
+export function useAskedFor(box, isRequired, isEmpty = null) {
     const boxes = inject(NEEDED, null);
     const isAsked = ref(false);
     if (boxes === null) return { isAsked };
 
     const controls = () => [...(box.value?.querySelectorAll(CONTROLS) ?? [])].filter((one) => one.type !== 'hidden');
-    const mine = { isAsked, isEmpty: () => isRequired() && controls().every(isBlank), focus: () => controls()[0]?.focus() };
+    const mine = { isAsked, isEmpty: () => isRequired() && (isEmpty ? isEmpty() : controls().every(isBlank)), focus: () => controls()[0]?.focus() };
     onMounted(() => boxes.add(mine));
     onBeforeUnmount(() => boxes.delete(mine));
 

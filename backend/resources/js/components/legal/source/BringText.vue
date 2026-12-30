@@ -9,10 +9,10 @@ import { computed, ref, useId, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import ActDialog from '../ActDialog.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
+import FileDrop from '../../ui/FileDrop.vue';
 import UiField from '../../UiField.vue';
 import UiTextArea from '../../UiTextArea.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
-import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatList } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
@@ -71,52 +71,15 @@ async function send() {
     :action="t('legal.source.bring')"
     :body="t('legal.source.bringBody')"
     :busy="busy"
-    :disabled="!ready"
+    :missing="!ready"
     :refusals="refusals"
     @close="emit('close')"
     @done="send"
   >
     <SegmentedTabs v-model="as" :options="[{ value: 'file', label: t('legal.source.aFile') }, { value: 'words', label: t('legal.source.theWords') }]" :aria-label="t('legal.source.bringAs')" />
-    <div v-if="as === 'file'" class="file">
-      <input :id="id" type="file" class="file__input" :accept="kinds.map((kind) => `.${kind}`).join(',')" :aria-describedby="`${id}-kinds`" @change="file = $event.target.files?.[0] ?? file" />
-      <label :for="id" class="file__choose">{{ t(file ? 'legal.source.otherFile' : 'legal.source.chooseFile') }}</label>
-      <p v-if="file" class="file__name"><bdi>{{ file.name }}</bdi></p>
-      <p v-if="kinds.length > 0" :id="`${id}-kinds`" class="file__kinds">{{ isolateFigures(t('legal.source.fileKinds', { kinds: asWritten(formatList(kinds, 'en')) })) }}</p>
-    </div>
+    <FileDrop v-if="as === 'file'" :id="id" :files="file ? [file] : []" required :accept="kinds.map((kind) => `.${kind}`).join(',')" :choose="t('legal.source.chooseFile')" :again="t('legal.source.otherFile')" :hint="kinds.length > 0 ? t('legal.source.fileKinds', { kinds: asWritten(formatList(kinds, 'en')) }) : null" @chosen="([one]) => { file = one; }" />
     <UiField v-else :label="t('legal.source.words')" :for-id="`${id}-words`" required>
       <UiTextArea :id="`${id}-words`" v-model="text" :rows="10" dir="auto" />
     </UiField>
   </ActDialog>
 </template>
-
-<style scoped>
-.file {
-    position: relative;
-    display: grid;
-    justify-items: start;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    background: var(--surface-sunken);
-    border: 1px dashed var(--border-control);
-    border-radius: var(--radius-md);
-}
-.file__input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.file__choose {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 var(--space-4);
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-}
-.file__choose:hover { background: var(--surface-raised); }
-.file__input:focus-visible + .file__choose { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.file p { margin: 0; line-height: var(--leading-body); }
-.file__name { font-size: var(--type-1); font-weight: 500; overflow-wrap: anywhere; }
-.file__kinds { font-size: var(--type-1); color: var(--text-muted); }
-</style>

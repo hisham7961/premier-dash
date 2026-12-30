@@ -43,13 +43,13 @@ function pick(file) {
     <FilePicker v-if="modelValue.from === 'file'" :file="modelValue.file" :error="tooLarge ? t('legal.document.upload.tooLarge') : null" @update:file="pick" />
     <DocumentChoice v-else-if="modelValue.from === 'document'" :model-value="modelValue.document" :entity="entity" @update:model-value="set({ document: $event })" />
     <div v-else class="proof__receipt">
-      <UiField :label="t('legal.letter.proof.reference')" :for-id="`${id}-reference`">
+      <UiField :label="t('legal.letter.proof.reference')" :for-id="`${id}-reference`" required>
         <UiInput :id="`${id}-reference`" dir="auto" :model-value="modelValue.reference" @update:model-value="set({ reference: $event })" />
       </UiField>
-      <UiField :label="t('legal.letter.proof.party')" :for-id="`${id}-party`">
+      <UiField :label="t('legal.letter.proof.party')" :for-id="`${id}-party`" required>
         <UiInput :id="`${id}-party`" dir="auto" :model-value="modelValue.party" @update:model-value="set({ party: $event })" />
       </UiField>
-      <UiField :label="t('legal.letter.proof.on')" :for-id="`${id}-on`">
+      <UiField :label="t('legal.letter.proof.on')" :for-id="`${id}-on`" required>
         <UiInput :id="`${id}-on`" type="date" :model-value="modelValue.on" @update:model-value="set({ on: $event })" />
       </UiField>
     </div>

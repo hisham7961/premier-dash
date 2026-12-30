@@ -209,6 +209,19 @@ a {
 }
 a:hover { text-decoration-color: currentColor; }
 
+/*
+ * A finger meets a link, a button and a summary over the height of a touch, however low its words are: a name in a row, a way
+ * under a figure. Nothing on the page moves by it, and any rule of a part stands over this one. A name whose field is the whole
+ * row (`::after` over a row that is positioned) says `position: static`.
+ */
+@media (pointer: coarse) {
+    :where(main a[href]:not(svg a), main button, main summary) { position: relative; }
+    :where(main a[href]:not(svg a), main button, main summary)::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--frame-touch)) / 2)) 0; }
+}
+
+/* A name of the other script in a box of its own stands at the edge where the reading begins, and not at its own. */
+:where(bdi, [dir='auto']:not(input, textarea)) { text-align: -webkit-match-parent; text-align: match-parent; }
+
 :focus-visible {
     outline: 2px solid var(--accent-ink);
     outline-offset: 2px;

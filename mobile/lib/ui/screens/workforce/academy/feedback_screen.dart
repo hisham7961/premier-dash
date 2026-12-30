@@ -160,7 +160,11 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       page,
       'remark ${one['id']}',
       title: word('title'),
-      body: word('body'),
+      // The sheet covers the remark it is about, so its first words stand over what follows from it.
+      body: [
+        if (one['reason'] case final String said) '«${isolated(_begins(said))}»',
+        word('body'),
+      ].join('\n'),
       action: word('send'),
       held: {'accepts': accepts, 'text': one['right_answer']},
       boxes: const {
@@ -312,6 +316,15 @@ String _toldBy(BuildContext context, Json one, String key, String who, String at
   });
 }
 
+/// The beginning of what somebody said, up to a whole word.
+String _begins(String said) {
+  final line = said.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (line.length <= 90) return line;
+  final cut = line.lastIndexOf(' ', 90);
+
+  return '${line.substring(0, cut > 40 ? cut : 90)}…';
+}
+
 String _workOf(Strings strings, Json one) => isolated(
   '${mapOf(one['order'])['title'] ?? academySay(strings, 'lessons.act.noTitle', {'n': one['result_id']})}',
 );
@@ -377,6 +390,7 @@ class _Said extends StatelessWidget {
                       children: [
                         if (who != null)
                           Text(isolated(who.name(strings)), style: context.type.titleMedium),
+                        if (who?.title(strings) case final title?) Quiet(isolated(title)),
                         Quiet(_workOf(strings, one)),
                         if (one['step'] != null) Quiet(word('step')),
                         if (one['result_id'] != null)
@@ -568,6 +582,8 @@ class _RemarkRow extends StatelessWidget {
             Quiet(word('right')),
             ProseText(written(right), style: context.type.bodyLarge),
           ],
+          if (!isKept)
+            if (who?.title(strings) case final title?) Quiet(isolated(title)),
           if (!isKept) Quiet(_workOf(strings, one)),
           if (one['step'] != null) Quiet(word('step')),
           Quiet(_toldBy(context, one, 'saidBy', 'said_by', 'said_at')),

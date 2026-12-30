@@ -99,6 +99,7 @@ export default {
     app: {
         leaving: { title: 'Leave without saving?', lostIn: 'What you wrote in “{name}” is not saved and will be lost.', lost: 'What you wrote here is not saved and will be lost.', stay: 'Keep writing', go: 'Leave without saving' },
         stillNeeded: 'Something is still missing here.',
+        fileNeeded: 'Choose a file first.',
         themes: { dark: 'Dark', light: 'Light', system: 'As the device' },
         more: 'more',
         less: 'less',

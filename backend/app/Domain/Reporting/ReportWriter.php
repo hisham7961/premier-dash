@@ -218,7 +218,7 @@ final class ReportWriter
 
         if ($isTable) {
             foreach ($long as $at => $signs) {
-                $sheet->setColumnWidth((float) min(48, max(9, $signs + 2)), $at + 1);
+                $sheet->setColumnWidth(min(48, max(9, $signs + 2)), $at + 1);
             }
 
             // Not where what stands over the headings would leave no room for the rows.
@@ -660,16 +660,16 @@ final class ReportWriter
                 fwrite($handle, self::sectionHead($table, $meta));
 
                 if ($table->appendix) {
-                    fwrite($handle, '<p class="note">'.e(self::said($meta, 'See the file '.$name.'.', 'انظر الملف '.$name.'.')).'</p>');
+                    fwrite($handle, self::noteLines([self::said($meta, 'See the file '.$name.'.', 'انظر الملف '.$name.'.')], $meta));
                 } else {
                     $this->sectionRows($handle, $table, self::stream($shown), $meta, $width);
 
                     if ($length > self::READABLE_ROWS) {
-                        fwrite($handle, '<p class="note">'.e(self::said(
+                        fwrite($handle, self::noteLines([self::said(
                             $meta,
                             'The first '.self::READABLE_ROWS.' rows. All '.$length.' are in '.$name.'.',
                             'أول '.self::READABLE_ROWS.' صف. وكلها، وعددها '.$length.'، في الملف '.$name.'.',
-                        )).'</p>');
+                        )], $meta));
                     }
                 }
 
@@ -1386,6 +1386,22 @@ final class ReportWriter
     }
 
     /**
+     * A sentence with no letter of the language of the file runs its own way, or its last point stands before its first word.
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    private static function runs(string $said, array $meta): string
+    {
+        $isArabic = self::languageOf($meta) === 'ar';
+
+        return match (true) {
+            $isArabic && preg_match('/\p{Arabic}/u', $said) !== 1 && preg_match('/\p{Latin}/u', $said) === 1 => ' dir="ltr"',
+            ! $isArabic && preg_match('/\p{Latin}/u', $said) !== 1 && preg_match('/\p{Arabic}/u', $said) === 1 => ' dir="rtl"',
+            default => '',
+        };
+    }
+
+    /**
      * @param  array<int, mixed>  $notes
      * @param  array<string, mixed>  $meta
      */
@@ -1395,7 +1411,7 @@ final class ReportWriter
 
         foreach ($notes as $note) {
             if (is_string($note) && $note !== '') {
-                $lines .= '<p class="note">'.self::prose($note, $meta).'</p>';
+                $lines .= '<p class="note"'.self::runs($note, $meta).'>'.self::prose($note, $meta).'</p>';
             }
         }
 

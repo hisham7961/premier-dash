@@ -295,6 +295,20 @@ void main() {
     });
   });
 
+  test('a name that ends in a stop closes the sentence it stands at the end of, where both are read one way', () {
+    const company = '\u2068Cedarline Trading Company W.L.L.\u2069';
+    final (en, ar) = (Strings(const Locale('en')), Strings(const Locale('ar')));
+
+    expect(en('legal.outside.recordedBy', {'name': company}), 'Recorded by $company');
+    expect(en('legal.outside.recordedBy', {'name': 'Cedarline'}), 'Recorded by Cedarline.');
+    // A name in the other script ends at the other side: the sentence keeps its own stop.
+    expect(ar('legal.outside.recordedBy', {'name': company}), 'سجّله $company.');
+    expect(
+      ar('legal.outside.recordedBy', {'name': 'خط الأرز ش.م.ك.م.'}),
+      'سجّله خط الأرز ش.م.ك.م.',
+    );
+  });
+
   group('one figure, one name', () {
     test('the what-if table calls each line what the rest of the product calls it', () {
       // A gross profit measured from the books is labelled "(books)" on the dashboard, in

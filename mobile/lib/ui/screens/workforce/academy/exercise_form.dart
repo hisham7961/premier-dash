@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, sayDone;
 import '../../legal/form_asks.dart' show Choice, rowsAsk;
@@ -84,6 +85,7 @@ class ExerciseForm extends StatelessWidget {
       page: 'workforce.exercises',
       title: change == null ? add : word('changeTitle'),
       note: word(fromRemark == null ? 'setBody' : 'skillBody'),
+      grows: _Set.new,
       auth: auth,
       filters: filters,
       load: (context, office) => _questions(strings, AcademyRepository(office.desk), add),
@@ -124,7 +126,8 @@ class ExerciseForm extends StatelessWidget {
     };
 
     return (
-      held: held,
+      // What each point looks at goes along by its name, for the piece that grows over the questions.
+      held: {...held, 'places': places},
       boxes: (_) => {
         ...whoseBoxes,
         for (final one in const ['title', 'kind', 'expects', 'reckoning']) one: one,
@@ -277,4 +280,54 @@ class ExerciseForm extends StatelessWidget {
         (_, final Object said) => {'${ask['key']}': said},
       },
   };
+}
+
+/// The exercise as far as it is written: its question in large words, and on the line under it what has to come.
+class _Set extends StatelessWidget {
+  const _Set(BuildContext _, this.answers);
+
+  final Json answers;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final question = '${answers['title'] ?? ''}'.trim();
+    final places = mapOf(answers['places']);
+    final points = [
+      for (final row in rowsOf(answers['expects']))
+        if (row['at'] == 'state' ? row['ends'] : row['is'] case final Object said)
+          (
+            '${places['${row['at']}'] ?? ''}',
+            row['at'] == 'state' ? _say(strings, 'states.$said') : written('$said'),
+          ),
+    ];
+    if (question.isEmpty && points.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        if (question.isNotEmpty)
+          Text(
+            question,
+            textDirection: directionOf(question),
+            textAlign: readersEdge(context),
+            style: context.type.titleLarge,
+          ),
+        for (final (what, said) in points)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (what.isNotEmpty) Quiet(what),
+              Text(
+                said,
+                style: said.contains(RegExp(r'\d')) && said.length < 16
+                    ? FigureSize.head.style(context)
+                    : context.type.titleMedium,
+              ),
+            ],
+          ),
+      ],
+    );
+  }
 }

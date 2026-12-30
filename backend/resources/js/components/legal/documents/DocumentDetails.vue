@@ -81,7 +81,7 @@ async function save() {
     <RefusalNote v-if="!editing" :reasons="refusals" />
   </Paper>
 
-  <ActDialog :open="editing" :title="t('legal.document.edit')" :action="t('app.save')" :busy="busy" :refusals="refusals" :disabled="!named" @close="editing = false" @done="save">
+  <ActDialog :open="editing" :title="t('legal.document.edit')" :action="t('app.save')" :busy="busy" :refusals="refusals" :missing="!named" @close="editing = false" @done="save">
     <DocumentFields v-model="fields" />
   </ActDialog>
 </template>

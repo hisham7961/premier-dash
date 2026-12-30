@@ -922,7 +922,7 @@ onMounted(async () => {
             :action="t('admin.odoo.clearKey')"
             :busy="busy"
             :refusals="clearRefusals"
-            :disabled="clearPassword === ''"
+            :missing="clearPassword === ''"
             @close="clearOpen = false"
             @done="clearKey"
         >
@@ -938,7 +938,7 @@ onMounted(async () => {
             :body="t('admin.odoo.setup.goLiveBody', { name: connection?.name ?? '' })"
             :action="t('admin.odoo.setup.act.goLive')"
             :busy="busy"
-            :disabled="!providerAck || (untested !== null && !untestedAck)"
+            :missing="!providerAck || (untested !== null && !untestedAck)"
             @close="closeProvider"
             @done="switchProvider('json2')"
         >

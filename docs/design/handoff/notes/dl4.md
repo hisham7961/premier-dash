@@ -148,4 +148,10 @@ speaks larger where it has room. "Waiting for the business" is not said again on
 - `LoggedDays`: a page of the log that holds one day lays its lines along the day. `PortalReportsPage`: a report shows the days it may be read on (`AskedDays` in the slot `days` of `PaperSheets`).
 - `useRoomInRow` measures up to the next whole pixel, so a company beside an act keeps its last letters. A document of a border says its house in the bar alone.
 - `EngagementPage` gives field and house to `whose`: its acts stand in the bar, and on a phone the row of its own is gone. `RowList` and `WorkOn`: an act without a ground begins where the words over it begin.
-- `part:legal/LegalTrail` has a judge and no words of its maker yet; it serves 362 pages.
+- `part:legal/LegalTrail` has the words of its maker beside its judge. What it still lacks (`whole`, `works`) comes from proofs of the pages it stands on in other pieces.
+
+## Judged for the last time
+
+- RUN 52832684967 is read: nothing gone without a reason, no fault. Every reason written since the last judging was held against the pages; the windows of a report, a recall and a document were opened again and are whole.
+- `LegalTrail`: on a phone whose record it is takes no more than its words where it stands in a row of its own (a product opened from the calendar, an employee opened from the results).
+- `still.mjs` names one line of `product-report` from a run that is older than its mending; the line stands on the page.

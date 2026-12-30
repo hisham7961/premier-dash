@@ -93,7 +93,7 @@ const shown = computed(() => STATES.filter((state) => props.groups.some(({ sets 
 .loom__names { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
 .loom__names li { position: relative; display: grid; align-content: center; gap: var(--space-1); min-block-size: 58px; padding-inline-end: var(--space-3); }
 .loom__name { font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-head); }
-button.loom__name { padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: start; cursor: pointer; }
+button.loom__name { position: static; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: start; cursor: pointer; }
 /* The whole of a matter is the press. */
 button.loom__name::after { content: ''; position: absolute; inset: 0 calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-3)); border-radius: var(--corner-inner); }
 button.loom__name:hover::after { background: color-mix(in srgb, var(--text) 5%, transparent); }

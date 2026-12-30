@@ -51,6 +51,15 @@ final class PaperTable
     /** What the drawing takes of the sheet, of a hundred. */
     private const DRAWN = 18;
 
+    /** A figure the platform worked out of what it has, with the word that says so. */
+    private const ABOUT = '/^(about|نحو) (.+)$/u';
+
+    /** The mark of a file: one word of so many signs, which nobody reads across a row. */
+    private const A_MARK = '/^[0-9a-f]{40,}$/';
+
+    /** From so many rows on, a column with nothing in any of them is named under the table. */
+    private const ROWS = 3;
+
     /** @var array<string, array<string, array{figure: string, says: string}>> the totals of each company's statement, by what they are of */
     private array $comesTo = [];
 
@@ -98,11 +107,21 @@ final class PaperTable
             $classes[$mixed] = 'num';
         }
 
+        // Estimates and shares that came as text, because a word or a sign stands with them, are figures all the same.
+        foreach ($classes as $at => $class) {
+            $classes[$at] = $class === '' && $at > 0 && self::areWorkedOut(array_column(array_map(array_values(...), $first), $at)) ? 'num' : $class;
+        }
+
         $this->isASum = $mixed === false ? null : static fn (array $cells, int $index): ?bool => $index === $mixed && is_numeric($cells[$index]) ? ($cells[$money] ?? '') !== '' : null;
 
         $isOfFigures = ($this->keys()[0] ?? '') === 'figure' && in_array('value', $this->keys(), true);
         $isGrouped = in_array($this->keys()[0] ?? '', self::WHOSE, true) && self::isOfFew($first, $this->isPaper() ? 2 : 3);
         $this->width->table($headers);
+
+        if ($drawn !== null) {
+            $this->width->besides(self::DRAWN);
+        }
+
         $count = 0;
         $whose = null;
         $part = null;
@@ -139,14 +158,14 @@ final class PaperTable
         }
 
         if ($count === 0) {
-            // What would have stood there is told by its columns.
-            fwrite($handle, self::head($headers, $classes, isInFives: false).'</tbody></table>'
-                .($this->isDrawn ? '' : '<p class="note">'.($this->isArabic() ? 'لا صفوف هنا.' : 'No rows here.').'</p>'));
+            // One table alone tells by its columns what would have stood there; one of several says it in a line.
+            fwrite($handle, $this->isDrawn ? self::head($headers, $classes, isInFives: false).'</tbody></table>'
+                : '<p class="note">'.($this->isArabic() ? 'لا صفوف هنا.' : 'No rows here.').'</p>');
 
             return 0;
         }
 
-        fwrite($handle, '</tbody></table>'.$this->shares($isGrouped, $drawn !== null));
+        fwrite($handle, '</tbody></table>'.$this->shares($isGrouped, $drawn !== null, $count));
 
         return $count;
     }
@@ -247,6 +266,8 @@ final class PaperTable
     public static function isolated(string $value, string $class): string
     {
         return match (true) {
+            // The word before an estimate stands where the line begins, and the figure keeps its own direction.
+            $class === 'num' && preg_match(self::ABOUT, $value, $of) === 1 => '<i>'.$of[1].'</i> <bdi dir="ltr">'.self::figure($of[2]).'</bdi>',
             $class === 'num' => '<bdi dir="ltr">'.self::figure($value).'</bdi>',
             // A number in a column of words is still a number, and may be a code.
             preg_match('/^[-+]?\d[\d,.]*%?$/', $value) === 1 => '<bdi dir="ltr">'.e($value).'</bdi>',
@@ -268,7 +289,7 @@ final class PaperTable
         foreach ($cells as $index => $value) {
             $class = $classes[$index] ?? '';
 
-            if ($index > 0 && mb_strlen($value) > ($class === 'num' ? self::NAME : self::SENTENCE)) {
+            if ($index > 0 && (mb_strlen($value) > ($class === 'num' ? self::NAME : self::SENTENCE) || preg_match(self::A_MARK, $value) === 1)) {
                 $sentence = $this->isArabic() ? ReportWriter::fenced(Figures::inSentence($value)) : PageWidth::breakable($value);
                 // What is said of several columns of one row is said once, for all of them.
                 $told[$sentence][] = '<bdi>'.e($this->headers[$index] ?? '').'</bdi>';
@@ -283,7 +304,7 @@ final class PaperTable
 
             // Why there is no figure is a sentence, and may take a second line.
             $class = match (true) {
-                $class === 'num' && preg_match('/\pL{3}/u', $value) === 1 && preg_match(self::A_FIGURE, $value) !== 1 => '',
+                $class === 'num' && preg_match('/\pL{3}/u', $value) === 1 && preg_match(self::A_FIGURE, (string) preg_replace(self::ABOUT, '$2', $value)) !== 1 => '',
                 $class === '' && preg_match('/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/', $value) === 1 => 'tight',
                 default => $class,
             };
@@ -370,15 +391,22 @@ final class PaperTable
     }
 
     /** How the columns of this table share the sheet. A company's name stands over them and has none. */
-    private function shares(bool $isGrouped, bool $isDrawn): string
+    private function shares(bool $isGrouped, bool $isDrawn, int $rows): string
     {
         $rest = $isDrawn ? 100 - self::DRAWN : 100;
         $rules = '';
         $table = '.t'.$this->width->place();
+        $empty = [];
 
         // A column all of whose sentences stand under their rows, or a note nobody wrote, is a heading over nothing.
         foreach (array_keys($this->headers) as $at) {
-            $isLeft = ($this->isSaid[$at] ?? null) === false || (! isset($this->isSaid[$at]) && preg_match(self::REMARK, $this->keys()[$at] ?? '') === 1);
+            $isRemark = preg_match(self::REMARK, $this->keys()[$at] ?? '') === 1;
+            $isEmpty = ! isset($this->isSaid[$at]) && ! $isRemark && $at > 0 && $rows >= self::ROWS && $this->headers[$at] !== '';
+            $isLeft = ($this->isSaid[$at] ?? null) === false || (! isset($this->isSaid[$at]) && $isRemark) || $isEmpty;
+
+            if ($isEmpty) {
+                $empty[] = '<bdi>'.e($this->headers[$at]).'</bdi>';
+            }
 
             if ($isLeft && $at > 0) {
                 $this->width->leave($at);
@@ -393,7 +421,8 @@ final class PaperTable
             $rules .= '.t'.$this->width->place().' col:nth-child('.($at + 1).'){width:'.round($share * $rest / max(1.0, array_sum($shares)), 2).'%}';
         }
 
-        return '<style>'.$rules.($isDrawn ? '.t'.$this->width->place().' col:last-child{width:'.self::DRAWN.'%}' : '').'</style>';
+        return '<style>'.$rules.($isDrawn ? '.t'.$this->width->place().' col:last-child{width:'.self::DRAWN.'%}' : '').'</style>'
+            .($empty === [] ? '' : '<p class="note">'.($this->isArabic() ? 'لا شيء في أي صف: ' : 'Empty in every row: ').implode($this->isArabic() ? '، ' : ', ', $empty).'.</p>');
     }
 
     /**
@@ -544,6 +573,16 @@ final class PaperTable
         $said = array_filter($values, static fn (string|int|null $one): bool => (string) $one !== '');
 
         return $said !== [] && count(array_filter($said, is_numeric(...))) * 4 >= count($said) * 3;
+    }
+
+    /** @param  list<string|int|null>  $values */
+    private static function areWorkedOut(array $values): bool
+    {
+        $said = array_filter(array_map(strval(...), $values), static fn (string $one): bool => $one !== '' && mb_strlen($one) <= self::NAME);
+        $figures = array_filter($said, static fn (string $one): bool => preg_match(self::ABOUT, $one) === 1 || str_ends_with($one, '%'));
+        $all = array_filter($said, static fn (string $one): bool => preg_match(self::A_FIGURE, (string) preg_replace(self::ABOUT, '$2', $one)) === 1);
+
+        return $figures !== [] && count($all) === count($said);
     }
 
     /**
