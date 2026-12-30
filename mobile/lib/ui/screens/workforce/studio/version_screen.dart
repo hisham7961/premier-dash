@@ -330,7 +330,9 @@ class _VersionState extends State<_Version> {
       children: [
         if (rows.isEmpty)
           Quiet(word('preview.nothing'))
-        else
+        else ...[
+          // A drawing stands clear of the line under the head; a row would bring its own room.
+          const SizedBox(height: Space.three),
           InHue(
             (hues) => hues.sky,
             child: ReachField(
@@ -345,6 +347,7 @@ class _VersionState extends State<_Version> {
               ),
             ),
           ),
+        ],
         FoldRow(
           name: strings('workforce.phone.studio.said'),
           within: (context) => SaysPart(preview['says']),
@@ -525,6 +528,11 @@ class _Next extends StatelessWidget {
           spacing: Space.three,
           children: [
             BesideGrip(grip, child: Text(title, style: context.type.headlineSmall)),
+            // Why, in the words of whoever refused it: the next version begins from them.
+            if (state == 'refused')
+              if (mapOf(told['version'])['state_reason'] case final String why
+                  when why.trim().isNotEmpty)
+                ProseText(why, style: context.type.bodyLarge),
             for (final one in way)
               () {
                 final (says, goes) = (saysOf(strings, one) ?? '', _wayOf(strings, one));

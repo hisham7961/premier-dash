@@ -4,6 +4,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The state of a connection as text for whoever looks after it: which connector, how it signs in and where it stands; no key and no address of the shop in it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What does whoever mends this connection need?",
+      "leads": "which connector and how it stands",
+      "why": "Plain text without a secret in it, so it can be handed to somebody outside the house"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:File.template": {
@@ -11,6 +22,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The empty table of orders with one invented line that shows how a day, a yes and an amount are written; opens with Arabic letters whole."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "How shall I fill in what you want from me?",
+      "leads": "the headings, in the order they are read",
+      "why": "One invented line shows how a day, a yes and an amount are written, for a rule would be read by nobody"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:View.file": {
@@ -18,6 +40,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The missing money of a month on two upright sheets: four tables with their names and one sentence each, and a heading that no longer leaves its dots on the sheet before."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What did this view say on that day?",
+      "leads": "at a glance: its first figures",
+      "why": "The parts of the view follow as tables under their names with one sentence each, in the order of the page"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/NoughtsBlock": {

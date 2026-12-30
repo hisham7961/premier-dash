@@ -191,23 +191,44 @@ class RoundAct extends StatelessWidget {
 }
 
 /// Words and a mark that open something, small beside a line. Where they lead on, the arrow of every way on stands
-/// after them.
+/// after them; what they open where it stands says whether it is open, in its mark and to whoever hears it.
 class WordLink extends StatelessWidget {
-  const WordLink(this.words, {super.key, required this.onPressed, this.sign}) : isOnward = false;
+  const WordLink(this.words, {super.key, required this.onPressed, this.sign})
+    : isOnward = false,
+      isOpen = null;
 
-  const WordLink.on(this.words, {super.key, required this.onPressed, this.sign}) : isOnward = true;
+  const WordLink.on(this.words, {super.key, required this.onPressed, this.sign})
+    : isOnward = true,
+      isOpen = null;
+
+  const WordLink.folds(this.words, {super.key, required bool this.isOpen, required this.onPressed})
+    : isOnward = false,
+      sign = null;
 
   final String words;
   final VoidCallback? onPressed;
   final IconData? sign;
   final bool isOnward;
+  final bool? isOpen;
 
   @override
-  Widget build(BuildContext context) => Act(
-    words,
-    onPressed: onPressed,
-    kind: ActKind.plain,
-    sign: sign,
-    after: isOnward ? Signs.onward : null,
-  );
+  Widget build(BuildContext context) {
+    final act = Act(
+      words,
+      onPressed: onPressed,
+      kind: ActKind.plain,
+      sign: switch (isOpen) {
+        true => Signs.up,
+        false => Signs.down,
+        null => sign,
+      },
+      after: isOnward ? Signs.onward : null,
+    );
+
+    return isOpen == null
+        ? act
+        : MergeSemantics(
+            child: Semantics(expanded: isOpen, child: act),
+          );
+  }
 }

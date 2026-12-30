@@ -258,7 +258,6 @@ onMounted(() => {
 
         <ActDialog
             :open="open"
-            holds
             :title="editing ? `${t('app.edit')}: ${targetLabel(editing)}` : t('admin.thresholds.create')"
             :body="t(form.is_active ? 'admin.thresholds.saveSays' : 'admin.thresholds.saveSaysOff')"
             :action="t('app.save')"

@@ -5,9 +5,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-import { EASING, SPRING, TIME, fades, goesFrom, motionAllowed, move, remember, runs, sprung } from './motion.js';
+import { EASING, SPRING, TIME, fades, glide, goesFrom, motionAllowed, move, remember, runs, sprung } from './motion.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const tokens = JSON.parse(read('../../../../design/tokens.json'));
@@ -97,6 +98,17 @@ test('a column that came from nowhere, or from where it is, stands still', () =>
     goesFrom(column, { at: 0.2, length: 0.8 }, { at: 0.2, length: 0.8 });
     assert.deepEqual(column.asked, []);
 }));
+
+test('a window goes to a place in its page gliding, or at once for whoever asked for less movement, and never otherwise', () => {
+    withWindow(false, () => assert.equal(glide(), 'smooth'));
+    withWindow(true, () => assert.equal(glide(), 'auto'));
+
+    // A browser that is told `smooth` by a script glides whatever was asked for: every page takes the word from here.
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    const own = readdirSync(root, { recursive: true }).filter((name) => /\.(vue|js)$/.test(name) && !name.endsWith('lib/motion.js'));
+    assert.ok(own.length > 500);
+    assert.deepEqual(own.filter((name) => /behavior:[^,}]*smooth/.test(readFileSync(`${root}/${name}`, 'utf8'))), []);
+});
 
 test('no stated preference means movement is allowed', () => {
     // Node has no window; a reader who has asked for nothing has asked for nothing.

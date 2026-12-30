@@ -3,8 +3,9 @@
  * One chart for every answer the intelligence engine gives, drawn by the parts of `charts/`.
  *
  * The form follows the question, not the variety: time is columns or a line, a comparison between named things is bars
- * in their order, parts of one whole are one strip and a list. There is no smoothing — a spline between two weekly
- * points draws a value that was never measured — and no second axis.
+ * in their order, parts of one whole are one strip and a list, or tiles where they are many. A line is not smoothed — a
+ * spline between two weekly points draws a value that was never measured — and there is no second axis. Only the area of
+ * several groups goes from one period to the next in a curve, level at each of them and never beyond the two it joins.
  *
  * An answer may carry a grain AND a grouping — revenue, by month, by category — and those rows are bucket × member
  * pairs. Drawn flat they are four bars all labelled "December", which conceals that they are four different things. So
@@ -18,13 +19,17 @@
  * An estimate is drawn hatched and named as one wherever its figure is read. Drawn like the measured figures beside it,
  * the difference between the two looks like something the business did.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import Bars from './charts/Bars.vue';
+import ChartFrame from './charts/ChartFrame.vue';
 import Columns from './charts/Columns.vue';
 import Course from './charts/Course.vue';
 import SmallMultiples from './charts/SmallMultiples.vue';
 import Stacks from './charts/Stacks.vue';
+import Treemap from './charts/Treemap.vue';
+import Streams from './current/Streams.vue';
 import { REST, hueOf } from './charts/looks.js';
+import { useWidth } from './charts/width.js';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { formatBucket, formatDate, quantityDecimals } from '../lib/format.js';
 import { decimalsFor, metricKind, rowLabel } from '../lib/analysis.js';
@@ -218,6 +223,11 @@ const unsureParts = computed(() => {
 /** What each part is of the whole, where the whole is there to be divided. */
 const hasShares = computed(() => additive.value && donutUnmeasured.value === 0 && parts.value.every(({ value }) => Number(value) >= 0));
 
+const host = ref(null);
+const width = useWidth(host, 720);
+/** More parts than have a hue each are a field of tiles as large as they are: a strip of thirty is threads. A narrow place has no room for their names, and there the list stays. */
+const isMany = computed(() => isWhole.value && width.value > 560 && parts.value.length > 7 && parts.value.every(({ value }) => Number(value) >= 0) && !unsureParts.value.includes(true));
+
 /** What stands in the drawing for the finger: time in full, and its records in the table beside it. */
 const steps = computed(() => shaped.value.categories.map((category, index) => ({ key: category.key ?? index, name: category.full, short: category.label, ...(partial.value.has(index) ? { kind: 'part' } : {}) })));
 const unsureOf = (one) => one.raw.flatMap((metric, index) => (isEstimate(metric) ? [index] : []));
@@ -228,6 +238,13 @@ const bars = computed(() => shaped.value.categories.map((category, index) => ({ 
 const first = computed(() => Math.max(6, Math.floor(props.height / 34)));
 const asLines = computed(() => (props.kind === 'line' || props.kind === 'area') && onTime.value);
 const partFrom = computed(() => { const last = shaped.value.categories.length - 1; return partial.value.has(last) && last > 0 ? last : null; });
+/*
+ * An area of several groups that add up is one body of currents: each on its own nought, they would lie over each other and hide one another.
+ * A group that is not there traded nothing and is nought thick; where one is withheld, an estimate or under nought, the lines stay, which can say so.
+ */
+const asStreams = computed(() => props.kind === 'area' && onTime.value && multi.value && shaped.value.mode === 'stacked' && steps.value.length > 2
+    && shaped.value.series.every((one) => one.raw.every((metric, index) => !metric || (isAvailable(metric) && !isEstimate(metric) && Number(one.data[index]) >= 0))));
+const streams = computed(() => lines.value.map((line) => ({ ...line, values: line.values.map((value) => value ?? 0) })));
 /** A group that is not there traded nothing and is not named. One that is withheld is named, with that. */
 const tell = (line, index) => (line.one.raw[index] || !multi.value ? said(line.one, index) : null);
 
@@ -262,8 +279,8 @@ const told = computed(() => ({
 const multiples = computed(() => {
     const { series, categories } = shaped.value;
 
-    // A shape needs a third point before it is a shape rather than a slope.
-    return multi.value && series.length >= 3 && categories.length >= 3 ? lines.value : [];
+    // A shape needs a third point before it is a shape rather than a slope. Currents have the same figures under them already.
+    return multi.value && !asStreams.value && series.length >= 3 && categories.length >= 3 ? lines.value : [];
 });
 /** Abbreviated on purpose: a full "290,623.839 KWD" squeezes the name to "Cons…", the one part a reader cannot do without. */
 const compact = ({ one }, index) => (one.raw[index] && !isAvailable(one.raw[index]) ? t('metric.unavailable') : compacted(one.data[index]));
@@ -273,11 +290,13 @@ const latestBucket = computed(() => shaped.value.categories.at(-1)?.full ?? '');
 </script>
 
 <template>
-    <div class="chart">
+    <div ref="host" class="chart">
         <p v-if="!hasAnyValue" class="chart__empty">{{ t('table.noResults') }}</p>
 
+        <Treemap v-else-if="isMany" v-bind="told" :height="Math.max(height, 320)" :hue="hueOfMetric(definition)" :shares="hasShares" :items="parts.map((part, index) => ({ ...part, key: index }))" />
         <Bars v-else-if="isWhole" v-bind="told" :items="parts.map((part, index) => ({ ...part, key: index, isUnsure: unsureParts[index] }))" whole :shares="hasShares" />
         <Bars v-else-if="!onTime && !multi" v-bind="told" :hue="hueOfMetric(definition)" :items="bars" :first="first"><template #figure="{ item }">{{ said(shaped.series[0], item.index) }}</template></Bars>
+        <ChartFrame v-else-if="asStreams" :label="label" :table="told.table" :height="height"><Streams :label="label" :height="height" :steps="steps" :parts="streams" :open="partFrom === null ? 0 : 1" :currency="told.currency" :decimals="decimals" /></ChartFrame>
         <Course v-else-if="asLines" v-bind="told" :hue="multi ? null : hueOfMetric(definition)" :steps="steps" :lines="lines" :area="kind === 'area'" :shape="multi ? 'straight' : null" :part-from="partFrom" :tell="tell" />
         <Stacks v-else-if="multi" v-bind="told" :steps="steps" :parts="lines" :add="shaped.mode === 'stacked'" :sum="sum" :tell="tell" :is-time="onTime" />
         <Columns v-else v-bind="told" :hue="hueOfMetric(definition)" :items="columns" />

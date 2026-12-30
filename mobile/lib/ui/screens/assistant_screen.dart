@@ -1070,12 +1070,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   void _toBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
-      _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-      );
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.glideTo(context, _scroll.position.maxScrollExtent, within: Time.base);
     });
   }
 

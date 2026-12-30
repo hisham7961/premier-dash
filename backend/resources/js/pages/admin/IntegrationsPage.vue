@@ -306,7 +306,6 @@ const problemSaid = computed(() => {
 
         <ActDialog
             :open="writing !== null"
-            holds
             :title="writing ? label(writing, 'label') : ''"
             :body="note ?? t('admin.integrations.saveSays')"
             :action="t('app.save')"

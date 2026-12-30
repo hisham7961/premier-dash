@@ -122,16 +122,20 @@ class StepsCard extends StatelessWidget {
     ];
     final notes = unsaid.isEmpty && thoughts.isEmpty
         ? null
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final one in unsaid)
-                ProseText(
-                  saysOf(strings, one) ?? '',
-                  style: context.type.bodyMedium?.copyWith(color: context.hues.amber.ink),
-                ),
-              for (final one in thoughts) Quiet(saysOf(strings, one) ?? ''),
-            ],
+        : Padding(
+            // Under the name, and not under the dot before it.
+            padding: const EdgeInsetsDirectional.only(start: 18 + Space.three),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final one in unsaid)
+                  ProseText(
+                    saysOf(strings, one) ?? '',
+                    style: context.type.bodyMedium?.copyWith(color: context.hues.amber.ink),
+                  ),
+                for (final one in thoughts) Quiet(saysOf(strings, one) ?? ''),
+              ],
+            ),
           );
 
     return onOpen != null || told.length < 2

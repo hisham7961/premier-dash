@@ -72,6 +72,7 @@ import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
 import { saidIn } from '../../lib/bilingual.js';
+import { glide } from '../../lib/motion.js';
 import { ApiError } from '../../api/client.js';
 import { isolateFigures } from '../../components/figureText.js';
 
@@ -205,7 +206,7 @@ async function choose(id) {
     await select(id);
     await nextTick();
     const at = record.value?.$el;
-    if (at?.getBoundingClientRect && at.getBoundingClientRect().top > window.innerHeight * 0.8) at.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (at?.getBoundingClientRect && at.getBoundingClientRect().top > window.innerHeight * 0.8) at.scrollIntoView({ block: 'start', behavior: glide() });
 }
 
 const models = computed(() => capabilities.data.value?.data ?? []);
