@@ -880,7 +880,7 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:recovery/RecoveryLink` | part | components/recovery/RecoveryLink.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:recovery/WayBack` | part | components/recovery/WayBack.vue, on 2 pages, not reached: no press led to it |  |
 
-## Between the centers (945 lines, 0 surfaces within them)
+## Between the centers (948 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -957,14 +957,14 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:center/CenterSwitch` | part | components/center/CenterSwitch.vue, on 3 pages |  |
 | ····· | `part:center/ClosedCenter` | part | components/center/ClosedCenter.vue |  |
 | ····· | `part:center/SeveralCompanies` | part | components/center/SeveralCompanies.vue |  |
-| rs··· | `part:charts/Bars` | part | components/charts/Bars.vue, on 18 pages |  |
+| rs··· | `part:charts/Bars` | part | components/charts/Bars.vue, on 19 pages |  |
 | rs··j | `part:charts/Bullet` | part | components/charts/Bullet.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:charts/ChartFrame` | part | components/charts/ChartFrame.vue, on 61 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `part:charts/ChartFrame` | part | components/charts/ChartFrame.vue, on 62 pages, not reached: its page has more to press than one visit presses |  |
 | rs··· | `part:charts/Columns` | part | components/charts/Columns.vue, on 11 pages |  |
 | rs··· | `part:charts/Course` | part | components/charts/Course.vue, on 35 pages |  |
 | rs·kj | `part:charts/Dots` | part | components/charts/Dots.vue, on 3 pages |  |
 | rs··· | `part:charts/Flow` | part | components/charts/Flow.vue, not reached: it is no part of a page |  |
-| rs··· | `part:charts/FrameActs` | part | components/charts/FrameActs.vue, on 61 pages |  |
+| rs··· | `part:charts/FrameActs` | part | components/charts/FrameActs.vue, on 62 pages |  |
 | rs·kj | `part:charts/Gauge` | part | components/charts/Gauge.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:charts/HeatScale` | part | components/charts/HeatScale.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:charts/HueDefs` | part | components/charts/HueDefs.vue |  |
@@ -1020,26 +1020,26 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `part:frame/PageAbout` | part | components/frame/PageAbout.vue, on 415 pages |  |
 | rs··· | `part:frame/PageMap` | part | components/frame/PageMap.vue |  |
 | rs··· | `part:frame/PagesRow` | part | components/frame/PagesRow.vue, on 101 pages |  |
-| rs··j | `part:layout/DotCount` | part | components/layout/DotCount.vue, on 65 pages |  |
+| rs··j | `part:layout/DotCount` | part | components/layout/DotCount.vue, on 66 pages |  |
 | rs··j | `part:layout/FoldedLines` | part | components/layout/FoldedLines.vue, on 5 pages, not reached: no press led to it |  |
-| rs··· | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 302 pages |  |
+| rs··· | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 303 pages |  |
 | rs·k· | `part:layout/Later` | part | components/layout/Later.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:layout/LeadArea` | part | components/layout/LeadArea.vue, on 78 pages |  |
 | rs··· | `part:layout/ListAndReading` | part | components/layout/ListAndReading.vue, on 43 pages |  |
 | rs··· | `part:layout/NeedsYou` | part | components/layout/NeedsYou.vue, on 39 pages |  |
 | rs··j | `part:layout/PageComing` | part | components/layout/PageComing.vue, on 127 pages, not reached: its page has more to press than one visit presses |  |
-| rs··· | `part:layout/Piece` | part | components/layout/Piece.vue, on 370 pages |  |
+| rs··· | `part:layout/Piece` | part | components/layout/Piece.vue, on 371 pages |  |
 | ····· | `part:layout/RecordActs` | part | components/layout/RecordActs.vue, on 157 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:layout/RecordHead` | part | components/layout/RecordHead.vue, on 157 pages |  |
 | ····· | `part:layout/Register` | part | components/layout/Register.vue, on 43 pages |  |
 | ····· | `part:layout/RegisterNarrow` | part | components/layout/RegisterNarrow.vue, on 43 pages |  |
 | rs··· | `part:layout/Related` | part | components/layout/Related.vue, on 6 pages |  |
-| rs··· | `part:layout/RoundWay` | part | components/layout/RoundWay.vue, on 348 pages |  |
+| rs··· | `part:layout/RoundWay` | part | components/layout/RoundWay.vue, on 349 pages |  |
 | rs··· | `part:layout/RowLine` | part | components/layout/RowLine.vue, on 31 pages |  |
 | rs··· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 117 pages |  |
 | rs··j | `part:layout/Story` | part | components/layout/Story.vue, on 10 pages |  |
 | rs··j | `part:layout/StoryPart` | part | components/layout/StoryPart.vue, on 10 pages |  |
-| rs··· | `part:layout/Tile` | part | components/layout/Tile.vue, on 318 pages |  |
+| rs··· | `part:layout/Tile` | part | components/layout/Tile.vue, on 319 pages |  |
 | rs··· | `part:layout/TileGrid` | table | components/layout/TileGrid.vue, on 167 pages |  |
 | ····· | `part:legal/ApprovalDialog` | part | components/legal/ApprovalDialog.vue, on 46 pages |  |
 | rs··j | `part:legal/BoxedRegion` | part | components/legal/BoxedRegion.vue |  |
@@ -1093,8 +1093,8 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:marks/Hundred` | part | components/marks/Hundred.vue, on 20 pages |  |
 | ···k· | `part:marks/Legend` | part | components/marks/Legend.vue, on 3 pages |  |
 | rs··j | `part:marks/NearField` | part | components/marks/NearField.vue, on 2 pages, not reached: no press led to it |  |
-| rs·kj | `part:marks/Pair` | part | components/marks/Pair.vue, on 6 pages |  |
-| rs··· | `part:marks/Posts` | part | components/marks/Posts.vue, on 17 pages |  |
+| rs·kj | `part:marks/Pair` | part | components/marks/Pair.vue, on 7 pages |  |
+| rs··· | `part:marks/Posts` | part | components/marks/Posts.vue, on 18 pages |  |
 | rs··· | `part:marks/Ranks` | part | components/marks/Ranks.vue, not reached: it is no part of a page |  |
 | ···k· | `part:marks/Ring` | part | components/marks/Ring.vue, on 2 pages |  |
 | rs··j | `part:marks/Split` | part | components/marks/Split.vue, on 12 pages |  |
@@ -1648,6 +1648,7 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:workforce/plan/WaysPart` | part | components/workforce/plan/WaysPart.vue, on 3 pages |  |
 | rs·k· | `part:workforce/quality/BesidePart` | part | components/workforce/quality/BesidePart.vue, on 3 pages |  |
 | ···k· | `part:workforce/quality/ChecksByWeight` | part | components/workforce/quality/ChecksByWeight.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ···k· | `part:workforce/quality/ChecksPart` | part | components/workforce/quality/ChecksPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:workforce/quality/GiveReview` | part | components/workforce/quality/GiveReview.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·k· | `part:workforce/quality/MeasureTable` | table | components/workforce/quality/MeasureTable.vue, on 3 pages |  |
 | rs·k· | `part:workforce/quality/MeasuresDrawn` | part | components/workforce/quality/MeasuresDrawn.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1658,6 +1659,7 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:workforce/quality/ReviewList` | part | components/workforce/quality/ReviewList.vue, on 6 pages |  |
 | ···k· | `part:workforce/quality/ReviewRow` | part | components/workforce/quality/ReviewRow.vue, on 6 pages |  |
 | ···k· | `part:workforce/quality/TwoResults` | part | components/workforce/quality/TwoResults.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ···k· | `part:workforce/quality/VerdictPart` | part | components/workforce/quality/VerdictPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·k· | `part:workforce/quality/VersionLines` | part | components/workforce/quality/VersionLines.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `part:workforce/quality/WayOfResult` | part | components/workforce/quality/WayOfResult.vue, on 4 pages |  |
 | ···k· | `part:workforce/quality/WhoLooks` | part | components/workforce/quality/WhoLooks.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1743,11 +1745,12 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:workforce/work/InHand` | part | components/workforce/work/InHand.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `part:workforce/work/ResultAnswer` | part | components/workforce/work/ResultAnswer.vue, on 5 pages |  |
 | rs·kj | `part:workforce/work/ResultBasis` | part | components/workforce/work/ResultBasis.vue, on 5 pages |  |
-| rs·kj | `part:workforce/work/ResultFigures` | part | components/workforce/work/ResultFigures.vue, on 3 pages |  |
+| rs··j | `part:workforce/work/ResultFigures` | part | components/workforce/work/ResultFigures.vue |  |
 | rs·kj | `part:workforce/work/ResultLead` | part | components/workforce/work/ResultLead.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `part:workforce/work/ResultNow` | part | components/workforce/work/ResultNow.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| rs·k· | `part:workforce/work/ResultOpens` | part | components/workforce/work/ResultOpens.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| rs·kj | `part:workforce/work/ResultPart` | part | components/workforce/work/ResultPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `part:workforce/work/ResultOpens` | part | components/workforce/work/ResultOpens.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| rs·kj | `part:workforce/work/ResultPart` | part | components/workforce/work/ResultPart.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ···k· | `part:workforce/work/ResultRest` | part | components/workforce/work/ResultRest.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `part:workforce/work/ResultRow` | part | components/workforce/work/ResultRow.vue, on 5 pages |  |
 | rs·kj | `part:workforce/work/ResultValue` | part | components/workforce/work/ResultValue.vue, on 5 pages |  |
 | rs·kj | `part:workforce/work/RunCost` | part | components/workforce/work/RunCost.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
