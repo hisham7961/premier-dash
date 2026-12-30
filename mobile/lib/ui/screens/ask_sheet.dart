@@ -391,8 +391,6 @@ class _AskSheetState extends State<_AskSheet> {
                 ),
               ),
 
-            const Divider(height: 1),
-
             Expanded(
               child: _messages.isEmpty && !_sending
                   ? StateBlock(
@@ -417,8 +415,6 @@ class _AskSheetState extends State<_AskSheet> {
                       ],
                     ),
             ),
-
-            const Divider(height: 1),
 
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),

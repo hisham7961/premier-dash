@@ -252,9 +252,9 @@ for the reason under the table:
 | Web keys | Built in | What the key is |
 |---|---|---|
 | `dashboard.customers` | `DashboardPage.vue`, `TargetsPage.vue` | the key of a figure of the home page; plural |
-| `dimension.customer`, `dimension.product` | `AnalysisView.vue`, `ReportsPage.vue` | a dimension id |
+| `dimension.customer`, `dimension.product` | `AnalysisView.vue`, `DashboardWidget.vue`, `ReportsPage.vue` | a dimension id |
 | `metricGroup.customers`, `metricGroup.products` | `ExplorerPage.vue`, `builder/WidgetSettings.vue`, `CustomReportForm.vue` | a metric group id |
-| `insights.figure.customer`, `insights.figure.product` | `insights/FindingReading.vue` | a figure name chosen by the detector that measured it |
+| `insights.figure.customer`, `insights.figure.product` | `insights/FindingReading.vue`, `DashboardPage.vue` | a figure name chosen by the detector that measured it |
 | `insights.group.customers` | `InsightsPage.vue` | the heading over what was found of the customers |
 | `search.groups.order`, `search.groups.customer`, `search.groups.product` | `SearchBox.vue` | a search result group's type — *the order and the product are mapped and substituted, the customer is not, see below* |
 | `admin.sync.steps.products` | `SyncPage.vue`, `insights/FindingReading.vue` | a sync step's key |

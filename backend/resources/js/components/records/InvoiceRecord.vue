@@ -99,7 +99,8 @@ const inCurrency = (label) => (props.invoice.currency ? t('app.inCurrency', { la
 /*
  * Where it stands. Raised is the document's own state; due is its date against what the server itself counted as days
  * overdue; settled is Odoo's payment state. A credit note is never overdue, whatever its residual says, and the
- * server answers `days_overdue: null` for one.
+ * server answers `days_overdue: null` for one. While something is owed and the server counts no day over, the day is still
+ * ahead: the way is open up to it and carries no tick.
  */
 const SETTLED_AT = { paid: 'done', in_payment: 'part', partial: 'part', not_paid: 'none', reversed: 'off', blocked: 'none', invoicing_legacy: 'off' };
 
@@ -112,7 +113,7 @@ const steps = computed(() => {
             key: 'due',
             icon: 'calendar',
             label: invoice.days_overdue ? tn('invoices.daysOverdue', invoice.days_overdue) : t('invoices.dueOn', { when: formatDate(invoice.due_date, locale.value) }),
-            at: invoice.days_overdue ? 'late' : 'done',
+            at: invoice.days_overdue ? 'late' : isOwed.value ? 'none' : 'done',
         },
         { key: 'settled', icon: 'payments', label: t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state ?? '—'), at: SETTLED_AT[invoice.payment_state] ?? 'none' },
     ];

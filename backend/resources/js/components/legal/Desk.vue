@@ -21,6 +21,8 @@ defineProps({
 <style scoped>
 .desk, .desk__main, .desk__side { display: grid; gap: var(--frame-gap); align-content: start; min-width: 0; }
 .desk__main, .desk__side { grid-template-columns: minmax(0, 1fr); }
+/* How wide a tile asks to be is for a grid of twelve: in a column of the desk it takes the column. */
+.desk > div > :deep(*) { grid-column: 1 / -1 !important; }
 @media (min-width: 1000px) {
     .desk:not(.desk--one) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
     .desk--even:not(.desk--one) { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -72,6 +72,11 @@ const fixed = computed(() => now.value.decisions.filter(({ always_needs_two: alw
 const parts = useLegalPartStore();
 parts.ensure();
 const partsOn = computed(() => parts.parts.filter(({ on }) => on).length);
+/** Those that always take two, and those that do because it is chosen here, each among its own. */
+const byWhat = computed(() => [
+    { key: 'always', label: t('legal.folder.twoAlways'), count: fixed.value, of: fixed.value },
+    { key: 'chosen', label: t('legal.folder.twoChosen'), count: chosen.value.two.length, of: now.value.decisions.length - fixed.value },
+].filter(({ of }) => of > 0));
 /** How many subjects are looked at at each rhythm, as chosen here, and none for a rhythm nothing has. */
 const rhythm = computed(() => now.value.cadences.map((one) => ({ key: one.code, label: said(one, locale.value), metric: counted(Object.values(chosen.value.often).filter((code) => code === one.code).length) })).filter(({ metric }) => Number(metric.value) > 0));
 
@@ -96,13 +101,15 @@ function leaveIt() {
         <Gripping form="step" :rows="[110, 130]">
           <template #lead="{ grips }">
             <AnswerLead :label="t('legal.folder.twoOf')" :metric="counted(chosen.two.length + fixed)" :why="t('legal.folder.ofParts', { n: formatNumber(now.decisions.length, { locale }) })" :grips="grips">
-              <DotCount :count="chosen.two.length + fixed" :of="now.decisions.length" :lines="5" hue="orchid" />
+              <dl class="by">
+                <div v-for="one in byWhat" :key="one.key"><dt>{{ one.label }} <span>{{ isolateFigures(`${formatNumber(one.count, { locale })}/${formatNumber(one.of, { locale })}`) }}</span></dt><dd><DotCount :count="one.count" :of="one.of" :lines="4" hue="orchid" /></dd></div>
+              </dl>
             </AnswerLead>
           </template>
           <template #beside="{ grips }">
             <Tile hue="teal" :title="t('legal.folder.partsOn')" to="#parts" :loading="parts.parts.length === 0" :wide="12" :grips="grips">
               <p class="many">{{ formatNumber(partsOn, { locale }) }}</p>
-              <DotCount :count="partsOn" :of="parts.parts.length" :lines="2" />
+              <DotCount :count="partsOn" :of="parts.parts.length" :lines="4" />
             </Tile>
           </template>
           <Tile hue="sky" :title="t('legal.folder.rhythm')" :wide="12"><CountList :items="rhythm" /></Tile>
@@ -141,6 +148,9 @@ function leaveIt() {
 
 <style scoped>
 .many { margin: 0 0 var(--space-3); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.by { display: grid; gap: var(--space-5); margin: 0; }
+.by dt { display: flex; justify-content: space-between; margin-block-end: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.by dd { margin: 0; }
 .research { display: grid; gap: var(--space-1); }
 .research p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .save { position: sticky; inset-block-end: 12px; z-index: 5; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--signal); color: var(--on-signal); border-radius: var(--corner-tile); }

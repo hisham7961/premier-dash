@@ -1,0 +1,110 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "^insights$",
+      "what": "changed: POST /insights/decisions sends .*follow_up_on",
+      "why": "A day is chosen on the page itself, beside the finding, where the release before asked for it in a window of the browser that the tour closes. A day that nobody chose is not sent, as before."
+    },
+    {
+      "page": "^insights$",
+      "what": "(الميزانية الموضوعة|A budget set|ad_spend|المؤشر|Measure|النطاق|Scope|عنصر النطاق|Scope member|\\bmonth\\b|\\bcompany\\b)",
+      "why": "A value that is a name of the code (the measure, the scope, its member, the kind of period) is not printed: the title of the finding says the company and the line in words. How it was decided stands behind one fold of the finding that is open."
+    },
+    {
+      "page": "^insights$",
+      "what": "(الفعلي|Actual|الفرق|Variance|المتبقّي|Remaining|نسبة استهلاك الموازنة|Budget consumed|الموازنة\"|Budget\"|موازنات فُحصت|Budgets checked|أُنفق|Spent KWD)",
+      "why": "One finding stands open beside the list with every figure of its own, and each of the others opens at a press on its row: the figures of a finding are said once, where it is read."
+    },
+    {
+      "page": "^insights$",
+      "what": "(عرض الكل|عرض أقل|Show all|Show fewer|Show less)",
+      "why": "The list shows every finding as a row of one line, so nothing of it is folded away."
+    },
+    {
+      "page": "^(insights|subscriptions)$",
+      "what": "تحتاج هذه الصفحة إلى صلاحي.*فاطلبها من Owner|This page needs .*from Owner",
+      "why": "The same two sentences, the second in its own line. An account that is called after its role has no name to ask for, so the reader's word for the role is said."
+    },
+    {
+      "page": "^definitions$",
+      "what": "(يُقرأ بحذر|Read with care|سعر منشور|published rate|تُحوَّل|converted)",
+      "why": "The definitions are a list of names, and the one that is pressed stands beside it whole, its care and its currency among it. The search still finds a definition by any word of it."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(الإيراد اليومي بـKWD|Daily revenue in KWD)",
+      "why": "The drawing is called the value of the orders over the days that are measured, without tax, in the same line; the currency stands with the figure over it."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(act: \"(تعديل|Edit)\"|the link to /targets|GET /targets)",
+      "why": "The targets of the dashboard are one piece that is pressed whole and leads to the targets, where each is changed in its own row."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "the link to /orders was called",
+      "why": "The figure is a link by its name; its change against the period before stands beside it as before."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(ماذا تعني هذه الأرقام|What these figures mean)",
+      "why": "What the figures mean opens once for all of them, not beside each."
+    },
+    {
+      "page": "^subscriptions$",
+      "what": "(يُحسب بالأشهر تماماً|Exact in months|لا يوجد شيء هنا بعد|There is nothing here yet)",
+      "why": "A way of billing that is no exact number of months says so and is hatched; one that is exact says its months. What a part has nothing to show for is said in that part, in its own words."
+    },
+    {
+      "page": "^insights$",
+      "what": "act: \"(كيف تقرّر هذا|احفظ|للمتابعة|استبعِد|How this was decided|Save|Follow up|Dismiss)\", \\d+ times before",
+      "why": "The three acts and how it was decided stand once, with the finding that is open."
+    },
+    {
+      "page": "^insights$",
+      "what": "\"(أيام الفترة|Days in period)\", \\d+ times before",
+      "why": "One finding stands open beside the list with every figure of its own; the others say theirs when their row is pressed."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(لا يُعرف ما نوع المصروف|It is not known what kind of expense)",
+      "why": "What a figure does not hold is said once where it stands with its drawing and in the notes of the page, not beside each figure it touches."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(\"عروض الأسعار المفتوحة\"|\"المبيعات\"|\"مقارنة بالفترة السابقة\"|\"vs previous period\") stands under another name",
+      "why": "The same figure with its name in the lead of the page: the value of the orders and its change against the period before."
+    },
+    {
+      "page": "^subscriptions$",
+      "what": "(شهر لكل دورة|الشركات المعروضة: كل الشركات)",
+      "why": "The number stands in the word itself for one month and for two, as the language has it; the filter says what is chosen without repeating its name."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(الإنفاق على الإعلانات عند|Spending on advertising|W\\.L\\.L\\.: )",
+      "why": "The finding in the lead says its matter as the title; the company it is about stands beside its gravity, in the line over it."
+    },
+    {
+      "page": "^reports$",
+      "what": "\"(غير متاح|Not available)\"",
+      "why": "The reports that cannot be answered stand last on their shelf under the words said once, each with its own reason."
+    },
+    {
+      "page": "^targets$",
+      "what": "(عملة التقارير|Reporting currency)",
+      "why": "The currency of a target stands beside its amount in the form and is called the currency."
+    },
+    {
+      "page": "^reports$",
+      "what": "(\\d+\\.\\d{4,}%|\\d{4}-\\d\\d-\\d\\d 00:00:00|\"(inbound|outbound|yes|no|bank|cash|a|b|c)\"|\"(down_payment_invoice_lines|down_payment_order_lines|duplicate_source_identities|expenses_of_unknown_kind|incomplete_invoice_lines|incomplete_order_lines|invalid_currency_mappings|invalid_unit_conversions|legal_evidence_coverage|legal_readiness|legal_source_coverage|mapper_failures|missing_currency_rates|missing_historical_periods|missing_models|missing_optional_fields|missing_product_costs|missing_required_fields|missing_warehouse_mappings|non_commercial_invoice_lines|odoo_reconciliation_discrepancies|own_books|skipped_sync_records|source_schema_changes|sources_no_evidence|sources_no_authority|sources_holes|sources_standing|sources_conflicts|sources_refused|sources_shape|sources_no_company|stale_records|sync_completeness|tax_agreement|unavailable_tax_data|unexpected_local_records|unresolved_company_relationships|unresolved_customer_relationships|unresolved_document_relationships|unsupported_subscription_data)\")",
+      "why": "A share has two places with the whole of it in its title, a period is a day in the reader's language, and a code of the register is said by its name."
+    },
+    {
+      "page": "^(reports|explorer|statistics|dashboards)$",
+      "what": "(لا يوجد هنا ما يُقاس عليه|هذه الكميات مسجَّلة بوحدات|There is nothing here to measure against|These quantities are recorded in units)",
+      "why": "The cell says the reason in short and the whole sentence stands once under the table, with the names of the rows it is true of."
+    }
+  ]
+}

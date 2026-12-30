@@ -94,7 +94,7 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
 .register :deep(.stage__fill) { border-radius: var(--corner-inner); }
 .register__grave { margin: 0 0 var(--space-3); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .register__first { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.register__first li + li { padding-block-start: var(--space-2); border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.register__first li + li { padding-block-start: var(--space-3); }
 .register__first li:first-child { font-size: var(--type-2); font-weight: var(--weight-name); }
 .register__first :deep(a) { color: inherit; text-decoration: none; }
 .register__first :deep(a:hover) { text-decoration: underline; }

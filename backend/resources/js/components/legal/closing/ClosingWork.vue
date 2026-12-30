@@ -46,6 +46,9 @@ const progress = computed(() => {
 });
 
 const label = (step) => inLocale(step, 'label', locale.value);
+const doneBy = (step) => t('legal.closing.work.doneBy', { name: asWritten(step.completed_by), date: formatDate(step.completed_at, locale.value) });
+/** Who did the steps and when, once over the list where it was the same for three of them or more. */
+const byOne = computed(() => { const done = readiness.value.checklist.items.filter(({ complete }) => complete).map(doneBy); return done.length > 2 && new Set(done).size === 1 ? done[0] : null; });
 /** What is still open comes first, in the order of the list. */
 const steps = computed(() => [...readiness.value.checklist.items].sort((a, b) => Number(a.complete) - Number(b.complete)).map((step) => ({
     key: step.key,
@@ -54,7 +57,7 @@ const steps = computed(() => [...readiness.value.checklist.items].sort((a, b) =>
     name: label(step),
     about: [
         step.complete
-            ? t('legal.closing.work.doneBy', { name: asWritten(step.completed_by), date: formatDate(step.completed_at, locale.value) })
+            ? !byOne.value && doneBy(step)
             : inLocale(step, 'evidence', locale.value),
         step.evidence_reference && t('legal.closing.work.evidence', { what: asWritten(step.evidence_reference) }),
     ].filter(Boolean),
@@ -88,6 +91,7 @@ const undo = (step) => ({
       <Tile v-if="since.length > 0" :title="t('legal.closing.work.since')"><RowList bare :rows="since" /></Tile>
 
       <Tile :title="t('legal.closing.work.checklist')" :period="progress">
+        <p v-if="byOne" class="steps__by">{{ isolateFigures(byOne) }}</p>
         <ul class="steps">
           <li v-for="row in steps" :key="row.key" :class="{ 'is-done': row.done, 'is-held': row.step.held_by }">
             <span class="steps__mark" aria-hidden="true"><UiIcon v-if="row.done" name="check" :size="16" /></span>
@@ -136,6 +140,7 @@ const undo = (step) => ({
 .work, .work__own, .work__others { display: grid; align-content: start; gap: var(--space-2); min-inline-size: 0; }
 .work__own > :deep(*), .work__others > :deep(*) { grid-column: auto; }
 @media (min-width: 1100px) { .work { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.steps__by { margin: 0 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .steps { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 0 var(--space-3); padding-block: var(--space-3); }
 .steps li.is-done { padding-block: var(--space-2); }

@@ -386,6 +386,8 @@ const _notForTheCard = {
 /// A value that is a name of the code and no word or figure: `beyond_horizon`, `None`, `True`.
 final _isACode = RegExp(r'^(None|True|False|null|[a-z]+(_[a-z0-9]+)+)$');
 
+String _unsigned(String value) => value.replaceAll(RegExp('[-\u2212+]'), '').trim();
+
 class _FindingState extends State<_Finding> {
   bool _method = false;
 
@@ -414,8 +416,9 @@ class _FindingState extends State<_Finding> {
 
     return FoldRow(
       lead: _Way(insight.direction, hue: _hue(insight)),
-      name: _prose(context, insight.title),
+      name: _prose(context, insight.finding),
       about: [
+        ?insight.whose,
         strings('insights.severity.${insight.severity}'),
         strings.or('insights.kind.${insight.kind}', insight.kind),
         if (insight.decision case final InsightDecision decided)
@@ -494,7 +497,15 @@ class _FindingState extends State<_Finding> {
           one,
     ];
     // The one that leads says three of them; the others come with how it was decided.
-    final figures = isFirst && !_method ? read.take(3).toList() : read;
+    // What was gone over is a word about the check, and what is left is the variance once more under another sign.
+    final figures = isFirst && !_method
+        ? [
+            for (final (at, one) in read.indexed)
+              if (!one.key.endsWith('_found') &&
+                  !read.take(at).any((before) => _unsigned(before.value) == _unsigned(one.value)))
+                one,
+          ].take(3).toList()
+        : read;
 
     final kind = Text(
       [
@@ -503,7 +514,7 @@ class _FindingState extends State<_Finding> {
       ].join('  ·  '),
       style: quiet,
     );
-    final title = Text(prose(insight.title), style: context.type.headlineSmall);
+    final title = Text(prose(insight.finding), style: context.type.headlineSmall);
     final follow = _accountOf(context, insight);
     final mayDecide = insight.periodStart != null && insight.periodEnd != null;
 
@@ -514,6 +525,16 @@ class _FindingState extends State<_Finding> {
           if (widget.grip == null) kind else BesideGrip(widget.grip, child: kind),
           const SizedBox(height: Space.one),
           title,
+          if (insight.whose case final whose?)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.one),
+              child: Text(
+                whose,
+                textDirection: directionOf(whose),
+                textAlign: readersEdge(context),
+                style: context.type.labelLarge,
+              ),
+            ),
         ],
         if (drawn != null)
           Padding(

@@ -326,6 +326,10 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
             ],
           );
 
+    // What leads the register is the first thing on it. What narrows the rows, and what is to be known of them, stands
+    // where they begin, in the head of their sheet; what forbids to rely on them goes over everything.
+    final isOver = lead == null || line.act != null || line.cautions.any((one) => one.isGrave);
+
     if (_items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)) {
       return ListView(padding: pageRoom(context), children: [head, Shape.rows(8)]);
     }
@@ -356,7 +360,12 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverPadding(
-            padding: sides + EdgeInsets.only(top: room.top, bottom: Space.two),
+            padding:
+                sides +
+                EdgeInsets.only(
+                  top: room.top,
+                  bottom: isOver || widget.above != null || widget.header != null ? Space.two : 0,
+                ),
             sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,7 +374,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
                     Padding(padding: const EdgeInsets.only(bottom: 14), child: above),
                   if (widget.header != null) widget.header!,
                   ?widget.metaHeader?.call(context, _meta),
-                  if (!isBeside) head,
+                  if (!isBeside && isOver) head,
                 ],
               ),
             ),
@@ -389,7 +398,9 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
             padding: sides,
             sliver: RowsSheet(
               grip: grip?.below,
-              head: lead == null ? null : _headOfRows(context, counted, grip?.below),
+              head: lead == null
+                  ? null
+                  : _headOfRows(context, counted, grip?.below, isOver ? null : head),
               rows: SliverList.separated(
                 itemCount: _items.length,
                 // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
@@ -442,7 +453,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      head,
+                      if (isOver) head,
                       Builder(builder: (context) => lead(context, _items, _total, null)),
                     ],
                   ),
@@ -470,7 +481,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   }
 
   /// The head of the sheet: how its rows are ordered, and how many of how many stand there.
-  Widget _headOfRows(BuildContext context, String counted, Cuts? grip) {
+  Widget _headOfRows(BuildContext context, String counted, Cuts? grip, Widget? narrows) {
     final said = _items.length >= _total
         ? counted
         : Strings.of(context)('list.shownOf', {'shown': '${_items.length}', 'total': counted});
@@ -492,7 +503,16 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, grip == null ? 16 : 0, 20, Space.one),
-      child: BesideGrip(grip, child: words),
+      child: narrows == null
+          ? BesideGrip(grip, child: words)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BesideGrip(grip, child: words),
+                const SizedBox(height: Space.two),
+                narrows,
+              ],
+            ),
     );
   }
 
@@ -947,12 +967,14 @@ class _OwedLead extends StatelessWidget {
                   [
                     for (final (key, metric) in parts)
                       Bar(
-                        strings.or('aging.$key', key),
+                        // How many they are stands with their age, so that the five ages leave the first rows in
+                        // sight under them.
+                        [
+                          strings.or('aging.$key', key),
+                          if (metric.meta['records'] case final int count)
+                            strings.plural('finance.invoiceCount', count),
+                        ].join('  ·  '),
                         metric.isAvailable ? metric.decimal : null,
-                        about: switch (metric.meta['records']) {
-                          final int count => strings.plural('finance.invoiceCount', count),
-                          _ => null,
-                        },
                         isNotYet: metric.isEstimate,
                         news: key == 'current' ? context.shades.text3 : context.hues.coral.hue,
                       ),

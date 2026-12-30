@@ -1,30 +1,4 @@
 {
-  "phone:FinanceScreen": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-29",
-      "question": "What did we earn, and is the cash there",
-      "leads": "net profit on the black piece over its days, the steps from revenue down to it gripping into its foot",
-      "why": "The band of equal figures became one piece that leads and one waterfall whose steps can be pressed to the accounts behind them; the statement keeps every figure as a ruled list under it; the balance ahead is one azure block with its stepped course, receivables by age a coral block, and who pays slowest the rows at the end. The tabs Profit, Cash, Owed, Slowest name the four parts and stay in sight. In large letters a step is named over its bar and not beside it."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-29"
-    }
-  },
-  "phone:InvoicesScreen": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-29",
-      "question": "Who owes us, how much and how late",
-      "leads": "what the customers owe as one figure over its ages, the oldest band on coral, the first rows gripping into it",
-      "why": "The register used to open on a count and a search field. Now the amount still owed leads with its five ages as bars on one scale, the one pick (overdue alone) stands in the line over it, and a row says the customer, what is news about it and the amount with what is still due under it. A paid invoice wears nothing."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-29"
-    }
-  },
   "phone:AccountKindsScreen": {
     "rethought": {
       "by": "ma0",
@@ -41,34 +15,62 @@
       "phonesheet:AccountKindsScreen._ask": "The kind is chosen first and alone; from when it holds and what it rests on follow, and the note is last. Approving a proposal of another asks for the same sheet with its answers laid in."
     }
   },
-  "phone:GroupsScreen": {
+  "phone:FinanceScreen": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
-      "question": "Which groups are there, and does one want me",
-      "leads": "the first group on the black piece: its head company, its latest report and how many pairs of documents wait",
-      "why": "A flat list of names became a piece that leads for the group that is worked on, with what is known of it arriving after its name, its companies beside it, the other groups as short rows and those put away folded into one line with their count."
+      "question": "What did we earn, and is the cash there",
+      "leads": "net profit of the period over the days of the operating profit, and gripping into it the fall from revenue to what is left",
+      "why": "A stack of label and value rows became one figure with its course, a waterfall that is walked with the thumb and opens the accounts behind a step, the statement, the cash ahead on azure and the ages of what is owed; four names in sight lead to them. The day of the course is told once the finger asks for it, so that a nought of today no longer reads as a second answer under the profit of the month. On a tablet the profit and the cash stand side by side."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:GroupEntriesScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What did the group itself enter, and does one wait for a decision",
+      "leads": "how many entries are not decided yet, with those that wait for approval marked, and the button for a new one on the same piece",
+      "why": "The head named the page and a box explained it. Now the count that wants somebody leads where there is one (else what the page holds), that these entries are the group's own and never reach Odoo is one line that opens under the piece, and each entry is a row named by its reason with its amount, a draft marked and an approved one plain."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:GroupLineScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What is this line of the report added up from",
+      "leads": "the line and its amount on the black piece, over the sides it is made of as bars on one scale",
+      "why": "A lead figure over a card of rows became the amount with its sides drawn against each other, and under it every part (account, dealing taken out, entry of the group) as a row with the rate and the share it was taken at, opening to the entries behind it. Seen in its source and in its test; the walk reaches it by no press, so no picture of it was made here."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:GroupMatchesScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "Which dealings inside the group still want somebody to say they are one, and is this one",
+      "leads": "how many pairs are to be checked with all five lists in sight on the black piece, and on lime the first pair with why it was put together, what is left between the papers and both answers",
+      "why": "The five lists ran out at the edge in one line, and two of them, the papers without a pair and the contacts that wait, were met by nobody on a phone: they are pressed on the piece that leads now. Of a pair the reason and the difference stand before the two papers, since those are what is decided on, and the whole pair with its answers fits the first window; the others are rows that open. What the page is for is read once and stands at its end."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
     },
     "with": {
-      "phonesheet:GroupsScreen._new": "Three questions in the order of the thinking: the name, the head company, the companies. How each is taken in is written afterwards and the sheet says so before the button.",
-      "phonetabs:GroupsScreen.build": "No tabs stand here any more: standing groups are in sight and those put away are one fold with their number."
-    }
-  },
-  "phone:GroupScreen": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-29",
-      "question": "What does the group come to, and what must be settled before the next report",
-      "leads": "the result of its latest report over revenue and expenses, with asking for a report on it, and on lime the first matter that waits",
-      "why": "The head with seven rows of links became: the latest result as the piece that leads, the one matter that waits on lime and opening where it is settled, whether a formal consolidation can be asked for as one line that opens to what it lacks, then the working pages as rows (what the three governing papers agree on is said once under them), the other matters, the reports, the companies with taking one out folded under its row, and renaming and putting away quiet at the foot."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-29"
+      "phonesheet:filters.title@matches_screen": "Company and the two days in one sheet over the keyboard; what is narrowed by stays written on the button that opens it.",
+      "phonepart:DocumentLines": "The two documents of a pair stand beside each other with the same facts on the same height, so the eye finds the difference; the numbers lead on to the documents where the reader may open them.",
+      "phonepart:LoneDocuments": "Documents between companies of the group that have no partner, as rows by amount; the pick \"alone\" opens them. Not opened by a press of the walk; read in the source.",
+      "phonepart:GroupContacts": "The contacts nobody has said to be a company of the group, each settled on its row; the pick carries their number. Not opened by a press of the walk; read in the source."
     }
   },
   "phone:GroupPage": {
@@ -89,6 +91,19 @@
       "phonepart:NotThere": "A lock where the reader may not see it and a tray where there is nothing, with the sentence of the server; met in the readers step and in the source, not in the owner's walk."
     }
   },
+  "phone:GroupPartScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "Which entries of Odoo stand behind this part",
+      "leads": "the part and its amount in the currency of its company, up to the last day of the report",
+      "why": "The posted entries as rows by their day, each with what it was for; where the report worked the amount out by itself, that is said as an answer and not as an error. Seen in its source and in its test; the walk reaches it by no press, so no picture of it was made here."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
   "phone:GroupReportScreen": {
     "rethought": {
       "by": "ma0",
@@ -103,7 +118,8 @@
     },
     "with": {
       "phonepart:Against": "A statement of several columns for 340 points: what all come to stands at the reader's end, one other column beside it, a name over its two figures where it would have a third of the line; a wide window shows every column at once.",
-      "phonepart:ReportPart": "Line by line, against its parts, company by company, and what it was worked out with. A measure that agrees stays folded and one that does not stands open with its six sides; a company that is in it whole wears no mark."
+      "phonepart:ReportPart": "Line by line, against its parts, company by company, and what it was worked out with. A measure that agrees stays folded and one that does not stands open with its six sides; a company that is in it whole wears no mark.",
+      "phonepart:AmountRow": "Each line of the group report is an amount after its name, and two words where there is none; the reason stands once."
     }
   },
   "phone:GroupReportsScreen": {
@@ -119,58 +135,43 @@
       "on": "2026-12-29"
     }
   },
-  "phone:GroupLineScreen": {
+  "phone:GroupScreen": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
-      "question": "What is this line of the report added up from",
-      "leads": "the line and its amount on the black piece, over the sides it is made of as bars on one scale",
-      "why": "A lead figure over a card of rows became the amount with its sides drawn against each other, and under it every part (account, dealing taken out, entry of the group) as a row with the rate and the share it was taken at, opening to the entries behind it. Seen in its source and in its test; the walk reaches it by no press, so no picture of it was made here."
+      "question": "What does the group come to, and what must be settled before the next report",
+      "leads": "the result of its latest report over revenue and expenses, with asking for a report on it, and on lime the first matter that waits",
+      "why": "The head with seven rows of links became: the latest result as the piece that leads, the one matter that waits on lime and opening where it is settled, whether a formal consolidation can be asked for as one line that opens to what it lacks, then the working pages as rows (what the three governing papers agree on is said once under them), the other matters, the reports, the companies with taking one out folded under its row, and renaming and putting away quiet at the foot."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
     }
   },
-  "phone:GroupPartScreen": {
+  "phone:GroupsScreen": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
-      "question": "Which entries of Odoo stand behind this part",
-      "leads": "the part and its amount in the currency of its company, up to the last day of the report",
-      "why": "The posted entries as rows by their day, each with what it was for; where the report worked the amount out by itself, that is said as an answer and not as an error. Seen in its source and in its test; the walk reaches it by no press, so no picture of it was made here."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-29"
-    }
-  },
-  "phone:GroupMatchesScreen": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-29",
-      "question": "Are these two documents one dealing",
-      "leads": "how many pairs want checking on the black piece, and on lime the first pair: sale and purchase side by side, what differs between them, and the two answers",
-      "why": "A list of pairs behind a row of chips became one pair at a time answered where it is read, with the next ones as rows that open under themselves; the five lists are one row of picks with their counts, the narrowing a sheet, and choosing several to decide together a quiet act over the rows. What a pair is left the black piece for one line that opens under it, and looking for new pairs is a capsule there and no longer the widest thing on the page."
+      "question": "Which groups are there, and does one want me",
+      "leads": "the first group on the black piece: its head company, its latest report and how many pairs of documents wait",
+      "why": "A flat list of names became a piece that leads for the group that is worked on, with what is known of it arriving after its name, its companies beside it, the other groups as short rows and those put away folded into one line with their count."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
     },
     "with": {
-      "phonesheet:filters.title@matches_screen": "Company and the two days in one sheet over the keyboard; what is narrowed by stays written on the button that opens it.",
-      "phonepart:DocumentLines": "The two documents of a pair stand beside each other with the same facts on the same height, so the eye finds the difference; the numbers lead on to the documents where the reader may open them.",
-      "phonepart:LoneDocuments": "Documents between companies of the group that have no partner, as rows by amount; the pick \"alone\" opens them. Not opened by a press of the walk; read in the source.",
-      "phonepart:GroupContacts": "The contacts nobody has said to be a company of the group, each settled on its row; the pick carries their number. Not opened by a press of the walk; read in the source."
+      "phonesheet:GroupsScreen._new": "Three questions in the order of the thinking: the name, the head company, the companies. How each is taken in is written afterwards and the sheet says so before the button.",
+      "phonetabs:GroupsScreen.build": "No tabs stand here any more: standing groups are in sight and those put away are one fold with their number."
     }
   },
-  "phone:GroupEntriesScreen": {
+  "phone:InvoicesScreen": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
-      "question": "What did the group itself enter, and does one wait for a decision",
-      "leads": "how many entries are not decided yet, with those that wait for approval marked, and the button for a new one on the same piece",
-      "why": "The head named the page and a box explained it. Now the count that wants somebody leads where there is one (else what the page holds), that these entries are the group's own and never reach Odoo is one line that opens under the piece, and each entry is a row named by its reason with its amount, a draft marked and an approved one plain."
+      "question": "Who owes us, how much and how late",
+      "leads": "what is owed to the business over its five ages, each with how many invoices, and the oldest due gripping into it",
+      "why": "The register opened with a choice and a count over a list. Now the sum owed leads with its ages in five thin bars, the first rows are in sight under it, and the pick for the late ones stands in the head of the rows it narrows. What is late is the one mark of a row; a settled one is said in a word."
     },
     "seen": {
       "by": "ma0",
@@ -222,22 +223,22 @@
       "on": "2026-12-29"
     }
   },
-  "phonepart:NewPaper": {
+  "phonepart:AmountRow": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
-      "why": "The button that begins a paper stands on the piece that leads its list, and where a draft is open it leads to that draft instead of making a second."
+      "why": "An amount after what it is of, the reason in two words where there is none; a difference that is left takes the colour of bad news and nothing else does."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
     }
   },
-  "phonepart:GroupRecord": {
+  "phonepart:AskForReport": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
-      "why": "A record inside a page of the group: what the server answered, or one sign with its reason where there is nothing behind the address."
+      "why": "The button that asks for a report, left out where this reader cannot be given one, and saying what a part of a group can ask for."
     },
     "seen": {
       "by": "ma0",
@@ -266,55 +267,22 @@
       "on": "2026-12-29"
     }
   },
+  "phonepart:GroupRecord": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "why": "A record inside a page of the group: what the server answered, or one sign with its reason where there is nothing behind the address."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
   "phonepart:GroupRows": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
       "why": "Rows on one ground with their name, or one line saying why there are none; no empty panel."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-29"
-    }
-  },
-  "phonepart:PagedCard": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-29",
-      "why": "Rows that came with the page and those after them as the reader gets there; left untitled it says how many are on record."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-29"
-    }
-  },
-  "phonepart:AmountRow": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-29",
-      "why": "An amount after what it is of, the reason in two words where there is none; a difference that is left takes the colour of bad news and nothing else does."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-29"
-    }
-  },
-  "phonepart:consolidation/Reasons": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-29",
-      "why": "Why something is not there yet, each reason with the way to where it is settled; shared with the links of the enterprise centre and not changed here."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-29"
-    }
-  },
-  "phonepart:ReportTile": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-29",
-      "why": "One report in a list: its days as the name, a mark only for what is wrong with it, then kind, currency, who and when on one quiet line."
     },
     "seen": {
       "by": "ma0",
@@ -332,6 +300,28 @@
       "on": "2026-12-29"
     }
   },
+  "phonepart:NewPaper": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "why": "The button that begins a paper stands on the piece that leads its list, and where a draft is open it leads to that draft instead of making a second."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phonepart:PagedCard": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "why": "Rows that came with the page and those after them as the reader gets there; left untitled it says how many are on record."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
   "phonepart:PolicyFacts": {
     "rethought": {
       "by": "ma0",
@@ -343,11 +333,22 @@
       "on": "2026-12-29"
     }
   },
-  "phonepart:AskForReport": {
+  "phonepart:ReportTile": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
-      "why": "The button that asks for a report, left out where this reader cannot be given one, and saying what a part of a group can ask for."
+      "why": "One report in a list: its days as the name, a mark only for what is wrong with it, then kind, currency, who and when on one quiet line."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phonepart:consolidation/Reasons": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "why": "Why something is not there yet, each reason with the way to where it is settled; shared with the links of the enterprise centre and not changed here."
     },
     "seen": {
       "by": "ma0",

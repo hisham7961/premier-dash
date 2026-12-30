@@ -43,6 +43,7 @@ import Twin from '../components/marks/Twin.vue';
 import Units from '../components/marks/Units.vue';
 import UiIcon from '../components/UiIcon.vue';
 import StateBlock from '../components/StateBlock.vue';
+import UiButton from '../components/UiButton.vue';
 import StatusChip from '../components/StatusChip.vue';
 import { analytics, insights as insightsApi } from '../api/endpoints.js';
 import { nameOf, shortOf, usePanel } from '../composables/usePanel.js';
@@ -53,6 +54,8 @@ import { scopeNaming } from '../lib/scope.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
+import { drawnOf, lengthOf } from '../lib/findings.js';
+import { isolateFigures } from '../components/figureText.js';
 import { formatDate, formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { formatDecimal } from '../lib/money.js';
@@ -121,27 +124,39 @@ const seesInsights = computed(() => auth.pageOf('insights') !== null);
 const found = useResource((signal) => insightsApi.list(filters.query, signal));
 const foundRows = computed(() => found.data.value?.data ?? []);
 
-/** Two figures the engine set against each other, where it did: what was and what is, or where the cash stands and how deep it is seen to go. */
-const amountOf = (said) => { const found = /^(-?[\d,]+(?:\.\d+)?)\s*([A-Z]{3})?$/.exec(String(said ?? '').replace(/[\u2066-\u2069]/g, '')); return found ? found[1].replaceAll(',', '') : null; };
+/** Two figures the engine set against each other, where it did: what was and what is, what was spent and what was planned. */
 const dayOf = (at) => (/^\d{4}-\d{2}-\d{2}$/.test(at ?? '') ? formatDate(at, locale.value) : null);
 function sidesOf(figures) {
-    const pair = [[figures?.previous, figures?.current], [figures?.opening, figures?.lowest_balance]].map((two) => two.map(amountOf)).find(([x, y]) => x !== null && y !== null);
+    const drawn = drawnOf(figures);
+    if (!drawn?.now) return null;
+    const part = (one, other, at) => ({ key: one.key, said: writtenShort(one), of: dayOf(at) ?? t(`insights.figure.${one.key}`, {}, one.key), wide: `${lengthOf(one.value, other.value)}%` });
 
-    return pair ? { before: pair[0], now: pair[1], nowAt: figures?.previous ? dayOf(figures.as_at) : null, beforeAt: figures?.previous ? dayOf(figures.previously_as_at) : null } : null;
+    return [part(drawn.now, drawn.before, figures.as_at), part(drawn.before, drawn.now, figures.previously_as_at)];
 }
+/** An amount in short; a share and a number of days as the server wrote them. */
+const writtenShort = ({ said, value }) => (/[A-Z]{3}$/.test(String(said).replace(/[\u2066-\u2069]/g, '')) ? formatDecimal(value, { decimals: 0, compact: true, locale: locale.value }) : String(said));
+/** A sentence of the server in an Arabic page: its figures and its Latin names stay whole. */
+const prose = (text) => (locale.value === 'ar' ? isolateFigures(text) : text);
 
-const wideOf = (sides, which) => `${Math.max(3, (Math.abs(Number(sides[which])) / Math.max(Math.abs(Number(sides.now)), Math.abs(Number(sides.before)))) * 100)}%`;
-
+/** Whose it is where the matter is of a company or a part of one: it stands with how grave it is, and the title is left to what was found. */
+const inTwo = ({ title, figures }) => { const at = figures?.scope ? title.indexOf(': ') : -1; return at > 0 ? { whose: title.slice(0, at), what: title.slice(at + 2) } : { whose: null, what: title }; };
 const waiting = computed(() => foundRows.value.slice(0, 5).map((one, index) => ({
+    whose: index === 0 ? inTwo(one).whose : null,
     key: `${one.kind}:${one.subject ?? index}`,
     kind: t(`insights.severity.${one.severity}`, {}, one.severity),
-    title: one.title,
-    note: index === 0 ? one.body : null,
+    title: prose(index === 0 ? inTwo(one).what : one.title),
+    note: index === 0 ? prose(one.body) : null,
     isLate: one.severity === 'urgent',
     icon: { urgent: 'grave', notable: 'watch' }[one.severity] ?? 'info',
     sides: sidesOf(one.figures),
     to: one.where?.route ? { path: one.where.route, query: { ...filters.query, ...(one.where.query ?? {}) } } : null,
 })));
+const foundIs = computed(() => (found.state.value === 'idle' ? 'loading' : found.state.value));
+/** Whether every check could be made: one that could not says nothing about what it is for. */
+const allChecked = computed(() => Object.keys(found.data.value?.meta?.unavailable ?? {}).length === 0);
+/** What else waits. How grave they are is said once where all of them are the same. */
+const others = computed(() => waiting.value.slice(1));
+const allAlike = computed(() => (new Set(others.value.map(({ kind }) => kind)).size === 1 ? others.value[0].kind : null));
 
 /*
  * The course of the figure that leads. `TrendChart` drew one thin line through daily sums, which joins days that have
@@ -336,30 +351,35 @@ watch(() => filters.query, () => {
 
               <!-- What the engine found, the gravest first: it is the one thing here that asks for a decision. -->
               <template v-if="seesInsights" #beside="{ grips }">
-              <Piece as="section" :hue="waiting.length ? 'lime' : null" class="needs" :grips="grips" :aria-label="t('insights.title')">
+              <Piece as="section" :hue="waiting.length ? 'lime' : null" class="needs" :grips="grips" :aria-label="waiting.length ? waiting[0].title : t('insights.title')">
                 <template v-if="waiting.length">
                   <div class="needs__top">
-                    <p class="needs__kind"><UiIcon :name="waiting[0].icon" :size="16" />{{ waiting[0].kind }}</p>
-                    <h2 class="needs__title" :class="{ 'is-long': waiting[0].title.length > 44 }" dir="auto" :title="waiting[0].title"><router-link v-if="opens(waiting[0].to)" :to="opens(waiting[0].to)">{{ waiting[0].title }}</router-link><template v-else>{{ waiting[0].title }}</template></h2>
+                    <p class="needs__kind"><UiIcon :name="waiting[0].icon" :size="16" /><span>{{ waiting[0].kind }}</span><bdi v-if="waiting[0].whose" class="needs__whose">{{ waiting[0].whose }}</bdi><span v-if="foundRows.length > 1" class="needs__of">{{ formatNumber(foundRows.length, { locale, decimals: 0 }) }} {{ tn('insights.found', foundRows.length) }}</span></p>
+                    <h2 class="needs__title" :class="{ 'is-long': waiting[0].title.length > 44 }" :title="waiting[0].title"><router-link v-if="opens(waiting[0].to)" :to="opens(waiting[0].to)">{{ waiting[0].title }}</router-link><template v-else>{{ waiting[0].title }}</template></h2>
                   </div>
                   <div class="needs__more">
                     <div v-if="waiting[0].sides" class="needs__sides">
-                      <span class="needs__side"><span><b class="num">{{ formatDecimal(waiting[0].sides.now, { decimals: 0, compact: true, locale }) }}</b><small v-if="waiting[0].sides.nowAt">{{ waiting[0].sides.nowAt }}</small></span><i :style="{ inlineSize: wideOf(waiting[0].sides, 'now') }" /></span>
-                      <span class="needs__side needs__side--was"><span><b class="num">{{ formatDecimal(waiting[0].sides.before, { decimals: 0, compact: true, locale }) }}</b><small v-if="waiting[0].sides.beforeAt">{{ waiting[0].sides.beforeAt }}</small></span><i :style="{ inlineSize: wideOf(waiting[0].sides, 'before') }" /></span>
+                      <span v-for="(one, n) in waiting[0].sides" :key="one.key" class="needs__side" :class="{ 'needs__side--was': n === 1 }"><span><b class="num" dir="ltr">{{ one.said }}</b><small>{{ one.of }}</small></span><i :style="{ inlineSize: one.wide }" /></span>
                     </div>
                     <p v-else class="needs__note">{{ waiting[0].note }}</p>
                     <router-link v-if="opens('/insights')" :to="opens('/insights')" class="round" :aria-label="t('insights.title')"><UiIcon name="opens" class="mirror" :size="20" /></router-link>
                   </div>
                 </template>
-                <p v-else class="needs__quiet"><UiIcon name="done" :size="20" />{{ t('insights.quietTitle') }}</p>
+                <!-- That nothing waits is said when the checks have answered, and of those that did. -->
+                <div v-else-if="foundIs !== 'ready'" class="needs__quiet needs__quiet--not">
+                  <StateBlock class="needs__state" :state="foundIs" depth="line" :rows="2" :body="`${t('insights.title')}: ${t(`states.${foundIs}Title`, {}, '')}`">
+                    <UiButton v-if="['error', 'offline'].includes(foundIs)" size="sm" @click="found.load()">{{ t('app.retry') }}</UiButton>
+                  </StateBlock>
+                </div>
+                <p v-else class="needs__quiet"><UiIcon :name="allChecked ? 'done' : 'definitions'" :size="20" />{{ t(allChecked ? 'insights.quietTitle' : 'insights.quietPartialTitle') }}</p>
               </Piece>
               </template>
 
               <!-- In a small window what else waits follows the matter on the signal at once. -->
-              <Tile v-if="waiting.length > 1 && narrow" :title="t('insights.title')" to="/insights">
+              <Tile v-if="waiting.length > 1 && narrow" :title="t('insights.title')" :period="allAlike" to="/insights">
                 <ul class="found">
-                  <li v-for="one in waiting.slice(1)" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
-                    <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span><span dir="auto">{{ one.title }}</span><small>{{ one.kind }}</small></span>
+                  <li v-for="one in others" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
+                    <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span><span>{{ one.title }}</span><small v-if="!allAlike">{{ one.kind }}</small></span>
                   </component></li>
                 </ul>
               </Tile>
@@ -391,7 +411,7 @@ watch(() => filters.query, () => {
 
               <!-- What differs between the companies: what each sold and what of it was left, on one scale. -->
               <Tile v-if="byHouse.length" :wide="flow ? 4 : 12" :title="t('look.betweenCompanies')" :period="housesEstimated ? t('metric.estimate') : null" to="/statistics">
-                <Twin :class="{ push: flow }" :items="byHouse" :names="houseNames" :label="t('look.betweenCompanies')" :height="232" :lying="!flow" :currency="houses.currency.value ?? money.currency" />
+                <Twin inner="violet" :class="{ push: flow }" :items="byHouse" :names="houseNames" :label="t('look.betweenCompanies')" :height="232" :lying="!flow" :currency="houses.currency.value ?? money.currency" />
               </Tile>
 
               <!-- Where the money stands: ours stands up, what is owed hangs under the line. -->
@@ -443,10 +463,10 @@ watch(() => filters.query, () => {
                 <Hills :items="byLand" :label="t('look.byCountry')" :height="168" :currency="money.currency" :decimals="money.decimals" />
                 <Legend class="gap" :items="byLand" />
               </Tile>
-              <Tile v-if="waiting.length > 1 && !narrow" :title="t('insights.title')" :wide="byLine.length && byLand.length ? 3 : byLine.length ? 7 : byLand.length ? 8 : 12" to="/insights">
+              <Tile v-if="waiting.length > 1 && !narrow" :title="t('insights.title')" :period="allAlike" :wide="byLine.length && byLand.length ? 3 : byLine.length ? 7 : byLand.length ? 8 : 12" to="/insights">
                 <ul class="found">
-                  <li v-for="one in waiting.slice(1)" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
-                    <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span><span dir="auto">{{ one.title }}</span><small>{{ one.kind }}</small></span>
+                  <li v-for="one in others" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
+                    <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span><span>{{ one.title }}</span><small v-if="!allAlike">{{ one.kind }}</small></span>
                   </component></li>
                 </ul>
               </Tile>
@@ -456,9 +476,11 @@ watch(() => filters.query, () => {
                   <div v-for="one in headlines.told" :key="one.key" :class="`hue-${FIGURE_HUES[one.key]}`">
                     <dt><component :is="one.to && opens(one.to) ? 'router-link' : 'span'" :to="one.to && opens(one.to) ? opens(one.to) : undefined">{{ one.label }}</component></dt>
                     <dd class="big"><FigureText :metric="one.metric" :kind="one.kind" :show-currency="false" reason /></dd>
-                    <Pair v-if="one.change" :now="shown(one.change.current)" :before="shown(one.change.previous)" :hue="FIGURE_HUES[one.key]" :open="one.change.current?.state === 'estimated'" />
-                    <span v-else-if="isAvailable(one.metric)" class="share"><svg width="100%" height="10" aria-hidden="true"><rect width="100%" height="10" rx="5" class="share__all" /><rect :width="`${Math.min(100, one.metric.value)}%`" height="10" rx="5" fill="url(#hatch-violet)" /></svg></span>
-                    <ChangeBadge v-if="one.change" :percent="one.change.percent" :points="one.change.points" :direction="one.change.direction" :favourable="one.change.favourable" />
+                    <dd v-if="one.change || isAvailable(one.metric)" class="figures__beside">
+                      <Pair v-if="one.change" :now="shown(one.change.current)" :before="shown(one.change.previous)" :hue="FIGURE_HUES[one.key]" :open="one.change.current?.state === 'estimated'" />
+                      <span v-else-if="isAvailable(one.metric)" class="share"><svg width="100%" height="10" aria-hidden="true"><rect width="100%" height="10" rx="5" class="share__all" /><rect :width="`${Math.min(100, one.metric.value)}%`" height="10" rx="5" fill="url(#hatch-violet)" /></svg></span>
+                      <ChangeBadge v-if="one.change" :percent="one.change.percent" :points="one.change.points" :direction="one.change.direction" :favourable="one.change.favourable" />
+                    </dd>
                   </div>
                 </dl>
                 <Untold class="gap" :groups="headlines.untold" />
@@ -514,7 +536,9 @@ watch(() => filters.query, () => {
 .is-gripping .needs__top { block-size: 82px; }
 .gripping:not(.is-gripping) .needs__top { padding-block: var(--space-4) var(--space-2); }
 .needs__kind { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: 500; }
-.needs__title { margin: 0; font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-name); text-align: match-parent; overflow-wrap: anywhere; }
+.needs__whose { flex: 0 1 auto; min-inline-size: 0; font-weight: 400; overflow-wrap: anywhere; }
+.needs__of { flex: none; margin-inline-start: auto; font-weight: 400; }
+.needs__title { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 /* Over the shoulder of the lead there is room for two lines, and a long name takes them a size smaller. */
 .is-gripping .needs__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .is-gripping .needs__title.is-long { font-size: var(--type-3); }
@@ -529,6 +553,10 @@ watch(() => filters.query, () => {
 .needs__side--was i { background: var(--rest); }
 .needs__note { flex: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
+.needs__quiet--not { inline-size: 100%; padding: var(--space-5); font-weight: 400; }
+.needs__quiet--not > * { flex: 1; }
+.needs__quiet--not > .needs__state { padding: 0; background: none; }
+.is-gripping .needs__quiet--not { margin-block-end: 0; padding-inline-start: calc(var(--reach) + var(--space-5)); }
 .round { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border-radius: var(--corner-pill); background: var(--on); color: var(--off); transition: scale var(--time-quick) var(--spring); }
 .round:hover { scale: 1.06; }
 
@@ -580,7 +608,7 @@ watch(() => filters.query, () => {
 
 .is-gripping .lead__name { max-inline-size: calc(100% - var(--reach)); }
 .is-gripping .needs__more { margin-inline-start: var(--reach); }
-@media (max-width: 640px) { :is(.lead, .needs__top, .needs__more) { padding-inline: var(--space-4); } }
+@media (max-width: 640px) { :is(.lead, .needs__top, .needs__more) { padding-inline: var(--space-4); } .needs__kind { flex-wrap: wrap; } .needs__whose { order: 1; flex-basis: 100%; } }
 /* On a phone a headline figure is one row: its name and the figure, and under them now against before with how it moved. */
 @media (max-width: 640px) {
     .figures { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }

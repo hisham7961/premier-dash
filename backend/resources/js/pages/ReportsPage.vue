@@ -41,7 +41,7 @@ import Deliveries from '../components/reports/Deliveries.vue';
 import Library from '../components/reports/Library.vue';
 import PageComing from '../components/layout/PageComing.vue';
 import ReportHead from '../components/reports/ReportHead.vue';
-import { formatDecimal } from '../lib/money.js';
+import { formatDecimal, formatPercent } from '../lib/money.js';
 import { inView } from '../lib/share.js';
 import StatementTable from '../components/StatementTable.vue';
 import PartsBand from '../components/records/PartsBand.vue';
@@ -185,8 +185,8 @@ const tableColumns = computed(() =>
         label: inLocale(column, 'label'),
         sortable: Boolean(column.sort),
         sortKey: column.sort,
-        align: isNumeric(column) ? 'end' : 'start',
-        numeric: isNumeric(column),
+        align: isNumeric(column) || isShare(column) ? 'end' : 'start',
+        numeric: isNumeric(column) || isShare(column),
         share: column === moneyColumn.value ? inView(rows.value, (row) => row[column.id], (row) => currencyOf(row, column)) : undefined,
         hue: column === moneyColumn.value ? 'azure' : undefined,
         // A date is one value. Broken over two lines it doubles the row height and reads as
@@ -194,7 +194,7 @@ const tableColumns = computed(() =>
         nowrap: column.type === 'date' || column.type === 'status',
         // A sentence this platform wrote — a quality finding, a remediation — needs a reading
         // measure, not an equal share of a nine-column table.
-        prose: Boolean(column.localised) && !column.leads,
+        prose: (Boolean(column.localised) || isTold(column)) && !column.leads,
         primary: Boolean(column.leads),
         mono: column.type === 'text' && /number|sku|document|reference/.test(column.id),
     })),
@@ -279,6 +279,28 @@ const daysOf = (value) => {
 
     return two ? formatDateRange(two[1], two[2], locale.value) : value;
 };
+/** A share the server wrote out in full, and a remark of several lines, told by what stands in the column. */
+const SHARE = /^-?\d+(\.\d+)?%$/;
+const LONG = 90;
+const isShare = (column) => column.type === 'text' && rows.value.some((row) => SHARE.test(row[column.id] ?? ''));
+const isTold = (column) => column.type === 'text' && rows.value.some((row) => String(inLocale(row, column.id) ?? '').length > LONG);
+/** What a register calls by a code, in the words the other pages have for it. */
+const CODES = {
+    direction: (code) => t(`payments.${code}`, {}, code),
+    journal: (code) => t(`payments.journals.${code}`, {}, code),
+    reconciled: (code) => t(`app.${code}`, {}, code),
+    check: (code) => t(`reports.check.${code}`, {}, code),
+    class: (code) => code.toUpperCase(),
+};
+/** A cell of words as it is read: a day and a period in the reader's language, a share with two places, a code by its name. */
+function wordsOf(value, column) {
+    const text = String(value ?? '');
+    if (SHARE.test(text)) return formatPercent(text.slice(0, -1), { locale: locale.value });
+    const day = /^(\d{4}-\d{2}-\d{2})( 00:00:00)?$/.exec(text);
+    if (day) return formatDate(day[1], locale.value);
+
+    return CODES[column.id] && /^[a-z_]+$/.test(text) ? CODES[column.id](text) : daysOf(value);
+}
 const short = (value) => (value === null || value === undefined ? '–' : formatDecimal(String(value), { compact: true, decimals: SHORT, locale: locale.value }));
 /** In a small window the list of reports stands behind one press that names the report being read. */
 const isChoosing = ref(false);
@@ -735,7 +757,7 @@ watch(() => filters.analyticsQuery, () => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('reports.title')" :subtitle="t('reports.subtitle')" show-range @open-filters="filterOpen = true" />
+        <PageHeader :title="t('reports.title')" show-range @open-filters="filterOpen = true" />
 
         <PageComing v-if="catalogue.blocked.value || (catalogue.state.value === 'loading' && !categories.length)" :state="catalogue.state.value" :wide="12" :reach="0" :rows="[260, 120]" @retry="catalogue.load" />
 
@@ -966,9 +988,10 @@ watch(() => filters.analyticsQuery, () => {
                                     :label="t(`status.${column.status_set}.${row[column.id]}`, {}, row[column.id])"
                                 />
                                 <span v-else-if="column.type === 'date'">{{ formatDate(row[column.id], locale) }}</span>
+                                <NoteLine v-else-if="String((column.localised ? inLocale(row, column.id) : null) ?? row[column.id] ?? '').length > LONG" class="told" :notes="[(column.localised ? inLocale(row, column.id) : null) ?? row[column.id]]" />
                                 <bdi v-else-if="column.localised">{{ inLocale(row, column.id) ?? row[column.id] ?? '—' }}</bdi>
                                 <Party v-else-if="WHO[column.id] && row[column.id]" :name="String(row[column.id])" :hue="WHO[column.id]" :icon="column.id === 'product' ? 'products' : null" />
-                                <bdi v-else>{{ daysOf(row[column.id]) ?? '—' }}</bdi>
+                                <bdi v-else :title="SHARE.test(row[column.id] ?? '') ? row[column.id] : undefined">{{ wordsOf(row[column.id], column) ?? '—' }}</bdi>
                             </template>
                         </DataTable>
 
@@ -978,7 +1001,7 @@ watch(() => filters.analyticsQuery, () => {
                     </UiCard>
 
                     <!-- An analytical report: the engine's own answer, rendered by the one renderer. -->
-                    <UiCard v-else-if="answerable" :padded="false">
+                    <UiCard v-else-if="answerable" :padded="view !== 'table'">
                         <AnalysisView
                             :result="result"
                             :meta="meta"
@@ -1059,6 +1082,12 @@ watch(() => filters.analyticsQuery, () => {
 </template>
 
 <style scoped>
+/* What stands under a table that runs to the edges of its card keeps the line of its words. */
+.main :deep(.card__flush .analysis > :is(.analysis__note, .note)) { padding-inline: var(--space-5); }
+.main :deep(.card__flush .analysis > :last-child:not(.table__wrap)) { margin-block-end: var(--space-4); }
+/* A name in a register is read in two lines beside however many columns, and a remark at its own measure. */
+@media (min-width: 641px) { .opens { display: inline-block; min-inline-size: 22ch; } }
+.told { font-size: var(--type-1); color: var(--text); }
 /* What is noted here is read whole. */
 :deep(.note__lines) { white-space: normal; }
 

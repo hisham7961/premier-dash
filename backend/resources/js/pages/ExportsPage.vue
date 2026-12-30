@@ -17,6 +17,7 @@
  * never pretended to be instant.
  */
 import { computed, onMounted, onUnmounted, ref, watch as follow } from 'vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import UiButton from '../components/UiButton.vue';
@@ -165,7 +166,7 @@ onMounted(async () => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('exports.title')" :subtitle="tn('exports.retention', retentionHours)" />
+        <PageHeader :title="t('exports.title')" />
 
         <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :rows="[96, 200]" @retry="load" />
 
@@ -178,7 +179,7 @@ onMounted(async () => {
                                 <UiSelect id="export-report" v-model="form.report" :options="reportOptions" :placeholder="t('exports.chooseReport')" />
                             </UiField>
                             <div class="form__formats" role="group" :aria-label="t('exports.format')">
-                                <button v-for="one in formatOptions" :key="one.value" type="button" class="format" :aria-pressed="form.format === one.value ? 'true' : 'false'" @click="form.format = one.value"><UiIcon name="exports" :size="22" />{{ one.label }}</button>
+                                <button v-for="one in formatOptions" :key="one.value" type="button" class="format" :aria-pressed="form.format === one.value ? 'true' : 'false'" @click="form.format = one.value">{{ one.label }}</button>
                             </div>
                             <UiField :label="t('filters.start')" for-id="export-from" :required="needsDates"><UiInput id="export-from" v-model="form.from" type="date" /></UiField>
                             <UiField :label="t('filters.end')" for-id="export-to" :required="needsDates"><UiInput id="export-to" v-model="form.to" type="date" /></UiField>
@@ -229,6 +230,7 @@ onMounted(async () => {
                     </li>
                 </ul>
             </Tile>
+            <NoteLine class="note" :notes="[tn('exports.retention', retentionHours)]" marked />
         </template>
     </PageBody>
 </template>
@@ -237,7 +239,7 @@ onMounted(async () => {
 .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .form__report, .form__formats { grid-column: 1 / -1; }
 .form__formats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
-.format { display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-block-size: 76px; border: 0; border-radius: var(--corner-inner); background: var(--up); color: var(--text-2); font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); cursor: pointer; }
+.format { display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-block-size: 52px; border: 0; border-radius: var(--corner-inner); background: var(--up); color: var(--text-2); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); cursor: pointer; }
 .format:hover { background: var(--body); }
 .format[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
 .form__why { display: flex; gap: var(--space-2); flex: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
@@ -245,12 +247,12 @@ onMounted(async () => {
 .file { display: flex; flex-direction: column; }
 .file__state { display: flex; align-items: center; gap: var(--space-2); min-block-size: 84px; margin: 0; padding-inline: var(--space-5); font-size: var(--type-3); font-weight: var(--weight-name); }
 .file__is { display: grid; flex: 1; align-content: end; justify-items: start; gap: var(--space-1); margin-inline-start: var(--reach); padding: 0 var(--space-5) var(--space-5); }
-.file__is h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.file__is h2 { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .file__is p { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-1); }
 .file__is > button { margin-block-start: var(--space-3); }
-.file__wave { inline-size: 100%; block-size: 14px; margin-block-start: var(--space-2); overflow: hidden; border-radius: var(--corner-pill); background: var(--rest); }
+.file__wave { inline-size: 100%; block-size: 40px; margin-block-start: var(--space-3); overflow: hidden; border-radius: var(--corner-small); background: var(--rest); }
 .file__wave i { display: block; inline-size: 40%; block-size: 100%; border-radius: inherit; background: var(--on); }
-.file__wave.is-waiting i { inline-size: 14px; opacity: 0.5; }
+.file__wave.is-waiting i { inline-size: 40px; opacity: 0.5; }
 @media (prefers-reduced-motion: no-preference) { .file__wave:not(.is-waiting) i { animation: goes 2.4s ease-in-out infinite alternate; } }
 @keyframes goes { to { margin-inline-start: 60%; } }
 .rows { display: grid; gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
@@ -265,6 +267,7 @@ onMounted(async () => {
 .row .row__wrong { color: var(--critical); }
 .row__state { display: grid; }
 .row__state b { font-weight: var(--weight-name); color: var(--text); }
+.note { padding-inline: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
 .row__act { justify-self: end; font-size: var(--type-1); color: var(--text-2); }
 @media (max-width: 900px) { .row { grid-template-columns: 44px minmax(0, 1fr) auto; } .row__state { grid-column: 2; } .row__when { grid-column: 2; } .row__act { grid-column: 3; grid-row: 1 / span 2; } }
 @media (max-width: 640px) { .file__is { margin-inline-start: 0; } .file__state { min-block-size: 64px; } }

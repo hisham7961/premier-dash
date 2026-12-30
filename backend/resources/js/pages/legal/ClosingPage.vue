@@ -6,7 +6,6 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import ClosingTabs from '../../components/legal/closing/ClosingTabs.vue';
-import DataTable from '../../components/DataTable.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import FirstFew from '../../components/FirstFew.vue';
 import Gripping from '../../components/layout/Gripping.vue';
@@ -71,11 +70,8 @@ const leftOf = (row) => waits(row) ?? stillOpen(row.open_work, { tn, locale: loc
 
 /* ── The lists ─────────────────────────────────────────────────────────────────────────── */
 
-const signedColumns = computed(() => [
-    { key: 'period', label: t('legal.closing.period'), primary: true },
-    { key: 'by', label: t('legal.closing.approvedBy') },
-    { key: 'on', label: t('legal.closing.approvedOn'), nowrap: true },
-]);
+/** Who approved, once over all of them where it was the same for each. */
+const byAll = computed(() => { const each = new Set(signed.value.map(approvedBy)); return each.size === 1 ? [...each][0] : null; });
 
 /* ── Opening one ───────────────────────────────────────────────────────────────────────── */
 
@@ -161,7 +157,7 @@ async function openForm() {
                 <li v-for="row in rows" :key="row.id">
                   <p><router-link :to="open(row)">{{ name(row) }}</router-link><small v-for="line in about(row)" :key="line"><bdi>{{ line }}</bdi></small></p>
                   <p class="others__left">{{ leftOf(row) }}</p>
-                  <p class="others__when">{{ inLocale(row, 'status_label', locale) }}<template v-if="row.next_filing">, <bdi>{{ formatDate(row.next_filing.due_on, locale) }}</bdi></template></p>
+                  <p class="others__when">{{ inLocale(row, 'status_label', locale) }}<template v-if="row.next_filing">{{ locale === 'ar' ? '، ' : ', ' }}<bdi>{{ formatDate(row.next_filing.due_on, locale) }}</bdi></template></p>
                 </li>
               </ul>
             </FirstFew>
@@ -169,20 +165,22 @@ async function openForm() {
           <Tile v-else-if="unfinished.length > 0 && signed.length > 0" hue="sky" :title="t('legal.closing.approved')"><p class="lead big">{{ formatNumber(signed.length, { locale }) }}</p></Tile>
         </Gripping>
 
+        <!-- What is closed, period by period: its day under it, and only on the one that differs what waits or who else approved. -->
         <Tile v-if="signed.length > 0" :title="t('legal.closing.approved')" :period="formatNumber(signed.length, { locale })">
-          <DataTable :columns="signedColumns" :rows="shown" :row-to="open">
-            <template #cell-period="{ row }">
-              <router-link :to="open(row)" class="period" @click.stop>{{ name(row) }}</router-link>
-              <span v-for="line in about(row)" :key="line" class="under"><bdi>{{ line }}</bdi></span>
-            </template>
-            <template #cell-by="{ row }">
-              <span class="cell">
-                <bdi>{{ approvedBy(row) }}</bdi>
-                <span v-if="waits(row)" class="under">{{ waits(row) }}</span>
-              </span>
-            </template>
-            <template #cell-on="{ row }"><bdi>{{ formatDate(row.approved?.at, locale) }}</bdi></template>
-          </DataTable>
+          <p v-if="byAll" class="signed__by">{{ t('legal.closing.approvedBy') }} <bdi>{{ byAll }}</bdi></p>
+          <ul class="signed">
+            <li v-for="row in shown" :key="row.id">
+              <router-link :to="open(row)">
+                <UiIcon :name="waits(row) ? 'pending' : 'done'" :size="20" class="signed__mark" :class="{ 'signed__mark--waits': waits(row) }" />
+                <span>
+                  <b>{{ name(row) }}</b>
+                  <small v-for="line in about(row)" :key="line"><bdi>{{ line }}</bdi></small>
+                  <small v-if="waits(row)" class="signed__waits">{{ waits(row) }}</small>
+                  <small><span class="sr-only">{{ t('legal.closing.approvedOn') }}: </span><bdi>{{ formatDate(row.approved?.at, locale) }}</bdi><template v-if="!byAll">{{ locale === 'ar' ? '، ' : ', ' }}<bdi>{{ approvedBy(row) }}</bdi></template></small>
+                </span>
+              </router-link>
+            </li>
+          </ul>
           <div v-if="shown.length < signed.length" class="rest">
             <UiButton variant="ghost" size="sm" @click="every = true">{{ t('legal.closing.showAll', { n: formatNumber(signed.length, { locale }) }) }}</UiButton>
           </div>
@@ -198,25 +196,30 @@ async function openForm() {
 </template>
 
 <style scoped>
-.lead { margin: 0; font-size: clamp(34px, 4vw, var(--type-6)); line-height: var(--leading-tight); }
+.lead { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); }
 .lead small { font-size: var(--type-3); font-weight: var(--weight-word); }
-.lead--words { font-size: clamp(28px, 3vw, var(--type-5)); }
+.lead--words { font-size: var(--type-5); }
 .says { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .says strong { font-weight: var(--weight-name); }
 .push { margin-block-start: auto; padding-block-start: var(--space-5); }
 .first { margin: 0; font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .first a, .others a { color: inherit; text-decoration: none; }
-.first a:hover, .others a:hover, .period:hover { text-decoration: underline; text-underline-offset: 4px; }
+.first a:hover, .others a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .others { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .others p { margin: 0; line-height: var(--leading-body); }
 .others p:first-child { font-size: var(--type-3); font-weight: var(--weight-name); }
 .others small { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
 .others__left { font-size: var(--type-2); }
 .others__when { font-size: var(--type-1); color: var(--text-2); }
-.period { font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
-.cell { display: inline-block; }
+.signed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.signed a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); min-block-size: 44px; padding-block: var(--space-2); color: inherit; text-decoration: none; }
+.signed a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.signed b { display: block; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.signed small { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.signed__by { margin: 0 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.signed__mark { margin-block-start: var(--space-1); color: var(--good); }
+.signed__mark--waits, .signed .signed__waits { color: var(--watch); }
 .rest { padding-block-start: var(--space-2); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-@media (max-width: 640px) { .cell { text-align: end; } }
+@media (max-width: 1000px) { .lead:not(.lead--words) { font-size: var(--type-5); } }
 </style>

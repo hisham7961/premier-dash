@@ -203,10 +203,10 @@ const LEFT_BARE = {
 const DYNAMIC_ONLY = {
     // A figure of the home page, by the key the server gives it. Plural, like the ones above.
     'dashboard.customers': ['pages/DashboardPage.vue', 'pages/TargetsPage.vue'],
-    'dimension.customer': ['components/AnalysisView.vue', 'pages/ReportsPage.vue'],
-    'dimension.product': ['components/AnalysisView.vue', 'pages/ReportsPage.vue'],
-    'insights.figure.customer': ['components/insights/FindingReading.vue'],
-    'insights.figure.product': ['components/insights/FindingReading.vue'],
+    'dimension.customer': ['components/AnalysisView.vue', 'components/DashboardWidget.vue', 'pages/ReportsPage.vue'],
+    'dimension.product': ['components/AnalysisView.vue', 'components/DashboardWidget.vue', 'pages/ReportsPage.vue'],
+    'insights.figure.customer': ['components/insights/FindingReading.vue', 'pages/DashboardPage.vue'],
+    'insights.figure.product': ['components/insights/FindingReading.vue', 'pages/DashboardPage.vue'],
     // The heading over what was found of the customers, in the plural.
     'insights.group.customers': ['pages/InsightsPage.vue'],
     'metricGroup.customers': ['components/builder/WidgetSettings.vue', 'components/legal/filings/CustomReportForm.vue', 'pages/ExplorerPage.vue'],

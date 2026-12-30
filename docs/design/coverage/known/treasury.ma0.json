@@ -1,0 +1,63 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "PaymentsScreen",
+      "what": "^/PaymentsScreen$",
+      "why": "The payments stand in the menu and behind the collections of the finance page, in every window alike."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": "مبالغ يتوقعها أحدهم|^Amounts somebody expects",
+      "why": "Where nothing is planned yet, one paragraph says what can be planned and what these amounts are; with a plan the sentence stands over the list as before."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": ".",
+      "after": "يوماً|^\\S*30|المؤكَّد|المتوقَّع|متفائل|متحفِّظ|تطبيق|^30 days|Confirmed|Expected|Optimistic|Conservative|Apply",
+      "why": "The span, what is counted and the case are asked together in one sheet, and what a week holds opens from its own row. The same plan is asked with the same three answers; only the order the presses come in is another."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": "الختامي مع الافتراضات|تكلفة مفترَضة|With assumptions|Assumed cost",
+      "why": "What a planned amount does to a balance stands in the week it falls into, once that week is opened, and beside the plan itself; it is not written over every week."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": "^الفترة$|^\"(?:غير )?شامل الضريبة\" is |^\"1 ديسمبر|^GET /(?:dashboard|sales|finance|inventory)\\?.*tax_basis=including_tax",
+      "after": "الشركات المعروضة|Companies shown",
+      "why": "The sheet of company, days and tax is one shape on every page, and the places behind an opened page wait until the reader comes back to them."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": "^GET /(?:dashboard|sales|finance|inventory)\\?.*tax_basis=including_tax",
+      "why": "The places behind an opened page wait with their questions until the reader comes back to them."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": "^(?:GET /analytics/cash-flow\\?.*horizon=30|POST /analytics/cash-flow/assumptions)",
+      "why": "The three answers of the calculation stand in one sheet and are asked together, and planning an amount sends what it sent."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": "^\\S+ KWD \"(?:تحت الصفر|وارد|تقدير)\"",
+      "why": "A week is a row with its closing balance. What came in, what goes out and that it lies under nought are said when it is opened, and once."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": "تكاليف قانونية وغرامات|Legal costs and fines",
+      "why": "The legal costs still to be paid are a row that opens like the unpaid tax over it, with the sentence on where they come from inside."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": "^\\d+ figures called \"Closing with assumptions|^Money somebody expects|^Mirrored ",
+      "why": "What a planned amount does to a balance stands in the week it falls into; what these amounts are is said once; how old the copy is stands once on the page."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": ".",
+      "after": "^خطّط لمبلغ$|^Plan an amount$",
+      "why": "The sheet that plans an amount is the one it was: the way it goes, the day, the amount, the tax it settles, with the same words and checks. The walk comes to it after other rows of the page now, and does not press each of its choices again."
+    }
+  ]
+}
