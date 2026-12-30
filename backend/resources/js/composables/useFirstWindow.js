@@ -7,6 +7,9 @@
  * nothing of weight stands over it either, so it is the lead of the page and has the piece of a lead for its ground; `isLast` that nothing
  * at all stands under it.
  *
+ * What opens a page with other pieces under it takes the height they leave, up to `OPENING`, so that the window is not half empty over them; one said in a
+ * line does not. One in a window has the room: the first that asked, for as long as it stands.
+ *
  * On such a page what can be done stands with the sentence and not at the end of the row of pages: `actsAt` holds the place, `takeActs` gives it
  * (`frame/InBar.vue` reads it). There is one such place in a window.
  */
@@ -14,9 +17,15 @@ import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 
 const LEAST = 300;
 const UNDER = 180;
+const OPENING = 360;
+/** Nothing but the frame and a row of choices stands over what opens a page. */
+const HEAD = 260;
 /** No taller than this: over a window that is stood on its end the sentence would lie far from its drawing. */
 const MOST = 880;
 const APART = 'dialog, [role="dialog"], [role="menu"], aside, details, table, form, .both';
+
+/** The one that has the room now. */
+let holder = null;
 
 /** Where the acts of the page stand while an empty page asks for them: an element, or null. */
 export const actsAt = shallowRef(null);
@@ -53,25 +62,32 @@ function isOnGround(el, main) {
     return false;
 }
 
-export function useFirstWindow(host, isAsked) {
+export function useFirstWindow(host, isAsked, isLine = () => false) {
     const room = ref(null);
     const isLead = ref(false);
     const isLast = ref(false);
+    const isWholeWindow = ref(false);
     let watching = null;
     let watched = null;
 
     const measure = () => {
         const el = host.value;
         const main = el?.closest?.('main');
-        if (!main || !isAsked() || el.closest(APART) || !el.offsetParent) { room.value = null; return; }
+        if (holder && !holder.isConnected) holder = null;
+        const leave = () => { room.value = null; if (holder === el) holder = null; };
+        if (!main || !isAsked() || (holder && holder !== el) || el.closest(APART) || !el.offsetParent) { leave(); return; }
         const top = el.getBoundingClientRect().top + window.scrollY;
         const { under, isBeside } = around(el, main);
         const isGround = !isOnGround(el, main);
         const left = Math.min(MOST, Math.floor(window.innerHeight - top - under - (isGround ? 16 : 48)));
         // Once it has the window it keeps it when a keyboard takes some of it away: a form may be open over it.
         const least = room.value === null ? LEAST : LEAST / 2;
-        const isAlone = !isBeside && under < UNDER && el.offsetWidth >= main.offsetWidth * 0.6;
-        room.value = isAlone && left >= least ? left : null;
+        const isOpening = under >= UNDER;
+        const isFree = !isBeside && el.offsetWidth >= main.offsetWidth * 0.6 && !(isOpening && (isLine() || !isGround || top > HEAD));
+        if (!isFree || left < least) { leave(); return; }
+        holder = el;
+        room.value = isOpening ? Math.min(left, OPENING) : left;
+        isWholeWindow.value = !isOpening;
         isLead.value = room.value !== null && isGround;
         isLast.value = under < 24;
     };
@@ -86,9 +102,9 @@ export function useFirstWindow(host, isAsked) {
     };
     onMounted(() => { measure(); begin(); globalThis.window?.addEventListener?.('resize', measure); });
     watch([host, isAsked], () => { measure(); begin(); }, { flush: 'post' });
-    onBeforeUnmount(() => { watching?.disconnect(); globalThis.window?.removeEventListener?.('resize', measure); });
+    onBeforeUnmount(() => { if (holder === host.value) holder = null; watching?.disconnect(); globalThis.window?.removeEventListener?.('resize', measure); });
 
-    return { room, isLead, isLast };
+    return { room, isLead, isLast, isWholeWindow };
 }
 
 /** Takes the acts of the page while `place` holds an element and nothing else is offered there. Says whether it has them. */

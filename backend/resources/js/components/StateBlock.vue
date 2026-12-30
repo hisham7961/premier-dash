@@ -41,6 +41,8 @@ const props = defineProps({
     page: { type: Boolean, default: false },
     /** The outline under an empty page: `rows`, `days`, `columns`, `matrix`, `cards`, `paper`, `links`, `reading`, `rooms`; `none` for none. */
     shape: { type: String, default: null },
+    /** It stays as small as it is where another piece of the page is what leads. */
+    stays: { type: Boolean, default: false },
 });
 defineEmits(['retry']);
 
@@ -60,7 +62,7 @@ if (props.page) useWindowName(() => [titled()]);
 const host = ref(null);
 const acts = ref(null);
 const isLine = computed(() => props.depth === 'line' && !props.page);
-const { room, isLead, isLast } = useFirstWindow(host, () => props.state !== 'loading');
+const { room, isLead, isLast, isWholeWindow } = useFirstWindow(host, () => props.state !== 'loading' && !props.stays, () => isLine.value);
 const isWhole = computed(() => room.value !== null && props.state !== 'loading');
 /* A register with nothing in it says so once: its count of nought steps back while this has the window. */
 const ofRegister = inject('register.nothing', null);
@@ -68,7 +70,7 @@ if (ofRegister) watch(isWhole, (is) => { ofRegister.value = is; });
 /** What leads: the title that was given, else the first sentence of what is told, with the rest of it under it. */
 const says = computed(() => (isWhole.value && [null, told()].includes(props.title) && told() && (isLine.value || props.state === 'empty') ? firstSentence(told()) : [isLine.value && !isWhole.value ? null : titled(), told()]));
 const isLong = computed(() => (says.value[0] ?? '').length > 58);
-const outline = computed(() => (isWhole.value && ['empty', 'off'].includes(props.state) ? props.shape ?? shapeOf(globalThis.location?.pathname ?? '') : 'none'));
+const outline = computed(() => (isWhole.value && isWholeWindow.value && ['empty', 'off'].includes(props.state) ? props.shape ?? shapeOf(globalThis.location?.pathname ?? '') : 'none'));
 /** The acts of the page come here where nothing else is offered: the place is asked once it stands. */
 const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empty' ? acts.value : null)));
 </script>
@@ -80,7 +82,7 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
     </div>
 
     <div
-        v-else ref="host" class="stateblock" :class="{ 'state--line': isLine && !isWhole, 'state--page': page && !isWhole, 'state--whole': isWhole, 'state--lead': isWhole && isLead, 'state--last': isLast, ink: isWhole && isLead }"
+        v-else ref="host" class="stateblock" :class="{ 'state--line': isLine && !isWhole, 'state--page': page && !isWhole, 'state--whole': isWhole, 'state--lead': isWhole && isLead, 'state--last': isLast, 'state--opens': isWhole && outline === 'none', ink: isWhole && isLead }"
         :role="isLine ? null : 'status'" :style="isWhole ? { '--room': `${room}px` } : null"
     >
         <UiIcon v-if="isLine && !isWhole" :name="MARKS[state] ?? 'info'" :size="16" class="state__sign" />
@@ -168,13 +170,14 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 }
 .state--lead.state--last { margin-block-end: calc(var(--space-3) - var(--space-7)); }
 .state--lead { border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
+.stateblock.state--opens { grid-template: 'says scene' minmax(0, 1fr) 'body scene' auto 'acts scene' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); padding-block-end: var(--space-6); }
 .state--whole > .state__icon { grid-area: scene; align-self: center; max-inline-size: none; margin: 0; }
 .state--whole > .state__title { grid-area: says; align-self: end; max-inline-size: 18ch; font-size: clamp(var(--type-5), 3.4vw, var(--type-6)); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
 .state--whole > .state__title--long { max-inline-size: 30ch; font-size: var(--type-5); }
 .state--whole > .state__title:lang(ar) { line-height: 1.4; }
 .state--whole > .state__body { grid-area: body; margin-block-start: var(--space-3); max-inline-size: 46ch; font-size: var(--type-3); line-height: var(--leading-body); color: var(--text-2); }
 .state--whole > .state__acts { grid-area: acts; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-5); }
-.state--whole > .state__acts:not(:has(*)) { display: none; }
+.state--whole > .state__acts:not(:has(*)) { margin: 0; }
 .state--whole > .state__acts > :deep(.btn) { margin: 0; min-height: 44px; padding-inline: var(--space-5); }
 /* One of them begins the page, and it has the colour of an act: the first of its own, the last of what the page offers in its head, where what adds
    something stands at the end. A page that offers one in that colour itself has said which. */
@@ -196,9 +199,11 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 /* On a phone the words lead and the drawing lies over the outline, whole, and as high as there is room. */
 @media (max-width: 899px) {
     .stateblock.state--whole { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) 'shape' minmax(72px, 0.9fr) / minmax(0, 1fr); gap: 0; padding: var(--space-6) var(--space-5) 0; }
+    .stateblock.state--opens { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) / minmax(0, 1fr); padding-block-end: var(--space-4); }
     .state--whole > .state__title, .state--whole > .state__title--long { max-inline-size: none; font-size: var(--type-5); }
     .state--whole > .state__body { font-size: var(--type-2); }
-    .state--whole > .state__icon { max-inline-size: 420px; justify-self: center; }
+    .stateblock.state--opens { grid-template: 'says scene' minmax(0, 1fr) 'body scene' auto 'acts scene' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); padding-block-end: var(--space-6); }
+.state--whole > .state__icon { max-inline-size: 420px; justify-self: center; }
     .state--whole > .state__shape { margin-inline: calc(-1 * var(--space-5)); padding-inline: var(--space-5); }
 }
 .stateblock:not(.state--line, .state--whole) > .state__acts > :deep(.btn) { margin-block-start: var(--space-3); }
