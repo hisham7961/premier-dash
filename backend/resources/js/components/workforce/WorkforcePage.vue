@@ -1,7 +1,8 @@
 <script setup>
 /*
  * A page of the AI Workforce Center: the way back from a record, its title, and its content. Which office
- * it is about and what it is narrowed to stands above it in the frame, and is not drawn here again.
+ * it is about and what it is narrowed to stands above it in the frame, and is not drawn here again. What a record is
+ * read by (its days, its version) stands in `narrow`, on the line of the way back.
  */
 import { computed, provide } from 'vue';
 import LegalTrail from '../legal/LegalTrail.vue';
@@ -22,7 +23,7 @@ provide('table.named', computed(() => ({ 'aria-label': props.title })));
 <template>
   <PageBody>
     <PageHeader :title="title" :subtitle="subtitle">
-      <template #way><LegalTrail :whose="whose" :within="within" :title="title" /></template>
+      <template #way><LegalTrail :whose="whose" :within="within" :title="title" /><slot name="narrow" /></template>
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <slot />

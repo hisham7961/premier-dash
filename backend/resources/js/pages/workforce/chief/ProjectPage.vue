@@ -85,7 +85,7 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
         <PlanPart v-if="leadsBy === 'proposed'" :plan="project.proposed" :title="project.state === 'cancelled' ? null : word('first')" :may="mayChange" :busy="acts.busy.value" @settle="acts.settle">
           <template #says="{ grips }"><ProjectStands :project="project" :acts="acts" :grips="grips" /></template>
         </PlanPart>
-        <Gripping v-else form="step" stacked>
+        <Gripping v-else form="step" stacked :beside-first="leadsBy === 'plan'">
           <template #lead="{ grips }">
             <Tile v-if="leadsBy === 'result'" rank="lead" :title="word('result')" :grips="grips">
               <ResultOpens v-bind="opens" />

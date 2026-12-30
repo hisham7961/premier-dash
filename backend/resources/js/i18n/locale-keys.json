@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36098,
-    "web_count": 33273,
+    "count": 36101,
+    "web_count": 33276,
     "handset_count": 22698,
     "keys": [
         "abc.bandCount",
@@ -34338,7 +34338,9 @@
         "workforce.quality.employee.costUnknown.one",
         "workforce.quality.employee.costUnknown.other",
         "workforce.quality.employee.everyVersion",
+        "workforce.quality.employee.fewer",
         "workforce.quality.employee.found",
+        "workforce.quality.employee.how",
         "workforce.quality.employee.measures",
         "workforce.quality.employee.median",
         "workforce.quality.employee.modelRuns",
@@ -34354,6 +34356,7 @@
         "workforce.quality.employee.noneFound",
         "workforce.quality.employee.notThere",
         "workforce.quality.employee.notThereBody",
+        "workforce.quality.employee.nothingYet",
         "workforce.quality.employee.open",
         "workforce.quality.employee.perResult",
         "workforce.quality.employee.results",
