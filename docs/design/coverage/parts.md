@@ -1474,7 +1474,7 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `part:ui/Progression` | part | components/ui/Progression.vue |  |
 | ····· | `part:ui/RangeInput` | part | components/ui/RangeInput.vue, not reached: it is no part of a page |  |
 | rs··· | `part:ui/StateScene` | part | components/ui/StateScene.vue, on 426 pages |  |
-| rs··· | `part:ui/Untold` | part | components/ui/Untold.vue, on 10 pages, not reached: its page has more to press than one visit presses |  |
+| rs··· | `part:ui/Untold` | part | components/ui/Untold.vue, on 11 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:workforce/ClosedOffice` | part | components/workforce/ClosedOffice.vue |  |
 | ····· | `part:workforce/HeldNote` | part | components/workforce/HeldNote.vue, not reached: it is no part of a page |  |
 | ····· | `part:workforce/WorkforceNav` | part | components/workforce/WorkforceNav.vue, not reached: it is no part of a page |  |
