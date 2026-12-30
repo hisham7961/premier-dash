@@ -398,6 +398,36 @@ class _MouldPainter extends CustomPainter {
       old.line != line || old.ground != ground || old.body != body;
 }
 
+/// A dot that is whole or only its ring: something is there, or it is not.
+class FullOrEmpty extends StatelessWidget {
+  const FullOrEmpty({super.key, required this.isFull, this.size = 14, this.ring, this.child});
+
+  final bool isFull;
+  final double size;
+
+  /// The colour of an empty one, where it is not a weaker hue.
+  final Color? ring;
+
+  /// What stands in a whole one.
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final own = InHue.of(context);
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isFull ? own.hue : null,
+        border: isFull ? null : Border.all(color: ring ?? own.hue.withValues(alpha: 0.6), width: 2),
+      ),
+      child: isFull ? child : null,
+    );
+  }
+}
+
 /// One stop on the way of a single version, with the day it was reached where that is on record.
 typedef WayStop = ({String name, bool isDone, String? on});
 
@@ -412,15 +442,11 @@ class WayOfOne extends StatelessWidget {
   final String done;
   final String notDone;
 
-  Widget _mark(BuildContext context, WayStop stop) => Container(
-    width: 22,
-    height: 22,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: stop.isDone ? InHue.of(context).hue : null,
-      border: stop.isDone ? null : Border.all(color: context.shades.text3, width: 2),
-    ),
-    child: stop.isDone ? UprightIcon(Signs.check, size: 14, color: InHue.of(context).on) : null,
+  Widget _mark(BuildContext context, WayStop stop) => FullOrEmpty(
+    isFull: stop.isDone,
+    size: 22,
+    ring: context.shades.text3,
+    child: UprightIcon(Signs.check, size: 14, color: InHue.of(context).on),
   );
 
   @override

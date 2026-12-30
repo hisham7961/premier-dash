@@ -23,7 +23,7 @@ import '../parts/questions.dart' show AskHead, AskStands;
 import '../workforce_page.dart';
 import 'step_asks.dart';
 import 'step_drawings.dart';
-import 'studio_drawings.dart' show LevelSteps;
+import 'studio_drawings.dart' show FullOrEmpty, LevelSteps;
 import 'studio_parts.dart';
 
 /// Whatever is written in steps, as it was read last.
@@ -91,7 +91,7 @@ class StepsCard extends StatelessWidget {
 
   Widget _dot(BuildContext context, Json step) {
     final strings = Strings.of(context);
-    final (own, isMissing) = (InHue.of(context), rowsOf(step['missing']).isNotEmpty);
+    final isMissing = rowsOf(step['missing']).isNotEmpty;
 
     return Semantics(
       label: isMissing
@@ -101,17 +101,9 @@ class StepsCard extends StatelessWidget {
           : null,
       child: isMissing
           ? UprightIcon(Signs.alert, size: 18, color: context.hues.amber.ink)
-          : Container(
-              width: 14,
-              height: 14,
-              margin: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _isEmpty(context, step) ? null : own.hue,
-                border: _isEmpty(context, step)
-                    ? Border.all(color: own.hue.withValues(alpha: 0.6), width: 2)
-                    : null,
-              ),
+          : Padding(
+              padding: const EdgeInsets.all(2),
+              child: FullOrEmpty(isFull: !_isEmpty(context, step)),
             ),
     );
   }
