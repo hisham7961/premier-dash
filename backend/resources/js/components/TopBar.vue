@@ -57,7 +57,7 @@ async function signOut() {
   <header class="bar">
     <button type="button" class="bar__round bar__map" aria-haspopup="dialog" :aria-label="t('nav.map')" @click="ui.openMap()"><UiIcon name="menu" /></button>
 
-    <div class="bar__page">
+    <div class="bar__page" :class="{ 'bar__page--under': auth.demoMode }">
       <div id="bar-name" class="bar__name" />
       <p class="bar__called" aria-hidden="true">{{ called }}</p>
       <p v-if="auth.demoMode" class="bar__under">{{ t('freshness.demo') }}</p>
@@ -111,7 +111,9 @@ async function signOut() {
     /* What scrolls under it is gone before it comes to a word. */
     background: linear-gradient(var(--page) calc(100% - 14px), transparent);
 }
-.bar__page { flex: 1 1 200px; min-width: 0; margin-inline-start: var(--space-1); container: called / inline-size; }
+.bar__page { flex: 1 1 200px; display: grid; align-content: center; min-width: 0; margin-inline-start: var(--space-1); container: called / inline-size; }
+/* With a line under the name it is as high from the first moment as it is once the name stands there, large or a size smaller. */
+.bar__page--under { min-block-size: calc((var(--type-5) + var(--type-0)) * var(--leading-head) + var(--space-1)); }
 .bar__name :deep(h1), .bar__called { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; text-wrap: balance; }
 .bar__name:has(h1) + .bar__called { display: none; }
 .bar__under { margin: var(--space-1) 0 0; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
@@ -170,6 +172,7 @@ async function signOut() {
     .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .bar__find > kbd { display: none; }
     .bar__name :deep(h1), .bar__called { font-size: var(--figure-middle); }
+    .bar__page--under { min-block-size: calc((var(--figure-middle) + var(--type-0)) * var(--leading-head) + var(--space-1)); }
 }
 /* Where the companies and what is to be known of the answer both stand in the bar, the search is its mark, and the bar stays one row. */
 @media (min-width: 1240px) and (max-width: 1359px) {
@@ -186,6 +189,7 @@ async function signOut() {
     .bar__own { padding: 0; background: none; box-shadow: none; --one: 44px; }
     .bar__person :deep(.drop__opener--round) { background: var(--tile); }
     .bar__page { flex-basis: 90px; margin-inline: var(--space-1); }
+    .bar__page--under { min-block-size: 0; }
     .bar__name :deep(h1), .bar__called { font-size: var(--type-3); line-height: var(--leading-head); }
 }
 @media print { .bar > :not(.bar__page, .bar__scope, .bar__state) { display: none; } }

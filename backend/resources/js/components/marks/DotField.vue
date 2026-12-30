@@ -47,7 +47,7 @@ defineExpose({ each });
 
 <template>
   <div ref="host" class="field" :class="`hue-${hue}`">
-    <svg :width="width" :height="tall" role="img" tabindex="0" :aria-label="said" v-on="on">
+    <svg class="fits" :width="width" :height="tall" role="img" tabindex="0" :aria-label="said" v-on="on">
       <circle v-for="dot in dots" :key="dot.key" :cx="dot.x" :cy="dot.y" :r="pitch * 0.43" class="dot" :class="{ 'dot--now': dot.i === at }" :style="{ '--row': dot.row, '--i': dot.i }" />
       <g v-for="one in heads" :key="one.key" class="head" :class="{ 'head--now': one.i === at }">
         <text v-if="slot > 20 || one.i === at" :x="one.x" :y="one.y" class="head__count">{{ one.value === null ? '–' : n(one.value) }}</text>

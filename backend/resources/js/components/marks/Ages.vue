@@ -37,7 +37,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
 
 <template>
   <div ref="host" class="ages" :class="{ 'ages--slim': slot < 54 }">
-    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
+    <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <line x1="0" :x2="width" :y1="floor + 0.5" :y2="floor + 0.5" class="ages__floor" />
       <g v-for="one in drawn" :key="one.key">
         <path v-if="one.h" :d="one.d" class="ages__band" :class="{ credit: one.v < 0 }" :style="{ '--i': one.i, opacity: (at === null || at === one.i ? 1 : 0.6) * (one.v < 0 ? 1 : 0.42 + (0.58 * one.i) / Math.max(1, items.length - 1)) }" />

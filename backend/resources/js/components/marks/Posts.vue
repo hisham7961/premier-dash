@@ -96,7 +96,7 @@ const bubble = computed(() => {
 
 <template>
   <div ref="host" class="posts" :class="`hue-${hue}`" :style="{ '--pace': pace, '--foot-ink': footOf(hue) }">
-    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
+    <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <g v-if="axis" class="posts__axis">
         <g v-for="v in steps" :key="v"><line :x1="box.left" :x2="box.right" :y1="y(v)" :y2="y(v)" :class="{ floor: v === 0 }" /><text :x="0" :y="y(v) + 4">{{ short(v) }}</text></g>
       </g>

@@ -8,6 +8,8 @@
  * `hue` is a block of colour by its matter (`design/tokens.json`), `ink` the piece that stays black in the light theme, `glass`
  * the one that lies over a drawing, `bare` no ground at all. What stands in `cut` stands in the first of the cuts. `grips` are cuts for a neighbour: they are only
  * there while the composition round it says the two stand beside each other (`Gripping`). A cut is `[wide, high]` as `lib/pieces.js` reads it.
+ *
+ * As a `section` it is a group and no place to jump to: whoever goes from place to place finds the lists and the parts of the page.
  */
 import { computed, inject, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import { pieceOf } from '../../lib/pieces.js';
@@ -48,7 +50,7 @@ const ground = computed(() => ({ ink: 'ink', glass: 'piece--glass', bare: 'piece
 </script>
 
 <template>
-  <component :is="as" ref="host" class="piece" :class="[ground, { 'piece--drawn': outline }]">
+  <component :is="as" ref="host" class="piece" :class="[ground, { 'piece--drawn': outline }]" :role="as === 'section' ? 'group' : null">
     <svg v-if="outline" class="piece__form" :width="size[0]" :height="size[1]" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient :id="`${id}f`" x1="0.1" y1="0" x2="0.5" y2="1"><stop offset="0" class="piece__a" /><stop offset="1" class="piece__b" /></linearGradient>

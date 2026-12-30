@@ -49,7 +49,7 @@ const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(pro
 
 <template>
   <div ref="host" class="course">
-    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
+    <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <defs><pattern :id="id" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="7" class="course__hatch" /></pattern></defs>
       <path :d="`${steps}V${y(0)}H${x(0)}Z`" :fill="`url(#${id})`" class="course__ground" />
       <g v-for="v in marks" :key="v"><line x1="0" :x2="width" :y1="y(v)" :y2="y(v)" class="course__step" /><rect v-if="isClear(v) && plateOf(v)" v-bind="plateOf(v)" class="course__under" /><text v-if="isClear(v)" :x="width - (plateOf(v) ? 3 : 0)" :y="y(v) - 5" class="course__nought course__name--end">{{ short(v) }}</text></g>
