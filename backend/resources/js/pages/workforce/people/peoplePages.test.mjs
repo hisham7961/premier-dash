@@ -118,7 +118,7 @@ test('a part that fails, is closed or is not there yet never takes the page with
     assert.match(page.text(), /Read the books/);
     page.close();
     const told = await open('/workforce/employees/13?part=learned');
-    assert.match(clean(told.text()), /Right results\s*98.4%[\s\S]*Accepted the first time\s*90%[\s\S]*Finished on time\s*92.5%[\s\S]*2 of 9\s*Too few to give a share[\s\S]*Not known yet\s*Nothing was forecast/);
+    assert.match(clean(told.text()), /Right results\s*98.4%[\s\S]*Accepted the first time\s*90%[\s\S]*Finished on time\s*92.5%[\s\S]*2 of 9\s*Too few to give a share[\s\S]*Nothing was forecast[^.]*\.\s*Forecast against/);
     told.close();
     const later = await open('/workforce/employees/13?part=learned', { [`${O}/performance/13`]: refusal(404) });
     assert.match(later.text(), /Majed/);
