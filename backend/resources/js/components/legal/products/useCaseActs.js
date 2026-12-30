@@ -88,6 +88,8 @@ export function useCaseActs(dialog) {
      */
     const giveWork = ({ kind, record, send, held = {}, name = 'task' }) => dialog.ask(async () => ({
         title: t('legal.products.recalls.addTask'),
+        about: record.title ?? record.product,
+        note: record.reference ?? null,
         fields: [
             { key: 'title', type: 'text', label: t('legal.products.recalls.task'), required: true, wide: true },
             { key: 'detail', type: 'long', label: t('legal.products.recalls.detail') },

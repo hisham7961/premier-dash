@@ -167,7 +167,7 @@ const corrections = computed(() => report.value.corrections.map((row) => ({
 
     <RecordState :resource="resource" :title="t('legal.products.reports.missing')" :body="t('legal.products.reports.missingWhy')">
       <template #coming="{ state: how, closed }"><PageComing :state="how" :told="closed" form="step" @retry="resource.load()" /></template>
-      <LeadArea form="step" stacked class="harm" :label="t('legal.products.reports.severity')" :statement="t(`legal.products.reports.howSerious.${report.severity}`)" :facts="facts">
+      <LeadArea form="step" stacked :beside-first="isToldFirst" class="harm" :label="t('legal.products.reports.severity')" :statement="t(`legal.products.reports.howSerious.${report.severity}`)" :facts="facts">
         <template #change><p class="of"><OpenableName :to="`/legal/products/${report.product_id}`"><bdi>{{ report.product }}</bdi></OpenableName></p></template>
         <Stations :items="way" :label="t('legal.shared.status')" :hue="report.is_closed ? 'teal' : 'coral'" />
         <template #beside="{ grips }"><CaseNext :follows="follows" :may-write="mayLetter" :step="step" :ended="ended" :grips="grips" @move="move" /></template>

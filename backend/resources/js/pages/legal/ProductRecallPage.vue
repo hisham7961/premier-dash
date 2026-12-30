@@ -180,7 +180,7 @@ const withdrawText = (text) => dialog.ask({
 
     <RecordState :resource="resource" :title="t('legal.products.recalls.missing')" :body="t('legal.products.recalls.missingWhy')">
       <template #coming="{ state: how, closed }"><PageComing :state="how" :told="closed" form="step" @retry="resource.load()" /></template>
-      <LeadArea form="step" stacked :label="since.label" :statement="since.says" :facts="facts" class="since">
+      <LeadArea form="step" stacked :beside-first="isToldFirst" :label="since.label" :statement="since.says" :facts="facts" class="since">
         <template #change>
           <p class="of"><OpenableName :to="`/legal/products/${recall.product_id}`"><bdi>{{ recall.product }}</bdi></OpenableName></p>
           <p v-if="recall.adverse_event" class="from">
