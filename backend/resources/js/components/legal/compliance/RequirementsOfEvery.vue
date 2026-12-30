@@ -32,7 +32,9 @@ const rows = computed(() => props.asked.rows.value);
 const words = computed(() => meta.value?.words ?? { statuses: [], source_classes: [] });
 
 const TOLD = { not_met: 'danger', needs_review: 'warning', unknown: null, met: null };
-const each = computed(() => Object.entries(TOLD).map(([status, tone]) => ({
+/** What some company has stands before what none has: on a phone only the first count stays in sight. */
+const nowhere = (key) => !(meta.value?.companies ?? []).some(({ counts }) => counts.by_status[key] !== 0);
+const each = computed(() => Object.entries(TOLD).sort(([one], [other]) => nowhere(one) - nowhere(other)).map(([status, tone]) => ({
     key: status, label: wordFor(words.value.statuses, status, locale.value), tone, opens: { status }, of: (counts) => counts.by_status[status],
 })));
 /** Where nothing is written down for any of them, that is said once, under what is asked. */
@@ -41,7 +43,7 @@ const status = computed(() => props.asked.filters.value.status);
 </script>
 
 <template>
-  <EachCompany v-if="anyAsked" :meta="meta" :address="asked.address" :figures="each" />
+  <EachCompany v-if="anyAsked" :meta="meta" :address="asked.address" :figures="each" leads />
   <Sheet :title="t('legal.compliance.askedOfEvery')" :notes="[t('legal.compliance.askedApart')]">
     <SheetPart>
     <div class="asked">

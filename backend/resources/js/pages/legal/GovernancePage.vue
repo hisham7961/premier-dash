@@ -42,7 +42,7 @@ const to = (id) => ({ name: 'legal.decision', params: { act: id }, query: { enti
 
 <template>
   <LegalPage :title="t('legal.governance.title')" :subtitle="t('legal.governance.subtitle')" entity>
-    <Gripping v-if="all !== null" form="step">
+    <Gripping v-if="all !== null" form="step" :rows="all.length > 0 ? [200, 208] : [150, 90]">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="t('legal.governance.register')" :wide="12" :grips="grips">
           <DecisionsInTime v-if="all.length > 0" :rows="all" :to="to" />

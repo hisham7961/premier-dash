@@ -48,6 +48,8 @@ const words = computed(() => valueWords(props.field, value.value, { t, locale: l
 <style scoped>
 .quiet { color: var(--text-muted); }
 .note { margin: 0; white-space: pre-line; line-height: var(--leading-read); }
+/* It stands under the name of its field, whichever way its own words run. */
+html[dir='rtl'] .note { text-align: right; }
 .list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .link { color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
