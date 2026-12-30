@@ -14,13 +14,10 @@ import '../../../models/legal_industries.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
-import 'act_sheet.dart';
-import 'compliance_pieces.dart' show Folded, StateChip;
+import 'act_sheet.dart' show formatsOf;
 import 'legal_view.dart';
 import 'market_pieces.dart';
 import 'searched_list.dart';
@@ -73,96 +70,176 @@ class _Coverage extends StatelessWidget {
   final Map<String, String> view;
   final AuthController auth;
 
+  String _said(Strings strings, String key, [Map<String, Object?> args = const {}]) =>
+      strings('legal.industries.coverage.$key', args);
+
+  Json get _meta => mapOf(first['meta']);
+  List<Json> get _places => rowsOf(first['data']);
+  List<Json> get _listed => rowsOf(_meta['activities']);
+
+  /// Only a list that is here whole can be counted.
+  bool get _isWhole => (_meta['last_page'] as num?) == 1;
+
+  bool _isCovered(Json place) => activity == null
+      ? _listed.any((one) => _approved(_about(place, one['code'])))
+      : _approved(_about(place, activity));
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final meta = mapOf(first['meta']);
-    final places = rowsOf(first['data']);
-    final listed = rowsOf(meta['activities']);
-    String said(String key, [Map<String, Object?> args = const {}]) =>
-        strings('legal.industries.coverage.$key', args);
+    final covered = _places.where(_isCovered).toList();
+    final nowhere = [
+      if (activity == null && _isWhole && _places.isNotEmpty)
+        for (final one in _listed)
+          if (!_places.any((place) => _approved(_about(place, one['code'])))) one,
+    ];
 
-    final covered = places.where(
-      (place) => activity == null
-          ? listed.any((one) => _approved(_about(place, one['code'])))
-          : _approved(_about(place, activity)),
-    );
+    final others = _places.where((place) => !_isCovered(place)).toList();
+    // Where nothing was researched in any of the others, that is said once over all of them.
+    final isSaid =
+        activity == null &&
+        _isWhole &&
+        others.isNotEmpty &&
+        others.every((place) => _known(place, _listed).isEmpty);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        LeadFigure(
-          label: activity == null
-              ? said('lead')
-              : said('leadFor', {
-                  'activity': activityNames(strings, [activity], listed),
-                }),
-          // Only a list that is here whole can be counted.
-          metric: (meta['last_page'] as num?) == 1 ? counted(covered.length) : counted(null),
-          kind: MetricKind.count,
-          scope: [
-            ProseText(
-              strings.plural(
-                'legal.industries.coverage.ofTotal',
-                (meta['total'] as num?)?.toInt() ?? 0,
-              ),
-              style: small,
-            ),
-            if (inLanguage(strings, meta['note'], meta['note_ar']) case final note?)
-              ProseText(note, style: small),
-          ],
-        ),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 4,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(said('title'), style: Theme.of(context).textTheme.titleMedium),
-                    ),
-                    if (places.isNotEmpty) ProseText(said('note'), style: small),
-                  ],
-                ),
-              ),
-              PagedRows(
-                key: ValueKey(activity),
-                first: first,
-                page: (page) => IndustriesRepository(auth.api).coverage(page, view),
-                notes: (_) => const [],
-                empty: ProseText(said('none'), style: Theme.of(context).textTheme.bodyMedium),
-                row: (place) => activity == null
-                    ? _Country(place, listed: listed)
-                    : RecordRow(
-                        title: isolated(nameOf(strings, place) ?? ''),
-                        chips: [_chip(strings, _about(place, activity))],
-                        lines: [_counts(context, _about(place, activity))],
-                      ),
-              ),
-            ],
+        if (nowhere.isNotEmpty && Gripping.isFor(context))
+          Gripping(
+            above: (grip) => _lead(context, covered, grip),
+            below: (grip) => _open(context, nowhere, grip),
+          )
+        else ...[
+          _lead(context, covered, null),
+          if (nowhere.isNotEmpty) _open(context, nowhere, null),
+        ],
+        Tile(
+          title: _said(strings, isSaid ? 'noneApproved' : 'title'),
+          about: _places.isEmpty ? null : _said(strings, 'note'),
+          child: PagedRows(
+            key: ValueKey(activity),
+            // Those with approved rules stand in the piece that leads, and are not listed again.
+            first: {...first, 'data': others},
+            page: (page) => IndustriesRepository(auth.api).coverage(page, view),
+            notes: (_) => const [],
+            empty: _places.isEmpty ? ProseText(_said(strings, 'none')) : const SizedBox.shrink(),
+            row: (place) => _row(place, isSaid: isSaid),
           ),
         ),
       ],
     );
   }
+
+  Widget _row(Json place, {bool isSaid = false}) => activity == null
+      ? _Country(place, listed: _listed, isSaid: isSaid)
+      : _OfOne(place, activity!);
+
+  /// The countries with approved rules, each over a field for every activity.
+  Widget _lead(BuildContext context, List<Json> covered, Cuts? grip) {
+    final strings = Strings.of(context);
+    final note = inLanguage(strings, _meta['note'], _meta['note_ar']);
+
+    return Tile(
+      title: activity == null
+          ? _said(strings, 'lead')
+          : _said(strings, 'leadFor', {
+              'activity': activityNames(strings, [activity], _listed),
+            }),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => InHue(
+          (hues) => hues.sky,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: Space.three,
+                children: [
+                  Figure(
+                    _isWhole ? counted(covered.length) : counted(null),
+                    kind: MetricKind.count,
+                    size: FigureSize.lead,
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Space.two),
+                      child: ProseText(
+                        strings.plural(
+                          'legal.industries.coverage.ofTotal',
+                          (_meta['total'] as num?)?.toInt() ?? 0,
+                        ),
+                        style: context.type.bodySmall,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (covered.isNotEmpty) ShortList([for (final place in covered) _row(place)]),
+              if (note != null)
+                FractionallySizedBox(
+                  widthFactor: grip == null ? 1 : 0.46,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
+                    child: ProseText(note, style: context.type.bodySmall),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The activities no country has approved rules about.
+  Widget _open(BuildContext context, List<Json> nowhere, Cuts? grip) => Tile(
+    block: (hues) => hues.amber,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          BesideGrip(
+            grip,
+            child: Semantics(header: true, child: Headline(_said(Strings.of(context), 'nowhere'))),
+          ),
+          Figure(counted(nowhere.length), kind: MetricKind.count, size: FigureSize.high),
+          ProseText(
+            formatsOf(context)
+                .list([for (final one in nowhere) isolated(labelled(Strings.of(context), one))]),
+            style: context.type.bodyMedium,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// What is known about one activity in one country.
 Json _about(Json place, Object? code) => mapOf(mapOf(place['activities'])[code]);
 
+/// The activities something is on record about in one country.
+List<Json> _known(Json place, List<Json> listed) => [
+  for (final one in listed)
+    if (_about(place, one['code'])['reason'] != 'no_rules_researched') one,
+];
+
 bool _approved(Json about) => about['coverage'] == 'rules_approved';
 
-Widget _chip(Strings strings, Json about) => StateChip(
+/// How far the research has come, in a word. That it has not begun is what most rows say, so it is quiet.
+NewsMark _stands(Strings strings, Json about) => NewsMark(
   strings('legal.industries.reason.${about['reason']}'),
-  coverageSignal(about['reason']),
+  news: switch (coverageSignal(about['reason'])) {
+    Signal.positive => News.good,
+    Signal.warning => News.watch,
+    _ => News.calm,
+  },
 );
 
 /// How far the research has come, or null where it has not begun.
@@ -179,63 +256,109 @@ String? _counts(BuildContext context, Json about) {
         });
 }
 
-class _Country extends StatelessWidget {
-  const _Country(this.place, {required this.listed});
+/// One country, read for one activity.
+class _OfOne extends StatelessWidget {
+  const _OfOne(this.place, this.activity);
 
   final Json place;
-  final List<Json> listed;
+  final String activity;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    Json about(Json one) => _about(place, one['code']);
-    final approved = listed.where((one) => _approved(about(one))).length;
+    final about = _about(place, activity);
 
-    return Folded(
-      title: isolated(nameOf(strings, place) ?? ''),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 3, bottom: 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 6,
-          children: [
-            ProseText(
-              strings.plural(
-                'legal.industries.coverage.forEverybody',
-                (place['rules_for_everybody'] as num?)?.toInt() ?? 0,
-              ),
-              style: theme.textTheme.bodySmall,
-            ),
-            StateChip(
-              approved > 0
-                  ? strings.plural('legal.industries.coverage.approvedFor', approved)
-                  : strings('legal.industries.coverage.noneApproved'),
-              approved > 0 ? Signal.positive : Signal.none,
-            ),
-          ],
-        ),
+    return EntryRow(
+      name: isolated(nameOf(strings, place) ?? ''),
+      state: _stands(strings, about),
+      about: _counts(context, about),
+    );
+  }
+}
+
+/// One country: its rules for every business, and a field for each activity where any was researched.
+class _Country extends StatelessWidget {
+  const _Country(this.place, {required this.listed, required this.isSaid});
+
+  final Json place;
+  final List<Json> listed;
+
+  /// That no activity was researched stands over the list.
+  final bool isSaid;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    Json about(Json one) => _about(place, one['code']);
+    final approved = [
+      for (final one in listed)
+        if (_approved(about(one))) one,
+    ];
+    final known = _known(place, listed);
+    final rest = [
+      for (final one in listed)
+        if (!known.contains(one)) one,
+    ];
+
+    final name = isolated(nameOf(strings, place) ?? '');
+    final said = together(strings, [
+      strings.plural(
+        'legal.industries.coverage.forEverybody',
+        (place['rules_for_everybody'] as num?)?.toInt() ?? 0,
       ),
-      children: [
-        for (final (index, one) in listed.indexed) ...[
-          if (index > 0) const Divider(),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 9),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
+      if (approved.isNotEmpty)
+        strings.plural('legal.industries.coverage.approvedFor', approved.length)
+      else if (!isSaid)
+        strings('legal.industries.coverage.noneApproved'),
+    ]);
+    // With nothing on record there is nothing to open.
+    if (known.isEmpty) return EntryRow(name: name, about: said);
+
+    return FoldRow(
+      name: name,
+      about: said,
+      beneath: ExcludeSemantics(
+        child: HeldFields([
+          for (final one in listed)
+            _approved(about(one))
+                ? Held.inForce
+                : known.contains(one)
+                ? Held.notYet
+                : Held.nothing,
+        ]),
+      ),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          for (final one in known)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FigureRow(
-                  start: Text(labelled(strings, one), style: theme.textTheme.bodyMedium),
-                  end: _chip(strings, about(one)),
-                ),
+                Text(isolated(labelled(strings, one)), style: context.type.titleSmall),
+                _stands(strings, about(one)),
                 if (_counts(context, about(one)) case final words?)
-                  ProseText(words, style: theme.textTheme.bodySmall),
+                  ProseText(words, style: context.type.bodySmall),
               ],
             ),
-          ),
+          // What nobody has researched is the same for each of them, so it is said once.
+          if (rest.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings('legal.industries.reason.no_rules_researched'),
+                  style: context.type.titleSmall,
+                ),
+                ProseText(
+                  formatsOf(context)
+                      .list([for (final one in rest) isolated(labelled(strings, one))]),
+                  style: context.type.bodySmall,
+                ),
+              ],
+            ),
         ],
-      ],
+      ),
     );
   }
 }

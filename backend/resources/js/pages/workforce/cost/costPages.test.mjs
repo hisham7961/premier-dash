@@ -212,7 +212,7 @@ test('the workload says who has room and why something waits', async () => {
     assert.match(text, /No room/);
     assert.match(text, /The budget of the employee has no room left for it/);
     assert.match(text, /Margins/);
-    assert.match(text, /Not given to anybody/);
+    assert.match(text, /Nobody is named/);
     page.close();
     const empty = await open('/workforce/costs/load?office=21', { '/costs/load': load({ open: 0, by_stage: {}, waiting: 0, waiting_since: null, overdue: 0, employees: [], next: [], waits_for_a_budget: [] }) });
     assert.match(empty.text(), /No task is open/);

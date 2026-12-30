@@ -385,4 +385,7 @@ test('pages that are proven on many machines are dealt out once each, and what n
     assert.deepEqual(looks('look/guide look/room').map(({ key }) => key), ['guide-1', 'room-1']);
     assert.deepEqual(looks('look/rights').map(({ part }) => part), ['1/4', '2/4', '3/4', '4/4']);
     assert.throws(() => looks('look/colour'));
+    // Which looks do without the release before is said twice: where the trees are laid out, and where they are served.
+    const alone = ['.github/workflows/ci.yml', 'tools/screens/looks/look.sh'].map((file) => readFileSync(new URL(`../../../../${file}`, import.meta.url), 'utf8').match(/look }}' in ([a-z|]+)\) ;; \*\)|case \$what in ([a-z|]+)\) ;; \*\)/));
+    assert.deepEqual(alone.map((met) => met?.[1] ?? met?.[2]), ['access|guide|room', 'access|guide|room']);
 });

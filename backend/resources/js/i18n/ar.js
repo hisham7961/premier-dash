@@ -8939,7 +8939,7 @@ export default {
             keepOne: 'القاعدة التي تبقى',
             otherOne: 'القاعدة التي تُحسب معها',
             identity: 'ما تطلبه كلتاهما',
-            identityHint: 'اسم قصير للإقرار، مثل quarterly_vat_return.',
+            identityHint: 'اسم قصير للإقرار بحروف لاتينية صغيرة وبلا مسافات، مثل quarterly_vat_return.',
             pairBasis: 'لماذا هما واجب واحد',
             mergeThem: 'احسبهما واحدة',
             mergeBody: 'ابتداءً من التقييم القادم يصبح لكل شركة واجب واحد بدل اثنين.',

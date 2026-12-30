@@ -193,7 +193,15 @@ void main() {
       page.reads([
         'Subjects where something was found',
         '1',
-        'Out of 5 that are watched',
+        // They were looked at on one day, so it is said once and not in every row.
+        'Out of 5 that are watched, last on 22 Dec 2026',
+      ]),
+      isTrue,
+    );
+    // Each rhythm with the day it comes round next.
+    expect(page.reads(['Every day', '23 Dec 2026']), isTrue);
+    expect(
+      page.reads([
         '1 look did not finish',
         '1 look could not see everything',
         '1 subject has not been looked at yet',
@@ -203,14 +211,15 @@ void main() {
     );
     expect(
       page.reads([
+        'What it found',
         'Missing invoices',
+        'Every week',
         'Confirmed orders with no invoice: 12, 3 of them new',
         'Goods received with no bill: 2, all new',
-        'Every week, last on 22 Dec 2026',
       ]),
       isTrue,
     );
-    expect(page.reads(['Sales', 'Not looked at yet', 'Every day, next on 23 Dec 2026']), isTrue);
+    expect(page.reads(['Not looked at yet', 'Sales', 'Every day']), isTrue);
     // What there is something to read about comes first.
     expect(
       page.lines.indexOf('Missing invoices'),
@@ -242,14 +251,22 @@ void main() {
       ]),
     );
 
-    expect(page.reads(['Changes in the law', 'Did not finish', 'Every day']), isTrue);
-    expect(page.reads(['Sales', 'Was not allowed to run', 'Every day']), isTrue);
+    expect(page.reads(['Changes in the law', 'Every day', 'Did not finish']), isTrue);
+    expect(page.reads(['Sales', 'Every day', 'Was not allowed to run']), isTrue);
     expect(
-      page.reads(['Financial readiness', 'Nothing found', '2 things could not be looked at']),
+      page.reads([
+        'Financial readiness',
+        'Every day',
+        'Nothing found',
+        '2 things could not be looked at',
+      ]),
       isTrue,
     );
     // What a reader may not see is not nothing.
-    expect(page.reads(['Missing invoices', '2 findings are withheld from you']), isTrue);
+    expect(
+      page.reads(['Missing invoices', 'Every day', '2 findings are withheld from you']),
+      isTrue,
+    );
     expect(page.times('Nothing found'), 1);
   });
 
@@ -305,8 +322,10 @@ void main() {
     expect(page.reads(['Why it ran', 'On schedule', 'How it ended', 'Finished']), isTrue);
     expect(page.reads(['Books it read', 'First company']), isTrue);
     expect(page.says('Paid research'), isFalse, reason: 'this look could not have asked a model');
-    expect(page.reads(['Earlier looks', '15 Dec 2026', 'Nothing found']), isTrue);
-    expect(page.says('The latest 2 of 61 looks.'), isTrue);
+    expect(
+      page.reads(['Earlier looks', 'The latest 2 of 61 looks.', '15 Dec 2026', 'Nothing found']),
+      isTrue,
+    );
 
     await page.tap('15 Dec 2026');
     expect(page.says('No notice was written.'), isTrue);
@@ -359,7 +378,15 @@ void main() {
       looks: _looks([last]),
     );
 
-    expect(page.reads(['What it found', 'It stopped before it finished.', 'Who was told']), isTrue);
+    expect(
+      page.reads([
+        'What it found',
+        'Did not finish',
+        'It stopped before it finished.',
+        'Who was told',
+      ]),
+      isTrue,
+    );
     expect(page.says('Nothing found'), isFalse);
   });
 
@@ -418,7 +445,7 @@ void main() {
     await page.tap('Open it');
 
     expect(
-      page.reads(['Missing invoices', 'First Trading', 'Every week, last on 22 Dec 2026']),
+      page.reads(['Missing invoices', 'First Trading, Every week, last on 22 Dec 2026']),
       isTrue,
       reason: 'nothing else on the page says whose it is',
     );

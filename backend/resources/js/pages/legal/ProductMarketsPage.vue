@@ -150,7 +150,7 @@ const batchColumns = computed(() => [
 <template>
   <LegalPage :title="one ? t('legal.products.one.titled', { name: asWritten(one.name) }) : t('legal.products.title')" :purpose="t('legal.products.one.subtitle')" :whose="told ?? false">
     <template #actions>
-      <router-link v-if="auth.can('products.view')" :to="`/products/${id}`" class="books">{{ t('legal.products.backToBooks') }}</router-link>
+      <router-link v-if="(one || product.error.value) && auth.can('products.view')" :to="`/products/${id}`" class="books">{{ t('legal.products.backToBooks') }}</router-link>
       <UiButton v-if="one && mayWrite" size="sm" :variant="missing.length > 0 ? 'secondary' : 'primary'" :loading="opening === 'file'" @click="acts.openFile()">{{ t('legal.products.one.openFile') }}</UiButton>
     </template>
 

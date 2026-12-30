@@ -59,7 +59,14 @@ watch(() => Object.keys(props.errors), async (now, then) => {
     leadTo(box);
 });
 /** A box that begins with an answer says it beside its name, so that nobody has to open the rest to know it. */
-const beginsWith = (field) => (!isUsual(field) ? null : field.type === 'date' ? formatDate(field.start, locale.value) : optionsOf(field)?.find(({ value }) => String(value) === String(field.start))?.label ?? null);
+const beginsWith = (field) => {
+    if (!isUsual(field)) return null;
+    if (field.type === 'date') return formatDate(field.start, locale.value);
+    if (field.type === 'number') return String(field.start);
+    const options = field.type === 'yes_no' ? yesNo.value : optionsOf(field);
+
+    return options?.find(({ value }) => String(value) === String(field.start))?.label ?? null;
+};
 const listed = (key, fields) => (fields.length === 0 ? [] : [isolateFigures(t(`legal.form.${key}`, { names: formatList(fields.map((field) => (beginsWith(field) ? `${field.label} (${beginsWith(field)})` : field.label)), locale.value) }))]);
 /** What is there already comes first, and then what may be added to it. */
 const named = (fields) => { const isHeld = (field) => heldAtFirst.has(field.key); return [...listed('held', fields.filter(isHeld)), ...listed('rest', fields.filter((field) => !isHeld(field)))].join(' '); };
