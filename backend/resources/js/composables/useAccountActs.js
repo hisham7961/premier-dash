@@ -44,6 +44,7 @@ export function useAccountActs(told, after) {
             const sides = movement.other_sides ?? [];
 
             return ask('say', {}, {
+                about: [movement.words, word('at', { account: movement.account.name, day: formatDate(movement.day, locale.value) })].filter(Boolean).join('. '),
                 held: { is_a: movement.is_a?.key ?? (sides.length > 0 ? OWN_TRANSFER : ''), other_side: sides.length === 1 ? String(sides[0].id) : '', about: movement.said ?? '' },
                 fields: [
                     { key: 'is_a', type: 'choice', label: word('say.field'), options: asOptions(told()?.kinds), required: true, wide: true },
