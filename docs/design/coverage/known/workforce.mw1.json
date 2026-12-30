@@ -1,0 +1,354 @@
+{
+  "reasons": [
+    {
+      "page": "^(AcademyScreen|LearnerScreen|ExercisesScreen|FeedbackScreen|LessonsScreen|LessonScreen|workforce/academy/PapersScreen|workforce/academy/PaperScreen|TrialScreen|AddPaperScreen|SkillsScreen|SkillScreen|SkillReviewsScreen)$",
+      "what": "^\"(التعلّم والأداء|إدارة القوى العاملة|Learning and Performance|Workforce Management)\" is \"",
+      "why": "The button over the page names the open page of the centre behind the centre itself; it opens the same sheet of pages."
+    },
+    {
+      "page": "^(AcademyScreen|LearnerScreen|ExercisesScreen|FeedbackScreen|LessonsScreen|LessonScreen|workforce/academy/PapersScreen|workforce/academy/PaperScreen|TrialScreen|AddPaperScreen|SkillsScreen|SkillScreen|SkillReviewsScreen)$",
+      "what": "^\"(القوالب|برج التحكم|الذاكرة|الإعدادات|Templates|Control tower|Memory|Settings)\" to /",
+      "why": "The tabs of the centre became one button over the page; every page of the centre stands in the sheet it opens, this one among them."
+    },
+    {
+      "page": "^(AcademyScreen|LearnerScreen|ExercisesScreen|FeedbackScreen|LessonsScreen|LessonScreen|workforce/academy/PapersScreen|workforce/academy/PaperScreen|TrialScreen|AddPaperScreen|SkillsScreen|SkillScreen|SkillReviewsScreen)$",
+      "what": "^GET /workforce/.*by a press$",
+      "why": "The tour went to that page by a tab or a row in the first release. It is reached now from the sheet of the pages, or by the row, the face or the book that carries its name, and asks the same there."
+    },
+    {
+      "page": "^(FeedbackScreen|LessonsScreen|workforce/academy/PapersScreen|SkillsScreen)$",
+      "what": "^\"?(عوامل التصفية|تطبيق|مسح|إلغاء|Filters|Apply|Clear|Cancel)\"?( \\(button\\))?$",
+      "why": "The sheet of filters is gone: each filter is one pick in the line over the list, holds as soon as it is chosen, and is let go at the pick itself."
+    },
+    {
+      "page": "^(FeedbackScreen|LessonsScreen|workforce/academy/PapersScreen|SkillsScreen)$",
+      "what": "^\"(الحالة|النوع|القسم|تترك|State|Kind|Department|Leaves behind)\" is \"",
+      "why": "The field of the sheet is a pick over the list and says after its name what is chosen."
+    },
+    {
+      "page": "^AcademyScreen$",
+      "what": "مهار(ة|ات) لم تثبت|مهارتان لم تثبتا|skills? not proven yet|Uses no skill yet|لا يستخدم أي مهارة بعد|^لم يُختبر قط$|^Never tested$",
+      "why": "How many skills each has still to show is the height of the outline in its tower: the thumb on it writes the face, the name and the count over the drawing. That the never tested use none is said once over their faces."
+    },
+    {
+      "page": "^AcademyScreen$",
+      "what": "^(لم يُختبروا، أو لم ينجحوا|Never tested, not passed|لا يستخدم موظف الذكاء|An AI employee may use a skill here|أثبتوا ما يستطيعونه|Showed what they can do|نجحت كل مهارة في شروطهم|Every skill in their terms|ناجح$|Passed$)",
+      "why": "Three lists with a sentence each became one list of the tested, whose figure says how many of the skills hold, and one wall of the never tested; the rule stands once over that wall."
+    },
+    {
+      "page": "^AcademyScreen$",
+      "what": "^(المستخدم الآن من الأوراق|In use now|# موظفاً لم يُختبروا قط|# employees were never tested)",
+      "why": "The sentence became a panel with a row for papers, exercises, lessons and remarks, each with its figure; the never tested are counted in the name of their wall."
+    },
+    {
+      "page": "^AcademyScreen$",
+      "what": "^(التجارة|التدقيق|سلسلة التبريد|البيانات والذكاء الاصطناعي|المنتجات والمشتريات|المكتب التنفيذي|Commercial|Executive office|Audit|Cold chain|Data and AI|Products and procurement)$|^(محلل المبيعات، التجارة|Sales Analyst, Commercial)$",
+      "why": "Under a face stands its role, which tells the department in all but words; the department itself is on the page of the employee, one press on the face away."
+    },
+    {
+      "page": "^AcademyScreen$",
+      "what": "^(يستخدم |May use )",
+      "why": "What a tested employee may use stands in its row once it is opened, each skill as a piece of its own."
+    },
+    {
+      "page": "^AcademyScreen$",
+      "what": "^\"[^\"]+ (موظف ذكاء اصطناعي|AI employee)[،,][^\"]*\" (\\((link|button)\\)|is \")|^\"(أثبتوا جزءاً منه|Showed a part of it) ",
+      "why": "All who stand there are AI employees, so it is not said with each. The faces are pressed by name and role, the first six in sight and the rest under the button that shows all twenty-five; the tested open in their row."
+    },
+    {
+      "page": "^AcademyScreen$",
+      "what": "^\"(\\d+ أوراق تنتظر|درسان لم يُحسما|ملاحظتان على النتائج|\\d+ papers wait|\\d+ remarks on results|\\d+ lessons are not)",
+      "why": "What waits is three rows on the signal, each with its figure in front and the same way behind it."
+    },
+    {
+      "page": "^LearnerScreen$",
+      "what": "^(يستخدم|ليس بعد|May use|Not yet)$",
+      "why": "The names that hold are whole pieces under the face and those that do not yet are outlines; for an employee that was never tested one sentence says that it uses none."
+    },
+    {
+      "page": "^LearnerScreen$",
+      "what": "ما أضافه هذا المكتب|Added by this office",
+      "why": "The heading stands only where this office added something. Where it did not, the last piece says so in one sentence."
+    },
+    {
+      "page": "^LearnerScreen$",
+      "what": "^(الاختبارات السابقة|لا اختبار بعد\\.|Earlier tests|No test yet\\.)$",
+      "why": "An employee that was never tested has no list of earlier tests; that it was never tested stands beside its face."
+    },
+    {
+      "page": "^LearnerScreen$",
+      "what": "ولم يُجرَّب أي منها بعد|none tried yet",
+      "why": "That none was tried is said once beside the ring and drawn in the ring of every skill; the row keeps the name and the figure."
+    },
+    {
+      "page": "^LearnerScreen$",
+      "what": "^(لم يُجرَّب بعد|Not tried yet)$",
+      "why": "An exercise nobody tried has an empty ring before it, and the sentence beside the face says that none was."
+    },
+    {
+      "page": "^LearnerScreen$",
+      "what": "^\"(ما يجب أن يأتي|What has to come)\"",
+      "why": "What has to come opens under the exercise that is pressed; the ones that are not pressed do not carry the words."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^(أسئلة لهذا المكتب|Questions of this office|أوراق وتمارين يجمعها|Papers and exercises that belong together)",
+      "why": "What the page is for is seen from the question and its answer; the sentence comes where nothing was set yet."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^(مستخدم|In use)$",
+      "why": "In use is the usual state of an exercise and has no word; a draft, one that waits and one that ended say so."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^\"(الجواب الصحيح|The right answer)\" \\(button\\)$",
+      "why": "The right answer of the exercise that waits stands open on the signal beside its approval; that of every other opens with its row."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^\"(إجراءات|Actions)\"",
+      "why": "What can be done with an exercise stands in its opened row as buttons; only the one that waits has further acts behind a press."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^700 \"",
+      "why": "The figure is the right answer itself now, large on the signal under the sentence of what is looked at."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^(يُباع بسعر|sells for|Sold for|It sells)",
+      "why": "The books of the invented company say the price at the end of the line of each product and its cost under the name."
+    },
+    {
+      "page": "^FeedbackScreen$",
+      "what": "^(ما يقوله الناس عن النتائج|What people say of results)",
+      "why": "The remark that leads shows in its own words what the page holds."
+    },
+    {
+      "page": "^FeedbackScreen$",
+      "what": "^(موظف ذكاء اصطناعي، |AI employee, )",
+      "why": "The role stands under the name on the remark that leads and in the opened row of each other one; that it is an AI employee is on its own page."
+    },
+    {
+      "page": "^FeedbackScreen$",
+      "what": "^(مبيعات الشهر الماضي حسب المنتج|Sales of the last month by product)$",
+      "why": "Which result a remark is about stands in its row once it is opened."
+    },
+    {
+      "page": "^FeedbackScreen$",
+      "what": "^\"(الرد عليها|Answer it)\" \\(button\\)$|^\"(هل هي صحيحة؟|ماذا يُصنع منها؟|Is it right\\?|What is to be made of it\\?)",
+      "why": "The question is asked on the page, on the signal beside the remark, with yes and no as two buttons and what each leads to; the sheet goes on from that answer with every choice in sight."
+    },
+    {
+      "page": "^FeedbackScreen$",
+      "what": "(ردّ عليها Owner في|Answered by Owner on)\"|^\"(فتح النتيجة|Open the result)\"",
+      "why": "Who answered, when, and the way to the result stand in the row of the remark once it is opened."
+    },
+    {
+      "page": "^LessonsScreen$",
+      "what": "^(ما نُصح به، وما كان متوقعاً|What was advised, what was expected)",
+      "why": "The lesson that leads shows what was expected and what came as two bars; no sentence has to announce it."
+    },
+    {
+      "page": "^LessonsScreen$",
+      "what": "^\"(تجربة التوصيل المسائي|عرض الخريف على الضمادات|Reminding by telephone)[^\"]*\" (\\(button\\)|is \")",
+      "why": "The lesson that was measured leads, the one this reader can move on stands on the signal, and the others are rows; each is opened by its name."
+    },
+    {
+      "page": "^LessonsScreen$",
+      "what": "^POST /workforce/offices/1/views",
+      "why": "The form of the kept views is one for all pages and sends the name of the page it stands on; the tour writes each form once."
+    },
+    {
+      "page": "^LessonScreen$",
+      "what": "^\"(بانتظار الاعتماد ينتظر|Waiting for approval It waits)",
+      "why": "The box was a button as a whole. Its sentence stands in the piece that grips into the figures, and the way to the approval is a button of its own under it."
+    },
+    {
+      "page": "^workforce/academy/PapersScreen$",
+      "what": "^(2026-12-14 \"|تُستخدم من #|In use from #)",
+      "why": "From what day a paper is used stands on its page, over its acts; the row says only a day that is still to come or an end."
+    },
+    {
+      "page": "^workforce/academy/PapersScreen$",
+      "what": "^(إجراءات وسياسات|Procedures, policies)",
+      "why": "The sheets and the sentence on the signal say how a paper comes into use; the whole of it stands where there is no paper yet."
+    },
+    {
+      "page": "^workforce/academy/PapersScreen$",
+      "what": "^1 \"[^\"]*(الإصدار|Version)\" stands",
+      "why": "The first version is the usual one and is not counted in a row; a later one is, and the page of the paper says the number always."
+    },
+    {
+      "page": "^workforce/academy/PapersScreen$",
+      "what": "^\"(كيف نكتب لعميل متأخر|جرد المستودع خطوة|الحد الأدنى لطلبات|Notes of a supplier|Discounts of the summer)[^\"]*\" (\\(button\\)|is \")",
+      "why": "The paper that waits stands by its name on the signal with its press; the others are rows without the number of a first version and without the usual state, their sheet coloured as far as they are."
+    },
+    {
+      "page": "^workforce/academy/PapersScreen$",
+      "what": "^\"(النوع |Kind )?(إجراء|سياسة|كتالوج|معيار|مثال|Procedure|Policy|Catalogue|Standard|Example)\" (\\(button\\)|is \")",
+      "why": "The kinds and states are the choices of the two picks over the list."
+    },
+    {
+      "page": "^workforce/academy/PaperScreen$",
+      "what": "^\"(عن هذه الورقة|About this paper)",
+      "why": "The facts are a piece to be read; no press lies on the whole of it."
+    },
+    {
+      "page": "^workforce/academy/PaperScreen$",
+      "what": "^(أضافها|قرأها|وافق عليها|Added by|Read by|Approved by)$",
+      "why": "Who added, confirmed and approved the paper are the three steps of its way, each with its day and its name."
+    },
+    {
+      "page": "^workforce/academy/PaperScreen$",
+      "what": "^(اختيار التاريخ|Select date)$|^\"(الإلغاء|حسنًا|Cancel|OK)\" \\(button\\)$",
+      "why": "A day is chosen on the wheel of the app, which has its own buttons, and no longer in the calendar of the system."
+    },
+    {
+      "page": "^workforce/academy/PaperScreen$",
+      "what": "^2026-12-14 \"",
+      "why": "From what day it is used is said once, over its acts, and its way says the day of each step."
+    },
+    {
+      "page": "^TrialScreen$",
+      "what": "^0 \"|^(خطأ: #|لم يُجرَ: #|Wrong: #|Not run: #)",
+      "why": "The columns say it: what was wrong hangs under the line. A count of nought is not written; one that is not nought stands beside the figure."
+    },
+    {
+      "page": "^TrialScreen$",
+      "what": "^(يستخدم|ليس بعد|May use|Not yet)$",
+      "why": "The headings are now what it may use now and what is still missing, over the same names."
+    },
+    {
+      "page": "^TrialScreen$",
+      "what": "(تمريناً كانت صحيحة|exercises were right)",
+      "why": "How many were right is the figure that leads, and stands again on the button that shows all of them."
+    },
+    {
+      "page": "^TrialScreen$",
+      "what": "[،,] (صحيح|خطأ|right|Right|wrong|Wrong)( \\(|\"|$)",
+      "why": "An exercise stands under what was right or under what was not, so its row does not say it again; it says how many of its points came as expected."
+    },
+    {
+      "page": "^TrialScreen$",
+      "what": "^(المتوقع|Expected)$|^\\S+( KWD)? \"(ما جاء|Got|Expected|المتوقع)\"",
+      "why": "A point that came as expected is said once with a tick; expected and came stand beside each other only where they differ."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^(جاهزة|Ready)$|^(68|2|0|3) \"|^\"(الكل|جاهزة|ينقصها شيء|غير مسموحة لك|غير مشغّلة|All|Ready|Something is missing|Not allowed to you|Not on)",
+      "why": "How many can be used leads the page; the other states and their counts are the choices of the first pick over the list. A row says its state only where it is not ready."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "(من يملكها|Who has it)",
+      "why": "How many have a skill stands at the end of its row and in the height of its book; an outline is a skill nobody has."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^(تترك|Leaves behind)|(تترك: |Leaves behind: |Looked at by: |ينظر في النتيجة)",
+      "why": "That a skill only reads and costs nothing holds for nearly all and is said once over the list; what a skill leaves behind, costs or who looks at it stands in a row only where it is another."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^(ما يستطيع موظفو الذكاء|What AI employees can do)",
+      "why": "What holds for every skill is said once over the list."
+    },
+    {
+      "page": "^SkillReviewsScreen$",
+      "what": "^(المهارة التي تحضّر|A skill that prepares)",
+      "why": "Why a skill waits is seen from its terms, which lie open in full over the tick."
+    },
+    {
+      "page": "^SkillReviewsScreen$",
+      "what": "^(تنتظر المراجعة|Waits for review)",
+      "why": "All on this page wait for a review; the heading says it once."
+    },
+    {
+      "page": "^SkillReviewsScreen$",
+      "what": "^\"(اقرأها|Read it|أغلق|Close)[^\"]*\"",
+      "why": "One skill lies open to be read, and the others are opened by their names; none has to be closed."
+    },
+    {
+      "page": "^AcademyScreen$",
+      "what": "^\\d+ \"(موظفاً لم يُختبروا قط|employees were never tested|أوراق تنتظر|papers wait|remarks on results|المستخدم الآن من الأوراق|In use now)",
+      "why": "The figure stands in front of its row or beside the name of its wall, and no longer in the middle of a sentence."
+    },
+    {
+      "page": "^AcademyScreen$",
+      "what": "^the link to /workforce/academy/PapersScreen",
+      "why": "The row says the figure first and then what the papers wait for; it leads to the same list."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^connected$",
+      "why": "The code of a shelf was printed for its name. The shelf is called by its words now."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^(متابعة الشحنات|ما طُلب ولم يصل|تقييم شركات التوصيل|كم تستغرق كل شركة|النظر في الخدمات التقنية|كيف تعمل خدماتنا|تتبّع مسار العمل|الطريق الذي يسلكه العمل|فحص المصادر|حال كل نظام مرتبط|مصدر رقم|القاعدة التي يقوم عليها رقم|وزن التحسينات|أي التحسينات مفتوح|ما وعد به العقد|مقابلة ما تُحقق منه|تجربة تغيير|ما الذي سيترتب لو|البحث عن المفقود|ما لم يُفوتر أو لم يُحصَّل)",
+      "why": "Each shelf shows its first four skills. The rest of it, these among them, comes with the button that shows all of the shelf, or when the shelf itself is pressed in the drawing."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^\"(ابحث عن مهارة|Look for a skill|Find a skill|Search for a skill)",
+      "why": "The search is the first pick over the list and opens the field."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^\"[^\"]*(تترك|Leaves behind)?[^\"]*…\" is \"",
+      "why": "The row has the name, what the skill does and how many have it; what is usual is no longer part of what it is called."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^/SkillScreen$",
+      "why": "The tour opened a second skill from the first one in the release before; the way to what can be used instead of a skill stands where one is missing something."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "\"(استُخدمت|من يملكها هنا|المدة|عرض الكل|It was used|Who has it here|Time taken|Took|Duration|Show all|Used)|^(استُخدمت|من: |المدة|اكتمل|عرض أقل|By: |Done|Took|Time|It was used|Used by|Show less)",
+      "why": "The tour opens the first skill of the library, which was one in use and is now the first that waits for a review. The page of the other shows the same as before: who used it lately, when and how long it took, the first five and the rest under one button. That it was done is the usual end and has no word."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^(مبيعات الشركة ومصروفاتها|صافي المبيعات المفوترة|الفترة، شركة واحدة|فحوص آلية|عرض المالية|عرض الأرقام المالية|يجب أن يتوفر|دفاتر الشركة|المالية والاستراتيجية|يستخدمها الموظف)",
+      "why": "The tour opens the first skill of the library, which was one in use and is now the first that waits for a review. The page of the other shows the same as before: what it is for, what it takes and gives as threads, and its terms, the rights it asks for and what has to be there among them."
+    },
+    {
+      "page": "^(SkillsScreen|SkillScreen|SkillReviewsScreen)$",
+      "what": "^\"?(AI employees|Studio|My assistant|Colleagues|Templates|Skills|موظفو الذكاء الاصطناعي|الزملاء|القوالب|المهارات|الاستوديو|استوديو|مساعدي|مكتبي)\"?( \\(button\\)| is |$)",
+      "why": "The tabs of the workforce became one button over the page that says which of them is open; all of them stand in the sheet it opens."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^\"ABC classes Which few p|^\"Business signals What s|^\"Companies side by side |^\"Comparison of AI models|^\"Competitors and prices |^\"Coverage of Odoo How fr|^\"Data quality Records th|^\"Decision analysis A dec|^\"Draft of a decision Put|^\"Draft of an opportunity|^\"Find evidence Finds wha|^\"Market research What th|^\"Opportunity analysis Op|^\"Orders and delivery Ord|^\"Profitability Gross and|^\"Public social channels |^\"Read a document Lists t|^\"Reputation Where the co|^\"Research on products an|^\"طلب اجتماع يطلب من الشخ|^Ask for a meeting|^Ask for approval|^Asks the person it works f|^Asks the person who may ap|^Check the sources|^Holds what was verified in|^How each connected system |^How long each carrier take|^How our services run, what|^Judge the carriers|^Look at a service|^Look at the consignments|^Look for what is lost|^Message inside the office|^Notice inside the platform|^Open a task|^Proposes that something is|^Puts a task on the one tas|^Reads the result of a coll|^Review of results|^Schedule work|^Tells people of the office|^The rule behind one figure|^The way work really takes |^Trace a process|^Try out a change|^Weigh the improvements|^What a contract promised|^What was not billed, not c|^What was ordered and has n|^What would follow if a bud|^Where a figure comes from|^Which improvements are ope|^Writes to a colleague in t|^أي نموذج يكفي لأي نوع من ا|^إشارات العمل|^إشعار داخل المنصة|^إيجاد الأدلة|^السجلات الناقصة أو المتعار|^تحليل القرارات|^تغطية أودو|^جدولة العمل|^جودة البيانات|^حداثة بيانات أودو، وما قُر|^رسالة داخل المكتب|^طلب اجتماع|^طلب اعتماد|^فتح مهمة|^قرار على اللوحة بخياراته و|^ما يلفت النظر في العمل الآ|^مراجعة النتائج|^مسودة خطة|^مسودة قرار|^مقارنة نماذج الذكاء الاصطن|^يجد ما سجله المركز الاسترا|^يحول رغبة فيها رقم إلى مسو|^يخبر أشخاصا في المكتب بما |^يضع سؤالا أمام أصحاب القرا|^يضع مهمة على لوحة المهام ا|^يطلب الاعتماد ممن يملكه، و|^يطلب من الشخص الذي يعمل له|^يعرض مستندات المركز القانو|^يقترح تكرار عمل كل يوم أو |^يقرأ نتيجة زميل وفق قائمة |^يكتب إلى زميل في المكتب، و",
+      "why": "Each shelf shows its first four skills, by name, what each does and how many have it. The rest of a shelf, these among them, comes with the button that shows all of it, or when the shelf itself is pressed in the drawing."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^What the AI employees can do",
+      "why": "What holds for every skill is said once over the list."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^GET /workforce/(offices/1|center)/skills/financial_analysis",
+      "why": "The tour opens the first skill of the library, which was financial analysis and is now the first that waits for a review. The page of financial analysis shows the same: it is read from the same two addresses when it is opened by its row."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^(التحليل المالي|Financial analysis)$|^(فُحصت في|Checked on)",
+      "why": "The tour opens the first skill of the library, which was financial analysis and is now the first that waits for a review. The page of financial analysis shows the same: its name over the page, and with its version when it was checked."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "(خالد|جابر|ريم|طارق|Khalid|Jaber|Reem|Tariq)[^\\\"]*(موظف ذكاء اصطناعي|AI employee)",
+      "why": "The tour opens the first skill of the library, which was financial analysis and is now the first that waits for a review. The page of financial analysis shows the same: its four employees as rows by name and role, each the way to the page of the employee."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^(Sales, expenses, profit and cash|Net invoiced sales|Period, One company|Automatic checks|View finance|Has to be there|Books of the company|Finance and Strategy|An employee who has it uses it|Used # times)",
+      "why": "The tour opens the first skill of the library, which was financial analysis and is now the first that waits for a review. The page of financial analysis shows the same: what it is for, the threads of what it takes and gives, its terms, and how often it was used."
+    }
+  ]
+}
