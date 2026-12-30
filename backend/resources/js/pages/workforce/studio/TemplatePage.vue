@@ -102,7 +102,7 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
 .begun :is(h2, p) { margin: 0; line-height: var(--leading-body); }
 .begun h2 { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .begun p { font-size: var(--type-1); color: var(--text-2); }
-.quiet { grid-column: 1 / -1; margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.quiet { grid-column: 1 / -1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (max-width: 1100px) { .template { grid-template-columns: minmax(0, 1fr); }
     /* What somebody would get out of it stands before the paper, how it stands here and its versions after it. */
     .template__beside { display: contents; } .template__steps { order: 2; } .template__beside > :first-child { order: 1; } .template__beside > :not(:first-child) { order: 3; }
