@@ -181,8 +181,8 @@
       "by": "ms0",
       "on": "2026-12-30",
       "question": "Which questions the board heard are not settled, and where did each of the others end?",
-      "leads": "The questions by the stage they stand at now on black, each stage a row of lights that opens on its questions, and gripping into it on lime the unsettled one with the nearest day.",
-      "why": "The page opened on a sentence and a list of cards with six lines each whose chip said Heard on every one. What tells them apart is where the question stands, so that leads and lights each row; when and by whom it was called is one line."
+      "leads": "How many questions the board has heard, large on black over one piece for each in the hue of where it stands now; gripping into it on lime the unsettled one with the nearest day.",
+      "why": "The page opened on a sentence and a list of cards with six lines each whose chip said Heard on every one. What tells them apart is where the question stands: the questions are one band of pieces, a stage under it opens on its questions by name in the same place, and when and by whom a meeting was called is one line of its row."
     },
     "seen": {
       "by": "ms0",
@@ -365,7 +365,7 @@
       "on": "2026-12-30",
       "question": "What presses in this company now, and what do I decide first?",
       "leads": "How many matters want an act, over four piles by how they stand; the first of what waits grips in on lime",
-      "why": "The matters stood under four questions of the centre, three of each in sight, under a field of 128 amber dots. They are one drawing of piles now: a press on a pile shows its matters, each with the question it answers. How much waits went onto the lime beside its first matter. Several companies are lanes over their answers. On a tablet what leads and waits stands beside the rest."
+      "why": "The matters stood under four questions of the centre, three of each in sight, under a field of 128 amber dots. They are one drawing of piles now: a press on a pile shows all its matters under the questions they answer, each question said once, and how much is known stands beside its day. How much waits went onto the lime beside its first matter. Several companies are lanes over their answers. On a tablet what leads and waits stands beside the rest."
     },
     "seen": {
       "by": "ms0",
@@ -771,6 +771,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:LargeSentence": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "A sentence of the server that is set large on lime or black grows by a quarter at most under large letters, so that its address does not break and the act under it stays in the window."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:LessonRows": {
     "rethought": {
       "by": "ms0",
@@ -1083,7 +1094,9 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-30",
-      "why": "The words of a model and the three kinds of file are wanted seldom: they lie behind one round button beside following up, each with its sign."
+      "why": "The words of a model and the three kinds of file are wanted seldom: they lie behind one round button beside following up, each with its sign.",
+      "question": "What else can I make of this brief?",
+      "leads": "Following it up, then the words of a model and the kinds of file, each with its sign"
     },
     "seen": {
       "by": "ms0",
@@ -1112,11 +1125,26 @@
       "on": "2026-12-30"
     }
   },
+  "phonesheet:strategy.phone.room.unsettled": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Which of the questions the board heard still want a decision, and by when?",
+      "leads": "The question with the nearest day, with where it stands as its light",
+      "why": "All unsettled questions stand in one sheet behind the edge under the first one, nearest day first, so that the list of all meetings is not searched for them."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonesheet:write.on": {
     "rethought": {
       "by": "ms0",
       "on": "2026-12-30",
-      "why": "The day the brief is as of, asked only by whoever wants another than today, on the wheel of days of the app."
+      "why": "The day the brief is as of, asked only by whoever wants another than today, on the wheel of days of the app.",
+      "question": "As of which day shall the brief be written?",
+      "leads": "The wheel of days on today, the latest day there is"
     },
     "seen": {
       "by": "ms0",
@@ -1127,7 +1155,9 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-30",
-      "why": "The five kinds are rows and the press on one has it written; the day it is as of stands over them as today and is changed there."
+      "why": "The five kinds are rows and the press on one has it written; the day it is as of stands over them as today and is changed there.",
+      "question": "Which brief shall be written now, and of which day?",
+      "leads": "The day it is as of, and under it the kinds as rows"
     },
     "seen": {
       "by": "ms0",
