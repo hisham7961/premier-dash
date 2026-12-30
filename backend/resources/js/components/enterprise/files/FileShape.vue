@@ -101,7 +101,7 @@ const facts = computed(() => {
 
     return [
         { key: 'about', label: its('about'), value: source?.name }, { key: 'format', label: its('format'), value: format && named(format) },
-        { key: 'brought', label: its('brought'), value: looked && inOneLine([looked.by, formatDateTime(looked.at, locale.value)], locale.value) },
+        { key: 'brought', label: its('brought'), value: looked && inOneLine([looked.by, formatDateTime(looked.at, locale.value)], locale.value), sentence: true },
     ];
 });
 

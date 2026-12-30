@@ -8,6 +8,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "A bar of ten rows that fit and two refused leads what one page brought; then the rows as they would stand, the refused ones with their reason, and words nobody gave a meaning. On an account it says that the answer was not kept."
     }
   },
   "part:enterprise/hub/DayField": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "Lanes and days carry the events of a source and the messages of a provider alike. Only days on which something came have a column, the first of a month has room for its name, and what the list no longer holds pales without leaving."
     }
   },
   "part:marks/Fan": {
@@ -30,6 +40,11 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn2",
+      "on": "2026-12-30",
+      "words": "One point opens into as many threads as there are questions or kinds, each ending at its name; five and three were both calm, and it turns with the language."
     }
   }
 }

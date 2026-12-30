@@ -27,7 +27,7 @@ const TAKES = {
     Sparkline: ['values', 'width', 'height', 'colour', 'label'],
     StepGraph: ['columns', 'edges', 'label'],
     'enterprise/CourseChart': ['steps', 'every', 'lines', 'marks', 'band', 'begins', 'label', 'height'],
-    'strategy/ScatterPlot': ['points', 'across', 'up', 'groups', 'extra', 'label', 'height'],
+    'strategy/ScatterPlot': ['points', 'across', 'up', 'groups', 'extra', 'label', 'height', 'named'],
 };
 
 test('each takes what it took, and is drawn by the kit', async () => {

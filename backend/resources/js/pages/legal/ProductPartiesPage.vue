@@ -154,10 +154,6 @@ const placeOf = (thing) => (thing.withheld || !thing.country_code ? null : count
 
 <template>
   <LegalPage :title="t('legal.products.tabs.parties')" :subtitle="t('legal.products.parties.subtitle')">
-    <template v-if="mayWrite" #actions>
-      <UiButton :variant="bare.length > 0 ? 'secondary' : 'primary'" :loading="opening === 'party'" @click="addParty">{{ said('add') }}</UiButton>
-    </template>
-
     <ProductTabs>
       <FilterBar v-if="!meta.names_withheld && (parties.length > 0 || query.search)">
         <SearchField id="parties-search" :model-value="query.search" :label="t('app.search')" :placeholder="said('search')" @update:model-value="setFilter('search', $event)" />
@@ -167,7 +163,7 @@ const placeOf = (thing) => (thing.withheld || !thing.country_code ? null : count
     <ResourceState :resource="list">
       <template #coming="{ state, closed }"><PageComing :state="state" :told="closed" form="step" @retry="list.load()" /></template>
       <NothingYet v-if="parties.length === 0" :text="said(query.search ? 'noneFound' : 'none')">
-        <UiButton v-if="mayWrite && !query.search" variant="primary" :loading="opening === 'party'" @click="addParty">{{ said('add') }}</UiButton>
+        <UiButton v-if="mayWrite" :variant="query.search ? 'secondary' : 'primary'" :loading="opening === 'party'" @click="addParty">{{ said('add') }}</UiButton>
       </NothingYet>
       <template v-else>
         <LeadArea v-if="sites.length > 0" form="step" stacked :label="said('certificates')" :metric="counted(inForce)" kind="count" :facts="facts">
@@ -188,6 +184,7 @@ const placeOf = (thing) => (thing.withheld || !thing.country_code ? null : count
         </LeadArea>
 
         <Tile :title="said('listed')" :period="formatNumber(meta.total ?? parties.length, { locale })" :wide="12">
+          <template v-if="mayWrite" #acts><UiButton size="sm" :loading="opening === 'party'" @click="addParty">{{ said('add') }}</UiButton></template>
           <ul class="parties">
             <li v-for="party in parties" :key="party.id" class="party">
               <div class="party__who">

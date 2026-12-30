@@ -7,7 +7,7 @@ import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import WayMark from './WayMark.vue';
 import { isolateFigures } from '../../figureText.js';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, inOneLine } from '../../../lib/bilingual.js';
 import { missingText, routeText, wayOf } from '../../../lib/crossBorder.js';
 import { periodText } from '../../../lib/records.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -32,7 +32,7 @@ const { t, locale } = useI18n();
           <WayMark v-bind="wayOf(one)" />
           <div>
             <router-link class="kinds__name" :to="{ path: `/legal/cross-border/classes/${one.id}`, query: { entity } }"><bdi>{{ one.title }}</bdi></router-link>
-            <p>{{ isolateFigures(inOneLine([t(`legal.crossBorder.direction.${one.direction}`), missingText(one.missing, { t, locale }) ?? routeText(one.countries, { t, locale })], locale)) }}</p>
+            <p>{{ isolateFigures(inOneLine([t(`legal.crossBorder.direction.${one.direction}`), amidLine(missingText(one.missing, { t, locale })) || routeText(one.countries, { t, locale })], locale)) }}</p>
             <p>{{ isolateFigures(periodText(one, { t, locale })) }}</p>
           </div>
         </li>

@@ -1,5 +1,8 @@
 <script setup>
-/* The form a page has open (`composables/useDialog.js`), what it has to tell, or nothing. */
+/*
+ * The form a page has open (`composables/useDialog.js`), what it has to tell, or nothing. Once it is sent it says that it was
+ * saved, or what the form gives for `said`: `null` where nothing was kept, because the page only read, tried or compared.
+ */
 import ActForm from './ActForm.vue';
 import UiButton from '../UiButton.vue';
 import UiModal from '../UiModal.vue';
@@ -23,7 +26,7 @@ const { t } = useI18n();
     :fields="spec?.fields"
     :held="spec?.held"
     :send="spec?.send ?? (() => null)"
-    :said="spec?.said ?? t('app.saved')"
+    :said="spec?.said === undefined ? t('app.saved') : spec.said"
     @close="close"
     @done="done"
   />

@@ -66,6 +66,7 @@ test('where the law works a tax out in another currency the recorded figure is s
     const dirhams = (value) => ({ ...estimate(value), currency: 'AED', decimals: 2 });
     const text = await read(COMPARE, beside([book({ tax: { key: 'vat', label: 'Value added tax', label_ar: 'ضريبة القيمة المضافة', currency: 'AED' }, measures: [measure('net', 'Liability for the period', { restated: dirhams('540.25'), modelled: dirhams('600.00'), difference: dirhams('59.75') })] })]));
 
+    assert.match(text, /In the books\s*540\.25\s*AED\s*Estimate\s+By the approved rules\s*600\.00\s*AED/, 'the two are drawn beside each other in the currency of the law');
     assert.match(text, /In the books\s+45\.000\s*KWD\s+In AED\s+540\.25\s*AED/);
     assert.doesNotMatch(await read(COMPARE, beside([book()])), /In KWD/);
 });

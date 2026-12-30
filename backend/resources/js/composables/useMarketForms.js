@@ -179,7 +179,7 @@ export function useMarketForms(choices) {
         held: { answer: check.answer.value, note: check.note, valid_until: check.valid_until, evidence_id: check.paper?.id ?? null },
         send: ({ evidence_id: evidence, ...body }) => send({ ...body, ...(evidence ? { evidence_id: Number(evidence) } : {}) }),
         fields: [
-            { key: 'answer', type: 'choice', label: word('answer'), required: true, options: choices.options('answers') },
+            { key: 'answer', type: 'choice', cards: true, label: word('answer'), required: true, options: choices.options('answers') },
             paper({ required: check.needs_a_paper, when: ({ answer }) => answer === 'yes', options: check.paper ? [{ value: check.paper.id, label: evidenceOption(check.paper, locale.value).label }] : [] }),
             { key: 'valid_until', type: 'date', label: word('validUntil'), hint: word('validUntilHint'), when: ({ answer }) => answer === 'yes' },
             { key: 'note', type: 'long', label: word('note') },

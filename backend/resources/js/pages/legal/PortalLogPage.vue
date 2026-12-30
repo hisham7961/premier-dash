@@ -108,7 +108,7 @@ const show = (day) => document.getElementById(`day-${day}`)?.scrollIntoView({ bl
 .line { padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--hue); }
 .line .line__says { font-size: var(--type-2); color: var(--text); }
 .line__who, .line__times summary { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
-.line__times summary { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); cursor: pointer; }
+.line__times summary { align-items: center; column-gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); cursor: pointer; }
 .line__times summary span { font-weight: var(--weight-name); color: var(--text); }
 @media (min-width: 900px) {
     .lead { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: start; }

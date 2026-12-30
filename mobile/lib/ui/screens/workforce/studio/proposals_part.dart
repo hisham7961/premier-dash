@@ -9,8 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
@@ -21,6 +20,7 @@ import '../parts/amounts.dart' show levelTold;
 import '../parts/asking.dart';
 import '../parts/moments.dart' show dayOf;
 import '../parts/who.dart';
+import '../academy/academy_words.dart' show Quiet;
 import 'step_asks.dart';
 import 'studio_parts.dart';
 
@@ -54,18 +54,22 @@ class ProposalsPart extends StatelessWidget {
         final aside = rowsOf(now['put_aside']);
         final more = (now['more'] as num? ?? 0).toInt();
 
-        return RowsCard(
+        return RowPanel(
           title: word('title'),
-          note: word('asOf', {'when': dayOf(context, now['as_of'])}),
-          empty: word('none'),
-          rows: [for (final one in proposals) _proposal(context, one)],
-          foot: [
-            if (more > 0) QuietLine(strings.plural('workforce.studio.proposals.more', more)),
+          about: word('asOf', {'when': dayOf(context, now['as_of'])}),
+          foot: more > 0 ? Quiet(strings.plural('workforce.studio.proposals.more', more)) : null,
+          children: [
+            if (proposals.isEmpty) Blank(title: word('none'), room: Room.row),
+            ShortList([
+              for (final one in proposals) _proposal(context, one, asOf: now['as_of']),
+            ], first: 4),
             if (aside.isNotEmpty)
-              Folded(
-                title: strings.plural('workforce.studio.proposals.putAside', aside.length),
-                flush: true,
-                children: [for (final one in aside) _aside(context, one)],
+              FoldRow(
+                name: strings.plural('workforce.studio.proposals.putAside', aside.length),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final one in aside) _aside(context, one)],
+                ),
               ),
           ],
         );
@@ -73,7 +77,8 @@ class ProposalsPart extends StatelessWidget {
     );
   }
 
-  Widget _proposal(BuildContext context, Json one) {
+  /// What it is about in one row, and why, at what cost and what can be done about it under it.
+  Widget _proposal(BuildContext context, Json one, {Object? asOf}) {
     final strings = Strings.of(context);
     String word(String key, [Map<String, Object?>? args]) =>
         studioSay(strings, 'proposals.$key', args);
@@ -96,68 +101,83 @@ class ProposalsPart extends StatelessWidget {
     VoidCallback? to(String link) => wayTo(context, link, auth: auth, filters: filters);
     final beginsWith = listOfActs(one).contains('begin') ? to('$begin') : null;
 
-    return RowTile(
-      title: title,
-      lines: [if (kind == 'appoint') ownWords(strings, one['role'], 'about')],
-      acts: [
-        if (listOfActs(one).contains('renew'))
-          askAct(
-            word('renew'),
-            title: word('renewTitle', {'who': listed(context, one['employees'])}),
-            body: word('renewBody'),
-            asks: () async =>
-                (_) => const <FormAsk>[],
-            send: (_) => studio.renew('${one['key']}'),
-            done: word('isRenewed'),
-          ),
-        if (listOfActs(one).contains('put_aside'))
-          askAct(
-            word('aside'),
-            title: word('asideTitle', {'what': title}),
-            body: word('asideBody'),
-            asks: () async =>
-                (_) => [noteAsk('because', word('because'))],
-            send: (answers) => studio.putAside('${one['key']}', '${answers['because']}'),
-            done: word('isAside'),
-          ),
-      ],
-      children: [
-        for (final why in rowsOf(one['reasons']))
-          MarkedLine(
-            Signs.goOn,
-            '${ownWords(strings, why)}. ${word('counted', {'when': dayOf(context, why['as_of'])})}',
-          ),
-        ?factOr(word('skills'), listed(context, one['skills'])),
-        if (one['level'] != null)
-          FactRow(word('level'), value: levelTold(strings, one['level'], isShort: true)),
-        ?factOr(word('risk'), ownWords(strings, one['risk'])),
-        FactRow(
-          word('cost'),
-          child: cost['state'] == 'estimated'
-              ? Wrap(
-                  spacing: 6,
-                  children: [
-                    Text(word('usual')),
-                    MoneyText('${cost['usual']}', currency: cost['currency'] as String?),
-                    Text(word('most')),
-                    MoneyText('${cost['most']}', currency: cost['currency'] as String?),
-                  ],
-                )
-              : ProseText(ownWords(strings, cost, 'said') ?? ''),
+    final (helped, skills) = (rowsOf(one['employees']), rowsOf(one['skills']));
+    final acts = <PageAct>[
+      if (beginsWith != null) PageAct.taking(word('begin'), (_) async => beginsWith()),
+      if (listOfActs(one).contains('renew'))
+        askAct(
+          word('renew'),
+          title: word('renewTitle', {'who': listed(context, one['employees'])}),
+          body: word('renewBody'),
+          asks: () async =>
+              (_) => const <FormAsk>[],
+          send: (_) => studio.renew('${one['key']}'),
+          done: word('isRenewed'),
         ),
-        ?factOr(word('here'), listed(context, here)),
-        ?factOr(word('shared'), listed(context, instead['shared'])),
-        LinksBeside([
-          if (beginsWith != null) LinkLine(word('begin'), beginsWith),
-          // Whoever is here already, and whom a proposal would help, are opened by name.
-          for (final who in {
-            for (final one in [if (kind != 'appoint') ...rowsOf(one['employees']), ...here])
-              one['id']: one,
-          }.values)
-            if (to('/workforce/employees/${who['id']}?office=$office') case final open?)
-              LinkLine(word('openWho', {'name': isolated(ownWords(strings, who) ?? '')}), open),
-        ]),
-      ],
+      if (listOfActs(one).contains('put_aside'))
+        askAct(
+          word('aside'),
+          title: word('asideTitle', {'what': title}),
+          body: word('asideBody'),
+          asks: () async =>
+              (_) => [noteAsk('because', word('because'))],
+          send: (answers) => studio.putAside('${one['key']}', '${answers['because']}'),
+          done: word('isAside'),
+        ),
+    ];
+    final about = kind == 'appoint'
+        ? ownWords(strings, one['role'], 'about')
+        : skills.isEmpty
+        ? ownWords(strings, one['kind'])
+        : listed(context, skills);
+
+    return FoldRow(
+      lead: helped.isEmpty
+          ? const SignMark(Signs.add)
+          : WhoFace(Somebody.from({...helped.first, 'being': 'ai'})!, size: 38, isMarked: false),
+      name: title,
+      about: about,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          for (final why in rowsOf(one['reasons']))
+            ProseText(
+              '${(ownWords(strings, why) ?? '').replaceFirst(RegExp(r'\.$'), '')}.'
+              // The day all of them were counted on stands over the rows.
+              '${why['as_of'] == asOf ? '' : ' ${word('counted', {'when': dayOf(context, why['as_of'])})}.'}',
+            ),
+          Pairs([
+            // Of somebody who is here already they stand under the name.
+            if (kind == 'appoint' && skills.isNotEmpty) (word('skills'), listed(context, skills)),
+            if (one['level'] != null)
+              (word('level'), levelTold(strings, one['level'], isShort: true)),
+            if (ownWords(strings, one['risk']) case final risk?) (word('risk'), risk),
+            (
+              word('cost'),
+              cost['state'] == 'estimated'
+                  ? beside(strings, [
+                      for (final key in const ['usual', 'most'])
+                        '${word(key)} ${isolated('${cost[key]} ${cost['currency'] ?? ''}'.trim())}',
+                    ])
+                  : ownWords(strings, cost, 'said') ?? '',
+            ),
+            if (here.isNotEmpty) (word('here'), listed(context, here)),
+            if (rowsOf(instead['shared']).isNotEmpty)
+              (word('shared'), listed(context, instead['shared'])),
+          ]),
+          if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1), firm: false),
+          LinksBeside([
+            // Whoever is here already, and whom a proposal would help, are opened by name.
+            for (final who in {
+              for (final one in [if (kind != 'appoint') ...rowsOf(one['employees']), ...here])
+                one['id']: one,
+            }.values)
+              if (to('/workforce/employees/${who['id']}?office=$office') case final open?)
+                LinkLine(word('openWho', {'name': isolated(ownWords(strings, who) ?? '')}), open),
+          ]),
+        ],
+      ),
     );
   }
 
@@ -203,10 +223,10 @@ class ApproversPart extends StatelessWidget {
       load: studio.approvers,
       rows: 3,
       panel: true,
-      builder: (context, now) => RowsCard(
+      builder: (context, now) => RowPanel(
         title: word('title'),
-        note: word('note'),
-        rows: [
+        about: word('note'),
+        children: [
           for (final field in rowsOf(now['fields']))
             _field(context, field, names: listOfActs(now).contains('name')),
         ],
@@ -221,73 +241,85 @@ class ApproversPart extends StatelessWidget {
     final (called, people) = (ownWords(strings, field) ?? '', rowsOf(field['people']));
     String? nameOf(Json one, String who) => ownWords(strings, one[who]);
 
-    return RowTile(
-      title: called,
-      lines: [if (people.isEmpty) word('nobody')],
-      acts: [
-        if (names)
-          askAct(
-            word('name'),
-            title: word('nameTitle', {'field': called}),
-            body: word('nameBody'),
-            asks: () async {
-              final people = await studio.approverCandidates();
+    final acts = [
+      if (names)
+        askAct(
+          word('name'),
+          title: word('nameTitle', {'field': called}),
+          body: word('nameBody'),
+          asks: () async {
+            final people = await studio.approverCandidates();
 
-              return (_) => [
-                FormAsk.choice('user', word('who'), [
-                  for (final one in people)
-                    ('${one['id']}', isolated(ownWords(strings, one) ?? ''), null),
-                ], required: true),
-                noteAsk('because', word('because')),
-              ];
-            },
-            send: (answers) => studio.nameApprover(
-              '${field['key']}',
-              idOf(answers['user']),
-              '${answers['because']}',
-            ),
-            done: word('isNamed'),
+            return (_) => [
+              FormAsk.choice('user', word('who'), [
+                for (final one in people)
+                  ('${one['id']}', isolated(ownWords(strings, one) ?? ''), null),
+              ], required: true),
+              noteAsk('because', word('because')),
+            ];
+          },
+          send: (answers) => studio.nameApprover(
+            '${field['key']}',
+            idOf(answers['user']),
+            '${answers['because']}',
           ),
-      ],
-      children: [
-        for (final one in people)
-          WhoLine(
-            {...mapOf(one['person']), 'being': 'human'},
-            size: 32,
-            beneath: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
-              children: [
-                ProseText(isolated('${one['because'] ?? ''}')),
-                QuietLine(
-                  word('by', {
-                    'name': nameOf(one, 'named_by') ?? '',
-                    'when': dayOf(context, one['named_at']),
-                  }),
-                ),
-                if (one['can'] == false)
-                  Text(word('cannot'), style: TextStyle(color: PremierColors.of(context).warning)),
-                if (listOfActs(one).contains('end'))
-                  ActBar(
-                    firm: false,
-                    first: askAct(
-                      word('end'),
-                      title: word('endTitle', {
-                        'name': isolated(nameOf(one, 'person') ?? ''),
-                        'field': called,
-                      }),
-                      body: word('endBody'),
-                      danger: true,
-                      asks: () async =>
-                          (_) => const <FormAsk>[],
-                      send: (_) => studio.endApprover(idOf(one['id'])),
-                      done: word('isEnded'),
-                    ),
+          done: word('isNamed'),
+        ),
+    ];
+    if (people.isEmpty && acts.isEmpty) return EntryRow(name: called, about: word('nobody'));
+
+    return FoldRow(
+      name: called,
+      about: people.isEmpty
+          ? word('nobody')
+          : beside(strings, [for (final one in people) nameOf(one, 'person')]),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          for (final one in people)
+            WhoLine(
+              {...mapOf(one['person']), 'being': 'human'},
+              size: 32,
+              beneath: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 2,
+                children: [
+                  ProseText(isolated('${one['because'] ?? ''}')),
+                  QuietLine(
+                    word('by', {
+                      'name': nameOf(one, 'named_by') ?? '',
+                      'when': dayOf(context, one['named_at']),
+                    }),
                   ),
-              ],
+                  if (one['can'] == false)
+                    Text(
+                      word('cannot'),
+                      style: TextStyle(color: PremierColors.of(context).warning),
+                    ),
+                  if (listOfActs(one).contains('end'))
+                    ActBar(
+                      firm: false,
+                      first: askAct(
+                        word('end'),
+                        title: word('endTitle', {
+                          'name': isolated(nameOf(one, 'person') ?? ''),
+                          'field': called,
+                        }),
+                        body: word('endBody'),
+                        danger: true,
+                        asks: () async =>
+                            (_) => const <FormAsk>[],
+                        send: (_) => studio.endApprover(idOf(one['id'])),
+                        done: word('isEnded'),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-      ],
+          if (acts.isNotEmpty) ActBar(first: acts.first, firm: false),
+        ],
+      ),
     );
   }
 }

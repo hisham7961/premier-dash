@@ -71,6 +71,8 @@ const optionsOf = ({ options }) => (typeof options === 'function' ? options(valu
 const hasNone = (field) => field.type === 'choice' && (optionsOf(field) ?? []).some(({ value }) => value === '' || value === null);
 /** More than this is a list to choose from, not one to tick through. */
 const TICKED = 12;
+/** A card that says more than this about itself is wide enough to be read. */
+const SHORT = 48;
 const isTicked = (field) => field.type === 'several' && optionsOf(field).length <= TICKED;
 /** These are not one box, so what is wrong with them is said beneath the whole. */
 const isGroup = (field) => ['both', 'bothLong', 'rows'].includes(field.type) || Boolean(field.cards) || isTicked(field);
@@ -113,7 +115,7 @@ function tick(field, value, on) {
           :of="field.of"
           :add="field.add"
         />
-        <ChoiceCards v-else-if="field.cards" v-model="values[field.key]" class="fields__wide" :legend="field.label" :required="Boolean(field.required)" :options="optionsOf(field)" />
+        <ChoiceCards v-else-if="field.cards" v-model="values[field.key]" class="fields__wide" :class="{ 'fields__cards': optionsOf(field).some(({ body }) => body?.length > SHORT) }" :legend="field.label" :required="Boolean(field.required)" :options="optionsOf(field)" />
         <fieldset v-else-if="isTicked(field)" class="fields__wide several">
           <legend class="t-label several__label">{{ field.label }} <span v-if="field.required" aria-hidden="true" class="several__required">*</span></legend>
           <div class="several__all">
@@ -208,5 +210,6 @@ function tick(field, value, on) {
     margin-block-start: var(--space-1);
 }
 .several__one { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.fields__cards { --card: 17rem; }
 .several__hint { margin: var(--space-1) 0 0; color: var(--text-3); }
 </style>

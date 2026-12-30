@@ -69,7 +69,7 @@
       "why": "How many of a kind the search found stands beside the name of that kind, as it did. The round found the same number first at another kind."
     },
     {
-      "page": "strategy.partners",
+      "page": "^strategy\\.(?:partners?|incidents?|initiatives?|papers?|markets?|opportunit(?:y|ies)|forecasts|analys[ei]s|remedies|guard|guardian|site)$",
       "what": "^\"(?:العروض المحفوظة|Kept views|Saved views)\" \\(button\\)$",
       "why": "The kept views of the page are the star at the end of the row of its pages, on this page as on every other of the centre."
     },

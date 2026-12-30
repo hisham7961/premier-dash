@@ -43,7 +43,8 @@ export function useAnalysisForms(done) {
     const open = (plans, go, held = {}) => dialog.ask({
         title: word('openTitle'), action: word('open'), said: word('opened'), size: 'lg', after: go, held: { kind: held.kind ?? '', plan_id: held.plan ?? '', by: 'category' },
         fields: [
-            { key: 'kind', type: 'choice', label: word('kind'), required: true, options: choicesFrom(KINDS, (one) => t(`strategy.plans.kinds.${one}.name`)) },
+            // What each kind is for decides which is taken, so it stands beside the name of each.
+            { key: 'kind', type: 'choice', cards: true, label: word('kind'), required: true, options: KINDS.map((value) => ({ value, label: t(`strategy.plans.kinds.${value}.name`), body: t(`strategy.plans.kinds.${value}.for`) })) },
             { key: 'name', type: 'text', wide: true, label: named('name'), required: true },
             ...(plans.length > 0 ? [{ key: 'plan_id', type: 'choice', label: word('forPlan'), options: plans.map(({ id, name }) => ({ value: id, label: name })) }] : []),
             { key: 'countries', type: 'several', label: named('countries'), hint: word('countriesHint'), when: ({ kind }) => ['swot', 'pestle', 'forces'].includes(kind), options: countryOptions(locale.value) },
@@ -105,7 +106,7 @@ export function useAnalysisForms(done) {
         const places = analysis.drawn?.places ?? (kind === 'positioning' ? ['us', 'party'].map((key) => ({ key, name: null })) : []);
 
         return {
-            title: word(one ? 'changeTitle' : 'addTitle', { name: analysis.name }), action: word(one ? 'change' : 'add'), size: 'lg',
+            title: word(one ? 'changeTitle' : 'addTitle', { name: analysis.name }), body: one ? word('changeNote') : null, action: word(one ? 'change' : 'add'), size: 'lg',
             held: { ...projectHeld(one?.says?.project), ...(one?.says ?? {}), has_project: one?.says?.project ? true : null, place: one?.place.value ?? place ?? '', text: one?.text, weight: one?.weight, on: one?.on, evidence_ids: known.map(({ id }) => ({ id })) },
             fields: [
                 ...(places.length > 0 ? [{ key: 'place', type: 'choice', label: word('place'), required: true, options: places.map(({ key, name }) => ({ value: key, label: name ? sentenceOf(name, locale.value) : word(`places.${key}`) })) }] : []),
@@ -113,9 +114,10 @@ export function useAnalysisForms(done) {
                 ...(own[kind]?.(all) ?? []),
                 ...(['swot', 'pestle', 'forces'].includes(kind) ? [{ key: 'weight', type: 'choice', label: word('weight'), options: choicesFrom(LEVELS, (it) => t(`strategy.parts.severity.${it}`)) }] : []),
                 { key: 'on', type: 'date', label: word('on'), hint: word('onHint') },
-                evidenceField(known.map((it) => evidenceOption(it, locale.value))),
+                // What it rests on waits behind one line, but for a share of a market, which is not taken without it.
+                ...[evidenceField(known.map((it) => evidenceOption(it, locale.value))),
                 { key: 'source_name', type: 'text', label: word('sourceName'), hint: word('sourceNameHint') },
-                { key: 'address', type: 'text', label: word('address'), hint: word('addressHint') },
+                { key: 'address', type: 'text', label: word('address'), hint: word('addressHint') }].map((field) => ({ ...field, rest: kind !== 'bcg' })),
             ],
             send: (body) => center.post(`/analyses/${analysis.id}/items`, {
                 language: one?.language ?? locale.value, ...(one ? { instead_of: one.id } : {}), ...pointOf(kind, body, one?.says?.project),
@@ -123,7 +125,7 @@ export function useAnalysisForms(done) {
                 ...(places.length > 0 ? {} : { place: one?.place.value ?? { bcg: 'offer', scenarios: 'case', capital: 'option' }[kind] }),
             }),
         };
-    }, 'point');
+    }, one ? 'change' : 'point');
 
     return { dialog, open, point };
 }

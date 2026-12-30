@@ -55,6 +55,8 @@ const written = computed(() => thinned(props.columns.map(({ name }) => name), wi
 const isRoomy = computed(() => !props.isTime && each.value >= 48);
 /** Where a word is wider than its column, all the names turn: none is broken and none is left out. */
 const isTurned = computed(() => !props.isTime && each.value >= 18 && Math.max(0, ...props.columns.flatMap(({ name }) => String(name).split(/\s+/)).map((word) => wideAs(word, 7))) > each.value - 4);
+/** Over its row in a hand a name takes as many lines as the longest of them needs. */
+const lines = computed(() => Math.max(1, ...props.rows.map(({ name }) => Math.ceil(wideAs(name, 7) / Math.max(1, width.value)))));
 const isMirrored = () => !props.isTime && grid.value !== null && globalThis.getComputedStyle(grid.value).direction === 'rtl';
 const { at: found, on } = usePointer({
     count: () => props.rows.length * wide.value, chosen: at, mirrored: isMirrored, to: (index) => props.to(props.rows[Math.floor(index / wide.value)], props.columns[index % wide.value]),
@@ -75,7 +77,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 
 <template>
   <ChartFrame v-bind="frameOf(props)" :notes="notes" :table="table" :height="rows.length * rowHeight + 60" :state="state === 'ready' && rows.length === 0 ? 'empty' : state">
-    <div class="board__room"><div class="board" :dir="isTime ? 'ltr' : undefined" :style="{ '--wide': wide, '--tall': `${rowHeight}px`, ...toneOf(hue) }">
+    <div class="board__room"><div class="board" :dir="isTime ? 'ltr' : undefined" :style="{ '--wide': wide, '--tall': `${rowHeight}px`, '--lines': lines, ...toneOf(hue) }">
       <p class="board__rows" :dir="direction" aria-hidden="true"><span v-for="row in rows" :key="row.key"><bdi>{{ row.name }}</bdi></span></p>
       <div ref="grid" class="board__field">
         <div v-for="(line, index) in cells" :key="rows[index].key" class="board__line" aria-hidden="true"><template v-if="dots"><i v-for="(cell, place) in line" :key="place" class="spot" :class="[`is-${cell.look}`, { 'is-under': known(cell.value) < 0, 'is-nought': known(cell.value) === 0, 'is-at': index * wide + place === found }]"><b :style="{ '--by': known(cell.value) === null ? '46%' : weight(cell.value) }" /></i></template><template v-else><i v-for="(cell, place) in line" :key="place" :class="['heat', `is-${cell.look}`, { 'is-at': index * wide + place === found, 'is-deep': cell.step > 3 }]" :data-step="cell.step">{{ isWritten && cell.look !== 'unknown' ? cell.text : '' }}</i></template></div>
@@ -121,9 +123,9 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .board__room { container-type: inline-size; }
 /* In a hand every row has its name over it, whole, and the squares have all of the width. A finger still finds a row by its share of the height. */
 @container (max-width: 420px) {
-    .board { grid-template-columns: minmax(0, 1fr); --own: 24px; }
+    .board { grid-template-columns: minmax(0, 1fr); --own: calc(var(--space-2) + var(--lines) * var(--space-4)); }
     .board__rows { grid-area: 1 / 1; z-index: 1; align-self: start; grid-auto-rows: calc(var(--tall) + var(--own)); max-inline-size: none; pointer-events: none; }
-    .board__rows span { align-self: start; padding-block-start: 5px; -webkit-line-clamp: 1; font-size: var(--type-0); }
+    .board__rows span { align-self: start; padding-block-start: 5px; -webkit-line-clamp: none; font-size: var(--type-0); }
     .board__field { grid-area: 1 / 1; }
     .board__line { padding-block-start: var(--own); block-size: calc(var(--tall) + var(--own)); }
     .board__names { grid-column: 1; }

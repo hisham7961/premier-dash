@@ -90,7 +90,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
                 </div>
             </TopBar>
             <!-- In a small window: whose figures and over which days. One row, in the same place on every page. -->
-            <section v-if="!bare" class="shell__scope" :aria-label="t('app.scopeRow')"><div id="row-scope" /></section>
+            <section v-if="!bare" class="shell__scope" :aria-label="t('app.scopeRow')"><div id="row-scope" /><div id="row-kept" /></section>
 
             <AlertBanner
                 v-if="!ui.online"
@@ -164,15 +164,16 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell__scope > * > :deep(*) { flex: none; }
 /* A name of several lines keeps inside the corners of its pill. */
 .shell__scope :deep(:is(.choice > *, .pill)) { border-radius: var(--corner-tile); }
-/* Two of them share the row, with the mark of the kept views at its end, and a long name goes on in a second line. From three on the row is moved along. */
-.shell__scope:has(> * > :is(:last-child:nth-child(2), .kept:last-child:nth-child(3))) :deep(:is(.choice, .scope > .pill, .btn)) { flex: 0 1 auto; min-inline-size: 0; }
-.shell__scope:has(> * > .kept:last-child:nth-child(3)) :deep(.choice ~ :is(.choice, .btn)) { flex-shrink: .5; }
-.shell__scope:has(> * > .kept:last-child:nth-child(3)) :deep(:is(.choice > *, .btn)) { padding-inline-start: var(--space-3); }
-.shell__scope:has(> * > .kept:last-child:nth-child(3)) :deep(:is(.choice > button, .btn)) { padding-inline-end: var(--space-3); }
-.shell__scope:has(> * > .kept:last-child:nth-child(3)) :deep(.choice > select) { padding-inline-end: calc(var(--space-5) + var(--space-1)); }
-.shell__scope:has(> * > :is(:last-child:nth-child(2), .kept:last-child:nth-child(3))) :deep(.scope > .pill) { padding-block: var(--space-1); }
-.shell__scope:has(> * > :is(:last-child:nth-child(2), .kept:last-child:nth-child(3))) :deep(:is(.scope > .pill .company, .choice > button > span, .btn)) { line-height: var(--leading-head); text-align: start; white-space: normal; }
-.shell__scope:has(> * > :is(:last-child:nth-child(2), .kept:last-child:nth-child(3))) :deep(.choice > select) { inline-size: 100%; padding-block: var(--space-1); line-height: var(--leading-head); white-space: normal; }
+/* Two of them share the row, and a long name goes on in a second line. From three on the row is moved along, and shows where it goes on. The mark of the kept views stays at its end. */
+.shell__scope:has(> :first-child > :last-child:nth-child(2)) :deep(:is(.choice, .scope > .pill, .btn)) { flex: 0 1 auto; min-inline-size: 0; }
+.shell__scope:has(> :first-child > :last-child:nth-child(2)):has(> :last-child > *) :deep(.choice ~ :is(.choice, .btn)) { flex-shrink: .5; }
+.shell__scope:has(> :first-child > :last-child:nth-child(2)):has(> :last-child > *) :deep(:is(.choice > *, .btn)) { padding-inline-start: var(--space-3); }
+.shell__scope:has(> :first-child > :last-child:nth-child(2)):has(> :last-child > *) :deep(:is(.choice > button, .btn)) { padding-inline-end: var(--space-3); }
+.shell__scope:has(> :first-child > :last-child:nth-child(2)):has(> :last-child > *) :deep(.choice > select) { padding-inline-end: calc(var(--space-5) + var(--space-1)); }
+.shell__scope:has(> :first-child > :last-child:nth-child(2)) :deep(.scope > .pill) { padding-block: var(--space-1); }
+.shell__scope:has(> :first-child > :last-child:nth-child(2)) :deep(:is(.scope > .pill .company, .choice > button > span, .btn)) { line-height: var(--leading-head); text-align: start; white-space: normal; }
+.shell__scope:has(> :first-child > :last-child:nth-child(2)) :deep(.choice > select) { inline-size: 100%; padding-block: var(--space-1); line-height: var(--leading-head); white-space: normal; }
+.shell__scope:has(> :first-child > :nth-child(3)) :deep(:is(.choice, .scope > .pill)) { max-inline-size: 60vw; }
 .shell__scope:not(:has(> * > *)) { display: none; }
 .shell__scope > * { display: contents; }
 .shell__skip {
