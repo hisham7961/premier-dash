@@ -6,7 +6,7 @@
  * A company that has none of what is counted takes no row: they are named together beneath, each still opening its own list.
  *
  * Under each count a line says how long it is beside the longest of its own column: one company against another, never one count
- * against another count.
+ * against another count. A count that is nought in every line takes no column and is said once under them.
  *
  * There is no line for all of them together. Each answers for itself, and what one has is no part of
  * what another has. A company this part of the center is turned off for is left out and said to be.
@@ -39,10 +39,6 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 
 const companies = computed(() => props.meta?.companies ?? []);
-const columns = computed(() => [
-    { key: 'name', label: t('legal.frame.company'), primary: true },
-    ...props.figures.map(({ key, label }) => ({ key, label, numeric: true })),
-]);
 const rows = computed(() => companies.value.map((company) => ({
     id: company.legal_entity_id,
     name: companyOf(company, locale.value),
@@ -52,6 +48,12 @@ const rows = computed(() => companies.value.map((company) => ({
 const hasNone = (row) => props.figures.every(({ key }) => row[key] === 0);
 const having = computed(() => rows.value.filter((row) => !hasNone(row)));
 const without = computed(() => rows.value.filter(hasNone));
+const isNowhere = ({ key }) => having.value.every((row) => row[key] === 0);
+const columns = computed(() => [
+    { key: 'name', label: t('legal.frame.company'), primary: true },
+    ...props.figures.filter((figure) => !isNowhere(figure)).map(({ key, label }) => ({ key, label, numeric: true })),
+]);
+const nowhere = computed(() => (having.value.length > 0 ? props.figures.filter(isNowhere).map(({ label }) => t('legal.frame.sameForAll', { name: label, value: formatNumber(0, { locale: locale.value }) })) : []));
 
 const most = computed(() => Object.fromEntries(props.figures.map(({ key }) => [key, Math.max(1, ...having.value.map((row) => (Number.isInteger(row[key]) ? row[key] : 0)))])));
 const HUES = { danger: 'coral', warning: 'amber' };
@@ -78,6 +80,7 @@ const notes = computed(() => {
           <i v-if="value > 0" class="long" aria-hidden="true"><i :class="`hue-${HUES[figure.tone] ?? 'sky'}`" :style="{ inlineSize: `${(value / most[figure.key]) * 100}%` }" /></i>
         </template>
       </DataTable>
+      <p v-if="nowhere.length > 0" class="quiet note note--under"><template v-for="(one, index) in nowhere" :key="one">{{ index > 0 ? ' ' : '' }}{{ one }}</template></p>
       <NoneIn :label="t('legal.frame.noneIn')" :rows="without.map((row) => ({ key: row.id, name: row.name, to: only(row) }))" />
     </component>
     <ListNotes :notes="notes" />
@@ -92,6 +95,7 @@ const notes = computed(() => {
 .count--warning { color: var(--watch); }
 .quiet { color: var(--text-2); }
 .note { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); }
+.note--under { margin: var(--space-3) 0 0; }
 .long { display: block; inline-size: 100%; min-inline-size: 4rem; block-size: var(--space-2); margin-block-start: var(--space-1); }
 .long i { display: block; block-size: 100%; margin-inline-start: auto; border-radius: var(--corner-mark); background: var(--hue); }
 </style>
