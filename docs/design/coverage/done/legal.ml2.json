@@ -81,6 +81,19 @@
       "phonepart:HeldFields": "the subjects of one place as a line of fields, pressed as a whole row"
     }
   },
+  "phone:TextScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What do the words of this law say, and may I believe that these are its words?",
+      "leads": "Whose text it is, from which day and how it was compared, on black; the words follow on one sheet at reading size, each article led by its own name.",
+      "why": "Words on a bare page under a note became a page for reading: whose they are and what to know before believing them stand over the text, articles can be found by eye, and what else can be read beside them is a segment instead of a second page below."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
   "phone:WriteRuleScreen": {
     "rethought": {
       "by": "ml2",
@@ -103,6 +116,48 @@
       "phonepart:ConditionEditor": {
         "words": "a condition is a row that opens and carries its own removal; all or one of them is a segment over them and a group inside hangs on a stem of the clause",
         "looked": "ml2 opened it in the step Whom it reaches, with a group added"
+      },
+      "phonepart:RuleSoFar": {
+        "words": "the rule as it stands so far, over every step; each part of it leads to the step that asks for it, and what is missing is said in its own place",
+        "looked": "ml2 opened it over all six steps on version 132 and over a new rule in pack 64"
+      }
+    }
+  },
+  "phone:legal/SourceScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Is this source read in time, and what does somebody have to decide so that a change in it would be noticed?",
+      "leads": "Its state in one large word over the lane from its last reading to the day it is due; on lime the changed text that waits, or else the first decision nobody has settled and this reader can.",
+      "why": "Five panels of labels and values became one state, one step and the texts; the decisions that are settled stand together after them, and copies, readings and what it is lie behind one line each that already says how they stand."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:FoundSource": {
+        "words": "a page nobody entered leads with the day it takes effect and the sentence that day was read from; taking it up or setting it aside is its lime step, and how it was found is one line",
+        "looked": "ml2 opened sources 133 observed, 134 set aside and 135 taken up in the made-up world"
+      }
+    }
+  },
+  "phone:legal/SourcesScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Would we notice if one of the laws we rest on changed, and has any of them changed already?",
+      "leads": "How many sources were read on time, on black, with a lane of days for each one that is late or was never read; the first changed text grips into it on lime.",
+      "why": "The page was seven lists of equal weight; now being read in time leads as drawn lanes, the changed text that waits is told in full with its one act, rules that disagree stand as pairs with a line between them, and what is asked for seldom is one line each that opens."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:filters.title@sources_screen": {
+        "words": "three questions in the words of the register itself, state first since that is what a list of sources is narrowed by",
+        "looked": "ml2 opened it with Filters on the sources, ar dark phone and en light tablet"
       }
     }
   },
@@ -117,11 +172,77 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:Clause": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "A rule is drawn as what it is: on whom it falls, a stem, and what it lays down in one large answer, so it is read as a sentence and not as a table of fields."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:DifferenceLines": {
     "rethought": {
       "by": "ml2",
       "on": "2026-12-30",
       "why": "What the version says now stands in the ink of a name and what it was is quiet beneath it, so that the change is read without two sentences of equal weight."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:LawSeal": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "The subjects of a place stand as a ring around the number of rules in force there, so that how much of its law is covered is seen before any name is read."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:OptionalPart": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "A part that is there only when something was found: nothing stands in its place otherwise, and a reading that failed still says which part it was."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:Ruled": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "Rows of one kind are told apart by a hairline and nothing else; it is used where the rows are sentences and not entries that open."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:UnderRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "What can be done about a row stands under that row and in line with its name, so that no act is taken for one of the row beneath."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:WayMarks": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "How far a version has come is one row of marks on the way everyone's version takes; who did each step and when lies folded beneath it."
     },
     "seen": {
       "by": "ml2",

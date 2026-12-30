@@ -5,6 +5,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../models/json.dart';
+import '../../../models/papers.dart' show Json;
 import '../../kit/kit.dart';
 
 /// How one subject stands in one place.
@@ -208,6 +210,103 @@ class _Way extends Painted {
             'now' => hues.lime.hue,
             _ => shades.text.withValues(alpha: 0.14),
           },
+      );
+    }
+  }
+}
+
+/// How one source is read, as one lane of days: from the day of its last reading up to today, with a post on the day it is
+/// to be read again, so that a reading that is late runs past it. One that was never read is hatched from end to end.
+class ReadingLane extends StatelessWidget {
+  const ReadingLane(this.source, {super.key, this.high = 12});
+
+  final Json source;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) {
+    final read = DateTime.tryParse('${source['last_succeeded_at'] ?? ''}')?.toLocal();
+    final now = DateTime.now();
+    final isLate = const {
+      'overdue',
+      'out_of_reach',
+      'withdrawn',
+    }.contains(mapOf(source['health'])['code']);
+
+    return ExcludeSemantics(
+      child: InHue(
+        (hues) => isLate ? hues.coral : hues.sky,
+        child: Builder(
+          builder: (context) => CustomPaint(
+            painter: _Lane(
+              context,
+              age: read == null
+                  ? null
+                  : math.max(
+                      0,
+                      DateTime(
+                        now.year,
+                        now.month,
+                        now.day,
+                      ).difference(DateTime(read.year, read.month, read.day)).inDays,
+                    ),
+              every: (source['staleness_days'] as num?)?.toInt(),
+            ),
+            size: Size(double.infinity, high),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Lane extends Painted {
+  _Lane(super.context, {required this.age, required this.every})
+    : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final int? age;
+  final int? every;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [age, every, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final round = Radius.circular(size.height / 2);
+    final whole = RRect.fromRectAndRadius(Offset.zero & size, round);
+    canvas.drawRRect(whole, Paint()..color = shades.text.withValues(alpha: 0.12));
+    final days = age;
+    if (days == null) {
+      hatch(canvas, whole, color: shades.text.withValues(alpha: 0.34));
+
+      return;
+    }
+
+    final most = math.max(days, every ?? 1) * 1.12;
+    // Where nobody said how often it is to be read there is nothing to measure by: that it was read, and no length.
+    final wide = every == null
+        ? size.height
+        : math.max(size.height, size.width * math.min(1, days / most));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(isRight ? size.width - wide : 0, 0, wide, size.height),
+        round,
+      ),
+      Paint()..color = own.hue,
+    );
+    if (every case final due?) {
+      final at = size.width * due / most;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset(isRight ? size.width - at : at, size.height / 2),
+            width: 3,
+            height: size.height + 8,
+          ),
+          const Radius.circular(2),
+        ),
+        Paint()..color = shades.text,
       );
     }
   }

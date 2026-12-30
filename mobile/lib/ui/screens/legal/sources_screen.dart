@@ -4,6 +4,8 @@
 /// is decided on that text's own page.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/places_repository.dart';
@@ -14,22 +16,22 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
+import '../../widgets/figures.dart' show ExplainNotes;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'change_screen.dart';
-import 'compliance_pieces.dart' show LinkLine;
 import 'duty_pieces.dart';
 import 'found_pages_screen.dart';
+import 'law_drawings.dart';
 import 'law_pieces.dart';
 import 'law_search_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
 import 'paper_pieces.dart';
+import 'place_parts.dart';
 import 'searched_list.dart';
 import 'source_pieces.dart';
 import 'source_screen.dart';
@@ -52,39 +54,45 @@ class SourcesScreen extends StatelessWidget {
       filters: filters,
       follows: const {ViewPart.place},
       regions: (context, subject) => [
-        // What was only found stands on pages of its own, and is not for somebody from outside.
-        if (!desk.fromOutside)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (words, page) in [
-                    ('found', FoundPagesScreen(auth: auth, filters: filters)),
-                    ('looking', LawSearchScreen(auth: auth, filters: filters)),
-                  ])
-                    LinkLine(
-                      Strings.of(context)('legal.lawSearch.parts.$words'),
-                      () => _open(context, page),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        AsyncSection<(Json, Json)>(
+        AsyncSection<(Json, Json, Json?)>(
           rows: 6,
           panel: true,
-          load: () => bothOf(desk.law.sources(subject.view), desk.law.places(subject.view)),
+          load: () async {
+            final (sources, places, open) = await (
+              desk.law.sources(subject.view),
+              desk.law.places(subject.view),
+              // What waits is asked for again in its own place where it did not come.
+              desk.law
+                  .changes(state: 'open', view: subject.view)
+                  .then<Json?>((answer) => answer, onError: (Object _) => null),
+            ).wait;
+
+            return (sources, places, open);
+          },
           builder: (context, answers) => _Registry(
             desk: desk,
             view: subject.view,
             sources: rowsOf(answers.$1['data']),
             worded: mapOf(mapOf(answers.$1['meta'])['worded']),
             places: rowsOf(answers.$2['data']),
+            open: answers.$3,
           ),
         ),
+        // What was only found stands on pages of its own, and is not for somebody from outside.
+        if (!desk.fromOutside)
+          RowPanel(
+            children: [
+              for (final (words, page) in [
+                ('found', FoundPagesScreen(auth: auth, filters: filters)),
+                ('looking', LawSearchScreen(auth: auth, filters: filters)),
+              ])
+                EntryRow(
+                  name: Strings.of(context)('legal.lawSearch.parts.$words'),
+                  goesOn: true,
+                  onTap: () => _open(context, page),
+                ),
+            ],
+          ),
       ],
     );
   }
@@ -110,9 +118,13 @@ class _Registry extends StatelessWidget {
     required this.sources,
     required this.worded,
     required this.places,
+    required this.open,
   });
 
   final Desk desk;
+
+  /// The changed texts that wait. Null where the answer did not come.
+  final Json? open;
 
   /// The place all of it is narrowed to, as the parameters of a request.
   final Map<String, String> view;
@@ -143,6 +155,7 @@ class _Registry extends StatelessWidget {
                   action: strings('legal.source.add'),
                   asks: asks,
                   settle: settleSource,
+                  mayWait: sourceMayWait,
                   send: (answers) async {
                     final names = asks(answers).map((ask) => ask.name);
                     await desk.law.add(sourceBody(filledIn(names, answers), known));
@@ -173,16 +186,31 @@ class _Registry extends StatelessWidget {
           ),
           if (add != null) ActRow([add], fill: true, done: (answer) => _done(context, answer)),
         ] else ...[
-          _lead(context, strings),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Feed(desk: desk, view: view, places: known),
-              // What has to be brought or settled is for whoever works here.
-              if (!desk.fromOutside) ...[_asked(strings), _uncompared(strings)],
-              _disagreeing(strings),
-              if (!desk.fromOutside) _settledEarlier(strings),
-            ],
+          if (Gripping.isFor(context))
+            Gripping(above: (grip) => _lead(strings, grip), below: (grip) => _waits(known, grip))
+          else ...[
+            _lead(strings),
+            _waits(known),
+          ],
+          _disagreeing(strings),
+          Tile(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // What has to be brought or settled is for whoever works here.
+                if (!desk.fromOutside) ...[
+                  _asked(strings),
+                  _uncompared(strings),
+                  _settledEarlier(strings),
+                ],
+                for (final which in ['toCome', 'decided'])
+                  PartOfPlace(
+                    name: strings('legal.change.earlier.$which'),
+                    child: _Feed(desk: desk, view: view, places: known, which: which),
+                  ),
+              ],
+            ),
           ),
           _Sources(desk: desk, sources: sources, worded: worded, places: known, add: add),
         ],
@@ -197,30 +225,103 @@ class _Registry extends StatelessWidget {
     );
   }
 
-  Widget _lead(BuildContext context, Strings strings) {
-    int count(String code) => sources.where((row) => healthOf(row) == code).length;
+  Widget _waits(List<Json> known, [Cuts? grip]) =>
+      _Waits(desk: desk, view: view, places: known, answer: open, grip: grip);
 
-    return LeadFigure(
-      label: strings('legal.source.waiting'),
-      metric: counted(waitingIn(sources)),
-      kind: MetricKind.count,
-      scope: [
-        for (final line in [
-          if (count('current') case final n when n > 0) strings.plural('legal.source.onTime', n),
-          if (count('overdue') case final n when n > 0) strings.plural('legal.source.overdue', n),
-          if (count('out_of_reach') case final n when n > 0)
-            strings.plural('legal.source.outOfReach', n),
-          if (count('not_watched') case final n when n > 0)
-            strings.plural('legal.source.notWatched', n),
-        ])
-          ProseText(line, style: Theme.of(context).textTheme.bodySmall),
-      ],
+  /// How many were read in time, and the lanes of those that hold it back.
+  Widget _lead(Strings strings, [Cuts? grip]) {
+    int count(String code) => sources.where((row) => healthOf(row) == code).length;
+    final watched = byUrgency(strings, [
+      for (final row in sources)
+        if (healthOf(row) != 'not_watched') row,
+    ])..sort((a, b) => _weight(a) - _weight(b));
+    final notWatched = count('not_watched');
+
+    return Tile(
+      title: watched.isEmpty ? null : strings('legal.source.readOnTime'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            if (watched.isEmpty)
+              ProseText(
+                strings.plural('legal.source.notWatched', notWatched),
+                style: context.type.headlineSmall,
+              )
+            else
+              Text(
+                formatsOf(context).count(count('current')),
+                style: FigureSize.lead.style(context),
+              ),
+            for (final row in watched.take(_lanes)) _lane(context, strings, row),
+            FractionallySizedBox(
+              widthFactor: grip == null ? 1 : 0.46,
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final line in [
+                      if (count('overdue') case final n when n > 0)
+                        strings.plural('legal.source.overdue', n),
+                      if (count('out_of_reach') case final n when n > 0)
+                        strings.plural('legal.source.outOfReach', n),
+                      if (watched.isNotEmpty && notWatched > 0)
+                        strings.plural('legal.source.notWatched', notWatched),
+                    ])
+                      ProseText(line, style: context.type.bodySmall),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
+  static const _lanes = 4;
+
+  /// Late first, then what was never reached, then what runs.
+  static int _weight(Json source) => switch (healthOf(source)) {
+    'withdrawn' || 'out_of_reach' => 0,
+    'overdue' => 1,
+    'current' => 3,
+    _ => 2,
+  };
+
+  Widget _lane(BuildContext context, Strings strings, Json source) => MergeSemantics(
+    child: RowTouch(
+      padding: EdgeInsets.zero,
+      onTap: () => _open(context, SourceScreen(desk: desk, id: idOf(source['id']))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: Space.two,
+        children: [
+          NameAndFigure(
+            least: 0,
+            way: Directionality.of(context),
+            children: [
+              Text(isolated(nameOf(strings, source) ?? ''), style: context.type.titleSmall),
+              Text(_lastRead(context, strings, source), style: context.type.bodySmall),
+            ],
+          ),
+          ReadingLane(source),
+        ],
+      ),
+    ),
+  );
+
   /// Sources this platform could not read. Somebody has to open each one and bring its text.
-  Widget _asked(Strings strings) => OptionalPart(
+  Widget _asked(Strings strings) => _Part(
     title: strings('legal.source.asked'),
+    isOpen: true,
+    called: (row) => nameOf(strings, row['source']),
     note: strings('legal.source.askedIntro'),
     load: () => desk.law.askedFor(view),
     rows: (context, answer) => [
@@ -266,8 +367,9 @@ class _Registry extends StatelessWidget {
 
   /// Rules that are in force on a text nobody has held beside the original. Nothing switches them
   /// off, and the page of each text's source is where the comparison is written down.
-  Widget _uncompared(Strings strings) => OptionalPart(
+  Widget _uncompared(Strings strings) => _Part(
     title: strings('legal.source.uncompared'),
+    called: (row) => nameOf(strings, row['source']),
     note: strings('legal.source.uncomparedIntro'),
     load: () => desk.law.uncompared(view),
     rows: (context, answer) {
@@ -309,41 +411,22 @@ class _Registry extends StatelessWidget {
   );
 
   /// Approved rules that answer one question differently. Both are shown, and neither is chosen.
-  Widget _disagreeing(Strings strings) => OptionalPart(
+  Widget _disagreeing(Strings strings) => AsyncSection<Json>(
     title: strings('legal.source.disagree'),
-    note: strings('legal.source.disagreeIntro'),
     load: () => desk.law.disagreeing(view),
-    rows: (context, answer) {
-      final text = Theme.of(context).textTheme;
+    builder: (context, answer) {
+      final rows = rowsOf(answer['data']);
+      if (rows.isEmpty) return const SizedBox.shrink();
 
-      return [
-        for (final row in rowsOf(answer['data']))
-          PanelRow(
-            children: [
-              Text(isolated(nameOf(strings, row['jurisdiction']) ?? ''), style: text.titleMedium),
-              ProseText(saidOf(strings, row['why']) ?? '', style: text.bodyMedium),
-              for (final version in rowsOf(row['versions'])) ...[
-                const SizedBox(height: 4),
-                Text(
-                  isolated(titleIn(strings, mapOf(version['rule'])) ?? ''),
-                  style: text.bodyLarge,
-                ),
-                // Its version, the days it covers, and its rate where it has one.
-                ProseText(
-                  together(strings, [
-                    if (mapOf(version['outcome'])['rate'] case final rate?) percentOf(rate),
-                    named(version['version_label']),
-                  ]),
-                  style: text.bodySmall,
-                ),
-                ProseText(
-                  daysCovered(strings, version['effective_from'], version['effective_to']),
-                  style: text.bodySmall,
-                ),
-              ],
-            ],
-          ),
-      ];
+      // Where all of them disagree in the same way, that is said once over them.
+      final why = {for (final row in rows) saidOf(strings, row['why'])};
+      final isShared = why.length == 1 && rows.length > 1;
+
+      return Tile(
+        title: strings('legal.source.disagree'),
+        about: [if (isShared) ?why.single, strings('legal.source.disagreeIntro')].join(' '),
+        child: ShortList([for (final row in rows) _Against(row, isWhyTold: !isShared)], first: 2),
+      );
     },
   );
 
@@ -351,8 +434,13 @@ class _Registry extends StatelessWidget {
   ///
   /// It stays as it was. A person says whether it stands or has to be corrected, and corrects it
   /// themselves: neither answer moves a figure.
-  Widget _settledEarlier(Strings strings) => OptionalPart(
+  Widget _settledEarlier(Strings strings) => _Part(
     title: strings('legal.source.earlier'),
+    isOpen: desk.settlesTheEarlier,
+    called: (row) => titleIn(
+      strings,
+      mapOrNull((mapOrNull(row['now_under']) ?? mapOrNull(row['was_under']))?['rule']),
+    ),
     note: strings('legal.source.earlierIntro'),
     load: () => desk.law.settledEarlier(view),
     rows: (context, answer) => [
@@ -419,86 +507,262 @@ class _Registry extends StatelessWidget {
   }
 }
 
-/// Changed texts: those waiting for a person, those announced and not in force yet, and those
-/// settled.
-class _Feed extends StatefulWidget {
-  const _Feed({required this.desk, required this.view, required this.places});
+/// When a source was last read, in the words of the day.
+String _lastRead(BuildContext context, Strings strings, Json source) =>
+    switch (source['last_succeeded_at'] ?? source['last_checked_at']) {
+      final String at
+          when source['last_succeeded_at'] != null || healthOf(source) != 'never_read' =>
+        isolated(formatsOf(context).date(at)),
+      _ => strings('legal.source.never'),
+    };
 
-  final Desk desk;
-  final Map<String, String> view;
-  final List<Json> places;
+/// Something that was looked for: one line that says what lies in it, and nothing where nothing was found.
+class _Part extends StatelessWidget {
+  const _Part({
+    required this.title,
+    required this.note,
+    required this.load,
+    required this.called,
+    required this.rows,
+    this.isOpen = false,
+  });
+
+  final String title;
+  final String note;
+  final Future<Json> Function() load;
+
+  /// What one of them is called, for the line while it is shut.
+  final String? Function(Json row) called;
+  final List<Widget> Function(BuildContext context, Json answer) rows;
+  final bool isOpen;
 
   @override
-  State<_Feed> createState() => _FeedState();
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    title: title,
+    load: load,
+    builder: (context, answer) {
+      final found = rows(context, answer);
+      if (found.isEmpty) return const SizedBox.shrink();
+      final names = {for (final row in rowsOf(answer['data'])) ?called(row)};
+
+      return PartOfPlace(
+        name: title,
+        stands: formatsOf(context).list([for (final name in names) isolated(name)]),
+        isOpen: isOpen,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
+              child: ProseText(note, style: context.type.bodySmall),
+            ),
+            ...found,
+          ],
+        ),
+      );
+    },
+  );
 }
 
-class _FeedState extends State<_Feed> {
-  String _which = 'open';
+/// Two answers to one question beside each other, with the line between them on which nothing is worked out.
+class _Against extends StatelessWidget {
+  const _Against(this.row, {required this.isWhyTold});
 
-  Future<Json> _ask() {
-    final (law, view) = (widget.desk.law, widget.view);
-
-    return switch (_which) {
-      'toCome' => law.toCome(view),
-      'decided' => law.changes(state: 'all', view: view),
-      _ => law.changes(state: 'open', view: view),
-    };
-  }
+  final Json row;
+  final bool isWhyTold;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Panel(
-      title: strings('legal.change.title'),
-      rows: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          child: Pick(
-            label: strings('legal.change.title'),
-            value: _which,
-            choices: [
-              ('open', strings('legal.change.feed.open')),
-              ('toCome', strings('legal.change.feed.toCome')),
-              ('decided', strings('legal.change.feed.decided')),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.three),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isolated(nameOf(strings, row['jurisdiction']) ?? ''),
+                style: context.type.titleSmall,
+              ),
+              if (isWhyTold)
+                ProseText(saidOf(strings, row['why']) ?? '', style: context.type.bodySmall),
             ],
-            onChanged: (which) => setState(() => _which = which),
           ),
-        ),
-        AsyncSection<Json>(
-          key: ValueKey(_which),
-          rows: 2,
-          load: _ask,
-          builder: (context, answer) {
-            final rows = [
-              for (final row in rowsOf(answer['data']))
-                // One that waits is not settled, though it is among all of them.
-                if (_which != 'decided' || mapOf(row['state'])['code'] != 'open') row,
-            ];
-
-            return rows.isEmpty
-                ? PanelRow(
-                    children: [
-                      ProseText(
-                        strings('legal.change.none.$_which'),
-                        style: Theme.of(context).textTheme.bodyMedium,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (at, version) in rowsOf(row['versions']).indexed) ...[
+                  if (at > 0)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.three),
+                      child: CustomPaint(
+                        painter: _Between(context),
+                        size: const Size(2, double.infinity),
                       ),
-                    ],
-                  )
-                : Ruled([
-                    for (final row in rows)
-                      ChangeRow(
-                        row,
-                        places: widget.places,
-                        onTap: () =>
-                            _open(context, ChangeScreen(desk: widget.desk, id: idOf(row['id']))),
-                      ),
-                  ]);
-          },
-        ),
-      ],
+                    ),
+                  Expanded(child: _answer(context, strings, version)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
+
+  /// Its rate where it has one, what it is called, its version and the days it covers.
+  Widget _answer(BuildContext context, Strings strings, Json version) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (mapOf(version['outcome'])['rate'] case final rate?)
+        Text(
+          percentOf(rate),
+          textDirection: TextDirection.ltr,
+          style: FigureSize.high.style(context),
+        ),
+      Text(
+        isolated(titleIn(strings, mapOf(version['rule'])) ?? ''),
+        style: context.type.titleSmall,
+      ),
+      for (final line in [
+        named(version['version_label']),
+        daysCovered(strings, version['effective_from'], version['effective_to']),
+      ])
+        ProseText(line, style: context.type.bodySmall),
+    ],
+  );
+}
+
+class _Between extends Painted {
+  _Between(super.context);
+
+  @override
+  List<Object?> get drawn => const [];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..color = hues.coral.hue
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (var y = 1.0; y < size.height; y += 9) {
+      canvas.drawLine(Offset(1, y), Offset(1, math.min(size.height, y + 4)), ink);
+    }
+  }
+}
+
+/// The changed texts that wait for a person: the first in full with the way to read it, the others by name.
+class _Waits extends StatelessWidget {
+  const _Waits({
+    required this.desk,
+    required this.view,
+    required this.places,
+    required this.answer,
+    this.grip,
+  });
+
+  final Desk desk;
+  final Map<String, String> view;
+  final List<Json> places;
+  final Json? answer;
+  final Cuts? grip;
+
+  void _read(BuildContext context, Json change) =>
+      _open(context, ChangeScreen(desk: desk, id: idOf(change['id'])));
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final rows = rowsOf(answer?['data']);
+    final mayAct = desk.keepsSources || desk.decidesOnTexts;
+
+    return Tile(
+      rank: rows.isNotEmpty && mayAct ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Semantics(header: true, child: Headline(strings('legal.change.title'))),
+            ),
+            if (answer == null)
+              _Feed(desk: desk, view: view, places: places, which: 'open')
+            else if (rows.isEmpty)
+              ProseText(strings('legal.change.none.open'), style: context.type.titleMedium)
+            else ...[
+              ChangeInFull(rows.first, places: places, onRead: () => _read(context, rows.first)),
+              if (rows.length > 1)
+                ShortList([
+                  for (final row in rows.skip(1))
+                    EntryRow(
+                      name: isolated(nameOf(strings, row['source']) ?? ''),
+                      about: howItDiffers(strings, row['size']),
+                      goesOn: true,
+                      onTap: () => _read(context, row),
+                    ),
+                ], first: 3),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Changed texts of one kind: those that wait, those announced and not in force yet, or those settled.
+class _Feed extends StatelessWidget {
+  const _Feed({required this.desk, required this.view, required this.places, required this.which});
+
+  final Desk desk;
+  final Map<String, String> view;
+  final List<Json> places;
+  final String which;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    rows: 2,
+    load: () => switch (which) {
+      'toCome' => desk.law.toCome(view),
+      'decided' => desk.law.changes(state: 'all', view: view),
+      _ => desk.law.changes(state: 'open', view: view),
+    },
+    builder: (context, answer) {
+      final rows = [
+        for (final row in rowsOf(answer['data']))
+          // One that waits is not settled, though it is among all of them.
+          if (which != 'decided' || mapOf(row['state'])['code'] != 'open') row,
+      ];
+      if (rows.isEmpty) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(Tile.room.left, 0, Tile.room.right, Space.four),
+          child: ProseText(
+            Strings.of(context)('legal.change.none.$which'),
+            style: context.type.bodyMedium,
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final row in rows)
+            ChangeRow(
+              row,
+              places: places,
+              onTap: () => _open(context, ChangeScreen(desk: desk, id: idOf(row['id']))),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 /// Every place the law is read from: whether it was read in time, when that was, and what in it
@@ -597,12 +861,13 @@ class _SourcesState extends State<_Sources> {
     // Two more would not be worth a button.
     final cut = !_all && found.length > _first + 2;
 
-    return Panel(
+    return Tile(
       title: strings('legal.source.list'),
-      rows: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          child: NarrowedBy(
+      about: strings('legal.source.noDayMeans'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NarrowedBy(
             said: {
               for (final MapEntry(:key, :value) in _filters.entries)
                 key: choices[key]!.firstWhere((one) => one.$1 == value).$2,
@@ -610,69 +875,55 @@ class _SourcesState extends State<_Sources> {
             onMore: () => _more(strings),
             onDrop: (name) => _narrow({..._filters, name: ''}),
           ),
-        ),
-        if (found.isEmpty)
-          PanelRow(
-            children: [
-              ProseText(
-                strings('legal.source.noneMatch'),
-                style: Theme.of(context).textTheme.bodyMedium,
+          const SizedBox(height: Space.two),
+          if (found.isEmpty)
+            ProseText(strings('legal.source.noneMatch'), style: context.type.bodyMedium),
+          for (final source in cut ? found.take(_first) : found) _row(context, strings, source),
+          if (cut)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LinkText(
+                strings('legal.source.showAll', {'n': formatsOf(context).count(found.length)}),
+                onTap: () => setState(() => _all = true),
               ),
-            ],
-          ),
-        for (final source in cut ? found.take(_first) : found) _row(context, strings, source),
-        if (cut)
-          UnderRow(
-            child: LinkText(
-              strings('legal.source.showAll', {'n': formatsOf(context).count(found.length)}),
-              onTap: () => setState(() => _all = true),
             ),
-          ),
-      ],
-      foot: widget.add == null
-          ? null
-          : ActRow([widget.add], done: (answer) => _done(context, answer)),
+          if (widget.add != null) ActRow([widget.add], done: (answer) => _done(context, answer)),
+        ],
+      ),
     );
   }
 
+  /// Its day, and its state only where that is not the usual one: read in time, or watched by nobody.
   Widget _row(BuildContext context, Strings strings, Json source) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final worded = mapOf(source['worded']);
     final waiting = waitingIn([source]);
+    final health = healthOf(source);
 
-    return PanelRow(
-      onTap: () => _open(context, SourceScreen(desk: widget.desk, id: idOf(source['id']))),
-      children: [
-        Text(isolated(nameOf(strings, source) ?? ''), style: theme.textTheme.titleMedium),
-        ProseText(
-          together(strings, [
-            saidOf(strings, worded['kind']),
-            placeOfSource(strings, source, widget.places),
-          ]),
-          style: theme.textTheme.bodySmall,
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            StatusChip(
-              saidOf(strings, worded['health']) ?? '',
-              tone: healthTone(context, healthOf(source)),
+    return EntryRow(
+      name: isolated(nameOf(strings, source) ?? ''),
+      about: together(strings, [
+        saidOf(strings, worded['kind']),
+        placeOfSource(strings, source, widget.places),
+      ]),
+      figure: health == 'not_watched' && source['last_checked_at'] == null
+          ? null
+          : Text(_lastRead(context, strings, source), style: context.type.bodySmall),
+      beneath: waiting == 0 && const {'current', 'not_watched', 'never_read'}.contains(health)
+          ? null
+          : Wrap(
+              spacing: Space.three,
+              runSpacing: Space.one,
+              children: [
+                if (waiting > 0)
+                  NewsMark(
+                    strings.plural('legal.source.changesWaiting', waiting),
+                    news: News.watch,
+                  ),
+                if (!const {'current', 'not_watched', 'never_read'}.contains(health))
+                  NewsMark(saidOf(strings, worded['health']) ?? '', news: News.critical),
+              ],
             ),
-            if (waiting > 0)
-              StatusChip(
-                strings.plural('legal.source.changesWaiting', waiting),
-                tone: colors.warning,
-              ),
-          ],
-        ),
-        if (source['last_checked_at'] case final String at)
-          ProseText(
-            strings('legal.source.lastReadOn', {'date': isolated(formatsOf(context).date(at))}),
-            style: theme.textTheme.bodySmall,
-          ),
-      ],
+      onTap: () => _open(context, SourceScreen(desk: widget.desk, id: idOf(source['id']))),
     );
   }
 }
@@ -691,91 +942,139 @@ class _Places extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Panel(
+    final bare = [
+      for (final row in places)
+        if (_isBare(row)) row,
+    ];
+
+    final stands = {
+      for (final row in places)
+        if (!_isBare(row)) saidOf(strings, mapOf(row['worded'])['state']),
+    };
+    // As all of them stand, once and at the name of the list.
+    final shared = stands.length == 1 ? stands.single : null;
+
+    return RowPanel(
       title: strings('legal.source.places'),
-      note: strings('legal.source.placesIntro'),
-      rows: [for (final row in places) _place(context, strings, row)],
+      beside: shared == null ? null : NewsMark(shared),
+      about: strings('legal.source.placesIntro'),
+      children: [
+        for (final row in places)
+          if (!_isBare(row)) _place(context, strings, row, isTold: shared == null),
+        if (bare.isNotEmpty)
+          EntryRow(
+            name: saidOf(strings, mapOf(bare.first['worded'])['state']) ?? '',
+            about: formatsOf(
+              context,
+            ).list([for (final row in bare) isolated(nameOf(strings, row['jurisdiction']) ?? '')]),
+          ),
+      ],
     );
   }
 
-  Widget _place(BuildContext context, Strings strings, Json row) {
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
-    final colors = PremierColors.of(context);
+  static int _count(Object? value) => (value as num?)?.toInt() ?? 0;
+
+  /// Nothing is on record about it, and nobody signed or was asked to: its name says all of it.
+  static bool _isBare(Json row) =>
+      _count(mapOf(row['sources'])['total']) == 0 &&
+      row['certification'] == null &&
+      row['request'] == null &&
+      _count(mapOf(row['texts']).values.fold<int>(0, (sum, n) => sum + _count(n))) == 0;
+
+  Widget _place(BuildContext context, Strings strings, Json row, {required bool isTold}) {
+    final small = context.type.bodySmall;
     final formats = formatsOf(context);
     final name = nameOf(strings, row['jurisdiction']) ?? '';
     final state = mapOf(row['state'])['code'];
     final sources = mapOf(row['sources']);
     final texts = mapOf(row['texts']);
-    int count(Object? value) => (value as num?)?.toInt() ?? 0;
-    final kept = texts.values.fold(0, (sum, n) => sum + count(n));
+    final total = _count(sources['total']);
+    final kept = texts.values.fold<int>(0, (sum, n) => sum + _count(n));
     final signed = mapOrNull(row['certification']);
     final request = mapOrNull(row['request']);
     String day(Object? value) => isolated(formats.date(value as String?));
 
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(isolated(name), style: theme.textTheme.titleMedium),
-          end: StatusChip(
-            saidOf(strings, mapOf(row['worded'])['state']) ?? '',
-            tone: switch (state) {
-              'certified' => colors.positive,
-              'lapsed' => colors.warning,
-              _ => null,
-            },
-          ),
+    // A signature is for texts that were accepted. Where there is none, there is nothing to sign for.
+    final maySign =
+        desk.decidesOnTexts &&
+        const {'uncertified', 'lapsed'}.contains(state) &&
+        kept > _count(texts['unknown']);
+    final within = [
+      if (_count(row['rules_on_uncompared_texts']) case final rest when rest > 0)
+        ProseText(strings.plural('legal.source.rulesUncompared', rest), style: small),
+      if (signed != null)
+        ProseText(
+          strings('legal.source.signedBy', {
+            'name': named(signed['by']),
+            'qualification': named(signed['qualification']),
+            'date': day(signed['at']),
+          }),
+          style: small,
         ),
-        // A place with no source has nothing on record, which its state already says.
-        if (count(sources['total']) case final total when total > 0) ...[
-          ProseText(
-            formats.list([
-              strings.plural('legal.source.sourcesOf', total),
-              if (count(sources['stale']) case final late when late > 0)
-                strings.plural('legal.source.lateOf', late),
-            ]),
-            style: small,
-          ),
-          Counted(
-            strings('legal.source.compared'),
-            kept == 0
-                ? strings('legal.source.noTexts')
-                : strings('legal.source.comparedOf', {
-                    'n': formats.count(count(texts['human_verified'])),
-                    'total': formats.count(kept),
-                  }),
-          ),
-          if (count(row['rules_on_uncompared_texts']) case final rest when rest > 0)
-            ProseText(strings.plural('legal.source.rulesUncompared', rest), style: small),
-        ],
-        if (signed != null)
-          ProseText(
-            strings('legal.source.signedBy', {
-              'name': named(signed['by']),
-              'qualification': named(signed['qualification']),
-              'date': day(signed['at']),
+      if (request != null)
+        ProseText(
+          strings('legal.source.signAskedBy', {
+            'name': named(request['asked_by']),
+            'date': day(request['asked_at']),
+          }),
+          style: small,
+        ),
+      if (maySign)
+        ActRow([
+          _sign(strings, row, name),
+          if (request == null) _ask(strings, row, name),
+        ], done: (answer) => _done(context, answer)),
+    ];
+    final about = together(strings, [
+      if (total > 0)
+        formats.list([
+          strings.plural('legal.source.sourcesOf', total),
+          if (_count(sources['stale']) case final late when late > 0)
+            strings.plural('legal.source.lateOf', late),
+        ]),
+      if (total > 0 && kept == 0) strings('legal.source.noTexts'),
+    ]);
+    // How much of what is on record a person compared: the figure a signature rests on.
+    final compared = kept == 0
+        ? null
+        : Text(
+            strings('legal.source.comparedOf', {
+              'n': formats.count(_count(texts['human_verified'])),
+              'total': formats.count(kept),
             }),
-            style: small,
-          ),
-        if (request != null)
-          ProseText(
-            strings('legal.source.signAskedBy', {
-              'name': named(request['asked_by']),
-              'date': day(request['asked_at']),
-            }),
-            style: small,
-          ),
-        // A signature is for texts that were accepted. Where there is none, there is nothing to
-        // sign for.
-        if (desk.decidesOnTexts &&
-            const {'uncertified', 'lapsed'}.contains(state) &&
-            kept > count(texts['unknown']))
-          ActRow([
-            _sign(strings, row, name),
-            if (request == null) _ask(strings, row, name),
-          ], done: (answer) => _done(context, answer)),
-      ],
-    );
+            style: EntryRow.figureStyle(context),
+          );
+    final mark = !isTold
+        ? null
+        : NewsMark(
+            saidOf(strings, mapOf(row['worded'])['state']) ?? '',
+            news: switch (state) {
+              'certified' => News.good,
+              'lapsed' => News.watch,
+              _ => News.calm,
+            },
+          );
+
+    return within.isEmpty
+        ? EntryRow(
+            name: isolated(name),
+            about: about.ifAny,
+            state: mark,
+            figure: compared,
+            under: compared == null ? null : strings('legal.source.compared'),
+          )
+        : FoldRow(
+            name: isolated(name),
+            about: about.ifAny,
+            state: mark,
+            figure: compared,
+            under: compared == null ? null : strings('legal.source.compared'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: within,
+            ),
+          );
   }
 
   RecordAct _sign(Strings strings, Json row, String name) => RecordAct.asking(
