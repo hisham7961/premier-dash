@@ -267,22 +267,20 @@ class _QuestionsState extends State<_Questions> {
         ),
         PageAct.taking(word('new.back'), (_) async => _back()),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          AskHead(
-            word('asks.$_at.ask'),
-            key: _top,
-            at: _at == 'who' ? 1 : 2,
-            of: 3,
-            where: word('new.of', {'n': _at == 'who' ? 2 : 3}),
-            made: _Grows(told.beginning, who: _answered(told, 'who')),
-          ),
+      child: Sides([
+        AskHead(
+          word('asks.$_at.ask'),
+          key: _top,
+          at: _at == 'who' ? 1 : 2,
+          of: 3,
+          where: word('new.of', {'n': _at == 'who' ? 2 : 3}),
+          made: _Grows(told.beginning, who: _answered(told, 'who')),
+        ),
+        Aside(
           Tile(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
+              spacing: Space.four,
               children: [
                 ProseText(word('asks.$_at.why')),
                 for (final line in missing)
@@ -313,9 +311,9 @@ class _QuestionsState extends State<_Questions> {
               ],
             ),
           ),
-          _BeforeItWorks(told.beginning, tap: widget.tap),
-        ],
-      ),
+        ),
+        _BeforeItWorks(told.beginning, tap: widget.tap),
+      ]),
     );
   }
 }
