@@ -241,12 +241,12 @@ void main() {
         'Because of what it does',
         'Requirement 10',
         'Kuwait, because of Cosmetics and Import and export',
-        'Applies',
-        'Due 22 Jan 2027',
       ]);
+      _inOrder(page, ['Requirement 10', '22 Jan 2027', 'Due']);
 
       await page.tap('Requirement 10');
       _inOrder(page, [
+        'Applies',
         'Quarterly return',
         'Version 2026.1, in force since 1 Jan 2026',
         'Asks about Import and export.',
@@ -279,14 +279,15 @@ void main() {
     );
     // Two were checked, and the third is waited for and read by no rule.
     expect(page.says('Read from 2 confirmed activities and 1 country.'), isTrue);
-    _inOrder(page, ['Activities to confirm', '1', 'No licence on record', '1']);
+    // The one that waits stands by itself, before those that are settled.
     _inOrder(page, [
+      'Activities to confirm',
+      'Import and export',
+      'What it does',
       'Cosmetics',
       'No licence on record',
       'Trading',
       'Licensed, not carried on',
-      'Import and export',
-      'Not confirmed',
     ]);
 
     await page.tap('Cosmetics');
@@ -432,7 +433,7 @@ void main() {
       'effective_from': isA<String>(),
     });
     // And the reader is back where the matched one now stands.
-    expect(page.says('What it does'), isTrue);
+    _inOrder(page, ['Activities to confirm', 'General contracting', 'What is asked of it']);
   });
 
   testWidgets('a record is confirmed with what it was checked against, and ended on its last day', (

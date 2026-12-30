@@ -867,7 +867,8 @@ void main() {
   ) async {
     final page = await _changed(tester);
 
-    expect(page.reads(['1 passage changed and 1 passage added', 'Waiting for a decision']), isTrue);
+    expect(page.says('1 passage changed and 1 passage added'), isTrue);
+    expect(page.reads(['What it means', 'Waiting for a decision']), isTrue);
     expect(page.says('3 other passages say the same.'), isTrue);
 
     List<String> passages({required bool spoken}) => [
@@ -1419,7 +1420,14 @@ void main() {
       ]),
       isTrue,
     );
-    expect(page.reads(['What it means', 'Nobody has said yet what kind of change it is.']), isTrue);
+    expect(
+      page.reads([
+        'What it means',
+        'Waiting for a decision',
+        'Nobody has said yet what kind of change it is.',
+      ]),
+      isTrue,
+    );
   });
 
   testWidgets('where no words are kept the page says that the texts differ and not how', (
@@ -1437,7 +1445,7 @@ void main() {
       ),
     );
 
-    expect(page.reads(['What changed', 'The words differ']), isTrue);
+    expect(page.says('The words differ'), isTrue);
     expect(page.says('No copy of its words is kept, so the places cannot be shown.'), isTrue);
     expect(page.lines, isNot(contains('Read the new text')));
   });
@@ -1493,6 +1501,12 @@ void main() {
       ),
     );
 
+    // Which companies those were stands in the line, and what moved in each under it.
+    expect(page.reads(['Looked at again since', 'Example entity 1 and Example entity 2']), isTrue);
+    await tester.ensureVisible(find.text('Looked at again since'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Looked at again since'));
+    await tester.pumpAndSettle();
     expect(page.reads(['Example entity 1', '2 records moved', '22 Dec 2026']), isTrue);
     expect(page.reads(['Example entity 2', 'Nothing moved', '22 Dec 2026']), isTrue);
   });
@@ -1546,7 +1560,8 @@ void main() {
       permissions: _everything,
       locale: 'ar',
     );
-    expect(changed.reads(['ما الذي تغيّر', 'تغيّر موضع واحد وأُضيف موضع واحد']), isTrue);
+    expect(changed.says('تغيّر موضع واحد وأُضيف موضع واحد'), isTrue);
+    expect(changed.says('ما الذي تغيّر'), isTrue);
     sound(changed);
   });
 
