@@ -27,7 +27,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/charts/Network.vue:121`: a shape with edges that curve (44 lines)
 - paper, `components/AnswerTurn.vue:498`: .block-table--wide tr + tr has a line of its own (38 lines)
 - paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (37 lines)
-- flow, `lib/pieces.js:70`: a shape with edges that curve (35 lines)
+- flow, `lib/pieces.js:70`: a shape with edges that curve (36 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (30 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
@@ -109,7 +109,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/river.dart:508`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:509`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:510`: a shape with edges that curve (1 lines)
-- flow, `lib/pieces.js:70`: a shape with edges that curve (35 lines)
+- flow, `lib/pieces.js:70`: a shape with edges that curve (36 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (47 lines)
 - finding, `pages/AccountKindsPage.vue:184`: "What was said before ({n})" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:295`: "No corpus is installed" (1 lines)
@@ -868,8 +868,8 @@ Built of the new parts, and not finished:
 - `part:workforce/ops/ThisTower`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
 - `part:workforce/ops/TowersBeside`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/people/EmployeeHead`: paper ×2, flow ×1; first components/workforce/people/EmployeeHead.vue:74
-- `part:workforce/people/FellShort`: paper ×2, flow ×1; first components/workforce/people/FellShort.vue:38
-- `part:workforce/people/StandingNow`: paper ×1; first components/workforce/people/StandingNow.vue:37
+- `part:workforce/people/FellShort`: paper ×2, flow ×2; first components/workforce/people/FellShort.vue:38
+- `part:workforce/people/StandingNow`: paper ×1; first components/workforce/people/StandingNow.vue:39
 - `part:workforce/plan/PlanAnswer`: paper ×1; first components/workforce/plan/PlanCourse.vue:31
 - `part:workforce/plan/WaysAtOnce`: paper ×1; first components/workforce/plan/WaysAtOnce.vue:35
 - `part:workforce/skills/SkillRead`: flow ×1; first components/ui/FirstShape.vue:43
