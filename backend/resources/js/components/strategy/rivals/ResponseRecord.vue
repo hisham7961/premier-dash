@@ -65,7 +65,7 @@ const columns = computed(() => [
 <template>
   <RecordState :resource="answer" :title="word('missing')" :body="word('missingBody')">
     <template v-if="one">
-      <SaidRecord :kind="labelOf(one.state, locale)" :hue="HUES[state] ?? 'graphite'" :open="state !== 'looked_at'" :said="labelOf(one.chosen, locale)">
+      <SaidRecord :kind="labelOf(one.state, locale) ?? t(`strategy.rivals.words.response_states.${state}`)" :hue="HUES[state] ?? 'graphite'" :open="state !== 'looked_at'" :said="labelOf(one.chosen, locale)">
         <StageBar class="full" :steps="steps" :at="state === 'dropped' ? 'chosen' : state" :stopped="state === 'dropped'" />
         <FactList class="full" :facts="facts" />
         <template v-if="acts.length > 0" #acts><DecisionBar :acts="acts" :act="(to, body) => center.patch(`/rival-responses/${id}`, { state: to, ...body })" @done="answer.load()" /></template>
