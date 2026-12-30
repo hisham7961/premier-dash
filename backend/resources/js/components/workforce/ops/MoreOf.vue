@@ -4,7 +4,7 @@ import OpenableLink from '../../legal/OpenableLink.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ rows: { type: Array, required: true }, count: { type: Number, required: true }, all: { type: String, default: null } });
+defineProps({ rows: { type: Array, required: true }, count: { type: Number, required: true }, all: { type: [String, Object], default: null } });
 const { t, tn } = useI18n();
 </script>
 

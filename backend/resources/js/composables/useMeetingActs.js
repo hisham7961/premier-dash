@@ -65,12 +65,14 @@ export function useMeetingActs(meeting, again) {
     const item = (point, act) => at(`/items/${point.id}/${act}`);
     /** The number of one point, as the meeting has it now. */
     const its = (point) => () => everyPoint(meeting.value.minutes).find(({ id }) => id === point.id)?.seen ?? point.seen;
+    /** The words that are answered or decided stand under the title, and which meeting they were said in quietly beneath. */
+    const said = (point) => (point.words ? { about: point.words, note: meeting.value?.subject } : {});
     const POINTS = {
-        approve: (point) => asks('approve', { body: point.words, fields: [{ key: 'note', type: 'long', label: word('note') }] }, (body, seen) => office.post(item(point, 'decide'), { yes: true, seen, ...body }), its(point)),
-        refuse: (point) => asks('refuse', { body: point.words, fields: [{ key: 'note', type: 'long', label: word('why'), required: true }] }, (body, seen) => office.post(item(point, 'decide'), { yes: false, seen, ...body }), its(point)),
+        approve: (point) => asks('approve', { ...said(point), fields: [{ key: 'note', type: 'long', label: word('note') }] }, (body, seen) => office.post(item(point, 'decide'), { yes: true, seen, ...body }), its(point)),
+        refuse: (point) => asks('refuse', { ...said(point), fields: [{ key: 'note', type: 'long', label: word('why'), required: true }] }, (body, seen) => office.post(item(point, 'decide'), { yes: false, seen, ...body }), its(point)),
         give: (point) => press(`give-${point.id}`, () => office.post(item(point, 'give'), {})),
         take_back: (point) => press(`take-${point.id}`, () => office.post(item(point, 'take-back'), {})),
-        answer: (point) => asks('answer', { body: point.words, fields: [{ key: 'words', type: 'long', label: word('answer.label'), required: true }] }, (body) => office.post(at('/items'), { kind: 'said', answers: point.id, ...body })),
+        answer: (point) => asks('answer', { ...said(point), fields: [{ key: 'words', type: 'long', label: word('answer.label'), required: true }] }, (body) => office.post(at('/items'), { kind: 'said', answers: point.id, ...body })),
     };
 
     return {

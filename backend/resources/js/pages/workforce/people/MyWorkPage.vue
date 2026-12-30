@@ -4,6 +4,7 @@
  * stands by itself with what can be done, on the signal where it asks something; the others under it, office by office.
  */
 import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import LineRows from '../../../components/workforce/shared/LineRows.vue';
@@ -33,8 +34,8 @@ const read = useWorkforceResource((ask) => ask('/orders', { most: most.value }),
 const groups = computed(() => read.data.value?.data.groups ?? []);
 const { dialog, act, offered } = useWorkActs(() => read.load());
 
-/** Until the reader chooses, the first group that has something in it. */
-const chosen = ref(null);
+/** Until the reader chooses, the group the address names (`?of=to_review`), else the first that has something in it. */
+const chosen = ref(useRoute().query.of ?? null);
 const group = computed(() => groups.value.find(({ what }) => what === chosen.value) ?? groups.value.find(({ total }) => total > 0) ?? groups.value[0]);
 /** The first of them stands by itself; the others under it, office by office. */
 const first = computed(() => group.value?.orders[0] ?? null);

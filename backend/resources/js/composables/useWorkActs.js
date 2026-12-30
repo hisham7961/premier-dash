@@ -6,7 +6,7 @@
 import { addressIn } from '../api/workforce.js';
 import { api } from '../api/client.js';
 import { asWritten, inLocale } from '../lib/bilingual.js';
-import { handsOn } from '../lib/workforce/work.js';
+import { handsOn, noteOf } from '../lib/workforce/work.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
@@ -42,7 +42,7 @@ export function useWorkActs(after) {
             fields: [{ key: 'question', type: 'long', label: word('question'), required: true }], send: sends(order, '/ask-back'),
         }),
         answer: (order) => ({
-            title: word('answerTitle', titled(order)), body: order.note, action: word('answer'), said: word('answered'),
+            title: word('answerTitle', titled(order)), about: noteOf(order, locale.value), action: word('answer'), said: word('answered'),
             fields: [{ key: 'answer', type: 'long', label: word('answerField'), required: true }], send: sends(order, '/answer'),
         }),
         attach: (order) => ({

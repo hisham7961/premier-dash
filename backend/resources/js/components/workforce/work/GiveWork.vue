@@ -35,6 +35,8 @@ const props = defineProps({
     task: { type: Object, default: null },
     /** What else goes with it: `{ parent: 4 }` for a part of other work, `{ project: 2 }`, `{ results_of: [7] }`. */
     about: { type: Object, default: () => ({}) },
+    /** The name of the work it is a part of. */
+    partOf: { type: String, default: null },
     /** What is known already: `{ purpose, method, title, due_on }`. */
     held: { type: Object, default: () => ({}) },
 });
@@ -95,7 +97,7 @@ const values = ref(reactive({ method: '', ...props.held }));
 /** Boxes that come with another choice are empty, and what was typed in the others stays. */
 watch(fields, (all) => { values.value = { ...openWith(all, props.held), ...values.value }; }, { immediate: true });
 
-const title = computed(() => (props.task ? word('titleTask') : chosen.value && step.value === 'what' ? word('titleTo', { name: asWritten(named(chosen.value)) }) : word('title')));
+const title = computed(() => (props.task ? word('titleTask') : chosen.value && step.value === 'what' ? word('titleTo', { name: asWritten(named(chosen.value)) }) : props.partOf ? t('workforce.work.acts.add_part') : word('title')));
 
 async function readMethods() {
     methods.value = [];
@@ -151,7 +153,7 @@ async function send() {
 </script>
 
 <template>
-  <ActDialog open size="lg" :title="title" :action="word(step === 'who' ? 'next' : 'send')" :busy="busy" :refusals="refusals" :disabled="state !== 'ready' || (step === 'who' && (!chosen || Boolean(chosen.held)))" @close="emit('close')" @done="send">
+  <ActDialog open size="lg" :title="title" :about="partOf" :action="word(step === 'who' ? 'next' : 'send')" :busy="busy" :refusals="refusals" :disabled="state !== 'ready' || (step === 'who' && (!chosen || Boolean(chosen.held)))" @close="emit('close')" @done="send">
     <StateBlock v-if="state !== 'ready'" :state="state" :rows="4" @retry="open" />
     <template v-else-if="step === 'who'">
       <ChooseWho v-model="who" :legend="word('whoLegend')" :people="people" />

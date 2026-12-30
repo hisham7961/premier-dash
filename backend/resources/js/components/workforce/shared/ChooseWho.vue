@@ -2,6 +2,7 @@
 /*
  * Choose an employee or a colleague: found by name, title or department, chosen with the arrows or a press.
  * Whoever cannot be chosen now stays in the list with the reason, so that nobody looks for them in vain.
+ * That somebody works as usual is only heard; another standing is seen.
  */
 import { computed, ref, useId } from 'vue';
 import SearchField from '../../legal/SearchField.vue';
@@ -46,7 +47,7 @@ const found = computed(() => {
   <fieldset class="choose">
     <legend>{{ legend }}</legend>
     <div class="choose__by">
-      <SearchField :id="`${id}-find`" v-model="words" :label="t('workforce.parts.choose.find')" />
+      <SearchField :id="`${id}-find`" v-model="words" :label="t('workforce.parts.choose.find')" placeholder="" />
       <SegmentedTabs v-if="hasBoth" v-model="being" :options="kinds" :aria-label="t('workforce.parts.choose.kind')" />
     </div>
     <p v-if="found.length === 0" class="choose__none" role="status">{{ t(people.length === 0 ? 'workforce.parts.choose.nobody' : 'workforce.parts.choose.noneFound') }}</p>
@@ -55,7 +56,7 @@ const found = computed(() => {
         <input :type="several ? 'checkbox' : 'radio'" :name="id" :value="who.id" :checked="isChosen(who)" :disabled="Boolean(who.held)" @change="choose(who, $event.target.checked)" />
         <WhoLine :who="who" :size="32" plain />
         <span v-if="who.held" class="choose__why">{{ saidIn({ en: who.held.text, ar: who.held.text_ar }, locale) }}</span>
-        <StateMark v-else-if="who.state" :state="who.state" :of="Object.hasOwn(STATES.figure, who.state) ? 'figure' : 'deployment'" />
+        <StateMark v-else-if="who.state" :class="{ 'sr-only': who.state === 'active' }" :state="who.state" :of="Object.hasOwn(STATES.figure, who.state) ? 'figure' : 'deployment'" />
       </label>
     </div>
   </fieldset>
