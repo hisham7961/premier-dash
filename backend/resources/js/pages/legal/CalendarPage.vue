@@ -85,6 +85,8 @@ const reasonsFor = (entries) => [
 /** What has no day, under whose it is. */
 const undated = computed(() => byCompany([{ on: null, holidays: [], entries: dates.value.undated }]).map(({ key, entity, days }) => ({ key, entity, entries: days.flatMap(({ entries }) => entries) })));
 
+/** Nothing on any day, nothing late and nothing without a day: said once, over what is still to be told of the week. */
+const isNothing = computed(() => Boolean(answer.value) && wrongDays.value === null && [dates.value.entries, dates.value.missed, dates.value.undated].every((rows) => rows.length === 0) && !(dates.value.holidays?.length > 0));
 const cut = computed(() => meta.value.counts.entries > dates.value.entries.length);
 
 /* ── Narrowing it ──────────────────────────────────────────────────────────────────────── */
@@ -107,7 +109,8 @@ const chooseSpan = (span) => list.set(span === OWN
         The day that comes next stands on all the days that hold something; what passed grips into its shoulder, and what has no day at
         all stands under that. Then the paper: what passed, what is to come, what nobody can say.
     -->
-    <Gripping v-if="answer && wrongDays === null" :form="meta.counts.missed > 0 ? 'step' : 'plain'" :rows="[232, 236]" :class="{ alone: meta.counts.missed === 0 }">
+    <StateBlock v-if="isNothing" state="empty" leads :title="t('legal.calendar.none')" :body="t('legal.calendar.noneBody')" :retryable="false" />
+    <Gripping v-else-if="answer && wrongDays === null" :form="meta.counts.missed > 0 ? 'step' : 'plain'" :rows="[232, 236]" :class="{ alone: meta.counts.missed === 0 }">
       <template #lead="{ grips }">
         <DayLead :label="t('legal.calendar.next')" v-bind="lead" :grips="grips">
           <ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul>
@@ -152,7 +155,7 @@ const chooseSpan = (span) => list.set(span === OWN
     <ResourceState v-if="wrongDays === null" :resource="list.resource" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :rows="[232, 236]" @retry="again" /></template>
       <div class="lists">
-        <Story>
+        <Story v-if="!isNothing">
           <StoryPart v-if="dates.missed.length > 0" id="passed" :title="t('legal.calendar.passed')" :note="t('legal.calendar.passedIntro')" hue="coral">
             <AgendaDays :months="byMonth(dates.missed)" :whose="whose" :notes="reasonsFor(dates.missed)" />
           </StoryPart>

@@ -7,29 +7,34 @@
  */
 import { computed, useId } from 'vue';
 
-const props = defineProps({ state: { type: String, required: true } });
+const props = defineProps({
+    state: { type: String, required: true },
+    /** It has half a window: more threads and finer ones, in the two hues of the center. */
+    wide: { type: Boolean, default: false },
+});
 
 const id = useId();
-const ROWS = [-2, -1, 0, 1, 2];
+const ROWS = props.wide ? [-4, -3, -2, -1, 0, 1, 2, 3, 4] : [-2, -1, 0, 1, 2];
+const STEP = props.wide ? 5 : 9;
 const line = (from, to, at) => {
     const all = [];
     for (let x = from; x <= to; x += 4) all.push(`${all.length ? 'L' : 'M'}${x} ${Math.round(at(x) * 100) / 100}`);
 
     return all.join('');
 };
-const wave = (k) => (x) => 60 + k * 9 + Math.sin(x / 26 + k * 0.5) * 4;
+const wave = (k) => (x) => 60 + k * STEP + Math.sin(x / 26 + k * 0.5) * 4;
 /** Water that goes round a body of this size. */
-const round = (k, r, cx = 110) => (x) => 60 + k * 6 + Math.sign(k || 1) * (r + Math.abs(k) * 2) * Math.exp(-(((x - cx) / (r * 1.5)) ** 2)) + Math.sin(x / 30) * 2;
+const round = (k, r, cx = 110) => (x) => 60 + k * (props.wide ? 4.4 : 6) + Math.sign(k || 1) * (r + Math.abs(k) * (props.wide ? 1.2 : 2)) * Math.exp(-(((x - cx) / (r * 1.5)) ** 2)) + Math.sin(x / 30) * 2;
 
 const SCENES = {
-    empty: () => ({ threads: [-2, -1, 1, 2].map((k) => ({ d: line(0, 220, round(k, 22)) })), ring: { cx: 110, cy: 60, r: 17 } }),
+    empty: () => ({ threads: ROWS.filter((k) => k !== 0).map((k) => ({ d: line(0, 220, round(k, 22)) })), ring: { cx: 110, cy: 60, r: 17 } }),
     missing: () => ({ threads: ROWS.map((k) => ({ d: line(0, 92 - Math.abs(k) * 10, wave(k)) })), ring: { cx: 134, cy: 60, r: 20 }, seek: true }),
     error: () => ({
         threads: ROWS.flatMap((k) => [{ d: line(0, 88 + k * 3, (x) => wave(k)(x) + (x > 60 ? (x - 60) ** 2 / 90 : 0)) }, { d: line(124 + k * 3, 220, (x) => wave(k)(x) - (x < 152 ? (152 - x) ** 2 / 90 : 0)) }]),
         beads: ROWS.flatMap((k) => { const [a, b] = [88 + k * 3, 124 + k * 3]; return [{ x: a, y: wave(k)(a) + (a - 60) ** 2 / 90 }, { x: b, y: wave(k)(b) - (152 - b) ** 2 / 90 }]; }).filter((_, i) => i % 4 < 2 || i > 6).slice(0, 6),
     }),
     forbidden: () => ({ threads: ROWS.map((k) => ({ d: line(0, 100, wave(k)) })), after: ROWS.map((k) => ({ d: line(128, 220, wave(k)), thin: true })), gate: true }),
-    off: () => ({ threads: ROWS.map((k) => ({ d: `M0 ${60 + k * 9}H220`, thin: k !== 0 })), power: true }),
+    off: () => ({ threads: ROWS.map((k) => ({ d: `M0 ${60 + k * STEP}H220`, thin: k !== 0 })), power: true }),
     offline: () => ({ threads: ROWS.flatMap((k) => [{ d: line(0, 74 - Math.abs(k) * 7, wave(k)) }, { d: line(146 + Math.abs(k) * 7, 220, wave(k)) }]), across: true }),
     unknown: () => ({ threads: ROWS.map((k) => ({ d: line(0, 84, wave(k)) })), hatched: { cx: 122, cy: 60, r: 32 } }),
     old: () => ({ threads: ROWS.map((k) => ({ d: line(0, 220, wave(k)), fades: true })), clock: true }),
@@ -39,7 +44,7 @@ const scene = computed(() => (SCENES[props.state] ?? SCENES.unknown)());
 </script>
 
 <template>
-  <svg class="scene" :class="`scene--${state}`" viewBox="0 10 220 100" aria-hidden="true" focusable="false">
+  <svg class="scene" :class="[`scene--${state}`, { 'scene--wide': wide }]" viewBox="0 10 220 100" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient :id="`${id}w`" gradientUnits="userSpaceOnUse" x1="0" x2="220" y1="0" y2="0"><stop offset="0" class="scene__s1" /><stop offset="0.5" class="scene__s2" /><stop offset="1" class="scene__s3" /></linearGradient>
       <linearGradient :id="`${id}o`" gradientUnits="userSpaceOnUse" x1="0" x2="220" y1="0" y2="0"><stop offset="0" class="scene__s2" /><stop offset="1" class="scene__s0" /></linearGradient>
@@ -72,6 +77,14 @@ html[dir='rtl'] .scene { transform: scaleX(-1); }
 .scene--off .scene__thread { stroke-width: 3; stroke-dasharray: none; opacity: 0.5; }
 .scene__bead { fill: var(--mark); stroke: var(--fill-b, var(--page)); stroke-width: 3; }
 .scene__ring { fill: none; stroke: var(--text-2); stroke-width: 2.5; stroke-dasharray: 5 6; stroke-linecap: round; }
+.scene--wide .scene__thread { stroke-width: 1.7; }
+.scene--wide .scene__thread--thin { stroke-width: 1.2; stroke-dasharray: 0.5 4; }
+.scene--wide .scene__s2 { stop-color: var(--center-b); }
+.scene--wide :is(.scene__s1, .scene__s0) { stop-color: var(--center-b); }
+.scene--wide .scene__s3 { stop-color: var(--center-d); stop-opacity: 0.9; }
+.scene--wide .scene__ring { stroke-width: 1.4; stroke-dasharray: 3 4; }
+.scene--wide .scene__stroke { stroke-width: 2; }
+.scene--wide .scene__bead { stroke-width: 1.4; r: 2.6px; }
 .scene__gate { fill: var(--mark); }
 .scene__hole { fill: #1f1200; }
 .scene__stroke { fill: none; stroke: var(--text); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
