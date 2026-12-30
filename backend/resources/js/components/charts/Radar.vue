@@ -63,7 +63,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
         <!-- The scale goes up the first of them, and every ring is written once. -->
         <b v-for="share in [0.5, 1]" :key="share" class="shape__tick" :style="{ insetBlockStart: percent(0.5 - share * 0.48) }">{{ say.tick(low + (high - low) * share) }}</b>
       </div>
-      <p v-for="one in names" :key="one.key" class="shape__name" :class="{ 'is-at': near === one.index }" :style="{ '--x': one.x.toFixed(4), '--y': one.y.toFixed(4) }" @pointerenter="near = one.index" @pointerleave="near = null"><span>{{ isolateFigures(one.name) }}</span><strong><i v-for="(figure, order) in one.figures" :key="order" :class="{ 'is-of': lines.length > 1 }" :style="{ '--of': drawn[order].colour }">{{ figure }}</i></strong></p>
+      <p v-for="one in names" :key="one.key" class="shape__name" :class="[{ 'is-at': near === one.index }, one.x > 0.3 ? 'is-after' : one.x < -0.3 ? 'is-before' : '']" :style="{ '--x': one.x.toFixed(4), '--y': one.y.toFixed(4) }" @pointerenter="near = one.index" @pointerleave="near = null"><span>{{ isolateFigures(one.name) }}</span><strong><i v-for="(figure, order) in one.figures" :key="order" :class="{ 'is-of': lines.length > 1 }" :style="{ '--of': drawn[order].colour }">{{ figure }}</i></strong></p>
     </div></div>
   </ChartFrame>
 </template>
@@ -89,6 +89,11 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .shape__name:dir(rtl) {
     --way: -1;
 }
+/* Beside the field a name begins where the field ends at its height, with a figure a line, and never lies on it. */
+.shape__name:is(.is-after, .is-before) { inline-size: max-content; max-inline-size: calc(50cqw - 27cqw * max(var(--x), -1 * var(--x)) - 14px); transform: translateY(calc(var(--y) * 28cqw - 50%)); text-align: start; }
+.shape__name.is-after { inset-inline-start: calc(50% + var(--x) * 27cqw + 14px); }
+.shape__name.is-before { inset-inline: auto calc(50% - var(--x) * 27cqw + 14px); }
+.shape__name:is(.is-after, .is-before) strong { flex-direction: column; justify-content: start; gap: 0; }
 .shape__name strong { display: flex; justify-content: center; gap: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .shape__name strong i { font-style: normal; white-space: nowrap; }
 .shape__name strong i.is-of::before { content: ''; display: inline-block; inline-size: 9px; block-size: 9px; margin-inline-end: var(--space-1); border-radius: 3px; background: var(--of); }

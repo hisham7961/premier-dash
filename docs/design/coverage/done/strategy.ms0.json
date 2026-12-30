@@ -1,0 +1,80 @@
+{
+  "phone:StrategyPage": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Whose records am I reading, and how do I get to another page or company of this centre?",
+      "leads": "The name of the page with the company under it in the head, pressed to change it, and one row under it with the pages, what narrows them, the kept views and the search.",
+      "why": "The company had a row of its own over every page; it moved into the head under the name, the kept views and the narrowing became signs in the row of the pages, and the first figure stands a row higher. Only what is narrowed has a line in words."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:SavedViews": {
+        "words": "The views somebody kept, behind the mark in the row of the pages",
+        "looked": "strategy_frame_test opens it from the mark, keeps one and opens it again"
+      },
+      "phonepart:StrategyNav": "The pages of the centre by the name of their group, since the head says the page, with the signs beside it"
+    }
+  },
+  "phone:strategy/cso/OfficerScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Is my strategy adviser working, what did it do these days, and what does it want a yes for?",
+      "leads": "How it stands on black over its last ten days as columns of lights, and gripping into it on lime the first piece of work that asks for a yes, with Go ahead and Leave it out.",
+      "why": "The sentence about the page is gone, the list of days became a drawing whose chosen day opens, what asks moved out of the day into one matter at a time, a new mandate shows only what would change, and the mandate in force and the earlier days are folded beside it."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:AsksForAYes": {
+        "words": "The work that waits for a yes, one piece at a time on lime; an answered one leaves and the next steps up",
+        "looked": "ms0 saw it on the page with six pieces waiting; strategy_officer_test presses both answers"
+      },
+      "phonepart:OfficerDay": "One panel: how much it did and under which mandate, and each way to end as a row that opens with its count",
+      "phonepart:OfficerDays": "All earlier days by page, folded under the mandate since the drawing shows the last ten",
+      "phonepart:DaysOfWork": {
+        "words": "Ten days as columns, a light a piece of work, lime asks, teal done, coral in part, outline came to nothing",
+        "looked": "ms0 saw it on the page of the adviser in both languages, light and dark, on phone and tablet"
+      },
+      "phonepart:MandateFacts": "Limits, quiet hours and who answers for it, inside the fold of the mandate they belong to",
+      "phonepart:MandateWaiting": "Names the kinds of work that would change against the mandate in force, why, and folds all its words over Approve",
+      "phonepart:OfficerMandate": "The mandate in force is one row with its version, open by itself where it ended or nobody answers for it",
+      "phonepart:OneMandate": {
+        "words": "One mandate word for word as a notice leads to it",
+        "looked": "strategy_officer_test opens it by its link and approves it there"
+      },
+      "phonepart:OfficerLists": "What it does alone, prepares and never does, three rows with their counts that open",
+      "phonepart:Dotted": "Short lines of a mandate under one another behind a dot"
+    }
+  },
+  "phone:strategy/office/TowerScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What presses in this company now, and what do I decide first?",
+      "leads": "How many matters want an act, over four piles by how they stand; the first of what waits grips in on lime",
+      "why": "The matters stood under four questions of the centre, three of each in sight, under a field of 128 amber dots. They are one drawing of piles now: a press on a pile shows its matters, each with the question it answers. How much waits went onto the lime beside its first matter. Several companies are lanes over their answers. On a tablet what leads and waits stands beside the rest."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:TowerTile": "Under the name of its state it carries no chip and says which question it answers",
+      "phonepart:StandingPiles": {
+        "words": "The states as piles with count and name, one chosen; nothing known is an outline",
+        "looked": "ms0 drew /strategy in Arabic and English, 360 to 1024"
+      },
+      "phonepart:StandingLane": {
+        "words": "All matters of one company on one line, what presses first",
+        "looked": "ms0 drew /strategy with two companies in view"
+      }
+    }
+  }
+}

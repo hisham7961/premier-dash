@@ -20,6 +20,7 @@
  */
 import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from '../i18n/index.js';
+import { useFillsDown } from '../composables/useFillsDown.js';
 import { useWindowName } from '../composables/useWindowName.js';
 import { takeActs, useFirstWindow } from '../composables/useFirstWindow.js';
 import { shapeOf } from '../lib/firstShape.js';
@@ -64,6 +65,9 @@ const told = () => props.body ?? (props.state === 'missing' ? t('legal.decision.
 if (props.page) useWindowName(() => [titled()]);
 
 const host = ref(null);
+/** While it is on its way, what stands under it in the page waits. */
+const coming = ref(null);
+useFillsDown(coming);
 const acts = ref(null);
 const isLine = computed(() => props.depth === 'line' && !props.page);
 const { room, isLead: isOnPage, isLast, isWholeWindow } = useFirstWindow(host, () => props.state !== 'loading' && !props.stays, () => isLine.value && !props.leads);
@@ -81,7 +85,7 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 </script>
 
 <template>
-    <div v-if="state === 'loading'" class="stateblock state--loading" aria-busy="true" :aria-label="t('states.loading')">
+    <div v-if="state === 'loading'" ref="coming" class="stateblock state--loading" aria-busy="true" :aria-label="t('states.loading')">
         <h1 v-if="page" class="sr-only">{{ titled() }}</h1>
         <div v-for="n in rows" :key="n" class="state__row" :style="{ '--n': n }"><span class="skeleton state__part" /><span class="skeleton state__part" /></div>
     </div>
@@ -156,6 +160,14 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 /* What can be done stands in the grid of the block, but where the block has the window: there it is a row of its own. */
 .state__acts { display: contents; }
 .stateblock:not(.state--line, .state--loading, .state--whole) > .state__acts > :deep(*) { grid-column: 2; }
+
+/* In a piece as narrow as a hand the drawing stands over its words: beside them they would have a word a line. */
+@container (max-width: 340px) {
+    .stateblock:not(.state--line, .state--loading, .state--whole, .state--page) { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); padding-inline: 0; }
+    .stateblock:not(.state--line, .state--loading, .state--whole, .state--page) > * { grid-column: 1; }
+    .stateblock:not(.state--line, .state--loading, .state--whole, .state--page) > .state__icon { grid-row: auto; inline-size: 144px; justify-self: start; }
+    .stateblock:not(.state--line, .state--loading, .state--whole, .state--page) > .state__acts > :deep(*) { grid-column: 1; }
+}
 
 /*
  * All the page has to show: the sentence, the drawing beside it as wide as half of it, what begins it, and at the foot the outline of what

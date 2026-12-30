@@ -380,6 +380,7 @@ watch(
                     :grain="meta?.grain"
                     :anomalies="anomalies"
                     :height="312"
+                    :says-end="false"
                 />
                 <template #foot><NoteLine :notes="lineNotes" /></template>
 

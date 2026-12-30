@@ -77,7 +77,7 @@ const axisOf = (axis) => ({ name: axis.label, kind: axis.kind, low: axis.min ?? 
     <p v-if="counts.placed > drawn.length" class="scatter__note">{{ isolateFigures(word('drawn', { n: drawn.length })) }}</p>
     <p v-if="counts.without > 0 && drawn.length > 0" class="scatter__note">{{ isolateFigures(tn('strategy.parts.chart.unplaced', counts.without)) }}</p>
     <DataTable :columns="columns" :rows="rows" :most="6" :row-to="(row) => row.to ?? null">
-      <template #cell-name="{ row }"><span v-if="row.number" class="scatter__number num">{{ row.number }}</span>{{ ' ' }}<bdi>{{ row.name }}</bdi></template>
+      <template #cell-name="{ row }"><span class="scatter__name"><span class="scatter__number num">{{ row.number ?? '' }}</span>{{ ' ' }}<bdi>{{ row.name }}</bdi></span></template>
       <template #cell-across="{ row }">{{ written(row.across, across) ?? word('notKnown') }}</template>
       <template #cell-up="{ row }">{{ written(row.up, up) ?? word('notKnown') }}</template>
     </DataTable>
@@ -87,5 +87,7 @@ const axisOf = (axis) => ({ name: axis.label, kind: axis.kind, low: axis.min ?? 
 <style scoped>
 .scatter { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .scatter__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.scatter__number { display: inline-block; min-width: 1.5em; margin-inline-end: var(--space-2); font-weight: 500; color: var(--text-3); }
+/* The number of the mark hangs before the name, on every line of it; one that is not drawn keeps the place empty. */
+.scatter__name { display: inline-grid; grid-template-columns: 1.5em minmax(0, 1fr); gap: var(--space-2); align-items: baseline; }
+.scatter__number { font-weight: var(--weight-name); color: var(--text-3); }
 </style>

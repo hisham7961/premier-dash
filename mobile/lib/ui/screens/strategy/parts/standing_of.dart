@@ -171,10 +171,13 @@ class LawCard extends StatelessWidget {
 /// A card of the control tower: `{key, title, state, said, figure, count, as_of, coverage}`. One that has
 /// nothing to say yet says that, and is no good news.
 class TowerTile extends StatelessWidget {
-  const TowerTile(this.card, {super.key, this.onTap});
+  const TowerTile(this.card, {super.key, this.onTap, this.asks});
 
   final Map<String, dynamic> card;
   final VoidCallback? onTap;
+
+  /// The question of the center it answers, where the rows stand by their state: the state is said over them then.
+  final String? asks;
 
   static const _signals = {
     'good': Signal.positive,
@@ -203,11 +206,13 @@ class TowerTile extends StatelessWidget {
           : null,
       chips: [
         // One that only tells something carries no judgement.
-        if (_signals[state] case final signal?)
-          StateChip(strings('strategy.parts.tower.$state'), signal),
+        if (asks == null)
+          if (_signals[state] case final signal?)
+            StateChip(strings('strategy.parts.tower.$state'), signal),
       ],
       lines: [
         ...sentencesOf(strings, card['said']),
+        ?asks,
         if (figure != null) ...[
           for (final note in figureNotes([('', metric)], strings, basis: true)) note.text,
           daysTold(strings, figure['days']),

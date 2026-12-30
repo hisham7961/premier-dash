@@ -47,6 +47,8 @@ const props = defineProps({
     area: { type: Boolean, default: false },
     /** Nought is in the picture. Where it is not, the drawing says so. */
     fromNought: { type: Boolean, default: true },
+    /** Its last figure, or the last one that is expected, is written where it ends. */
+    saysEnd: { type: Boolean, default: true },
     height: { type: Number, default: 240 },
     axis: { type: Boolean, default: true },
     zoom: { type: Boolean, default: true },
@@ -127,11 +129,20 @@ const touched = (index) => props.lines.map((line, order) => ({ key: line.key, y:
 const plot = ref(null);
 /** One line says its last figure where it ends, over everything the words stand on or under it, whichever has the room. */
 const ends = computed(() => {
-    if (!isAlone.value || props.ahead.length > 0 || drawn.value.length < 2) return null;
+    if (!isAlone.value || !props.saysEnd) return null;
+    if (props.ahead.length > 0) {
+        // Where it may come to is what a forecast is asked for: the middle of its last period is said at its end, in outline.
+        const one = pills.value.at(-1);
+        if (!one || known(one.middle) === null) return null;
+        const [head, end] = [down(one.high ?? one.middle, scale.value), down(one.low ?? one.middle, scale.value)];
+
+        return { x: 1, y: head < 0.14 ? end : head, isUnder: head < 0.14, isAhead: true, text: say.short(one.middle) };
+    }
     const values = whole(props.lines[0].values);
     const index = values.findLastIndex((value) => known(value) !== null);
     if (index < 0) return null;
     const text = say.short(values[index]);
+    if (drawn.value.length === 1) { const y = down(values[0], scale.value); return { x: 0.5, y, isUnder: y < 0.14, isOnly: true, text }; }
     const covers = values.length * Math.min(0.5, (wideAs(text) + 6) / Math.max(1, plot.value?.width ?? 640));
     const near = values.slice(Math.max(0, Math.floor(index + 1 - covers + 0.1)), index + 1).map((value) => down(value, scale.value)).filter((y) => y !== null);
     // Where the words begin between two figures the line runs under them on its way from the one before.
@@ -176,7 +187,7 @@ const legend = computed(() => [
     ...(props.ahead.length > 0 ? [{ key: 'ahead', name: props.aheadName ?? t('chart.kit.forecast'), look: 'hatched' }] : []),
     ...(props.band && props.bandName ? [{ key: 'band', name: props.bandName, look: 'hatched' }] : []),
     ...(props.lines.some((line) => line.unsure?.length > 0) ? [{ key: 'unsure', name: t('metric.estimate'), look: 'ring' }] : []),
-    ...(compare.value && hasBefore.value ? [{ key: 'before', name: t('chart.kit.before'), look: 'dashed' }] : []),
+    ...(compare.value && hasBefore.value ? [{ key: 'before', name: t('chart.kit.before'), look: 'dashed', colour: 'var(--text-3)' }] : []),
 ]);
 const said = computed(() => [...(scale.value.low > 0 || scale.value.high < 0 ? [t('chart.kit.notFromNought')] : []), ...props.notes]);
 const table = computed(() => props.table ?? {
@@ -214,9 +225,10 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
         <i v-if="today !== null" class="course__today" :style="{ insetInlineStart: percent(today) }" />
         <i v-for="goal in goals" :key="goal.name" class="course__goal" :style="{ insetBlockStart: percent(down(goal.value, scale)) }"><b>{{ goal.name }}</b></i>
         <i v-for="mark in marks" :key="mark.at" class="course__mark" :style="{ insetInlineStart: percent(middleOf(mark.at - from)) }"><b>{{ mark.number ?? '' }}</b></i>
+        <i v-if="ends?.isOnly" class="course__stem" :style="{ insetBlockStart: percent(Math.min(down(lines[0].values[0], scale), down(0, scale) ?? 1)), blockSize: percent(Math.abs(down(lines[0].values[0], scale) - Math.min(1, Math.max(0, down(0, scale))))) }" />
         <i v-for="dot in dots" :key="dot.key" class="course__dot" :class="[`is-${dot.look}`, { 'is-last': dot.isLast }]" :style="{ insetInlineStart: percent(dot.x), insetBlockStart: percent(dot.y), '--of': dot.colour }" />
         <i v-for="one in flagged" :key="`f${one.place}`" class="course__flag" :style="{ insetInlineStart: percent(middleOf(one.index)), insetBlockStart: percent(one.y) }" />
-        <b v-if="ends && under === null" class="course__end" :class="{ 'is-under': ends.isUnder }" :style="{ insetInlineEnd: percent(1 - ends.x), insetBlockStart: percent(ends.y) }">{{ ends.text }}</b>
+        <b v-if="ends && under === null" class="course__end" :class="{ 'is-under': ends.isUnder, 'is-only': ends.isOnly, 'is-ahead': ends.isAhead }" :style="{ insetInlineEnd: percent(1 - ends.x), insetBlockStart: percent(ends.y) }">{{ ends.text }}</b>
         <template v-if="under !== null"><i v-for="one in touched(under)" :key="`t${one.key}`" class="course__dot course__dot--at" :style="{ insetInlineStart: percent(middleOf(under)), insetBlockStart: percent(one.y), '--of': one.colour }" /></template>
       </template>
     </Plot>
@@ -255,6 +267,12 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 .course__dot.is-frame, .course__dot.is-diamond { border-radius: 0; }
 .course__dot--at { inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; background: var(--of); box-shadow: 0 0 0 4px var(--behind); }
 .course__end { position: absolute; padding: 2px var(--space-3); border-radius: var(--corner-small); background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); transform: translateY(calc(-100% - 12px)); }
+/* What is expected is no figure that stands now: its tag is an outline in the ground of the piece. */
+.course__end.is-ahead { background: var(--behind); color: var(--text); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 70%, transparent); }
+/* One figure is no course: it stands on nought, and says itself over its head. */
+.course__end.is-only { translate: 50% 0; }
+.course__end.is-only:dir(rtl) { translate: -50% 0; }
+.course__stem { position: absolute; inset-inline-start: calc(50% - 22px); inline-size: 44px; border-radius: var(--corner-inner) var(--corner-inner) var(--corner-mark) var(--corner-mark); background: linear-gradient(180deg, color-mix(in srgb, var(--b) 46%, transparent), color-mix(in srgb, var(--b) 8%, transparent)); }
 .course__end.is-under { transform: translateY(14px); }
 .course__flag { position: absolute; inline-size: 16px; block-size: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--watch); }
 </style>
