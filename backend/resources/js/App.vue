@@ -149,6 +149,11 @@ onBeforeUnmount(() => stopSessionWatch?.());
 /* A way to another page looks as the pages of the row do. */
 .shell__acts :deep(a:not(.btn)) { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); border-radius: var(--corner-pill); color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-text); text-decoration: none; }
 .shell__acts :deep(a:not(.btn):hover) { background: var(--up); color: var(--text); }
+/* What is in it is as high as the pages beside it: the row stands as high from the first moment, and nothing under it moves when an act comes. */
+@media (min-width: 900px) {
+    .shell__acts :deep(.btn) { min-height: 40px; }
+    .shell__acts :deep(.seg__item) { min-height: 32px; }
+}
 /* What the page is asked for stands in one row, which runs on sideways: the first figure is what a small window is for. */
 .shell__scope { position: relative; display: flex; gap: var(--space-2); overflow-x: auto; padding: var(--space-1) var(--space-3) var(--space-2); scrollbar-width: none; overscroll-behavior-x: contain; }
 .shell__scope > * > :deep(*) { flex: none; }
