@@ -2006,6 +2006,7 @@
 {"id":"part:layout/NeedsYou","kind":"part","name":"NeedsYou","file":"components/layout/NeedsYou.vue","center":"shared","onPages":40},
 {"id":"part:layout/PageComing","kind":"part","name":"PageComing","file":"components/layout/PageComing.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":54},
 {"id":"part:layout/Piece","kind":"part","name":"Piece","file":"components/layout/Piece.vue","center":"shared","onPages":311},
+{"id":"part:layout/RecordActs","kind":"part","name":"RecordActs","file":"components/layout/RecordActs.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":159},
 {"id":"part:layout/RecordHead","kind":"part","name":"RecordHead","file":"components/layout/RecordHead.vue","center":"shared","onPages":159},
 {"id":"part:layout/Register","kind":"part","name":"Register","file":"components/layout/Register.vue","center":"shared","onPages":36},
 {"id":"part:layout/RegisterNarrow","kind":"part","name":"RegisterNarrow","file":"components/layout/RegisterNarrow.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":36},
