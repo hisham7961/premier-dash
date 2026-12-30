@@ -224,7 +224,7 @@ const close = (fault) => props.actions.ask({
 .lanes__tests > * { flex: 1 1 0; block-size: 100%; }
 .name { font-weight: var(--weight-name); }
 .all { padding-block-end: var(--space-3); }
-.all > * + * { border-block-start: 1px solid var(--line); }
+.all > :not(:first-child) { border-block-start: 1px solid var(--line); }
 .facts { display: grid; gap: var(--space-2) var(--space-5); margin: 0; }
 .facts dt { font-size: var(--type-1); color: var(--text-2); }
 .facts dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }

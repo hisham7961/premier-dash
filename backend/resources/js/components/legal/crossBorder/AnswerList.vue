@@ -17,5 +17,5 @@ defineProps({
 
 <style scoped>
 .answers { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.answers > :deep(* + *) { border-block-start: 1px solid var(--border); }
+.answers > :deep(:not(:first-child)) { border-block-start: 1px solid var(--border); }
 </style>
