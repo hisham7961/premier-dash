@@ -119,6 +119,9 @@ export const stillNeeded = (fields, values, inEnglish = null) => shownFields(fie
     return [inEnglish ? `${field.label} (${inEnglish})` : field.label];
 });
 
+/** The same boxes by their keys, so that each can say it where it stands. */
+export const keysNeeded = (fields, values) => shownFields(fields, values).filter((field) => stillNeeded([field], values).length > 0).map(({ key }) => key);
+
 /** One value as it is compared: `1000`, `"1000.000"` and `1000.0` are one amount. */
 function plainly(value) {
     if (Array.isArray(value)) return [...value].map(String).sort().join();

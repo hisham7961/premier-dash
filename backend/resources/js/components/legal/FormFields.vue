@@ -6,7 +6,7 @@
  * that nobody has to fill waits behind one line that names them, open wherever one of them holds something but what it
  * always begins with (`start`, which that line says) or was not taken. The line says apart which of them hold an answer already. A field says `rest: true` to wait there in any case and `rest: false` to stay in sight.
  */
-import { computed, ref, useId, watch } from 'vue';
+import { computed, nextTick, ref, useId, watch } from 'vue';
 import FileField from './FileField.vue';
 import PickField from './PickField.vue';
 import PickSeveral from './PickSeveral.vue';
@@ -17,6 +17,7 @@ import CodeInput from '../ui/CodeInput.vue';
 import MoneyInput from '../ui/MoneyInput.vue';
 import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
+import UiIcon from '../UiIcon.vue';
 import UiSelect from '../UiSelect.vue';
 import UiTextArea from '../UiTextArea.vue';
 import { inSightAndRest, isFilled, shownFields } from '../../lib/formFields.js';
@@ -47,6 +48,15 @@ const isUsual = (field) => field.start !== undefined && field.start !== null && 
 const heldAtFirst = new Set(restOf().filter((field) => isFilled(field, values.value) && !isUsual(field)).map(({ key }) => key));
 const isOpen = ref(heldAtFirst.size > 0);
 watch(() => restOf().some((field) => props.errors[field.key]), (isWrong) => { if (isWrong) isOpen.value = true; });
+/** Refused, the hand is led to the first box that says why: in a long form it may stand far over the button that was pressed. */
+const root = ref(null);
+watch(() => Object.keys(props.errors), async (now, then) => {
+    if (now.length === 0 || now.every((key) => then.includes(key))) return;
+    await nextTick();
+    const first = root.value?.querySelector('[aria-invalid="true"], .field__error, .fields__error');
+    const box = first?.matches('[aria-invalid="true"]') ? first : (first?.closest('.field') ?? first?.previousElementSibling)?.querySelector('input, textarea, select, button');
+    box?.focus?.();
+});
 /** A box that begins with an answer says it beside its name, so that nobody has to open the rest to know it. */
 const beginsWith = (field) => (!isUsual(field) ? null : field.type === 'date' ? formatDate(field.start, locale.value) : optionsOf(field)?.find(({ value }) => String(value) === String(field.start))?.label ?? null);
 const listed = (key, fields) => (fields.length === 0 ? [] : [isolateFigures(t(`legal.form.${key}`, { names: formatList(fields.map((field) => (beginsWith(field) ? `${field.label} (${beginsWith(field)})` : field.label)), locale.value) }))]);
@@ -76,7 +86,7 @@ function tick(field, value, on) {
 </script>
 
 <template>
-  <div>
+  <div ref="root">
     <component :is="part.key === 'rest' ? 'details' : 'div'" v-for="part in parts" :key="part.key" :class="`fields__${part.key}`" :open="part.key === 'rest' ? isOpen || null : null" @toggle="part.key === 'rest' && $event.target === $event.currentTarget ? isOpen = $event.target.open : null">
       <summary v-if="part.key === 'rest'">{{ named(part.fields) }}</summary>
       <div class="fields">
@@ -90,6 +100,7 @@ function tick(field, value, on) {
           :hint="field.hint"
           :long="field.type === 'bothLong'"
           :required="field.required ?? false"
+          :wrong="Boolean(errors[field.key])"
         />
         <RowsField
           v-else-if="field.type === 'rows'"
@@ -135,6 +146,7 @@ function tick(field, value, on) {
           <PickField v-else-if="field.type === 'pick'" :id="idOf(field)" v-model="values[field.key]" :search="field.search" :known="field.options" />
           <UiSelect
             v-else-if="field.type === 'choice' || field.type === 'yes_no'"
+            :invalid="Boolean(errors[field.key])"
             :id="idOf(field)"
             v-model="values[field.key]"
             :options="field.type === 'yes_no' ? yesNo : optionsOf(field)"
@@ -142,7 +154,7 @@ function tick(field, value, on) {
           />
           <MoneyInput v-else-if="field.type === 'money'" :id="idOf(field)" v-model="values[field.key]" v-model:currency="values[field.currency]" :says="`${field.label}: ${t('legal.frame.currency')}`" :invalid="Boolean(errors[field.key])" />
           <div v-else-if="field.type === 'share' || field.type === 'percent'" class="share">
-            <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
+            <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric :invalid="Boolean(errors[field.key])" />
             <span class="share__sign" aria-hidden="true">%</span>
           </div>
           <CodeInput v-else-if="field.type === 'code' && field.oneTime" :id="idOf(field)" v-model="values[field.key]" :invalid="Boolean(errors[field.key])" />
@@ -163,7 +175,7 @@ function tick(field, value, on) {
             </datalist>
           </template>
         </UiField>
-        <p v-if="errors[field.key] && isGroup(field)" class="t-body-sm fields__wide fields__error" role="alert">{{ errors[field.key] }}</p>
+        <p v-if="errors[field.key] && isGroup(field)" class="t-body-sm fields__wide fields__error" role="alert"><UiIcon name="alert" :size="15" class="fields__sign" /><span>{{ errors[field.key] }}</span></p>
       </template>
       </div>
     </component>
@@ -181,7 +193,8 @@ function tick(field, value, on) {
 .fields__rest > summary:hover { color: var(--text); }
 .fields__rest > .fields { padding-block-start: var(--space-3); }
 .fields__wide { grid-column: 1 / -1; }
-.fields__error { margin: calc(-1 * var(--space-3)) 0 0; color: var(--critical); }
+.fields__error { display: flex; align-items: flex-start; gap: var(--space-2); margin: calc(-1 * var(--space-3)) 0 0; padding-inline: var(--space-1); color: var(--danger-text); }
+.fields__sign { flex: none; block-size: 1lh; }
 .share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
 .share__sign { color: var(--text-3); }
 .several { margin: 0; padding: 0; border: 0; min-width: 0; }
