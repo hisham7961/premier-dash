@@ -43,11 +43,14 @@ export function drawnOf(result, leading = null) {
     return all.find(({ column }) => column.key === leading?.key) ?? all[0] ?? null;
 }
 
-/** A table without the columns nobody knows a row of, and those columns by their reason. */
+/** A column of nothing but the currency each amount of its row carries already. */
+const isSaidByAmounts = (table, { key, kind }) => kind === 'text' && table.rows.some((row) => row[key]) && table.rows.every((row) => !row[key] || Object.values(row).some((one) => isKnown(one) && one.currency === row[key]));
+
+/** A table without the columns nobody knows a row of or that only repeat a currency, and those columns by their reason. */
 export function tableOf(table, locale, reasons = []) {
     const gone = table.rows.length < 2 ? [] : table.columns.filter(({ key, kind }) => kind === 'figure' && table.rows.every((row) => row[key] && typeof row[key] === 'object' && !isKnown(row[key])));
     const said = (code) => { const why = reasons.find(({ key }) => key === code)?.why; return why ? saidIn({ en: why.text, ar: why.text_ar }, locale) : ''; };
-    const columns = table.columns.filter((one) => !gone.includes(one)).map(({ key, label, kind }, at) => ({
+    const columns = table.columns.filter((one) => !gone.includes(one) && !isSaidByAmounts(table, one)).map(({ key, label, kind }, at) => ({
         key, kind, label: saidIn(label, locale), primary: at === 0, prose: kind === 'text', numeric: kind === 'figure', sentence: kind === 'figure', nothing: (row) => row[key] === null || row[key] === undefined || row[key] === '',
     }));
 

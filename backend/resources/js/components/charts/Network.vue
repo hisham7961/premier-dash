@@ -70,6 +70,8 @@ function draw() {
         return;
     }
     const at = box.getBoundingClientRect();
+    // What grows or moves within the columns moves the ends of the lines, though the whole keeps its size.
+    for (const one of box.querySelectorAll('[data-node]')) watching?.observe(one);
     const placed = new Map([...box.querySelectorAll('[data-node]')].map((one) => [one.dataset.node, one.getBoundingClientRect()]));
     size.value = [box.clientWidth, box.clientHeight];
     const there = props.links.filter(({ from, to }) => placed.has(String(from)) && placed.has(String(to)));
