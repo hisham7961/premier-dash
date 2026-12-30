@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35935,
-    "web_count": 33123,
+    "count": 35936,
+    "web_count": 33124,
     "handset_count": 22687,
     "keys": [
         "abc.bandCount",
@@ -30273,6 +30273,7 @@
         "suppliers.ordersCount",
         "suppliers.owed",
         "suppliers.owedMost",
+        "suppliers.payablesWithheld",
         "suppliers.periodBilled",
         "suppliers.periodCommitted",
         "suppliers.periodPaid",

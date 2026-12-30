@@ -13385,6 +13385,7 @@ export default {
         noDocuments: 'Nothing recorded yet.',
         searchPlaceholder: 'Name, email, phone, tax number',
         scopeNote: 'Suppliers with confirmed purchase orders in the selected period. Widen the date range to see dormant ones.',
+        payablesWithheld: 'What is owed to them, their bills and what was paid are not shown to your role.',
         committedNote: 'Committed is the value of confirmed purchase orders — not money spent. Expense comes from posted accounting entries.',
         empty: 'No supplier was ordered from in this period.',
     },
