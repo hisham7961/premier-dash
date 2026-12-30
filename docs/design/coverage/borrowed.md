@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 192 | 819 | 348 |
-| A flow in bands (`flow`) | 43 | 1343 | 637 |
-| A heading that states the finding (`finding`) | 67 | 120 | 74 |
-| Any of the three | 302 | 1608 of 3503 | 693 |
+| Ruled paper (`paper`) | 190 | 819 | 349 |
+| A flow in bands (`flow`) | 43 | 1343 | 638 |
+| A heading that states the finding (`finding`) | 68 | 121 | 75 |
+| Any of the three | 301 | 1608 of 3501 | 694 |
 
 ## Where mending reaches furthest
 
@@ -72,6 +72,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - finding, `components/enterprise/builder/PreviewResult.vue:41`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/connect/StorageOfAnAccount.vue:49`: "A reading waits for you" (1 lines)
+- finding, `components/enterprise/files/FirstLines.vue:47`: "The first lines, as they will be taken in" (1 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
 - finding, `components/legal/advisors/EngagedBeside.vue:19`: "This adviser cannot sign yet" (1 lines)
 - finding, `components/legal/closing/ClosingStanding.vue:199`: "{n} things are holding it." (1 lines)
@@ -684,6 +685,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.experiment`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.alert`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.request`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.file`: paper ×1, finding ×1, flow ×1; first components/enterprise/files/FileStatements.vue:62
 - `web:enterprise.connectors`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.catalogue`: paper ×1, flow ×1; first pages/enterprise/connect/CataloguePage.vue:196
 - `web:enterprise.hosts`: flow ×1; first components/ui/FirstShape.vue:43
@@ -716,7 +718,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 67 that wait for their redesign.
+And 66 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 
@@ -745,7 +747,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (605 of 1409 lines)
+## Between the centers (605 of 1407 lines)
 
 Built of the new parts, and not finished:
 
