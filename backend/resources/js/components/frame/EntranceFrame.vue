@@ -90,7 +90,7 @@ const pane = ref(null);
     padding: var(--space-6) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
     border-radius: var(--corner-tile) var(--corner-tile) 0 0;
     background: linear-gradient(170deg, var(--fill-a), var(--fill-b));
-    box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), 0 24px 70px rgb(0 0 0 / 0.22);
+    box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), var(--sheet-shade);
 }
 .door__languages { display: flex; align-self: center; gap: var(--space-1); }
 .door__language {

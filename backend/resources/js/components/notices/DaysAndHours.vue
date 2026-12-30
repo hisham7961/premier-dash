@@ -9,7 +9,7 @@ import { formatTime } from '../../lib/format.js';
 import { NOTICE_TONES } from '../../lib/notices.js';
 import { useI18n } from '../../i18n/index.js';
 
-const props = defineProps({ days: { type: Array, required: true } });
+const props = defineProps({ days: { type: Array, required: true }, /** How many of how many are drawn, where it is not all of them. */ says: { type: String, default: null } });
 const { t } = useI18n();
 
 const TONES = ['danger', 'warning', 'info', 'positive'];
@@ -50,9 +50,9 @@ const tones = computed(() => TONES.filter((tone) => props.days.some(({ items }) 
       </div>
       <div class="came__day came__day--hours"><span /><span class="came__hours"><span v-for="h in HOURS" :key="h" class="num">{{ String(h).padStart(2, '0') }}</span></span></div>
     </div>
-    <ul class="came__key">
+    <div class="came__foot"><ul class="came__key">
       <li v-for="tone in tones" :key="tone"><i :class="`came__bead--${tone}`" aria-hidden="true" />{{ t(`notifications.severities.${WORDS[tone]}`) }} <b class="num">{{ days.reduce((sum, { items }) => sum + items.filter((item) => toneOf(item) === tone).length, 0) }}</b></li>
-    </ul>
+    </ul><p v-if="says" class="came__says"><bdi>{{ says }}</bdi></p></div>
   </div>
 </template>
 
@@ -76,6 +76,8 @@ const tones = computed(() => TONES.filter((tone) => props.days.some(({ items }) 
 .came__day--hours { min-block-size: 0; }
 .came__hours { display: flex; justify-content: space-between; color: var(--text-3); font-size: var(--type-0); }
 .came__hours > * { inline-size: 0; display: flex; justify-content: center; }
+.came__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); }
+.came__says { margin: 0; color: var(--text-3); font-size: var(--type-1); }
 .came__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; color: var(--text-2); font-size: var(--type-1); list-style: none; }
 .came__key li { display: flex; align-items: center; gap: var(--space-2); }
 @media (max-width: 640px) { .came__day { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); } .came__day--hours > :first-child { display: none; } }

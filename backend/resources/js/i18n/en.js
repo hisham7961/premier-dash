@@ -11858,6 +11858,7 @@ export default {
                 line: 'What it brings',
                 rulesOf: 'Rules of {date}',
                 missing: '{what}, {scenarios}: {why}',
+                why: 'Why a figure is missing',
                 nowhere: 'None of these scenarios has a figure for: {lines}.',
             },
             form: {
@@ -13805,6 +13806,7 @@ export default {
     notifications: {
         limits: 'Limits',
         someOf: '{n} of {total}',
+        comesHere: 'Every notification for you arrives here.',
         latestOf: 'the latest {n} of {total}',
         gravest: 'The gravest unread',
         toNotices: 'To the notifications',
@@ -14828,7 +14830,6 @@ export default {
     },
     assistant: {
         beforeActing: 'Before you act on an answer',
-        shut: 'Not switched on yet',
         askOn: 'Ask on…',
         conversations: 'Earlier',
         // Said while an answer is being assembled, beside the indeterminate sweep.
