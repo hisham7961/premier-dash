@@ -58,5 +58,13 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `RoadmapBars` and `WorkLines` stand only in `PlanWork` now.
 - Meant to be gone: the tabs of the choice (a pill), the link "Open the plan" at the head of each plan (its name leads there, and the act on lime), "nobody does it yet" (it says "Nobody yet").
 - The five older proofs are fetched; `still.mjs strategy '^strategy\.PAGE$'` names what has no reason: capitalOptions 33, capitalOption 77, forecasts 22, portfolio 83, portfolioCompare 94, portfolioCapital 32, portfolioRecords 45, portfolioRecord 3, partners 50, partner 19, opportunities 140, market 63, entry 88. Most of it is fields behind a fold of a form, columns that became a drawing, and the companies named once. For `opportunity` (52747068502) `told.sh` printed nothing: look whether that run came to its end.
-- **Next: `papers`, `paper`.**
 - RUN 52761526497 holds `initiatives`; its words are still to be read.
+
+## Feasibility papers
+
+- `papers` (`/strategy/papers`): `PaperList` lays them as sheets on one scale of days (`papersInTime`), a thread runs to today where nobody approved yet; it also draws the other papers of an opportunity. `PaperWaits` on lime takes the one `firstPaper` names; where all in view are approved the list stands alone. The state is a pill of the bar.
+- `paper` (`/4` waits for an answer, `/1` approved, `/2` a draft of a settled opportunity, `/3` can be written on): `PaperOutcome` leads with the outcome in words, the money within its budget and each condition between the cases (`conditionScale`; places only, whether it is met in a worse case is not said in words, for the server does not say it). `PaperStanding` holds state and the one act. While a new version is written `PaperWriting` stands in its place beside the outcome.
+- Ways are a grid only where two or more were worked out. Not seen: a paper with two worked-out ways, one with something lacking (held by the page test), the dialogs of the parts in a picture.
+- Weak: beside the long list of parts while writing, the lower half of the lead is empty.
+- Meant to be gone: the columns of the list and of the conditions, the tabs of the state, the page's lines for an older version and for one out of date (both in `PaperStanding`), the files at the head of the versions (now `PaperTake` in the row of acts), the versions (folded).
+- **Next: `analyses`, `analysis`, then `guard`, `guardian`.** The proofs named above are still to be worked through.

@@ -1,14 +1,15 @@
 <script setup>
 /*
- * The money of one way: three cases, cash month by month, and every line it is made of. Profit and cash stand in
- * columns of their own. A month in which an amount is not known has no sum, and that is no nought.
+ * The money of one way: its cash month by month between the worse and the better case, then the three cases, then every line it is made of on
+ * the months of the plan. Profit and cash stand in columns of their own. A month in which an amount is not known has no sum, and that is no nought.
  */
 import { computed, ref } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
-import ChartFigure from '../ChartFigure.vue';
 import DataTable from '../../DataTable.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
-import ForecastChart from '../../ForecastChart.vue';
+import Course from '../../charts/Course.vue';
+import ExplainNotes from '../../ExplainNotes.vue';
+import LineMonths from '../markets/LineMonths.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import ProjectFigures from '../ProjectFigures.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
@@ -34,7 +35,17 @@ const months = computed(() => figures.value.cases.base.months);
 const month = (value) => formatBucket(value, 'month', locale.value);
 /** Month nought is the beginning itself and has no month of its own; what is spent then is in the first month's sum. */
 const dated = computed(() => months.value.filter((one) => one.month !== null));
-const cash = computed(() => dated.value.map((one) => ({ bucket: one.month, value: one.cash_so_far, state: 'estimated' })));
+const steps = computed(() => dated.value.map((one) => ({ key: one.month, name: formatBucket(one.month, 'month', locale.value, { long: true }), short: month(one.month) })));
+const course = computed(() => [{ key: 'plan', name: word('cashTitle'), values: dated.value.map((one) => one.cash_so_far), unsure: dated.value.map((one, at) => at) }]);
+/** Between the worse and the better case, where both were worked out for the same months. */
+const band = computed(() => {
+    const [worst, best] = ['worst', 'best'].map((key) => figures.value.cases[key]?.months?.filter((one) => one.month !== null) ?? []);
+
+    return worst.length === dated.value.length && best.length === worst.length ? worst.map((one, at) => ({ low: one.cash_so_far, high: best[at].cash_so_far })) : null;
+});
+/** The amounts of a line by month, whichever way they were written: a change along the way is said in words and not drawn. */
+const amountsOf = (line) => line.amounts ?? (Number(line.change_percent ?? 0) !== 0 || line.amount === null || line.amount === undefined ? null : Object.fromEntries(Array.from({ length: Number(line.to) - Number(line.from) + 1 }, (_, at) => [Number(line.from) + at, line.amount])));
+const topOf = (currency) => Math.max(1, ...(way.value.plan?.lines ?? []).filter((line) => line.currency === currency).flatMap((line) => Object.values(amountsOf(line) ?? {}).map((value) => Math.abs(Number(value ?? 0)))));
 
 const sum = (amount) => (amount === null ? t('strategy.parts.notKnown') : sumOf({ amount, currency: figures.value.currency }, locale.value));
 const MONEY = ['revenue', 'costs', 'profit', 'cash', 'cash_so_far'];
@@ -71,8 +82,8 @@ function spanOf({ amounts, amount, from, to, currency, change_percent: change, c
 
     return !amounts && Number(change ?? 0) !== 0 ? `${each} ${tn('strategy.chances.paper.lines.changes', Number(every ?? 1), { percent: number(change), n: number(every ?? 1) })}` : each;
 }
-const lineColumns = computed(() => [['name', { primary: true, prose: true }], ['amount', { prose: true }], ['basis'], ['source', { prose: true }]].map(([key, more]) => ({ key, label: word(`lines.${key}`), ...more })));
-const lineRows = computed(() => (way.value.plan?.lines ?? []).map((line) => ({ ...line, id: line.key, kind: t(`strategy.parts.project.kinds.${line.kind}`), amount: spanOf(line), source: line.source ? asWritten(line.source) : word('lines.noSource') })));
+const lineColumns = computed(() => [['name', { primary: true, prose: true }], ['amount', { prose: true }], ['when'], ['basis'], ['source', { prose: true }]].map(([key, more]) => ({ key, label: word(`lines.${key}`), ...more })));
+const lineRows = computed(() => (way.value.plan?.lines ?? []).map((line) => ({ ...line, id: line.key, drawn: amountsOf(line), top: topOf(line.currency), hue: line.kind === 'revenue' ? 'violet' : 'coral', kind: t(`strategy.parts.project.kinds.${line.kind}`), amount: spanOf(line), source: line.source ? asWritten(line.source) : word('lines.noSource') })));
 </script>
 
 <template>
@@ -80,16 +91,16 @@ const lineRows = computed(() => (way.value.plan?.lines ?? []).map((line) => ({ .
     <NothingYet v-if="!way" :text="word('noMoney')" />
     <div v-else class="money">
       <div v-if="ways.length > 1" class="tabs"><SegmentedTabs :options="tabs" :model-value="way.key" :aria-label="word('which')" @update:model-value="picked = $event" /></div>
-      <ProjectFigures :key="way.key" :figures="figures" :name="way.title" />
-      <ChartFigure :title="word('cashTitle')" :days="{ start: dated[0]?.month, end: dated.at(-1)?.month }" :unit="figures.currency" :method="[word('cashHow'), word('cashEstimate')]">
-        <ForecastChart :history="cash" :label="word('cashTitle')" :currency="figures.currency" :currency-decimals="0" grain="month" :height="260" />
-      </ChartFigure>
+      <Course v-if="steps.length > 1" :key="way.key" :steps="steps" :lines="course" :band="band" :band-name="band ? t('strategy.markets.entry.cashBand') : null" :currency="figures.currency" :decimals="0" :height="260" :label="word('cashTitle')" :unsure-name="t('outlook.estimate')" />
+      <ExplainNotes :title="t('strategy.parts.chart.method')" :notes="[word('cashHow'), word('cashEstimate')]" />
+      <ProjectFigures :figures="figures" :name="way.title" />
       <FoldedPart :label="word('months.title')"><p class="note">{{ word('months.note') }}</p><DataTable :columns="monthColumns" :rows="monthRows" :most="13" /></FoldedPart>
       <section>
         <h3>{{ word('lines.title') }}</h3>
         <DataTable :columns="lineColumns" :rows="lineRows" :most="15">
           <template #cell-name="{ row }"><span class="line"><bdi>{{ row.name }}</bdi><small>{{ row.kind }}</small></span></template>
           <template #cell-amount="{ row }">{{ isolateFigures(row.amount) }}</template>
+          <template #cell-when="{ row }"><LineMonths v-if="row.drawn" :amounts="row.drawn" :months="figures.months" :top="row.top" :hue="row.hue" /></template>
           <template #cell-basis="{ row }"><StatusChip :tone="BASES[row.basis]" :label="t(`strategy.parts.project.bases.${row.basis}`)" /></template>
         </DataTable>
       </section>
