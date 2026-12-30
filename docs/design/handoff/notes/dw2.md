@@ -78,4 +78,12 @@
 
 **How to look.** The world has no advice, nothing carried out and no model that was evaluated: all of it was seen with invented answers put in by the browser (one, many, only moving work, a reader who may not act, one that was followed, none).
 
-**Proofs.** 52850622980 (the four pages of quality) is done and not read. No reason is written yet for what moved in quality, models and advice.
+**Proofs.** 52856827936 (the four pages of this part) runs. 52850622980 (the four pages of quality) is done and not read. No reason is written yet for what moved in quality, models and advice.
+
+## 30 December, fifth of six parts: `memory` alone
+
+**Stands now.** `memory`: who is told of what is kept, as three arches round the number in use (`memory/WhoHolds`), each thing a bead on the day it was seen, a ring where it waits; the three layers beside it are the presses that narrow the list. Lime is the one that waits longest, whole, with Approve and Refuse (`WaitsToBeKept`); under it the ways to one's own wishes and to common knowledge (`KeptElsewhere`). The rows stand under whose they are. Looking something up begins with subjects to press (`QuestionForm`); the log is read by days (`ReadsOfDay`); the terms are drawn once for all kinds that share them (`TermsDrawn`).
+
+**Settled.** Every GET of `knowledge` is written into the log of reading: a page of the memory asks for nothing twice, and what waits only where the counts say so. Whose a thing is stands over its rows (`KnowledgeRow placed`), and that a person said it once under the list.
+
+**Left.** `memoryItem`, `preferences` (its window that takes back a wish still names none), `publicKnowledge`, `governance`: untouched. What an employee is told (`part=preview`) was not looked at with an answer in it. Proofs 52850622980 (quality) and 52856827936 (models, advice) are not read.
