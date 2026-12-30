@@ -64,6 +64,6 @@ const end = (one, field) => dialog.ask({ title: word('endTitle', { name: asWritt
 .fields__none span { inline-size: 36px; block-size: 36px; border-radius: var(--corner-pill); background: repeating-linear-gradient(135deg, var(--hatch) 0 3px, transparent 3px 7px); }
 .fields__one { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2); inline-size: 100%; font-size: var(--type-1); }
 .fields__one p { grid-column: 1 / -1; }
-.fields__one small { font-size: var(--type-0); color: var(--text-3); }
+.fields__one small { display: block; font-size: var(--type-0); color: var(--text-3); }
 .fields__one .fields__cannot { color: var(--warning-text); }
 </style>
