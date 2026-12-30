@@ -23,3 +23,5 @@ How to look: `XDB=pd_second bash /tmp/premier-v4/tools/dev.sh dp0 8521`, `snap.m
 Parts 2 to 4 (shared parts in detail, paper, letters): not begun.
 
 **Proof.** 52731895944: fifteen pages of the law (risks, cases, rules, jurisdictions, calendar; taxLedger, taxAlternatives, taxWorkings, taxStanding, treaties; overview, audit, presence, product-recalls, outside). Its words are not worked through yet.
+
+52735667352: twenty-six pages of the strategy and the offices settled above (strategy: finds, exclusions, research, office, expansion, briefing, briefings, accountability, analyses, workspace; workforce: costs, costs.load, day, quality, exercises, performance.advice, people, mine, messages, assistant, rooms.arrange, rooms.versions, organisation, schedules, health, governance). Its words are not worked through yet.
