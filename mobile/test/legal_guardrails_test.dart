@@ -11,6 +11,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/screens/legal/guardrail_pieces.dart';
+import 'package:premier_dashboard/ui/screens/legal/guardrail_why.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 
@@ -106,22 +107,20 @@ void main() {
 
     expect(page.reads(['Operations waiting for a person', '1', 'The oldest has waited']), isTrue);
     expect(page.says('The oldest has waited since 18 Dec 2026, 14:38.'), isTrue);
-    expect(page.reads(['Would wait for a person', '1', 'Would go ahead', '1']), isTrue);
     expect(
-      page.reads([
-        'Producing a file from a report',
-        'Would wait for a person',
-        'Files wait',
-        'In the last 30 days: Held 5, Released 2',
-      ]),
+      page.reads(['Would wait for a person', 'Producing a file from a report', 'Files wait']),
       isTrue,
     );
     expect(
-      page.reads(['Moving a closing period forward', 'Would go ahead', 'No policy']),
+      page.reads(['Would go ahead', 'Moving a closing period forward', 'No policy']),
       isTrue,
       reason: 'an operation nothing covers is said to be covered by nothing',
     );
     expect(page.last('$_at/decisions').query['entity'], '1');
+
+    // What it met of late stands with why it would meet what it would meet now.
+    await page.tap('Would wait for a person');
+    expect(page.says('In the last 30 days: Held 5, Released 2'), isTrue);
   });
 
   testWidgets('a check that could not be read is never a page with nothing waiting', (
@@ -152,13 +151,14 @@ void main() {
       },
     );
 
-    expect(page.reads(['Operations waiting for a person', '0']), isTrue);
+    expect(page.reads(['No policy', 'Nothing is waiting for a person here.']), isTrue);
     expect(page.says('Where no policy is written the platform only advises.'), isTrue);
-    expect(page.says('If each operation were tried now'), isFalse);
+    expect(page.says('Operations waiting for a person'), isFalse);
     expect(page.says('Waiting for an answer'), isFalse);
     expect(page.says('Nothing has been recorded for this entity yet.'), isTrue);
 
     // There is nothing to explain, so there is nothing to open.
+    await page.tap('Would go ahead');
     await page.tap('Moving a closing period forward');
     expect(find.byType(WhyScreen), findsNothing);
   });
@@ -194,21 +194,21 @@ void main() {
     expect(page.times('holds this while an established breach'), 2, reason: 'one for each list');
     expect(page.times('A schedule'), 1, reason: 'another entity’s is not in this one’s list');
     expect(page.says('Was due to go to more people at 19 Dec 2026, 03:04.'), isTrue);
-    expect(page.reads(['Receivables ageing', 'Example clerk', 'Since', 'Put in front of']), isTrue);
     expect(
-      page.reads(['Financial summary', 'Example clerk', 'Since', 'Somebody else has to answer']),
+      page.reads(['Receivables ageing', 'Since 18 Dec 2026, 14:38\nPut in front of more people.']),
+      isTrue,
+    );
+    expect(
+      page.reads(['Financial summary', 'Since 18 Dec 2026, 14:38\nSomebody else has to answer']),
       isTrue,
     );
     expect(
       page.reads([
         'Waiting for an answer in other entities',
-        'Producing a file from a report',
-        'holds this',
+        'Producing a file from a report\nThe policy “Files wait” holds this',
         'Invoice register',
-        'Second Trading Company W.L.L.',
-        'A schedule',
-        'Since',
-        'Goes to more people at 1 Jan 2099, 03:00 if nobody answers.',
+        'Second Trading Company W.L.L.\nA schedule\nSince 18 Dec 2026, 14:38\n'
+            'Goes to more people at 1 Jan 2099, 03:00 if nobody answers.',
       ]),
       isTrue,
     );
@@ -267,6 +267,7 @@ void main() {
       },
     );
 
+    await page.tap('Ended');
     final order = [
       for (final line in page.lines)
         if (const ['Over and done', 'About another', 'About this one'].contains(line)) line,
@@ -275,11 +276,9 @@ void main() {
     expect(
       page.reads([
         'About this one',
-        'Asks for a person',
-        'In force',
-        'Producing a file from a report',
-        'First Trading Company W.L.L.',
-        'A change is waiting',
+        'Asks for a person: Producing a file from a report\n'
+            'First Trading Company W.L.L.\n'
+            'A change is waiting',
       ]),
       isTrue,
     );
@@ -299,7 +298,7 @@ void main() {
               ]),
       },
     );
-    expect(page.reads(['What was decided', 'Invoice register', 'Released']), isTrue);
+    expect(page.reads(['What was decided', 'Filters', 'Invoice register', 'Released']), isTrue);
 
     await page.tap('Filters');
     await page.tap('Outcome');
@@ -367,14 +366,14 @@ void main() {
 
     expect(
       page.reads([
+        'Producing a file from a report',
+        'First Trading',
+        'Would wait for a person',
         'Put right what it names and close it with proof.',
         'If tried now',
-        'Policy',
         'Files wait',
-        'It is the closest of the policies that cover this.',
-        'What it does',
         'Asks for a person',
-        'What was found',
+        'It is the closest of the policies that cover this.',
         'An established breach',
       ]),
       isTrue,
@@ -383,22 +382,24 @@ void main() {
     expect(page.says('Not on record: Proof that the duty was met'), isTrue);
     expect(page.says('Risk register, Kuwait, records.example 2026.01.13'), isTrue);
 
-    // Four of the six that came, then all of them, and how many more there were.
-    expect(page.times('Incomplete records'), 4);
+    // Three of the six that came, then all of them, and how many more there were.
+    expect(page.times('Incomplete records'), 3);
     expect(page.says('more records were read'), isFalse);
     await page.tap('Show all 6');
     expect(page.times('Incomplete records'), 6);
     expect(page.says('3 more records were read.'), isTrue);
 
     await page.tap('What the policy asks for, and what was there');
-    expect(page.reads(['How severe', 'The policy asks for', 'High or worse', 'This']), isTrue);
-    expect(page.reads(['Which operation', 'The policy asks for', 'Any']), isTrue);
+    expect(
+      page.reads(['How severe', 'The policy asks for: High or worse\nThis operation']),
+      isTrue,
+    );
+    expect(page.reads(['Any', 'Which operation']), isTrue, reason: 'what it leaves open is last');
     await page.tap('Policies that cover this and do not apply');
     expect(
       page.reads([
         'Say so',
-        'Warns',
-        'Does not speak here, because the other one is closer to this entity.',
+        'Warns\nDoes not speak here, because the other one is closer to this entity.',
       ]),
       isTrue,
     );
@@ -735,22 +736,25 @@ void main() {
   ) async {
     final page = await _policy(tester, policyAnswer(policy()));
 
-    expect(page.reads(['Files wait', 'First Trading Company W.L.L.']), isTrue);
+    expect(page.reads(['Files wait', 'In force', 'Asks for a person']), isTrue);
     expect(
       page.reads([
-        'Asks for a person',
-        'In force',
+        '8 Dec 2026, 18:00',
         'Written',
-        'Example officer, 8 Dec 2026, 18:00',
+        'Example officer',
+        '8 Dec 2026, 19:00',
         'Agreed to',
-        'Example owner, 8 Dec 2026, 19:00',
+        'Example owner',
+        '8 Dec 2026, 20:00',
         'In force',
-        'Example owner, 8 Dec 2026, 20:00',
+        'Example owner',
       ]),
       isTrue,
     );
+    await page.tap('When something is missing or not working');
     expect(page.reads(['When the registers cannot be read', 'Ask for a person']), isTrue);
     expect(page.reads(['If nobody answers', 'More people are asked after 8 hours']), isTrue);
+    expect(page.reads(['Whose operations', 'First Trading Company W.L.L.']), isTrue);
     expect(page.reads(['Severity of the breach', 'High or worse']), isTrue);
     expect(page.says('Changes'), isFalse, reason: 'nothing is proposed');
 
@@ -863,14 +867,22 @@ void main() {
     expect(page.says('Nothing was decided.'), isTrue);
     expect(page.reads(['Producing a file from a report', 'Would wait for a person']), isTrue);
     expect(page.says('12 operations were done. 3 of them would have ended differently.'), isTrue);
-    expect(page.reads(['As things are', 'Would go ahead 12']), isTrue);
     expect(
-      page.reads(['With this policy', 'Would wait for a person 2, Would go ahead 10']),
+      page.reads([
+        'Producing a file from a report',
+        'As things are: Would go ahead 12\n'
+            'With this policy: Would wait for a person 2, Would go ahead 10',
+        '12',
+        'Done',
+      ]),
       isTrue,
     );
 
     await page.tap('Which ones');
-    expect(page.reads(['Invoice register', 'Would wait for a person', '10 Dec 2026']), isTrue);
+    expect(
+      page.reads(['Invoice register', 'Would wait for a person']) && page.says('10 Dec 2026'),
+      isTrue,
+    );
     expect(
       page.says('2 more are counted and not listed.'),
       isTrue,
@@ -907,7 +919,7 @@ void main() {
         }),
       ),
     );
-    expect(page.reads(['What it does', 'Stops applying']), isTrue);
+    expect(page.reads(['Ended', 'Stops applying']), isTrue);
     expect(page.says('Try it'), isFalse);
   });
 

@@ -12,12 +12,12 @@ import '../../../l10n/strings.dart';
 import '../../../models/guardrails.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
+import 'guardrail_gate.dart';
 import 'guardrail_pieces.dart';
 import 'guardrail_trial.dart';
 import 'law_pieces.dart' show unlessGone;
@@ -170,10 +170,14 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (says == null)
-          ProseText(_t('writeBody'), style: Theme.of(context).textTheme.bodyMedium)
-        else
-          RecordHead(title: policyTitle(strings, says), lines: [_t('writeBody')]),
+        // The gate as the words now chosen would have it. Nothing of it holds yet.
+        AtTheGate(
+          name: says == null ? _t('whatItDoes') : policyTitle(strings, says),
+          at: atGateOf(draft.posture),
+          isPlan: true,
+          says: words.word(strings, 'posture', draft.posture),
+          because: [_t('doesWhat.${draft.posture}'), _t('writeBody')],
+        ),
         if (draft.isNew)
           SectionCard(
             title: _t('about'),
@@ -224,7 +228,7 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
     padding: const EdgeInsets.only(top: 12),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+      spacing: Space.four,
       children: fields,
     ),
   );
@@ -270,35 +274,25 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
   /// is asked next.
   Widget _does(BuildContext context, PolicyDraft draft) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     final leftOut = [
       for (final why in draft.rulesLeftOut) ?inLanguage(strings, why['en'], why['ar']),
     ];
 
     return _fields([
-      RadioGroup<String>(
-        groupValue: draft.posture,
-        onChanged: (posture) => _answer('posture', posture),
-        child: Column(
-          children: [
-            for (final posture in postures.keys)
-              if (draft.needs(posture) case final needed)
-                RadioListTile<String>(
-                  value: posture,
-                  enabled: needed == null,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    draft.words.word(strings, 'posture', posture),
-                    style: needed == null ? theme.bodyLarge : null,
-                  ),
-                  // Why it cannot be chosen yet stands where what it does would.
-                  subtitle: ProseText(
-                    needed == null ? _t('doesWhat.$posture') : _t('needs.$needed'),
-                    style: theme.bodySmall,
-                  ),
-                ),
-          ],
-        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final posture in postures.keys)
+            if (draft.needs(posture) case final needed)
+              ChoiceRow(
+                draft.words.word(strings, 'posture', posture),
+                lead: GateMark(atGateOf(posture), isPlan: needed != null),
+                // Why it cannot be chosen yet stands where what it does would.
+                about: needed == null ? _t('doesWhat.$posture') : _t('needs.$needed'),
+                isChosen: draft.posture == posture,
+                onTap: needed == null ? () => _answer('posture', posture) : null,
+              ),
+        ],
       ),
       if (draft.isNew && draft.posture == 'block')
         _pick(

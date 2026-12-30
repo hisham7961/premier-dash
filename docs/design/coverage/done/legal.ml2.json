@@ -1,4 +1,17 @@
 {
+  "phone:AnswerSheet": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Do I let this one go ahead, let the person through for a time, or say that the decision is wrong?",
+      "leads": "Whose operation it is under the name of the sheet, then the answers as rows, each with what it brings about; the reason and the length come only after the choice that needs them.",
+      "why": "The name of the file, the person and the reason were three lines above radio buttons. What it is about stands under the title now, the choice is a row for the thumb that turns black, and the button at the foot takes the words of what was chosen."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
   "phone:ChangeScreen": {
     "rethought": {
       "by": "ml2",
@@ -45,6 +58,51 @@
       "phonepart:AnswerBand": {
         "words": "the answers of the rules as one band, whole, hatched or groove, with its counts in the rows",
         "looked": "seen on the lead, on places, companies and activities by pressing the three cuts"
+      }
+    }
+  },
+  "phone:GuardrailDecisionScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Why was this one operation stopped or let through, and what can still be done about it?",
+      "leads": "The operation as a bead on its line before the post or past it, under the word for how far it came, with the reason as it was given that day; the person it waits for grips into it on lime with the answer and the asking of more people.",
+      "why": "A chip with two paragraphs, a list of events, a ruled table and the comparison followed in one weight, and the answer lay in a bar at the foot far from the matter. How far it came is drawn, the answer stands beside it, what was tried is one block of the outside world, and what the policy left open in the comparison is named once."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:GuardrailPolicyScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What does this policy do at the gate, does it hold today, and which step is missing before it does?",
+      "leads": "What it does in one large word over the gate as it would have it, whole where the policy holds and hatched where nobody has agreed yet; its three steps with who took them grip into it, and turn lime where this reader takes the next one.",
+      "why": "Two chips, a log of three steps and nine ruled rows of its text came one after another, with the act of a proposal in a grey note. The steps and the act are one piece, the text no longer repeats the name and the effect the head says, the five rare situations are folded unless somebody has to agree to them, and earlier versions are one line."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:GuardrailsScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What does this platform hold back for this company, and who stands waiting before it?",
+      "leads": "One gate: a line for each outcome runs at the post and waits before it, ends there, passes with a mark or passes, with the operations under its word and whoever waits as beads; the oldest one grips into it on lime with its answer.",
+      "why": "A count over three chips, a table of waiting files and a second table that repeated the same warning for every operation stood under each other. Operations that meet the same outcome are one line of the drawing now and open under it; the oldest matter is answered where it stands; policies and past decisions carry their own small gate in place of a chip, and policies that are over lie in one fold."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:filters.title@guardrails_screen": {
+        "words": "The five questions stay as they were asked: which operation, its outcome, what was found and between which days.",
+        "looked": "opened from the pill over the list of what was decided"
       }
     }
   },
@@ -205,6 +263,25 @@
       }
     }
   },
+  "phone:WhyScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Why would this operation be stopped, warned about or let through if it were tried this minute?",
+      "leads": "The outcome in one large word over its line at the gate, with what puts it right and how often it went so in the last thirty days.",
+      "why": "The chip and the sentence stood over a table of label and value. The policy that speaks is a row that leads to its page now, of the records it read the first three stand there, and what was compared and which policies stay silent are two folds."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonetabs:WhyScreen.build": {
+        "words": "Two folds, what the policy asks for beside what was there, and the policies that cover it and do not speak.",
+        "looked": "both pressed on the page of a closing that would be refused"
+      }
+    }
+  },
   "phone:WriteRuleScreen": {
     "rethought": {
       "by": "ml2",
@@ -299,6 +376,28 @@
       }
     }
   },
+  "phonepart:AllAtTheGate": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "Every operation of a company set at one post by its outcome; a line of several opens on them in place, a line of one goes straight to its reason."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AtTheGate": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "The black head of a decision, a policy and a reason in one shape: name, the word it comes to, the drawing and why, so that the three pages are read the same way."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:CaseRow": {
     "rethought": {
       "by": "ml2",
@@ -348,6 +447,61 @@
       "by": "ml2",
       "on": "2026-12-30",
       "why": "The dates of a workspace and of one of its areas are one drawing, large where the day leads and one quiet line where the answer over it does"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:Gate": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "One operation at its post, large enough to answer a page: it passes, passes with a mark, waits before a hatched post or ends at a solid one, and is hatched itself where the policy does not hold yet."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:GateLane": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "Words with their line beside them: lanes under each other share one post, and the queue before it is as many beads as people wait, five at most."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:GateMark": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "The same drawing at the size of a mark before a name, so that a list of policies or of past decisions shows by shape what each one does and needs no chip."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:GuardrailPolicyForm": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "Over the fields stands the gate as the words now chosen would have it, hatched since nothing holds; the four effects are rows with their own mark, and one that cannot be chosen yet says what is missing in place of what it does."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:HowReached": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "The policy that spoke, why it and no other, and what was found stand together; the records it read are beside them on a tablet and three at a time on a phone."
     },
     "seen": {
       "by": "ml2",
@@ -442,6 +596,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:TryPolicy": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "What the policy would have done begins with the sentence that counts it, then each operation with its number, and only then what would happen if it were tried this minute; which ones differ and how it is worked out are folds."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:UnderRow": {
     "rethought": {
       "by": "ml2",
@@ -458,6 +623,19 @@
       "by": "ml2",
       "on": "2026-12-30",
       "why": "How far a version has come is one row of marks on the way everyone's version takes; who did each step and when lies folded beneath it."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonetabs:GuardrailPolicyForm.build": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "Nine questions most writers never change stay folded behind two lines, so the form is the matter, the effect and the name; both folds were opened and read on the page that writes a policy.",
+      "question": "Should it speak only in some cases, and what should it do when it cannot decide?",
+      "leads": "Two closed lines between the effect and the name; opened, each question stands there with its usual answer already chosen."
     },
     "seen": {
       "by": "ml2",
