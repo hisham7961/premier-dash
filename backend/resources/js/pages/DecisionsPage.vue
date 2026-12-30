@@ -33,7 +33,7 @@ import { useResource } from '../composables/useResource.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { useOpenable } from '../composables/useOpenable.js';
-import { formatDate, formatDateTime, formatList, formatNumber } from '../lib/format.js';
+import { formatDate, formatDateTime, formatFacts, formatList, formatNumber } from '../lib/format.js';
 import { today as todayHere } from '../lib/legalRisk.js';
 import { useAuthStore } from '../stores/auth.js';
 
@@ -110,7 +110,7 @@ const away = (days) => {
 
     return tn(days > 0 ? 'legal.frame.dueIn' : 'legal.frame.dueAgo', n, { n: formatNumber(n, { locale: locale.value }) });
 };
-const nameOf = (row) => [kindName(row.kind), subjectOf(row)].filter(Boolean).join(' · ');
+const nameOf = (row) => formatFacts([kindName(row.kind), subjectOf(row)], locale.value);
 
 /** The dated ones along their days, and the first of them by itself. The server sends them soonest first. */
 const dated = computed(() => followUps.value.filter((row) => row.follow_up_on));

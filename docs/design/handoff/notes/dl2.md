@@ -67,3 +67,9 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 ## Left
 - `legal.presence`: the dialog that concludes was seen in the test alone; `legal.rule.write` was never saved by hand.
 - `legal.scenario`: the two windows of run 52652143387 named above.
+
+## Judged (eleven pages of the law, its sources, changes, looks and duties)
+- Mended: one sheet for who writes the law of a place, usual values said once (`theUsual`, `legal.frame.sameForMost`), companies and places nothing is known of by name on `legal.discovery`, lanes that fold by the room of their piece, the button that corrects a source shows that it loads.
+- Shared: `layout/Gripping`, `layout/SheetPart` (beside), `marks/Stations`, `legal/ViewPicker` (its whole words in a hint).
+- Runs 52668692324 and 52670938446 are worked through for these pages; reasons are in `known/legal.dl2.json`. `legal.by-country`, `legal.by-country-records`, `legal.industries` and `legal.industry-coverage` in the first still want reasons.
+- Seen and left: every line of a first look ends with "all new" on `legal.monitoring`; `legal.pack` still wears its old order.

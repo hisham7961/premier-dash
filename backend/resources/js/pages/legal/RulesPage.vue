@@ -67,12 +67,15 @@ const subjects = computed(() => new Set(held.value.map(({ topic }) => topic)).si
 /** The days nearly every version holds for are said once under the sheet, and a cell writes them where they are others. */
 const daysOf = ({ effective_from: from, effective_to: until }) => (from ? daysCovered(from, until, words.value) : t('legal.law.noDay'));
 const usualDays = computed(() => theUsual(inForce.value.filter(({ version }) => version).map(({ version }) => daysOf(version))));
+/** The name nearly every version carries stands in the same line, and a cell writes its own where it is another. */
+const usualVersion = computed(() => theUsual(inForce.value.filter(({ version }) => version).map(({ version }) => version.version_label)));
 const cellOf = (key, row, version, state, isOpen, to) => ({
     key, state, isOpen, to,
     subject: row.topic ?? row.pack.topic, subjectName: said(row.topic_name ?? row.pack.topic_name, locale.value),
     place: placeOf(row).id, placeName: nameOf(row),
     name: inOneLine([inLocale(row.pack ?? row, 'title', locale.value), (row.pack ?? row).test_only && t('legal.law.invented')], locale.value),
     version: version ? asWritten(version.version_label) : state,
+    isUsual: Boolean(version) && !isOpen && version.version_label === usualVersion.value,
     day: version && !isOpen && daysOf(version) !== usualDays.value ? daysOf(version) : null,
 });
 const cells = computed(() => [
@@ -80,7 +83,7 @@ const cells = computed(() => [
     ...hand.value.filter(({ pack, version }) => held.value.find(({ id }) => id === pack.id)?.version?.id !== version.id).map((row) => cellOf(`hand ${row.version.id}`, row, row.version, said(row.version.worded, locale.value), true, handAddress(row))),
 ]);
 const readAs = computed(() => [
-    usualDays.value && t('legal.frame.sameForMost', { name: t('legal.law.version'), value: usualDays.value }),
+    (usualVersion.value || usualDays.value) && t('legal.frame.sameForMost', { name: t('legal.law.version'), value: inOneLine([usualVersion.value && asWritten(usualVersion.value), usualDays.value], locale.value) }),
     cells.value.some(({ isOpen }) => isOpen) && t('legal.law.gridOpen'),
     t('legal.law.gridEmpty'),
 ]);
@@ -92,7 +95,7 @@ const bringing = ref(false);
   <LegalPage :title="t('legal.law.title')" :subtitle="t('legal.law.subtitle')" :follows="['place']">
     <ResourceState :resource="packs" :rows="8">
       <LeadArea
-        form="bay" :reach="520" :rows="[200, 0]" :label="t('legal.law.onRecord')" :metric="counted(inForce.length)" kind="count" :finding="t('legal.law.inForceNow')"
+        form="bay" :reach="560" :rows="[200, 0]" :label="t('legal.law.onRecord')" :metric="counted(inForce.length)" kind="count" :finding="t('legal.law.inForceNow')"
         :facts="held.length > 0 ? [{ key: 'places', label: t('legal.place.title'), metric: counted(places), kind: 'count', to: { name: 'legal.jurisdictions' } }, { key: 'subjects', label: t('legal.law.subjects'), metric: counted(subjects), kind: 'count' }] : []"
       >
         <template v-if="mayKeep" #acts><UiButton size="sm" variant="secondary" @click="bringing = true">{{ t('legal.law.bringIn') }}</UiButton></template>
@@ -106,7 +109,7 @@ const bringing = ref(false);
               <Tile v-if="hand.length > 0" rank="signal" :grips="grips" :title="t('legal.law.inHand')" :period="n(inHand.data.value.meta.total)">
                 <div v-for="(row, at) in hand" :key="row.version.id" class="one" :class="{ 'one--first': at === 0 }">
                   <p class="one__name"><OpenableName :to="handAddress(row)"><bdi>{{ inLocale(row.pack, 'title', locale) }}</bdi></OpenableName></p>
-                  <p class="one__of"><bdi>{{ nameOf(row) }}</bdi>, {{ inOneLine([versionLine(row.version, words), said(row.version.worded, locale)], locale) }}<template v-if="row.pack.test_only">, {{ t('legal.law.invented') }}</template></p>
+                  <p class="one__of">{{ inOneLine([nameOf(row), versionLine(row.version, words), said(row.version.worded, locale), row.pack.test_only && t('legal.law.invented')], locale) }}</p>
                   <div class="one__done">
                     <DotCount v-if="row.rules > 0" :count="row.rules_done" :of="row.rules" :lines="1" />
                     <span>{{ isolateFigures(row.rules > 0 ? tn('legal.law.readyOf', row.rules, { n: n(row.rules_done), total: n(row.rules) }) : t('legal.place.noRules')) }}</span>
@@ -132,7 +135,8 @@ const bringing = ref(false);
 
 <style scoped>
 .hand { display: grid; }
-.hand > :deep(.tile .tile__body) { gap: var(--space-5); }
+.one + .one { margin-block-start: var(--space-5); }
+.one + .means { padding-block-start: var(--space-4); }
 .one { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
 .one p { margin: 0; }
 .one__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }

@@ -8,7 +8,7 @@ import ActForm from '../ActForm.vue';
 import FirstFew from '../../FirstFew.vue';
 import OpenableName from '../../OpenableName.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { legalPlaces as api } from '../../../api/endpoints.js';
@@ -56,10 +56,10 @@ const form = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.place.authorities')">
-    <template v-if="mayKeep" #actions><UiButton size="sm" @click="doing = { act: 'add' }">{{ t('legal.place.addAuthority') }}</UiButton></template>
+  <SheetPart :level="2" beside :title="t('legal.place.authorities')">
+    <template v-if="mayKeep" #acts><UiButton size="sm" @click="doing = { act: 'add' }">{{ t('legal.place.addAuthority') }}</UiButton></template>
     <FirstFew v-if="rows.length > 0" v-slot="{ rows: shown }" :rows="rows" :most="5">
-      <RowList :rows="shown">
+      <RowList bare :rows="shown">
         <template #within="{ row }">
           <p class="known">
             <OpenableName v-if="row.text" :to="row.text.to"><bdi>{{ isolateFigures(row.one.source_locator ? t('legal.place.namedAt', { text: row.text.label, where: asWritten(row.one.source_locator) }) : t('legal.place.namedIn', { text: row.text.label })) }}</bdi></OpenableName>
@@ -74,7 +74,7 @@ const form = computed(() => {
     </FirstFew>
     <NothingYet v-else :text="t('legal.place.noAuthority')" />
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>

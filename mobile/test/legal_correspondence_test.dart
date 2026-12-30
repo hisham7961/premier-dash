@@ -85,7 +85,7 @@ Future<void> _day(LegalScreen page, String label, String written) async {
     find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextField)),
     written,
   );
-  await page.tap('OK');
+  await page.tap('Take this day');
 }
 
 (int, Object) _refused(String problem, [int status = 422]) => (

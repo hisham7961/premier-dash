@@ -11,7 +11,7 @@ export default {
     closeMeans: 'It goes from the list. If the same thing is seen again, it opens again.', verdict: 'What was it?',
     done: { take: 'You look after it now.', putOff: 'It is put off.', wake: 'It is back.', close: 'It is closed.' },
     endsElsewhere: 'It ends where it is kept, once what caused it is put right.', gone: 'It no longer wants a hand.', toAll: 'All that wants a hand',
-    answered: 'It no longer waits.', toWaiting: 'All that waits',
+    changesWhen: 'Nothing has changed yet. It takes effect once somebody other than who asked, with the right to approve it, agrees.', answered: 'It no longer waits.', toWaiting: 'All that waits',
     weightsSay: 'How much each part counts in a score. Other weights hold once another person has approved them, and what was scored before stays as it was.',
     kinds: 'Health of a company, by its kind', kind: 'Kind of company', coverage: 'Least known',
     version: 'Version {version}', least: 'A score is told when at least {percent} of its weights are known.', leastField: 'Least that has to be known, in percent',

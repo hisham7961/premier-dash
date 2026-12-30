@@ -31,6 +31,8 @@ What the lead sent back most: a list of sentences in grey boxes; twelve equal ce
 
 Built of the shared parts (`docs/design/COMPONENTS.md`, first table, for the web; `docs/design/PHONE.md` for the app; `docs/design/CHARTS.md` before a drawing). What is wrong for everybody is mended once, in the part, in a commit of its own. A new shared part only where three pages need it. Sizes, spaces, corners and colours are tokens (`var(--space-4)`, `t-*` classes); a test counts numbers of one's own.
 
+**Small things that came back on many pages.** Words beside each other on one line are joined by `inOneLine(parts, locale)` (`lib/bilingual.js`), which knows the comma of the language. What a press is called holds the word written on it (`calledBy`, same file). A value nearly every row repeats is said once under the list (`useUsual`), what a role may not see stands once and by name (`Untold`). Headings go down one step at a time, at 390 too, where another block may stand first. A box of a page is `role="group"`, no landmark. Time runs from left to right in both languages, everything else with the reading. Open the page once as `viewer` as well: what may be read leads.
+
 ## The quick loop: change a file, see it seconds later
 
 **Web.** Once, from anywhere: `bash /tmp/premier-v4/tools/dev.sh KEY PORT` serves your tree from its source, no build. Then:

@@ -430,7 +430,10 @@ void main() {
       await screen.tap('Make a file');
       await screen.tap('Make a file');
 
-      final sent = screen.asked.lastWhere((one) => one.method == 'POST').body as Map;
+      final asked = screen.asked.lastWhere((one) => one.method == 'POST');
+      // The server reads out of the address which companies a file is about, as it does for the page.
+      expect(asked.query, containsPair('companies', '1'));
+      final sent = asked.body as Map;
       expect(sent, containsPair('companies', '1'));
       expect(sent, containsPair('format', 'pdf'));
       expect(sent, containsPair('locale', 'en'));

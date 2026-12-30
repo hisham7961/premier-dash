@@ -138,9 +138,13 @@ class AnalysisRanking extends StatelessWidget {
     this.maxRows,
     this.showBars = true,
     this.first,
+    this.from = 0,
   });
 
   final AnalysisResult result;
+
+  /// How many of the first rows stand elsewhere on the page already.
+  final int from;
   final int? maxRows;
   final bool showBars;
 
@@ -165,9 +169,14 @@ class AnalysisRanking extends StatelessWidget {
 
     if (result.isEmpty) return Blank(title: strings('metric.noData'), room: Room.row);
 
-    final lead = result.metrics.firstOrNull;
-    final others = result.metrics.skip(1).toList();
-    final rows = maxRows == null ? result.rows : result.rows.take(maxRows!).toList();
+    // A figure that no row has is no figure to rank by: the first that some row has stands at the end of the rows.
+    final lead =
+        result.metrics.where((id) => result.rows.any((row) => _at(row, id) != null)).firstOrNull ??
+        result.metrics.firstOrNull;
+    final others = [...result.metrics.where((id) => id != lead)];
+    // Bars tell an order. Ranked by another figure than the one drawn, they would tell none.
+    final hasBars = showBars && lead == result.metrics.firstOrNull;
+    final rows = result.rows.skip(from).take(maxRows ?? result.rows.length).toList();
     final largest = lead == null ? 0.0 : _largest(lead);
     final each = [
       for (final row in rows)
@@ -180,14 +189,14 @@ class AnalysisRanking extends StatelessWidget {
                   info: result.definition(lead),
                   fontSize: TypeStep.two,
                 ),
-          beneath: others.isEmpty && !showBars
+          beneath: others.isEmpty && !hasBars
               ? null
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.two,
                   children: [
                     if (others.isNotEmpty) _Others(result: result, row: row, metrics: others),
-                    if (showBars && lead != null && rows.length > 1)
+                    if (hasBars && lead != null && rows.length > 1 && largest > 0)
                       Bullet(value: _at(row, lead), of: largest, high: 6),
                   ],
                 ),
@@ -217,6 +226,28 @@ class AnalysisRanking extends StatelessWidget {
       [0.0, for (final row in result.rows) ?_at(row, lead)].reduce(math.max);
 }
 
+/// Each figure under its name; those that are missing for one and the same reason stand together, and it is said once.
+List<(String, Metric, MetricInfo?)> _named(
+  BuildContext context,
+  AnalysisResult result,
+  List<(String, Metric)> figures,
+) {
+  final formats = Formats(Localizations.localeOf(context).languageCode);
+  final names = <String?, List<String>>{};
+  String nameOf(String id) => result.definition(id)?.name(formats.arabic) ?? id;
+  for (final (id, metric) in figures) {
+    if (!metric.isAvailable) (names[metric.reason] ??= []).add(nameOf(id));
+  }
+
+  return [
+    for (final (id, metric) in figures)
+      if (metric.isAvailable)
+        (nameOf(id), metric, result.definition(id))
+      else if (names.remove(metric.reason) case final together?)
+        (formats.facts(together), metric, null),
+  ];
+}
+
 /// The figures after the first, under the name.
 class _Others extends StatelessWidget {
   const _Others({required this.result, required this.row, required this.metrics});
@@ -230,20 +261,15 @@ class _Others extends StatelessWidget {
     spacing: Space.three,
     runSpacing: 2,
     children: [
-      for (final id in metrics)
+      for (final (name, metric, info) in _named(context, result, [
+        for (final id in metrics) (id, row.metrics[id] ?? Metric.missing),
+      ]))
         Wrap(
           spacing: 5,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              result.definition(id)?.name(Strings.of(context).isArabic) ?? id,
-              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-            ),
-            MetricFigure(
-              metric: row.metrics[id] ?? Metric.missing,
-              info: result.definition(id),
-              fontSize: TypeStep.zero,
-            ),
+            Text(name, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+            MetricFigure(metric: metric, info: info, fontSize: TypeStep.zero),
           ],
         ),
     ],
@@ -259,9 +285,13 @@ class AnalysisLead extends StatelessWidget {
     this.about,
     this.onOpen,
     this.openSays,
+    this.by,
   });
 
   final AnalysisResult result;
+
+  /// Which figure leads, and of which row. The first one over all rows where it is null; see [of].
+  final (String, AnalysisRow?)? by;
 
   /// The name of the question. That of its first figure stands under it then.
   final String? title;
@@ -272,32 +302,48 @@ class AnalysisLead extends StatelessWidget {
   /// Whether there is one figure that stands for all of the answer.
   static bool isFor(AnalysisResult result) => _whole(result)?.isAvailable ?? false;
 
-  static Metric? _whole(AnalysisResult result) => switch (result.metrics.firstOrNull) {
-    final id? =>
-      result.totals[id] ?? (result.isSingleFigure ? result.rows.first.metrics[id] : null),
-    null => null,
-  };
+  /// What leads this answer: its first figure over everything; where nothing stands for all of it (an average price has
+  /// no sum), the first row of the ranking; else the first other figure that has a whole. Null where nothing is known.
+  static (String, AnalysisRow?)? of(AnalysisResult result) {
+    final first = result.metrics.firstOrNull;
+    if (first == null) return null;
+    if (isFor(result)) return (first, null);
+    final row = result.isSeries || result.isSingleFigure ? null : result.rows.firstOrNull;
+    if (row?.metrics[first]?.isAvailable ?? false) return (first, row);
+    for (final id in result.metrics.skip(1)) {
+      if (_whole(result, id)?.isAvailable ?? false) return (id, null);
+    }
+
+    return null;
+  }
+
+  static Metric? _whole(AnalysisResult result, [String? of]) =>
+      switch (of ?? result.metrics.firstOrNull) {
+        final id? =>
+          result.totals[id] ?? (result.isSingleFigure ? result.rows.first.metrics[id] : null),
+        null => null,
+      };
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
     final formats = Formats(strings.locale.languageCode);
-    final id = result.metrics.first;
+    final (id, row) = by ?? (result.metrics.first, null);
     final info = result.definition(id);
-    final whole = _whole(result)!;
-    final name = info?.name(arabic) ?? id;
+    final whole = row?.metrics[id] ?? _whole(result, id)!;
+    final figure = info?.name(arabic) ?? id;
+    final name = row == null ? figure : rowName(formats, row, grain: result.conditions.grain);
     final others = [
-      for (final other in result.metrics.skip(1))
-        if (result.totals[other] ??
-                (result.isSingleFigure ? result.rows.first.metrics[other] : null)
-            case final metric?)
-          (other, metric),
+      for (final other in result.metrics)
+        if (other != id)
+          if (row == null ? _whole(result, other) : row.metrics[other] case final metric?)
+            (other, metric),
     ];
-    final isCourse = result.isSeries && !result.hasSeveralLines;
+    final isCourse = result.isSeries && !result.hasSeveralLines && row == null;
     final isShort = isCourse && result.rows.length <= AnalysisSeries.mostColumns;
     final bodies = [
-      if (!result.isSeries && !result.isSingleFigure && (info?.totalsBySum ?? false))
+      if (row == null && !result.isSeries && !result.isSingleFigure && (info?.totalsBySum ?? false))
         for (final row in result.rows.take(7))
           if (row.metrics[id]?.decimal case final amount?
               when !amount.isZero && !'$amount'.startsWith('-'))
@@ -306,7 +352,9 @@ class AnalysisLead extends StatelessWidget {
 
     return LeadTile(
       name: title ?? name,
-      about: title == null ? about : [name, ?about].join(' · '),
+      about: title == null
+          ? about ?? (row == null ? null : figure)
+          : [if (row != null) figure, name, ?about].join(' · '),
       metric: whole,
       kind: (info?.isPercent ?? whole.isPercent)
           ? MetricKind.percent
@@ -316,7 +364,7 @@ class AnalysisLead extends StatelessWidget {
       plots: isShort ? AnalysisSeries.plotsOf(formats, result, id) : const [],
       says: title ?? name,
       drawing: isCourse && !isShort
-          ? AnalysisSeries(result: result)
+          ? AnalysisSeries(result: result, metric: id)
           : bodies.length > 1
           ? Bodies(
               bodies,
@@ -347,19 +395,16 @@ class _Figures extends StatelessWidget {
     spacing: Space.five,
     runSpacing: Space.three,
     children: [
-      for (final (id, metric) in figures)
+      for (final (name, metric, info) in _named(context, result, figures))
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           spacing: 2,
           children: [
-            Text(
-              result.definition(id)?.name(Strings.of(context).isArabic) ?? id,
-              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-            ),
+            Text(name, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
             MetricFigure(
               metric: metric,
-              info: result.definition(id),
+              info: info,
               fontSize: isLarge ? TypeStep.four : TypeStep.two,
               showCurrency: true,
             ),
@@ -428,6 +473,7 @@ class AnalysisSeries extends StatelessWidget {
             ],
             says: says,
             measure: measure,
+            waitsForFinger: true,
           )
         : Columns(plotsOf(formats, result, id), says: says, measure: measure);
 

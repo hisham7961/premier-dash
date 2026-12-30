@@ -218,6 +218,19 @@ test('nothing there, nothing connected, partly there and old are four things', a
     assert.match(await shown('state_stale'), /Out of date/);
 });
 
+test('a page of no days does not send its reader to other days, but says what is not there yet and where it is made', async () => {
+    const { data } = answerOf('state_empty');
+    const none = { ...data, gaps: [{ key: 'enterprise_trust.report.none', text: 'No report has been made yet.', text_ar: 'لم يُعد بعد تقرير.', block: null }] };
+    const told = { data: { ...none, view: { ...data.view, is_of_days: false } } };
+
+    const own = await shown('state_empty', { answers: { [AT]: told } });
+    assert.match(own, /No report has been made yet/);
+    assert.doesNotMatch(own, /other days|these days/);
+    const page = await open(told, { view: 'data.report_made', answers: { '/enterprise/views/data.report_made': told } });
+    assert.match(page.read(), /No report has been made yet[\s\S]*made on the page of reports[\s\S]*Open the reports/);
+    page.close();
+});
+
 test('nothing that fits is not nothing there, and the choice can be taken back', async () => {
     const page = await open(answerOf('state_empty'), { at: '?source=5' });
     assert.match(page.read(), /Nothing fits what is chosen/);

@@ -6,6 +6,13 @@
       "words": "The order of the kinds of data is chosen over their list and as wide as it, in the words of the columns, and the row that is read stands dark beneath it."
     }
   },
+  "filter:ScheduleFields": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "A name, a format, how often, the day and the hour in two columns, on a phone in a sheet from the foot; under them whose clock counts and that the rights are asked again at every delivery."
+    }
+  },
   "part:DayLine": {
     "judged": {
       "by": "judge-dn1",
@@ -46,6 +53,13 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "The currency stands once beside the title of the drawing in small letters, and the axis carries bare numbers."
+    }
+  },
+  "part:enterprise/CourseChart": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Cash over the coming weeks as two lines on the dark lead and a plan against its forecast on white: few marks on the axis, names over the lines, and the same figures in a table behind one press."
     }
   },
   "part:enterprise/ToneMark": {
@@ -130,6 +144,13 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "What is alike in every row is told once under the table, rows with nothing known are named together, countries by name, and a table of ten columns keeps its names while it runs sideways."
+    }
+  },
+  "part:enterprise/blocks/TimelineBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Outages by day with their hour, how long they lasted and who told of them, and the way of a consignment from the booking to the store; the newest day stands first and its heading once."
     }
   },
   "part:layout/DotCount": {
