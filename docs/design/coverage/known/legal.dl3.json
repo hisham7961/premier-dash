@@ -268,7 +268,7 @@
     },
     {
       "page": "legal.agreement",
-      "what": "^\"(By country|Presence abroad)\" to /legal/cross-border/|^the link to /legal/cross-border/\\S+ was called \"[^\"]+\" and is \"",
+      "what": "^\"(By country|Presence abroad|Tax treaties|Entities compared|Transfer pricing|What is sold|Related parties|Supplies)\" to /legal/cross-border/|^the link to /legal/cross-border/\\S+ was called \"[^\"]+\" and is \"",
       "why": "The tabs over the page are those of the centre and are named in the language of the page as before. On this page the tour switched the frame to Arabic before it read them: the links of the frame beside them are named in Arabic there too."
     },
     {
@@ -457,13 +457,13 @@
     },
     {
       "page": "legal.related-party|legal.agreement",
-      "what": "^(هذا الاتفاق غير موجود هنا|يخص كياناً قانونياً آخر، أو أن الرابط قديم\\.|هو في سجل كيان قانوني آخر، أو لم يُعلن عن هذه الفترة\\.|طرف ذو علاقة|This agreement is not here|It belongs to another legal entity, or the link is old\\.|It is on the register of another legal entity, or was not declared for this period\\.|Related party)$",
+      "what": "^(هذا الطرف ليس في هذا السجل|This party is not on this register|هذا الاتفاق غير موجود هنا|يخص كياناً قانونياً آخر، أو أن الرابط قديم\\.|هو في سجل كيان قانوني آخر، أو لم يُعلن عن هذه الفترة\\.|طرف ذو علاقة|This agreement is not here|It belongs to another legal entity, or the link is old\\.|It is on the register of another legal entity, or was not declared for this period\\.|Related party)$",
       "why": "Choosing another company beside a record leads to the register of that company, so nobody is left before a record that is not there. An old address still says it in these words."
     },
     {
-      "page": "legal.related-party",
+      "page": "legal.related-party|legal.agreement",
       "what": "^(لا ترتبط بهذا الكيان أي شركة في أودو|No Odoo company is linked to this entity)",
-      "why": "Choosing a company without books beside a party leads to the register of that company, which says this."
+      "why": "Choosing a company without books beside a party or an agreement leads to the register of that company, which says this."
     },
     {
       "page": "legal.agreement",
@@ -472,7 +472,7 @@
     },
     {
       "page": "legal.related-party",
-      "what": "^(تسجيل واقعة|تصحيح القيد|تأكيد ما سُجِّل|بها تُعرف معاملاته\\.|اذكر الطرف وسبب العلاقة ومنذ متى|اذكر ما راجعته عليه|اختر$|Choose$)|^\"(حفظ|تأكيد|إلغاء|النوع \\*|الدولة \\*|منذ \\*|الاسم \\*|جهة الاتصال في الدفاتر|أحد كياناتك القانونية|سبب العلاقة \\*)\"|^POST /legal/entities/\\d+/related-parties/\\d+/facts",
+      "what": "^(تسجيل واقعة|تصحيح القيد|تأكيد ما سُجِّل|بها تُعرف معاملاته\\.|اذكر الطرف وسبب العلاقة ومنذ متى|اذكر ما راجعته عليه|اختر$|Choose$)|^\"(حفظ|تأكيد|إلغاء|النوع \\*|الدولة \\*|منذ \\*|الاسم \\*|جهة الاتصال في الدفاتر|أحد كياناتك القانونية|سبب العلاقة \\*)\"|^POST /legal/entities/\\d+/related-parties/\\d+/(facts|confirmation)",
       "why": "Confirming a party, correcting it and noting a fact about it are the same three forms on every party; they were opened by hand on another one, in Arabic and in English, where every field and sentence stands."
     },
     {
@@ -504,6 +504,16 @@
       "page": "legal.entity",
       "what": "^# of # steps finished|^الخطوات المنتهية: # من #",
       "why": "How many of the steps are finished is the count that leads this piece of work, with the number of all of them beside it and its first day under it."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^أرفق ما هو محفوظ أصلاً|^\"(ما الذي يثبته|المُرفَق|النسخة في الأرشيف) \\*\"|^\"إلغاء\", \\d+ times|^POST /legal/entities/\\d+/arrangements/\\d+/withholding",
+      "why": "Attaching a proof and working out the tax are the same two forms on every agreement; they were opened by hand on this one, where every field and sentence stands."
+    },
+    {
+      "page": "legal.decision",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is |^GET /legal/(jurisdictions|tasks/people|entities/\\d+/governance-acts)\\?|^POST /legal/entities/\\d+/governance-acts/\\d+/withdrawal\\?|^POST /legal/entities/\\d+/governance-acts\\?.* with ",
+      "why": "The forms that write a decision and take one back are the same on every decision; the tour sent them at another one and with other companies in view. Both were opened by hand on this page, where they ask the same."
     }
   ]
 }
