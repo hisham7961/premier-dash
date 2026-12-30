@@ -32,7 +32,7 @@ const rows = computed(() => [...props.tools].sort((a, b) => b.used - a.used).map
     <ul v-else class="used">
       <li v-for="one in rows" :key="one.skill">
         <p class="used__name"><bdi>{{ one.name }}</bdi></p>
-        <p class="used__count"><b class="num">{{ count(one.used) }}</b><span class="sr-only"> {{ word('used') }}</span></p>
+        <p class="used__count"><b class="num">{{ count(one.used) }}</b>{{ ' ' }}<span class="sr-only">{{ word('used') }}</span></p>
         <span class="used__bar" aria-hidden="true" :style="{ inlineSize: `max(12px, ${(one.used / most) * 100}%)` }"><i v-for="part in one.parts" :key="part.key" :class="`is-${part.key}`" :style="{ inlineSize: `${(part.share * most) / one.used}%` }" /></span>
         <p class="used__says">{{ isolateFigures(one.says) }}<template v-for="key in ['failed', 'refused']" :key="key"><b v-if="one[key] > 0" :class="`is-${key}`">{{ word(key) }}: {{ count(one[key]) }}</b></template></p>
       </li>

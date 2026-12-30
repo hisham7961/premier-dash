@@ -106,7 +106,7 @@ const { opening } = acts.dialog;
           </Tile>
         </div>
         <TablePager v-if="meta && meta.total > meta.per_page" :meta="meta" :per-page-options="[25, 50, 100]" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
-        <p class="note"><template v-if="usualWhy && missed.length === 0">{{ usualWhy }} </template>{{ word('gives') }}</p>
+        <p class="note"><template v-if="usualWhy && missed.length === 0">{{ usualWhy }}{{ ' ' }}</template>{{ word('gives') }}</p>
       </WorkforceRegion>
       <Later v-if="may('add') && isWhole && rows.length > 0"><FitsPart ref="fits" :open="rows.length < 4" :opening="opening" @take="acts.take" /></Later>
     </template>

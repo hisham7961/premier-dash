@@ -69,7 +69,7 @@ const stateOf = ({ of, record }) => { const state = record?.stage ?? record?.sta
         <li v-for="one in marks" :key="one.slot">
           <button type="button" class="said__mark" :class="[`hue-${one.hue}`, `is-${one.form}`]" :aria-pressed="told.slot === one.slot" :aria-label="`${formatDate(one.slot, locale)}: ${one.word}`" @click="pressed = one.slot"><i aria-hidden="true" /><span aria-hidden="true" class="num">{{ day(one.slot) }}</span><small aria-hidden="true">{{ one.month }}</small></button>
         </li>
-        <li v-if="next" class="said__mark is-next"><i aria-hidden="true" /><span class="num">{{ day(next) }}</span><small><span class="sr-only">{{ dayAndMonth(next) }} </span>{{ t('workforce.ops.schedules.next') }}</small></li>
+        <li v-if="next" class="said__mark is-next"><i aria-hidden="true" /><span class="num">{{ day(next) }}</span><small><span class="sr-only">{{ dayAndMonth(next) }}</span>{{ ' ' }}{{ t('workforce.ops.schedules.next') }}</small></li>
       </ol>
       <div class="said__told" :class="`hue-${told.hue}`" role="status">
         <p><b>{{ isolateFigures(formatDate(told.slot, locale)) }}</b><span class="said__came"><UiIcon :name="told.look.icon" :size="16" />{{ told.word }}</span></p>
