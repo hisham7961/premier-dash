@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 187 | 793 | 309 |
 | A flow in bands (`flow`) | 40 | 1336 | 555 |
 | A heading that states the finding (`finding`) | 58 | 113 | 64 |
-| Any of the three | 285 | 1599 of 3440 | 610 |
+| Any of the three | 285 | 1599 of 3441 | 610 |
 
 ## Where mending reaches furthest
 
@@ -134,9 +134,9 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/fetch/ReadPage.vue:100`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
-- finding, `pages/SubscriptionsPage.vue:382`: "No movement can be measured yet" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:434`: "Amounts no rate could convert" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:477`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:386`: "No movement can be measured yet" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:438`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:481`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:71`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
@@ -175,7 +175,7 @@ Built of the new parts, and not finished:
 - `web:explorer`: paper ×2, flow ×1; first components/AnalysisView.vue:389
 - `web:insights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:abc`: flow ×2, paper ×1; first components/abc/FewAndMuch.vue:47
-- `web:subscriptions`: finding ×3, paper ×1, flow ×1; first pages/SubscriptionsPage.vue:382
+- `web:subscriptions`: finding ×3, paper ×1, flow ×1; first pages/SubscriptionsPage.vue:386
 - `web:reports`: paper ×4, flow ×1; first pages/ReportsPage.vue:1148
 - `web:targets`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:exports`: flow ×1; first components/ui/FirstShape.vue:43
@@ -676,7 +676,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (594 of 1358 lines)
+## Between the centers (594 of 1359 lines)
 
 Built of the new parts, and not finished:
 
