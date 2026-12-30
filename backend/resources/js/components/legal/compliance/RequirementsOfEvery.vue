@@ -23,6 +23,8 @@ const props = defineProps({
     workspace: { type: String, required: true },
     /** Module names by key, where the rows come from several modules. */
     modules: { type: Object, default: null },
+    /** Company by company it is the piece that leads, where nothing before it on the page does. */
+    leads: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -43,7 +45,7 @@ const status = computed(() => props.asked.filters.value.status);
 </script>
 
 <template>
-  <EachCompany v-if="anyAsked" :meta="meta" :address="asked.address" :figures="each" leads />
+  <EachCompany v-if="anyAsked" :meta="meta" :address="asked.address" :figures="each" :leads="leads" />
   <Sheet :title="t('legal.compliance.askedOfEvery')" :notes="[t('legal.compliance.askedApart')]">
     <SheetPart>
     <div class="asked">

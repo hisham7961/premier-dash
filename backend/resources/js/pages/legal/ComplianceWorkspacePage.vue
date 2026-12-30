@@ -175,7 +175,7 @@ const notes = computed(() => {
       </template>
     </Sheet>
 
-    <RequirementsOfEvery v-if="every" :asked="list" :modules="names" :workspace="workspace" />
+    <RequirementsOfEvery v-if="every" leads :asked="list" :modules="names" :workspace="workspace" />
     <Sheet v-if="every && duties.length > 0" :title="t('legal.compliance.registers')">
       <SheetPart>
       <ul class="registers">
