@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 185 | 771 | 291 |
+| Ruled paper (`paper`) | 184 | 771 | 291 |
 | A flow in bands (`flow`) | 38 | 361 | 121 |
 | A heading that states the finding (`finding`) | 60 | 115 | 65 |
-| Any of the three | 283 | 967 of 3418 | 390 |
+| Any of the three | 282 | 967 of 3418 | 390 |
 
 ## Where mending reaches furthest
 
@@ -393,7 +393,7 @@ Built of the new parts, and not finished:
 - `web:legal.technology.module`: finding ×1, paper ×5; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.status`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.discovery`: finding ×1; first pages/legal/DiscoveryPage.vue:105
-- `web:legal.calendar`: paper ×2; first components/legal/calendar/AgendaDays.vue:117
+- `web:legal.calendar`: paper ×1; first components/layout/StoryPart.vue:35
 - `web:legal.settings`: paper ×2; first components/legal/WaitingChanges.vue:62
 - `web:legal.rules`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.sources`: paper ×4; first components/legal/source/DisagreeingRules.vue:69
