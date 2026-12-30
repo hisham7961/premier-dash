@@ -9,7 +9,7 @@ import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ result: { type: Object, required: true }, /** Two where it stands right under the name of the page. */ level: { type: Number, default: 3 } });
+const props = defineProps({ result: { type: Object, required: true }, /** Two where it stands right under the name of the page. */ level: { type: Number, default: 3 }, /** Behind a line that has its name already: no ground and no heading of its own. */ bare: { type: Boolean, default: false } });
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.work.result.${key}`, values);
@@ -24,13 +24,13 @@ const bySeverity = (rows) => ['urgent', 'notable', ...new Set(rows.map((one) => 
 </script>
 
 <template>
-  <div class="says">
+  <div class="says" :class="{ 'says--bare': bare }">
     <section v-if="result.answer.length > 0">
       <component :is="`h${level}`">{{ word('answer') }}</component>
       <p v-for="(line, at) in result.answer" :key="at" class="says__line">{{ isolateFigures(inLocale(line, 'text', locale)) }}</p>
     </section>
     <section v-for="[name, rows] in groups" :key="name" :class="{ 'says--dispute': name === 'disagree' }">
-      <component :is="`h${level}`">{{ word(name) }}</component>
+      <component :is="`h${level}`" v-if="!bare">{{ word(name) }}</component>
       <div v-for="{ severity, told } in bySeverity(rows)" :key="severity" class="says__group">
         <StatusChip :tone="TONES[severity] ?? 'neutral'" :label="t(`workforce.work.result.severity.${severity}`, {}, '') || word('severity.other')" />
         <FirstFew v-slot="{ rows: some }" :rows="told" :most="5"><ul><li v-for="(one, at) in some" :key="`${one.key}-${at}`" dir="auto">{{ isolateFigures(saidIn(one.words, locale)) }}</li></ul></FirstFew>
@@ -50,6 +50,7 @@ const bySeverity = (rows) => ['urgent', 'notable', ...new Set(rows.map((one) => 
 
 <style scoped>
 .says { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
+.says--bare { padding: 0; background: none; }
 .says__group { display: grid; gap: var(--space-2); justify-items: start; }
 .says__group + .says__group { margin-block-start: var(--space-4); }
 .says :is(h2, h3) { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }

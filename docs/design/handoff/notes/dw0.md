@@ -54,3 +54,9 @@ Of the proof of `work`, `work.item`, `results` (52708330766) only the filters of
 
 **Open in the comparison** (`still.mjs`): `mine` (the windows of evidence and of handing on, for "Sales of the week": they open and hold every field; the tour pressed them at another place), `work` after a search and "Show all work", `tower` for all offices ("Now and today" is told by the names of the parts), `employee` (record, transfer), and what is less often said on `results` and `work`. The names of pages in `proof.sh` are whole: `workforce:^(workforce\.meetings)$`; 52714279917 opened nothing for that reason.
 `dialog:workforce.people.department.fillTitle` was made by the judge and wants another one.
+
+## `results.item` made anew, 30 December, late
+
+Stands: `work/ResultLead` (who, the first known figure with what it was, one drawing of a table's column; beside it whether it counts, lime only for `workforce.review` while it is in review; what is not known, each reason once), `work/ResultPart` (a part: its figures, tables without the columns nobody knows, its sources behind their count). `lib/workforce/resultSays.js` says which line of the answer a figure tells already and which column can be drawn (one unit, one currency, two rows or more). Look at `/workforce/results/51` (draft, cash), `/3` (final, many figures), `/7` (sent back), `/14` (no figures).
+**What moved, for the comparison:** a line of the answer that names a known figure is that figure with its day and what it was before; the notices are behind their count with the first of them in sight, two answers that differ and what is urgent stay open; reasons stand under "What is not known"; sources and tables stand with their part; six rows of a table are open.
+**Left:** `ask` is the build of before; the draft above holds. `GET playbooks` gives `fits` as nothing for all 23 ways and names no matter for them: the groups have to be written by the key of each way.
