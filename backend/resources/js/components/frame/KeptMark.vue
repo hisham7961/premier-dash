@@ -23,5 +23,5 @@ const narrow = useNarrow();
 .kept { display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: transparent; color: var(--text-3); cursor: pointer; }
 .kept:hover { background: var(--up); color: var(--text); }
 @media (pointer: coarse) { .kept { inline-size: 44px; block-size: 44px; } }
-.kept--along { position: sticky; inset-inline-end: 0; flex: none; inline-size: 44px; block-size: 44px; background: var(--tile-b); color: var(--text); box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a), 0 0 0 var(--space-1) var(--ground); }
+.kept--along { position: sticky; inset-inline-end: 0; flex: none; align-self: center; inline-size: 44px; block-size: 44px; background: var(--tile-b); color: var(--text); box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a), 0 0 0 var(--space-1) var(--ground); }
 </style>
