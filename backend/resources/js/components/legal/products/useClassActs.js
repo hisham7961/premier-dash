@@ -38,6 +38,7 @@ export function useClassActs(dialog, file) {
     /** A class recorded by mistake: another took its place all along, or there never was one. */
     const correctClass = (held) => dialog.ask(() => ({
         title: said('correctClass'),
+        about: `${held.scheme} ${held.code}`,
         body: said('correctClassIntro'),
         fields: [
             {
@@ -53,6 +54,7 @@ export function useClassActs(dialog, file) {
 
     const endClass = (held) => dialog.ask({
         title: said('endClass'),
+        about: `${held.scheme} ${held.code}`,
         body: t('legal.shared.endIntro'),
         action: t('legal.shared.end'),
         fields: [{ key: 'effective_to', type: 'date', label: t('legal.shared.lastDay'), start: today(), required: true, wide: true }],
