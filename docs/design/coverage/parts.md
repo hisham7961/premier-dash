@@ -809,7 +809,7 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `part:enterprise/opening/NoAnswer` | part | components/enterprise/opening/NoAnswer.vue, on 10 pages |  |
 | rs··j | `part:enterprise/opening/OpeningDrawing` | part | components/enterprise/opening/OpeningDrawing.vue, on 9 pages |  |
 | rs··j | `part:enterprise/opening/OpeningNeeds` | part | components/enterprise/opening/OpeningNeeds.vue, on 10 pages |  |
-| rs··j | `part:enterprise/opening/PartBands` | part | components/enterprise/opening/PartBands.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
+| rs··j | `part:enterprise/opening/PartBands` | part | components/enterprise/opening/PartBands.vue, on 9 pages |  |
 | rs··j | `part:enterprise/opening/RegisterOpening` | part | components/enterprise/opening/RegisterOpening.vue, on 9 pages |  |
 | rs··· | `part:enterprise/opening/TurnBands` | part | components/enterprise/opening/TurnBands.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:enterprise/opening/UnknownOpening` | part | components/enterprise/opening/UnknownOpening.vue, on 9 pages |  |

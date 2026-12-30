@@ -1967,7 +1967,7 @@
 {"id":"part:enterprise/opening/NoAnswer","kind":"part","name":"NoAnswer","file":"components/enterprise/opening/NoAnswer.vue","center":"enterprise","onPages":10},
 {"id":"part:enterprise/opening/OpeningDrawing","kind":"part","name":"OpeningDrawing","file":"components/enterprise/opening/OpeningDrawing.vue","center":"enterprise","onPages":9},
 {"id":"part:enterprise/opening/OpeningNeeds","kind":"part","name":"OpeningNeeds","file":"components/enterprise/opening/OpeningNeeds.vue","center":"enterprise","onPages":10},
-{"id":"part:enterprise/opening/PartBands","kind":"part","name":"PartBands","file":"components/enterprise/opening/PartBands.vue","center":"enterprise","why":"its page has more to press than one visit presses","met":false,"onPages":9},
+{"id":"part:enterprise/opening/PartBands","kind":"part","name":"PartBands","file":"components/enterprise/opening/PartBands.vue","center":"enterprise","onPages":9},
 {"id":"part:enterprise/opening/RegisterOpening","kind":"part","name":"RegisterOpening","file":"components/enterprise/opening/RegisterOpening.vue","center":"enterprise","onPages":9},
 {"id":"part:enterprise/opening/TurnBands","kind":"part","name":"TurnBands","file":"components/enterprise/opening/TurnBands.vue","center":"enterprise","why":"its page has more to press than one visit presses","met":false,"onPages":9},
 {"id":"part:enterprise/opening/UnknownOpening","kind":"part","name":"UnknownOpening","file":"components/enterprise/opening/UnknownOpening.vue","center":"enterprise","onPages":9},
