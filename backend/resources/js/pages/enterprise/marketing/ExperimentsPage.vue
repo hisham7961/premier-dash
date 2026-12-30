@@ -31,6 +31,7 @@ import { formatDate } from '../../../lib/format.js';
 import { listOver } from '../../../composables/centerList.js';
 import { theUsual } from '../../../lib/sameForAll.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { useExperimentActs } from '../../../composables/useExperimentActs.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -49,6 +50,7 @@ const mayWrite = computed(() => useAuthStore().can('enterprise.improve'));
  */
 const unread = useEnterpriseResource((ask) => ask('/experiments', { state: 'ended', per_page: 1 }));
 const unreadCount = computed(() => unread.data.value?.meta?.total ?? null);
+const isComing = useComing(unread);
 watch(() => list.resource.data.value, () => unread.load(), { immediate: true });
 
 /* "All of them" is not a state of an experiment: it is the lens that clears the narrowing, and it is named apart. */
@@ -107,6 +109,7 @@ const notes = computed(() => [
         :held="meta?.total ?? rows.length"
         :notes="notes"
         :exception="{ key: 'ended', label: word('endedNotRead'), held: unreadCount, lens: 'ended' }"
+        :awaits="isComing"
         :lenses="lenses"
         :on="on"
         @lens="choose"

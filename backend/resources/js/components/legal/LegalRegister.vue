@@ -67,7 +67,7 @@ function look(key) {
 <template>
   <!-- Nothing was ever written in it: the sentence and what begins it, and no head, no filter and no report over nothing. -->
   <StateBlock v-if="list.isFirst?.value" state="empty" :title="none" :body="nothing" :retryable="false"><slot name="nothing" /><slot name="acts" /></StateBlock>
-  <Register v-else :label="noun" :noun="noun" :opening="opening" :coming="isComing && ['corner', 'across'].includes(opening)" :held="held" :notes="notes" :exception="waits" :lenses="lenses" :on="on" @lens="look">
+  <Register v-else :awaits="isComing" :label="noun" :noun="noun" :opening="opening" :coming="isComing && ['corner', 'across'].includes(opening)" :held="held" :notes="notes" :exception="waits" :lenses="lenses" :on="on" @lens="look">
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>
     <template v-if="$slots.bar" #bar><slot name="bar" /></template>
     <template v-if="$slots.drawing" #drawing><slot name="drawing" /></template>

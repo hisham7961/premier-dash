@@ -44,7 +44,9 @@
     "rethought": {
       "by": "dl4",
       "on": "2026-12-30",
-      "why": "What is needed is written first, then what they should know, then its kind and day; whom to ask and the closing come last and may stay empty"
+      "why": "The two fields that say the need come first and full wide; its kind stands on something missing, the day, the person and the closing follow in pairs, and what it is about stands beside the button",
+      "question": "What do I need from the business, and from whom?",
+      "leads": "What is needed, in one line, over what they should know of it"
     },
     "seen": {
       "by": "dl4",
@@ -581,7 +583,10 @@
       "part:legal/advisors/WorkFile": {
         "words": "The file of the year is a small piece beside what was assigned and no section of its own",
         "looked": "dl4, as the owner, who holds the rights it asks for"
-      }
+      },
+      "part:legal/advisors/ActivityList": "Stays folded under the page and is asked for when it is opened; the act stands over what it was about, who and when at the end of the row",
+      "part:legal/advisors/NotesPart": "The box first and the talk of the two sides under it, each note with whoever wrote it",
+      "part:legal/advisors/RequestRows": "What was asked of us beside its answer and its act; those that are over are folded and counted"
     }
   },
   "web:legal.engagements": {
@@ -718,6 +723,44 @@
       }
     }
   },
+  "web:legal.portal.log": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What is kept of what I do here, and what did the business do about me?",
+      "leads": "The days as dots, what the adviser did over the line and what the business did under it, with the latest of each side in words",
+      "why": "Twenty-five equal rows said the same name and the same act over and over. The lines are sorted by day and side, what happened nine times on a day is one line that opens on its hours, the name of the adviser is told once, and a press on a day of the drawing leads to its lines."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/portal/LoggedDays": {
+        "words": "Drawn new: a dot is a line of the log, the two sides of a day stand over and under one axis, and quiet days keep their room",
+        "looked": "dl4, leads /legal/portal/log?entity=1"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "It is led by a drawing of days and by what was done last, which are words and no figure"
+      }
+    ]
+  },
+  "web:legal.portal.notes": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What did they write to me last, and what do I write back?",
+      "leads": "The newest note, large, on the side of whoever wrote it, with the box for the next one on lime beside it",
+      "why": "The box stood first and the note to be answered under it in small type. The last note leads and is answered beside it, the two sides stand apart, orchid for the adviser and sky for the business, what is older than three notes has a piece of its own below, and who will read a note is said beside the button that sends it."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "web:legal.portal.papers": {
     "rethought": {
       "by": "dl4",
@@ -758,6 +801,41 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    }
+  },
+  "web:legal.portal.review": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What exactly do they want to know of me, about which version, and how do I answer it?",
+      "leads": "The question itself, written large on black over its days as squares, with the answer on lime gripping into it",
+      "why": "The word waits for you, the question under it, a margin of six facts and a form far below in a white box were four pieces; question and answer are one pair now, so both are read in one window. The day, who asked and what is left to it became a row of squares. What an answer does stands beside its button. Once answered, the answer takes the place of the form as a block of teal, or amber where something has to be answered first, and comes first on a phone; a question taken back is one piece that says so."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "form:PortalReviewPage": "Three answers with what each means, then the remarks, then what is kept beside the button; an answer that is a signature says why it cannot be given where it stands in the list"
+    }
+  },
+  "web:legal.portal.reviews": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which question do I take now, which one after it, and what did I say to the others?",
+      "leads": "The first question read whole on lime: in two days, the matter, the words of the question, its days as squares and the way to answer",
+      "why": "Two white lists of the same row made the adviser open a question to read it properly. The first is read and taken from here, the next stands beside it with its own days and act, and each settled one faces what was said of it, on teal, on amber, or in outline where it was taken back. What a verdict does not do is said once under all of them."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/portal/AnswersGiven": {
+        "words": "A question at the start and its answer facing it, in the hue of the verdict, in place of a chip and an indented quote",
+        "looked": "dl4, stands open on /legal/portal/reviews?entity=1 with three settled questions"
+      }
     }
   },
   "web:legal.portal.room": {

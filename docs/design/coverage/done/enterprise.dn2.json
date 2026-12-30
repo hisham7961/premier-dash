@@ -206,6 +206,20 @@
     },
     "with": {}
   },
+  "dialog:useThingActs.ask": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "The window lay over the row it was about; it names it now, and asks for one sentence beside what follows from the answer.",
+      "question": "What am I about to say of these two, and why do I say it?",
+      "leads": "The two records by name under the title, or the decision that is taken back"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
   "part:enterprise/connect/DaysLine": {
     "rethought": {
       "by": "dn2",
@@ -256,6 +270,61 @@
       "by": "dn2",
       "on": "2026-12-30",
       "why": "The kinds of a source stand on the same days, so one that is behind is seen at once; rhythm, reach and reason are said over them where all agree, and the rarer acts are folded at the end of a line."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/links/EvidenceLines": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "A line for each reason; what both sides say is left to the ear where the two stand beside it already"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/links/InHand": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "One question with its answer on lime, shared by the queue and by the thing it is about; it steps back while others are ticked"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/links/SaidValue": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "Codes are written in the face of the page with digits of one width, days and amounts as everywhere"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/links/SideNames": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "The names of two records beside each other, or once with both places under it where they carry the same name"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Twins": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "Two circles that overlap the further the surer it is, one once answered yes, apart after a no, a broken ring where something speaks against it"
     },
     "seen": {
       "by": "dn2",
@@ -737,6 +806,63 @@
       "dialog:enterprise.center.keeping.forgetTitle": "Opens with the way the person is known chosen by the row that was pressed; what goes, what stays and that it is final stand beside the act"
     }
   },
+  "web:enterprise.match": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Are these two records the same, and what follows if I say yes?",
+      "leads": "The two records face to face with a thread between what they say, broken where they differ",
+      "why": "Table, reasons and acts that lay under each other became one pair: what differs comes first on the threads, and the answer stands on lime beside it with the money and records a yes moves; each side opens what it is made of under its own name."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:enterprise/links/BothSides": "The table of two columns is now threads between the sides, sorted by broken, whole and only begun, under two circles",
+      "part:enterprise/links/MatchDecision": {
+        "words": "What a yes moves is read before the three answers; answered, it says which way and where to take it back",
+        "looked": "seen open, answered with yes, and with one side withheld"
+      },
+      "part:enterprise/links/WhatMoves": "The money a yes moves is the figure of the piece, records and pages stand under it"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page answers whether two are one; its lead is the pair of names and circles, and amounts are lines of the comparison."
+      }
+    ]
+  },
+  "web:enterprise.matches": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which records may be one thing, and which answer is worth most?",
+      "leads": "Every open question as two overlapping circles on the lane of its kind, as large as the money on it, with the first one answered on lime beside it",
+      "why": "The bare count of 21 became a drawing of the questions; the one in hand is answered beside it without opening a page; two candidates for one record stand together in the list, one shared name is written once, and what is ticked takes the lime with its acts."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:MatchesPage.yesTo": {
+        "words": "Answers all that are ticked with one reason, and its title counts them",
+        "looked": "opened by test links.test.mjs, two questions ticked and sent"
+      },
+      "part:enterprise/links/MatchRow": "One question: names once where they agree, its circles, what stands against it, the money at the end",
+      "part:enterprise/links/QuestionLanes": {
+        "words": "A lane for each kind, its circles by money; a press takes one in hand or narrows the rows to a kind",
+        "looked": "narrowed to orders in the picture at 1440"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "At 390 the question in hand leads with two names, and the money on it follows under why it is asked."
+      }
+    ]
+  },
   "web:enterprise.messages": {
     "rethought": {
       "by": "dn2",
@@ -849,5 +975,24 @@
         "why": "On a phone what is stopped stands first and is led by its name and not by a figure; the count of accounts read follows it"
       }
     ]
+  },
+  "web:enterprise.thing": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which records are counted as this one thing, and is that right?",
+      "leads": "How many records it is made of, each with circles that say how surely it belongs",
+      "why": "Each record now says what it tells of itself, so that a stranger among them is seen before it is split off; the first open question is answered on lime beside them, and the decisions take that place where nothing is asked."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:enterprise/links/DecisionsMade": {
+        "words": "The decisions with who, when and why, the way back beside each that still allows it",
+        "looked": "seen with a joining by a person and a link by a rule"
+      }
+    }
   }
 }

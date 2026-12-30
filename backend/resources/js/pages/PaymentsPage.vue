@@ -187,7 +187,7 @@ const standingOf = (row) => [
 /** Nearly every payment is matched, so the one that is not says so. */
 const goneOf = (row) => (row.is_reconciled ? [] : [{ word: t('payments.unmatched'), at: 'none', waits: true }]);
 
-const isComing = useComing(cash, loose, ways);
+const isComing = useComing({ data, state }, cash, loose, ways, byMonth);
 
 const opened = useOpened('open', (id) => records.payment(id));
 const payment = computed(() => opened.data.value?.data ?? null);

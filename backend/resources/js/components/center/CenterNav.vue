@@ -19,6 +19,8 @@ const props = defineProps({
     groups: { type: Array, required: true },
     /** Whom the search of the centre asks, or null where this reader has none. */
     ask: { type: Function, default: null },
+    /** Whom it asks is still to be known: its place is kept, so that the pages beside it do not move when it comes. */
+    waits: { type: Boolean, default: false },
     /** The pages it finds by name, from `useNamedPages()`. */
     named: { type: Array, default: () => [] },
     /** One page is nothing to choose between, except where there is something to search. */
@@ -55,8 +57,9 @@ watch(() => route.path, () => { open.value = false; });
             <UiIcon class="cnav__caret" name="down" :size="14" />
           </button>
         </template>
-        <template v-if="ask" #end>
-          <button type="button" class="cnav__look" aria-haspopup="dialog" :aria-label="t(center.search.label)" :title="t(center.search.label)" @click="look"><UiIcon name="search" :size="18" /></button>
+        <template v-if="ask || waits" #end>
+          <span v-if="!ask" class="cnav__look skeleton" aria-hidden="true" />
+          <button v-else type="button" class="cnav__look" aria-haspopup="dialog" :aria-label="t(center.search.label)" :title="t(center.search.label)" @click="look"><UiIcon name="search" :size="18" /></button>
         </template>
       </PagesRow>
 

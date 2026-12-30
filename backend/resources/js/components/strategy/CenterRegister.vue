@@ -54,7 +54,7 @@ const says = computed(() => [...props.notes, props.withheld ? t('strategy.parts.
 <template>
   <!-- Nothing was ever written in it: what the page says of that, and no head, no count of nought and no filter over nothing. -->
   <div v-if="isFirst" class="held"><slot /></div>
-  <Register v-else :label="label" :noun="label" :held="held" :notes="says" :exception="exception ? { key: 'exception', ...exception } : null" :opening="opening" :coming="isComing && stands !== null" :stands="stands" :drawn="drawn" :hue="hue" :lenses="lenses" :on="on" @lens="$emit('lens', $event)">
+  <Register v-else :awaits="isComing" :label="label" :noun="label" :held="held" :notes="says" :exception="exception ? { key: 'exception', ...exception } : null" :opening="opening" :coming="isComing && stands !== null" :stands="stands" :drawn="drawn" :hue="hue" :lenses="lenses" :on="on" @lens="$emit('lens', $event)">
     <template v-if="$slots.drawing" #drawing><slot name="drawing" /></template>
     <template v-if="$slots.second" #second><slot name="second" /></template>
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>
