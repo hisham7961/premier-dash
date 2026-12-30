@@ -1,24 +1,46 @@
 <script setup>
-/* Why it could be ours, its place in the order by its parts, and what is judged of every side. A side nobody spoke of is no nought. */
+/*
+ * The picture of one opportunity: how far it is and how high it stands in the order, by what that is made of; what it asks for now; what it may
+ * bring against what it costs. Under them what is known of every side and why it could be ours. Before anybody judged it, the sign that was
+ * found leads, and its place in the order stands beside it with what is missing for it.
+ */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
-import NothingYet from '../../legal/NothingYet.vue';
-import RowList from '../../legal/RowList.vue';
+import ChanceNext from './ChanceNext.vue';
+import ChanceSide from './ChanceSide.vue';
+import ChanceSides from './ChanceSides.vue';
+import ChanceSign from './ChanceSign.vue';
+import ChanceWaits from './ChanceWaits.vue';
+import ChanceWorth from './ChanceWorth.vue';
+import Gripping from '../../layout/Gripping.vue';
 import SaidLines from '../SaidLines.vue';
+import ConfidenceNote from '../ConfidenceNote.vue';
+import CoverageNote from '../CoverageNote.vue';
+import ScoreBar from '../ScoreBar.vue';
 import ScoreCard from '../ScoreCard.vue';
-import UiButton from '../../UiButton.vue';
+import ScoreRose from '../ScoreRose.vue';
+import StageBar from '../StageBar.vue';
+import Tile from '../../layout/Tile.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatList } from '../../../lib/format.js';
-import { judgementOf, labelOf, saidTone } from '../../../lib/strategy/chances.js';
+import { IN_SUMS, journeyOf, sidesOf } from '../../../lib/strategy/chances.js';
+import { isolateFigures } from '../../figureText.js';
 import { pointsOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ one: { type: Object, required: true } });
-const emit = defineEmits(['ask']);
-const { t, locale } = useI18n();
+const props = defineProps({
+    one: { type: Object, required: true },
+    /** As `useChanceSteps` answers it. */
+    steps: { type: Object, required: true },
+});
+const emit = defineEmits(['ask', 'done']);
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.chances.says.${key}`, values);
-const tools = computed(() => ({ t, locale: locale.value }));
-const offers = computed(() => formatList(props.one.offers.map((offer) => asWritten(inLocale(offer, 'name', locale.value))), locale.value));
+/** Named here only where no reason names them. */
+const offers = computed(() => (props.one.why_us.some(({ key }) => key === 'strategy_chances.why_us.offer') ? null : formatList(props.one.offers.map((offer) => asWritten(inLocale(offer, 'name', locale.value))), locale.value)));
+const found = computed(() => `${t('strategy.chances.standing.found')}: ${t(`strategy.chances.standing.foundBy.${props.one.found_by}`, { day: formatDate(props.one.found_on, locale.value) })}`);
+const journey = computed(() => journeyOf(props.one, props.one.stages, locale.value));
+const nameOf = (key) => sentenceOf(props.one.score_parts[key], locale.value) ?? key;
 
 /** Where it stood before, once two days can be compared, and otherwise why they cannot. */
 const before = computed(() => {
@@ -28,46 +50,63 @@ const before = computed(() => {
 
     return last.value !== null && !why ? word('before', { value: pointsOf(last.value, locale.value), day: formatDate(last.on, locale.value) }) : sentenceOf(why, locale.value);
 });
+const notes = computed(() => [sentenceOf(props.one.score_about, locale.value), before.value].filter(Boolean));
 
-const known = (its) => ['known', 'unknown'].includes(its.state);
-const rows = computed(() => props.one.says.map((its) => ({
-    key: its.field, its, name: sentenceOf(its.label, locale.value), tone: saidTone(its), state: its.state === 'known' && its.basis ? labelOf(its.basis, locale.value) : word(`states.${its.state}`), quote: its.text ?? null,
-    about: [
-        judgementOf(its, tools.value), known(its) || its.state === 'nobody_said' ? null : sentenceOf(its.why, locale.value),
-        its.evidence_ids?.length > 0 ? word('rests') : null,
-        known(its) && its.on ? word(its.by ? 'by' : 'on', { name: its.by ? asWritten(its.by) : null, day: formatDate(its.on, locale.value) }) : null,
-    ],
-})));
-const levelOf = (level) => word(`risk.${level}`);
+const read = computed(() => sidesOf(props.one, { t, tn, locale: locale.value }));
+/** Money stands beside the lead as soon as somebody named a sum; until then its sides are asked for among the others. */
+const inMoney = computed(() => (read.value.sides.some(({ key, isOpen }) => ['value', 'cost'].includes(key) && !isOpen) ? read.value.sides.filter(({ key, isOpen }) => IN_SUMS.includes(key) && !isOpen) : []));
+/** Why somebody thinks it fits stands with what the profile says for it. */
+const fit = computed(() => read.value.sides.find(({ key, isOpen }) => key === 'fit' && !isOpen) ?? null);
+const sides = computed(() => read.value.sides.filter((side) => !inMoney.value.includes(side) && side !== fit.value));
+const isJudged = computed(() => read.value.sides.some((side) => side.isJudged));
+const sign = computed(() => (isJudged.value ? null : [...props.one.signs].sort((one, other) => other.seen_on.localeCompare(one.seen_on))[0] ?? null));
+const judge = ({ its, name }) => emit('ask', 'say', its, name);
 </script>
 
 <template>
-  <CenterRegion :title="word('why')">
-    <SaidLines v-if="one.why_us.length > 0" :said="one.why_us" />
-    <NothingYet v-else :text="word('noWhy')" />
-    <p v-if="offers" class="note">{{ word('offers', { names: offers }) }}</p>
-  </CenterRegion>
+  <Gripping form="step" stacked beside-first :wide="8" :rows="[230, 200]">
+    <template #lead="{ grips }">
+      <ChanceSign v-if="sign" :sign="sign" :journey="journey" :grips="grips" />
+      <ScoreRose v-else :title="t('strategy.chances.priority.title')" :score="one.score" :name-of="nameOf" :confidence="one.confidence" :notes="notes" :grips="grips"><template #before><StageBar class="way" :steps="journey.steps" :at="journey.at" :stopped="journey.stopped" /></template></ScoreRose>
+    </template>
+    <template #beside="{ grips }">
+      <ChanceWaits v-if="one.waits_for" :one="one" :grips="grips" @done="emit('done')" />
+      <ChanceNext v-else :one="one" :steps="steps" :grips="grips" @ask="(...about) => emit('ask', ...about)" @done="emit('done')" />
+    </template>
+    <Tile v-if="sign" class="order" :title="t('strategy.chances.priority.title')" :wide="12">
+      <p v-if="one.score.value !== null" class="order__value">{{ isolateFigures(t('strategy.parts.score.of', { value: pointsOf(one.score.value, locale) })) }}</p>
+      <p v-else class="order__none">{{ isolateFigures(sentenceOf(one.score.why_none, locale) ?? t('strategy.parts.score.none')) }}</p>
+      <ScoreBar :parts="one.score.parts ?? []" hue="teal" />
+      <CoverageNote v-if="one.score.value !== null || !one.score.why_none" :percent="one.score.coverage" plain />
+      <p v-for="note in notes" :key="note" class="note">{{ isolateFigures(note) }}</p>
+      <ConfidenceNote v-if="one.confidence" :confidence="one.confidence" />
+      <ScoreCard class="order__parts" parts-only :title="t('strategy.chances.priority.now')" :score="one.score" :name-of="nameOf" />
+    </Tile>
+    <ChanceWorth v-if="inMoney.length > 0" :sides="inMoney" :may-judge="one.may.prepare" @judge="judge" />
+  </Gripping>
 
-  <CenterRegion :title="t('strategy.chances.priority.title')" :subtitle="sentenceOf(one.score_about, locale)">
-    <ScoreCard :title="t('strategy.chances.priority.now')" :score="one.score" :name-of="(key) => sentenceOf(one.score_parts[key], locale) ?? key" :confidence="one.confidence"><p v-if="before" class="note">{{ before }}</p></ScoreCard>
-  </CenterRegion>
-
-  <CenterRegion :title="word('title')" :subtitle="word('note')">
-    <RowList :rows="rows">
-      <template #within="{ row }">
-        <ul v-if="row.its.items?.length > 0" class="items">
-          <li v-for="(item, at) in row.its.items" :key="at"><bdi>{{ item.what }}</bdi>{{ item.level ? ` (${levelOf(item.level)})` : '' }}<span v-if="item.answer ?? item.because" class="items__more"><bdi>{{ item.answer ?? item.because }}</bdi></span></li>
-        </ul>
-      </template>
-      <template v-if="one.may.prepare" #acts="{ row }">
-        <UiButton v-if="row.its.state !== 'withheld'" size="sm" :aria-label="word(known(row.its) ? 'changeOf' : 'judgeOf', { what: row.name })" @click="emit('ask', 'say', row.its, row.name)">{{ word(known(row.its) ? 'change' : 'judge') }}</UiButton>
-      </template>
-    </RowList>
-  </CenterRegion>
+  <div class="two">
+    <ChanceSides :sides="sides" :usual="read.usual" :may-judge="one.may.prepare" @judge="judge" />
+    <CenterRegion :title="word('why')">
+      <ChanceSide v-if="fit" class="fit" :side="fit" :may-judge="one.may.prepare && fit.its.state !== 'withheld'" @judge="judge" />
+      <SaidLines v-if="one.why_us.length > 0" :said="one.why_us" />
+      <p v-else class="note">{{ word('noWhy') }}</p>
+      <p v-if="offers" class="note">{{ word('offers', { names: offers }) }}</p>
+      <p class="note">{{ isolateFigures(found) }}</p>
+    </CenterRegion>
+  </div>
 </template>
 
 <style scoped>
+.way { margin-block-end: var(--space-5); }
 .note { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.items { display: grid; gap: var(--space-1); margin: var(--space-1) 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
-.items__more { display: block; font-size: var(--type-1); color: var(--text-3); }
+/* :deep: the body of the tile holds what stands in it. */
+.order > :deep(.tile__body) { gap: var(--space-2); }
+.order p { margin: 0; }
+.order .order__value { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.order .order__none { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.order__parts { --box-inset: 0; --box-ground: transparent; }
+.fit { margin-block-end: var(--space-4); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-2); }
+@media (min-width: 1100px) { .two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
 </style>

@@ -1,14 +1,16 @@
 <script setup>
 /*
- * The work and what came of it: tasks, what was agreed against what was measured, and what people made of the
- * difference. A figure that was not read yet is not known, and no nought.
+ * The work and what came of it. What was agreed leads, a line for each figure and day: hatched as far as it may come out, a mark where it is
+ * expected and a bead where it was measured. Beside it the tasks and what people made of the difference. A figure that was not read yet is not
+ * known, and no nought. Until something is measured the tasks lead and one line says what measuring begins with.
  */
 import { computed } from 'vue';
 import WorkBehind from '../../workforce/shared/WorkBehind.vue';
+import ChanceTasks from './ChanceTasks.vue';
 import CenterRegion from '../CenterRegion.vue';
-import DataTable from '../../DataTable.vue';
+import Gripping from '../../layout/Gripping.vue';
+import Tile from '../../layout/Tile.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RowList from '../../legal/RowList.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -34,18 +36,19 @@ const follow = useStrategyResource((ask) => ask(`/opportunities/${props.one.id}/
 const dialog = useDialog(() => follow.load());
 const forms = useChanceForms({ options: () => [], people: { value: [] }, offers: { value: [] } });
 
-const tasks = computed(() => props.one.tasks.map((task) => ({
-    key: task.id, name: task.title, to: task.is_mine ? `/legal/inbox?task=${task.id}` : null,
-    about: [task.assigned_to ? word('forWhom', { name: asWritten(task.assigned_to) }) : word('forNobody'), task.target_on ? word('due', { day: day(task.target_on) }) : null], done: task.state === 'done',
-})));
-
 const amount = (value, { currency }) => measuredOf(value, currency, locale.value);
-const columns = computed(() => [['on', { primary: true }], ['expected', { numeric: true, sentence: true }], ['measured', { numeric: true, sentence: true }], ['state', { prose: true }]].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
 const gapOf = (variance, measure) => (variance ? word('apart', { amount: amount(variance.value, measure), percent: variance.percent === null ? '' : formatPercent(variance.percent, { locale: locale.value, signed: true, decimals: 1 }) }) : null);
+/** On one scale from nought to the most of them. */
+const drawnOf = ({ expected, low, high, reading }) => {
+    const most = Math.max(...[expected, low, high, reading?.value].filter((value) => value !== null && value !== undefined).map(Number));
+    const share = (value) => (value === null || value === undefined || !(most > 0) || Number(value) < 0 ? null : (Number(value) / most) * 100);
+
+    return { low: share(low) ?? 0, high: share(high) ?? 100, expected: share(expected), measured: share(reading?.value) };
+};
 const pointsOf = (measure) => measure.checkpoints.map(({ on, expected, low, high, reading }) => ({
     id: on, on: day(on), expected: amount(expected, measure), range: word('range', { low: amount(low, measure), high: amount(high, measure) }),
     measured: reading ? amount(reading.value, measure) ?? t('strategy.parts.notKnown') : word('notYet'), apart: gapOf(reading?.variance, measure),
-    reading, why: sentenceOf(reading?.why_none, locale.value), how: reading?.note ?? null,
+    reading, drawn: drawnOf({ expected, low, high, reading }), why: sentenceOf(reading?.why_none, locale.value), how: reading?.note ?? null,
 }));
 const baselineOf = ({ baseline, ...measure }) => (baseline.value !== null
     ? word('before', { value: amount(baseline.value, measure), days: daysOf({ start: baseline.days[0], end: baseline.days[1] }, locale.value) })
@@ -61,50 +64,72 @@ const reviews = (answer) => answer.data.reviews.map((one) => ({
         one.next_review_on ? word('nextReview', { day: day(one.next_review_on) }) : null, one.by ? word('by', { name: asWritten(one.by) }) : null,
     ],
 }));
+const isMeasured = computed(() => (follow.data.value?.data.measures.length ?? 0) > 0);
 const mayReview = computed(() => props.one.may.prepare && ['in_progress', 'completed', 'abandoned', 'outcome_review'].includes(props.one.stage.value));
 const isTheEnd = computed(() => ['abandoned', 'outcome_review'].includes(props.one.stage.value));
 </script>
 
 <template>
-  <CenterRegion :title="word('tasks')" :subtitle="word('tasksNote')">
-    <template v-if="one.may.prepare && !one.is_settled" #actions><UiButton size="sm" @click="emit('ask', 'task')">{{ t('strategy.chances.form.task') }}</UiButton></template>
-    <RowList v-if="tasks.length > 0" :rows="tasks" />
-    <NothingYet v-else :text="word('noTasks')" />
-    <WorkBehind :tasks="one.tasks" />
-  </CenterRegion>
-
-  <CenterRegion :title="word('measures')" :subtitle="word('measuresNote')" :resource="follow" :withheld="(answer) => answer.data.withheld">
-    <template #default="{ answer }">
-      <NothingYet v-if="answer.data.measures.length === 0" :text="answer.data.withheld ? t('strategy.parts.region.withheld') : word('noMeasures')" />
-      <section v-for="measure in answer.data.measures" :key="measure.key" class="measure">
-        <div class="measure__head">
-          <h3><bdi>{{ measure.name }}</bdi></h3>
-          <UiButton v-if="measure.is_counted_by_hand && one.may.prepare && one.may.see_money && answer.data.is_followed && openDays(measure).length > 0" size="sm" :aria-label="word('countOf', { what: measure.name })" @click="countIt(measure)">{{ word('count') }}</UiButton>
-        </div>
-        <p class="note">{{ isolateFigures(baselineOf(measure)) }} {{ isolateFigures(tn(`strategy.chances.work.${measure.is_counted_by_hand ? 'byHand' : 'byItself'}`, measure.over_days)) }}</p>
-        <DataTable :columns="columns" :rows="pointsOf(measure)">
-          <template #cell-expected="{ row }"><span class="wide">{{ isolateFigures(row.expected) }}</span><small class="line">{{ isolateFigures(row.range) }}</small></template>
-          <template #cell-measured="{ row }"><span class="wide">{{ isolateFigures(row.measured) }}</span><small v-if="row.apart" class="line">{{ isolateFigures(row.apart) }}</small></template>
-          <template #cell-state="{ row }"><StatusChip v-if="row.reading" :tone="READING_TONES[row.reading.state.value]" :label="labelOf(row.reading.state, locale)" /><span v-if="row.why" class="line">{{ row.why }}</span><span v-if="row.how" class="line"><bdi>{{ row.how }}</bdi></span></template>
-        </DataTable>
-      </section>
-      <OpenableLink v-if="answer.data.paper_version" class="way" :to="`/strategy/papers/${answer.data.paper_version.paper_id}?version=${answer.data.paper_version.version}`">{{ word('toPaper') }}</OpenableLink>
+  <Gripping v-if="isMeasured" form="step" stacked :wide="8">
+    <template #lead="{ grips }">
+      <Tile rank="lead" :title="word('measures')" :wide="12" :grips="grips">
+        <section v-for="measure in follow.data.value.data.measures" :key="measure.key" class="measure">
+          <div class="measure__head">
+            <h3><bdi>{{ measure.name }}</bdi></h3>
+            <UiButton v-if="measure.is_counted_by_hand && one.may.prepare && one.may.see_money && follow.data.value.data.is_followed && openDays(measure).length > 0" size="sm" :aria-label="word('countOf', { what: measure.name })" @click="countIt(measure)">{{ word('count') }}</UiButton>
+          </div>
+          <div v-for="row in pointsOf(measure)" :key="row.id" class="point">
+            <p class="point__day">{{ row.on }}</p>
+            <p class="point__figure"><strong>{{ isolateFigures(row.reading ? row.measured : row.expected) }}</strong> <span>{{ word(`columns.${row.reading ? 'measured' : 'expected'}`) }}</span></p>
+            <span class="point__scale" dir="ltr" aria-hidden="true"><i class="is-range" :style="{ insetInlineStart: `${row.drawn.low}%`, inlineSize: `${row.drawn.high - row.drawn.low}%` }" /><i v-if="row.drawn.expected !== null" class="is-expected" :style="{ insetInlineStart: `${row.drawn.expected}%` }" /><i v-if="row.drawn.measured !== null" class="is-measured" :style="{ insetInlineStart: `${row.drawn.measured}%` }" /></span>
+            <p class="note">{{ isolateFigures(row.range) }}<template v-if="row.reading">. {{ word('columns.expected') }}: {{ isolateFigures(row.expected) }}</template><template v-else>. {{ row.measured }}</template></p>
+            <StatusChip v-if="row.reading" :tone="READING_TONES[row.reading.state.value]" :label="labelOf(row.reading.state, locale)" />
+            <p v-for="line in [row.apart, row.why].filter(Boolean)" :key="line" class="note">{{ isolateFigures(line) }}</p>
+            <p v-if="row.how" class="note"><bdi>{{ row.how }}</bdi></p>
+          </div>
+          <p class="note">{{ isolateFigures(baselineOf(measure)) }} {{ isolateFigures(tn(`strategy.chances.work.${measure.is_counted_by_hand ? 'byHand' : 'byItself'}`, measure.over_days)) }}</p>
+        </section>
+        <template v-if="follow.data.value.data.paper_version" #foot><OpenableLink class="way" :to="`/strategy/papers/${follow.data.value.data.paper_version.paper_id}?version=${follow.data.value.data.paper_version.version}`">{{ word('toPaper') }}</OpenableLink></template>
+      </Tile>
     </template>
-  </CenterRegion>
-
-  <CenterRegion :title="word('reviews')" :subtitle="word('reviewsNote')" :resource="follow">
-    <template v-if="mayReview" #actions><UiButton size="sm" @click="emit('ask', 'review', isTheEnd)">{{ t(`strategy.chances.form.${isTheEnd ? 'outcome' : 'progress'}`) }}</UiButton></template>
-    <template #default="{ answer }"><RowList v-if="answer.data.reviews.length > 0" :rows="reviews(answer)" /><NothingYet v-else :text="word('noReviews')" /></template>
-  </CenterRegion>
+    <template #beside="{ grips }">
+      <ChanceTasks :one="one" :grips="grips" @ask="(name) => emit('ask', name)" />
+    </template>
+    <CenterRegion :title="word('reviews')" :subtitle="word('reviewsNote')" :resource="follow">
+      <template v-if="mayReview" #actions><UiButton size="sm" @click="emit('ask', 'review', isTheEnd)">{{ t(`strategy.chances.form.${isTheEnd ? 'outcome' : 'progress'}`) }}</UiButton></template>
+      <template #default="{ answer }"><RowList v-if="answer.data.reviews.length > 0" :rows="reviews(answer)" /><p v-else class="note">{{ word('noReviews') }}</p></template>
+    </CenterRegion>
+  </Gripping>
+  <template v-else>
+    <div class="pair">
+      <div><ChanceTasks :one="one" @ask="(name) => emit('ask', name)" /></div>
+      <div><CenterRegion :title="word('reviews')" :subtitle="word('reviewsNote')" :resource="follow">
+        <template v-if="mayReview" #actions><UiButton size="sm" @click="emit('ask', 'review', isTheEnd)">{{ t(`strategy.chances.form.${isTheEnd ? 'outcome' : 'progress'}`) }}</UiButton></template>
+        <template #default="{ answer }"><RowList v-if="answer.data.reviews.length > 0" :rows="reviews(answer)" /><p v-else class="note">{{ word('noReviews') }}</p></template>
+      </CenterRegion></div>
+    </div>
+    <p v-if="follow.data.value" class="note">{{ follow.data.value.data.withheld ? t('strategy.parts.region.withheld') : word('noMeasures') }}</p>
+  </template>
+  <WorkBehind :tasks="one.tasks" />
   <LegalDialog :dialog="dialog" />
 </template>
 
 <style scoped>
-.measure + .measure { margin-block-start: var(--space-5); }
+.measure + .measure { margin-block-start: var(--space-5); padding-block-start: var(--space-5); border-block-start: 1px solid var(--edge); }
 .measure__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.measure h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.note { margin: var(--space-1) 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.wide { display: block; }
-.line { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.measure h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); }
+.point { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2); margin-block: var(--space-3); }
+.point p, .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.point .point__day { font-weight: var(--weight-name); color: var(--text-2); }
+.point .point__figure { font-size: var(--type-2); color: var(--text-2); }
+.point__figure strong { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); color: var(--text); }
+.point__scale { position: relative; inline-size: 100%; block-size: 28px; border-radius: var(--corner-mark); background: var(--up); }
+.point__scale i { position: absolute; inset-block: 0; }
+.point__scale .is-range { border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--teal-hue) 0 2px, transparent 2px 6px); }
+.point__scale .is-expected { inline-size: 4px; margin-inline-start: -4px; border-radius: var(--corner-pill); background: var(--text); }
+.point__scale .is-measured { inline-size: 20px; block-size: 20px; margin-block: auto; margin-inline-start: -20px; border-radius: var(--corner-pill); background: linear-gradient(var(--violet-lit), var(--violet-hue)); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-2); }
+@media (min-width: 900px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); }
+@media (max-width: 640px) { .point__figure strong { font-size: var(--type-5); } }
 </style>

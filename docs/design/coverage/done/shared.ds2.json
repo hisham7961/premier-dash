@@ -12,6 +12,226 @@
       "on": "2026-12-30"
     }
   },
+  "dialog:strategy.chances.form.countedNote": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The figure is written from the head of its own measure, over the range it will be laid against."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.chances.form.evidence": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "It opens under the weighed evidence, and from the lime piece where evidence is what the next stage lacks."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.chances.form.join": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The rarest act on a chance stands last and quiet at the head, and under the content in a hand."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.chances.form.outcome": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The look back is asked where the earlier ones are read, beside the agreed figures it judges."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.chances.form.plan": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "It opens from the lime piece where the next step and its owner stand; it is the first act while nobody answers for the chance."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.chances.form.sayMoney": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A sum is judged from its own name beside the bar it draws, and the least, the most and the months stand first in the window."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.chances.form.task": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "It opens in the piece of the tasks, which stands beside what was agreed and measured."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.chances.write.first": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A first paper begins from the piece of the newest one, or is the one act where a chance has none."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceBasis": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What speaks for and against is counted and weighed on one line and leads; the law stands beside it, and earlier signs are folded behind their days."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceNext": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: the next step, its day and owner, what the next stage still lacks and the one press that settles the first of it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChancePapers": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The newest paper leads with the money it needs at once and whether its conditions are met; a table of one row is gone and only the others are listed."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChancePicture": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Three panels under each other became a pair that grips with the money under it, and chooses its lead by whether anybody has judged the chance."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceSide": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: one side with its name as the press that changes it, the judgement large, and a level drawn on three steps."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceSides": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: short judgements beside each other, told ones under them, open ones as presses; what most of them rest on is said once."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceSign": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: for a chance only the center has seen, the newest sign is the headline and its days and method stand at the foot."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceTasks": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Taken out of the work, so that the tasks stand beside the measures or lead where nothing is measured yet."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceWaits": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The request moved from a framed list onto lime: the sum large, what it binds under it, and the yes at its foot."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceWork": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Tables of figures became a range on one scale with the expected mark and the measured bead; empty panels shrank to one line."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceWorth": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: what it may bring against what it costs, solid to the least and hatched to the most, in the hues of earning and spending."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "steps:ChanceHistory": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The list of steps became a thread: a bead a stage, the day said once, and the step that took an answer large with its money."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "tabs:PipelinePage.view": {
     "rethought": {
       "by": "ds2",

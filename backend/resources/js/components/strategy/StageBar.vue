@@ -24,7 +24,7 @@ const says = computed(() => {
 </script>
 
 <template>
-  <div v-if="place >= 0" class="stage" :class="{ 'stage--stopped': stopped }">
+  <div v-if="place >= 0" class="stage" :class="{ 'stage--stopped': stopped, 'stage--many': steps.length > 10 }">
     <p class="stage__says">{{ isolateFigures(says) }}</p>
     <ol :aria-label="t('strategy.parts.stage.label')">
       <li v-for="(step, index) in steps" :key="step.key" :class="{ 'is-done': index < place, 'is-at': index === place }" :aria-current="index === place ? 'step' : null">
@@ -38,7 +38,7 @@ const says = computed(() => {
 .stage { container-type: inline-size; }
 .stage__says { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .stage ol { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.stage li { flex: 1 1 0; min-width: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: break-word; hyphens: auto; }
+.stage li { flex: 1 1 0; min-width: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); hyphens: auto; }
 /* One bar in as many pieces as there are steps: what was done is solid, where it stands is bone, what is to come is hatched. */
 .stage li::before {
     content: '';
@@ -60,5 +60,9 @@ const says = computed(() => {
 @container (max-width: 44rem) {
     .stage li::before { margin: 0; }
     .stage li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container (max-width: 50rem) {
+    .stage--many li::before { margin: 0; }
+    .stage--many li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 </style>

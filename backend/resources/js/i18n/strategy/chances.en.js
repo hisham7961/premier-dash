@@ -21,7 +21,7 @@ export default {
     },
     lessons: { title: 'What came of them', note: 'Written when each came to its end, and not changed since.', none: 'None has come to its end yet.', because: 'Why: {reasons}', then: 'Decided: {what}', by: '{name}, {day}', on: '{day}' },
     one: {
-        missing: 'There is no such opportunity', missingBody: 'It is not of this company, or it rests on something that is not open to you.', view: 'What about it',
+        missing: 'There is no such opportunity', missingBody: 'It is not of this company, or it rests on something that is not open to you.', sign: 'What was found', toSign: 'Open what it was read from', view: 'What about it',
         tabs: { picture: 'The picture', basis: 'What it rests on', money: 'Feasibility papers', work: 'Work and outcome', history: 'History' },
     },
     standing: {
@@ -39,9 +39,10 @@ export default {
         approve: 'Approve', approveNote: 'You approve exactly what stands here, with this version of the paper. Your password is asked for.', approved: 'It is approved.', refuse: 'Refuse', refuseNote: 'A refused paper closes the opportunity. It can be taken up again with a reason.', refused: 'It is refused.',
         withdraw: 'Take the request back', withdrawNote: 'The opportunity goes back to where it was and can be changed again.', withdrawn: 'The request was taken back.',
     },
+    worth: { title: 'What it may bring and cost' },
     says: {
-        why: 'Why us', noWhy: 'Nothing in the approved profile speaks for it yet.', offers: 'It is about: {names}.', title: 'What is known of every side', note: 'Each is a judgement with what it stands on, or the reason why nobody knows.',
-        between: '{low} to {high}', about: '{low}', over: '{sum}, months: {n}', from: 'From {day}', until: 'Until {day}', rests: 'It names its evidence.', by: '{name}, {day}', on: '{day}', before: 'Before that, on {day}: {value}.',
+        usual: 'Where nothing else is said: {basis}.', why: 'Why us', noWhy: 'Nothing in the approved profile speaks for it yet.', offers: 'It is about: {names}.', title: 'What is known of every side', note: 'Each is a judgement with what it stands on, or the reason why nobody knows.',
+        between: '{low} to {high}', over: { one: 'Over {n} month', other: 'Over {n} months' }, from: 'From {day}', until: 'Until {day}', rests: 'It names its evidence.', by: '{name}, {day}', on: '{day}', before: 'Before that, on {day}: {value}.',
         states: { known: 'Known', unknown: 'Nobody can know it yet', nobody_said: 'Not judged yet', withheld: 'Not open to you' }, risk: { low: 'Low', medium: 'Medium', high: 'High', none: 'None' }, change: 'Change', changeOf: 'Change: {what}', judge: 'Judge', judgeOf: 'Judge: {what}',
     },
     basis: {
