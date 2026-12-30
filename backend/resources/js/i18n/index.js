@@ -80,8 +80,26 @@ function lookup(dict, path) {
     return path.split('.').reduce((node, key) => (node == null ? undefined : node[key]), dict);
 }
 
+/**
+ * Whether these words end in a stop of their own ("W.L.L.") that stands where the stop of the sentence would. A name in
+ * the other script ends at the other side, and the sentence round it keeps its own.
+ */
+function closesItself(said) {
+    const read = said.replace(/[\u2066-\u2069\u200e\u200f]+/g, '');
+    if (!read.endsWith('.')) return false;
+    const last = read.match(/\p{L}(?=\P{L}*$)/u)?.[0];
+
+    return last === undefined || /\p{Script=Arabic}/u.test(last) === (direction.value === 'rtl');
+}
+
+/** The words with what belongs into them. A sentence whose last word brings a stop along is closed by that one. */
 function interpolate(template, values) {
-    return String(template).replace(/\{(\w+)\}/g, (match, key) => (key in values ? String(values[key]) : match));
+    return String(template).replace(/\{(\w+)\}(\.(?![.\p{L}\p{N}]))?/gu, (match, key, stop = '') => {
+        if (!(key in values)) return match;
+        const said = String(values[key]);
+
+        return stop !== '' && closesItself(said) ? said : said + stop;
+    });
 }
 
 export function t(key, values = {}, fallback = null) {
