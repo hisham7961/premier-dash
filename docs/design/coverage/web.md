@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 233 | 122 | 0 |
 | Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1495 | 853 | 1638 | 5 |
+| Parts | 1497 | 853 | 1638 | 5 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3265 | 1663 | 3441 | 41 |
+| All | 3267 | 1663 | 3441 | 41 |
 
 5 that the release before had and this one has not.
 
@@ -31,7 +31,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 34 | 18 | 18 | 24 |
 | Dashboard and analysis (`dashboard`) | 36 | 49 | 157 | 167 |
-| Forecasts and planning (`forecasts`) | 14 | 4 | 11 | 11 |
+| Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
@@ -131,7 +131,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rswk· | `file:Export.store` | file | `/api/v1/exports` |  |
 | rswk· | `file:Export.download` | file | `/api/v1/exports/download/{token}` |  |
 
-## Forecasts and planning (7 lines, 15 surfaces within them)
+## Forecasts and planning (7 lines, 17 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -139,18 +139,18 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:OutlookAsk`* | filter | in it | |
 | r···j | `web:budgets` | T2 Analysis | `/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:VarianceText`, `part:planning/PlanPeriods`* | part | in it | |
-| ····· | `web:what-if` | T8 Workbench | `/what-if` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:what-if` | T8 Workbench | `/what-if` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:AskTheBusiness.choice.value` | tabs | in it | |
 | | `dialog:enterprise.whatif.keepTitle`*, `dialog:enterprise.whatif.board`* | dialog | in it | |
 | | `dialog:enterprise.whatif.forget` | question | in it | |
 | | `filter:BusinessQuestions` | filter | in it | |
-| | `part:enterprise/whatif/AskTheBusiness`, `part:enterprise/whatif/KeptScenario`*, `part:enterprise/whatif/KeptScenarios`, `part:enterprise/whatif/LeverRows` | part | in it | |
+| | `part:enterprise/whatif/AskTheBusiness`, `part:enterprise/whatif/CaseBlocks`*, `part:enterprise/whatif/CasesDrawn`*, `part:enterprise/whatif/KeptScenario`*, `part:enterprise/whatif/KeptScenarios`, `part:enterprise/whatif/LeverRows` | part | in it | |
 | r···j | `web:reorder` | T2 Analysis | `/reorder` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:reorder.record.*`* | dialog | in it | |
 | | `part:planning/BuyingDecision`*, `part:planning/ReorderLimits`* | part | in it | |
-| ····· | `file:Reorder.export` | file | `/api/v1/analytics/reorder/export` |  |
-| ····· | `file:WhatIf.export` | file | `/api/v1/analytics/what-if/scenarios/export` |  |
-| ····· | `file:Budget.export` | file | `/api/v1/budgets/export` |  |
+| rswk· | `file:Reorder.export` | file | `/api/v1/analytics/reorder/export` |  |
+| rswk· | `file:WhatIf.export` | file | `/api/v1/analytics/what-if/scenarios/export` |  |
+| rswk· | `file:Budget.export` | file | `/api/v1/budgets/export` |  |
 
 ## Finance (38 lines, 33 surfaces within them)
 
