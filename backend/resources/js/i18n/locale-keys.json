@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35461,
-    "web_count": 32675,
+    "count": 35462,
+    "web_count": 32676,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -7517,6 +7517,7 @@
         "enterprise.tower.answered",
         "enterprise.tower.areas",
         "enterprise.tower.changed",
+        "enterprise.tower.changesWhen",
         "enterprise.tower.close",
         "enterprise.tower.closeMeans",
         "enterprise.tower.coverage",

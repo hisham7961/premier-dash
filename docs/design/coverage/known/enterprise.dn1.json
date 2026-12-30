@@ -216,6 +216,26 @@
       "page": "enterprise.technology",
       "what": "^5% \"أبطأ م ث\"",
       "why": "On a phone the slowest of a hundred answers is in the row with its other measures and opens with it."
+    },
+    {
+      "page": "enterprise.excellence",
+      "what": "^(منفّذ|مقيس|معتمد|مسند|جُرّب افتراضياً|تُحقق منه|استُخلص درسه|Approved|Measured|Verified|Assigned|Carried out|Played through|Learned from)$|^0 \"(التحسينات|Improvements|نُفّذ|جُرّب افتراضياً|تُحقق منه|استُخلص درسه|قيس الوضع الحالي|Played through|Approved|Assigned|Carried out|Verified|Learned from|Measured|Baseline taken)\"",
+      "why": "The stages nobody has reached yet, and the kinds of worth nothing is in, are named together in one sentence that begins with 'Nothing in', under the band of the stages and under the table of worth. Seen on 2026-12-30."
+    },
+    {
+      "page": "enterprise.technology",
+      "what": "^(المشتركون|من كل مشترك شهرياً|يبقى من كل مشترك|Subscribers|From each a month|Left)(;|$)|^لا يوجد مصدر متصل لهذه الشركات يذكر شيئاً عن هذا\\.;|^No connected source of these companies tells anything of this\\.;",
+      "why": "The figures no source tells are named together in one piece called 'Not available', with their one reason, and are no longer an empty place each. Seen on 2026-12-30 on what a subscriber leaves."
+    },
+    {
+      "page": "enterprise.technology",
+      "what": "^(يستحق المتابعة|Worth watching)(;|$)",
+      "why": "What seems not to be used was a table with this word in every row. Its rows stand on the block that asks for somebody, by name, with why each seems so and what it costs a month."
+    },
+    {
+      "page": "enterprise.technology",
+      "what": "^0 \"(تكلفة الخدمات|Cost of services)\", 2 times|^2026-\\d\\d-\\d\\d \"(المعروف من|Known from|What is known is from)[^\"]*\", 2 times",
+      "why": "Nought and the days that are known stood once for each figure they were true of. Each is said once, with the names of the figures it is of."
     }
   ]
 }

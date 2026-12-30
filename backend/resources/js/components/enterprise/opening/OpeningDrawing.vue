@@ -131,6 +131,8 @@ const along = computed(() => (props.drawing.kind === 'along' ? props.drawing.day
 const standing = computed(() => (props.drawing.kind === 'stands' ? props.drawing.stands.map((one, at) => ({ key: one.key, name: words(one.title), value: String(one.count), hue: TONES[one.tone]?.[0] ?? HUES[at % HUES.length], open: one.tone === 'unknown' })) : []));
 const HUNDRED = { state: 'ok', value: 100 };
 const parted = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.map((tile) => ({ key: tile.key, name: words(tile.title), value: tile.value.value, hue: PARTS[tile.key] ?? hueOfFigure(tile.key) })) : []));
+/** What is said of a part that is drawn is said under the picture; the figure that leads says its own. */
+const partNotes = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.filter(({ key, says }) => key !== props.lead.key && says).map(({ title: name, says }) => `${words(name)}: ${words(says)}`) : []));
 const PARTS = { in_force: 'teal', waiting: 'amber', draft: 'graphite', answering: 'teal', old: 'amber', never: 'coral', new: 'orchid', again: 'violet' };
 const BANDS = { goods: 'amber', marketplace_fee: 'coral', payment_fee: 'orchid', delivery: 'sky', way_back: 'teal', dispute: 'graphite', share: 'violet', free: 'azure', reserved: 'violet', damaged: 'coral', late: 'coral', this_month: 'amber', next_month: 'orchid', later: 'azure', no_day: 'graphite', critical: 'coral', high: 'amber', medium: 'sky' };
 const bandHues = computed(() => (props.drawing.kind === 'bands' ? props.drawing.rows[0].parts.map(({ key }) => BANDS[key] ?? 'teal') : []));
@@ -243,7 +245,10 @@ const table = computed(() => {
       <figcaption><b class="big">{{ say(drawing.tile.value) }}</b> <OpenableName :to="drawing.tile.link">{{ words(drawing.tile.title) }}</OpenableName><small v-if="countNote">{{ isolateFigures(countNote) }}</small></figcaption>
       <DotCount :count="placeOf(drawing.tile.value)" :lines="6" />
     </figure>
-    <Split v-else-if="drawing.kind === 'parts'" :parts="parted" :label="label" :height="112" />
+    <template v-else-if="drawing.kind === 'parts'">
+      <Split :parts="parted" :label="label" :height="112" />
+      <p v-if="partNotes.length > 0" class="drawn__says">{{ isolateFigures(partNotes.join(' ')) }}</p>
+    </template>
     <LongBars v-else-if="liesDown" :bars="figureBars" :of="drawing.of ?? null" bare />
     <template v-else-if="drawing.kind === 'shares'"><Split :parts="inHues.filter(({ value }) => Number(value) > 0)" :label="label" :height="112" /></template>
     <LongBars v-else-if="lies" :bars="ofBars.bars" :of="drawing.isOfHundred ? HUNDRED : null" :measure="drawing.kind === 'bars' ? words(block.measure) : null" :hue="drawing.isRanked ? hueOfFigure(drawing.by) : hue" />

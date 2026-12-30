@@ -59,7 +59,7 @@ const foot = computed(() => [
     ...(props.block.isWhole ? [columnsBeside.value.filter(({ key, type }) => type === 'figure' && props.block.rows.every(({ cells }) => cells[key] && !isAvailable(cells[key]) && !isRange(cells[key])))].filter(({ length }) => length > 0).map((none) => t('enterprise.ground.notKnownOf', { names: formatList(none.map(({ title }) => words(title)), locale.value) })) : []),
     ...(props.block.says && (props.block.kind !== 'rows' || props.block.isWhole) ? [words(props.block.says)] : []),
 ].map((one, at, every) => (at < every.length - 1 && !/[.!?؟]$/.test(one) ? `${one}.` : one)));
-const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((row) => ({ said: nameOf(row), more: under(row).join(' · '), link: row.link, tone: null })) : props.block.kind === 'leads'
+const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((row) => ({ said: nameOf(row), more: under(row).join(t('enterprise.ground.apart')), link: row.link, tone: null })) : props.block.kind === 'leads'
     ? props.block.leads.filter(({ link }) => opens(link)).map(({ title, says, link }) => ({ said: words(title), more: words(says), link }))
     : props.block.sentences.map(({ said, link, tone }) => ({ said: words(said), link, tone }))));
 const first = computed(() => all.value[0] ?? null);
