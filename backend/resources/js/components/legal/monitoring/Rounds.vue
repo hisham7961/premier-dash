@@ -5,6 +5,7 @@
  * not been looked at; a cross did not finish, and a dashed edge could not see everything. A bead opens its subject.
  */
 import { computed } from 'vue';
+import OpenRing from '../../marks/OpenRing.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -41,7 +42,7 @@ const pointed = computed(() => laid.value.flatMap(({ beads }) => beads).find(({ 
   <figure class="rounds" role="group" :aria-label="label">
     <div class="rounds__field" @pointerleave="near = null">
       <template v-for="ring in laid" :key="ring.key">
-        <svg class="rounds__ring" aria-hidden="true" :style="{ inlineSize: `${ring.radius * 2}%`, blockSize: `${ring.radius * 2}%` }"><circle cx="50%" cy="50%" r="50%" pathLength="360" :stroke-dasharray="`0 ${ring.open} ${360 - 2 * ring.open} ${ring.open}`" /></svg>
+        <OpenRing class="rounds__ring" :open="ring.open" :style="{ inlineSize: `${ring.radius * 2}%`, blockSize: `${ring.radius * 2}%` }" />
         <span class="rounds__name" :style="{ 'inset-block-start': `${50 - ring.radius}%` }">{{ ring.name }}</span>
         <router-link
           v-for="bead in ring.beads" :key="bead.key" :to="bead.to" class="bead" :class="[`bead--${bead.look}`, { 'bead--blind': bead.blind, 'bead--near': near === bead.key }]"
@@ -56,9 +57,8 @@ const pointed = computed(() => laid.value.flatMap(({ beads }) => beads).find(({ 
 <style scoped>
 .rounds { display: grid; justify-items: center; gap: var(--space-2); margin: 0; }
 .rounds__field { position: relative; inline-size: 100%; max-inline-size: 24rem; aspect-ratio: 1; }
-/* Opened at the top, where its name stands. */
-.rounds__ring { position: absolute; inset: 0; margin: auto; overflow: visible; fill: none; stroke: color-mix(in srgb, currentColor 32%, transparent); stroke-width: 1; transform: rotate(-90deg); }
-.rounds__name { position: absolute; inset-inline: 0; justify-self: center; inline-size: fit-content; margin-inline: auto; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-tight); white-space: nowrap; transform: translateY(-50%); }
+.rounds__ring { position: absolute; inset: 0; margin: auto; }
+.rounds__name { position: absolute; inset-inline: 0; justify-self: center; inline-size: fit-content; margin-inline: auto; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-tight); white-space: nowrap; translate: 0 -50%; }
 .bead { position: absolute; z-index: 1; display: grid; place-items: center; inline-size: 34px; block-size: 34px; color: inherit; text-decoration: none; transform: translate(-50%, -50%); }
 .bead i { box-sizing: border-box; display: grid; place-items: center; inline-size: 14px; block-size: 14px; font-style: normal; border-radius: 50%; background: currentColor; transition: transform var(--time-quick) var(--spring); }
 .bead--found i { inline-size: 28px; block-size: 28px; font-size: var(--type-1); font-weight: var(--weight-figure); }

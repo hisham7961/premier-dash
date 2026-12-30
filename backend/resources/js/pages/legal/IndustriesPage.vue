@@ -100,11 +100,14 @@ const markets = computed(() => scope.value.markets.toSorted((a, b) => (a.jurisdi
     note: fact.jurisdiction_id === null ? t('legal.industries.nothingHeld') : fact.source_note,
 })));
 
+/** Why a group of what is asked holds nothing: nothing in this view, or nothing at all. */
+const noneOf = (group) => t(viewed.value ? 'legal.view.nothing' : `legal.industries.groupEmpty.${group}`);
+
 /** What holds for the whole page, once. */
 const notes = computed(() => [
     t('legal.industries.askedNote'),
     inLocale(resource.data.value.meta, 'note', locale.value),
-    noneRegardless.value && t(viewed.value ? 'legal.view.nothing' : 'legal.industries.groupEmpty.regardless'),
+    noneRegardless.value && noneOf('regardless'),
     dashboardOnly.value.length > 0 && tn('legal.industries.dashboardOnly', dashboardOnly.value.length, { activities: activityNames(dashboardOnly.value.map((one) => one.code), dashboardOnly.value, locale.value) }),
 ].filter(Boolean));
 const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard);
@@ -124,7 +127,7 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
             <template v-else>
               <h3 class="nothing">{{ t(viewed ? 'legal.view.nothing' : 'legal.industries.doesNothing') }}</h3>
             </template>
-            <p v-if="noneBrought" class="says">{{ t(viewed ? 'legal.view.nothing' : 'legal.industries.groupEmpty.brought_by_activity') }}</p>
+            <p v-if="noneBrought" class="says">{{ noneOf('brought_by_activity') }}</p>
             <div v-if="mayWrite && scope.activities.length > 0" class="acts"><UiButton size="sm" @click="acts.activity()">{{ t('legal.industries.record') }}</UiButton></div>
           </Tile>
         </template>

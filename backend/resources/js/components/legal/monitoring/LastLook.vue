@@ -19,7 +19,7 @@ const props = defineProps({ look: { type: Object, required: true } });
 
 const { t, tn, locale } = useI18n();
 const gaps = computed(() => gapsOf(props.look).map((gap) => gapLine(gap, { t, tn, locale: locale.value })));
-const told = computed(() => ['people', 'notices', 'attempts', 'receipts'].map((key) => ({ key, count: props.look.told[key] })));
+const told = computed(() => ['people', 'notices', 'attempts', 'receipts'].map((key) => ({ key, label: t(`legal.monitoring.${key}`), count: props.look.told[key] })));
 </script>
 
 <template>
@@ -34,7 +34,7 @@ const told = computed(() => ['people', 'notices', 'attempts', 'receipts'].map((k
       <Tile :hue="look.told.notices > 0 ? 'orchid' : null" :title="t('legal.monitoring.whoWasTold')" :wide="12" :grips="grips">
         <dl v-if="look.told.notices > 0" class="told">
           <div v-for="one in told" :key="one.key">
-            <dt>{{ t(`legal.monitoring.${one.key}`) }}</dt>
+            <dt>{{ one.label }}</dt>
             <dd><b class="num">{{ formatNumber(one.count, { locale }) }}</b><DotCount v-if="one.count > 0" :count="one.count" :lines="2" /></dd>
           </div>
         </dl>
