@@ -2,9 +2,9 @@
 /*
  * Which account means what, and which of them nobody has said it of yet.
  *
- * The accounts nobody has classified stand first and lead, because every figure by category is short by whatever they hold.
- * The others stand under the category they were given, so that "what is payroll here" is read in one place: a category says
- * once what it means and, where it decides who may see the account, that it does. A category without an account is folded.
+ * Every category is a drawer with its accounts in it, and an empty one is hatched: that is the lead. Beside it, on the signal, lies the next
+ * account nobody has classified, because every figure by category is short by whatever they hold: a drawer is pressed, says what it means and,
+ * where it decides who may see the account, that it does, and the account goes into it. All accounts stand under it with their category.
  *
  * Odoo files every trading expense under one group called `expense` and every trading revenue
  * under one called `income`. Payroll, rent, marketing, product sales, commission: none of that
@@ -29,9 +29,8 @@ import AccountRoleSheet from '../../components/AccountRoleSheet.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
-import AccountBricks from '../../components/access/AccountBricks.vue';
+import MeaningDrawers from '../../components/access/MeaningDrawers.vue';
 import Gripping from '../../components/layout/Gripping.vue';
-import FoldedPart from '../../components/legal/FoldedPart.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
 import Tile from '../../components/layout/Tile.vue';
@@ -115,15 +114,30 @@ const groups = computed(() => {
 
     return named.map((id) => ({ id, accounts: given.filter(({ category }) => category === id) })).filter((group) => group.accounts.length > 0);
 });
-const unused = computed(() => categories.value.filter(({ id }) => !groups.value.some((group) => group.id === id)));
-
 const n = (value) => formatNumber(value, { locale: locale.value });
+const meaningOf = (id) => [categoryBody(id), isDisclosure(id) ? t('accounts.disclosureNote') : null].filter(Boolean).join(' ');
 /** The accounts by where they stand: those nobody has put anywhere first. */
-const stacks = computed(() => [
-    ...(open.value.length ? [{ key: 'open', name: t('accounts.source.unclassified'), isOpen: true, codes: open.value.map(({ code }) => code) }] : []),
-    ...groups.value.map((group) => ({ key: group.id, name: categoryName(group.id), codes: group.accounts.map(({ code }) => code) })),
+const listed = computed(() => [
+    ...(open.value.length ? [{ id: 'unclassified', name: t('accounts.source.unclassified'), note: null, accounts: open.value }] : []),
+    ...groups.value.map((group) => ({ ...group, name: categoryName(group.id), note: meaningOf(group.id) })),
 ]);
-const footnote = computed(() => (locale.value === 'ar' ? (meta.value?.note_ar ?? meta.value?.note) : meta.value?.note) ?? null);
+const drawers = computed(() => {
+    const ids = [...new Set([...categories.value.map(({ id }) => id), ...groups.value.map(({ id }) => id)])];
+
+    return ids.map((id) => ({ key: id, name: categoryName(id), says: meaningOf(id), accounts: groups.value.find((group) => group.id === id)?.accounts ?? [] }));
+});
+
+/** The account in hand, and the drawer it is to go into. Another one can be taken in hand first. */
+const hand = ref(0);
+const target = ref(null);
+const inHand = computed(() => (open.value.length ? open.value[hand.value % open.value.length] : null));
+const intoOptions = computed(() => [{ value: '', label: t('accounts.into') }, ...options.value.filter(({ value }) => value !== inHand.value?.category)]);
+/* Where it already is counted is no answer to where it belongs. */
+const mayPut = computed(() => target.value !== null && target.value !== inHand.value?.category);
+watch(side, () => { hand.value = 0; target.value = null; });
+watch(() => inHand.value?.account_id, () => { target.value = null; });
+
+const purpose = computed(() => [(locale.value === 'ar' ? (meta.value?.note_ar ?? meta.value?.note) : meta.value?.note) ?? t('accounts.subtitle')]);
 
 async function classify(account, category) {
     if (category === account.category) return;
@@ -182,7 +196,7 @@ async function discover() {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('accounts.title')" />
+        <PageHeader :title="t('accounts.title')" :purpose="purpose" />
 
         <div class="bar">
             <SegmentedTabs v-model="side" :options="sideOptions" :aria-label="t('accounts.sideLabel')" />
@@ -195,49 +209,38 @@ async function discover() {
 
         <template v-else-if="data">
             <!-- Whose chart of accounts this is. Two companies number their accounts differently, so the name is not decoration. -->
-            <Gripping v-if="accounts.length" form="step" :wide="8" :rows="unclassified ? [220, 120] : [200, 120]">
+            <Gripping v-if="accounts.length" form="step" :wide="8" :rows="[400]">
                 <template #lead="{ grips }">
                     <Tile rank="lead" :title="data.company_name" :wide="12" :grips="grips">
-                        <div class="chart">
-                            <p class="lead"><bdi>{{ n(accounts.length) }}</bdi><span class="lead__of">{{ t(`accounts.side.${side}`) }}</span></p>
-                            <AccountBricks :stacks="stacks" :more="(left) => t('accounts.moreOfThem', { n: n(left) })" />
-                        </div>
+                        <p class="lead"><bdi>{{ n(accounts.length - unclassified) }}</bdi><span class="lead__of">{{ t(`accounts.haveOne.${side}`, { n: n(accounts.length) }) }}</span></p>
+                        <MeaningDrawers v-model="target" class="drawers" :drawers="drawers" :label="t('accounts.category')" />
                     </Tile>
                 </template>
                 <template #beside="{ grips }">
-                    <Tile :hue="unclassified > 0 ? 'lime' : 'teal'" :title="t('accounts.source.unclassified')" :wide="12" :grips="grips">
-                        <p class="lead"><bdi>{{ n(unclassified) }}</bdi></p>
-                        <p v-if="unclassified > 0">{{ t(`accounts.unclassifiedBody.${side}`) }}</p>
-                        <UiButton v-if="canManage" class="at-foot" variant="primary" :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton>
+                    <!-- The one in hand: the next that nobody has put anywhere, and where it is to go. -->
+                    <Tile v-if="inHand" hue="lime" :title="t('accounts.source.unclassified')" :period="n(unclassified)" :wide="12" :grips="grips">
+                        <div class="hand">
+                            <p class="hand__name"><bdi>{{ inHand.name }}</bdi></p>
+                            <p class="hand__code"><bdi>{{ inHand.code }}</bdi></p>
+                            <p>{{ t(`accounts.unclassifiedBody.${side}`) }}</p>
+                            <template v-if="canManage">
+                                <UiSelect class="hand__into" :aria-label="`${t('accounts.category')}: ${inHand.code} ${inHand.name}`" :model-value="target ?? ''" :options="intoOptions" :disabled="saving !== null" @update:model-value="(value) => { target = value || null; }" />
+                                <div class="hand__acts">
+                                    <UiButton variant="primary" :disabled="!mayPut" :loading="saving === inHand.account_id" @click="classify(inHand, target)">{{ t('accounts.put') }}</UiButton>
+                                    <UiButton v-if="open.length > 1" @click="hand += 1">{{ t('accounts.nextOne') }}</UiButton>
+                                </div>
+                            </template>
+                        </div>
                     </Tile>
+                    <Tile v-else hue="teal" :title="t('accounts.source.unclassified')" :wide="12" :grips="grips"><p class="lead"><bdi>{{ n(0) }}</bdi></p></Tile>
                 </template>
-                <Tile hue="graphite" :title="t('accounts.whoseItIs')" :wide="12"><p>{{ footnote ?? t('accounts.emptyBody') }}</p></Tile>
             </Gripping>
 
             <StateBlock v-if="!accounts.length" state="empty" :title="t(`accounts.empty.${side}`)" :body="t('accounts.emptyBody')" />
 
             <Sheet v-else :title="t(`accounts.side.${side}`)">
-                <SheetPart v-if="open.length" :title="t('accounts.source.unclassified')">
-                    <ul class="rows">
-                        <li v-for="account in open" :key="account.account_id">
-                            <p class="rows__is"><bdi class="rows__code">{{ account.code }}</bdi> <bdi>{{ account.name }}</bdi></p>
-                            <UiSelect
-                                class="rows__set"
-                                :aria-label="`${t('accounts.category')}: ${account.code} ${account.name}`"
-                                :model-value="account.category"
-                                :options="options"
-                                :disabled="!canManage || saving === account.account_id"
-                                @update:model-value="(value) => classify(account, value)"
-                            />
-                        </li>
-                    </ul>
-                </SheetPart>
-                <SheetPart
-                    v-for="group in groups"
-                    :key="group.id"
-                    :title="categoryName(group.id)"
-                    :note="[categoryBody(group.id), isDisclosure(group.id) ? t('accounts.disclosureNote') : null].filter(Boolean).join(' ')"
-                >
+                <template v-if="canManage" #acts><UiButton :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton></template>
+                <SheetPart v-for="group in listed" :key="group.id" :title="group.name" :note="group.note">
                     <ul class="rows">
                         <li v-for="account in group.accounts" :key="account.account_id">
                             <div class="rows__is">
@@ -256,16 +259,6 @@ async function discover() {
                     </ul>
                 </SheetPart>
             </Sheet>
-
-            <!-- What the others mean, so that one can be chosen without opening every list. -->
-            <FoldedPart v-if="unused.length" :label="t('accounts.unused')" :says="n(unused.length)">
-                <dl class="catalogue">
-                    <template v-for="row in unused" :key="row.id">
-                        <dt>{{ categoryName(row.id) }}</dt>
-                        <dd>{{ categoryBody(row.id) }}{{ row.permission ? ` ${t('accounts.disclosureNote')}` : '' }}</dd>
-                    </template>
-                </dl>
-            </FoldedPart>
         </template>
         <AskOnce :asked="asked" @answer="answer" />
     </PageBody>
@@ -274,10 +267,13 @@ async function discover() {
 <style scoped>
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .gripping p { margin: 0; line-height: var(--leading-body); }
-.gripping .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.chart { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); }
-.at-foot { align-self: start; margin-block-start: auto; }
-p:has(+ .at-foot) { margin-block-end: var(--space-3); }
+.gripping .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-great); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.drawers { margin-block-start: var(--space-4); }
+.hand { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); }
+.hand__name { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.hand__code { font-variant-numeric: tabular-nums; }
+.hand__into { margin-block-start: auto; }
+.hand__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .lead__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
 .quiet { font-size: var(--type-1); color: var(--text-3); }
 .rows { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
@@ -285,9 +281,6 @@ p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .rows p { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
 .rows__is { min-width: 0; }
 .rows__code { color: var(--text-3); font-variant-numeric: tabular-nums; margin-inline-end: var(--space-2); }
-@media (min-width: 700px) { .rows li { grid-template-columns: minmax(0, 1fr) 16rem; } }
-.catalogue { display: grid; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.catalogue dt { font-weight: 500; }
-.catalogue dd { margin: 0 0 var(--space-2); color: var(--text-3); }
-@media (min-width: 700px) { .catalogue { grid-template-columns: 14rem minmax(0, 1fr); } }
+@media (min-width: 640px) { .rows li { grid-template-columns: minmax(0, 1fr) 13rem; } }
+@media (min-width: 1200px) { .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); } }
 </style>

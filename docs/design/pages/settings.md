@@ -35,14 +35,14 @@ these four and in this order.
 | `admin.companies` | Which companies are read into the reports? | The accounts of Odoo and the companies that come from each |
 | `admin.odoo` | What is connected, does it answer, what waits for me? | The accounts, and on the signal the keys that end or were refused |
 | `admin.sync` | Does everything arrive on time, and what stops the rest? | How many data sets are on time, and the one cause that stops the others |
-| `admin.integrations` | What leaves for somebody else's service, and was it proven? | The services in use; one never tried is on the signal |
+| `admin.integrations` | What leaves for somebody else's service, and was it proven? | How far each service has come: set up, turned on, proven; the next step of the one that needs somebody is on the signal |
 | `admin.ai` | Can the assistant answer, what does it cost, what may leave? | Whether it answers, what is in the way, what was spent of the limit |
-| `admin.benchmarks` | Which model answers how well? | What is asked, by kind; then the runs, with the scores of one beside them |
+| `admin.benchmarks` | Which model answers how well? | How many questions a model answered right, over a field for each kind; the runs under it, the start beside it |
 | `admin.dataQuality` | What is wrong in the data, and which figures does it spoil? | The conditions that need somebody, on the signal |
 | `admin.reconciliation` | Where does Premier say something else than Odoo? | The comparisons that disagree, beside whose books and which days |
-| `admin.accounts` | Which account has nobody classified? | Those accounts, with what they distort |
+| `admin.accounts` | Which account has nobody classified? | How many have a category, over a drawer for each category; the next account waits beside it on the signal |
 | `admin.brands` | Which products belong to no brand? | A shelf for each brand, and one for the products of none |
-| `admin.thresholds` | When does stock count as low, and for what? | The order they are asked in, and how many stand on each level |
+| `admin.thresholds` | When does stock count as low, and for what? | The order they are asked in, and beside it what holds where nothing narrower is set |
 | `admin.audit` | Who did what, and is this log still whole? | What the last reading of the whole log found, in its own sentence |
 | `admin.errors` | What is broken, and what came back? | The faults open now, and on the signal those that came back |
 | `admin.files` | Which file was set aside, and must somebody decide? | Whether anything looks at the files, and on lime the one that has waited longest for a decision |
@@ -60,14 +60,15 @@ A page of the centre leads with one drawing of its own, on the piece that stays 
 | `admin.roles` | Roles across, parts of the product down, and how much of each part a role opens; in a narrow window a line of marks for each role | `access/RoleMatrix.vue`, `access/RoleStrip.vue` |
 | `admin.permissions` | A bead for every right there is: held, held for some companies, held in vain, not held, sensitive | `access/PermissionDots.vue` |
 | `admin.companies` | A stream from each account of Odoo to its companies, each in its own colour | `access/Outlets.vue` |
-| `admin.odoo`, `admin.integrations` | A stream to every account or service, which is chosen by pressing its end: whole, held back, torn, or hatched where nothing is known | `access/Outlets.vue` |
+| `admin.integrations` | A track for each service through three steps, whole as far as it has come; on a phone a row that says what it is for, how it stands and since when, and opens | `access/ServiceTracks.vue` |
+| `admin.odoo` | A stream to every account, which is chosen by pressing its end: whole, held back, torn, or hatched where nothing is known | `access/Outlets.vue` |
 | `admin.sync` | A broad band for each of five matters, as wide as it has data sets, with a bead for each of them | `access/DataLoom.vue` |
 | `admin.brands` | A shelf for each brand with a point for each product, and an open shelf for those of none | `access/WhatBelongs.vue` |
 | `admin.thresholds` | The levels in the order they are asked in, the narrowest on top, hatched where none is set | `access/WhoIsAsked.vue` |
 | `admin.reconciliation` | Two streams, Odoo and Premier, into one ring, which is hatched until somebody has compared | `access/TwoBooks.vue` |
-| `admin.benchmarks` | A field for each kind of question, as wide as there are questions of it | `access/QuestionField.vue` |
+| `admin.benchmarks` | A field for each kind of question, as wide as there are questions of it, filled as far as they were answered right | `access/QuestionField.vue` |
 | `admin.dataQuality` | A bead for each finding, heaped by what it came to; the heap that is pressed is the one read below | `access/FoundHeaps.vue` |
-| `admin.accounts` | A brick with its number for each account, on the category it was put into | `access/AccountBricks.vue` |
+| `admin.accounts` | A drawer for each category or role with its accounts in it, hatched while it is empty | `access/MeaningDrawers.vue` |
 | `admin.errors` | A bar for each kind of legal work against its limit | `legal/work/LegalWorkHealth.vue` |
 | `admin.recoveries`, `admin.recovery` | The hours of a recovery: hatched until the link opens, and now upon it. While nobody waits, the two waits against each other | `recovery/WayBack.vue`, `recovery/WaitGate.vue` |
 | `admin.ai` | A gate for each thing that has to be true before a question can be answered; the stream stops at the first that is shut | `access/WayThrough.vue` |
@@ -97,10 +98,10 @@ The words beside a drawing say what it says; it is not read aloud.
 | `admin.integrations` | The fields of a service | Open on the page | A dialog behind Set up or Edit |
 | `admin.ai` | Address, key, waiting times | The first card | The last part, folded once it is set up |
 | `admin.ai` | The order models are asked in | A list to be marked anew at each change | The order on record, to be moved, added to and taken from |
-| `admin.benchmarks` | Runs, models, questions | Three tabs | The runs, the start and the questions under one another |
+| `admin.benchmarks` | Runs, models, questions | Three tabs | The answer and the start beside each other, the runs under them |
 | `admin.dataQuality` | What a finding means, what it touches, what to do | On every card | The reading beside the list |
 | `admin.reconciliation` | The periods of a measure | A second table | The reading beside the measures |
-| `admin.accounts` | What a category means | On every account, and a list at the end | Over the accounts it holds; those without an account are folded |
+| `admin.accounts` | What a category means | On every account, and a list at the end | Under the drawers, for the one that is pressed, and over the accounts it holds |
 | `admin.brands` | The number of products of no brand | Under the title | The last shelf, open |
 | `admin.thresholds` | The order of precedence | A paragraph | The order of the rows |
 | `admin.audit` | Subject, address, what changed | Columns | The reading of the entry |
