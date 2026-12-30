@@ -22,12 +22,11 @@ const props = defineProps({
 
 const sizeOf = (metric) => (isAvailable(metric) ? Math.abs(Number(metric.value)) : null);
 const most = computed(() => Math.max(...props.rows.map(({ metric }) => sizeOf(metric) ?? 0)) || 1);
+const isLed = (metric) => isAvailable(metric) && isAvailable(props.led) && props.led.value === metric.value && props.led.currency === metric.currency;
 const drawn = computed(() => props.rows.map((row) => {
     const size = sizeOf(row.metric);
 
-    const isLed = size !== null && isAvailable(props.led) && props.led.value === row.metric.value && props.led.currency === row.metric.currency;
-
-    return { ...row, isLed, isKnown: size !== null, share: size === null ? 0 : (size / most.value) * 100 };
+    return { ...row, isLed: isLed(row.metric), isKnown: size !== null, share: size === null ? 0 : (size / most.value) * 100 };
 }));
 /** The shorter of two known ones, where the difference is large enough to be seen. */
 const short = computed(() => {
@@ -44,11 +43,11 @@ const short = computed(() => {
       <p class="twice__head"><span class="twice__name">{{ row.name }}</span><b class="twice__figure" :class="{ 'sr-only': row.isLed }"><template v-if="row.said">{{ row.said }}</template><FigureText v-else :metric="row.metric" /></b></p>
       <div class="twice__track" :style="{ '--share': `${row.share}%` }">
         <Stretch v-if="row.isKnown" class="twice__bar" :look="row.open ? 'open' : 'full'" :hue="hue" />
-        <span v-if="row.key === short" class="twice__gap"><template v-if="row.share <= 45"><span>{{ gap.label }}</span> <b><FigureText :metric="gap.metric" /></b></template></span>
+        <span v-if="row.key === short" class="twice__gap"><template v-if="row.share <= 45"><span>{{ gap.label }}</span> <b :class="{ 'sr-only': isLed(gap.metric) }"><FigureText :metric="gap.metric" /></b></template></span>
         <Stretch v-if="!row.isKnown" class="twice__stub" look="unknown" />
       </div>
     </div>
-    <p v-if="gap && !drawn.some(({ key, share }) => key === short && share <= 45)" class="twice__head"><span>{{ gap.label }}</span><b class="twice__figure"><FigureText :metric="gap.metric" /></b></p>
+    <p v-if="gap && !drawn.some(({ key, share }) => key === short && share <= 45)" class="twice__head"><span>{{ gap.label }}</span><b class="twice__figure" :class="{ 'sr-only': isLed(gap.metric) }"><FigureText :metric="gap.metric" /></b></p>
   </div>
 </template>
 

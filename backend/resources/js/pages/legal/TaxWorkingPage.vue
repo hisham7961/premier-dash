@@ -39,6 +39,11 @@ const title = computed(() => (opened.data.value
 const company = computed(() => auth.companies.find((one) => one.id === kept.value.company_id)?.name ?? inLocale(kept.value.legal_entity, 'name', locale.value));
 const day = (on) => formatDate(on, locale.value);
 const about = computed(() => [kept.value.legal_entity && asWritten(inLocale(kept.value.legal_entity, 'name', locale.value)), asWritten(company.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
+/** One that had no figure when it was kept leads with why, as it did on the day. */
+const none = computed(() => kept.value.working.refused ?? kept.value.working.not_applicable ?? null);
+const answer = computed(() => (none.value
+    ? { statement: word(kept.value.working.refused ? 'refused' : 'notApplicable'), finding: `${locale.value === 'ar' ? none.value.ar : none.value.en} ${about.value}` }
+    : { metric: resultOf(kept.value.working), finding: about.value }));
 const moved = computed(() => Object.values(kept.value.again).filter(({ agrees }) => !agrees).length);
 
 const { fetching, download } = useDownload();
@@ -51,7 +56,7 @@ const makeWorkpaper = () => download(
 <template>
   <LegalPage :title="title" :subtitle="word('keptSubtitle')">
     <RecordState :resource="opened" :title="word('notHere')" :body="word('notHereBody')">
-      <LeadArea :form="isDrawn(kept.working) ? 'step' : null" :label="word('lead')" :metric="resultOf(kept.working)" :finding="about">
+      <LeadArea form="step" :rows="isDrawn(kept.working) ? undefined : [150, 120]" :label="word('lead')" v-bind="answer">
         <WorkingDrawing v-if="isDrawn(kept.working)" :working="kept.working" />
         <template #beside="{ grips }">
           <Tile :title="t('legal.taxWork.working.againTitle')" :hue="moved === 0 ? 'sky' : 'coral'" :grips="grips">
@@ -67,7 +72,7 @@ const makeWorkpaper = () => download(
           <Tile v-else :title="word('workpaper')"><FileNeeds :needs="kept.export_needs" /></Tile>
         </template>
       </LeadArea>
-      <WorkingBody :working="kept.working"><template v-if="kept.rules.length > 0" #margin><RulesBehind :rules="kept.rules" /></template></WorkingBody>
+      <WorkingBody v-if="none === null" :working="kept.working"><template v-if="kept.rules.length > 0" #margin><RulesBehind :rules="kept.rules" /></template></WorkingBody>
     </RecordState>
   </LegalPage>
 </template>

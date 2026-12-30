@@ -197,6 +197,7 @@ const acts = useStandingActs(dialog, entityId);
 .asks { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .says { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .figure { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.says:has(+ .act) { margin-block-end: var(--space-4); }
 .act { align-self: flex-start; margin: auto 0 0; padding-block-start: var(--space-3); }
 button.act { padding-block-start: 0; }
 .go { font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }

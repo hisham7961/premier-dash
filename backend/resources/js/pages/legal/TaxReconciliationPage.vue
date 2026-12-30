@@ -163,7 +163,7 @@ const accountColumns = computed(() => [
           <SheetPart v-if="book.accounts.length > 0" :title="word('accounts')" :note="word('accountsNote')" flush>
             <DataTable :columns="accountColumns" :rows="book.accounts.map((row) => ({ ...row, id: row.account }))">
               <template #cell-name="{ row }"><bdi class="num">{{ row.code }}</bdi> <bdi>{{ row.name }}</bdi></template>
-              <template #cell-balance="{ value }"><MoneyText :value="value" :currency="book.currency" /></template>
+              <template #cell-balance="{ value }"><MoneyText :value="value" :currency="book.currency" :decimals="book.net?.recorded?.decimals ?? null" /></template>
             </DataTable>
           </SheetPart>
         </Sheet>

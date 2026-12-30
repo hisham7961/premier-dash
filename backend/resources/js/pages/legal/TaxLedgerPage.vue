@@ -208,7 +208,7 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
             :gap="isAvailable(first.paid) ? { label: t('legal.taxLedger.balances.outstanding'), metric: first.outstanding } : null"
           />
           <template #beside="{ grips }">
-            <Tile rank="signal" :title="t('legal.taxLedger.balances.dueOn')" :grips="grips">
+            <Tile :rank="first.due_on || mayRecord ? 'signal' : null" :hue="first.due_on || mayRecord ? null : 'graphite'" :title="t('legal.taxLedger.balances.dueOn')" :grips="grips">
               <template v-if="first.due_on"><p class="large">{{ day(first.due_on) }}</p><p class="says"><DaysAway :on="first.due_on" /></p></template>
               <p v-else class="says">{{ t('legal.taxLedger.balances.noDay') }}</p>
               <UiButton v-if="mayRecord" class="act" @click="act.pay(first)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
@@ -271,6 +271,7 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
 .asof p { margin: 0; }
 .large { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .says { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.says:has(+ .act) { margin-block-end: var(--space-4); }
 .act { align-self: flex-start; margin-block-start: auto; }
 .also { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 </style>
