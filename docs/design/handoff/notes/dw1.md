@@ -56,6 +56,13 @@ In the workshop of the office: publish and drop. Not pictured there: take a piec
 - 52637940346: all 24 pages as they stand now, five specifications. Nobody has worked through its words yet.
 - To look again from your own tree the comparison wants the name under which the pictures lie: `prove.mjs workforce --compare --tree=/tmp/premier-v4/wt/design --only='…'`. Without `--tree` it opens the release before anew and takes a quarter of an hour. Put back what it writes into `coverage/found` and `coverage/proven`.
 
+## Judged (judge-dw1, 30 December)
+
+- Twelve pages (`academy`, `academyEmployee`, `trial`, `materials`, `material`, `exercises`, `feedback`, `lessons`, `lesson`, `skills`, `skill`, `skillReviews`) and the 57 lines that belong to them are judged; `shared.dw1.json` holds those counted as shared. The sentences on dialogs, tabs and filters were taken over word for word from `with`. **The 35 parts still want the sentence of their maker (`why`).** Writing it with `line.mjs` takes the judgement away: put the words into the file by hand, or judge once more.
+- Shared parts: rows that are still coming take the whole width of a handset (`StateBlock`); `RecordState` and `WorkforceRegion` hand on the slot `coming`; facts in `FactList` keep to the top of their row; a ticked choice in another language keeps its direction (`FormFields`).
+- A page that opens with a window of its own shows `PageComing` in that shape while it waits.
+- A button that fetches before its form opens says so on itself (`opens` in `ExercisesPage`).
+
 ## Still to do
 
 - Renaming a template says nothing beside "Save" (what the server does with earlier versions was not read).
