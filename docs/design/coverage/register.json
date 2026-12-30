@@ -2940,7 +2940,7 @@
 {"id":"part:ui/FileDrop","kind":"part","name":"FileDrop","file":"components/ui/FileDrop.vue","center":"shared","onPages":266},
 {"id":"part:ui/LongValue","kind":"part","name":"LongValue","file":"components/ui/LongValue.vue","center":"shared","onPages":14},
 {"id":"part:ui/NoteLine","kind":"part","name":"NoteLine","file":"components/ui/NoteLine.vue","center":"shared","onPages":423},
-{"id":"part:ui/NoteMark","kind":"part","name":"NoteMark","file":"components/ui/NoteMark.vue","center":"shared","onPages":190},
+{"id":"part:ui/NoteMark","kind":"part","name":"NoteMark","file":"components/ui/NoteMark.vue","center":"shared","onPages":188},
 {"id":"part:ui/Progression","kind":"part","name":"Progression","file":"components/ui/Progression.vue","center":"shared"},
 {"id":"part:ui/RangeInput","kind":"part","name":"RangeInput","file":"components/ui/RangeInput.vue","center":"shared","why":"it is no part of a page","met":false},
 {"id":"part:ui/SecretInput","kind":"part","name":"SecretInput","file":"components/ui/SecretInput.vue","center":"entrance","why":"its page was not opened","met":false,"on":["login","password"]},
