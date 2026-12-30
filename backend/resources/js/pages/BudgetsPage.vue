@@ -46,6 +46,7 @@ import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
+import { inOneLine } from '../lib/bilingual.js';
 import { formatDateRange, formatDateTime } from '../lib/format.js';
 
 const { t, locale } = useI18n();
@@ -129,7 +130,7 @@ const behind = computed(() => plans.value.flatMap(({ entry, name }) => entry.per
     key: one.id,
     kind: name,
     figure: { metric: one.variance },
-    title: `${t(`budgets.status.${one.status}`, {}, one.status)}, ${formatDateRange(one.period?.start, one.period?.end, locale.value)}`,
+    title: inOneLine([t(`budgets.status.${one.status}`, {}, one.status), formatDateRange(one.period?.start, one.period?.end, locale.value)], locale.value),
 }))));
 
 /*

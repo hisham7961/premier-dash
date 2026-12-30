@@ -53,6 +53,7 @@ import { useCompanyChips } from '../composables/companyChips.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { inOneLine } from '../lib/bilingual.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
@@ -140,6 +141,9 @@ const columns = computed(() => {
     return list;
 });
 const choice = useShownColumns('suppliers', columns, () => meta.value?.sort);
+/** On a phone a day without its heading would say nothing: it waits in the row that is opened. */
+const isSmall = useNarrow('row');
+const across = computed(() => (isSmall.value ? choice.shown.value.map((one) => (one.key === 'last_order' ? { ...one, prose: true } : one)) : choice.shown.value));
 
 function onSort({ sort, direction }) {
     setSort({ sort, direction });
@@ -195,7 +199,7 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
             </template>
 
             <DataTable
-                :columns="choice.shown.value"
+                :columns="across"
                 :rows="rows"
                 :sort="meta?.sort"
                 :direction="meta?.direction"

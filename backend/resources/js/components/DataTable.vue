@@ -87,6 +87,8 @@ const props = defineProps({
     most: { type: Number, default: null },
     /** In a frame of its own, where nothing round it has drawn one. On a phone each card has its own. */
     framed: { type: Boolean, default: false },
+    /** Few columns that need no heading on a phone, a number, a day, a state and an amount: two lines there, and nothing to open. */
+    short: { type: Boolean, default: false },
 });
 const emit = defineEmits(['sort', 'retry']);
 const drawnBy = useSlots();
@@ -151,7 +153,8 @@ function remarksOf(row) {
 
     return said.map((column, at) => ({ column, span: each + (at < over ? 1 : 0) }));
 }
-const isFolded = computed(() => isSmall.value && props.columns.filter(({ pick }) => !pick).length > 4);
+const hasMore = computed(() => props.columns.filter(({ pick }) => !pick).length > 4);
+const isFolded = computed(() => isSmall.value && (hasMore.value || props.short));
 const places = computed(() => {
     if (!isFolded.value) return {};
     const others = props.columns.filter(({ key, pick }) => key !== primaryKey.value && !pick);
@@ -215,7 +218,7 @@ function ariaSort(column) {
             <UiButton v-if="narrowing.isNarrowed.value" size="sm" @click="narrowing.clear()">{{ t('app.letAllIn') }}</UiButton>
         </StateBlock>
 
-        <table v-else class="table" :class="{ 'table--folded': isFolded }" v-bind="unref(named)">
+        <table v-else class="table" :class="{ 'table--folded': isFolded, 'table--short': isFolded && !hasMore }" v-bind="unref(named)">
             <thead>
                 <tr>
                     <th
@@ -285,7 +288,7 @@ function ariaSort(column) {
                             <bdi v-if="row[column.key] !== null && row[column.key] !== undefined">{{ row[column.key] }}</bdi>
                         </slot></component>
                         <button
-                            v-if="isFolded && column.key === nameOf(row)"
+                            v-if="isFolded && hasMore && column.key === nameOf(row)"
                             type="button"
                             class="td__open"
                             :aria-expanded="opened.has(row[rowKey]) ? 'true' : 'false'"
@@ -602,6 +605,10 @@ function ariaSort(column) {
         align-items: baseline;
         gap: var(--space-1) var(--space-3);
     }
+    /* Two lines keep closer together than rows of many. */
+    .table--folded tbody tr:not(.tr--open) { padding-block: var(--space-3); }
+    .table--short tbody tr:not(.tr--open) { padding-inline-end: var(--inset); }
+    .table--short thead tr { padding-inline-end: 0; }
     /* Where nothing stands under the name the name has both lines, so that a long one opens no gap beside it. */
     .table--folded tbody tr:not(.tr--open):not(:has(> .td--second)) { grid-template: 'name figure' auto 'name state' 1fr / minmax(40%, 1fr) fit-content(60%); }
     .table--folded tr:not(.tr--open) > td { display: none; }
@@ -619,6 +626,8 @@ function ariaSort(column) {
     .table--folded tbody tr:not(.tr--open) > .td--figure > :deep(*) { white-space: normal; text-align: end; }
     .table--folded tbody tr:not(.tr--open) > .td--second { grid-area: second; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-0); color: var(--text-3); }
     .table--folded tbody tr:not(.tr--open) > .td--state { grid-area: state; justify-self: end; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--type-0); }
+    /* A figure in the place of the state is called by its heading: a bare number under an amount says nothing. */
+    .table--folded tbody tr:not(.tr--open) > .td--state.num::before { content: attr(data-label); margin-inline-end: var(--space-1); }
     .table--folded tfoot td:not(.td--nothing) { display: flex; }
     .td__open {
         position: absolute;
