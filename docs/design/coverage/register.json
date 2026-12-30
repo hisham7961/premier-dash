@@ -2008,6 +2008,7 @@
 {"id":"part:layout/Piece","kind":"part","name":"Piece","file":"components/layout/Piece.vue","center":"shared","onPages":309},
 {"id":"part:layout/RecordHead","kind":"part","name":"RecordHead","file":"components/layout/RecordHead.vue","center":"shared","onPages":159},
 {"id":"part:layout/Register","kind":"part","name":"Register","file":"components/layout/Register.vue","center":"shared","onPages":36},
+{"id":"part:layout/RegisterNarrow","kind":"part","name":"RegisterNarrow","file":"components/layout/RegisterNarrow.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":36},
 {"id":"part:layout/Related","kind":"part","name":"Related","file":"components/layout/Related.vue","center":"shared","on":["order","purchase-order","invoice","orders","purchase-orders","invoices"]},
 {"id":"part:layout/RoundWay","kind":"part","name":"RoundWay","file":"components/layout/RoundWay.vue","center":"shared","onPages":281},
 {"id":"part:layout/RowLine","kind":"part","name":"RowLine","file":"components/layout/RowLine.vue","center":"shared","onPages":34},
