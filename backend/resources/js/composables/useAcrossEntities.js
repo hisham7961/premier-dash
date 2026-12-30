@@ -3,13 +3,15 @@
  *
  * `useLegalList` answers for the one entity the center remembers. A calendar and an inbox are asked
  * about all of them first, so `?entity=7` is one filter here among others and chooses nothing for
- * the pages beside this one.
+ * the pages beside this one. `?entity=all`, which the pages beside it write for every one of them, is
+ * what they are asked about anyway.
  */
 import { computed, shallowRef, watch } from 'vue';
 import { useAddressFilters } from './useAddressFilters.js';
 import { useCompanyResource, useLegalView } from './useLegalScope.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useLegalEntityStore } from '../stores/legalEntities.js';
+import { EVERY } from '../lib/everyCompany.js';
 import { inLocale } from '../lib/bilingual.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -21,7 +23,9 @@ import { useI18n } from '../i18n/index.js';
 export function useAcrossEntities(loader, names, follows = []) {
     const directory = useLegalEntityStore();
     const { t, locale } = useI18n();
-    const { asked, filters, address, set, clear } = useAddressFilters(names);
+    const { asked: named, filters: written, address, set, clear } = useAddressFilters(names);
+    const asked = computed(() => Object.fromEntries(Object.entries(named.value).filter(([name, value]) => name !== 'entity' || value !== EVERY)));
+    const filters = computed(() => (written.value.entity === EVERY ? { ...written.value, entity: '' } : written.value));
     const { view, viewed, forget } = useLegalView(follows);
 
     const resource = useCompanyResource(

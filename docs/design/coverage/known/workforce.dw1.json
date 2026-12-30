@@ -197,6 +197,22 @@
             "why": "Ending a lesson is asked in the same dialog and sent to the same address; the tour did not come to the last button of the row."
         },
         {
+            "page": "workforce\\.(lesson)",
+            "what": "^(إنهاء هذا الدرس|لا يُقال لأي موظف بعد الآن، ويبقى هنا للقراءة\\.)$|^\"(إلغاء|السبب \\*)\"$",
+            "after": "^إنهاء$",
+            "why": "The dialog that ends a lesson opens from the last button of its row with the same heading, the same sentence, its reason and its two buttons: opened and closed by hand. The tour did not come to that button in the time a page is given."
+        },
+        {
+            "page": "workforce\\.(lesson)",
+            "what": "^\"إنهاء\"$",
+            "why": "The button that ends the lesson stands once; the second of its name was that of the dialog, which the tour did not open in the time a page is given."
+        },
+        {
+            "page": "workforce\\.(exercises)",
+            "what": "^(الإصدار #|Version #)$",
+            "why": "For whom an exercise is and its version are one line under its name, in one sentence."
+        },
+        {
             "page": "workforce\\.(lessons)",
             "what": "^\"(Reminding by telephone before by letter|[^\"]*)\" to /workforce/lessons/\\d+$",
             "why": "A row opens its lesson beside the list, and the round sign of the lesson leads to its page."
@@ -360,6 +376,11 @@
             "page": "workforce\\.feedback$",
             "what": "^GET /workforce/offices/1/now\\?.*by a press$",
             "why": "The list of remarks never asked for it. A page behind one of the links of the frame does, and which links are pressed changes with the order they stand in."
+        },
+        {
+            "page": "workforce\\.materials$",
+            "what": "^GET /workforce/(offices/1/now|mine/look)\\?.*by a press$",
+            "why": "The material never asked for it. The room and the look of the office do, two pages offered by the search of this office, and which of its answers are pressed changes with the order they stand in."
         }
     ]
 }

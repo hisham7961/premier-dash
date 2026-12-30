@@ -2,9 +2,10 @@
 /*
  * Users: who gets in, and with what.
  *
- * The count leads, and beside it the accounts nobody can open right now because their password was tried too often. The
- * rows say who somebody is and what they sign in with; the account itself opens beside them with everything it says and
- * every act (`PersonRecord`), so that forty rows do not carry five words of acts each.
+ * Everybody leads, heaped by what they may do, and a heap that is pressed is the list below. Beside it stand by name those somebody has
+ * to do something about: who is locked out, or who has no company to read. The rows say who somebody is and what they sign in with, and
+ * the role only where it is not what nearly all of them have; the account itself opens beside them with everything it says and every act
+ * (`PersonRecord`), so that forty rows do not carry five words of acts each.
  *
  * The owner creates every account on this screen and hands it to the person: there is no public registration and no
  * invitation by e-mail. What follows from that:
@@ -32,6 +33,8 @@ import ListAndReading from '../../components/layout/ListAndReading.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import PersonRecord from '../../components/access/PersonRecord.vue';
+import UiIcon from '../../components/UiIcon.vue';
+import { theUsual } from '../../lib/sameForAll.js';
 import Gripping from '../../components/layout/Gripping.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -72,6 +75,7 @@ const people = computed(() => data.value?.data ?? []);
 const open = useInAddress('open');
 const lens = useInAddress('show');
 const words = useInAddress('q');
+const role = useInAddress('role');
 
 const isLocked = ({ locked_until: until }) => Boolean(until) && new Date(until) > new Date();
 /** Every account is in hand, so each of these is counted and none of them guessed. */
@@ -91,7 +95,7 @@ const lenses = computed(() => Object.entries(LENSES)
     .map((one) => ({ ...one, label: one.value === 'all' ? one.label : `${one.label} ${formatNumber(one.held, { locale: locale.value })}` })));
 const locked = computed(() => people.value.filter(isLocked));
 
-/** The one narrowing that wants somebody most: who is locked out, then who has no company to read, then who comes from outside. */
+/** The one narrowing that wants somebody most, and the first of them by name: who is locked out, then who has no company to read, then who comes from outside. */
 const wanting = computed(() => {
     const of = (key) => people.value.filter(LENSES[key]).length;
     if (locked.value.length > 0) return { lens: 'locked', label: t('admin.users.locked'), held: locked.value.length, hue: 'lime' };
@@ -100,22 +104,27 @@ const wanting = computed(() => {
 
     return { lens: null, label: t('admin.users.lenses.all'), held: people.value.length, hue: 'teal' };
 });
+const wanted = computed(() => people.value.filter((one) => (wanting.value.lens === 'locked' ? isLocked(one) : LENSES[wanting.value.lens ?? 'all'](one))).slice(0, 4));
 const list = ref(null);
 
-async function show(which) {
+async function show(which, person = null) {
     lens.value = which;
+    role.value = null;
+    words.value = null;
+    if (person) open.value = person.id;
     await nextTick();
     list.value?.$el?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
 }
 
+const roleOf = (one) => (locale.value === 'ar' ? one.role?.name_ar : one.role?.name) ?? null;
 const matches = (one) => {
     const term = (words.value ?? '').toLowerCase();
 
     return term === '' || [one.name, one.username, one.email].some((said) => said?.toLowerCase().includes(term));
 };
-const rows = computed(() => people.value.filter((one) => (lens.value === 'locked' ? isLocked(one) : (LENSES[lens.value] ?? LENSES.all)(one)) && matches(one)));
+const rows = computed(() => people.value.filter((one) => (lens.value === 'locked' ? isLocked(one) : (LENSES[lens.value] ?? LENSES.all)(one)) && (!role.value || roleOf(one) === role.value) && matches(one)));
+const usualRole = computed(() => theUsual(rows.value.map(roleOf)));
 
-const roleOf = (one) => (locale.value === 'ar' ? one.role?.name_ar : one.role?.name) ?? null;
 /** What is not ordinary about an account, in one word. One that is simply open says nothing. */
 function standingOf(one) {
     if (one.is_deactivated) return { tone: 'neutral', label: t('admin.users.removed') };
@@ -342,43 +351,45 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.users.title')" />
+        <PageHeader :title="t('admin.users.title')">
+            <template #actions><UiButton size="sm" icon="plus" @click="startCreate">{{ t('admin.users.invite') }}</UiButton></template>
+        </PageHeader>
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
-        <Gripping v-if="people.length > 0" form="step" :wide="8" :rows="[170, 150]">
+        <Gripping v-if="people.length > 0" form="step" :wide="8" :rows="[300]">
             <template #lead="{ grips }">
-                <Tile rank="lead" :title="t('admin.users.byRole')" :wide="12" :grips="grips"><PeopleByRole :people="people.filter((one) => !one.is_deactivated)" :role-of="roleOf" :stands="(one) => (isLocked(one) ? 'locked' : one.is_active ? 'open' : 'closed')" /></Tile>
+                <Tile rank="lead" :title="t('admin.users.byRole')" :wide="12" :grips="grips"><PeopleByRole :people="people.filter((one) => !one.is_deactivated)" :role-of="roleOf" :stands="(one) => (isLocked(one) ? 'locked' : one.is_active ? 'open' : 'closed')" :chosen="role" @choose="role = $event" /></Tile>
             </template>
             <template #beside="{ grips }">
                 <Tile :hue="wanting.hue" :title="wanting.label" :wide="12" :grips="grips">
                     <p class="wants"><bdi>{{ formatNumber(wanting.held, { locale }) }}</bdi></p>
-                    <UiButton class="at-foot" variant="primary" @click="show(wanting.lens)">{{ t('admin.users.showThem') }}</UiButton>
+                    <ul class="wanted" :aria-label="wanting.label">
+                        <li v-for="one in wanted" :key="one.id"><button type="button" class="wanted__one" @click="show(wanting.lens, one)"><bdi>{{ one.name }}</bdi><UiIcon name="chevron" class="wanted__mark" :size="16" /></button></li>
+                    </ul>
+                    <UiButton v-if="wanting.held > wanted.length" class="at-foot" variant="primary" @click="show(wanting.lens)">{{ t('admin.users.showThem') }}</UiButton>
                 </Tile>
             </template>
-            <Tile hue="orchid" :title="t('admin.users.invite')" :wide="12">
-                <p class="invites">{{ t('admin.users.inviteSays') }}</p>
-                <template #foot><UiButton variant="primary" icon="plus" @click="startCreate">{{ t('admin.users.invite') }}</UiButton></template>
-            </Tile>
         </Gripping>
 
         <Sheet v-if="!blocked" ref="list" :title="t('admin.users.title')">
             <template v-if="data" #acts><SegmentedTabs :model-value="lens ?? 'all'" :options="lenses" :aria-label="t('admin.users.title')" @update:model-value="lens = $event === 'all' ? null : $event" /></template>
-            <div class="narrow"><FilterBar><SearchField id="users-search" :model-value="words ?? ''" :label="t('app.search')" @update:model-value="words = $event || null" /></FilterBar></div>
 
             <StateBlock v-if="!data" state="loading" :rows="6" />
             <InSheet v-else>
-            <ListAndReading v-model:chosen="open" :items="rows" :label="t('admin.users.title')" :name-of="(one) => one.name">
+            <ListAndReading v-model:chosen="open" :items="rows" :most="12" :label="t('admin.users.title')" :name-of="(one) => one.name">
+                <template #bar><FilterBar><SearchField id="users-search" :model-value="words ?? ''" :label="t('app.search')" @update:model-value="words = $event || null" /></FilterBar></template>
                 <template #nothing>
                     <StateBlock state="empty" :body="t('admin.users.nobody')" :retryable="false">
-                        <UiButton size="sm" @click="lens = null; words = null">{{ t('app.letAllIn') }}</UiButton>
+                        <UiButton size="sm" @click="lens = null; words = null; role = null">{{ t('app.letAllIn') }}</UiButton>
                     </StateBlock>
                 </template>
                 <template #item="{ item }">
                     <RowLine :name="item.name" :mark="item.sign_in_identifier" :standing="[standingOf(item)?.label ?? (item.from_outside ? t('admin.users.fromOutside') : null)]">
-                        <span class="role">{{ roleOf(item) }}</span>
+                        <span class="role" :class="{ 'sr-only': roleOf(item) === usualRole }">{{ roleOf(item) }}</span>
                     </RowLine>
                 </template>
+                <template v-if="usualRole && !role" #foot><p class="quiet">{{ t('admin.users.usualRole', { role: usualRole }) }}</p></template>
                 <template #reading="{ item }">
                     <PersonRecord
                         :person="item"
@@ -540,8 +551,11 @@ onMounted(load);
 .at-foot { align-self: start; margin-block-start: auto; }
 p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .wants { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.invites { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
-.narrow { padding: 0 var(--table-inset) var(--space-3); }
+.wanted { display: grid; gap: var(--space-1); margin: var(--space-2) 0 var(--space-4); padding: 0; list-style: none; }
+.wanted__one { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); inline-size: 100%; min-block-size: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--corner-pill); background: color-mix(in srgb, var(--on) 8%, transparent); color: inherit; font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); text-align: start; cursor: pointer; }
+.wanted__one:hover { background: color-mix(in srgb, var(--on) 16%, transparent); }
+.wanted__one bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[dir='rtl'] .wanted__mark { transform: scaleX(-1); }
 .role { font-size: var(--type-1); color: var(--text-2); }
 .form { display: grid; gap: var(--space-5); }
 .companies { display: grid; gap: var(--space-1); }

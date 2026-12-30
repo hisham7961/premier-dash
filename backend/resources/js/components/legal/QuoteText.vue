@@ -34,7 +34,8 @@ const about = computed(() => [
 
 <style scoped>
 .quote { margin: 0; }
-.quote blockquote { margin: 0; max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+/* Words in the other language keep their own order and still stand at the edge the page reads from. */
+.quote blockquote { margin: 0; max-width: 68ch; text-align: -webkit-match-parent; text-align: match-parent; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
 /* The marks of a quotation say whose words they are, in the marks of the language they are written in. */
 .quote blockquote::before { content: open-quote; }
 .quote blockquote::after { content: close-quote; }

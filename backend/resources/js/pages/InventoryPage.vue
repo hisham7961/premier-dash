@@ -243,7 +243,7 @@ watch(() => filters.query, () => load(), { deep: true });
 .waits__act { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
 .waits__lots { display: grid; gap: var(--space-2); margin: 0 0 auto; padding: 0; list-style: none; }
 .waits__lots li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--on) 10%, transparent); font-size: var(--type-1); line-height: var(--leading-head); }
-.waits__lots b { font-weight: var(--weight-name); overflow-wrap: anywhere; text-align: match-parent; }
+.waits__lots b { font-weight: var(--weight-name); overflow-wrap: anywhere; text-align: -webkit-match-parent; text-align: match-parent; }
 .waits__lots span { grid-row: 2; font-size: var(--type-0); }
 .waits__lots i { grid-area: 1 / 2 / 3 / 3; align-self: center; font-size: var(--type-3); font-style: normal; font-weight: var(--weight-name); }
 .waits__dots { max-inline-size: 280px; margin-block: var(--space-4) auto; }

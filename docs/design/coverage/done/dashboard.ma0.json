@@ -170,7 +170,12 @@
         "what": "works",
         "why": "It is the body of the finance place of the bar; the walk reads and presses it there, under the name of the finance screen."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Under the four picks the profit of thirty days stands on black over its days, its waterfall grips into the foot and ends on the same amount; the statement below repeats the steps with the hatched mark on what is estimated. Held in Arabic on chalk and in English by night."
+    }
   },
   "phone:InsightsScreen": {
     "rethought": {
@@ -252,7 +257,12 @@
         "what": "works",
         "why": "It is opened by the round button of a panel and has no address. Its presses are held by its own test, for the walk that presses does not come here."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Two shapes seen: the product ranking with its whole and its bodies, and the average price, which has no whole and leads with the dearest seller by name. The pick names the figure of the order only where the rows show another one; on a tablet it opens beside the statistics."
+    }
   },
   "phone:ReauthSheet": {
     "rethought": {
@@ -268,9 +278,14 @@
     },
     "with": {
       "phoneform:reauth_sheet": {
-        "words": "One question and at most a code. The password is hidden with an eye beside it, what the server refuses stands under the field, and nothing is sent while the field is empty.",
+        "words": "One question and at most a code. The password is hidden with an eye beside it, and what the server refuses, an empty field too, stands under the field it is about.",
         "looked": "ma0 opened it with an invented account, looked at it empty, then sent a wrong password, with and without a code"
       }
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The sheet rises to half the window with the keyboard already asked for: why, the password with its eye, a code only for an account that has one, how many minutes it holds, and Confirm in lime. A wrong password is said in red at that field, at one and a half times the letters too."
     }
   },
   "phone:RecordDetailScreen": {
@@ -346,6 +361,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Subject and tax are two picks, the first panel is black: revenue over its days for the company, bodies by weight for the products. Rows were four lines and are three now, the way of counting said once over them, and the note counts the six rows that stand there and not the twenty that were fetched."
     }
   },
   "phone:SubscriptionsScreen": {
@@ -360,6 +380,11 @@
       "by": "ma0",
       "on": "2026-12-30",
       "words": "Drawn by ma0 on 2026-12-30 with invented subscriptions: by day in Arabic, by night in English, at 360 points with letters of one and a half, and on a tablet."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "5,405 a month on black over the six steps that brought it there, a coral piece for the two that are late, a blue one for the thirty days ahead, then the renewals, what was kept and the cohorts. Whole at 360 with large letters, two columns on a tablet, read in both languages."
     }
   },
   "phone:TargetsScreen": {
@@ -467,6 +492,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The foot of a sheet stands clear of the line of the system in every sheet that was opened, and its source adds the height of the keyboard to that; the test machine draws no keyboard, so that half is read and not seen."
     }
   },
   "phonepart:AccountChoice": {
@@ -478,17 +508,27 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The outlined box of the system, whose name was cut by the head of the page, is a pick of the kit now with a sheet of its accounts, seen on the reading of the sources."
     }
   },
   "phonepart:AccountHealthChip": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-30",
-      "why": "How an account is doing is one word in the colour of its news, so a row of accounts is read down its edge."
+      "why": "How an account is doing is one word: well keeps a quiet word with a green mark, shaky and failing take their colour, and one not asked yet has none."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Healthy in a quiet word with a green mark, Unsteady in amber, Failing in red, Not checked yet plain: the four beside each other tell themselves apart by shape as well."
     }
   },
   "phonepart:AccountHealthNote": {
@@ -500,6 +540,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "An account that failed four times: when it was last read, how many times in a row, and what the server said, each on its line and with the Latin word whole inside the Arabic one."
     }
   },
   "phonepart:Act": {
@@ -543,6 +588,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Overview, Control tower on one wide pill with two small arrows: the group quiet, the page strong. It holds the long name of an area at 390 without cutting it."
     }
   },
   "phonepart:Aside": {
@@ -570,6 +620,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The key in fours, what to do with it in two short sentences, Copy the key as the strong button and Open the app on this phone beside or under it. In Arabic it stands where the reader begins."
     }
   },
   "phonepart:Balance": {
@@ -629,6 +684,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The violet and the blue tile of the home page close their row beside each other, and what does not fit in halves at large letters stands under each other."
     }
   },
   "phonepart:BesideGrip": {
@@ -688,17 +748,27 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The products as balls that touch, the largest in lime because its amount is read over them; small ones carry no figure rather than a cut one, and the table is beside the readout."
     }
   },
   "phonepart:BrandWater": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
-      "why": "The violet water of the house on the way in, the one place where nothing has to be read against it; it stands still where the phone asks for calm."
+      "why": "Six streams in the hues of the house run into one lime water on the way in, the one place where nothing has to be read against it; it stands still where the phone asks for calm."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Violet, blue, teal, orchid, coral and amber streams run into lime water on the way in, mirrored with the reading in English. It fills its piece and no word stands on it."
     }
   },
   "phonepart:Bullet": {
@@ -721,11 +791,16 @@
     "rethought": {
       "by": "ma0",
       "on": "2026-12-30",
-      "why": "What has to be carried to another app says what it is, shows itself in full, and is copied by a button beside it."
+      "why": "What has to be carried to another app shows itself in full, says under it what to do with it, and its copy is the one strong button; the way into the other app stands beside it."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The grey box in a box with two outlined buttons is gone: what is carried stands on the piece itself with its note under it, and one strong button copies it. That it then says Copied is read in the source."
     }
   },
   "phonepart:CenterFrame": {
@@ -737,6 +812,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Legal, strategy and the workforce open with the same head, the same pill of the area and the same line of whose matter it is; only the light behind and what leads differ."
     }
   },
   "phonepart:ChoiceRow": {
@@ -764,6 +844,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Which figure a target is measured by: rows for the hand, the chosen one black with a tick, and a second list for the company under its own name."
     }
   },
   "phonepart:CodeField": {
@@ -775,6 +860,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Six digits of one width at the reader's edge, their name over them, and a code that was refused says so in red where it was written."
     }
   },
   "phonepart:Columns": {
@@ -818,6 +908,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "In the stock Today is a lime flag over one line: three lots that ran out reach from it in red, four that still have days reach the other way in amber, and each says its days in words."
     }
   },
   "phonepart:Delta": {
@@ -984,6 +1079,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The round glass beside the area of the legal pages and in the registers opens to a field in its own line and keeps the words that narrow the list in sight."
     }
   },
   "phonepart:Finger": {
@@ -995,6 +1095,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Where nothing is touched the figure of the whole stands over the drawing; the test puts a finger on it and the day comes in the place of the whole, so no small window covers the columns."
     }
   },
   "phonepart:FlowDown": {
@@ -1140,6 +1245,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Four small squares, blue, red, grey and amber, lead the rows under the pillars of the financial position in the hue of each pillar, and never stand without the name."
     }
   },
   "phonepart:Initial": {
@@ -1151,6 +1261,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The white M on violet is the company in the head and at the foot of the rail, the same letter and hue in both."
     }
   },
   "phonepart:KeptViews": {
@@ -1162,6 +1277,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "In the strategy centre a ribbon stands at the end of the line of choices it fills, no larger than they are, and what is kept there has its own name."
     }
   },
   "phonepart:Later": {
@@ -1173,6 +1293,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The columns over the payments and the flow of the money on home come in this way; its source hands the drawing nothing until the answer is there, and the test holds that one which cannot be had leaves no hole."
     }
   },
   "phonepart:LeadShape": {
@@ -1216,6 +1341,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "My decisions without any says No finding has been saved yet in words on black, with what would fill it under them and the one lime act to the findings."
     }
   },
   "phonepart:Letters": {
@@ -1227,6 +1357,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Latin letters of one width, left to right in both languages, standing at the right in Arabic and at the left in English."
     }
   },
   "phonepart:MatterRow": {
@@ -1281,6 +1416,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Dragged far down the invoices, the list went on without a gap where a page ended. Its source draws the rows to come, and what went wrong with a press that asks again."
     }
   },
   "phonepart:Moved": {
@@ -1324,6 +1464,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The name over the box and the reason under it, both at the reader's edge, seen with a password, a code and a note that may stay empty. A refusal takes the place of the help and pushes nothing aside."
     }
   },
   "phonepart:NamedPick": {
@@ -1335,6 +1480,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Period containing, 30 December 2026: a quiet name over a strong value on one white piece at least 52 points high, with the arrow that says it opens."
     }
   },
   "phonepart:NamedPicks": {
@@ -1346,6 +1496,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "On the sales page grouping, order, direction and count stand two by two, the quiet name over what was chosen, and the long one breaks into two lines without pushing its neighbour."
     }
   },
   "phonepart:NewsMark": {
@@ -1373,6 +1528,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Read in its source: a drawing fills one time and is whole at once for whoever asked for less movement. In every picture the drawings stood filled; the run itself was not watched on a device."
     }
   },
   "phonepart:PageBody": {
@@ -1400,6 +1560,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A round way back at the reader's edge, the name in full, two or three capsules at the other end; the name breaks into two lines before it is cut."
     }
   },
   "phonepart:PageShape": {
@@ -1427,6 +1592,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The same columns drawn on black, on charcoal and on the blue of the collections each took the ink of their ground; no drawing of these pages names a colour for itself."
     }
   },
   "phonepart:Pairs": {
@@ -1454,6 +1624,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "At 1024 the statistics stay at the side and the panel is read beside them, its way back is a cross there and an arrow on the phone, and both keep their own place."
     }
   },
   "phonepart:Parts": {
@@ -1481,6 +1656,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Cash, receivables and stock stand over the line on home and what is owed hangs under it, on one scale, each with its amount at its end and its hue again in the rows beneath."
     }
   },
   "phonepart:Reach": {
@@ -1519,6 +1699,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The codes in columns that line up, that they are not shown again right under them, and one button that takes all of them."
     }
   },
   "phonepart:RegisterLine": {
@@ -1562,6 +1747,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A product of a bill has its amount across from how many at what price; at 360 with large letters the amount goes under it where it does not fit and stays beside it where it does."
     }
   },
   "phonepart:RowPanel": {
@@ -1573,6 +1763,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Three kinds of account without a kind lie on one white piece, held apart by room alone, their name over them; no rule and no box between them."
     }
   },
   "phonepart:RowTouch": {
@@ -1584,6 +1779,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Read in its source and pressed on the rows of the findings: the whole width of a row takes the press, never less than 48 points high, and a row that leads nowhere has no touch of its own."
     }
   },
   "phonepart:RowsGround": {
@@ -1595,6 +1795,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The white ground of the payments climbs into the foot of the black piece with Latest first and 25 of 381 in the tab, and carries on without a seam as the list grows."
     }
   },
   "phonepart:ScopeLine": {
@@ -1638,6 +1843,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The invoices name Cedarline Medical Supplies with its dot in the head, on two lines rather than cut, for this register is of one company."
     }
   },
   "phonepart:SearchButton": {
@@ -1649,6 +1859,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The round glass stands beside the days on home, sales and stock alike, and the search it opens lists every place under its field."
     }
   },
   "phonepart:Section": {
@@ -1724,6 +1939,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Title, one line of why and a round cross at the head, the two answers side by side over the keys; the filter and the confirmation of the password wear the same."
     }
   },
   "phonepart:ShortList": {
@@ -1783,6 +2003,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Orders and the average order share a row as two halves and the piece after them takes the whole width; no hole is left in the row on a phone nor on a tablet."
     }
   },
   "phonepart:Spark": {
@@ -1869,6 +2094,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Seven categories of the stock lie on each other in amber, thickest at the foot; the thinnest of 19 thousand still has its name and its amount inside."
     }
   },
   "phonepart:SubjectHead": {
@@ -1896,6 +2126,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The finding that leads on home is what wears it. A short pull lets it go and a long one answers, which the tests hold in both languages, and Follow up and Dismiss stand on it as buttons for the same."
     }
   },
   "phonepart:TableTurn": {
@@ -1923,6 +2158,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Data explorer on the statistics and Arrange on a dashboard lie as one wide black act over the end of the page, which fades behind it; in the kit two round buttons stand beside the act."
     }
   },
   "phonepart:Tile": {
@@ -1950,6 +2190,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "After some fifteen invoices a small round arrow stands in the corner away from the names; it was not there at the head of the list."
     }
   },
   "phonepart:Unfold": {
@@ -1961,6 +2206,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A recurring-revenue finding opened where it stood in the list, in Arabic and in English by night, with its reasons under it and its arrow turned; without movement it opens at once by its source."
     }
   },
   "phonepart:WaitingRequest": {
@@ -1972,6 +2222,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The kind asked for the courier account waits on lime: the account, what it holds, what it would become and from when, whose words it rests on, then Approve in black and Reject beside it."
     }
   },
   "phonepart:WasNow": {
@@ -1999,6 +2254,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The share of each day of the week stands under the calendar of trade on the sales page, 45 and 34 percent over their bars, the strongest one in full colour and the others paler."
     }
   },
   "phonepart:WordLink": {
@@ -2010,6 +2270,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A word of the text in the ink of a link, as the way to a recovery code in the confirmation of the password; it wraps with its line in large letters."
     }
   },
   "phonepart:kit/Choice": {
@@ -2053,17 +2318,27 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The sign of a centre and of a page of the menu on its small round ground, one line weight for all, and a name beside each of them."
     }
   },
   "phonepart:kit/page/TimeLine": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-29",
-      "why": "What happened to a record in its order, each step with its day and who did it, the last one first."
+      "why": "What happened to a record in its order, from the first step to what is still to come, each with its day; what has not happened is a hollow mark on a broken line and says so."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Four steps of a contract down one line: grey for what is over, a white mark for the last that happened, hollow and broken for the two that are still to come and say so."
     }
   },
   "phonepart:screens/PagedList": {
@@ -2091,6 +2366,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The name stands over the box now and no longer inside it; the eye is at the end, the rule for a new password under it, and the name is heard with the field."
     }
   },
   "phonesheet:SheetFoot.Act": {
@@ -2116,8 +2396,8 @@
       "by": "ma0",
       "on": "2026-12-29",
       "question": "From which day does the period run",
-      "leads": "the first day of the period on the system's own date wheel",
-      "why": "The start is picked with the date picker of iOS or Android and is read back as a day in the step that asked for it, beside the kind of period it begins."
+      "leads": "a day the period holds, large over its month",
+      "why": "The day is picked on the one calendar of the app, whose button says that it takes the period this day falls in, and is read back beside the kind of period."
     },
     "seen": {
       "by": "ma0",
@@ -2147,19 +2427,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
-    }
-  },
-  "phonesheet:legal.letter.write.leave@steps": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-30",
-      "question": "May what was written be lost",
-      "leads": "the question, then to stay on the left hand and to leave on the right",
-      "why": "A form in steps that holds something asks before it is left. It is the one question of its kind in every such form, in the words the letter uses."
     },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-30"
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "What the day is for stands over it, the day is written large, the week begins on Saturday in Arabic, and the button says what it does: back on this day, or the period of this day. Black on white by day, white on charcoal by night."
     }
   },
   "phonesheet:sheet": {
@@ -2186,19 +2458,6 @@
       "why": "With or without tax is a pick in the one line over the statistics page and opens the kit's sheet of choices; it has no sheet of its own any more."
     }
   },
-  "phonetabs:AccountChoice.build": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-30",
-      "why": "The name of the account is the pick. Another is chosen from a sheet and the page is read again in its place.",
-      "question": "Which account is this page about",
-      "leads": "the name of the account that is chosen, on the pick itself"
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-30"
-    }
-  },
   "phonetabs:CenterFrame.build": {
     "rethought": {
       "by": "ma0",
@@ -2210,6 +2469,17 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "In the legal centre and the strategy one the page on show is named on a wide pill with its group before it, the search is a round mark at its end, and nothing runs out at the edge."
+    }
+  },
+  "phonesheet:center_nav._choose": {
+    "joined": {
+      "into": "phonepart:AreaSwitch",
+      "why": "The pages of a centre still open from below in their groups with the current one marked; the pill of the area asks for them now and the sheet and its rows are those of the kit, so it is no sheet of its own any more."
     }
   }
 }

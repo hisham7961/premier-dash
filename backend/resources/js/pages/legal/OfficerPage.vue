@@ -13,6 +13,7 @@ import OfficerLeave from '../../components/legal/officer/OfficerLeave.vue';
 import OfficerMayDo from '../../components/legal/officer/OfficerMayDo.vue';
 import OfficerRuns from '../../components/legal/officer/OfficerRuns.vue';
 import OfficerSuggestions from '../../components/legal/officer/OfficerSuggestions.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import WhoWorksOn from '../../components/workforce/shared/WhoWorksOn.vue';
 import { legalOfficer as api } from '../../api/endpoints.js';
@@ -38,7 +39,8 @@ function changed() {
 <template>
   <LegalPage :title="t('legal.officer.title')" :subtitle="t('legal.officer.subtitle')" entity>
     <WhoWorksOn kind="officer" which="legal" :entity="entityId" />
-    <ResourceState :resource="officer" :rows="6">
+    <ResourceState :resource="officer">
+      <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 260px" :state="state" :told="closed" form="plain" :rows="[232, 236]" @retry="again" /></template>
       <OfficerLeave :entity="entityId" :standing="standing" :meta="meta" @changed="changed" />
       <OfficerSuggestions v-if="standing.leave !== null" :key="entityId" :entity="entityId" @decided="officer.load()" />
       <OfficerRuns v-if="standing.last_run !== null" ref="runs" />

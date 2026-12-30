@@ -21,6 +21,10 @@ export const OUTCOME_TONES = { as_expected: 'positive', better: 'positive', wors
 export const LESSON_TONES = { proposed: 'info', approved: 'positive', retired: 'neutral' };
 export const CALIBRATION_TONES = { suggested: 'info', in_force: 'warning', dismissed: 'neutral', ended: 'neutral' };
 
+/** Nothing waits any more on a question that was answered, whichever way. */
+const SETTLED = ['approved', 'rejected', 'in_progress', 'closed', 'outcome_measured'];
+export const isSettled = ({ state }) => SETTLED.includes(state);
+
 export const decisionAt = (id) => `/strategy/decisions/${id}`;
 export const requestAt = (id) => `/strategy/decisions/requests/${id}`;
 export const sessionAt = (id) => `/strategy/war-room/${id}`;

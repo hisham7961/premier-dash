@@ -11,17 +11,20 @@ import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import OfficerStep from '../../components/legal/officer/OfficerStep.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
+import Bars from '../../components/charts/Bars.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalOfficer as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
 import { formatDateTime, formatList, formatNumber } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
-import { RUN_TONES, undoneOf } from '../../lib/legalOfficer.js';
+import { counted } from '../../lib/legalRisk.js';
+import { undoneOf } from '../../lib/legalOfficer.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -43,13 +46,16 @@ const notes = computed(() => {
     const nothing = made === 0 && moved === 0 && state.code !== 'running';
 
     return [
-        made > 0 && tn('legal.officer.run.made', made),
-        moved > 0 && tn('legal.officer.run.moved', moved),
         nothing && words('nothing'),
-        undone.value.length > 0 && tn('legal.officer.run.undone', undone.value.length),
         times > 1 && tn('legal.officer.run.again', times - 1),
     ].filter(Boolean);
 });
+
+const counts = computed(() => [['made', t('legal.officer.runs.made'), run.value.made], ['moved', t('legal.officer.runs.moved'), run.value.moved], ['undone', words('undoneTitle'), undone.value.length]]
+    .filter(([, , n]) => n > 0).map(([key, label, n]) => ({ key, label, kind: 'count', metric: counted(n) })));
+const leaves = computed(() => run.value.steps
+    .map((step) => ({ key: step.key, name: said(step.name, locale.value), value: step.items.filter(({ part }) => part.code !== 'read').length }))
+    .filter(({ value }) => value > 0).map((one) => ({ ...one, value: String(one.value) })));
 
 const books = computed(() => {
     const { companies, companies_not_named: hidden } = run.value;
@@ -74,7 +80,8 @@ const facts = computed(() => {
 });
 
 const undoneLine = ({ step, what, count }) => {
-    const line = words('undoneIn', { step: asWritten(step), what });
+    // A sentence that a count follows gives up its stop.
+    const line = words('undoneIn', { step: asWritten(step), what: count > 1 ? what.replace(/\.$/, '') : what });
 
     return count > 1 ? words('counted', { what: line, n: formatNumber(count, { locale: locale.value }) }) : line;
 };
@@ -83,14 +90,13 @@ const undoneLine = ({ step, what, count }) => {
 <template>
   <LegalPage :title="isolateFigures(title)">
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="words('notHere')" :body="words('notHereBody')" :retryable="false" />
-    <ResourceState v-else :resource="record" :rows="6">
-      <StandingLead
-        :label="words('label')"
-        :standing="said(run.state, locale)"
-        :tone="RUN_TONES[run.state.code]"
-        :why="run.why === null ? null : said(run.why, locale)"
-        :notes="notes"
-      />
+    <ResourceState v-else :resource="record">
+      <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 300px" :state="state" :told="closed" form="plain" @retry="again" /></template>
+      <LeadArea :label="words('label')" :statement="said(run.state, locale)" :finding="run.why === null ? null : said(run.why, locale)" :facts="counts">
+        <template v-if="notes.length > 0" #change><span v-for="line in notes" :key="line">{{ isolateFigures(line) }}</span></template>
+        <!-- Which of its steps left something behind, and how much. -->
+        <template v-if="leaves.length > 1" #default><Bars :items="leaves" kind="number" hue="sky" :label="words('steps')" bare /></template>
+      </LeadArea>
 
       <Sheet>
         <template #margin><FactList :facts="facts" /></template>
@@ -112,6 +118,6 @@ const undoneLine = ({ step, what, count }) => {
 
 <style scoped>
 .undone, .steps { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.steps { gap: var(--space-5); }
+.steps { gap: var(--space-1); }
 .undone li { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 </style>

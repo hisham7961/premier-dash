@@ -1,9 +1,10 @@
 <script setup>
 /* What hangs on the plan: opportunities, findings and decisions by the theme, objective or work they belong to; its analyses; and the tasks given for it. */
 import { computed } from 'vue';
-import CenterRegion from '../CenterRegion.vue';
 import DecisionBar from '../DecisionBar.vue';
+import ResourceState from '../../ResourceState.vue';
 import RowList from '../../legal/RowList.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { analysisAt } from '../../../lib/strategy/plans.js';
 import { asWritten } from '../../../lib/bilingual.js';
@@ -45,22 +46,28 @@ const given = computed(() => (tasks.data.value?.data ?? []).map((one) => ({
     key: one.id, name: one.title, state: word(`taskStates.${one.state}`), tone: one.state === 'done' ? 'positive' : 'info',
     about: [one.assigned_to?.name ?? one.assigned_to ? word('taskFor', { name: asWritten(one.assigned_to?.name ?? one.assigned_to) }) : word('taskForNobody'), one.target_on ? word('taskDue', { day: formatDate(one.target_on, locale.value) }) : null].filter(Boolean),
 })));
+/** What has nothing yet is said in one line for all of it. */
+const nothing = computed(() => [[links, hanging.value, canHang.value ? 'none' : 'noneYet'], [analyses, studied.value, 'noAnalyses'], [tasks, given.value, 'noTasks']].filter(([read, rows]) => read.data.value && rows.length === 0).map(([, , key]) => word(key)));
 const takeOff = computed(() => [{ key: 'off', label: word('takeOff'), body: word('takeOffBody'), said: word('takenOff') }]);
 </script>
 
 <template>
-  <div class="links">
-    <CenterRegion :title="word('title')" :subtitle="word('subtitle')" :resource="links" :is-empty="() => hanging.length === 0" :empty="word(canHang ? 'none' : 'noneYet')">
-      <template v-if="canHang" #actions><UiButton size="sm" :loading="forms.dialog.opening.value === 'link'" @click="forms.link(items)">{{ word('add') }}</UiButton></template>
-      <RowList :rows="hanging">
-        <template v-if="mayPrepare" #acts="{ row }"><DecisionBar :acts="takeOff" :act="() => center.delete(`/plans/${plan.id}/links/${row.one.id}`)" @done="links.load()" /></template>
+  <Tile :title="word('title')" :wide="12">
+    <template v-if="canHang" #acts><UiButton size="sm" :loading="forms.dialog.opening.value === 'link'" @click="forms.link(items)">{{ word('add') }}</UiButton></template>
+    <p class="links__none">{{ word('subtitle') }}</p>
+    <ResourceState :resource="links" :rows="3">
+      <RowList v-if="hanging.length > 0" :rows="hanging">
+        <template v-if="mayPrepare" #acts="{ row }"><DecisionBar :acts="takeOff" :act="() => center.delete(`/plans/${plan.id}/links/${row.one.id}`)" :about="row.name" @done="links.load()" /></template>
       </RowList>
-    </CenterRegion>
-    <CenterRegion :title="word('analyses')" :resource="analyses" :is-empty="() => studied.length === 0" :empty="word('noAnalyses')"><RowList :rows="studied" /></CenterRegion>
-    <CenterRegion :title="word('tasks')" :resource="tasks" :is-empty="() => given.length === 0" :empty="word('noTasks')"><RowList :rows="given" /></CenterRegion>
-  </div>
+    </ResourceState>
+    <ResourceState :resource="analyses" :rows="2"><section v-if="studied.length > 0"><h3>{{ word('analyses') }}</h3><RowList :rows="studied" /></section></ResourceState>
+    <ResourceState :resource="tasks" :rows="2"><section v-if="given.length > 0"><h3>{{ word('tasks') }}</h3><RowList :rows="given" /></section></ResourceState>
+    <p v-if="nothing.length > 0" class="links__none">{{ nothing.join(' ') }}</p>
+  </Tile>
 </template>
 
 <style scoped>
-.links { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.links__none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.links__none + .links__none { margin-block-start: var(--space-3); }
 </style>

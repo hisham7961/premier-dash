@@ -20,8 +20,12 @@ defineEmits(['page', 'per-page']);
 
 const { t, tn, locale } = useI18n();
 
-/** What a line is called. Whose it is comes before that, and is said of many lines alike. */
-const naming = computed(() => props.answer.data.columns.find((column) => column.key !== 'entity')?.key);
+/** What a line is called: its own title. The company and the area before it are said of many lines alike, and name one only where nothing else does. */
+const naming = computed(() => {
+    const keys = props.answer.data.columns.map(({ key }) => key);
+
+    return ['title', 'label', 'document'].find((key) => keys.includes(key)) ?? keys.find((key) => key !== 'entity');
+});
 const { columns, same } = useQuietColumns(() => props.answer.data.columns.map((column, index) => ({
     key: column.key, label: said(column, locale.value), numeric: column.type === 'number', primary: column.key === naming.value,
     mono: column.key === 'reference', type: column.type,

@@ -273,7 +273,7 @@
     },
     {
       "page": "legal.tax",
-      "what": "^\\\"حفظ\\\", 2 times before and 1 now",
+      "what": "^\"حفظ\"",
       "why": "The second is of the form that says which line of the return a tax is reported on. It opens on the taxes of the second company, chosen in the bar, and saves from there."
     },
     {
@@ -290,6 +290,136 @@
       "page": "legal.filing",
       "what": "^sales_abroad_[0-9a-f_]+$",
       "why": "The key a line is kept under is no box of the authority's form: the line goes by its words, and the key is read out."
+    },
+    {
+      "page": "legal.taxReconciliation|legal.taxWorkings",
+      "what": "^2026 \\\"(Period|الفترة)\\\" stands under another name",
+      "why": "The period stands in one line with the name of what leads, in place of a line of its own."
+    },
+    {
+      "page": "legal.taxPosition",
+      "what": "^(1|19) \\\"(Estimate less record|التقدير ناقص المسجَّل)",
+      "why": "What keeps the difference from being known stands on the signal, with how many kinds of sale have a settled rate; the counts are the same."
+    },
+    {
+      "page": "legal.taxPosition",
+      "what": "^544483\\.87 \\\"الضريبة المقدَّرة\\\"",
+      "why": "The amount leads the page once, under the name of the net tax; the two bars that make it carry their own names."
+    },
+    {
+      "page": "legal.taxPosition",
+      "what": "^\"[^\"]+\" to /legal/tax-position/",
+      "why": "On a phone the pages beside this one that have no room in the row stand behind its last word, with the same addresses."
+    },
+    {
+      "page": "legal.taxWorking",
+      "what": "^(غير متاح|سطراً بسطر|Not available|Line by line)$",
+      "why": "Whether it comes out the same is a piece of its own that says why where it cannot, and the lines are headed by the parts they belong to."
+    },
+    {
+      "page": "legal.taxLedger.register",
+      "what": "^POST /legal/entities/\\d+/tax-(credits|provisions)\\?\\S* with ",
+      "why": "A credit and a provision are recorded from the same form with the same answers; each was filled in and sent for the same company, with nothing left out."
+    },
+    {
+      "page": "legal.filing.layout",
+      "what": "^(PATCH|DELETE|POST) /legal/filing-layouts/\\d+(/approval)?\\?\\S*",
+      "why": "The description is changed, sent for approval and deleted from the block that says where it stands; each was pressed there and sent the same."
+    },
+    {
+      "page": "legal.pricing-file",
+      "what": "^(لا ترتبط بهذا الكيان أي شركة|هذا الملف غير موجود هنا|يخص كياناً قانونياً آخر)|^GET /legal/entities/\\d+/transfer-pricing/\\d+\\?\\S*, by a press$",
+      "why": "They are of a file opened beside another entity, which the tour chose before and not after. Opened so by hand, the page says the same words."
+    },
+    {
+      "page": "legal.pricing-file",
+      "what": "^PATCH /legal/entities/\\d+/transfer-pricing/\\d+\\?\\S* with ",
+      "why": "The argument is changed in the same form; it was changed there and sent whole, its three figures as the server keeps them."
+    },
+    {
+      "page": "legal.treaties",
+      "what": "^POST /legal/treaties/\\d+/versions\\?\\S* with ",
+      "why": "A version is added to a treaty by the same form behind the line of its versions, and was sent from there."
+    },
+    {
+      "page": "legal.treaties",
+      "what": "^\"(إلغاء|Cancel)\"",
+      "why": "It closes each form as before; the tour opened fewer of them."
+    },
+    {
+      "page": "legal.filing.form|legal.filing.connections",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is ",
+      "why": "The choice of companies is of the frame, which says its name before it to who listens."
+    },
+    {
+      "page": "legal.filing.layout",
+      "what": "^the link to /legal/filings/forms/\\d+ was called",
+      "why": "The form a file is laid out for is named in the block of its authority, and its name opens it."
+    },
+    {
+      "page": "legal.taxRegistrations|frame",
+      "what": "^\\\"القائمة\\\" is \\\"السجل السابق في القائمة\\\"",
+      "why": "The menu of the frame is as it was; beside it a record opened from a list has the way to the one before it, by its own name."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^(التقديم والرد|إرساله من هنا|تغيّر الإقرار بعد اعتماده|إرسال الإقرارات من هذه المنصة|لا يمكن إرسال هذا الإقرار|لا يوجد (عنوان مسجَّل|في هذه المنصة ربط|مستند يحمل الأرقام|اعتماد قائم)|أُعدّ على نموذج أو تصنيف|لم تُقفل دفاتر)|^\\\"تسجيل تقديمه\\\" \\(button\\)",
+      "why": "How it is handed in, and what keeps it from being sent from here, stand behind the word for the authority, line for line the same; the tour opened the part on another filing, and on the filing it was of all of them stand."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^(لإقرار قدّمه أحدكم|الرقم الذي أعطته الجهة|اختر مستنداً محفوظاً|\\\"ليس لدي رقم من الجهة|\\\"(تاريخ التقديم \\*|الرقم المرجعي|ملاحظة|الإيصال|النموذج|اسم مقدِّم الإقرار \\*|صفته \\*|حفظ)\\\" \\((date|text|long text|choice|button)\\)|إصدارات نموذج هذه الجهة|لا نموذج موصوف هنا|ما لا يجيب عنه إلا شخص)",
+      "why": "The three forms ask for the same boxes and are opened from the same words; the tour opened them on one filing before and on another now, and each was opened by hand on the first."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^GET /legal/(filings/(documents/\\d+/download|\\d+/submission)|entities/\\d+/(documents|filing-options))\\?\\S*, by a press$|^PUT /companies/selection sends",
+      "why": "They follow from what the tour pressed: the file of a document, the part of the authority, the form that hands in and the form that is chosen are where they were, on the filing each is of."
+    },
+    {
+      "page": "legal.treaties",
+      "what": "^ما زال مطلوباً: البلدان الملتزمة بها",
+      "why": "Said when a treaty is saved without its countries. Saved so by hand, the form says it in the same words."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^(يُكتب باللغة التي تقرأ بها|\"الصيغة\" \\(choice\\)|ما وُقِّع$|بطلب من |بانتظار القرار|لم يُقدَّم شيء بعد|لم يُعتمد أي مستند|\"إعداد مستند\"$)|\"بطلب من ",
+      "why": "They are of a filing that waits for a review, which the tour opened before and not after. With one that waits, the same words stand in the same four parts, and the form that records the review and the one that sends it back were filled in and sent."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^POST /legal/filings/\\d+/(review|approval)/decision\\?",
+      "why": "They are of a filing that waits for a review, which the tour opened before and not after. With one that waits, the same words stand in the same four parts, and the form that records the review and the one that sends it back were filled in and sent."
+    },
+    {
+      "page": "legal.taxLedger",
+      "what": "^2024 \"سنة\"|^(لا ضريبة مسجَّلة|لا إقرار مطلوب عن هذه الأيام)|^GET /legal/modules\\?|^PUT /companies/selection sends",
+      "why": "They are of the year 2024 and of other companies, which the tour chose before and not after. Chosen by hand, the year says the same in the same words."
+    },
+    {
+      "page": "legal.filing.connections",
+      "what": "^(POST|DELETE) /legal/filing-connections/\\d+(/permission)?\\?",
+      "why": "Allowing a connection and taking its address out stand on the signal and beside the address; both were pressed and sent the same."
+    },
+    {
+      "page": "legal.taxReconciliation",
+      "what": "^-?\\d+\\.\\d{4} \"(الرصيد|Balance)\" is ",
+      "why": "The balance has the places of its currency, two for dirhams, as every amount beside it."
+    },
+    {
+      "page": "frame",
+      "what": "م\\.م\\.ح|م\\.م\\.…|Cedarline (Trading FZ|Medical Supplies Trading Company W L L)|كشف حساب البنك|إيصال الإيجار|EXAMPLE-3003|^\"الإقرارات الحكومية\" to /legal/filings\\?entity=|^\\d+ \"(المستندات القانونية|السيناريوهات|نتائج التدقيق)\"|^\"Example Law Office",
+      "why": "The search of the centre answers for the entity that is chosen. The round stood on another one after it; asked with the entity it stood on before, the search brings the same finds with the same names."
+    },
+    {
+      "page": "legal.taxRegistrations",
+      "what": "^GET /legal/modules\\?",
+      "why": "A page behind a link of the frame asked for it; every page that asks for it is opened and compared by itself."
+    },
+    {
+      "page": "frame",
+      "what": "^\"تسعير المعاملات\" to /legal/cross-border/transfer-pricing",
+      "why": "The way back of a pricing file, read by the page behind the open search. It stands on the page of the file itself, by the same name."
     }
   ]
 }
