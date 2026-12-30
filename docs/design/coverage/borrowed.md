@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 197 | 889 | 445 |
+| Ruled paper (`paper`) | 198 | 889 | 445 |
 | A flow in bands (`flow`) | 44 | 1373 | 749 |
 | A heading that states the finding (`finding`) | 72 | 129 | 84 |
-| Any of the three | 313 | 1660 of 3589 | 835 |
+| Any of the three | 314 | 1660 of 3589 | 835 |
 
 ## Where mending reaches furthest
 
@@ -481,7 +481,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxLedger.register`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.risk`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.case`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.expansionStudy`: paper ×2, flow ×1; first components/legal/expansion/PlaceAnswer.vue:235
+- `web:legal.expansionStudy`: paper ×3, flow ×1; first pages/legal/ExpansionStudyPage.vue:281
 - `web:legal.scenario`: finding ×1, flow ×1; first pages/legal/ScenarioPage.vue:226
 - `web:legal.document`: paper ×4, flow ×1; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.product`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
