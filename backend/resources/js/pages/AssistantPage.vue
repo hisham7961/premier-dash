@@ -714,7 +714,7 @@ watch(() => filters.companies, () => {
 /* Nothing open: the box leads, four questions run into it, and what was asked before stands beside it. */
 .ask { display: grid; align-content: start; gap: var(--space-4); min-width: 0; }
 .assistant--asks .ask { padding: var(--space-6); border-radius: var(--corner-tile); color: var(--text); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
-.ask__name { margin: 0 0 var(--space-2); font-size: clamp(var(--type-5), 4vw, 58px); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.ask__name { margin: 0 0 var(--space-2); font-size: clamp(var(--type-5), 4vw, var(--figure-lead)); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .offers { margin-block-start: calc(-1 * var(--space-4)); }
 .examples { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .example {

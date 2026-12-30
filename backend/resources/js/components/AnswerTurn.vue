@@ -425,20 +425,19 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 
 .turn__said > .chip { justify-self: start; }
 .block-p, .block-list { justify-self: start; max-width: 68ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-read); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.block-list { display: grid; gap: var(--space-2); padding-inline-start: 1.35em; list-style: disc; }
+.block-list { display: grid; gap: var(--space-2); padding-inline-start: var(--space-5); list-style: disc; }
 .block-list li { text-align: start; }
 .block-list li::marker { color: var(--text-3); }
 
 /* The first figure of the answer with what it was read from, and what stands beside it. */
-.block-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-2); margin: 0; }
-.block-figures__pair { display: grid; align-content: space-between; gap: var(--space-2); min-width: 0; padding: var(--space-4); border-radius: var(--corner-inner); }
+.block-figures { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.block-figures__pair { flex: 1 1 9rem; display: grid; align-content: space-between; gap: var(--space-2); min-width: 0; padding: var(--space-4); border-radius: var(--corner-inner); }
 .block-figures__pair:not(.block) { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.block-figures__pair--first { grid-column: 1 / -1; gap: var(--space-3); padding: var(--space-5); border-radius: var(--corner-tile); }
-.block-figures__pair--first + .block-figures__pair:last-child { grid-column: 1 / -1; }
+.block-figures__pair--first { flex-basis: 100%; gap: var(--space-3); padding: var(--space-5); border-radius: var(--corner-tile); }
 .block-figures dt { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .block-figures dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); font-variant-numeric: tabular-nums; }
 .block-figures dd[dir='ltr'] { justify-self: start; text-align: start; unicode-bidi: isolate; }
-.block-figures .block-figures__pair--first dd[dir='ltr'] { font-size: clamp(var(--type-4), 9cqi, var(--figure-great)); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.block-figures .block-figures__pair--first dd[dir='ltr'] { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .block-figures .block-figures__moved { font-size: var(--type-1); font-weight: var(--weight-word); }
 .block-figures__moved b { font-size: var(--type-2); font-weight: var(--weight-figure); unicode-bidi: isolate; }
 .block-figures .block-figures__from { display: grid; gap: var(--space-2); margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); }
@@ -459,7 +458,8 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .block-table--drawn td { vertical-align: top; }
 .block-table__bar { display: block; inline-size: max(6px, calc(var(--share) * 100%)); block-size: 10px; margin-block-start: var(--space-1); border-radius: var(--corner-pill); background-color: var(--hue); }
 .block-table__bar.hatched { --hatch-line: var(--hue); background-color: transparent; }
-.block-figures__rest { opacity: 0.72; font-size: max(var(--type-0), 0.56em); font-weight: var(--weight-word); }
+.block-figures__rest { opacity: 0.72; font-size: var(--type-0); font-weight: var(--weight-word); }
+.block-figures__pair--first .block-figures__rest { font-size: var(--type-2); }
 .block-table__note { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--type-0); }
 
 /* A report the application ran: what it is stands before the figures it gave, and what can be done with it under that. */
@@ -497,12 +497,17 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
     .block-table--wide td:not(:first-child) { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); }
     .block-table--wide td:not(:first-child)::before { content: attr(data-label); color: var(--text-3); font-size: var(--type-0); white-space: normal; text-align: start; }
 }
+@container (min-width: 32rem) {
+    .block-figures .block-figures__pair--first dd[dir='ltr'] { font-size: var(--type-6); }
+    .block-figures__pair--first .block-figures__rest { font-size: var(--type-4); }
+}
 @container (min-width: 60rem) {
+    .block-figures .block-figures__pair--first dd[dir='ltr'] { font-size: var(--type-7); }
+    .block-figures__pair--first .block-figures__rest { font-size: var(--type-5); }
     .turn__asked { font-size: var(--type-4); }
     .block-p, .block-list { font-size: var(--type-3); }
-    .block-figures { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+    .block-figures { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
     .block-figures__pair--first { grid-column: 1; grid-row: 1 / span var(--beside); }
-    .block-figures__pair--first + .block-figures__pair:last-child { grid-column: auto; }
     .block-figures__pair--first:only-child { grid-column: 1 / -1; grid-row: auto; }
     .block-figures dd { font-size: var(--type-4); }
 }
