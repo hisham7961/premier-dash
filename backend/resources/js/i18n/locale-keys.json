@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36777,
-    "web_count": 33864,
+    "count": 36778,
+    "web_count": 33865,
     "handset_count": 22793,
     "keys": [
         "abc.bandCount",
@@ -25896,6 +25896,7 @@
         "strategy.guard.guardians.off",
         "strategy.guard.guardians.open",
         "strategy.guard.guardians.openFirst",
+        "strategy.guard.guardians.ownBooks",
         "strategy.guard.guardians.paused",
         "strategy.guard.guardians.putOff",
         "strategy.guard.guardians.putOff.one",
