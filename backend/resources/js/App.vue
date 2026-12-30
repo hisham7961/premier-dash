@@ -81,7 +81,8 @@ onBeforeUnmount(() => stopSessionWatch?.());
                 <div class="shell__row">
                     <PagesRow v-if="beside" :key="beside.key" class="shell__pages" :pages="beside.pages" :label="beside.name" />
                     <div id="row-pages" />
-                    <div id="bar-purpose" />
+                    <div class="shell__marks"><div id="bar-kept" /><div id="bar-purpose" /></div>
+                    <div id="bar-acts" class="shell__acts" />
                 </div>
             </TopBar>
             <!-- In a small window: whose figures and over which days. One row, in the same place on every page. -->
@@ -141,7 +142,13 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell__row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .shell__pages { flex: 1; min-width: 0; }
 .shell__row > #row-pages:not(:empty) { flex: 1; min-width: 0; }
-#bar-purpose { flex: none; margin-inline-start: auto; }
+.shell__marks { display: flex; flex: none; margin-inline-start: auto; }
+/* What can be done on the page. Where the pages of the area leave it no room it has a row of its own. */
+.shell__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); max-width: 100%; }
+.shell__acts:not(:has(*)) { display: none; }
+/* A way to another page looks as the pages of the row do. */
+.shell__acts :deep(a:not(.btn)) { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); border-radius: var(--corner-pill); color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-text); text-decoration: none; }
+.shell__acts :deep(a:not(.btn):hover) { background: var(--up); color: var(--text); }
 /* What the page is asked for stands in one row, which runs on sideways: the first figure is what a small window is for. */
 .shell__scope { position: relative; display: flex; gap: var(--space-2); overflow-x: auto; padding: var(--space-1) var(--space-3) var(--space-2); scrollbar-width: none; overscroll-behavior-x: contain; }
 .shell__scope > * > :deep(*) { flex: none; }
@@ -161,6 +168,8 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell__skip:focus { transform: none; }
 /* The rail stands beside the page, and the page takes the rest. */
 @media (min-width: 900px) {
+    .shell__row { flex-wrap: wrap; }
+    .shell__pages, .shell__row > #row-pages:not(:empty) { flex: 1 1 0; min-width: 360px; }
     .shell:not(.shell--bare) {
         --beside-the-dock: calc(var(--frame-rail) + 2 * var(--space-3) + var(--space-1));
         max-width: 1800px;
@@ -174,7 +183,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
     .shell--named:not(.shell--bare) { --beside-the-dock: calc(var(--frame-open) + 2 * var(--space-3) + var(--space-1)); }
     .shell--named .shell__pages { display: none; }
     /* What is left of the row then is one mark, and it stands at the end of the line of the name. */
-    .shell--named.shell--named :deep(.bar__pages:not(:has(.cnav))) { order: 0; flex: none; }
+    .shell--named.shell--named :deep(.bar__pages:not(:has(.cnav, .shell__acts *))) { order: 0; flex: none; }
 }
 .shell--bare .shell__content { display: grid; }
 @media print { .shell.shell { max-width: none; padding: 0; } }
