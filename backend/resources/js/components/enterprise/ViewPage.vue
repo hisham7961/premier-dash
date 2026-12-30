@@ -153,10 +153,10 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
       <NoteLine class="view__about" :notes="[said(known.view.about), about]" />
       <div class="view__choices"><ViewFilters :question="question" :view="known.view" :choices="known.choices" :folded="isNarrow" /></div>
     </div>
-    <WaitingOpening v-if="isWaiting" />
+    <WaitingOpening v-if="isWaiting" state />
     <ResourceState v-else-if="!isRefused && !isNotHere" :resource="resource" :rows="6">
       <!-- Whatever stands in the place of the answer takes the piece the answer would have led on, and no line at the head of an empty page. -->
-      <template #coming="{ state, closed, again }"><WaitingOpening v-if="state === 'loading'" /><NoAnswer v-else :state="state" v-bind="closed" again @again="again()" /></template>
+      <template #coming="{ state, closed, again }"><WaitingOpening v-if="state === 'loading'" state /><NoAnswer v-else :state="state" v-bind="closed" again @again="again()" /></template>
       <div v-if="told" class="view__answer">
         <!-- How far the answer can be believed is the state of the data, which has its own place in the command bar. -->
         <InBar place="state"><CoverageLine :told="told" /></InBar>

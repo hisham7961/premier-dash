@@ -4,7 +4,7 @@
 
 Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
 
-## Where it stands (30 December 2026, 11:00 UTC)
+## Where it stands (30 December 2026, 14:00 UTC)
 
 The whole pipeline ran green over `cb296e5b` (run 52623336772, all fifteen jobs) and, as a milestone, over `ef80424a` (run
 52657638921: two small things it named are put right and proven since). Nothing is in `main` and nothing is deployed.
@@ -22,19 +22,20 @@ a page") and `BRIEF.md`:
 - a page lays out its first window first, and asks first for the figure its lead waits for (`layout/Later`, `useResource` with
   `immediate`, `after` of `usePanel`, `useQuestion`, `useRiver`);
 - a window that ends, removes or settles something says on what (`about`).
+- a page fills from its head down and nothing that can be read moves away: what stands under something that is coming waits for it
+  (`composables/useFillsDown.js`), and what will stand in the command bar has its place there from the first moment (`InBar coming`);
+- the code of a page is fetched beside the question who reads it, and from the press on a link.
 
 | Piece | Pages | Stands |
 |---|---|---|
 | foundation (frame, drawings, registers, forms, office, phone kit) | | finished; what the judges name for all pages is mended in it as it comes |
-| `df0` `dl1` `dl2` `dl3` `dc0` `ds1` `dw1` `dn1` `dt0` `de0` | 22 29 32 23 20 28 24 13 | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
-| `ma0` the app's everyday screens | 32 | finished, judged, closed; the phone kit it settled is told in `../PHONE.md` |
-| `dl0` front rooms of the law | | mended after its judge, before the second judge |
-| `ds0` front rooms of the strategy | | with its second judge |
-| `dw0` front rooms of the workforce | | with its judges: work, meetings and results are passed, the people and the office are being looked at |
-| `dg0` sales, customers, stock, purchases, plans | | twenty pages passed; the question "what if" is being built once more |
-| `dp0` what all pages share, papers and letters | | being built: the first day of every page stands, then the shared parts, the drawings, the papers |
-| `dl4` products, borders, advisers; `ds2` markets, partners, the group; `dn2` what is connected | 27 27 | being built |
-| `dw2` `dn3`, `mb0` `mc0` `ml0`-`ml4` `ms0`-`ms2` `mw0`-`mw2` `mn0` `mn1` | | not begun; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
+| `dc0` `de0` `df0` `dg0` `dl0` `dl1` `dl2` `dl3` `dn1` `ds0` `ds1` `dt0` `dw1` `ma0` | the first round | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
+| `dw0` front rooms of the workforce | 22 | judged twice and mended; being closed |
+| `dp0` what all pages share, papers and letters | | built but for its last part, then its judges |
+| `dl4` products, borders, advisers; `ds2` markets, partners, the group; `dn2` what is connected | 31 29 27 | built but for the last pages, then their judges |
+| `ml2` rules, sources and what would happen if, `ms0` the front rooms of the strategy, `mw1` the academy and the studio, all three in the app | 29 28 25 | being built |
+| `dw2` `dn3`, `mb0` `mc0` `ml0` `ml1` `ml3` `ml4` `ms1` `ms2` `mw0` `mw2` `mn0` `mn1` | | not begun; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
+| `rh0` `rl0` `rs0` `rw0` `rn0` `rp0` what is left of each centre once its pieces are closed | | not begun; `LEFT.md` holds the list of each, `pieces/_rest.md` how it is worked; `rh0` can begin |
 
 `notes/KEY.md` is what each of them wrote down as they worked: what stands, what is left, what was settled, and how they look
 at a page quickly. Whoever takes a piece up reads it first, and keeps it current. `node set/mine.mjs KEY` (from the root of a
