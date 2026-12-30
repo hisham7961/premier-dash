@@ -119,15 +119,15 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           'direction': 'desc',
           if (_withTransfers) 'include_internal_transfers': 1,
         }),
-        // Whom the money came from or went to leads the row; the number, the day and which way it went are the
-        // quiet line. The figure itself is drawn in the colour the system keeps for money in and money out, and
-        // the word is beside it, so the direction is never a colour alone.
+        // Whom the money came from or went to leads the row; the number and the day are the quiet line. Under the
+        // collections a payment that came in is the usual one and has no word; one that went out says so beside
+        // its colour, so the direction is never a colour alone.
         itemBuilder: (context, payment) => EntryRow(
           name: payment.partner ?? payment.name,
           about: formats.facts([
             if (payment.partner != null) payment.name,
             formats.date(payment.date),
-            strings(payment.isInbound ? 'payments.inbound' : 'payments.outbound'),
+            if (!payment.isInbound) strings('payments.outbound'),
           ]),
           // Three states. A payment Odoo never classified is not a payment that is not a transfer, and the mark
           // says which of the two it is; a payment that is neither carries no mark at all.
