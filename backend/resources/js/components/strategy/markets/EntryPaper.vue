@@ -1,22 +1,19 @@
 <script setup>
 /*
- * What one version of a paper says: its figures case by case, the money month by month, every line of the
- * plan with what it is for and how it is known, and what would stop us.
+ * What one version of a paper says: its figures case by case, every line of the plan with its months drawn, what it is for and how it is
+ * known, and what would stop us. What belongs beside the figures, as the law does for the newest version, stands in the slot `near`.
  */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
-import ChartFigure from '../ChartFigure.vue';
 import DataTable from '../../DataTable.vue';
-import FactList from '../../legal/FactList.vue';
-import ForecastChart from '../../ForecastChart.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import EntryStops from './EntryStops.vue';
+import LineMonths from './LineMonths.vue';
 import ProjectFigures from '../ProjectFigures.vue';
-import SaidLines from '../SaidLines.vue';
 import StatusChip from '../../StatusChip.vue';
-import { asWritten } from '../../../lib/bilingual.js';
 import { BASIS_TONES, labelOf, spanWords } from '../../../lib/strategy/markets.js';
-import { formatFacts, formatList } from '../../../lib/format.js';
+import { formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
+import { known } from '../../charts/scale.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -27,49 +24,38 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.markets.entry.${key}`, values);
-const base = computed(() => props.version.figures.cases.base);
-/** Month nought is the start itself and has no month of its own; what is spent then is in the first month's sum. */
-const months = computed(() => base.value.months.filter(({ month }) => month !== null));
-const cash = computed(() => months.value.map((one) => ({ bucket: one.month, value: one.cash_so_far, state: 'estimated' })));
-const days = computed(() => ({ start: months.value[0]?.month, end: months.value.at(-1)?.month }));
+/** The highest amount of any line in one currency: what its columns are measured against. */
+const top = (currency) => Math.max(1, ...props.version.plan.lines.filter((line) => line.currency === currency).flatMap(({ amounts }) => Object.values(amounts ?? {}).map((amount) => Math.abs(known(amount) ?? 0))));
+const span = computed(() => Math.max(1, props.version.figures.months, ...props.version.plan.lines.map(({ amounts }) => Math.max(0, ...Object.keys(amounts ?? {}).map(Number)) + 1)));
 
 const columns = computed(() => [
-    { key: 'name', label: word('line'), primary: true, prose: true },
-    { key: 'amount', label: word('amount'), prose: true }, { key: 'basis', label: t('strategy.markets.numbers.basis') }, { key: 'source', label: t('strategy.markets.numbers.source'), prose: true },
+    { key: 'name', label: word('line'), primary: true, prose: true }, { key: 'months', label: t('strategy.markets.entry.cash') },
+    { key: 'amount', label: word('amount'), prose: true }, { key: 'basis', label: t('strategy.markets.numbers.basis'), prose: true },
 ]);
 const rows = computed(() => props.version.plan.lines.map((line) => ({ ...line, id: line.key, about: formatFacts([labelOf(props.version.what_for[line.key], locale.value), t(`strategy.parts.project.kinds.${line.kind}`)], locale.value), amount: spanWords(line, { t, locale: locale.value }) })));
-const facts = computed(() => [
-    { key: 'activity', label: t('strategy.markets.form.activity'), value: props.version.activity },
-    { key: 'offers', label: t('strategy.markets.form.offers'), value: formatList(props.version.offer_keys.map((key) => props.offerName(key)).filter(Boolean).map(asWritten), locale.value) || null, sentence: true },
-    { key: 'note', label: t('strategy.markets.form.note'), value: props.version.note },
-]);
+/** One case alone is a short list, and its lines stand beside it. */
+const isOne = computed(() => Object.values(props.version.figures.cases).filter(Boolean).length === 1);
 </script>
 
 <template>
-  <CenterRegion :title="word('figures')" :subtitle="word('figuresNote')"><ProjectFigures :figures="version.figures" :name="name" /></CenterRegion>
-  <CenterRegion :title="word('cash')">
-    <ChartFigure :title="word('cashTitle')" :days="days" :unit="version.figures.currency" :method="[word('cashHow'), word('cashEstimate')]">
-      <ForecastChart :history="cash" :label="word('cashTitle')" :currency="version.figures.currency" :currency-decimals="0" grain="month" :height="260" />
-    </ChartFigure>
-  </CenterRegion>
-  <CenterRegion :title="word('lines')" :subtitle="word('linesNote')">
-    <DataTable :columns="columns" :rows="rows" :most="15">
-      <template #cell-name="{ row }"><span class="line"><bdi>{{ row.name }}</bdi><small>{{ row.about }}</small></span></template>
-      <template #cell-amount="{ row }">{{ isolateFigures(row.amount) }}</template>
-      <template #cell-basis="{ row }"><StatusChip :tone="BASIS_TONES[row.basis]" :label="t(`strategy.parts.project.bases.${row.basis}`)" /></template>
-      <template #cell-source="{ row }"><bdi v-if="row.source">{{ row.source }}</bdi><span v-else class="line__none">{{ word('noSource') }}</span></template>
-    </DataTable>
-  </CenterRegion>
-  <CenterRegion :title="word('stops')" :subtitle="word('stopsNote')">
-    <SaidLines v-if="version.stops.length > 0" :said="version.stops" />
-    <NothingYet v-else :text="word('noStops')" />
-    <FactList class="about" :facts="facts" />
-  </CenterRegion>
+  <div class="paper" :class="{ 'paper--near': $slots.near, 'paper--one': !$slots.near && isOne }">
+    <CenterRegion :title="word('figures')" :subtitle="word('figuresNote')"><ProjectFigures :figures="version.figures" :name="name" /></CenterRegion>
+    <slot name="near" />
+    <CenterRegion :title="word('lines')" :subtitle="word('linesNote')">
+      <DataTable :columns="columns" :rows="rows" :most="15">
+        <template #cell-name="{ row }"><span class="line"><bdi>{{ row.name }}</bdi><small>{{ row.about }}</small></span></template>
+        <template #cell-months="{ row }"><LineMonths :amounts="row.amounts" :months="span" :top="top(row.currency)" :hue="row.kind === 'revenue' ? 'violet' : 'coral'" /></template>
+        <template #cell-amount="{ row }">{{ isolateFigures(row.amount) }}</template>
+        <template #cell-basis="{ row }"><span class="line line--basis"><StatusChip :tone="BASIS_TONES[row.basis]" :label="t(`strategy.parts.project.bases.${row.basis}`)" /><small>{{ t('strategy.markets.numbers.source') }}: <bdi>{{ row.source ?? word('noSource') }}</bdi></small></span></template>
+      </DataTable>
+    </CenterRegion>
+    <CenterRegion v-if="$slots.near" :title="word('stops')" :subtitle="word('stopsNote')"><EntryStops :version="version" :offer-name="offerName" /></CenterRegion>
+  </div>
 </template>
 
 <style scoped>
-.about { margin-block-start: var(--space-3); }
+.paper { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-2); }
+@media (min-width: 1100px) { .paper--near { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .paper--one { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
 .line { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .line small { font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
-.line__none { color: var(--text-3); }
 </style>
