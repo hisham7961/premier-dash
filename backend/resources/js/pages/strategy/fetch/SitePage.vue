@@ -1,25 +1,30 @@
 <script setup>
-/* One site: whether it is read, under which rules, how it answered last, and what was read of it. */
+/*
+ * One site. Whether it is read and how its last visits went leads; beside it what it wants of us, with the acts that change how it stands. Then
+ * its pages, and of its rules those that differ from every site; the usual ones lie behind a press.
+ */
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import ActForm from '../../../components/legal/ActForm.vue';
+import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DataTable from '../../../components/DataTable.vue';
 import FactList from '../../../components/legal/FactList.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
-import PageSection from '../../../components/PageSection.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import RowList from '../../../components/legal/RowList.vue';
-import StatusChip from '../../../components/StatusChip.vue';
+import SiteStanding from '../../../components/strategy/fetch/SiteStanding.vue';
+import SiteVisits from '../../../components/strategy/fetch/SiteVisits.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
-import UiButton from '../../../components/UiButton.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const center = useStrategyApi();
 const route = useRoute();
 const id = computed((before) => route.params.host ?? before);
@@ -45,19 +50,19 @@ const facts = computed(() => {
         { ...label('publisher'), value: site.publisher },
         { ...label('licence'), value: site.licence },
         { ...label('robots'), value: t(`strategy.fetch.site.robots.${site.robots}`) },
-        { ...label('last_success'), label: t('strategy.fetch.lastSuccess'), value: at(site.last_success_at) ?? t('strategy.fetch.neverYet') },
-        { ...label('last_error'), label: t('strategy.fetch.lastError'), value: at(site.last_error_at), note: said(site.last_error, locale.value) },
-        { ...label('rests_until'), value: at(site.rests_until) },
-        { ...label('seconds_between'), value: own(site.seconds_between, (n) => t('strategy.fetch.site.seconds', { n })) },
-        { ...label('pages_a_day'), value: own(site.pages_a_day, (n) => n) },
-        { ...label('keeps_wording'), value: yesNo(site.keeps_wording) },
-        { ...label('keep_days'), value: own(site.keep_days, (n) => t('strategy.fetch.site.days', { n })) },
-        { ...label('excerpt_length'), value: own(site.excerpt_length, (n) => t('strategy.fetch.site.characters', { n })) },
-        { ...label('may_render'), value: yesNo(site.may_render) },
-        { ...label('with_subdomains'), value: yesNo(site.with_subdomains) },
+        { ...label('seconds_between'), isUsual: (site.seconds_between ?? null) === null, value: own(site.seconds_between, (n) => t('strategy.fetch.site.seconds', { n })) },
+        { ...label('pages_a_day'), isUsual: (site.pages_a_day ?? null) === null, value: own(site.pages_a_day, (n) => n) },
+        { ...label('keeps_wording'), isUsual: site.keeps_wording, value: yesNo(site.keeps_wording) },
+        { ...label('keep_days'), isUsual: (site.keep_days ?? null) === null, value: own(site.keep_days, (n) => t('strategy.fetch.site.days', { n })) },
+        { ...label('excerpt_length'), isUsual: (site.excerpt_length ?? null) === null, value: own(site.excerpt_length, (n) => t('strategy.fetch.site.characters', { n })) },
+        { ...label('may_render'), isUsual: site.may_render, value: yesNo(site.may_render) },
+        { ...label('with_subdomains'), isUsual: !site.with_subdomains, value: yesNo(site.with_subdomains) },
         { ...label('closed_paths'), sentence: false, value: site.closed_paths?.length ? site.closed_paths.join('  ') : null },
     ];
 });
+
+const ownRules = computed(() => facts.value.filter(({ isUsual }) => !isUsual));
+const usualRules = computed(() => facts.value.filter(({ isUsual }) => isUsual));
 
 const columns = computed(() => ['at', 'what', 'state', 'reason'].map((key) => ({ key, label: t(`strategy.fetch.visits.${key}`) })));
 const visits = computed(() => one.value.visits.map((visit) => ({
@@ -95,37 +100,24 @@ const stand = (body) => center.put(`/sources/sites/${id.value}/standing`, body);
 const keep = (body) => center.patch(`/sources/sites/${id.value}`, { ...body, closed_paths: body.closed_paths ?? [] });
 const reopen = async () => { if (await run(() => stand({ standing: 'open' }))) await site.load(); };
 const done = () => { open.value = null; site.load(); };
-const TONES = { open: 'positive', paused: 'warning', excluded: 'neutral' };
 </script>
 
 <template>
   <RecordState page :resource="site" :title="t('strategy.fetch.site.missing')" :body="t('strategy.fetch.site.missingBody')">
     <StrategyPage v-if="one" :title="one.host" :subtitle="t('strategy.fetch.site.subtitle')">
-      <template #actions><UiButton @click="open = 'rules'">{{ t('strategy.fetch.site.change') }}</UiButton></template>
-
-      <section class="standing">
-        <StatusChip :tone="TONES[one.standing.code]" :label="said(one.standing, locale)" />
-        <p>{{ standing }}</p>
-        <UiButton v-if="one.standing.code !== 'open'" size="sm" :loading="busy" @click="reopen">{{ t('strategy.fetch.site.open') }}</UiButton>
-        <UiButton v-if="one.standing.code === 'open'" size="sm" @click="open = 'paused'">{{ t('strategy.fetch.site.pause') }}</UiButton>
-        <UiButton v-if="one.standing.code !== 'excluded'" size="sm" variant="danger-quiet" @click="open = 'excluded'">{{ t('strategy.fetch.site.exclude') }}</UiButton>
-      </section>
+      <Gripping form="step" stacked :wide="8" :rows="[230, 140]">
+        <template #lead="{ grips }"><SiteVisits :site="one" :about="standing" :grips="grips" /></template>
+        <template #beside="{ grips }"><SiteStanding :site="one" :busy="busy" :grips="grips" @reopen="reopen" @ask="open = $event" /></template>
+        <Tile :title="t('strategy.fetch.site.pages')" :wide="4"><RowList v-if="pages.length > 0" bare :rows="pages" /><p v-else class="none">{{ t('strategy.fetch.site.noPages') }}</p></Tile>
+      </Gripping>
       <RefusalNote :reasons="refusals" />
 
-      <PageSection :title="t('strategy.fetch.site.rules')">
-        <FactList :facts="facts" />
+      <CenterRegion :title="t('strategy.fetch.site.rules')">
+        <FactList :facts="ownRules" />
         <a v-if="one.terms_address" class="terms" :href="one.terms_address" target="_blank" rel="noopener noreferrer">{{ t('strategy.fetch.site.terms') }}</a>
-        <ul v-if="one.limits.length > 0" class="limits"><li v-for="limit in one.limits" :key="limit.code">{{ said(limit, locale) }}</li></ul>
-      </PageSection>
-
-      <PageSection :title="t('strategy.fetch.site.pages')">
-        <RowList v-if="pages.length > 0" :rows="pages" />
-        <NothingYet v-else :text="t('strategy.fetch.site.noPages')" />
-      </PageSection>
-
-      <PageSection framed :title="t('strategy.fetch.visits.title')" :subtitle="t('strategy.fetch.visits.subtitle')">
-        <DataTable :columns="columns" :rows="visits" :state="visits.length === 0 ? 'empty' : 'ready'" :empty-text="t('strategy.fetch.visits.none')" />
-      </PageSection>
+        <FoldedPart v-if="usualRules.length > 0" :label="t('strategy.fetch.site.usualRules', { n: formatNumber(usualRules.length, { locale }) })"><FactList :facts="usualRules" /></FoldedPart>
+      </CenterRegion>
+      <FoldedPart v-if="visits.length > 0" :label="t('strategy.fetch.visits.each')" :says="tn('strategy.fetch.visits.counted', visits.length)"><DataTable :columns="columns" :rows="visits" /></FoldedPart>
 
       <ActForm v-if="open === 'rules'" open size="lg" :title="t('strategy.fetch.site.change')" :about="one.host" :action="t('app.save')" :fields="rules" :held="held" :send="keep" :said="t('strategy.fetch.saved')" @close="open = null" @done="done" />
       <ActForm
@@ -137,8 +129,6 @@ const TONES = { open: 'positive', paused: 'warning', excluded: 'neutral' };
 </template>
 
 <style scoped>
-.standing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.standing p { flex: 1 1 220px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.terms { display: inline-block; padding-block: var(--space-2); font-size: var(--type-1); }
-.limits { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
+.none { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
+.terms { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-2); font-weight: var(--weight-name); }
 </style>

@@ -39,7 +39,7 @@ const off = computed(() => [
 <template>
   <StrategyPage :title="t('strategy.guard.pages.guardians')" :subtitle="word('subtitle')">
     <ResourceState page :resource="all" :rows="8">
-      <template #coming="given"><PageComing v-bind="given" form="step" :rows="[760, 200]" /></template>
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :rows="[760, 200]" @retry="again" /></template>
       <template v-if="now">
         <AlertBanner v-if="!now.is_working" :body="word('paused')" />
         <Gripping v-if="begin.length > 0" form="step" stacked :wide="8" :rows="[240, 120]">

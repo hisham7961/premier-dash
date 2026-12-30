@@ -19,7 +19,6 @@ import IncidentParts from '../../../components/strategy/guard/IncidentParts.vue'
 import IncidentTold from '../../../components/strategy/guard/IncidentTold.vue';
 import IncidentWays from '../../../components/strategy/guard/IncidentWays.vue';
 import IncidentWhy from '../../../components/strategy/guard/IncidentWhy.vue';
-import PageComing from '../../../components/layout/PageComing.vue';
 import RemedyWork from '../../../components/strategy/guard/RemedyWork.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StateBlock from '../../../components/StateBlock.vue';
@@ -57,7 +56,6 @@ const about = computed(() => [
 <template>
   <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="word('missing')" :body="word('missingBody')" :retryable="false" />
   <ResourceState v-else page :resource="read" :rows="8">
-    <template #coming="given"><PageComing v-bind="given" form="step" :rows="[560, 240]" /></template>
     <StrategyPage v-if="incident" :title="sentenceOf(incident.title, locale)" :subtitle="about">
       <template v-if="quiet.length > 0 && !isNarrow" #actions><DecisionBar :acts="quiet" :act="can.act" @done="read.load()" /></template>
       <Gripping form="step" :wide="8" :rows="[200, 200]">
