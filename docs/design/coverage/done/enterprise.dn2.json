@@ -210,7 +210,9 @@
     "rethought": {
       "by": "dn2",
       "on": "2026-12-30",
-      "why": "Asks for the reason of one answer and names the two records, or the decision that is taken back, under its title"
+      "why": "The window lay over the row it was about; it names it now, and asks for one sentence beside what follows from the answer.",
+      "question": "What am I about to say of these two, and why do I say it?",
+      "leads": "The two records by name under the title, or the decision that is taken back"
     },
     "seen": {
       "by": "dn2",
