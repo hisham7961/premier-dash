@@ -28,7 +28,9 @@ const router = useRouter();
 const { filters } = useAddressFilters(['part', 'office']);
 
 const list = useWorkforceList((ask, { stand, ...rest }) => ask('/knowledge', stand ? { ...rest, view: stand } : rest), ['stand', 'layer', 'kind', 'department_id', 'deployment_id', 'q'], { among: { stand: STANDS, layer: KEPT_LAYERS, kind: KINDS } });
-const { dialog, add } = useKnowledgeActs(() => list.resource.load());
+/** The part that is read: what is drawn over the list is asked again with it. */
+const read = ref(null);
+const { dialog, add, act } = useKnowledgeActs(() => { list.resource.load(); read.value?.load?.(); });
 
 const PARTS = { kept: KeptPart, known: KnownPart, preview: PreviewPart, reads: ReadsPart, terms: TermsPart };
 const ASKS = { preview: 'preview', reads: 'read_the_log' };
@@ -39,6 +41,9 @@ const part = computed(() => (parts.value.some(({ value }) => value === filters.v
 
 /** Which parts are open to this reader comes with the first answer, so a part an address names waits for it. */
 const isKnown = computed(() => list.meta.value !== null || !Object.hasOwn(PARTS, filters.value.part) || filters.value.part === 'kept');
+
+/** What is remembered, by name: something to ask about for a reader who has no question yet. */
+const subjects = computed(() => [...new Set(list.rows.value.map(({ about }) => about).filter(Boolean))].slice(0, 6));
 
 /** On a phone the parts do not fit beside one another: the one being read is brought into view. */
 const tabs = ref(null);
@@ -59,7 +64,7 @@ const go = (to) => router.push({ query: { ...(filters.value.office ? { office: f
     <ResourceState v-if="!isKnown" :resource="list.resource" />
     <template v-else>
       <div ref="tabs" class="parts"><SegmentedTabs :options="parts" :model-value="part" :aria-label="t('workforce.memory.parts.label')" @update:model-value="go" /></div>
-      <component :is="PARTS[part]" v-bind="part === 'kept' ? { list } : part === 'known' ? {} : { meta: list.meta.value }" />
+      <component :is="PARTS[part]" ref="read" v-bind="part === 'kept' ? { list, onAct: act } : part === 'known' ? { subjects } : part === 'preview' ? { meta: list.meta.value, subjects } : { meta: list.meta.value }" />
     </template>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
