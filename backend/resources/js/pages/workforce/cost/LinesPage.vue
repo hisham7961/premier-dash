@@ -21,6 +21,7 @@ import { isolateFigures } from '../../../components/figureText.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceApi } from '../../../composables/useWorkforceView.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 
 const { t, tn, locale } = useI18n();
@@ -30,6 +31,7 @@ const say = (key, words) => t(`workforce.cost.lines.${key}`, words);
 /** The department, the kind of work and the others stand under a name of the page: the first two are words of the frame. */
 const NARROWS = WAYS.map((what) => `of_${what}`);
 const list = useWorkforceList((ask, params) => ask('/costs/entries', Object.fromEntries(Object.entries(params).map(([name, value]) => [name.replace(/^of_/, ''), value]))), ['month', 'state', ...NARROWS]);
+const isComing = useComing(list.resource);
 const mayBill = computed(() => list.meta.value?.may.includes('bill') ?? false);
 const mayBillLess = computed(() => list.meta.value?.may.includes('bill_less') ?? false);
 
@@ -63,7 +65,7 @@ const bill = (row) => dialog.ask({
   <WorkforcePage :title="t('workforce.cost.pages.lines')" :subtitle="say('subtitle')">
     <CostTabs />
     <div class="narrow">
-      <MonthPicker v-if="list.meta.value" :period="list.meta.value.period" @choose="(month) => list.set({ month })" />
+      <MonthPicker v-if="list.meta.value || isComing" :period="list.meta.value?.period ?? null" @choose="(month) => list.set({ month })" />
       <UiField class="narrow__state" :label="say('state')" for-id="line-state">
         <UiSelect id="line-state" :model-value="list.filters.value.state" :options="states" @update:model-value="(state) => list.set({ state })" />
       </UiField>

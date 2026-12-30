@@ -19,6 +19,7 @@ import { useAcademyChoices } from '../../../composables/useAcademyChoices.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useInAddress } from '../../../composables/useInAddress.js';
 import { useLessonActs } from '../../../composables/useLessonActs.js';
+import { useMayHere } from '../../../composables/useMayHere.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
@@ -27,6 +28,7 @@ const word = (key) => t(`workforce.academy.lessons.${key}`);
 const { result, of, decision } = useRoute().query;
 const open = useInAddress('open');
 const list = useWorkforceList((ask, params) => ask('/academy/lessons', params), ['state', 'deployment_id']);
+const { may, waits } = useMayHere(list.resource, () => list.meta.value?.may?.write, 'workforce.knowledge');
 /** The lesson beside the list is asked for by itself: a line holds only its figures. */
 const shown = ref(null);
 const read = useWorkforceResource((ask) => (shown.value === null ? Promise.resolve(null) : ask(`/academy/lessons/${shown.value}`)), { also: () => [shown.value] });
@@ -46,7 +48,7 @@ onMounted(() => { if (numberIn(result) || numberIn(decision)) write(null, { resu
 
 <template>
   <WorkforcePage :title="t('workforce.academy.pages.lessons')" :subtitle="word('subtitle')">
-    <template v-if="list.meta.value?.may?.write" #actions><UiButton variant="primary" @click="write()">{{ word('add') }}</UiButton></template>
+    <template v-if="may" #actions><UiButton variant="primary" :disabled="waits" @click="write()">{{ word('add') }}</UiButton></template>
     <NarrowBy :by="by" :list="list" />
     <WorkforceRegion :title="t('workforce.academy.pages.lessons')" plain quiet :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')">
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>

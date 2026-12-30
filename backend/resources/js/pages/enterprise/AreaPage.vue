@@ -65,6 +65,7 @@ const offered = useEnterpriseResource((ask) => ask('/views', { area: key }), { r
 const views = computed(() => offered.data.value?.data?.views ?? []);
 /** Pages of their own that belong here too, each where this reader may open it. */
 const besides = computed(() => pagesWithin(id).filter(({ to }) => opens(to) !== null).map(({ to, name }) => ({ to, name: t(name) })));
+const isAnswered = computed(() => !['idle', 'loading'].includes(offered.state.value));
 /** Not before the views are known, or the list would grow under the eyes of whoever reads it. */
 const isListed = computed(() => (!isReady.value || offered.data.value !== null) && (besides.value.length > 0 || views.value.length > 1));
 const whose = computed(() => (scope.value === null ? null : scope.value.kind === 'group' ? scope.value.ids.join(',') : String(scope.value.id)));
@@ -84,7 +85,7 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 <template>
   <!-- Where the area cannot answer, its question is said once, by the state that explains why; not twice, 150px apart. -->
   <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="area?.state === 'closed' ? wouldHold : null">
-    <template v-if="begins && !isListed" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
+    <template v-if="begins && isAnswered && !isListed" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
     <div v-else class="area" :class="{ 'area--listed': isListed }">
       <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open"><template #end><div class="area__end"><UiButton v-if="begins && !isNarrow" size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton><div id="view-acts" class="area__acts" /></div></template></ViewContents>
@@ -123,4 +124,6 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 .area__begins { inline-size: 100%; }
 .area__end { display: flex; flex: none; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 .area__acts { display: flex; flex: none; gap: var(--space-1); }
+/* What the view brings with it, two marks as a rule, has its place before it is there. */
+@media (max-width: 899px) { .area__acts { min-block-size: 44px; } .area__acts:empty { inline-size: 92px; } }
 </style>

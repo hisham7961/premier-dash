@@ -30,9 +30,9 @@ const THEMES = ['dark', 'light', 'system'];
 /** So many letters stand in one line beside whose figures these are, at the size of a name. */
 const LONG = 26;
 
-/** What the page is called in the menu, where it has no head of its own to say it. */
+/** What the page is called in the menu, where it has no head of its own to say it or none yet. A page within another is called by its own name. */
 const { here } = useAreas();
-const called = computed(() => [...here.value?.pages ?? [], ...(here.value?.groups ?? []).flatMap(({ pages }) => pages)].find(({ current }) => current)?.label
+const called = computed(() => (route?.meta?.within && route.meta.label ? t(route.meta.label) : null) ?? [...here.value?.pages ?? [], ...(here.value?.groups ?? []).flatMap(({ pages }) => pages)].find(({ current }) => current)?.label
     ?? (route?.meta?.label ? t(route.meta.label) : ''));
 const role = computed(() => (locale.value === 'ar' ? auth.user?.role?.name_ar : auth.user?.role?.name));
 /** The round button of the person is called by the person as well: it shows a sign and no name. */
@@ -226,7 +226,7 @@ async function signOut() {
     .bar__own { padding: 0; background: none; box-shadow: none; --one: 44px; }
     .bar__person :deep(.drop__opener--round) { background: var(--tile); }
     .bar__page { flex-basis: 90px; margin-inline: var(--space-1); }
-    .bar__page--under { min-block-size: 0; }
+    .bar__page--under { min-block-size: calc((var(--type-3) + var(--type-0)) * var(--leading-head) + var(--space-1)); }
     .bar__name :deep(h1), .bar__called { font-size: var(--type-3); line-height: var(--leading-head); }
     /* Beside three or four rounds a long name has two lines, and not four of larger letters. */
     .bar__page--long :is(.bar__name :deep(h1), .bar__called) { font-size: var(--type-3); }

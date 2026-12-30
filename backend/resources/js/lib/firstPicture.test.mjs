@@ -41,7 +41,7 @@ test('a picture that does not come is not waited for', async () => {
     onceItIsSeen().then(() => { is = true; });
     const turn = async () => { for (let i = 0; i < 5; i += 1) await Promise.resolve(); };
     mock.timers.tick(1); mock.timers.tick(1); await turn();
-    mock.timers.tick(1400); await turn();
+    mock.timers.tick(3900); await turn();
     assert.equal(is, false);
     mock.timers.tick(200); await turn();
     assert.equal(is, true);

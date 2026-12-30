@@ -53,7 +53,7 @@ const closed = computed(() => {
 
 <template>
   <CenterFrame :state="isAboutCompanies && store.refused !== null ? 'outOfReach' : 'here'" @forget="forget">
-    <template #nav><StrategyNav :ask="ask" /></template>
+    <template #nav><StrategyNav :ask="ask" :waits="closed === 'loading'" /></template>
     <template v-if="closed === 'loading' || (isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0)" #bar>
       <template v-if="closed === 'loading'"><InBar place="scope" coming /><InBar v-if="page.of !== 'group'" place="kept" coming /><InBar v-if="!isRecord" place="purpose" coming /></template>
       <ViewBar v-else :page="page" :store="store" :several-takes="['strategy.view_portfolio', 'reports.view_combined']" :ask-choices="api.choices">

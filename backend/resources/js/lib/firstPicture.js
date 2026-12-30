@@ -8,7 +8,7 @@
  * The very first picture of the application is told by the browser. After that a page has been seen when a frame of it was drawn.
  */
 const NAME = 'first-contentful-paint';
-const PATIENCE = 1500;
+const PATIENCE = 4000;
 
 const aFrame = () => new Promise((then) => { requestAnimationFrame(() => setTimeout(then, 0)); });
 const isTold = () => globalThis.PerformanceObserver?.supportedEntryTypes?.includes('paint') === true;

@@ -17,9 +17,11 @@ import PageBody from '../../components/PageBody.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import WorkforceNav from '../../components/workforce/WorkforceNav.vue';
 import { workforce as api } from '../../api/workforce.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useWorkforceAddress } from '../../composables/useWorkforceView.js';
 import { tellBy } from '../../lib/format.js';
 import { whyClosed } from '../../lib/refusals.js';
+import { wayIntoWorkforce } from '../../lib/workforce/center.js';
 import { keyOf, useWorkforceStore } from '../../stores/workforce.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -63,8 +65,10 @@ const closed = computed(() => {
 });
 
 const hasBar = computed(() => of.value !== 'center' && store.state === 'ready' && store.isOn && store.offices.length > 0 && !store.isRefused);
+/** The address of the center itself leads on to its first page that is this reader's, which is one of the office. */
+const leadsOn = wayIntoWorkforce(useOpenable()) !== null;
 /** Whether the choice of the office, or whom the page is shown for, will stand over it once the offices are known. */
-const willHaveARow = computed(() => closed.value === 'loading' && (of.value === 'office' || (page.value?.takes?.length ?? 0) > 0));
+const willHaveARow = computed(() => (leadsOn && page.value === null) || (closed.value === 'loading' && (of.value === 'office' || (page.value?.takes?.length ?? 0) > 0)));
 const isHeld = computed(() => of.value === 'office' && closed.value === null && ['paused', 'stopped'].includes(store.office.state));
 
 /** Another office is another page. What stood in the first is taken away whole, and nothing of it fades out under the name of the next. */
@@ -73,9 +77,9 @@ const whose = computed(() => (of.value === 'office' ? keyOf(store.office) : of.v
 
 <template>
   <CenterFrame state="here">
-    <template #nav><WorkforceNav :ask="ask" /></template>
+    <template #nav><WorkforceNav :ask="ask" :waits="closed === 'loading'" /></template>
     <template #bar>
-      <template v-if="willHaveARow"><InBar place="scope" coming /><InBar v-if="of === 'office'" place="kept" coming /><InBar v-if="!isRecord" place="purpose" coming /></template>
+      <template v-if="willHaveARow"><InBar place="scope" coming /><InBar v-if="of !== 'mine'" place="kept" coming /><InBar v-if="!isRecord" place="purpose" coming /></template>
       <OfficeBar v-if="hasBar" :page="page" />
       <HeldNote v-if="isHeld" :office="store.office" />
     </template>
