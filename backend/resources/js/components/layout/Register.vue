@@ -227,7 +227,7 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 .reg__show { display: none; }
 .reg__head--tall .reg__acts { position: absolute; inset-block-start: var(--space-4); inset-inline-end: var(--space-4); }
 .reg__head--tall:not(.is-wide) .reg__wait { flex: 1 1 100%; }
-.reg__head--tall:not(.is-wide) .reg__block { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-5); min-block-size: 76px; padding-block: var(--space-2); }
+:is(.reg__head--tall, .reg__head--blocks):not(.is-wide) .reg__block { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-5); min-block-size: 76px; padding-block: var(--space-2); }
 
 .reg__head--corner .reg__lead { grid-template: 'held drawing' auto 'second drawing' auto / minmax(180px, 220px) minmax(0, 1fr); min-block-size: 292px; }
 .reg__head--corner .reg__held { grid-area: held; }

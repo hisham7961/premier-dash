@@ -1,15 +1,33 @@
 {
-  "web:cash-flow": {
+  "part:records/PaymentRecord": {
     "rethought": {
       "by": "df0",
-      "on": "2026-12-29",
-      "question": "On which day does the cash run out, and what carries it there?",
-      "leads": "The day the cash goes below zero, with the lowest balance and its day under it",
-      "why": "The day was a line in a list of warnings and leads the page now. Beside the drawing stands the period in which most goes out; what is planned, taxes and duties are rows on their day, hatched because none of it has happened"
+      "on": "2026-12-30",
+      "question": "What did this payment settle, and did it reach its document?",
+      "leads": "The amount in the currency it moved in, on azure, with its three steps gripping into the corner",
+      "why": "Received, paid and matched are stations of one way in place of three state chips, and what it settled is a table with a bar for each document. The filing stands last, in one row beside the register and in a column on its own page."
     },
     "seen": {
       "by": "df0",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "44,380.700 of Medora Trading, received, paid and matched on one azure way that is whole to its end, and INV/2026/91164 under it with all of it allocated. The same order beside the register, on its own page and at 390, where the settled invoice reads as three named lines."
+    }
+  },
+  "web:cash-flow": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "question": "On which day does the cash run out, and what carries it there?",
+      "leads": "The day the cash goes below zero, with the lowest balance and its day under it",
+      "why": "The day was a line in a list of warnings and leads the page now. The lowest and the closing balance are one figure under both names where the horizon ends at its lowest. Beside the drawing stands the period in which most goes out; what is planned and the taxes are rows on their day, hatched because none of it has happened. On a phone what the day was counted on stands over it, in sight"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:CashFlowPage.horizon": "30, 60 or 90 days, in the bar",
@@ -27,6 +45,11 @@
       "part:planning/PlannedCash": "What waits for approval is on the signal; with nothing planned it is one line over the width",
       "tabs:CashFlowPage.every": "The periods in which something moves, or every period",
       "part:planning/DueRows": "A row on its day: what it is, whether it is counted, and its amount as a bar on the scale of its tile"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "30 December 2026 in the largest letters answers when the cash is gone, and the stepped course below falls from 6.5M through nought on that very day. Four figures of which two pairs were equal are three. Basis and case are in sight on a phone, no longer past its edge. Pressed: confirmed, which moved the lowest from 6,593,918 to 6,568,154; the form for a planned amount in both languages; a reader without balances, whose lead gives the reason beside the opening balance that may be seen."
     }
   },
   "web:payment": {
@@ -58,6 +81,11 @@
     "with": {
       "filter:PaymentsPage": "Search, direction, state and order in one bar, with transfers behind a switch",
       "part:records/Counted": "How many there are, split into received and paid out, each a press"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "Collected this year over its twelve months on azure, 381 with received and paid out as presses, and the single payment without a document on lime, now a slim band at 1180 and not a field of empty colour. Beside the list the chosen payment shows its three steps and the invoice it settled. Its filters open under the search on a phone, transfers behind their own switch."
     }
   }
 }
