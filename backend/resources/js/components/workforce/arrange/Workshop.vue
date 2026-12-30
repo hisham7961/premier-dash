@@ -222,7 +222,7 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
 .shop__picture { height: var(--stage-height); }
 .shop__bar { position: absolute; inset-block-start: 12px; inset-inline: 12px; z-index: 3; }
 .shop__floors { position: absolute; inset-block-end: 14px; inset-inline: 0; z-index: 3; margin-inline: auto; background: var(--hq-glass); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
-.shop__side { display: grid; align-content: start; gap: var(--space-3); height: var(--stage-height); padding: var(--space-4); overflow: auto; border-radius: var(--corner-tile); background: var(--surface); scrollbar-width: thin; }
+.shop__side { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--space-3); height: var(--stage-height); padding: var(--space-4); overflow: auto; border-radius: var(--corner-tile); background: var(--surface); scrollbar-width: thin; }
 .shop__note a { color: inherit; font-weight: var(--weight-name); }
 .shop__note { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--surface); font-size: var(--type-1); line-height: var(--leading-body); }
 @media (max-width: 999px) {

@@ -57,7 +57,8 @@ const stays = computed(() => (told.value.with === null ? [] : PARTS.filter((step
           <UiField v-if="others.length > 0" :label="word('beside')" for-id="beside"><UiSelect id="beside" v-model="beside" :options="others" :placeholder="word('usual')" /></UiField>
         </Piece>
         <Piece v-if="told.changes.length > 0" as="section" class="differs" :aria-label="told.with ? word('changes', { n: told.version.number, with: told.with.number }) : word('first')">
-          <h2>{{ told.with ? word('changes', { n: told.version.number, with: told.with.number }) : word('first') }}</h2>
+          <!-- Which two they are stands over it in large; it is told once more only to whoever hears the page. -->
+          <h2 :class="{ 'sr-only': told.with }">{{ told.with ? word('changes', { n: told.version.number, with: told.with.number }) : word('first') }}</h2>
           <TwoVersions :changes="told.changes" :is-first="told.with === null" />
           <p v-if="stays.length > 0" class="stays">{{ word('stays', { parts: formatList(stays, locale) }) }}</p>
         </Piece>
@@ -92,6 +93,7 @@ html[dir='rtl'] .sides__who { translate: 50% -50%; }
     .side, .side + .side { display: grid; justify-content: start; align-content: start; padding: var(--space-4) var(--space-4) var(--space-8); }
     .side__n { display: grid; }
     .sides:not(.sides--one) .sides__who { inset-block-start: auto; inset-block-end: -28px; translate: -50% 0; }
+    .says { padding-block-start: var(--space-6); }
     html[dir='rtl'] .sides:not(.sides--one) .sides__who { translate: 50% 0; }
 }
 </style>

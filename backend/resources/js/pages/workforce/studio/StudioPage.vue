@@ -37,7 +37,7 @@ const held = computed(() => (now.value?.held ?? []).filter(({ count }) => count 
 /** What somebody at work does is changed by a new version, which is tested and approved like the first. */
 const advised = useAdvice();
 const dialog = useDialog(async (answer) => { await advised.done(); router.push(`/workforce/studio/versions/${answer.data.id}`); });
-const nameOf = (one) => `${inLocale(one, 'name', locale.value)}, ${inLocale(one, 'title', locale.value) ?? ''}`;
+const nameOf = (one) => [inLocale(one, 'name', locale.value), inLocale(one, 'title', locale.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
 const change = (who = null) => dialog.ask(async () => {
     const { data } = await office.get('/employees', { per_page: 100 });
     const here = data.filter(hasTerms);
@@ -106,7 +106,7 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) {
 .patterns { display: grid; align-content: space-between; gap: var(--space-4); padding: var(--space-5); }
 .patterns p { margin: 0; padding-inline-end: var(--space-7); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .patterns__sheets { display: flex; }
-.patterns__sheets span { display: grid; align-content: start; gap: var(--space-2); inline-size: 84px; block-size: 108px; margin-inline-end: calc(-1 * var(--space-7)); padding: var(--space-5) var(--space-4); border-radius: var(--corner-inner); background: rgb(255 255 255 / 45%); box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 70%, transparent); }
+.patterns__sheets span { display: grid; align-content: start; gap: var(--space-2); inline-size: 132px; block-size: 172px; margin-inline-end: calc(-1 * var(--space-8)); padding: var(--space-6) var(--space-5); border-radius: var(--corner-inner); background: rgb(255 255 255 / 45%); box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 70%, transparent); }
 .patterns__sheets i { block-size: 6px; border-radius: var(--corner-mark); background: color-mix(in srgb, currentcolor 26%, transparent); }
 .patterns__sheets i:first-child { inline-size: 60%; }
 .parts a { text-decoration-line: underline; }

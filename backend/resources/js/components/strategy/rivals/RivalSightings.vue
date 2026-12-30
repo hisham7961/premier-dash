@@ -42,7 +42,7 @@ const evidence = ref(null);
 
 const day = (value) => formatDate(value, locale.value);
 const count = (value) => formatNumber(value, { locale: locale.value });
-const saysOf = (one) => sentenceOf(one.value_label, locale.value) ?? (one.kind === 'rating' && one.number ? word(one.unit ? 'ratingOf' : 'rating', { n: figureOf(one.number), of: one.unit }) : asWritten(one.value));
+const saysOf = (one) => sentenceOf(one.value_label, locale.value) ?? (one.kind === 'rating' && one.number ? word(one.unit ? 'ratingOf' : 'rating', { n: figureOf(one.number), of: String(one.unit).replace(/^(?:of|من)\s+/i, '') }) : asWritten(one.value));
 const figureOf = (value) => formatNumber(value, { locale: locale.value, decimals: String(value).split('.')[1]?.length ?? 0 });
 /** What was read or heard is given in its own words and marked as such; what is counted or coded is ours to say. */
 const isSaying = (one) => !one.value_label && one.kind !== 'rating' && Boolean(one.value);

@@ -4,6 +4,7 @@
 //   node line.mjs CENTER KEY < WORDS.json       writes them into docs/design/coverage/done/CENTER.KEY.json, signed by KEY today
 //        {"web:orders": {"question": "…", "leads": "…", "why": "…", "with": {"filter:X.status": "…", "dialog:orders.cancel": ["…", "who opened it and how"]}, "exceptions": [{"what": "…", "why": "…"}]},
 //         "part:components/x/Y.vue": "why it is as it is now"}          a part or a drawing wants the why alone
+//   node line.mjs CENTER KEY --same < WORDS.json   only the words were missing and the thing stands as it was judged: the judge's words stay
 //   node line.mjs CENTER judge-KEY < WORDS.json  {"web:orders": "what you saw, in words that fit this line alone"}; CENTER as `shared` for the lines counted there
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -54,8 +55,8 @@ for (const [id, said] of Object.entries(given)) {
     if (words.with) entry.with = { ...entry.with, ...Object.fromEntries(Object.entries(words.with).map(([name, each]) => [name, Array.isArray(each) ? { words: each[0], looked: each[1] } : each])) };
     if (words.exceptions) entry.exceptions = words.exceptions;
     if (words.joined) entry.joined = words.joined;
-    // What was changed is judged anew.
-    if (entry.judged && JSON.stringify(entry.rethought) !== before) delete entry.judged;
+    // What was changed is judged anew. Where only its words were missing, and the thing stands as it was judged, `--same` says so.
+    if (!rest.includes('--same') && entry.judged && JSON.stringify(entry.rethought) !== before) delete entry.judged;
 }
 for (const [name, all] of Object.entries(files)) writeFileSync(join(folder, name), `${JSON.stringify(Object.fromEntries(Object.keys(all).sort().map((id) => [id, all[id]])), null, 2)}\n`);
 console.log(`${Object.keys(given).length - wrong.length} written into ${Object.keys(files).join(', ') || 'nothing'}`);

@@ -29,7 +29,7 @@ Calculations, definitions, rights, addresses and what is sent and answered, the 
 
 ## The machine
 
-Four processors for eight people. Everything heavy (build, test, analysis, pictures, `prove.mjs`) goes through `bash /tmp/premier-v4/tools/loud.sh CMD…`. While somebody measures, it says that the machine is held quiet and runs nothing: go on reading and writing and try again some minutes later; never go round it. One heavy thing of yours at a time, under eight minutes, nothing left running at the end. Web tests: the files you touch while you work, once at the end `node --test` over `components`, `lib` and the pages of your centre. Print little: `tail`, `cut`, `--quick`.
+Four processors for eight people. Everything heavy (build, test, analysis, pictures, `prove.mjs`) goes through `bash /tmp/premier-v4/tools/loud.sh CMD…`. While somebody measures, it says that the machine is held quiet and runs nothing: go on reading and writing and try again some minutes later; never go round it. One heavy thing of yours at a time, under eight minutes, nothing left running at the end. Tests: `node /tmp/premier-v4/tools/near.mjs` (the web) and `python3 /tmp/premier-v4/tools/near-phone.py` (the app) run those that take in what you have changed; whole folders of them are run on GitHub alone. Print little: `tail`, `cut`, `--quick`.
 
 **Pictures and proof.** While you are at a page, look at it here (from your tree's root, after `cd backend && npm run build`), two to four pages at a time:
 

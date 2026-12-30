@@ -166,7 +166,6 @@ async function signOut() {
 
 /* Many choices of a page take a line of their own. */
 .bar:has(.bar__scope > :nth-child(3)) .bar__scope { order: 1; flex: 1 1 100%; justify-content: flex-start; }
-.bar:has(.bar__scope > :nth-child(3)) .bar__pages { order: 2; }
 @media (min-width: 900px) and (max-width: 1239px) {
     .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
     .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

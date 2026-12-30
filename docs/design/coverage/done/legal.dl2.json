@@ -524,20 +524,24 @@
     },
     "with": {
       "dialog:GuardrailsPage": "Why an operation meets this: what to do about it first, then the policy, what it asks against what was there, and the records read.",
-      "part:legal/guardrails/WaitingList": "The others that wait stand under the first in short rows, each with its own answer, and a reason that is said beside them is not said again."
+      "part:legal/guardrails/WaitingList": "The others that wait stand under the first in short rows, each with its own answer, and a reason that is said beside them is not said again.",
+      "part:legal/guardrails/FirstWaiting": {
+        "words": "The hold that waited longest and that this reader may answer, on lime beside the gate, with its reason and the one act.",
+        "looked": "dl2, as the owner with three holds, in both languages and grounds, at 1440 and 390, its answer opened"
+      }
     }
   },
   "web:legal.jurisdiction": {
     "rethought": {
       "by": "dl2",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What does the law of this place consist of, and what is missing?",
       "leads": "The seal of the place, a field for each subject, with what it is worth in words; beside it what nobody recorded.",
       "why": "The table of subjects and the table of all rules are one list whose rules open beside it, each rule a clause with what it says. What was looked for and what is drafted stand on one side, the authorities and what they publish on the other; pages that were not kept are folded with their number."
     },
     "seen": {
       "by": "dl2",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:legal.place.addAuthority": {
@@ -647,6 +651,18 @@
       "part:legal/search/PlaceWalks": {
         "words": "Under the law of the place",
         "looked": "dl2, in the browser and in the test of the page"
+      },
+      "part:legal/law/LawAround": {
+        "words": "The places whose law reaches into this one, nearest first, each with its page; it stands under the rules read and where a place has none of its own.",
+        "looked": "dl2, on Kuwait with fourteen subjects and on a free zone with none, in Arabic at 1440 and English at 390"
+      },
+      "part:legal/law/LawOfPlace": {
+        "words": "Every subject in one list with its rules as dots, and the rules of the one chosen beside it with the texts they rest on.",
+        "looked": "dl2, on Kuwait with fourteen subjects and on a free zone with none, in Arabic at 1440 and English at 390"
+      },
+      "part:legal/law/RuleLines": {
+        "words": "A rule by its name and kind, what it says beside it, and the day it holds from once for all where it is the same.",
+        "looked": "dl2, on Kuwait with fourteen subjects and on a free zone with none, in Arabic at 1440 and English at 390"
       }
     }
   },

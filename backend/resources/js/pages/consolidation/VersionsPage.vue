@@ -74,7 +74,7 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
 </script>
 
 <template>
-  <GroupPage :subtitle="word(`subtitle.${kind}`)">
+  <GroupPage :purpose="word(`subtitle.${kind}`)">
     <template #actions>
       <UiButton v-if="drafts && unplaced === 0" size="sm" variant="primary" :loading="dialog.opening.value === kind" @click="draftVersion(kind)">{{ t(`consolidation.drafting.new.${kind}`) }}</UiButton>
     </template>

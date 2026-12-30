@@ -11,6 +11,7 @@ import '../../widgets/primitives.dart' show ProseText;
 import '../act.dart';
 import '../draw/draw.dart';
 import '../figure.dart';
+import '../panes.dart';
 import '../said.dart';
 import '../tile.dart';
 
@@ -312,11 +313,46 @@ class LeadWords extends StatelessWidget {
   );
 }
 
-/// A [LeadTile] while its figure is on the way.
+/// A [LeadTile] while its figure is on the way: one piece, black where the piece that comes is black.
+/// Without [hasDrawing] it is the room of a figure or of a sentence.
 class LeadShape extends StatelessWidget {
-  const LeadShape({super.key});
+  const LeadShape({super.key, this.hasDrawing = true});
+
+  final bool hasDrawing;
 
   @override
-  Widget build(BuildContext context) =>
-      Column(spacing: Space.two, children: [Shape.figure(), Shape.drawing()]);
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Tile(
+      rank: Rank.lead,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Shape(width: 120),
+          const SizedBox(height: Space.four),
+          const Shape(height: 40, width: 220, radius: Corner.inner),
+          const SizedBox(height: Space.three),
+          const Shape(width: 160),
+          if (hasDrawing) ...[const SizedBox(height: Space.five), Shape.columns()],
+        ],
+      ),
+    ),
+  );
+}
+
+/// A whole page while it is on the way: the piece that leads, and its rows under it.
+class PageShape extends StatelessWidget {
+  const PageShape({super.key, this.hasDrawing = false, this.rows = 4});
+
+  final bool hasDrawing;
+  final int rows;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: pageRoom(context),
+    children: [
+      LeadShape(hasDrawing: hasDrawing),
+      const SizedBox(height: Space.two),
+      Shape.rows(rows),
+    ],
+  );
 }

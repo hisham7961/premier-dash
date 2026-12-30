@@ -63,7 +63,7 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 .split__share.big { font-size: var(--type-5); }
 /* A share stands on a plate of the ground, on a run of colour as on hatching: the run goes from its deep step to its light one, and no single ink reads at both ends. */
 .split__plate { fill: var(--fill-b); }
-.split__names { display: flex; flex-wrap: wrap; gap: var(--space-1) 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
+.split__names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
 .split__names li { display: flex; align-items: center; gap: var(--space-2); }
 .split__names b { color: var(--text); font-weight: var(--weight-name); }
 </style>

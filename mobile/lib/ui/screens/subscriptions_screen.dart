@@ -134,7 +134,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       body: AsyncView<_Answer>(
         key: _answer,
         also: () => (_days, _grain),
-        skeleton: const LeadShape(),
+        skeleton: const PageShape(hasDrawing: true),
         load: _load,
         builder: (context, loaded, state) => _page(context, loaded),
       ),
@@ -178,7 +178,8 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       hasSides: true,
       cautions: [
         // Less than the whole was observed. It is said before the figures are relied on.
-        if (!coverage.covered)
+        // Where nothing can be measured yet, the piece that says so tells it, and no line stands above it.
+        if (!coverage.covered && movement.available)
           Caution(
             title: strings('subscriptions.coverage.${coverage.state}'),
             sign: Signs.history,
@@ -205,7 +206,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
           if (movement.available) Aside(due),
           if (!movement.available)
             Aside(
-              _Unmeasured([
+              _Unmeasured(coverage.covered ? null : coverage.detailText(arabic), [
                 if (!(cohorts?.hasCohorts ?? false))
                   (strings('subscriptions.retentionTitle'), strings('subscriptions.noCohorts')),
                 if (!(cohorts?.hasLifetime ?? false))
@@ -721,8 +722,10 @@ class _Lifetime extends StatelessWidget {
 
 /// What the first observations will answer, where nothing was observed yet.
 class _Unmeasured extends StatelessWidget {
-  const _Unmeasured(this.missing);
+  const _Unmeasured(this.observed, this.missing);
 
+  /// How much of the period was observed, where it was not all of it.
+  final String? observed;
   final List<(String, String)> missing;
 
   @override
@@ -735,6 +738,7 @@ class _Unmeasured extends StatelessWidget {
           Strings.of(context)('subscriptions.noMovementBody'),
           style: context.type.bodySmall,
         ),
+        if (observed case final said?) ProseText(said, style: context.type.bodySmall),
         for (final (name, why) in missing) EntryRow(name: name, about: why),
       ],
     ),

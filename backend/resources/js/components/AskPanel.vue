@@ -22,6 +22,7 @@ import StateBlock from './StateBlock.vue';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
 import { useAsking } from '../composables/useAsking.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { keepTabInside } from '../lib/openDialogs.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
@@ -31,6 +32,9 @@ const ui = useUiStore();
 
 const panel = ref(null);
 const closer = ref(null);
+/** In a hand the sheet covers the page, so it is a dialog: what lies beneath is out of reach until it is closed. */
+const covers = useNarrow('row');
+let cameFrom = null;
 
 const subject = computed(() => ui.askSubject);
 const { conversation, messages, question, sending, speaking, thread, canReadAloud, offered, ask, readAloud, hush } = useAsking(subject);
@@ -45,8 +49,13 @@ const { conversation, messages, question, sending, speaking, thread, canReadAlou
 const heading = computed(() => subject.value?.label ?? '');
 
 watch(subject, async (next) => {
-    if (!next) return;
+    if (!next) {
+        if (cameFrom?.isConnected) cameFrom.focus();
+        cameFrom = null;
+        return;
+    }
 
+    if (!panel.value?.contains(document.activeElement)) cameFrom = document.activeElement;
     await nextTick();
     closer.value?.focus?.();
 });
@@ -78,14 +87,17 @@ function onKeydown(event) {
 
 <template>
     <!--
-        `aria-hidden` is never set on the page behind: the panel is a complementary region, not
+        `aria-hidden` is never set on the page behind: beside a page the panel is a complementary region, not
         a modal dialog. A reader may want to read a figure behind it while the answer is on
-        screen, and on a desktop width the panel does not cover it.
+        screen, and on a desktop width the panel does not cover it. On a phone it does, and is one.
     -->
+    <div v-if="subject && covers" class="ask__veil" @click="close" />
     <aside
         v-if="subject"
         ref="panel"
         class="ask"
+        :role="covers ? 'dialog' : null"
+        :aria-modal="covers ? 'true' : null"
         :aria-label="t('ask.title')"
         @keydown="onKeydown"
     >
@@ -205,6 +217,8 @@ function onKeydown(event) {
     background: var(--float);
     box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), var(--e3);
 }
+/* Over a phone the page beneath steps back, as it does under every dialog. */
+.ask__veil { position: fixed; inset: 0; z-index: 60; background: var(--scrim); }
 .ask__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .ask__who { min-width: 0; }
 .ask__eyebrow { margin: 0; color: var(--text-3); font-size: var(--type-1); }

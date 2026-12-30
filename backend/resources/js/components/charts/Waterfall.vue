@@ -136,11 +136,11 @@ button.fall__step { cursor: pointer; }
 .fall__shaft { position: relative; }
 .fall__bar { position: absolute; border-radius: var(--corner-small); --round: 14px; transition: filter var(--time-quick); }
 .fall__wide .fall__bar, .fall__wide .fall__none { inset-inline: max(5px, calc(50% - 44px)); }
-.is-total .fall__bar { border-radius: 18px 18px var(--corner-mark) var(--corner-mark); }
+.is-total .fall__bar { border-radius: var(--corner-inner) var(--corner-inner) var(--corner-mark) var(--corner-mark); }
 .is-fall { --a: var(--amber-lit); --b: var(--amber-hue); --c: var(--amber-deep); }
 .is-up { --a: var(--teal-lit); --b: var(--teal-hue); --c: var(--teal-deep); }
 .is-loss { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
-.is-loss .fall__bar { border-radius: var(--corner-mark) var(--corner-mark) 18px 18px; }
+.is-loss .fall__bar { border-radius: var(--corner-mark) var(--corner-mark) var(--corner-inner) var(--corner-inner); }
 .fall__run:has(button:is(:hover, :focus-visible)) li:not(:has(button:is(:hover, :focus-visible))) .fall__bar { opacity: 0.45; }
 .fall__none { position: absolute; inset-block: 0; border-radius: var(--corner-small); }
 .fall__wire { position: absolute; inset-inline: calc(100% - max(5px, 50% - 44px)) calc(-1 * max(5px, 50% - 44px)); border-block-start: 1.5px dashed var(--rest-lit); }

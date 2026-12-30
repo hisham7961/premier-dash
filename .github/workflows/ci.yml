@@ -1309,7 +1309,7 @@ jobs:
     needs: proof-world
     if: needs.proof-world.outputs.parts != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     strategy:
       # What is wrong with some pages says nothing about the others.
       fail-fast: false
@@ -1537,7 +1537,7 @@ jobs:
   # What a reader without eyes meets on every page, how quickly the pages come beside the release before, and the same way through both
   # on film. What is found is for whoever designs the pages: a part ends red only where it could not look.
   #
-  # Asked for with `only=proof` and `pages=look`, or look/access, look/speed, look/films alone.
+  # Asked for with `only=proof` and `pages=look`, or look/access, look/speed, look/films, look/guide alone.
   look:
     name: Both releases — ${{ matrix.name }}
     needs: proof-world
@@ -1602,7 +1602,7 @@ jobs:
           tools/screens/proof/database.sh
           tools/screens/proof/tree.sh . "$RUNNER_TEMP/world" & here=$!
           tools/screens/proof/prepare.sh "$RUNNER_TEMP/home" "$RUNNER_TEMP/world" "$RUNNER_TEMP/before" & home=$!
-          if [ '${{ matrix.look }}' != access ]; then
+          if [ '${{ matrix.look }}' != access ] && [ '${{ matrix.look }}' != guide ]; then
             git fetch -q --depth 1 origin "$BEFORE"
             git worktree add -q "$RUNNER_TEMP/before" FETCH_HEAD
             tools/screens/proof/tree.sh "$RUNNER_TEMP/before" "$RUNNER_TEMP/world"

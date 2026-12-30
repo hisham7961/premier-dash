@@ -25,6 +25,7 @@ import '../../models/ask_about.dart';
 import '../../models/assistant.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/act.dart' show RoundAct;
 import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
@@ -437,10 +438,12 @@ class _AskSheetState extends State<_AskSheet> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton.filled(
+                  RoundAct(
+                    Signs.send,
+                    says: strings('assistant.send'),
+                    ground: context.shades.bone,
+                    ink: context.shades.onBone,
                     onPressed: _sending ? null : () => _ask(),
-                    tooltip: strings('assistant.send'),
-                    icon: const UprightIcon(Signs.send, size: 18),
                   ),
                 ],
               ),
