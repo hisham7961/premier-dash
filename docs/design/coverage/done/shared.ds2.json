@@ -89,7 +89,7 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "The look back is asked where the earlier ones are read, beside the agreed figures it judges."
+      "why": "How it came out is asked first and as cards, then why and what was learned, and only then what is done now; the chance is named under the title, and beside the button stands that nothing changes afterwards"
     },
     "seen": {
       "by": "ds2",
@@ -294,6 +294,28 @@
       "by": "ds2",
       "on": "2026-12-30",
       "why": "How far a remedy came and in whose hands it is are two pills of the bar, so the tracks begin in the first row and nothing stands between them and the page's name."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/DayThreads": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Beads of a few days at their true places on one line, each led by a thread to its column of words, so that two days close together keep room for what is told"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/KindShape": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: seven marks, each a small copy of the drawing its kind opens with, hollow and dashed where nothing was written."
     },
     "seen": {
       "by": "ds2",
@@ -809,17 +831,6 @@
       "on": "2026-12-30"
     }
   },
-  "part:marks/KindShape": {
-    "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
-      "why": "New: seven marks, each a small copy of the drawing its kind opens with, hollow and dashed where nothing was written."
-    },
-    "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
-    }
-  },
   "part:strategy/plans/LaidAmounts": {
     "judged": {
       "by": "judge-ds2",
@@ -1024,17 +1035,6 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "By stage, list and what was learned are three presses at the head of the row, and each brings a page of another shape."
-    }
-  },
-  "part:marks/DayThreads": {
-    "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
-      "why": "Beads of a few days at their true places on one line, each led by a thread to its column of words, so that two days close together keep room for what is told"
-    },
-    "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
     }
   }
 }

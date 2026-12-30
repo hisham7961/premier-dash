@@ -139,3 +139,11 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `ChanceList`: the share known of most rows is said once under the list.
 - Meant to be gone: the hour an analysis was begun in the list (it stands on its page), the full names of the kinds in the rows (short ones; the full name stands in the window and on the page), `35% known` in the rows.
 - **Left:** `forecasts` (does a row of what is over say on a phone what came in?), the fold of `capitalOption` with -10%, 10%, 20%, `portfolioCompare` 94 lines, ties and dialogs of `portfolioCapital`, words of the `portfolio` dialogs, and the older proofs (52737530329, 52743012526, 52767277251, 52785887844, 52761526497).
+
+## Mended last of all (30 December): forecasts, a use of capital, looking back at a chance, and the reasons
+
+- `forecasts`: what came in stands in words under each period of the lead, and leads the folded row of what is over on a phone (`figure: true` of a column). Seen Arabic and English, 1440 and 390.
+- `capitalOption`: what is known of a use with a plan stands under the lime (`Gripping stacked`). The fold with -10%, 10%, 20% was opened: they head its columns, and in a hand the row leads with where nothing is left.
+- `form.outcome`: seen on `/strategy/pipeline/87` with its stage read as abandoned in the browser.
+- Reasons for `market`, `entry`, `partners`, `partner`, `papers`, `paper`, `initiatives`, `forecasts`, `opportunity`, `opportunities`, `portfolioCompare` are in `known/strategy.ds2.json`. `N=400 still.mjs strategy '^strategy\.PAGE$'` says what none of them explains yet (without `N` it stops at 25 lines a page).
+- Left: a tie and a kept comparison on `portfolioCapital` (`/strategy/portfolio/capital`, the companies chosen in the bar; the server wants them named), the words of `fileTitle` and `orderTitle`, the filter of `ComparePage`, the parts named by `mine.mjs`.

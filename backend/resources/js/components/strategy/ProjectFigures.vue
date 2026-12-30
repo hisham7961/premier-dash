@@ -61,7 +61,7 @@ const steps = computed(() => levers.value[0]?.steps.map(({ change_percent: chang
 const columns = computed(() => [
     { key: 'lever', label: word('lever'), primary: true },
     ...steps.value.map((change) => ({ key: `by${change}`, label: formatPercent(change, { locale: locale.value, signed: true, decimals: 0 }), numeric: true, change })),
-    { key: 'nought', label: word('noughtAt'), numeric: true },
+    { key: 'nought', label: word('noughtAt'), numeric: true, figure: true },
 ]);
 const rows = computed(() => levers.value.map((one) => ({
     id: one.lever, lever: word(`levers.${one.lever}`), nought: one.net_cash_is_nought_at,
