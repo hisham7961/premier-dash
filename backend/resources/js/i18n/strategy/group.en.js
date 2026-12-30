@@ -22,6 +22,8 @@ export default {
         subtitle: 'What the company would put money into, what each takes and what became of it.',
         title: 'All of them', toGroup: 'Compare across companies', new: 'New use of capital', state: 'State',
         option: 'What for', company: 'Company', need: 'It takes', atWorst: 'If it goes worse', supposed: 'These amounts are what plans and people say it takes. They are no figures of the books.', begins: 'Begins', notSaid: 'Not said',
+        waits: 'Waits for a decision', nextToAsk: 'Nearest to being asked for', decide: 'Read and decide', read: 'Read it', finish: 'Finish writing it', alsoWaits: 'Waits as well', back: 'Months until it is earned back', left: 'Left at the end',
+        allSettled: 'Nothing here waits for a decision.', months: { one: '{n} month', other: '{n} months' },
         none: 'Nothing is written down yet. Write what you would use money for, and it can be weighed against the rest.', noneFound: 'Nothing here is in this state.',
     },
     form: {
@@ -36,6 +38,8 @@ export default {
         need: 'It takes', needAtWorst: 'If it goes worse', because: 'Why', country: 'Country', activity: 'Kind of business', begins: 'Begins', low: 'At least', high: 'At most', basis: 'How the amount is known', source: 'Where it is from',
         written: 'Written', by: 'by {by}, {day}', asked: 'Asked for', worked: 'What the plan comes to', evidence: 'What it rests on',
         onlyAmount: 'Only an amount was given. With a plan by months, what it brings and when it is earned back are worked out.', notSaid: 'Nobody has said yet what it takes. Without that nothing of a sum can be counted for it.',
+        stands: 'Where it is', known: 'What is known of it', addPlan: 'Add a plan', sayIt: 'Write what it takes',
+        next: { draft: 'Not asked for yet. Once it is, it waits for a decision.', asked: 'It waits for a decision. What is decided is noted here, and nothing is paid.' },
         steps: { asked: 'Ask for the capital', withdrawn: 'Withdraw', went_ahead: 'Note that it went ahead', turned_down: 'Turn down' },
         aheadBody: 'This notes what was decided. It pays nothing, reserves nothing and moves no money.',
     },

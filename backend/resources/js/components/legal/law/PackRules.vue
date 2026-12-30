@@ -2,7 +2,7 @@
 /* The rules of one version of a pack, by the kind of thing each decides, and what each waits for. */
 import { computed } from 'vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import OpenableLink from '../OpenableLink.vue';
 import RowList from '../RowList.vue';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -17,6 +17,7 @@ const props = defineProps({
     version: { type: Number, required: true },
     /** A rule can still be written into it. */
     open: { type: Boolean, default: false },
+    wide: { type: Number, default: 12 },
 });
 
 const { t, tn, locale } = useI18n();
@@ -43,13 +44,14 @@ const writing = computed(() => ({ name: 'legal.rule.write', params: { pack: prop
 </script>
 
 <template>
-  <PageSection :title="t('legal.place.rules')">
-    <template v-if="open" #actions><OpenableLink :to="writing" class="write">{{ t('legal.law.writeRule') }}</OpenableLink></template>
+  <Tile :title="t('legal.place.rules')" :wide="wide" class="flat">
+    <template v-if="open" #acts><OpenableLink :to="writing" class="write">{{ t('legal.law.writeRule') }}</OpenableLink></template>
     <RowList v-if="rows.length > 0" :rows="rows" />
     <NothingYet v-else :text="t('legal.law.noRulesInIt')" />
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>
-.write { display: inline-flex; align-items: center; min-height: 36px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.flat { --table-ground: transparent; --table-inset: 0px; }
+.write { display: inline-flex; align-items: center; min-height: 36px; font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; text-underline-offset: 3px; }
 </style>

@@ -166,11 +166,13 @@ void main() {
     expect(order, [...order]..sort());
     expect(screen.says('It is tried again, three times at most.'), isTrue);
     expect(screen.says('Tried 3 times'), isTrue);
+    // Each way to end opens under its name; the first of them, and what did not succeed, stand open.
+    await screen.tap('Done');
     expect(screen.says('What came of it rests on records that are not open to you.'), isTrue);
 
     // The rest is opened by whoever looks for it.
     expect(lines, isNot(contains('Going on with research runs')));
-    await screen.tap('Left out (1)');
+    await screen.tap('Left out');
     expect(screen.says('Somebody was asked and said no.'), isTrue);
     expect(screen.says('Answered by Khaled Al Mutairi'), isTrue);
   });
@@ -289,6 +291,9 @@ void main() {
           'POST $_at/mandates/5/approve': {'data': <String, dynamic>{}},
         },
       );
+      // What would change against the mandate in force stands open, and all of it is one press away.
+      expect(screen.says('It may open tasks when somebody says yes'), isTrue);
+      if (screen.lines.contains('What would change')) await screen.tap('What it says');
       for (final line in listOf(mapOf(proposed['in_words'])['text'])) {
         expect(screen.lines, contains('$line'));
       }
@@ -449,6 +454,7 @@ void main() {
     tester,
   ) async {
     final screen = await _open(tester, 'strategy.officer');
+    await screen.tap('Earlier days');
     expect(screen.says('Begun: 25, Minutes: 71'), isTrue);
     await screen.tap('21 Dec 2026');
     expect(screen.asked.where((one) => one.path == '$_at/runs/30'), hasLength(1));

@@ -291,7 +291,7 @@ test('a colleague confirms that the account is the adviser\'s own, and says how 
         [`POST ${ADVISER}/vouching`]: () => { answer = adviser({ given: [WORD] }, { cannot_vouch: [{ key: 'you_vouch_already', text: 'You have confirmed this already.', text_ar: 'أكّدت هذا من قبل.' }] }); return { data: answer.data.vouching }; },
         [`POST ${ADVISER}/vouching/withdrawal`]: () => { answer = adviser({ ended: { text: 'The confirmation was taken back.', text_ar: 'سُحب التأكيد.', by: 'Huda Example', at: '2026-12-22T08:00:00Z', why: 'A partner reads it too.' } }); return { data: answer.data.vouching }; },
     }, async (page) => {
-        assert.match(page.text(), /Whose account it is\nA signature waits for a second colleague\.\nConfirm the account\nNobody has confirmed the account yet/);
+        assert.match(page.text(), /Whose account it is\nNobody has confirmed the account yet[^\n]*\nA linked account opens it as well\.\nA signature waits for a second colleague\.\nConfirm the account/);
         assert.match(page.text(), /A linked account opens it as well\./);
 
         await page.click('Confirm the account');
@@ -337,7 +337,9 @@ test('the list of advisers and the page of an engagement say where a signature s
         answers: { '/legal/entities': legalEntities(), '/legal/advisors': { data: [row, { ...row, id: 42, name: 'Mona Example', vouched: true }], meta: { choices, invitation_days: 7 } } },
     });
     try {
-        assert.equal(list.text().match(/Not confirmed as theirs yet/g)?.length, 1);
+        const unsure = list.text().split('Accounts nobody has confirmed')[1];
+        assert.match(unsure, /Salem Example/);
+        assert.doesNotMatch(unsure, /Mona Example/);
     } finally {
         list.close();
     }

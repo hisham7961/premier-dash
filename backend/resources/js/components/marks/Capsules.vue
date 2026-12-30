@@ -37,7 +37,7 @@ const placeOf = (cell) => { const need = wideAs(cell.say, 8.2) + 20; return part
           <td v-for="(column, c) in columns" :key="column.key">
             <component :is="opens(cellOf(row, column).to) ? 'router-link' : 'span'" :to="opens(cellOf(row, column).to) ?? undefined" class="caps__one" :class="{ 'is-none': share(cellOf(row, column)) === null, 'is-over': share(cellOf(row, column)) > 100 }" :style="{ '--of': groundOf(column.hue ?? hueAt(c)), '--ink-of': `var(--${nameOf(column.hue) ?? hueAt(c)}-on)`, '--part': `${(partOf(cellOf(row, column)) * 100).toFixed(2)}%`, '--n': r + c }">
               <span v-if="share(cellOf(row, column)) === null"><span class="caps__word">{{ missing() }}</span><span class="caps__dash" aria-hidden="true">–</span></span>
-              <template v-else><i v-if="share(cellOf(row, column)) > 0" aria-hidden="true" /><span class="num" :class="`caps__say is-${placeOf(cellOf(row, column))}`">{{ cellOf(row, column).say }}</span></template>
+              <template v-else><i v-if="share(cellOf(row, column)) > 0" aria-hidden="true" /><span class="caps__say" :class="`is-${placeOf(cellOf(row, column))}`"><span class="num">{{ cellOf(row, column).say }}</span></span></template>
             </component>
           </td>
         </tr>

@@ -2,7 +2,7 @@
 /* The rules of one subject that apply today, for a reader who is not shown how a version of it is made. */
 import { computed } from 'vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import { legalPacks as api } from '../../../api/endpoints.js';
@@ -25,9 +25,11 @@ const rows = computed(() => (rules.data.value?.data ?? []).filter((rule) => rule
 
 <template>
   <ResourceState :resource="rules" :rows="4">
-    <PageSection :title="t('legal.place.rulesInForce')">
+    <Tile :title="t('legal.place.rulesInForce')" class="flat">
       <RowList v-if="rows.length > 0" :rows="rows" />
       <NothingYet v-else :text="t('legal.place.noRuleNow')" />
-    </PageSection>
+    </Tile>
   </ResourceState>
 </template>
+
+<style scoped>.flat { --table-ground: transparent; --table-inset: 0px; }</style>

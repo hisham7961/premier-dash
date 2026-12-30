@@ -19,7 +19,8 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     options: { type: Array, required: true },
-    called: { type: Function, required: true },
+    /** What a company is called, by its number, where the options are of several. */
+    called: { type: Function, default: null },
 });
 const { t, locale } = useI18n();
 // Every one of them is, and it stands once below them instead of beside each amount.
@@ -53,7 +54,7 @@ const isUnsaid = computed(() => groups.value.some(({ lines }) => lines.some(({ b
       <h3 v-if="groups.length > 1">{{ group.currency || word('noNeed') }}</h3>
       <ul>
         <li v-for="{ one, about, begins, worst, wide, tail } in group.lines" :key="one.id">
-          <div class="asked__what"><OpenableName class="asked__name" :to="optionAt(one)"><bdi>{{ one.title }}</bdi></OpenableName><small><bdi>{{ called(one.company_id) }}</bdi></small><small>{{ about }}</small></div>
+          <div class="asked__what"><OpenableName class="asked__name" :to="optionAt(one)"><bdi>{{ one.title }}</bdi></OpenableName><small v-if="called"><bdi>{{ called(one.company_id) }}</bdi></small><small>{{ about }}</small></div>
           <div class="asked__line">
             <span v-if="wide > 0" class="asked__bar" aria-hidden="true"><Stretch look="open" :hue="one.state === 'asked' ? 'azure' : 'graphite'" :round="8" :style="{ inlineSize: `${wide}%` }" /><Stretch v-if="tail > 0" look="empty" :round="8" :style="{ inlineSize: `${tail}%` }" /></span>
             <p><StatusChip :tone="toneOf(one.state)" :label="t(`strategy.group.states.${one.state}`)" /><span v-if="begins">{{ word('begins') }} <b>{{ isolateFigures(begins) }}</b></span></p>

@@ -16,11 +16,12 @@ import '../parts/asked_acts.dart';
 import '../parts/asking.dart' show LinkStart, saidIn;
 import '../parts/record.dart';
 import '../parts/told.dart';
-import '../parts/words.dart' show PartsBelow;
 import '../strategy_modules.dart' show numberIn;
 import '../strategy_page.dart';
+import '../../../kit/kit.dart';
 import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'officer_day.dart';
+import 'officer_lead.dart';
 import 'officer_mandate.dart';
 import 'officer_words.dart';
 
@@ -64,7 +65,6 @@ class _OfficerScreenState extends State<OfficerScreen> {
                 OneMandate(mapOf(read['one']), desk: desk, officer: mapOrNull(read['officer'])),
           )
         else ...[
-          ProseText(told(context, 'subtitle'), style: Theme.of(context).textTheme.bodySmall),
           RecordSection(
             load: desk.repository.officer,
             builder: (context, officer) => _whole(context, officer, desk),
@@ -74,31 +74,54 @@ class _OfficerScreenState extends State<OfficerScreen> {
     },
   );
 
+  /// What asks for a yes and how it stands answer first; what it may do and on whose authority stand beside them.
   Widget _whole(BuildContext context, Json officer, OfficerDesk desk) {
     final (today, proposed) = (mapOrNull(officer['today']), mapOrNull(officer['proposed']));
     final duties = rowsOf(mapOf(officer['choices'])['duties']);
+    final mayAnswer = mapOf(officer['may'])['answer_steps'] == true;
+    final asks = mayAnswer && today != null ? asksOf(today) : const <Json>[];
+    final mandateFirst =
+        asks.isEmpty && mapOf(proposed?['approval'])['may_answer'] == true && proposed != null;
 
-    return PartsBelow([
-      BehindIt.of(
-        'officer',
-        'strategy',
-        company: idOf(desk.subject.company['id']),
-        auth: widget.auth,
-        filters: widget.filters,
-        child: _Stands(officer, desk: desk),
-      ),
-      if (proposed != null) MandateWaiting(proposed, desk: desk),
-      if (today == null)
-        SectionCard(
-          title: told(context, 'day.noneTitle'),
-          child: ProseText(told(context, 'day.none')),
-        )
+    Widget lead([Cuts? grip]) => _Stands(officer, desk: desk, grip: grip);
+    Widget? waits([Cuts? grip]) => asks.isNotEmpty
+        ? AsksForAYes(asks, desk: desk, grip: grip)
+        : mandateFirst
+        ? MandateWaiting(proposed, desk: desk, officer: officer, isFirst: true, grip: grip)
+        : null;
+
+    return Sides([
+      if (waits() == null)
+        lead()
+      else if (Gripping.isFor(context))
+        Gripping(above: lead, below: (grip) => waits(grip)!)
       else ...[
-        OfficerDay(today, desk: desk, mayAnswer: mapOf(officer['may'])['answer_steps'] == true),
-        OfficerDays(desk: desk),
+        lead(),
+        waits()!,
       ],
-      OfficerLists(mapOf(officer['lists']), duties: {for (final one in duties) one['key']}),
-      OfficerMandate(officer, desk: desk),
+      if (proposed != null && !mandateFirst) MandateWaiting(proposed, desk: desk, officer: officer),
+      Aside(
+        BehindIt.of(
+          'officer',
+          'strategy',
+          company: idOf(desk.subject.company['id']),
+          auth: widget.auth,
+          filters: widget.filters,
+          child: today == null
+              ? Tile(
+                  title: told(context, 'day.noneTitle'),
+                  child: ProseText(told(context, 'day.none')),
+                )
+              : OfficerDay(
+                  today,
+                  desk: desk,
+                  mayAnswer: mayAnswer,
+                  isAnsweredAbove: asks.isNotEmpty,
+                ),
+        ),
+      ),
+      Aside(OfficerLists(mapOf(officer['lists']), duties: {for (final one in duties) one['key']})),
+      Aside(OfficerMandate(officer, desk: desk, hasDays: today != null)),
     ]);
   }
 }
@@ -125,10 +148,11 @@ class _OneDay extends StatelessWidget {
 
 /// How it stands now, since when and by whom, and the acts that hold at once: pause, stop, let it go on.
 class _Stands extends StatelessWidget {
-  const _Stands(this.officer, {required this.desk});
+  const _Stands(this.officer, {required this.desk, this.grip});
 
   final Json officer;
   final OfficerDesk desk;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +161,7 @@ class _Stands extends StatelessWidget {
     final acts = _acts(context);
 
     return LeadFigure(
+      grip: grip,
       label: told(context, 'stands.label'),
       verdict: told(context, 'stands.$state'),
       answer: [
@@ -156,6 +181,15 @@ class _Stands extends StatelessWidget {
               if (pause['because'] case final String because when because.isNotEmpty)
                 FactRow(told(context, 'rests.because'), value: isolated(because)),
             ],
+          ),
+        if (mapOrNull(officer['today']) case final today?)
+          Later<Json>(
+            beside: today,
+            load: () => desk.repository.days(1),
+            builder: (context, found) => switch (rowsOf(found?['data'])) {
+              final days when days.length > 1 => DaysOfWork(days, desk: desk),
+              _ => const SizedBox.shrink(),
+            },
           ),
         if (sentence(context, officer['limit_reached']) case final reached?)
           NoteBox(tone: Urgency.warning, title: told(context, 'limit'), lines: [reached]),

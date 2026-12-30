@@ -87,6 +87,7 @@ const isToldFirst = computed(() => report.value !== null && follows.next.value !
 const PERSONAL = { patient_description: 'patient', reporter_name: 'reporterName', reporter_contact: 'reporterContact' };
 /** Who was hurt and who told of it. What nobody wrote down is one line. */
 const person = computed(() => onRecord([
+    ...(report.value.personal.narrative ? [] : [{ key: 'narrative', label: t('legal.products.reports.narrative'), value: null }]),
     ...Object.entries(PERSONAL).map(([key, name]) => ({ key, label: t(`legal.products.reports.${name}`), value: report.value.personal[key] })),
     ...(report.value.personal.assessment ? [] : [{ key: 'assessment', label: t('legal.products.reports.assessment'), value: null }]),
 ], { t, locale }));

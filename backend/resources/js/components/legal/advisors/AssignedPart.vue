@@ -4,15 +4,15 @@
  * record or a page about the whole entity, and taking one back. An engagement names the kinds that
  * may be given and opens none of them, so an empty list means that they see nothing.
  */
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import AssignedRows from './AssignedRows.vue';
 import FoldedPart from '../FoldedPart.vue';
 import LegalDialog from '../LegalDialog.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import { inLocale } from '../../../lib/bilingual.js';
+import { calledBy, inLocale } from '../../../lib/bilingual.js';
 import { legalAdvisers as api } from '../../../api/endpoints.js';
 import { recordLine } from '../../../lib/advice.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
@@ -24,9 +24,12 @@ const props = defineProps({
     engagement: { type: Number, required: true },
     /** Whether the engagement stands or is still to begin. */
     open: { type: Boolean, required: true },
+    /** Of twelve columns. */
+    wide: { type: Number, default: 12 },
+    tall: { type: Number, default: 1 },
 });
 /** Taking a record back takes back a question about it, which the page shows. */
-const emit = defineEmits(['changed']);
+const emit = defineEmits(['changed', 'held']);
 
 /** What a page about the whole entity is called among the kinds. */
 const PAGE = 'register';
@@ -38,7 +41,15 @@ const given = computed(() => list.data.value?.data ?? []);
 const meta = computed(() => list.data.value?.meta ?? null);
 const LIVE = ['standing', 'not_begun'];
 const live = computed(() => given.value.filter(({ state }) => LIVE.includes(state)));
+/** The latest are what somebody looks for here; the rest stand behind how many they are. */
+const LATEST = 6;
+const parts = computed(() => [
+    { key: 'latest', rows: live.value.length > LATEST + 1 ? live.value.slice(0, LATEST) : live.value },
+    { key: 'more', rows: live.value.length > LATEST + 1 ? live.value.slice(LATEST) : [], isFolded: true },
+].filter(({ rows }) => rows.length > 0));
 const over = computed(() => given.value.filter(({ state }) => !LIVE.includes(state)));
+
+watch(list.data, (answer) => { if (answer) emit('held', live.value.length); }, { immediate: true });
 
 const dialog = useDialog(() => { list.load(); emit('changed'); });
 
@@ -67,8 +78,11 @@ const assign = () => ({
     }),
 });
 
+const named = (one) => inLocale(one, 'title', locale.value) ?? word('nameWithheld');
 const takeBack = (one) => ({
     title: word('takeBack'),
+    about: named(one),
+    note: inLocale(one.kind_label, 'name', locale.value),
     body: word('takeBackBody'),
     action: word('takeBack'),
     danger: true,
@@ -79,19 +93,28 @@ const takeBack = (one) => ({
 </script>
 
 <template>
-  <PageSection :title="word('title')" :subtitle="open ? word('subtitle') : null">
-    <template v-if="open && meta && (kinds.length > 0 || pages.length > 0)" #actions>
-      <UiButton variant="secondary" @click="dialog.ask(assign)">{{ word('act') }}</UiButton>
+  <Tile :title="word('title')" :wide="wide" :tall="tall">
+    <template v-if="open && meta && (kinds.length > 0 || pages.length > 0)" #acts>
+      <UiButton size="sm" variant="secondary" @click="dialog.ask(assign)">{{ word('act') }}</UiButton>
     </template>
+    <p v-if="open" class="says">{{ word('subtitle') }}</p>
     <ResourceState :resource="list" :rows="2">
-      <NothingYet v-if="live.length === 0" :text="word(open ? 'none' : 'noneStands')" />
-      <AssignedRows v-else :given="live">
-        <template #acts="{ given: one }">
-          <UiButton v-if="open" size="sm" variant="ghost" @click="dialog.ask(() => takeBack(one))">{{ word('takeBack') }}</UiButton>
-        </template>
-      </AssignedRows>
+      <NothingYet v-if="live.length === 0" stays :text="word(open ? 'none' : 'noneStands')" />
+      <template v-for="part in parts" v-else :key="part.key">
+        <component :is="part.isFolded ? FoldedPart : 'div'" v-bind="part.isFolded ? { label: tn('legal.adviser.assign.more', part.rows.length) } : {}">
+          <AssignedRows :given="part.rows" :among="live">
+            <template v-if="open" #acts="{ given: one }">
+              <UiButton size="sm" variant="ghost" :aria-label="calledBy(word('takeBack'), named(one))" @click="dialog.ask(() => takeBack(one))">{{ word('takeBack') }}</UiButton>
+            </template>
+          </AssignedRows>
+        </component>
+      </template>
       <FoldedPart v-if="over.length > 0" :label="tn('legal.adviser.assign.over', over.length)"><AssignedRows :given="over" /></FoldedPart>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
-  </PageSection>
+  </Tile>
 </template>
+
+<style scoped>
+.says { max-width: 46rem; margin: 0 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+</style>

@@ -3,7 +3,7 @@
 Every drawing of the product, the question it answers and what it takes. They are one family in three folders of
 `backend/resources/js/components/`:
 
-- **`charts/`** has a frame: a finding for a title, an axis, a key, a table by a button, and the states loading, empty and wrong. It stands on a page.
+- **`charts/`** has a frame: a name, an axis, a key, a table by a button, and the states loading, empty and wrong. It stands on a page.
 - **`marks/`** has none: it stands inside a piece or a block of colour that has its own words, and takes the ink of what it stands on.
 - **`current/`** is the water: what came in, what left on the way and what is left, and bodies in it.
 
@@ -82,11 +82,13 @@ A hue is a matter, and the same on every page. What a page hands over is the nam
          :records="{ name: 'sales.orders' }" :state="state" :again="reload" />
 ```
 
-- **Words**: `title` (the finding, else the name), `period`, `notes` (sentences under it), `partly` (what is not known in it),
+- **Words**: `title` (what is drawn; a finding is a sentence of the page or of `notes`), `period`, `notes` (sentences under it), `partly` (what is not known in it),
   `label` (for whoever cannot see it, where there is no title), `level` of the heading. A drawing in a tile that has its own
   heading takes `label` and no `title`.
 - **Figures**: `currency` and `decimals` make money; `kind` `number` or `percent` otherwise; `write(value)` where a page writes its own way.
 - **States**: `state` `ready`, `loading`, `empty`, `wrong`, with `words` for the last two and `again` to ask once more.
+  An empty one tall enough says its sentence over an outline of its own shape; a small one says it alone.
+- **Said once**: `:says-end="false"` on `Course` and `ForecastChart` where the page already leads with the figure at the end.
 - **Ways on**: `records` for all of it; `to` on an item for its own. An address the reader may not open is not drawn as a link.
 - **Table**: always there for a screen reader and by a button for everybody. `table: { head, rows: [{ key, cells }] }` where the page has a better one.
 - **Chosen**: `v-model:at` holds the period or thing that is chosen. Pointer, finger and arrow keys move it, Home and End go to the
@@ -203,11 +205,21 @@ Pointer, finger and arrow keys move over it, Enter opens. `v-model:near` ties a 
 - Nothing is dimmed before somebody points.
 - `Posts` takes `ends` where a long row of days names its first, its last and some between them.
 
+- **An axis is written round**: 100K and not 100.0K (`asStep` of `charts/scale.js`). The figure over a mark keeps its place after the point.
+- What steps back while something is pointed at is the mark. Its name and its count go to the third ink and stay readable.
+
 ### At the edges
 
 Every drawing stands in the gallery with nothing but noughts, one value, all alike, a giant beside dwarfs, less than nothing, missing months, sixty
 places, names of forty letters in both languages, and money of three places. A name is never cut: it turns, or it stands where it has room, or it
 is told by pointing and read out. A figure that would touch its neighbour gives way to the one that is larger or chosen.
+
+- Nothing but noughts is a low field with one 0: there is no height to compare.
+- One period alone in a line has a stem to nought and its own tag. A forecast has the tag of its end in outline.
+- Parts beside each other that would be thinner than 6 px are strokes at their height, one over the other in the place of their period.
+- A part nobody knows is hatched beside its neighbours, and lies as a hatched cap on a pile.
+- In a hand the names of a `HeatGrid` stand over their rows, and long names of columns turn.
+- `ProgressBar` with `null` is hatched along all of its way and reads out no figure.
 
 `ChartFrame` alone holds a drawing the kit does not have; `Plot` in it gives the axis, the names below and the figure over the chosen place.
 

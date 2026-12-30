@@ -201,3 +201,45 @@ test('what is mirrored for a page read from the right leaves a field over time a
     assert.ok(rules.length > 0);
     rules.forEach((rule) => assert.match(rule, /:not\(\[dir='ltr'\]\)/));
 });
+
+test('a forecast says at its end where it may come to, in outline, and one figure alone stands on nought and says itself', async () => {
+    const steps = months.slice(0, 2), lines = [{ key: 'x', name: 'Sales', values: ['120400', '98000'] }], ahead = [{ key: 'n', name: 'May 2026', short: 'May', low: '80000', middle: '110000', high: '140000' }];
+    const page = await show(await part('Course'), { steps, lines, ahead, label: 'Sales' });
+    const [end, ...others] = page.marks('course__end').filter(({ props }) => props.class.includes('is-ahead'));
+    assert.equal(others.length, 0);
+    assert.match(end.text(), /110\.0K/);
+    page.close();
+    const without = await show(await part('Course'), { steps, lines, ahead, saysEnd: false, label: 'Sales' });
+    assert.equal(without.marks('course__end').length, 0, 'a page that leads with that figure would say it twice');
+    without.close();
+    const one = await show(await part('Course'), { steps: months.slice(0, 1), lines: [{ key: 'x', name: 'Sales', values: ['120400'] }], label: 'Sales' });
+    assert.equal(one.marks('course__stem').length, 1);
+    assert.match(one.marks('is-only').map((end) => end.text()).join(), /120\.4K/);
+    one.close();
+});
+
+test('a part without a figure is hatched where parts stand beside each other, and lies over the pile where they stand on each other', async () => {
+    const parts = [{ key: 'a', name: 'Rosalie', values }, { key: 'b', name: 'Marsa', values: ['1', '2', '3', '4'] }];
+    for (const [add, gap] of [[false, 'pile__gap'], [true, 'pile__open']]) {
+        const page = await show(await part('Stacks'), { steps: months, parts, add, label: 'Sales' });
+        assert.equal(page.marks(gap).length, 1);
+        page.close();
+    }
+});
+
+test('a drawing with nothing in it says so over the outline of what will stand there, and a small one says it alone', async () => {
+    const frame = await part('ChartFrame');
+    const large = await show(frame, { state: 'empty', words: 'With the first invoice', height: 240, label: 'Sales' });
+    assert.match(large.plain(), /With the first invoice/);
+    assert.equal(large.marks('is-outline')[0]?.props['aria-hidden'], 'true');
+    large.close();
+    const small = await show(frame, { state: 'empty', height: 90, label: 'Sales' });
+    assert.equal(small.marks('is-outline').length, 0);
+    small.close();
+});
+
+test('a course of nothing but noughts is a low one, and says its nought', async () => {
+    const tall = async (list) => { const page = await show(await part('Columns'), { items: list, height: 260, label: 'Sales' }); const size = page.marks('plot')[0].style.blockSize; page.close(); return size; };
+    assert.equal(await tall(months.map((month) => ({ ...month, value: '0.000' }))), '132px');
+    assert.equal(await tall(items), '260px');
+});

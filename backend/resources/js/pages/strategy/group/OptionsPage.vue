@@ -1,29 +1,38 @@
 <script setup>
-/* What a company would use capital for: each with what it takes and how far it came. Written here, decided on its own page. */
+/*
+ * What a company would put money into. Its uses stand under one another on the scale of their currency, and beside them the one that wants an answer
+ * now with what it takes and brings. The state they are narrowed to is chosen in the bar; one is written here and decided on its own page.
+ */
 import { computed } from 'vue';
-import CenterRegion from '../../../components/strategy/CenterRegion.vue';
-import FilterBar from '../../../components/legal/FilterBar.vue';
+import AskedFor from '../../../components/strategy/group/AskedFor.vue';
+import BarField from '../../../components/frame/BarField.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingHere from '../../../components/strategy/NothingHere.vue';
-import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import OptionRows from '../../../components/strategy/group/OptionRows.vue';
+import OptionWaits from '../../../components/strategy/group/OptionWaits.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TablePager from '../../../components/TablePager.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
-import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { OPTION_STATES, optionAt } from '../../../lib/strategy/group.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useCapitalForms } from '../../../composables/useCapitalForms.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useRouter } from 'vue-router';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const { t } = useI18n();
 const auth = useAuthStore();
 const router = useRouter();
+const opens = useOpenable();
+const BESIDE_OTHERS = '/strategy/portfolio/capital';
 const word = (key) => t(`strategy.group.options.${key}`);
 const list = useStrategyList((ask, params) => ask('/capital-options', params), ['state'], { opens: { state: 'all' } });
+const writes = computed(() => auth.can('strategy.prepare'));
 const forms = useCapitalForms((answer) => router.push(optionAt(answer.data)));
 const states = computed(() => [...OPTION_STATES.map((value) => ({ value: value === 'open' ? '' : value, label: t(`strategy.group.states.${value}`) })), { value: 'all', label: t('strategy.parts.region.everything') }]);
 </script>
@@ -31,20 +40,19 @@ const states = computed(() => [...OPTION_STATES.map((value) => ({ value: value =
 <template>
   <StrategyPage :title="t('strategy.group.pages.capitalOptions')" :subtitle="word('subtitle')">
     <template #actions>
-      <OpenableLink class="way" to="/strategy/portfolio/capital">{{ word('toGroup') }}</OpenableLink>
-      <UiButton v-if="auth.can('strategy.prepare')" variant="primary" :loading="forms.dialog.opening.value !== null" @click="forms.write()">{{ word('new') }}</UiButton>
+      <UiButton v-if="opens(BESIDE_OTHERS)" :to="BESIDE_OTHERS">{{ word('toGroup') }}</UiButton>
+      <UiButton v-if="writes" :variant="list.rows.value.length > 0 ? 'secondary' : 'primary'" :loading="forms.dialog.opening.value !== null" @click="forms.write()">{{ word('new') }}</UiButton>
     </template>
-    <CenterRegion framed quiet :title="word('title')" :resource="list.resource">
-      <FilterBar class="filters"><UiField :label="word('state')" for-id="options-state"><UiSelect id="options-state" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField></FilterBar>
-      <OptionRows v-if="list.rows.value.length > 0" :options="list.rows.value" />
+    <BarField :label="word('state')"><UiSelect id="options-state" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></BarField>
+    <ResourceState :resource="list.resource" :rows="6">
+      <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed ?? {}" form="step" :wide="8" :rows="[420, 0]" @retry="again" /></template>
+      <Gripping v-if="list.rows.value.length > 0" form="step" beside-first fills :wide="8" :rows="[380, 0]">
+        <template #lead="{ grips }"><Tile rank="lead" :title="word('need')" :wide="12" :grips="grips"><AskedFor :options="list.rows.value" /></Tile></template>
+        <template #beside="{ grips }"><OptionWaits :options="list.rows.value" :is-yours="writes" :grips="grips" /></template>
+      </Gripping>
       <NothingHere v-else :list="list" :none="word('none')" :none-so="word('noneFound')" :opens-with="t('strategy.group.states.open')" />
-      <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
-    </CenterRegion>
+    </ResourceState>
+    <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
     <LegalDialog :dialog="forms.dialog" />
   </StrategyPage>
 </template>
-
-<style scoped>
-.filters { padding: var(--space-4) var(--space-4); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-</style>

@@ -161,6 +161,14 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 .state__acts { display: contents; }
 .stateblock:not(.state--line, .state--loading, .state--whole) > .state__acts > :deep(*) { grid-column: 2; }
 
+/* In a piece as narrow as a hand the drawing stands over its words: beside them they would have a word a line. */
+@container (max-width: 340px) {
+    .stateblock:not(.state--line, .state--loading, .state--whole, .state--page) { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); padding-inline: 0; }
+    .stateblock:not(.state--line, .state--loading, .state--whole, .state--page) > * { grid-column: 1; }
+    .stateblock:not(.state--line, .state--loading, .state--whole, .state--page) > .state__icon { grid-row: auto; inline-size: 144px; justify-self: start; }
+    .stateblock:not(.state--line, .state--loading, .state--whole, .state--page) > .state__acts > :deep(*) { grid-column: 1; }
+}
+
 /*
  * All the page has to show: the sentence, the drawing beside it as wide as half of it, what begins it, and at the foot the outline of what
  * will stand here. It leads the page, so its ground is the ground of a lead; on a panel that is there already it takes none.
