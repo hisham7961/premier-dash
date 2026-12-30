@@ -558,10 +558,18 @@ class AnalysisTotals extends StatelessWidget {
   final AnalysisResult result;
 
   @override
-  Widget build(BuildContext context) => _Figures(result, [
-    for (final id in result.metrics)
-      if (result.totals[id] case final metric?) (id, metric),
-  ]);
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: [
+      // Of every row there is, and not of those that stand over it.
+      Text(Strings.of(context)('kit.whole'), style: context.type.titleSmall),
+      _Figures(result, [
+        for (final id in result.metrics)
+          if (result.totals[id] case final metric?) (id, metric),
+      ]),
+    ],
+  );
 }
 
 /// What the answer holds under: the window, the currency, the tax presentation, how many
