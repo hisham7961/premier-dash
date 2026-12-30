@@ -48,6 +48,8 @@ the markets looked at stand once under it by name.
 asks four addresses (record, comparison, suggestions, and the forms' choices); its first window says in words how many places have rules on file, which
 wants to be drawn a place beside a place, with what is not known said once; `ComparisonTable`, `WhatFollows`, `RulesOnFile` and `FindingForm` are in the shape of before.
 
-**Handed over:** RUN 52742405369 holds `product-recalls`, `product-recall`, `product-reports` and `product-report`; nobody has read its words yet. Those of
+**Handed over:** RUN 52747019326 holds `cross-border`, `crossing-class`, `crossing-document` (52746567722 holds the same with a way that did not load: not to be read). RUN 52742405369 holds
+`product-recalls`, `product-recall`, `product-reports` and `product-report`: fetched as `legal-639df078`, its words are not worked through. Look first at the fields
+gone from the form of a report (batch, who was harmed, name, contact), at the letter to an authority and the correction that were not sent any more. Those of
 52737398057 (`product-file`, `product-parties`, `product`), 52733210950 (`product`) and 52731719640 (`products`) are worked through; the reasons stand in
 `coverage/known/legal.dl4.json`.
