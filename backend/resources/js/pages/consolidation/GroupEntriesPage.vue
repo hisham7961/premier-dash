@@ -58,7 +58,7 @@ const pageOf = (entry) => ({ name: 'consolidation.entry', params: { group: id.va
 </script>
 
 <template>
-  <GroupPage :subtitle="word('subtitle')">
+  <GroupPage :purpose="word('subtitle')">
     <template #actions>
       <UiButton v-if="reads && prepares && waitsFor.length === 0" size="sm" variant="primary" :loading="dialog.opening.value === 'entries'" @click="draftEntry">{{ t('consolidation.drafting.new.entries') }}</UiButton>
     </template>
@@ -96,7 +96,7 @@ const pageOf = (entry) => ({ name: 'consolidation.entry', params: { group: id.va
             <template v-if="meta.last_page > 1" #foot><TablePager :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" /></template>
           </ListAndReading>
         </template>
-        <NothingYet v-else-if="waitsFor.length === 0 || !prepares" :text="word('none')" />
+        <NothingYet v-else-if="waitsFor.length === 0 || !prepares" :text="word('none')" :means="word('whatItWouldBe')" />
       </ResourceState>
     </template>
     <LegalDialog :dialog="dialog" />

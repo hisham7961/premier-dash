@@ -112,7 +112,7 @@ const ofOurs = computed(() => (Number(shared.value[0].value) / (Number(shared.va
 </template>
 
 <style scoped>
-.settled__dots { margin-block: auto; }
+.settled__dots { margin-block: auto; padding-block: var(--space-2); }
 .settled { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .settled__way { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-block-size: 40px; padding-inline: var(--space-4) var(--space-3); border-radius: var(--corner-pill); background: var(--control); color: inherit; font-weight: var(--weight-word); text-decoration: none; }
 a.settled__way:hover { text-decoration: underline; text-underline-offset: 4px; }

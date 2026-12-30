@@ -95,7 +95,6 @@ async function signOut() {
     </div>
 
     <div class="bar__pages"><slot /></div>
-    <div id="bar-about" class="bar__about" />
   </header>
 </template>
 
@@ -141,12 +140,8 @@ async function signOut() {
 .bar__find kbd { margin-inline-start: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--corner-pill); background: var(--up); color: var(--text-3); font: inherit; font-size: var(--type-0); line-height: var(--leading-body); }
 
 /* The pages that belong together, under the name of the one being read. */
-/* The row of the pages, with the mark of what this one is there for at its end. Where there is no row the mark follows the name. */
-.bar__pages { order: 2; flex: 1 1 calc(100% - 56px); min-width: 0; }
-.bar__about { order: 3; flex: none; align-self: flex-start; }
-.bar__about:not(:has(*)) { display: none; }
+.bar__pages { flex: 1 1 100%; min-width: 0; }
 .bar__pages:not(:has(a, button)) { display: none; }
-.bar:not(:has(.bar__pages :is(a, button))) .bar__about { order: 0; }
 
 .who { display: grid; padding: var(--space-2) var(--space-3) var(--space-3); }
 .who__name { font-weight: 500; font-size: var(--type-2); overflow-wrap: anywhere; }

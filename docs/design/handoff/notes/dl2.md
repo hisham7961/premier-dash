@@ -31,7 +31,11 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 ## What the first proof (run 52523626131, seven pages) left open
 - Reasons written in `docs/design/coverage/known/legal.dl2.json` for rule, source, sources (what I could stand behind).
 - Settled since: `legal.jurisdictions` (a place without a signature says so wherever another one has it), `legal.rule`, `legal.controls`, `legal.technology`, `legal.scenarioCompare`, `legal.controls.module` as it stood before. Reasons in `known/legal.dl2.json`.
-- NOT settled: `legal.jurisdiction`, `legal.rules`, `legal.change` (the tour no longer sends the accept and reject of recommendation 6 on change 2; by hand the dialog opens and the page's test opens both). They are in part `legal-b2794a8f` of run 52625026097, which had not run when this was written.
+- Settled: runs 52638304280 (controls and technology: module, record, requirement) and 52625026097 part `legal-b2794a8f` (jurisdiction, rules, change, sources). Every line of theirs has a reason; the dialogs were opened by hand. Put back: a place with no law of its own names the places whose law reaches into it (`law/LawAround.vue`).
+- Run 52652143387 (simulator, scenario, governance): reasons written, but for the windows `/legal/simulator/11?run=14` and `/legal/simulator/3?run=15`: the tour makes the runs itself, so these numbers name none in the second world and the page rightly says it does not exist. They want a second look with the numbers of that world.
+- Whole.md of `frame`: three hits of the centre's magnifier, not this piece.
+- `prove.mjs --compare` did not come to its end here within ten minutes; the lines were held against the patterns with a small script instead.
+- `proof.sh` reads its SECOND word alone: several specifications go into one pair of quotes, with a space between.
 - To read a proof again in this tree: `PROOF_HOME` wants `after-dl2`; a folder of links (`after-dl2` to `after-design`, the rest to their own names) does it.
 - faults: contrast of the centre's name in `SideNav.vue` (frame, not this piece); the count of ready rules and the cut word in the table of places were mended after that run.
 

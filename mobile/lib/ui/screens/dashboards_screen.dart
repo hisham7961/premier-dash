@@ -150,7 +150,7 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
       ),
       body: AsyncView<_Opening>(
         key: _view,
-        skeleton: const LeadShape(),
+        skeleton: const PageShape(hasDrawing: true),
         load: _load,
         builder: (context, opening, state) => _Page(
           opening: opening,
@@ -364,7 +364,7 @@ class _Page extends StatelessWidget {
                       ),
                   kind: _kindOf(one.answer!, id, one.figure(id)),
                   isPreviousShown: true,
-                  block: figures.isEmpty ? (hues) => hues.azure : null,
+                  block: figures.isEmpty ? _hueOf(id) : null,
                 ),
               ),
             );
@@ -944,3 +944,14 @@ class WidgetCard extends StatelessWidget {
     );
   }
 }
+
+/// The hue of the matter a figure is of: what was taken in, what is owed, and else what was sold and earned.
+HueStep Function(Spectrum hues) _hueOf(String id) => switch (id) {
+  final one when one.contains('collected') || one.contains('collection') => (hues) => hues.azure,
+  final one
+      when one.contains('outstanding') || one.contains('overdue') || one.contains('receivable') =>
+    (hues) => hues.coral,
+  final one when one.contains('stock') || one.contains('inventory') => (hues) => hues.amber,
+  final one when one.contains('customer') => (hues) => hues.orchid,
+  _ => (hues) => hues.violet,
+};

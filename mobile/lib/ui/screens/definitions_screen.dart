@@ -49,7 +49,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
       appBar: HeadBar(title: ScreenTitle(Strings.of(context)('definitions.title'))),
       body: AsyncView<DefinitionsAnswer>(
         key: _view,
-        skeleton: const LeadShape(),
+        skeleton: const PageShape(),
         load: widget.auth.analytics.definitionCatalogue,
         builder: (context, answer, state) => _page(context, answer),
       ),
@@ -96,42 +96,95 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
               ),
             ),
           ),
-          Tile(
-            child: matching.isEmpty
-                ? Blank(
-                    title: strings('definitions.noMatch'),
-                    body: _query.isEmpty ? null : strings('definitions.noMatchBody'),
-                    sign: Signs.search,
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final one in matching)
-                        FoldRow(
-                          key: ValueKey(one.key),
-                          name: one.titleIn(locale),
-                          within: (context) => Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // The same body the hint sheet shows beside the figure itself, so the index and the sheet
-                              // cannot explain one figure in two ways.
-                              MetricDefinitionBody(definition: one, locale: locale),
-                              // What an export's column or an answer of the interface calls it.
-                              Text(
-                                one.key,
-                                textDirection: TextDirection.ltr,
-                                style: context.type.bodySmall?.copyWith(
-                                  color: context.shades.text3,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-          ),
+          if (matching.isEmpty)
+            Tile(
+              child: Blank(
+                title: strings('definitions.noMatch'),
+                body: _query.isEmpty ? null : strings('definitions.noMatchBody'),
+                sign: Signs.search,
+              ),
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                for (final matter in _Matter.values)
+                  if ([
+                        for (final one in matching)
+                          if (_Matter.of(one.key) == matter) one,
+                      ]
+                      case final within when within.isNotEmpty)
+                    Tile(
+                      title: matter.words == null ? null : strings(matter.words!),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [for (final one in within) _entry(one, locale)],
+                      ),
+                    ),
+              ],
+            ),
         ]),
       ],
     );
   }
+
+  Widget _entry(KpiDefinition one, String locale) => FoldRow(
+    key: ValueKey(one.key),
+    name: one.titleIn(locale),
+    within: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The same body the hint sheet shows beside the figure itself, so the index and the sheet
+        // cannot explain one figure in two ways.
+        MetricDefinitionBody(definition: one, locale: locale),
+        // What an export's column or an answer of the interface calls it.
+        Text(
+          one.key,
+          textDirection: TextDirection.ltr,
+          style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+        ),
+      ],
+    ),
+  );
+}
+
+/// What a figure is about, in the words of the centre that shows it. One the app does not know stands
+/// at the end without a name over it, and is never left out.
+enum _Matter {
+  sales('nav.sales', {
+    'confirmed_orders',
+    'order_count',
+    'average_order_value',
+    'net_invoiced_sales',
+    'credit_notes',
+  }),
+  customers('nav.customers', {'active_customers', 'new_vs_returning'}),
+  finance('nav.finance', {
+    'ledger_revenue',
+    'cost_of_sales',
+    'gross_profit',
+    'gross_margin_percent',
+    'operating_expenses',
+    'unclassified_expenses',
+    'operating_profit',
+    'net_profit',
+  }),
+  position('dashboard.position', {
+    'collections',
+    'receivables',
+    'receivables_ageing',
+    'payables',
+    'cash_position',
+  }),
+  stock('nav.stock', {'stock_value', 'estimated_stock_value'}),
+  others(null, {});
+
+  const _Matter(this.words, this.keys);
+
+  final String? words;
+  final Set<String> keys;
+
+  static _Matter of(String key) =>
+      values.firstWhere((one) => one.keys.contains(key), orElse: () => others);
 }

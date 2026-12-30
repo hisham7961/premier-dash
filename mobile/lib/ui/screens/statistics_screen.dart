@@ -109,7 +109,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
         body: AsyncView<StatisticsCentre>(
           key: _view,
-          skeleton: const LeadShape(),
+          skeleton: const PageShape(hasDrawing: true),
           load: () => widget.auth.intelligence.centre(widget.filters.analyticsQuery),
           builder: (context, centre, state) {
             final sections = centre.sections.where((one) => one.panels.isNotEmpty).toList();
@@ -430,7 +430,7 @@ class _PanelScreenState extends State<PanelScreen> {
         body: AsyncView<AnalysisResult>(
           key: _view,
           also: () => (_direction, _limit),
-          skeleton: const LeadShape(),
+          skeleton: const PageShape(hasDrawing: true),
           load: () => widget.auth.intelligence.panel(widget.panel.id, _query),
           builder: (context, result, state) {
             final leads = AnalysisLead.isFor(result);

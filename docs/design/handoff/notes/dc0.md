@@ -89,8 +89,8 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 
 ## After the last look
 
-- What a page is for stands behind one mark at the end of the row of its pages: `PageHeader` hands `subtitle` to `frame/PageAbout`, which puts itself into `#bar-about`
-  of `TopBar`. A record keeps its line. `usePageLine` gives `now` (what holds on this page now, a line) and `usual` (behind the mark).
+- What a page is for stands behind one mark at the end of the row of its pages: `PageHeader` hands `subtitle` to `frame/PageAbout`, which puts itself into `#bar-purpose`
+  of the shell, where `purpose` goes too. A record keeps its line. `usePageLine` gives `now` (what holds on this page now, a line) and `usual` (behind the mark).
 - `reports`: a remark stands under its row (`under` of `DataTable`), a sentence that holds for several lines of a statement once at its foot with a number
   (`StatementTable`), and the reports that cannot be answered are named apart (`lib/reportShelf.js`).
 - `AnalysisView` is given the title over it as `under` and says only the currency where the title names the figure.

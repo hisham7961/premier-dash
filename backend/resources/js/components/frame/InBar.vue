@@ -1,6 +1,7 @@
 <script setup>
 /*
- * What a page puts into the command bar: its name, whose figures they are and over which days, and the state of them.
+ * What a page puts into the command bar: its name, whose figures they are and over which days, the state of them, and at the end
+ * of the row of its pages what it is there for.
  *
  *     <InBar place="scope"><ScopePill /></InBar>
  *
@@ -10,7 +11,7 @@ import { computed } from 'vue';
 import { useNarrow } from '../../composables/useNarrow.js';
 
 const props = defineProps({
-    place: { type: String, required: true }, // name | scope | state
+    place: { type: String, required: true }, // name | scope | state | purpose
 });
 
 const narrow = useNarrow();

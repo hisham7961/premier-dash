@@ -17,9 +17,9 @@ const id = useId();
 </script>
 
 <template>
-  <InBar place="about">
+  <InBar place="purpose">
     <span class="about">
-      <DropMenu look="round" :label="t('nav.about')" :described-by="id">
+      <DropMenu look="round" :label="t('nav.purpose')" :described-by="id">
         <template #opener><UiIcon name="info" :size="18" /></template>
         <span class="about__says">{{ isolateFigures(says) }}</span>
       </DropMenu>
