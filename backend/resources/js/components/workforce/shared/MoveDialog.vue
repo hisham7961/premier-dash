@@ -58,7 +58,7 @@ const fields = computed(() => {
     const stands = [one.value?.reviews, one.value?.manages, one.value?.leads].some((list) => list?.length > 0) || one.value?.to_review > 0;
     const hands = [
         ...(one.value?.in_hand > 0 ? [choice('successor', others.value, { required: true, wide: true, hint: word('successorHint') })] : []),
-        ...(stands ? [choice('heir', employees.value, { required: needsAnHeir.value && !isEmployee(values.value.successor), wide: true, hint: word('heirHint') })] : []),
+        ...(stands ? [choice('heir', employees.value, { required: needsAnHeir.value && !isEmployee(values.value.successor), wide: true, hint: word('heirHint'), ...(isEmployee(values.value.successor) ? { placeholder: word('heirUsual') } : {}) })] : []),
         ...(one.value?.open_orders > 0 ? [{ key: 'done', type: 'long', label: word('field.done'), hint: word('doneHint'), required: true }] : []),
     ];
 

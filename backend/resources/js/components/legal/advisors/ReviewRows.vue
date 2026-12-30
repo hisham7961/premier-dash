@@ -26,6 +26,7 @@ const day = (value) => formatDate(value, locale.value);
 
 const rows = computed(() => props.reviews.map((review) => ({
     key: review.id,
+    id: `review-${review.id}`,
     of: review,
     name: recordName(review.subject, { t, locale: locale.value }),
     to: props.own
@@ -68,7 +69,7 @@ const answered = ({ adviser, answered_at: at }) => t(props.own ? 'legal.portal.r
 .reply { margin-block-start: var(--space-2); }
 .reply p, p.reply { max-width: 46rem; margin-block-end: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .reply p { margin-block-start: 0; }
-.reply__who, p.reply__who { color: var(--text-muted); }
-.reply__text { padding-inline-start: var(--space-3); color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--border-strong); }
-.reply .reply__moved, p.reply__moved { font-weight: 500; color: var(--warning-text); }
+.reply__who, p.reply__who { color: var(--text-2); }
+.reply__text { padding-inline-start: var(--space-3); color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--edge); }
+.reply .reply__moved, p.reply__moved { font-weight: var(--weight-name); color: var(--amber-ink); }
 </style>

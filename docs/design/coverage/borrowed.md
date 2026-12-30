@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 192 | 813 | 338 |
-| A flow in bands (`flow`) | 43 | 1341 | 620 |
-| A heading that states the finding (`finding`) | 65 | 120 | 72 |
-| Any of the three | 300 | 1607 of 3496 | 675 |
+| Ruled paper (`paper`) | 192 | 815 | 343 |
+| A flow in bands (`flow`) | 43 | 1341 | 625 |
+| A heading that states the finding (`finding`) | 67 | 122 | 75 |
+| Any of the three | 302 | 1607 of 3498 | 680 |
 
 ## Where mending reaches furthest
 
@@ -18,7 +18,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (164 lines)
-- paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (105 lines)
+- paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (96 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (62 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
@@ -73,6 +73,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/enterprise/builder/PreviewResult.vue:41`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/connect/StorageOfAnAccount.vue:49`: "A reading waits for you" (1 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
+- finding, `components/legal/advisors/EngagedBeside.vue:19`: "This adviser cannot sign yet" (1 lines)
 - finding, `components/legal/closing/ClosingStanding.vue:199`: "{n} things are holding it." (1 lines)
 - finding, `components/legal/compliance/panels/ChangesPanel.vue:46`: "Changed texts nobody has read again" (4 lines)
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
@@ -124,6 +125,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:462`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
 - finding, `pages/enterprise/builder/VersionPage.vue:167`: "{n} things" (1 lines)
+- finding, `pages/legal/AdvisorsPage.vue:159`: "Accounts nobody has confirmed" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
@@ -397,13 +399,14 @@ Built of the new parts, and not finished:
 
 And 33 that wait for their redesign.
 
-## Legal and compliance (347 of 805 lines)
+## Legal and compliance (347 of 807 lines)
 
 Built of the new parts, and not finished:
 
 - `web:legal.by-country-records`: paper ×2, flow ×1; first components/legal/crossBorder/DealingLedger.vue:68
 - `web:legal.rule.write`: finding ×1, flow ×1; first pages/legal/WriteRulePage.vue:233
 - `web:legal.guardrail-policy-write`: finding ×1, flow ×1; first pages/legal/GuardrailPolicyForm.vue:234
+- `web:legal.pack`: paper ×1, finding ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.rule`: finding ×2, flow ×1; first pages/legal/RuleVersionPage.vue:160
 - `web:legal.change`: paper ×1, flow ×1; first components/legal/source/ReadWords.vue:74
 - `web:legal.taxWorking`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
@@ -442,9 +445,11 @@ Built of the new parts, and not finished:
 - `web:legal.transfer-pricing`: finding ×1, paper ×1, flow ×1; first pages/legal/PricingFilesPage.vue:66
 - `web:legal.entities-compared`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.treaties`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.engagements`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.filing.reports`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.filing.adjustments`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.filing.connections`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.engagement`: paper ×2, finding ×1, flow ×1; first components/legal/advisors/ActivityList.vue:54
 - `web:legal.entity-file`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.entity-day`: paper ×1, flow ×1; first pages/legal/EntityDayPage.vue:272
 - `web:legal.entity-access`: flow ×1; first components/ui/FirstShape.vue:43
@@ -460,6 +465,7 @@ Built of the new parts, and not finished:
 - `web:legal.scenario`: finding ×1, flow ×1; first pages/legal/ScenarioPage.vue:226
 - `web:legal.document`: paper ×4, flow ×1; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.product`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.advisor`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.data-room`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.controls.record`: paper ×2, flow ×1; first components/legal/compliance/NoticeList.vue:126
 - `web:legal.controls.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:245
@@ -499,6 +505,7 @@ Built of the new parts, and not finished:
 - `web:legal.products`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.industries`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.cross-border`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:legal.advisors`: finding ×1, paper ×1, flow ×1; first pages/legal/AdvisorsPage.vue:159
 - `web:legal.data-rooms`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.filings`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:legal.overview`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
@@ -548,7 +555,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 201 that wait for their redesign.
+And 196 that wait for their redesign.
 
 ## Strategy (187 of 289 lines)
 

@@ -111,7 +111,7 @@ export default {
             department_id: 'Department', manager: 'Manager', reviewer: 'Reviewer', responsible: 'Person who answers for it', reason: 'Reason', title: 'Title', level: 'Level',
             leads: 'Leads the department {name}', office_id: 'Company', successor: 'Who takes over its work', heir: 'Who takes its place', done: 'What is done so far',
         },
-        reasonHint: 'It stands in the history with your name.', levelHint: 'How far it may go by itself.', successorHint: 'An employee or a colleague.', heirHint: 'The employee who reviews, manages and leads from now on what this one did.', doneHint: 'Whoever takes over reads this first.',
+        reasonHint: 'It stands in the history with your name.', levelHint: 'How far it may go by itself.', successorHint: 'An employee or a colleague.', heirHint: 'The employee who reviews, manages and leads from now on what this one did.', heirUsual: 'Whoever takes over its work', doneHint: 'Whoever takes over reads this first.',
         changes: 'What this changes', was: 'was', becomes: 'becomes', none: 'None', aDesk: 'A desk', nothing: 'Nothing else changes.', closedWork: 'Work that is not open to you',
         inHand: { one: '{n} piece of work is in hand or to be reviewed and goes to whoever you name.', other: '{n} pieces of work are in hand or to be reviewed and go to whoever you name.' },
         approval: 'It takes an approval before it holds.', notYours: 'You can look, and somebody with the permission does it.',

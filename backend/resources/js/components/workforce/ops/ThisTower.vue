@@ -40,10 +40,12 @@ const counts = computed(() => now.value.counts);
 const wrong = computed(() => { const all = wrongIn(counts.value), others = all.filter(({ key }) => key !== 'work.stuck'); return others.length > 0 ? others : all; });
 /** While the clock stands no number of what is wrong can be trusted, so that is said before any of them. */
 const stands = computed(() => clockStands(now.value.clock, t, locale.value));
+/** Words that follow a number elsewhere stand here alone over it, as a name. */
+const asName = (words) => words.charAt(0).toUpperCase() + words.slice(1);
 const count = (n) => ({ metric: { value: n, state: 'ok' }, kind: 'count' });
 /** What it is of, over its number: "approvals for you", bent as the number asks. */
-const yours = computed(() => waitsForYou(counts.value).map(({ key, count: n }) => ({ key, n, kind: tn(`workforce.ops.counts.said.${key}`, n), figure: count(n), to: listOf(key) })));
-const facts = computed(() => (counts.value.employees ? ['at_work', 'suspended', 'being_prepared'].filter((key, at) => at === 0 || counts.value.employees[key] > 0).map((key) => ({ key, label: t(`workforce.ops.counts.employees.${key}`), to: listOf(`employees.${key}`), ...count(counts.value.employees[key]) })) : []));
+const yours = computed(() => waitsForYou(counts.value).map(({ key, count: n }) => ({ key, n, kind: asName(tn(`workforce.ops.counts.said.${key}`, n)), figure: count(n), to: listOf(key) })));
+const facts = computed(() => (counts.value.employees ? ['at_work', 'suspended', 'being_prepared'].filter((key, at) => at === 0 || counts.value.employees[key] > 0).map((key) => ({ key, label: asName(t(`workforce.ops.counts.employees.${key}`)), to: listOf(`employees.${key}`), ...count(counts.value.employees[key]) })) : []));
 const beside = computed(() => elseNow(counts.value));
 const isNobody = computed(() => figures.value.length === 0 && staff.data.value !== null && !((counts.value.employees?.at_work ?? 0) > 0));
 /** Whatever is counted is nought, and nothing is left out of the count. */
