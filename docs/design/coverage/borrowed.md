@@ -4,20 +4,20 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 191 | 856 | 409 |
-| A flow in bands (`flow`) | 44 | 1370 | 703 |
+| Ruled paper (`paper`) | 191 | 853 | 407 |
+| A flow in bands (`flow`) | 44 | 1369 | 703 |
 | A heading that states the finding (`finding`) | 70 | 126 | 80 |
-| Any of the three | 305 | 1647 of 3564 | 781 |
+| Any of the three | 305 | 1646 of 3564 | 781 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1054 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1053 lines)
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (294 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (294 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (205 lines)
-- paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (168 lines)
+- paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (165 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (108 lines)
 - paper, `components/layout/NeedsYou.vue:109`: .needs__others li + li has a line of its own (96 lines)
 - paper, `screens/legal/paper_pieces.dart:638`: a line between one row and the next (61 lines)
@@ -89,7 +89,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
 - finding, `components/strategy/plans/ScenarioCases.vue:52`: "The last twelve months as they were and under each scenario" (18 lines)
 - flow, `components/Threads.vue:51`: a shape with edges that curve (28 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1054 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1053 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/brand.dart:69`: a shape with edges that curve (4 lines)
@@ -694,7 +694,7 @@ Built of the new parts, and not finished:
 - `web:workforce.messages.one`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.projects.item`: paper ×2, flow ×3; first components/workforce/plan/MissingPart.vue:74
 - `web:workforce.approvals.one`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
-- `web:workforce.performance.item`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
+- `web:workforce.performance.item`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.office`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.organisation`: paper ×1, flow ×1; first components/workforce/people/GapsPart.vue:39
@@ -822,7 +822,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (609 of 1416 lines)
+## Between the centers (608 of 1416 lines)
 
 Built of the new parts, and not finished:
 
@@ -921,7 +921,7 @@ Built of the new parts, and not finished:
 - `filter:TrailPage`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `panel:OfficePage`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:EmployeesPage`: paper ×3, flow ×2; first components/workforce/people/FellShort.vue:38
-- `filter:EmployeePage`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
+- `filter:EmployeePage`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:PerformancePage`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:72
 - `filter:SkillsPage`: finding ×1, flow ×1; first pages/workforce/skills/SkillsPage.vue:64
 - `filter:ComparePage@ComparePage~2`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1063,4 +1063,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 373 that wait for their redesign.
+And 372 that wait for their redesign.

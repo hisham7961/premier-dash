@@ -166,7 +166,7 @@ test('performance goes by department and tells what is missing from nought, and 
 
 test('one employee shows its goals, its months by version, and is set beside another only over work both did', async () => {
     const page = await open('/workforce/performance/12', { [`${HERE}/performance/12`]: oneOf() });
-    all(page, /Right results.*98.4?%.*99.*Short of the goal/, /Nothing was forecast in these days/, /Earlier months were counted in another way/, /What 2 runs cost is not known/, /Version 3/, /2 pieces of work are left out/, /1 month is not shown, because it counts work you may not open/);
+    all(page, /Right results.*98.4?%.*99.*Short of the goal/, /Nothing was forecast in these days/, /Version 1.*91.2%.*Counted in another way than the months after it.*Version 2.*93.7%.*Not known.*Version 3.*97.5%/, /What 2 runs cost is not known/, /Version 3/, /2 pieces of work are left out/, /1 month is not shown, because it counts work you may not open/);
     await page.fill('Beside', 'd13');
     assert.equal(askedOf(page, '/performance/12').at(-1).with, 'd13');
     page.close();
