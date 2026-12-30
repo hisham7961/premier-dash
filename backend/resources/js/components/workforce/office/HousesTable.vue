@@ -8,6 +8,7 @@ import HouseFront from '../../office/HouseFront.vue';
 import { asHouse } from '../../../lib/workforce/office.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { motionAllowed } from '../../../lib/motion.js';
+import { onceItIsSeen } from '../../../lib/firstPicture.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { onTheirBoards } from '../../../lib/workforce/plates.js';
@@ -50,6 +51,7 @@ function lay() {
 onMounted(async () => {
     if (!props.model) return;
     try {
+        await onceItIsSeen();
         const { openTable } = await import('../../../office/table.js');
         if (isGone) return;
         table = openTable(canvas.value, {

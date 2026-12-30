@@ -70,8 +70,8 @@ const usual = provideUsual(() => grid.value.flatMap((line) => (slots[`cell-${lin
             <tr v-if="line.group && line.group !== grid[at - 1]?.group"><th scope="rowgroup" class="compare__group" :colspan="things.length + 1">{{ line.group }}</th></tr>
             <tr>
               <th scope="row" class="compare__line">
-                {{ line.label }}
-                <span v-if="line.note" class="compare__note">{{ isolateFigures(line.note) }}</span>
+                <slot name="line" :line="line">{{ line.label }}
+                <span v-if="line.note" class="compare__note">{{ isolateFigures(line.note) }}</span></slot>
               </th>
               <template v-for="thing in things" :key="thing.key">
                 <td v-if="thing.says && at === 0" class="compare__says" :rowspan="grid.length" :class="{ 'is-chosen': thing.chosen }">

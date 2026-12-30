@@ -8,8 +8,8 @@ import { monthsOf } from '../../../lib/workforce/cost.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ month, first, now }` of the server. */
-    period: { type: Object, required: true },
+    /** `{ month, first, now }` of the server, or null while it is asked for: the choice has its place from the first moment. */
+    period: { type: Object, default: null },
 });
 /** The month chosen, or an empty text for the one it is now. */
 const emit = defineEmits(['choose']);
@@ -17,6 +17,7 @@ const emit = defineEmits(['choose']);
 const { t, locale } = useI18n();
 const id = useId();
 const months = computed(() => {
+    if (props.period === null) return [];
     const all = monthsOf(props.period);
     // One that somebody wrote into the address is told as well.
     return (all.includes(props.period.month) ? all : [props.period.month, ...all]).map((value) => ({ value, label: formatBucket(`${value}-01`, 'month', locale.value, { long: true }) }));
@@ -25,7 +26,7 @@ const months = computed(() => {
 
 <template>
   <UiField class="month" :label="t('workforce.cost.month')" :for-id="id">
-    <UiSelect :id="id" :model-value="period.month" :options="months" @update:model-value="(month) => emit('choose', month === period.now ? '' : month)" />
+    <UiSelect :id="id" :model-value="period?.month ?? ''" :options="months" :disabled="period === null" @update:model-value="(month) => emit('choose', month === period.now ? '' : month)" />
   </UiField>
 </template>
 

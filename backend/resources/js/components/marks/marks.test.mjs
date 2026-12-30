@@ -32,11 +32,13 @@ const MARKS = {
     Stations: { items: ['done', 'late', 'now', 'ahead', 'unknown'].map((state, key) => ({ key, state, name: `Station ${key}`, stateName: state })), label },
     Tiny: { values: ['1', null, '3', '-2'] }, Twin: { items: [{ key: 'a', name: 'January', first: '100', second: '-20', share: '−20%' }, { key: 'b', name: LONG, first: '80', second: null, share: null }], names: ['Sold', 'Profit'], label, ...KD },
     TaskArc: { items: ['right', 'wrong', 'not_run', 'none'].map((state, key) => ({ key, state, name: `Task ${key}`, stateName: state, group: key > 1 ? 'b' : 'a' })), label },
+    Twins: { sure: 'likely', size: 40, against: true },
     Units: { percent: '403.2', label: '403%' },
     NearField: { items: ['94.6', null, '0'].map((fit, key) => ({ key, name: key === 1 ? LONG : `Shop ${key}`, fit, hue: 'coral', kind: 'Direct', to: null, moved: key === 0 })), label, us: 'Us', unknown: 'Not worked out' },
     ValueCourse: { steps: [1, 2].map((n) => ({ at: Date.UTC(2026, n, 1), value: 10 - n, says: `${10 - n} KWD` })), until: Date.UTC(2026, 3, 1), label, days: ['Feb 1', 'Apr 1', 'Today'] },
     GateLine: { effect: 'held', solid: false, big: true },
     Passing: { kinds: [['in', 'teal', 3, 'whole'], ['late', 'amber', 40, 'late'], ['cut', 'coral', 0, 'cut']].map(([key, hue, count, look]) => ({ key, hue, count, look })) },
+    Strokes: { parts: [['in', 'teal', 184250, '184,250', 'full'], ['rest', 'teal', 3, null, 'open'], ['out', 'coral', 1, '1', 'empty']].map(([key, hue, n, figure, look]) => ({ key, name: key === 'in' ? LONG : key, hue, n, figure, look })), beside: [{ key: 'gone', name: 'Gone', figure: '2' }], eachSays: (n) => `About ${n}` },
     Fan: { ends: [{ key: 'orders', name: LONG }, { key: 'lots', name: 'stock.lots', isCode: true }], hue: 'teal', look: 'waits' },
     HeldMark: { look: 'ahead' }, DoorMark: { state: 'on', isDouble: true }, OpenRing: { open: 18 }, StandMark: { code: 'fresh' }, VisitMark: { look: 'held' }, Seal: { held: 3, begun: 1, of: 8, label },
 };

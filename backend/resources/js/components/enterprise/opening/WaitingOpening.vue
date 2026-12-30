@@ -5,10 +5,18 @@
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import Gripping from '../../layout/Gripping.vue';
+import InBar from '../../frame/InBar.vue';
 import Tile from '../../layout/Tile.vue';
+import { useFillsDown } from '../../../composables/useFillsDown.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ pair: Boolean });
+defineProps({
+    pair: Boolean,
+    /** The state of the answer will stand in the command bar: its place there is kept as well. */
+    state: Boolean,
+});
+const host = ref(null);
+useFillsDown(host);
 const PATIENCE = 6000;
 const { t } = useI18n();
 const isSlow = ref(false);
@@ -18,7 +26,8 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-  <div class="waiting">
+  <div ref="host" class="waiting">
+    <InBar v-if="state" place="state" coming />
     <p class="sr-only">{{ t('states.loading') }}</p>
     <Gripping form="step" :class="{ 'waiting--pair': pair }" :wide="7" :rows="[216, 196]" aria-hidden="true">
       <template #lead="{ grips }"><Tile rank="lead" title="" :wide="12" :grips="grips" loading class="waiting__lead" /></template>

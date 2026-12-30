@@ -9,6 +9,7 @@
 import { computed, onScopeDispose } from 'vue';
 import CenterFrame from '../../components/center/CenterFrame.vue';
 import ClosedCenter from '../../components/center/ClosedCenter.vue';
+import InBar from '../../components/frame/InBar.vue';
 import PageBody from '../../components/PageBody.vue';
 import SavedViews from '../../components/strategy/SavedViews.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -32,6 +33,8 @@ const isOpenNow = computed(() => store.state === 'ready' && store.company !== nu
 const ask = computed(() => (isOpenNow.value ? (params, signal) => api.search(store.company.id, params, signal) : null));
 
 const isAboutCompanies = computed(() => page.value !== null && page.value.of !== 'center');
+/** A record says under its name what it is; what a list is there for stands behind a mark of its own in the bar. */
+const isRecord = computed(() => page.value?.to?.includes(':') === true);
 
 /** Why nothing stands here, or null where the page does. */
 const closed = computed(() => {
@@ -50,9 +53,10 @@ const closed = computed(() => {
 
 <template>
   <CenterFrame :state="isAboutCompanies && store.refused !== null ? 'outOfReach' : 'here'" @forget="forget">
-    <template #nav><StrategyNav :ask="ask" /></template>
-    <template v-if="isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0" #bar>
-      <ViewBar :page="page" :store="store" :several-takes="['strategy.view_portfolio', 'reports.view_combined']" :ask-choices="api.choices">
+    <template #nav><StrategyNav :ask="ask" :waits="closed === 'loading'" /></template>
+    <template v-if="closed === 'loading' || (isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0)" #bar>
+      <template v-if="closed === 'loading'"><InBar place="scope" coming /><InBar v-if="page.of !== 'group'" place="kept" coming /><InBar v-if="!isRecord" place="purpose" coming /></template>
+      <ViewBar v-else :page="page" :store="store" :several-takes="['strategy.view_portfolio', 'reports.view_combined']" :ask-choices="api.choices">
         <template #saved="{ several }"><SavedViews :page="page" :several="several" /></template>
       </ViewBar>
     </template>
