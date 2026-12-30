@@ -4,86 +4,146 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
-import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
-import 'plan_screen.dart' show ShowVersion, besideOf;
+import '../../../kit/kit.dart';
+import '../parts/words.dart' show beside;
+import '../office/brief_points.dart' show PointLight;
+import 'plan_acts.dart';
+import 'plan_lead.dart' show VersionLight;
 import 'plans_words.dart';
 
+/// The version on the screen: who wrote it and who said yes to it, what it changed, the other versions, and what can be
+/// done with the plan.
 class PlanVersions extends StatelessWidget {
-  const PlanVersions(
-    this.plan, {
-    super.key,
-    required this.difference,
-    required this.desk,
-    required this.onShow,
-  });
+  const PlanVersions(this.shown, {super.key, this.isOpen = false});
 
-  final Json plan;
+  final ShownPlan shown;
 
-  /// Against what is in force, where it was read with the plan.
-  final Json? difference;
-  final PlansDesk desk;
-  final ShowVersion onShow;
+  /// A link leads to what changed.
+  final bool isOpen;
 
   static String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
       say(context, 'versions.$key', args);
 
   @override
   Widget build(BuildContext context) {
-    final shown = mapOf(plan['version']);
+    final plan = shown.plan;
+    final version = mapOf(plan['version']);
+    String top(String key, [Map<String, Object?>? args]) => say(context, 'top.$key', args);
     // A draft against what is in force, and what was approved against what it was written on.
-    final before = besideOf(plan) ?? (shown['written_on'] as num?)?.toInt();
-    final to = (shown['version'] as num).toInt();
+    final before = besideOf(plan) ?? (version['written_on'] as num?)?.toInt();
+    final to = shownOf(plan);
+    final versions = rowsOf(plan['versions']);
+    final ended = mapOrNull(plan['ended']);
+    String at(Object? when) => isolated(moment(context, when) ?? notKnown(context));
+    final madeAt = moment(context, version['made_at']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+    return RowPanel(
+      title: _t(context, 'title'),
+      foot: switch (shown.acts(context).ofPlan) {
+        [] => null,
+        final acts => ActBar(
+          key: ValueKey('$to/${codeOf(version['state'])}/${version['revision']}'),
+          firm: false,
+          first: acts.first,
+          others: [...acts.skip(1)],
+        ),
+      },
       children: [
+        EntryRow(
+          name: top('versionIs', {'state': codeSaid(context, version['state'])}),
+          lead: VersionLight(codeOf(version['state'])),
+          about: [
+            beside(Strings.of(context), [
+              top('version', {'n': isolated('$to')}),
+              if (codeOf(version['origin']) != 'person') codeSaid(context, version['origin']),
+              if (asSaid(version['made_by']) case final name?)
+                top('madeBy', {'name': name, 'at': isolated(madeAt ?? '')})
+              else if (madeAt != null)
+                isolated(madeAt),
+            ]),
+            if (asSaid(version['decided_by']) case final name?)
+              top('decided', {'name': name, 'at': at(version['decided_at'])}),
+            if (ended != null)
+              top('endedBy', {
+                'name': asSaid(ended['by']) ?? notKnown(context),
+                'at': at(ended['at']),
+              }),
+          ].join('\n'),
+          beneath: switch ([
+            if (asSaid(version['decided_by']) != null) ?_written(version['decision_note']),
+            if (ended != null) ?_written(ended['because']),
+          ]) {
+            [] => null,
+            final said => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final one in said) QuoteText(one)],
+            ),
+          },
+        ),
+        for (final (label, other) in shown.others(context))
+          EntryRow(name: label, goesOn: true, onTap: () => shown.onShow(other)),
         if (before != null)
-          AsyncSection<Json>(
-            key: ValueKey('$before/$to/${shown['revision']}'),
-            initial: besideOf(plan) == null ? null : difference,
-            load: () =>
-                desk.repository.difference((plan['id'] as num).toInt(), from: before, to: to),
-            builder: (context, all) => DifferenceCard(all, version: shown),
+          FoldRow(
+            name: say(context, 'difference.title', {
+              'from': isolated('$before'),
+              'to': isolated('$to'),
+            }),
+            isOpen: isOpen,
+            within: (context) => AsyncSection<Json>(
+              key: ValueKey('$before/$to/${version['revision']}'),
+              initial: besideOf(plan) == null ? null : shown.difference,
+              load: () => shown.desk.repository.difference(
+                (plan['id'] as num).toInt(),
+                from: before,
+                to: to,
+              ),
+              builder: (context, all) => DifferenceCard(all, version: version),
+            ),
           ),
-        RowsCard(
-          title: _t(context, 'title'),
-          note: _t(context, 'note'),
-          most: 10,
-          rows: [for (final one in rowsOf(plan['versions'])) _version(context, one, to)],
+        FoldRow(
+          name: Strings.of(context)('strategy.phone.plan.allVersions'),
+          about: _t(context, 'note'),
+          figureText: isolated(countOf(context, versions.length)),
+          isOpen: isOpen,
+          within: (context) => ShortList([for (final one in versions) _version(context, one, to)]),
         ),
       ],
     );
   }
 
-  Widget _version(BuildContext context, Json one, int shown) {
-    final number = (one['version'] as num).toInt();
-    final because = one['because'];
+  static String? _written(Object? note) => note is String && note.isNotEmpty ? note : null;
+
+  Widget _version(BuildContext context, Json one, int number) {
+    final its = (one['version'] as num).toInt();
     String who(String key, Object? name, Object? at) {
       final when = moment(context, at);
-      final said = formatsOf(context).facts([asSaid(name), if (when != null) isolated(when)]);
 
-      return '${_t(context, key)}: ${said.isEmpty ? _t(context, 'notYet') : said}';
+      return '${_t(context, key)}: '
+          '${beside(Strings.of(context), [?asSaid(name), if (when != null) isolated(when)])}';
     }
 
-    return RowTile(
-      title: _t(context, number == shown ? 'shown' : 'one', {'n': isolated('$number')}),
-      chips: [StateChip(codeSaid(context, one['state']), signalOfVersion(codeOf(one['state'])))],
-      lines: [
-        '${_t(context, 'origin')}: ${codeSaid(context, one['origin'])}',
+    return EntryRow(
+      name: _t(context, its == number ? 'shown' : 'one', {'n': isolated('$its')}),
+      lead: VersionLight(codeOf(one['state'])),
+      about: [
+        beside(Strings.of(context), [
+          codeSaid(context, one['state']),
+          // Written by a person is the usual way, and has no word.
+          if (codeOf(one['origin']) != 'person') codeSaid(context, one['origin']),
+        ]),
         who('made', one['made_by'], one['made_at']),
-        who('decided', one['decided_by'], one['decided_at']),
-      ],
-      onTap: number == shown ? null : () => onShow(number),
-      children: [if (because is String && because.isNotEmpty) QuoteText(because)],
+        if (one['decided_by'] != null || one['decided_at'] != null)
+          who('decided', one['decided_by'], one['decided_at']),
+      ].join('\n'),
+      beneath: _written(one['because']) == null ? null : QuoteText('${one['because']}'),
+      goesOn: its != number,
+      onTap: its == number ? null : () => shown.onShow(its),
     );
   }
 }
@@ -147,43 +207,63 @@ class DifferenceCard extends StatelessWidget {
     final isKept = isWithheld(all['withheld']);
     final changes = rowsOf(all['changes']);
 
-    return RowsCard(
-      title: _t(context, 'title', {
-        'from': isolated('${all['from']}'),
-        'to': isolated('${all['to']}'),
-      }),
-      note: all['is_material'] == true ? _t(context, 'material') : null,
-      empty: isKept ? withheldNote(context) : _t(context, 'none'),
-      most: 12,
-      rows: [for (final one in changes) _change(context, one)],
-      foot: [if (isKept && changes.isNotEmpty) PageNote(withheldNote(context))],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (all['is_material'] == true) PageNote(_t(context, 'material')),
+        if (changes.isEmpty)
+          ProseText(isKept ? withheldNote(context) : _t(context, 'none'))
+        else
+          ShortList(first: 12, [for (final one in changes) _change(context, one)]),
+        if (isKept && changes.isNotEmpty) PageNote(withheldNote(context)),
+      ],
     );
   }
 
   Widget _change(BuildContext context, Json one) {
     final part = _t(context, 'parts.${one['part']}');
 
-    return RowTile(
-      title: one['name'] == null ? part : '$part: ${asSaid(one['name'])}',
-      chips: [
-        StateChip(_t(context, 'hows.${one['how']}'), switch (one['how']) {
-          'added' => Signal.positive,
-          'removed' => Signal.warning,
-          _ => Signal.info,
-        }),
-        if (one['is_material'] == true) StateChip(_t(context, 'needsApproval'), Signal.warning),
-      ],
-      lines: [
-        if (one['how'] == 'changed')
-          for (final field in rowsOf(one['fields']))
-            field['field'] == 'project'
-                ? _t(context, 'project')
-                : _t(context, 'change', {
-                    'field': _t(context, 'fields.${field['field']}'),
-                    'was': _value(context, '${field['field']}', field['was'], _unitOf(one, 'was')),
-                    'now': _value(context, '${field['field']}', field['now'], _unitOf(one, 'now')),
-                  }),
-      ],
+    return EntryRow(
+      name: asSaid(one['name']) ?? part,
+      lead: PointLight(switch (one['how']) {
+        'added' => context.hues.teal,
+        'removed' => context.hues.coral,
+        _ => context.hues.sky,
+      }),
+      state: one['is_material'] == true
+          ? NewsMark(_t(context, 'needsApproval'), news: News.watch)
+          : null,
+      about: beside(Strings.of(context), [
+        if (one['name'] != null) part,
+        _t(context, 'hows.${one['how']}'),
+      ]),
+      beneath: one['how'] != 'changed'
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final field in rowsOf(one['fields']))
+                  ProseText(
+                    field['field'] == 'project'
+                        ? _t(context, 'project')
+                        : _t(context, 'change', {
+                            'field': _t(context, 'fields.${field['field']}'),
+                            'was': _value(
+                              context,
+                              '${field['field']}',
+                              field['was'],
+                              _unitOf(one, 'was'),
+                            ),
+                            'now': _value(
+                              context,
+                              '${field['field']}',
+                              field['now'],
+                              _unitOf(one, 'now'),
+                            ),
+                          }),
+                  ),
+              ],
+            ),
     );
   }
 

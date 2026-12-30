@@ -251,7 +251,16 @@ Future<void> settledOn(BuildContext context, [String? words]) async {
 /// What may be done about one thing: the likeliest as a button and the rest behind one word, so
 /// that a page is not a wall of buttons.
 class ActBar extends StatefulWidget {
-  const ActBar({super.key, this.first, this.others = const [], this.firm = true});
+  const ActBar({
+    super.key,
+    this.first,
+    this.others = const [],
+    this.firm = true,
+    this.isEven = false,
+  });
+
+  /// All of them stand in one line and are as wide as each other: a yes and a no.
+  final bool isEven;
 
   /// It speaks for the page. One of many like it, a row's own, is quieter.
   final bool firm;
@@ -295,44 +304,60 @@ class _ActBarState extends State<ActBar> with Acts {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (widget.first case final one?)
-              if (widget.firm)
-                FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: padding),
-                  onPressed: busy ? null : () => _do(one),
-                  child: Text(one.label, textAlign: TextAlign.center),
-                )
-              else
+        if (widget.isEven)
+          Row(
+            spacing: Space.two,
+            children: [
+              for (final one in [?widget.first, ...others])
+                Expanded(
+                  child: Act(
+                    one.label,
+                    kind: identical(one, widget.first) ? ActKind.main : ActKind.usual,
+                    isWide: true,
+                    onPressed: busy ? null : () => _do(one),
+                  ),
+                ),
+            ],
+          )
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (widget.first case final one?)
+                if (widget.firm)
+                  FilledButton(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: padding),
+                    onPressed: busy ? null : () => _do(one),
+                    child: Text(one.label, textAlign: TextAlign.center),
+                  )
+                else
+                  OutlinedButton(
+                    style: outlined,
+                    onPressed: busy ? null : () => _do(one),
+                    child: Text(one.label, textAlign: TextAlign.center),
+                  ),
+              // One more is as short as the word it would be hidden behind.
+              if (others.length == 1 && widget.firm)
                 OutlinedButton(
                   style: outlined,
-                  onPressed: busy ? null : () => _do(one),
-                  child: Text(one.label, textAlign: TextAlign.center),
+                  onPressed: busy ? null : () => _do(others.single),
+                  child: Text(others.single.label, textAlign: TextAlign.center),
+                )
+              else if (others.length == 1)
+                TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+                  onPressed: busy ? null : () => _do(others.single),
+                  child: Text(others.single.label, textAlign: TextAlign.center),
+                )
+              else if (others.isNotEmpty)
+                OutlinedButton(
+                  style: outlined,
+                  onPressed: busy ? null : _choose,
+                  child: Text(strings('legal.compliance.actions')),
                 ),
-            // One more is as short as the word it would be hidden behind.
-            if (others.length == 1 && widget.firm)
-              OutlinedButton(
-                style: outlined,
-                onPressed: busy ? null : () => _do(others.single),
-                child: Text(others.single.label, textAlign: TextAlign.center),
-              )
-            else if (others.length == 1)
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
-                onPressed: busy ? null : () => _do(others.single),
-                child: Text(others.single.label, textAlign: TextAlign.center),
-              )
-            else if (others.isNotEmpty)
-              OutlinedButton(
-                style: outlined,
-                onPressed: busy ? null : _choose,
-                child: Text(strings('legal.compliance.actions')),
-              ),
-          ],
-        ),
+            ],
+          ),
         if (refusals.isNotEmpty) ...[const SizedBox(height: 10), RefusalNote(refusals)],
       ],
     );
