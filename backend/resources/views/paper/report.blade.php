@@ -9,7 +9,7 @@
 @page {
     size: A4 landscape; margin: 19mm 12mm 17mm;
     @foreach ($running as $place => $text)
-    {{ '@'.$place }} { content: "{!! $text !!}"; direction: {{ $direction }}; font-family: 'Geist', 'Alexandria', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif; font-variant-ligatures: none; font-size: 7.5pt; color: {{ str_contains($place, 'top') ? '#0a0a0c' : '#5f626e' }}; @if (str_starts_with($place, 'top')) font-weight: 600; @endif }
+    {{ '@'.$place }} { content: "{!! $text !!}"; direction: {{ $direction }}; font-family: 'Geist', 'Alexandria', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif; font-variant-ligatures: none; font-size: 7.5pt; color: {{ str_contains($place, 'top') ? '#0a0a0c' : '#5f626e' }}; @if (str_starts_with($place, 'top')) font-weight: 600; @endif @if ($place === 'top-center') white-space: nowrap; padding: 0 5mm; @endif }
     @endforeach
     {{ '@bottom-center' }} { content: "{{ $page }} " counter(page) " {{ $of }} " counter(pages); direction: {{ $direction }}; font-family: 'Geist', 'Alexandria', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif; font-variant-ligatures: none; font-size: 7.5pt; font-weight: 600; color: #0a0a0c; }
 }
@@ -21,7 +21,10 @@ header { display: flex; flex-wrap: wrap; align-items: end; justify-content: spac
 .house svg { flex: none; width: auto; height: 6mm; }
 .named { flex: 1 1 70mm; max-width: 150mm; }
 h1 { font-size: 25pt; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.is-long h1 { font-size: 17pt; }
 .days { margin-block-start: 1mm; font-size: 12pt; color: var(--ink-2); }
+/* A day is not taken apart at its hyphens. */
+h1 bdi, .days bdi { white-space: nowrap; }
 .days b { font-weight: 400; color: var(--ink-3); }
 .figures { display: flex; flex-wrap: wrap; justify-content: end; gap: 4mm 12mm; }
 .figures.of-four { display: grid; grid-template-columns: auto auto; }
@@ -38,7 +41,8 @@ h1 { font-size: 25pt; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .note { max-width: 190mm; font-size: 7.5pt; color: var(--ink-2); break-inside: avoid; }
 .note + .note { margin-block-start: 1mm; }
 section { margin-block-end: 9mm; }
-h2 { margin-block-end: 1.5mm; font-size: 14pt; font-weight: 600; line-height: 1.35; break-after: avoid; }
+/* What rises over its first line is room of its own, or it is printed at the foot of the sheet before. */
+h2 { margin-block-end: 1.5mm; padding-block-start: 1.5mm; font-size: 14pt; font-weight: 600; line-height: 1.35; break-after: avoid; }
 section > .note { break-after: avoid; }
 table + .note { margin-block-start: 2mm; }
 table { width: 100%; margin-block-start: 3mm; border-collapse: separate; border-spacing: 0; }
@@ -52,7 +56,7 @@ th.num { text-align: right; }
 td { padding: 0.95mm 1.6mm; vertical-align: top; }
 tr { break-inside: avoid; }
 tbody tr:first-child td { padding-block-start: 1.9mm; }
-.fives tbody tr:nth-child(5n) td { padding-block-end: 3mm; }
+.fives tbody tr:nth-child(5n of :not(.told)):not(.led) td { padding-block-end: 3mm; }
 td.num, td.tight { white-space: nowrap; font-variant-numeric: tabular-nums; }
 td.num { text-align: right; font-weight: 500; }
 td.nil { color: var(--ink-3); font-weight: 400; }
@@ -64,7 +68,7 @@ td.nil { color: var(--ink-3); font-weight: 400; }
 /* A sentence said of one row stands under it and goes with it. */
 .led { break-after: avoid; } .led td { padding-block-end: 0.6mm; }
 /* A long one may go on over the page. */
-.told { break-inside: auto; }
+.told.long { break-inside: auto; }
 .told td { padding-block: 0 3mm; }
 .told p { max-width: 200mm; padding-inline-start: 4mm; font-size: 8pt; font-weight: 400; line-height: 1.55; color: var(--ink-2); }
 .told b { margin-inline-end: 1mm; font-weight: 400; color: var(--ink-3); }
@@ -74,4 +78,5 @@ td.nil { color: var(--ink-3); font-weight: 400; }
 .drawn s.less { border: 0.6pt solid var(--ink); background: none; }
 .said { max-width: 190mm; font-size: 11pt; line-height: 1.7; }
 .said + .said { margin-block-start: 2mm; }
+section.after { margin-block-start: 9mm; }
 .nothing { max-width: 190mm; padding-block-start: 6mm; font-size: 21pt; font-weight: 600; line-height: 1.4; }
