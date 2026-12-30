@@ -11,6 +11,7 @@ import ReauthDialog from './components/ReauthDialog.vue';
 import AlertBanner from './components/AlertBanner.vue';
 import { setAdviceHandler } from './api/client.js';
 import { useAreas } from './composables/useAreas.js';
+import { sayWhoMayAct } from './composables/useMayAct.js';
 import { useOwnRights } from './composables/useOwnRights.js';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
@@ -54,6 +55,9 @@ watch(
 );
 
 useOwnRights();
+
+/** Lime is for whoever can take the step: whoever may only look at a center sees the same words on graphite. */
+sayWhoMayAct();
 
 /** What a policy said about something that went ahead, whichever page it was done from. */
 setAdviceHandler((message) => ui.toast(message, 'warning'));
