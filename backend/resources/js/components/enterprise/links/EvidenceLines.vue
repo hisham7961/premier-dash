@@ -10,6 +10,8 @@ import UiIcon from '../../UiIcon.vue';
 const props = defineProps({
     lines: { type: Array, required: true },
     against: { type: Boolean, default: false },
+    /** Both sides stand beside it already: what they say is for whoever hears the page alone. */
+    brief: { type: Boolean, default: false },
 });
 const { t, locale } = useI18n();
 /** A day is written the way a person reads it, and everything else as it was told. */
@@ -26,7 +28,7 @@ const rows = computed(() => props.lines.map((one) => ({
       <UiIcon class="lines__mark" :name="against ? 'alert' : 'check'" :size="14" />
       <span class="sr-only">{{ t(against ? 'enterprise.links.speaksAgainst' : 'enterprise.links.speaksFor') }}</span>
       <span>{{ one.says }}<template v-if="one.share"> <bdi class="num">{{ one.share }}</bdi></template>
-        <span v-if="one.ours !== null || one.theirs !== null" class="lines__what">
+        <span v-if="one.ours !== null || one.theirs !== null" class="lines__what" :class="{ 'sr-only': brief }">
           <bdi>{{ one.ours ?? t('enterprise.links.nothing') }}</bdi><template v-if="!one.isOne"> / <bdi>{{ one.theirs ?? t('enterprise.links.nothing') }}</bdi></template>
         </span>
       </span>
@@ -39,5 +41,7 @@ const rows = computed(() => props.lines.map((one) => ({
 .lines li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--space-2); }
 .lines__mark { color: var(--positive-text); font-size: var(--type-0); line-height: var(--leading-read); }
 .lines__against .lines__mark { color: var(--warning-text); }
+/* On lime and on a block the sign takes the colour of the words. */
+:global(.tile--signal .lines__mark.lines__mark), :global(.tile--signal .lines__what.lines__what) { color: inherit; }
 .lines__what { display: block; color: var(--text-muted); overflow-wrap: anywhere; }
 </style>
