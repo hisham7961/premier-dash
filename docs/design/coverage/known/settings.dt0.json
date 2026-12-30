@@ -3,48 +3,129 @@
   "reasons": [
     {
       "page": "settings",
-      "what": "اليوم|أمس|آخر|هذا (الأسبوع|الشهر|الربع)|هذه السنة|الأسبوع الماضي|الشهر (الماضي|حتى)|الربع الماضي|السنة (الماضية|حتى)|مخصص|كل الشركات|الضريبة|تطبيق|عملة التقارير|^الفترة$|الافتراضية — |الشركات المعروضة|تغيير الشركات التي|Cedarline (Medical|Laboratories)",
+      "what": "اليوم|أمس|آخر|هذا (الأسبوع|الشهر|الربع)|هذه السنة|الأسبوع الماضي|الشهر (الماضي|حتى)|الربع الماضي|السنة (الماضية|حتى)|مخصص|كل الشركات|الضريبة|تطبيق|عملة التقارير|^الفترة$|الافتراضية — |الشركات المعروضة|تغيير الشركات التي|Cedarline (Medical|Laboratories)|تُجمع أرقام هذه الشركات|^\"(من|إلى)\" \\(date\\)|Change which companies|PUT /companies/selection",
       "why": "The account has no figure that follows the companies or the days chosen, so the choice of them stands in the command bar of the pages that have one. Which companies the account reaches is said in the profile."
     },
     {
       "page": "admin.companies",
-      "what": "الاسم من أودو|Name in Odoo|آخر تحديث|Last updated",
+      "what": "الاسم من أودو|Name in Odoo|آخر تحديث|Last updated|^Name from Odoo: ",
       "why": "The day all companies were read is said once over the register, and a company says its own only where it differs. The name in Odoo stands under a company that is shown by another one, and in the form that changes it."
     },
     {
       "page": "admin.companies",
-      "what": "تظهر في بريمير|الاسم المعروض|اللون المميز|الترتيب|PATCH /admin/companies",
+      "what": "تظهر في بريمير|الاسم المعروض|اللون المميز|الترتيب|PATCH /admin/companies|Shown in Premier|Display name|Accent colour|^\"?Order",
       "why": "The three boxes and the switch of a company stand in one form that opens from its row and is saved once; it sends the same request. The tour opens the first forms of the same kind and not every one."
     },
     {
       "page": "admin.files",
-      "what": "^بانتظار قرار|مصيره",
+      "what": "^بانتظار قرار|مصيره|^What it found$|What becomes of it",
       "why": "The files that wait for a decision stand in a part of their own under those words, so no row says it again."
     },
     {
       "page": "admin.recovery",
-      "what": "^اسم الدخول",
+      "what": "^اسم الدخول|^Signs in as$",
       "why": "The address somebody signs in with stands under the name at the head of the page and needs no label there."
     },
     {
       "page": "admin.recoveries",
-      "what": "storekeeper@|the column \"(الحساب|الحالة|وقت الفتح|وقت الانتهاء)\"|وقت الفتح|GET /admin/recoveries/1",
-      "why": "A recovery is one row: the name, its state at the end edge, and under the name who opened it and when. The row is the way to its page, which has the address, the time it runs out and every step."
+      "what": "storekeeper@|the column \"(الحساب|الحالة|State|وقت الفتح|وقت الانتهاء|Over since)\"|وقت الفتح|GET /admin/recoveries/1|the table \"(استعادة الحسابات|Account recovery)\" had 1 rows",
+      "why": "The recovery that is open leads the page as a piece of its own: the name, its state, and a drawing of the time it has run with the hours somebody must agree by. Those that are over stand as rows under it, and the address is on the page of each."
     },
     {
       "page": "admin.roles",
-      "what": "\\(checkbox\\)$|^[^\\d\"]*[\\u0621-\\u064a].*(\\.|…)$|^\"الاسم \\*\"|^(عرض|إدارة|تصدير|فتح|تشغيل|اعتماد|إعداد|طرح|استخدام) |^\"(عرض|فتح|تعديل)",
-      "why": "In the form of a role the rights stand in their groups, each folded and saying how many of it are chosen; every right has its sentence when its group is opened. What a role holds is named in its record, group by group. A role that comes with the platform and may not be changed offers no way to change it. The box for the identifier is called the identifier and says what it may hold."
+      "what": "^(إدارة إجراءات العمل|إدارة اتصال أودو|إدارة افتراضات التدفق النقدي|إدارة الأدوار|إدارة الأصول الرقمية|إدارة الأهداف|إدارة الإعدادات|إدارة الإعدادات القانونية|إدارة الالتزامات|إدارة التسجيلات الضريبية|إدارة الخدمات الخارجية|إدارة الشركات|إدارة العلامات التجارية|إدارة الكيانات القانونية|إدارة المركز الاستراتيجي|إدارة المستخدمين|إدارة المستشارين وغرفة البيانات|إدارة المستندات القانونية|إدارة الولايات القضائية والقواعد|إدارة حدود المخزون|إدارة قوائم المتابعة وطلب البحث|إدارة قواعد التنبيهات|إدارة ما يتذكره الموظفون|إدارة مركز التكاملات|إدارة مركز القوى العاملة|إدارة ملف الشركة وعلاماتها|إدارة ميزانيات البحث ومزوّديه|إدارة ميزانيات القوى العاملة|إسناد العمل إلى الموظفين|إسناد المصادر إلى الشركات|إعادة القراءة والمعالجة|إعداد الإقرارات|إعداد الإقفال المالي|إعداد الحسابات الضريبية|إعداد الفرص والخطط والقرارات|إعداد القيود في الدفاتر المحفوظة هنا|إعداد الموازنات والتوقعات|إعداد الموصلات|إعداد الموظفين|إعداد توحيد المجموعة|إيقاف العمل|استخدام الصوت في الذكاء الاصطناعي|استخدام المساعد الاستراتيجي|استخدام مرفقات الذكاء الاصطناعي|استعادة الحسابات|اعتماد الإجراءات القانونية الخارجية|اعتماد الإقرارات|اعتماد الإقفال المالي|اعتماد الاستراتيجية|اعتماد القيود في الدفاتر المحفوظة هنا|اعتماد الموصلات|اعتماد تغيير الإعدادات الضريبية|اعتماد توحيد المجموعة|اعتماد صنف المصروف|الاطلاع على هوية من تضرّر من منتج|البتّ في الملفات المعزولة|البتّ في توصيات إعادة الطلب|التحدث مع موظفي المركز|التحقق من القيمة المحققة|التخطيط لاستمرارية العمل|تأكيد المصادر والأطراف والمطابقات|تجربة السيناريوهات|تحديد المصدر المعتمد|تحديد صنف المصروف|تخطيط المشاريع|تدريب الموظفين|ترتيب المكتب|تشغيل المزامنة|تصحيح قيود أعدّها غيره|تصدير التقارير|تصدير الدفاتر المحفوظة هنا|تصدير القيود الحساسة|تصدير المعلومات الضريبية|تصدير من المركز الاستراتيجي|تعديل الإعدادات الضريبية|تعيين الموظفين|تفعيل القواعد المراجَعة|جدولة عمل الموظفين|حوكمة القوى العاملة|ربط السجلات المتطابقة|ربط حسابات المزوّدين|سؤال الذكاء الاصطناعي|ضبط الذكاء الاصطناعي|عرض أرصدة البنوك والنقد|عرض أسعار الموردين|عرض الأرباح والهوامش|عرض الأرقام المالية في المركز|عرض الأعطال|عرض الأهداف|عرض الاشتراكات|عرض الالتزام المقدَّر والتعرُّض|عرض التجارة|عرض التسجيلات والإعدادات الضريبية|عرض التسويق والنمو|عرض التقارير|عرض التقارير المجمعة|عرض التقنية والاشتراكات|عرض التكاملات والذكاء التشغيلي|عرض التوريد والخدمات اللوجستية|عرض التوقعات|عرض الحسابات الحساسة في الدفاتر المحفوظة هنا|عرض الذمم الدائنة|عرض الذمم المدينة|عرض الضريبة|عرض العملاء|عرض المالية|عرض المبالغ الضريبية|عرض المبيعات|عرض المحاكاة|عرض المخزون|عرض المدفوعات والخزينة|عرض المشتريات|عرض المصادر وعمليات البحث|عرض المصروفات|عرض المنتجات|عرض المُلّاك والبنوك والمستشارين|عرض بنود القيود|عرض بنود قيود الضريبة|عرض تفاصيل الطلب|عرض تفاصيل تكلفة المبيعات|عرض تفاصيل كشوف البنك|عرض تقييم المخزون|عرض تكلفة القوى العاملة|عرض تكلفة المنتج|عرض توحيد المجموعة|عرض حالة المزامنة|عرض حسابات الملّاك والقروض|عرض سجل التدقيق|عرض سجل القوى العاملة|عرض سلوك عملاء المتاجر|عرض سير العمل|عرض عدة شركات جنباً إلى جنب|عرض قوائم الدفاتر المحفوظة هنا|عرض قيود تقييم المخزون|عرض لوحة التحكم|عرض مبالغ المقارنة مع أودو|عرض مركز الذكاء الاستراتيجي|عرض مركز القوى العاملة|عرض مصروفات الرواتب|عرض مكتب المجموعة|عرض موثوقية البيانات|فتح المستندات ذات السرية القانونية|فتح عنوان أودو في شبكة خاصة|فتح لوحة الإدارة|فتح مركز الشؤون القانونية والامتثال|فرز الأعطال|متابعة التوفير والإيراد المفقود|متابعة شروط العقود|مراجعة الإقفال المالي|مراجعة الحسابات الضريبية|مراجعة القيود في الدفاتر المحفوظة هنا|مراجعة النتائج|معالجة الفروق)$",
+      "why": "The rights of a role are named in its record under the table, part by part; one role is read at a time and a press on its column brings its own."
+    },
+    {
+      "page": "admin.roles",
+      "what": "\\(checkbox\\)$|\\.$|…$",
+      "after": "^\"?(إضافة دور|تعديل|Add a role|Edit)",
+      "why": "In the form of a role the rights stand in their parts, each folded and saying how many of it are chosen; a part that is opened has the box and the sentence of every right in it."
+    },
+    {
+      "page": "admin.roles",
+      "what": "^\"(تعديل|Edit)\"",
+      "why": "Changing stands once, in the record of the role that is read, and no longer on ten cards. The role of the owner has none, as before."
+    },
+    {
+      "page": "admin.roles",
+      "what": "^\"الاسم \\*\"",
+      "after": "إضافة دور",
+      "why": "The two names say which language each is in: the English one is called Name (EN) and stands beside the Arabic one."
+    },
+    {
+      "page": "admin.roles",
+      "what": "^\"(عرض|فتح) (مركز الذكاء الاستراتيجي|مركز القوى العاملة|التكاملات والذكاء التشغيلي|مركز الشؤون القانونية والامتثال)\" is ",
+      "after": "إضافة دور",
+      "why": "This right is a box inside the folded part of the same centre; the part is what stands in sight, and opening it shows the right with its sentence."
     },
     {
       "page": "admin.users",
-      "what": "^نعم|\"نشط\"|اطلب كلمة سر جديدة|(PATCH|DELETE) /admin/users/",
-      "why": "An account that works is the usual state and has no word; one that is turned off says so in its row and at its head. Turning off and removing stand in the record of the person, say what follows and ask once, so the tour, which opens the first records only, does not send them for this person."
+      "what": "^نعم|\"نشط\"|اطلب كلمة سر جديدة|^PATCH /admin/users/\\d+\\S* with \\{\"is_active\":false\\}$|^DELETE /admin/users/\\d+(\\?companies\\[\\]=\\d+)?$|^Yes$|\"Active\"",
+      "why": "An account that works is the usual state and has no word; one that is turned off says so in its row and at its head. Turning off and removing stand in the record of the person: the first is sent on the press after the password, the second says what follows and asks once. The tour opens the first records only, and the owner's has neither."
     },
     {
       "page": "frame",
       "what": "^لوحة بريمير$|^الامتثال$|^المعروض الآن: |^\"?system\"?|^\"Owner\"",
       "why": "The name of the product and of the centre stand in the menu and the command bar, and the ground is chosen between light, dark and as the machine has it in the menu of the account, which carries the word for the account."
+    },
+    {
+      "page": "settings",
+      "what": "^About$",
+      "why": "The sentence about the platform closes the page and needs no heading over it."
+    },
+    {
+      "page": "admin.users",
+      "what": "2FA",
+      "why": "The record of a person says whether the second step is on under the words \"Two-factor\", so the row does not carry a short name for it."
+    },
+    {
+      "page": "admin.users",
+      "what": "POST /admin/users",
+      "why": "The form that adds a user sends the same request once it is saved, and the password is asked for again before it. Filled in full, with a role chosen, it was seen to send it."
+    },
+    {
+      "page": "admin.audit",
+      "what": "^\"(التفاصيل|Detail|إغلاق)\"|the table \"سجل التدقيق\" had 200 rows|^23:45 ",
+      "why": "An entry opens beside the list and shows its detail at once, so there is nothing to open and close. The same act done several times in a row is one line that says how many times, and its record says each."
+    },
+    {
+      "page": "admin.files",
+      "what": "the table \"(ما عثر عليه|What it found)\" had 1 rows|\"أحضره\"",
+      "why": "The file that waits for a decision stands first as a piece of its own, with who brought it and when, and not in the table of those that are settled."
+    },
+    {
+      "page": "admin.recovery",
+      "what": "/admin/recoveries",
+      "why": "The way back to all recoveries is their name in the row of pages at the top, and on a telephone the link over the name."
+    },
+    {
+      "page": "admin.permissions",
+      "what": "^ما يستطيع الشخص فعله فعلاً|^What one person may actually do|^صلاحيات يملكها$|^Permissions held$|^\\d+ \"(مركز الصلاحيات|Permission centre|Show all|عرض الكل)\"|^\\d+ \"Example reviewer",
+      "why": "The number of permissions a person holds stands under the choice of the person, as a drawing of all of them with the ones held filled. Beside it stand the sensitive ones and those decided for this person, each with its own name."
+    },
+    {
+      "page": "admin.permissions",
+      "what": "^Newcomer، ",
+      "why": "Who may decide is a table of people and decisions; the shape of a bead says whether it came with the role, by name or through an engagement, and the key under the table says which is which."
+    },
+    {
+      "page": "admin.permissions",
+      "what": "^\"(حفظ التغييرات|عرض أقل)\"|PATCH /admin/users/\\d+\\?",
+      "why": "What is changed and not saved yet stands in a bar at the foot that names each change and saves them together with the same request; without a change there is nothing to save."
+    },
+    {
+      "page": "admin.permissions",
+      "what": "^\".* (يملك \\d+ من \\d+|\\d+ of \\d+ held)\"",
+      "why": "The figures are those of the person chosen, and the tour chose another person or another part of the list than before. Every group stands with how many of it are held."
+    }
+  ],
+  "faults": [
+    {
+      "page": "admin.roles",
+      "kind": "code",
+      "what": "owner|manager|accountant|sales_viewer|inventory_viewer|external_accountant|external_lawyer|external_auditor|external_advisor|demo_role|finance_manager|finance",
+      "why": "The identifier of a role is itself what is told here: it stands under the name of the role, is typed once when a role is added and is what the audit log and the exports call it by."
     }
   ]
 }

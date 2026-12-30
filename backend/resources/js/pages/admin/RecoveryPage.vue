@@ -11,6 +11,7 @@ import { useRoute } from 'vue-router';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import FactList from '../../components/legal/FactList.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Tile from '../../components/layout/Tile.vue';
@@ -161,7 +162,8 @@ async function end() {
     <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('recovery.one.notHere')" :body="t('recovery.one.notHereBody')" :retryable="false">
       <router-link to="/admin/recoveries">{{ t('recovery.one.back') }}</router-link>
     </StateBlock>
-    <ResourceState v-else :resource="resource" :rows="6">
+    <ResourceState v-else :resource="resource">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :rows="[230, 130]" @retry="again" /></template>
       <Gripping form="step" :rows="[recovery.person_told?.ask ? 230 : 320, 130]" stacked>
         <template #lead="{ grips }">
           <Tile rank="lead" :title="t('recovery.title')" :wide="12" :grips="grips">

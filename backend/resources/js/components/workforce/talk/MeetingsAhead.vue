@@ -49,9 +49,9 @@ const many = computed(() => formatList([[first.value.persons, 'people'], [first.
         <p class="ahead__who"><span v-if="who">{{ who }}</span><span v-if="many">{{ isolateFigures(many) }}</span></p>
       </Tile>
     </template>
-    <template v-if="dated.length > 0" #beside="{ grips }"><Tile hue="sky" :title="word('comingDays')" :grips="grips"><LineRows :label="word('comingDays')"><MeetingRow v-for="one in dated" :key="one.id" :meeting="one" /></LineRows></Tile></template>
-    <template v-else-if="undated.length > 0" #beside="{ grips }"><Tile hue="amber" :title="word('noTime')" :grips="grips"><LineRows :label="word('noTime')"><MeetingRow v-for="one in undated" :key="one.id" :meeting="one" /></LineRows></Tile></template>
-    <Tile v-if="dated.length > 0 && undated.length > 0" hue="amber" :title="word('noTime')"><LineRows :label="word('noTime')"><MeetingRow v-for="one in undated" :key="one.id" :meeting="one" untimed /></LineRows></Tile>
+    <template v-if="dated.length > 0" #beside="{ grips }"><Tile hue="sky" :class="{ 'is-few': dated.length < 3, 'is-one': others.length === 1 }" :title="word('comingDays')" :grips="grips"><LineRows :label="word('comingDays')"><MeetingRow v-for="one in dated" :key="one.id" :meeting="one" /></LineRows></Tile></template>
+    <template v-else-if="undated.length > 0" #beside="{ grips }"><Tile hue="amber" :class="{ 'is-few': undated.length < 3, 'is-one': others.length === 1 }" :title="word('noTime')" :grips="grips"><LineRows :label="word('noTime')"><MeetingRow v-for="one in undated" :key="one.id" :meeting="one" /></LineRows></Tile></template>
+    <Tile v-if="dated.length > 0 && undated.length > 0" hue="amber" :class="{ 'is-few': undated.length < 3 }" :title="word('noTime')"><LineRows :label="word('noTime')"><MeetingRow v-for="one in undated" :key="one.id" :meeting="one" untimed /></LineRows></Tile>
   </Gripping>
 </template>
 
@@ -61,4 +61,10 @@ const many = computed(() => formatList([[first.value.persons, 'people'], [first.
 .ahead__state { font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .ahead__state :deep(.chip) { padding: 0; min-height: 0; border: 0; background: none; color: inherit; font: inherit; }
 .ahead__who { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* One or two of them fill their piece: the day as a figure and the name as a headline. */
+.is-few :deep(.one__name) { font-size: var(--type-4); font-weight: var(--weight-name); }
+.is-few :deep(.day) { inline-size: 64px; min-block-size: 64px; }
+.is-few :deep(.day strong) { font-size: var(--type-6); }
+/* A single one is as high as it says, however tall the table beside it stands. */
+.is-one { align-self: start; }
 </style>

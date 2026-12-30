@@ -30,6 +30,7 @@ import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
 import FiguresTouched from '../../components/access/FiguresTouched.vue';
@@ -169,6 +170,10 @@ const severitySays = computed(() => SEVERITY_ORDER
     .join(locale.value === 'ar' ? '، ' : ', '));
 const standing = (row) => (row.severity && row.severity !== 'none' ? t(`quality.severity.${row.severity}`) : t(`quality.state.${row.state}`));
 
+/** In the list a word has the colour its grade has in the drawing over it. */
+const GRADES = { critical: { hue: 'coral' }, high: { hue: 'coral' }, medium: { hue: 'amber' }, low: { hue: 'amber', rests: true } };
+const graded = (row) => ({ word: standing(row), ...GRADES[row.severity] });
+
 const names = (list) => formatList((list ?? []).map(({ name }) => name), locale.value);
 const notes = computed(() => [
     method.value ? `${t('quality.ofConditions', { run: method.value.checks_run ?? 0, total: method.value.conditions_total ?? 0 })}.` : null,
@@ -217,7 +222,8 @@ function evidence(row) {
     <PageBody>
         <PageHeader :title="t('quality.title')" :purpose="purpose" />
 
-        <StateBlock v-if="report.state.value !== 'ready'" :state="report.state.value" page :rows="5" @retry="report.load()" />
+        <PageComing v-if="['idle', 'loading'].includes(report.state.value)" state="loading" :wide="8" :rows="[230, 170]" />
+        <StateBlock v-else-if="report.state.value !== 'ready'" :state="report.state.value" page @retry="report.load()" />
 
         <template v-else-if="data">
             <!-- A count of conditions that need somebody, and never a percentage: the mark in the head says why. -->
@@ -262,7 +268,7 @@ function evidence(row) {
                 <ListAndReading v-model:chosen="chosen" :items="findings" :label="t(`quality.group.${group}`)" :name-of="nameOf" :told="group === 'confirmed' && figure === null && gravest ? [gravest.id] : []">
                     <template #nothing><StateBlock state="empty" depth="line" :body="`${t(`quality.empty.${group}`)} ${t(`quality.emptyBody.${group}`)}`" /></template>
                     <template #item="{ item: row }">
-                        <RowLine :name="nameOf(row)" :standing="group === 'healthy' ? [] : [standing(row)]">
+                        <RowLine :name="nameOf(row)" :standing="group === 'healthy' ? [] : [graded(row)]">
                             <template v-if="where(row)" #under>{{ where(row) }}</template>
                         </RowLine>
                     </template>

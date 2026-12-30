@@ -41,7 +41,7 @@ export function useMeetingActs(meeting, again) {
         const read = useWhatWasRead(number, again);
         read.asked();
 
-        return dialog.ask({ title: word(`${name}.title`), action: word(`${name}.do`), ...spec, send: (body) => read.send((seen) => send(body, seen)) });
+        return dialog.ask({ title: word(`${name}.title`), about: meeting.value?.subject, action: word(`${name}.do`), ...spec, send: (body) => read.send((seen) => send(body, seen)) });
     };
     const why = { key: 'why', type: 'long', label: word('why'), required: true };
     const moment = (required) => ({ key: 'starts_at', type: 'moment', label: word('startsAt'), required });

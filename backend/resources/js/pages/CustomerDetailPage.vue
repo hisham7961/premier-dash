@@ -28,6 +28,7 @@ import Columns from '../components/charts/Columns.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
 import RecordFacts from '../components/records/RecordFacts.vue';
 import Passage from '../components/records/Passage.vue';
+import Hundred from '../components/marks/Hundred.vue';
 import NeedsYou from '../components/layout/NeedsYou.vue';
 import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
@@ -41,7 +42,7 @@ import DataTable from '../components/DataTable.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
 import CustomerStanding from '../components/CustomerStanding.vue';
 import CustomerProductsPanel from '../components/customer/CustomerProductsPanel.vue';
-import { documentAmount, moneyDecimals } from '../lib/money.js';
+import { formatPercent, documentAmount, moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useAges } from '../composables/useAges.js';
@@ -125,6 +126,14 @@ const waiting = computed(() => {
         isQuiet ? { key: 'quiet', kind: t('customers.lastOrder'), when: formatDate(segment.evidence.last_order_at, locale.value) } : null,
         segment?.state === 'no_orders_in_window' && lifetime.value.orders > 0 ? { key: 'quiet', kind: t('customers.lastOrder'), when: formatDate(lifetime.value.last_order_at, locale.value) } : null,
     ].filter(Boolean);
+});
+
+/** How much of the whole balance that oldest amount is, as a hundred dots: a share alone, never money. */
+const lateShare = computed(() => {
+    const whole = Number(customer.value?.open_balance?.value);
+    const part = Number(oldest.value?.metric?.value);
+
+    return whole > 0 && part > 0 && part <= whole ? (part / whole) * 100 : null;
 });
 
 const tabs = computed(() => {
@@ -289,6 +298,7 @@ watch(() => route.params.id, () => load());
                 </Tile>
                 <div v-if="seesBalance || waiting.length > 0" class="waits" :style="{ '--of-twelve': ageColumns.length ? 4 : 12 }">
                     <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('customers.nothingWaits')">
+                        <template v-if="lateShare !== null" #first="{ item }"><Hundred v-if="item.key === 'late'" class="waits__share" :value="lateShare" :across="20" :label="t('customers.shareOfBalance', { share: formatPercent(String(lateShare), { locale, decimals: 0 }) })" /></template>
                         <template #acts="{ item }"><OpenableLink v-if="item.to" class="waits__act" :to="item.to">{{ t('customers.openInvoices') }}</OpenableLink></template>
                     </NeedsYou>
                 </div>
@@ -385,6 +395,7 @@ watch(() => route.params.id, () => load());
 .waits :deep(.needs__figure) { margin-block-start: var(--space-1); font-size: clamp(var(--type-5), 9.6cqi, var(--figure-lead)); line-height: var(--leading-tight); }
 @media (min-width: 720px) { .waits { grid-column: 1 / -1; } }
 @media (min-width: 1100px) { .waits { grid-column: span var(--of-twelve); } }
-.waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
+.waits__share { margin-block: var(--space-4); }
+.waits__act { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
 .papers__usual { padding: var(--space-3) var(--table-inset) var(--space-5); }
 </style>

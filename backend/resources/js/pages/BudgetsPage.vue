@@ -65,12 +65,15 @@ function subjectLabel(subject) {
     return locale.value === 'ar' ? (subject.measure_label_ar ?? subject.measure_label) : subject.measure_label;
 }
 
+/** Where every plan is of one company, the bar names it already. */
+const isOneCompany = computed(() => new Set(subjects.value.map(({ subject }) => subject.company_id)).size === 1);
+
 /** What the budget is for within the figure, where it does not cover all of it. */
-const memberLabel = ({ member_label: en, member_label_ar: ar, company }) => {
+const memberLabel = ({ scope, member_label: en, member_label_ar: ar, company }) => {
     const label = locale.value === 'ar' ? (ar ?? en) : en;
 
-    // A budget for the whole company names it twice.
-    return label === company ? null : label;
+    // A budget for the whole company names it twice, once by its short name and once as it is registered.
+    return scope === 'company' || label === company ? null : label;
 };
 
 /** The page on which the budget for legal and compliance costs is set and changed. */
@@ -110,7 +113,7 @@ function readingOf(entry) {
         ] : [{ key: 'planned', label: t('budgets.planned'), metric: last.budget ?? null }],
         said: year ? t('budgets.yearSubtitle', { periods: year.periods_budgeted, elapsed: year.days_elapsed, total: year.days_total }) : null,
         whose: [
-            entry.subject.company,
+            isOneCompany.value ? null : entry.subject.company,
             memberLabel(entry.subject),
             t(`budgets.periodType.${entry.subject.period_type}`, {}, entry.subject.period_type),
         ].filter(Boolean),
@@ -121,7 +124,7 @@ function readingOf(entry) {
 const isBehind = ({ status }) => status === 'over' || status === 'at_risk';
 const plans = computed(() => [...subjects.value]
     .sort((a, b) => Number(b.periods.some(isBehind)) - Number(a.periods.some(isBehind)))
-    .map((entry) => ({ entry, name: subjectLabel(entry.subject), ...readingOf(entry) })));
+    .map((entry) => ({ entry, name: subjectLabel(entry.subject), alone: alone(entry), ...readingOf(entry) })));
 const behind = computed(() => plans.value.flatMap(({ entry, name }) => entry.periods.filter(isBehind).map((one) => ({
     key: one.id,
     kind: name,
@@ -129,13 +132,22 @@ const behind = computed(() => plans.value.flatMap(({ entry, name }) => entry.per
     title: `${t(`budgets.status.${one.status}`, {}, one.status)}, ${formatDateRange(one.period?.start, one.period?.end, locale.value)}`,
 }))));
 
-const anyYear = computed(() => {
-    for (const entry of subjects.value) {
-        const sentence = basis(entry.year?.forecast);
-        if (sentence) return sentence;
-    }
-    return null;
-});
+/*
+ * How a year was arrived at is said in sentences. Those that every plan shares stand once at the foot; what is true of one plan alone stands
+ * with that plan, and what the notes of its periods say already is not said a second time. A sentence that comes again and again in one text
+ * ("nobody has looked at it yet") belongs to the one before it and goes or stays with that.
+ */
+const ownSentences = (text) => String(text ?? '').split(/(?<=[.\u061f!])\s+(?=[^\d\s])/u).filter(Boolean);
+const yearsSaid = computed(() => subjects.value.map((entry) => ownSentences(basis(entry.year?.forecast))).filter((said) => said.length > 0));
+const shared = computed(() => (yearsSaid.value.length === 0 ? [] : yearsSaid.value[0].filter((one) => yearsSaid.value.every((said) => said.includes(one)))));
+function alone(entry) {
+    const all = ownSentences(basis(entry.year?.forecast));
+    const told = new Set([...shared.value, ...entry.periods.flatMap((one) => [...ownSentences(basis(one.actual)), ...ownSentences(basis(one.expected_to_date))])]);
+    const kept = [];
+    all.forEach((one, at) => { kept[at] = !told.has(one) || (at > 0 && kept[at - 1] && all.filter((other) => other === one).length > 1); });
+
+    return all.filter((_, at) => kept[at]).join(' ') || null;
+}
 
 onMounted(() => list.load());
 watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
@@ -169,15 +181,14 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
             </StateBlock>
 
             <template v-else>
-                <LeadArea :label="plans[0].name" :period="plans[0].period" :metric="plans[0].metric" :facts="plans[0].facts">
+                <LeadArea :label="plans[0].name" :period="plans[0].period" :metric="plans[0].metric" :facts="plans[0].facts" :form="behind.length > 1 ? null : 'bay'" :reach="behind.length ? 132 : 88" :rows="[260, 0]">
                     <template #acts>
                         <OpenableLink v-if="isLegalCosts(plans[0].entry.subject) && mayOpenLegalCosts" :to="LEGAL_COSTS">{{ t('budgets.legalCosts') }}</OpenableLink>
                     </template>
                     <template #change><span class="far">{{ t('budgets.yearForecastVariance') }}</span> <VarianceText :metric="plans[0].far" :favourable="plans[0].isWelcome" /></template>
-                    <PlanPeriods :entry="plans[0].entry" :label="plans[0].name" :decimals="meta?.currency_decimals ?? 3" />
-                    <NoteLine :notes="[[...plans[0].whose].join(' \u00b7 '), plans[0].said]" />
-                    <template #beside>
-                        <NeedsYou :title="t('budgets.behind')" :items="behind" :nothing="t('budgets.nothingBehind')" />
+                    <PlanPeriods :entry="plans[0].entry" :label="plans[0].name" :more="[plans[0].alone, plans[0].whose.join(' \u00b7 '), plans[0].said]" :decimals="meta?.currency_decimals ?? 3" />
+                    <template #beside="{ grips }">
+                        <NeedsYou :grips="grips" :title="t('budgets.behind')" :items="behind" :nothing="t('budgets.nothingBehind')" />
                     </template>
                 </LeadArea>
 
@@ -186,18 +197,17 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                         <template #acts>
                             <OpenableLink v-if="isLegalCosts(plan.entry.subject) && mayOpenLegalCosts" :to="LEGAL_COSTS">{{ t('budgets.legalCosts') }}</OpenableLink>
                         </template>
-                        <p class="plan__figure figure-column"><FigureText :metric="plan.metric" reason /></p>
+                        <p class="plan__figure big"><FigureText :metric="plan.metric" reason /></p>
                         <p class="plan__far"><span class="far">{{ t('budgets.yearForecastVariance') }}</span> <VarianceText :metric="plan.far" :favourable="plan.isWelcome" /></p>
                         <dl class="plan__facts"><div v-for="fact in plan.facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText :metric="fact.metric" /></dd></div></dl>
-                        <PlanPeriods :entry="plan.entry" :label="plan.name" :decimals="meta?.currency_decimals ?? 3" />
-                        <NoteLine :notes="[[...plan.whose].join(' \u00b7 '), plan.said]" />
+                        <PlanPeriods :entry="plan.entry" :label="plan.name" :more="[plan.alone, plan.whose.join(' \u00b7 '), plan.said]" :decimals="meta?.currency_decimals ?? 3" />
                     </Tile>
                 </TileGrid>
             </template>
 
             <!-- The two sentences every year card would otherwise carry, printed once. A
                  caveat repeated under four cards stops being read after the first. -->
-            <NoteLine v-if="anyYear" :notes="[anyYear, t('budgets.yearPartial')]" marked />
+            <NoteLine v-if="yearsSaid.length" :notes="[shared.join(' '), t('budgets.yearPartial')].filter(Boolean)" marked />
 
             <p v-if="meta?.synced_at" class="synced">
                 {{ t('budgets.synced', { at: formatDateTime(meta.synced_at, locale) }) }}
@@ -210,7 +220,8 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
 
 <style scoped>
 .far { color: var(--text-2); font-size: var(--type-1); }
-.plan__figure { margin: 0; font-size: var(--type-5); }
+.plan__figure { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+@media (min-width: 720px) { .plan__figure { font-size: var(--type-6); } }
 .plan__far { margin: var(--space-1) 0 var(--space-4); }
 .plan__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-4); }
 .plan__facts dt { color: var(--text-3); font-size: var(--type-0); }

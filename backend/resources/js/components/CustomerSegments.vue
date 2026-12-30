@@ -20,6 +20,7 @@
 import { computed, ref } from 'vue';
 import Bars from './charts/Bars.vue';
 import LeadArea from './layout/LeadArea.vue';
+import OpenableLink from './legal/OpenableLink.vue';
 import NeedsYou from './layout/NeedsYou.vue';
 import Sheet from './layout/Sheet.vue';
 import SheetPart from './layout/SheetPart.vue';
@@ -108,6 +109,8 @@ const members = computed(() => {
     if (!chosen.value) return [];
     return (props.data?.customers ?? []).filter((row) => row.segment === chosen.value);
 });
+
+const quietest = (id) => (props.data?.customers ?? []).filter((row) => row.segment === id).sort((a, b) => b.days_since_order - a.days_since_order).slice(0, 3);
 
 const chosenSegment = computed(() => segments.value.find((row) => row.id === chosen.value) ?? null);
 
@@ -221,7 +224,13 @@ function bandFor(cuts, score, descending) {
                 <NoteLine :notes="notes" />
                 <template #beside>
                     <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('segments.nothingWaits')">
-                        <template #acts="{ item }"><UiButton size="sm" @click="pressed = item.key">{{ t('segments.showThem') }}</UiButton></template>
+                        <template #first="{ item }">
+                            <!-- They are named here, the longest quiet first: with few of them nothing has to be opened to know who. -->
+                            <ul class="quietest">
+                                <li v-for="one in quietest(item.key)" :key="one.id"><OpenableLink :to="`/customers/${one.id}`" class="quietest__name"><bdi>{{ one.name }}</bdi></OpenableLink><span>{{ t('segments.daysSince') }} <b class="num">{{ whole(one.days_since_order) }}</b></span></li>
+                            </ul>
+                        </template>
+                        <template #acts="{ item }"><UiButton variant="primary" size="sm" @click="pressed = item.key">{{ t('segments.showThem') }}</UiButton></template>
                     </NeedsYou>
                 </template>
             </LeadArea>
@@ -273,6 +282,9 @@ function bandFor(cuts, score, descending) {
 /* What wants somebody ends on the line of the drawing beside it, and its figure is as large as that room. */
 .segments :deep(.gripping__beside > .needs) { flex: 1 1 auto; }
 .segments :deep(.needs__rest) { flex: 0.7 1 auto; display: flex; flex-direction: column; padding-block: var(--space-3); }
+.quietest { display: grid; gap: var(--space-2); margin: var(--space-4) 0; padding: var(--space-3) 0 0; border-block-start: 1px solid currentcolor; list-style: none; font-size: var(--type-1); }
+.quietest li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
+.quietest__name { color: inherit; font-weight: var(--weight-name); text-underline-offset: 4px; }
 /* What waits after it has the same figure over the same kind of sentence, at the ends of its own piece. */
 .segments :deep(.needs__others) { flex: 1; display: flex; flex-direction: column; }
 .segments :deep(.needs__others li) { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }

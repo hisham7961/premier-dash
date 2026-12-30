@@ -1,27 +1,34 @@
 <script setup>
 /*
- * Asking the Chief of Staff: one field in one's own words, and at once the plan it becomes: what was understood,
- * the one thing that is still to be said, who does what, what waits for what, what it may cost and what is missing.
+ * Asking the Chief of Staff: the request in one's own words, in large letters on ink, and beside it a few that can be asked with one press.
+ * Then the plan answers in their place: with the one thing it still has to know, or with who does it, what it costs and the way to ask for
+ * it. What was understood stands under the words it was taken from; what is missing, the limits and the parts follow.
  *
  * Nothing is kept until it is asked for. What somebody settled on the way goes with the request each time, and is
  * forgotten with the words it belonged to.
  */
 import { computed, reactive, ref, useId } from 'vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
-import KeepPart from '../../../components/workforce/plan/KeepPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import PlanPart from '../../../components/workforce/plan/PlanPart.vue';
-import QuestionPart from '../../../components/workforce/plan/QuestionPart.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import MissingPart from '../../../components/workforce/plan/MissingPart.vue';
+import PlanAnswer from '../../../components/workforce/plan/PlanAnswer.vue';
+import PlanSteps from '../../../components/workforce/plan/PlanSteps.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
-import StateBlock from '../../../components/StateBlock.vue';
+import TermsPart from '../../../components/workforce/plan/TermsPart.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiTextArea from '../../../components/UiTextArea.vue';
+import UnderstoodPart from '../../../components/workforce/plan/UnderstoodPart.vue';
+import WaysAtOnce from '../../../components/workforce/plan/WaysAtOnce.vue';
 import WaysPart from '../../../components/workforce/plan/WaysPart.vue';
+import WayTo from '../../../components/workforce/shared/WayTo.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { inLocale } from '../../../lib/bilingual.js';
+import { atOnce, EXAMPLES } from '../../../lib/workforce/ways.js';
 import { andKnown } from '../../../lib/workforce/plans.js';
 import { countryOptions } from '../../../lib/countries.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -45,6 +52,9 @@ const { busy, refusals, run } = useAct();
 const dialog = useDialog();
 
 const isAnother = computed(() => plan.value !== null && request.value.trim() !== asked.words);
+/** On a phone the answer stands under the words at once, and what was understood waits behind its name. */
+const isRoomy = globalThis.matchMedia?.('(min-width: 900px)').matches ?? true;
+const few = computed(() => (may.value ? atOnce(ways.data.value.data) : []));
 const understood = computed(() => plan.value?.understood ?? null);
 
 /**
@@ -74,6 +84,8 @@ function begin(words, known = {}) {
     return run(() => fetchPlan(words, known));
 }
 
+const use = (one) => begin(inLocale(one, 'name', locale.value), { playbook: one.key });
+
 const correct = () => dialog.ask(() => {
     const of = (key) => understood.value.inputs.find((one) => one.key === key)?.value;
     const way = ways.data.value.data.find(({ key }) => key === understood.value.playbook);
@@ -99,55 +111,88 @@ const correct = () => dialog.ask(() => {
 
 <template>
   <WorkforcePage :title="t('workforce.chief.pages.ask')" :subtitle="word('subtitle')">
-    <form v-if="may" class="ask" @submit.prevent="send">
-      <UiField :label="word('what')" :hint="word('hint')" :error="missing" :for-id="id"><UiTextArea :id="id" v-model="request" class="ask__words" :rows="3" @input="missing = null" @keydown.enter.ctrl.prevent="send" @keydown.enter.meta.prevent="send" /></UiField>
-      <div class="ask__foot">
-        <UiButton type="submit" variant="primary" :loading="busy">{{ word(plan ? 'again' : 'send') }}</UiButton>
-        <UiButton v-if="plan && !isAnother && Object.keys(asked.known).length > 0" variant="ghost" :disabled="busy" @click="afresh">{{ word('afresh') }}</UiButton>
-        <p v-if="isAnother" role="status">{{ word('changed') }}</p>
-      </div>
-      <RefusalNote :reasons="refusals" />
-      <div v-if="!plan && !busy" class="ask__examples">
-        <span>{{ word('examples') }}</span>
-        <UiButton v-for="one in ['launch', 'cash', 'order']" :key="one" size="sm" @click="begin(word(`example.${one}`))">{{ word(`example.${one}`) }}</UiButton>
-      </div>
-    </form>
-    <p v-else-if="ways.data.value" class="ask__closed">{{ word('notYours') }}</p>
+    <Gripping v-if="may" form="step" :rows="[200, 160]">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :wide="12" :title="word('what')" :grips="grips">
+          <form class="ask" @submit.prevent="send">
+            <UiField class="ask__field" :label="word('what')" :error="missing" :for-id="id"><UiTextArea :id="id" v-model="request" class="ask__words" :rows="plan ? 1 : 3" :placeholder="word('hint')" :dir="request !== '' ? 'auto' : locale === 'ar' ? 'rtl' : 'ltr'" @input="missing = null" @keydown.enter.ctrl.prevent="send" @keydown.enter.meta.prevent="send" /></UiField>
+            <div class="ask__foot">
+              <UiButton type="submit" :variant="plan && !isAnother ? 'secondary' : 'signal'" :loading="busy">{{ word(plan ? 'again' : 'send') }}</UiButton>
+              <UiButton v-if="plan && !isAnother && Object.keys(asked.known).length > 0" variant="ghost" :disabled="busy" @click="afresh">{{ word('afresh') }}</UiButton>
+              <p v-if="isAnother" role="status">{{ word('changed') }}</p>
+            </div>
+            <RefusalNote :reasons="refusals" />
+          </form>
+          <div v-if="!plan && !busy" class="examples">
+            <p>{{ word('examples') }}</p>
+            <UiButton v-for="one in Object.keys(EXAMPLES)" :key="one" size="sm" @click="begin(word(`example.${one}`))">{{ word(`example.${one}`) }}</UiButton>
+          </div>
+          <details v-if="plan" class="taken" :class="{ 'is-past': busy || isAnother }" :open="isRoomy">
+            <summary><h3>{{ t('workforce.chief.understood.title') }}</h3></summary>
+            <div class="taken__in">
+              <UnderstoodPart v-if="understood.purpose || understood.outside.length > 0" :plan="plan" />
+              <UiButton v-if="ways.data.value" size="sm" @click="correct">{{ t('workforce.chief.understood.correct') }}</UiButton>
+              <div v-if="!understood.model" class="model">
+                <SaidLines v-if="understood.why_no_model" :said="understood.why_no_model" />
+                <template v-else>
+                  <p>{{ word('modelSays') }}</p>
+                  <UiButton size="sm" variant="ghost" :disabled="busy" @click="settle({ model: true })">{{ word('model') }}</UiButton>
+                </template>
+              </div>
+            </div>
+          </details>
+        </Tile>
+      </template>
+      <template v-if="plan || busy || few.length > 0" #beside="{ grips }">
+        <PlanAnswer v-if="plan" aria-live="polite" :plan="plan" :request="asked.words" :known="asked.known" :held="isAnother || busy" :past="isAnother" :answer="answer" :grips="grips" />
+        <Tile v-else-if="busy" :wide="12" :title="t('workforce.chief.plan.title')" :grips="grips" loading />
+        <WaysAtOnce v-else :ways="few" :grips="grips" @use="use" />
+      </template>
+      <Tile v-if="plan && plan.steps.length > 0" :class="{ 'is-past': busy || isAnother }" :wide="12" :title="t('workforce.chief.terms.limits')"><TermsPart :plan="plan" rest /></Tile>
+    </Gripping>
+    <Tile v-else-if="ways.data.value" rank="lead" :wide="12" :title="word('what')">
+      <p class="closed">{{ word('notYours') }}</p>
+      <WayTo class="closed__way" to="/workforce/projects">{{ t('workforce.chief.pages.projects') }}</WayTo>
+    </Tile>
 
-    <StateBlock v-if="busy && !plan" state="loading" :rows="6" />
-    <div v-if="plan" class="answer" :class="{ 'answer--old': busy || isAnother }" aria-live="polite">
-      <WorkforceRegion v-if="plan.question" :title="t('workforce.chief.question.title')"><QuestionPart :question="plan.question" may :send="answer" /></WorkforceRegion>
-      <PlanPart :plan="plan" may :busy="busy" @settle="settle">
-        <template #correct><UiButton v-if="ways.data.value" class="answer__correct" size="sm" @click="correct">{{ t('workforce.chief.understood.correct') }}</UiButton></template>
-      </PlanPart>
-      <div v-if="!understood.model" class="model">
-        <SaidLines v-if="understood.why_no_model" :said="understood.why_no_model" />
-        <template v-else>
-          <p>{{ word('modelSays') }}</p>
-          <UiButton size="sm" :disabled="busy" @click="settle({ model: true })">{{ word('model') }}</UiButton>
-        </template>
-      </div>
-      <WorkforceRegion v-if="plan.can_begin" :title="t('workforce.chief.keep.title')"><KeepPart :request="asked.words" :known="asked.known" :held="isAnother || busy" /></WorkforceRegion>
+    <div v-if="plan && plan.steps.length > 0" class="rest" :class="{ 'is-past': busy || isAnother }">
+      <Tile :wide="12" :title="t('workforce.chief.missing.title')"><MissingPart :plan="plan" may :busy="busy" @settle="settle" /></Tile>
+      <Tile :wide="12" :title="t('workforce.chief.plan.title')"><PlanSteps :plan="plan" /></Tile>
     </div>
 
-    <WorkforceRegion v-if="!plan" :title="word('ways')" :subtitle="word('waysSay')" :resource="ways" :rows="6">
-      <WaysPart :ways="ways.data.value.data" :may="may" @use="(one) => begin(inLocale(one, 'name', locale), { playbook: one.key })" />
+    <WorkforceRegion v-if="!plan" plain :title="word('ways')" :subtitle="word('waysSay')" :resource="ways" :rows="6">
+      <WaysPart :ways="ways.data.value.data" :may="may" @use="use" />
     </WorkforceRegion>
-    <FoldedPart v-else-if="ways.data.value" :label="word('ways')"><WaysPart :ways="ways.data.value.data" :may="may" @use="(one) => begin(inLocale(one, 'name', locale), { playbook: one.key })" /></FoldedPart>
+    <FoldedPart v-else-if="ways.data.value" :label="word('ways')"><WaysPart :ways="ways.data.value.data" :may="may" @use="use" /></FoldedPart>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
 
 <style scoped>
-.ask { --control-ground: var(--up); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
-.ask__words { font-size: var(--type-4); line-height: var(--leading-body); }
-.ask__foot, .ask__examples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.ask__foot p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.ask__examples span { font-size: var(--type-1); color: var(--text-muted); }
-.ask__closed { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.answer__correct { margin-block-start: var(--space-3); }
-.answer--old > :deep(.plan) { opacity: 0.55; }
-.model { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); background: var(--tile); border-radius: var(--corner-tile); }
-.model p { flex: 1 1 280px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+/* The name of the piece is the name of the box. */
+.ask__field > :deep(.field__label) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The words are what leads: large, on the ink itself, over one line that says where to write. */
+.ask__words { padding: 0 0 var(--space-3); border: 0; border-block-end: 1px solid var(--well-rim); border-radius: 0; background: none; box-shadow: none; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); field-sizing: content; resize: none; }
+.ask__words[rows='3'] { min-block-size: calc(2lh + var(--space-3)); }
+.ask__words:hover:not(:disabled) { background: none; }
+.ask__words:focus { outline: 0; border-color: var(--signal); border-radius: 0; box-shadow: 0 1px 0 0 var(--signal); }
+.ask__words::placeholder { color: var(--text-3); font-weight: var(--weight-text); }
+.ask__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.ask__foot p, .model p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-5); }
+.examples p { flex: 1 0 100%; margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.taken { margin-block-start: var(--space-4); }
+.taken summary { display: flex; align-items: center; gap: var(--space-2); min-block-size: 44px; cursor: pointer; }
+.taken__in { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-3); margin-block-start: var(--space-2); }
+.taken h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.taken__in > :deep(.facts) { inline-size: 100%; }
+.model { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.model p { flex: 1 1 280px; }
+.closed { max-inline-size: 36ch; margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.closed__way { align-self: start; margin-block-start: var(--space-4); }
+.rest > :deep(*) { grid-column: auto; }
+.rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.is-past { opacity: 0.55; }
+@media (max-width: 640px) { .ask__words { font-size: var(--type-4); } }
 </style>

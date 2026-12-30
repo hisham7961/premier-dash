@@ -1,0 +1,77 @@
+{
+  "web:budgets": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "Where does the year end, and which plan is behind",
+      "leads": "The plan that is behind: its year at this rate, and its period against its plan",
+      "why": "What is over grips into its foot; a sentence true of every plan is said once, and one true of a single plan stands with it, where it was not told before"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:VarianceText": "how far from the plan and whether that is good news, as the server says",
+      "part:planning/PlanPeriods": {
+        "words": "the periods of a plan against it, with all that is said of the plan in one line",
+        "looked": "owner, 1440 Arabic light and English dark, 390 English dark"
+      }
+    }
+  },
+  "web:outlook": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What may the next days bring, and how far can I lean on that?",
+      "leads": "The projected figure of the first period to come, over the line it continues, the part to come dotted behind the line of today",
+      "why": "The question and its answer stand in one window: the four choices were a row over the drawing, then hidden behind the word Filters, and now stand open in the corner of the answer they change; how far to lean on it left the foot of the page and is an amber block under the line; periods that stood out are named beside it, and the six ways that were weighed are folded behind the name of the one in use"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:OutlookAsk": {
+        "words": "Figure and way take a whole row, size and reach share one, each with its name over it; nothing has to be opened to see what was asked",
+        "looked": "dg0 looked at them open on /outlook, 1440 Arabic dark and 390 English light"
+      }
+    }
+  },
+  "web:reorder": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What to order, how much and by when",
+      "leads": "How near each is to running out, a slab for each risk",
+      "why": "The signal names the first that runs out; the quantity and its day are a block of goods with the decision under it; nothing to order is one piece"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:reorder.record.*": {
+        "words": "a note, and for what was ordered a reference",
+        "looked": "owner, 1440 Arabic dark, on an invented answer, Decide not to"
+      },
+      "part:planning/BuyingDecision": {
+        "words": "what was decided and what can be, the first act as the main one",
+        "looked": "owner, 1440 English light, on an invented answer"
+      }
+    }
+  },
+  "web:what-if": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What would be left of the profit if a price, a cost or the volume moved?",
+      "leads": "Before anything is tried a board of the levers, two steps down and two up for each; then the profit of the scenario over a drawing from where each line stood to where it would stand",
+      "why": "The page opened on one sentence in an empty black piece with the levers beside it; the levers themselves are now the first drawing and one press on a step gives the answer, where it took a choice, a number and a press; typing another number or joining several stands beside the answer; what is tried is chosen in the bar and took a row before"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  }
+}

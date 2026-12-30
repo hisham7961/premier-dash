@@ -52,7 +52,7 @@ test('every fault state reaches the reader as a word, not only as a colour', () 
         'a state carries a tone without a word',
     );
     // In the list the usual state, open, is not said; every other one is.
-    assert.match(template, /row\.is_regressed \|\| row\.state !== 'open' \? \[stateLabel\(row\)\]/);
+    assert.match(template, /row\.is_regressed \|\| row\.state !== 'open' \? \[\{ word: stateLabel\(row\), hue: /);
 
     /*
      * And a label exists for every state the server can send, including the derived one. The page
@@ -237,10 +237,10 @@ test('a field the server misses says so beside itself, and what was typed stays'
 });
 
 test('the faults are asked for as soon as the page is opened, those that came back first', async () => {
-    const fault = (id, over) => ({ id, title: `Fault ${id}`, surface: 'web', state: 'open', is_regressed: false, occurrences: 40, affected_users: 1, is_widespread: false, top_frame: null, last_seen_at: '2026-12-22T08:00:00+00:00', state_changed_by: null, ...over });
+    const fault = (id, over) => ({ id, title: `Fault ${id}`, surface: 'web', state: 'open', has_regressed: false, occurrences: 40, affected_users: 1, is_widespread: false, top_frame: null, last_seen_at: '2026-12-22T08:00:00+00:00', state_changed_by: null, ...over });
     const page = await openPage('/admin/errors', {
         answers: {
-            '/admin/errors': { data: [fault(1), fault(2, { state: 'resolved', is_regressed: true })], meta: { open_total: 1, regressed_total: 1, states: ['open', 'resolved'], surfaces: ['web'], note: 'Kept here.', note_ar: 'محفوظ هنا.' } },
+            '/admin/errors': { data: [fault(1), fault(2, { state: 'resolved', has_regressed: true })], meta: { open_total: 1, regressed_total: 1, states: ['open', 'resolved'], surfaces: ['web'], note: 'Kept here.', note_ar: 'محفوظ هنا.' } },
             '/admin/legal-work': { data: [], gave_up: [], meta: { days: 1 } },
             '/admin/errors/2': { data: { id: 2, title: 'Fault 2', kind: 'TypeError', events: [], occurrences_shown: 0 } },
         },
@@ -248,5 +248,23 @@ test('the faults are asked for as soon as the page is opened, those that came ba
 
     assert.ok(page.text().indexOf('Fault 2') < page.text().indexOf('Fault 1'), page.text());
     assert.match(page.text(), /Came back/);
+    page.close();
+});
+
+test('a fault that came back is told by name beside the open ones, though the server files it as resolved, and is read from there', async () => {
+    const fault = (id, over) => ({ id, title: `Fault ${id}`, surface: 'web', state: 'open', has_regressed: false, occurrences: 40, affected_users: 1, is_widespread: false, top_frame: null, first_seen_at: '2026-12-02T08:00:00+00:00', last_seen_at: '2026-12-22T08:00:00+00:00', state_changed_by: null, ...over });
+    const meta = { open_total: 1, regressed_total: 1, states: ['open', 'resolved'], surfaces: ['web', 'worker'], note: 'Kept here.', note_ar: 'محفوظ هنا.' };
+    const page = await openPage('/admin/errors', {
+        answers: {
+            '/admin/errors': (request) => ({ data: request.query.get('state') === 'resolved' ? [fault(2, { state: 'resolved', has_regressed: true, state_changed_at: '2026-12-10T08:00:00+00:00' }), fault(3, { state: 'resolved' })] : [fault(1)], meta }),
+            '/admin/legal-work': { data: [], gave_up: [], meta: { days: 1 } },
+            '/admin/errors/1': { data: { id: 1, title: 'Fault 1', kind: 'TypeError', events: [], occurrences_shown: 0 } },
+            '/admin/errors/2': { data: { id: 2, title: 'Fault 2', kind: 'RangeError', events: [], occurrences_shown: 0 } },
+        },
+    });
+
+    assert.match(page.text(), /Declared fixed on [^,]*10[^]*back on/);
+    assert.doesNotMatch(page.text(), /Fault 3/, 'one that stayed fixed is told as one that came back');
+    assert.match(page.text(), /RangeError/);
     page.close();
 });

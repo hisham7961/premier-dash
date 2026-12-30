@@ -29,6 +29,8 @@ export function useDepartmentForms(tree, departments, after) {
     const said = (body) => Object.fromEntries([['name', 'name_en'], ['name_ar', 'name_ar'], ['under', 'parent_id'], ['lead', 'lead_deployment_id'], ['manager', 'manager_user_id']]
         .filter(([key]) => key in body).map(([key, name]) => [name, ['lead', 'manager'].includes(key) ? numberOf(body[key]) : key === 'under' ? Number(body[key]) || null : body[key]]));
 
+    const heldOf = (one) => ({ name: one.name, name_ar: one.name_ar, under: one.under, lead: one.lead && `d${one.lead.id}`, manager: one.manager && `u${one.manager.id}` });
+
     return {
         dialog,
         /** @param {object[]} known departments of the catalogue that are not open here, the ones that suit the company first */
@@ -45,8 +47,15 @@ export function useDepartmentForms(tree, departments, after) {
         },
         change: (one) => dialog.ask({
             title: word('changeTitle', { name: asWritten(inLocale(one, 'name', locale.value)) }), action: word('save'), said: word('saved'), fields: fields(one.id),
-            held: { name: one.name, name_ar: one.name_ar, under: one.under, lead: one.lead && `d${one.lead.id}`, manager: one.manager && `u${one.manager.id}` },
+            held: heldOf(one),
             send: (body) => office.put(`/departments/${one.id}`, { ...said(body), lock_version: one.lock_version }),
+        }),
+        /** Its lead alone, asked from the places nobody has; the rest of it goes back as it was read. */
+        fill: (one) => dialog.ask({
+            title: word('fillTitle', { name: asWritten(inLocale(one, 'name', locale.value)) }), action: t('workforce.people.organisation.fill'), said: word('saved'),
+            fields: fields(one.id).filter(({ key }) => ['lead', 'manager'].includes(key)).map((field) => ({ ...field, required: field.key === 'lead', wide: true })),
+            held: { lead: heldOf(one).lead, manager: heldOf(one).manager },
+            send: (body) => office.put(`/departments/${one.id}`, { ...said({ ...heldOf(one), ...body }), lock_version: one.lock_version }),
         }),
         close: (one) => dialog.ask({
             title: word('closeTitle', { name: asWritten(inLocale(one, 'name', locale.value)) }), body: word('closeBody'), action: word('closeAct'), said: word('closed'), danger: true,
@@ -54,7 +63,7 @@ export function useDepartmentForms(tree, departments, after) {
             send: (body) => office.post(`/departments/${one.id}/close`, { ...body, lock_version: one.lock_version }),
         }),
         reopen: (one) => dialog.ask({
-            title: word('reopen'), body: inLocale(one, 'name', locale.value), action: word('reopen'), said: word('reopened'), fields: [],
+            title: word('reopen'), about: inLocale(one, 'name', locale.value), action: word('reopen'), said: word('reopened'), fields: [],
             send: () => office.post(`/departments/${one.id}/reopen`, { lock_version: one.lock_version }),
         }),
     };

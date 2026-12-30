@@ -31,6 +31,7 @@ import FoldedPart from '../../components/legal/FoldedPart.vue';
 import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import PersonRecord from '../../components/access/PersonRecord.vue';
 import UiIcon from '../../components/UiIcon.vue';
@@ -356,6 +357,7 @@ onMounted(load);
         </PageHeader>
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <PageComing v-else-if="!data" state="loading" :wide="8" :rows="[190, 110]" />
 
         <Gripping v-if="people.length > 0" form="step" :wide="8" :rows="[300]">
             <template #lead="{ grips }">
@@ -372,11 +374,10 @@ onMounted(load);
             </template>
         </Gripping>
 
-        <Sheet v-if="!blocked" ref="list" :title="t('admin.users.title')">
-            <template v-if="data" #acts><SegmentedTabs :model-value="lens ?? 'all'" :options="lenses" :aria-label="t('admin.users.title')" @update:model-value="lens = $event === 'all' ? null : $event" /></template>
+        <Sheet v-if="data && !blocked" ref="list" :title="t('admin.users.title')">
+            <template #acts><SegmentedTabs :model-value="lens ?? 'all'" :options="lenses" :aria-label="t('admin.users.title')" @update:model-value="lens = $event === 'all' ? null : $event" /></template>
 
-            <StateBlock v-if="!data" state="loading" :rows="6" />
-            <InSheet v-else>
+            <InSheet>
             <ListAndReading v-model:chosen="open" :items="rows" :most="12" :label="t('admin.users.title')" :name-of="(one) => one.name">
                 <template #bar><FilterBar><SearchField id="users-search" :model-value="words ?? ''" :label="t('app.search')" @update:model-value="words = $event || null" /></FilterBar></template>
                 <template #nothing>

@@ -107,7 +107,7 @@ test('penalties only one of which can be charged are shown side by side, and whi
     };
     const text = await read('/legal/risks', answers({ '/legal/entities/1/penalty-exposure': exposure({ excluded: { unverified: 0, closed: 0, no_amount: {}, mutually_exclusive: [group] } }) }));
 
-    assert.match(text, /Only one of these can be charged\nNobody has decided which one applies/);
+    assert.match(text, /Penalties that exclude each other\nNobody has decided which one applies/);
     assert.match(text, /A fixed amount ?300\.000 ?KWD/);
     assert.ok(!text.includes('1,036.000'), 'alternatives were added');
 });
@@ -162,7 +162,7 @@ test('a reader without the money sees that it is withheld, everywhere it would h
     assert.match(text, /Title withheld/);
     assert.match(text, /\nWithheld\n/);
     assert.ok(!/KWD|Not worked out|If penalties keep arriving/.test(text), 'a figure, or a word that reads as one');
-    assert.ok(!text.includes('Only one of these can be charged'), 'how amounts come together, to somebody who sees none');
+    assert.ok(!text.includes('Penalties that exclude each other'), 'how amounts come together, to somebody who sees none');
     assert.ok(!text.includes('Record a risk'), 'a button that would be refused');
 });
 

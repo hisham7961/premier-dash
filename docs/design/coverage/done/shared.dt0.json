@@ -1,0 +1,116 @@
+{
+  "dialog:AskOnce": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "A question before an act is one small window: the act is its title and the word on its button, what follows stands between them, and coral is kept for what removes or ends something.",
+      "question": "What happens if I press this, and can I still leave it?",
+      "leads": "The act by its name as the title, with one sentence on what follows from it."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Full historical import and the approval of a host were asked: a title, one or two sentences, the act in its own words beside Cancel, a small window on a desk and a sheet from the foot of a phone, black or white after the ground and never lime."
+    }
+  },
+  "part:access/InSheet": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "A list with its record inside a named sheet stood in two margins. The list now lies near the edge its own ground asks for and only the record keeps the margin of the sheet."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "The list lies near the edge of its sheet and the record keeps the margin, on the faults, the people, the findings of the data and the benchmarks alike; at 390 the rows run the width of the sheet and no second margin is left."
+    }
+  },
+  "part:layout/FoldedLines": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "Settings looked up once a year stood each in a box of its own. They are lines under one heading with the value that holds now beside the name, and open in their place."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Name at the start, the value that holds now in the middle, a hairline between: the gateway of the assistant, the way to Odoo in two groups with their signs, the runs and checks. What may leave was opened and its sentence and one act stood in place."
+    }
+  },
+  "part:legal/AskOnce": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "A question asked before an act says in its title what will happen and carries the act on its button; it keeps its words while it closes, so nothing empties in front of the reader."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Opened from the synchronisation and from the Odoo connection, in both languages: it takes its height from the sentence it holds, the same button carries the name of the act that was pressed, and leaving it sends nothing."
+    }
+  },
+  "part:odoo/AccountHealth": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "What an account of Odoo last met with stands as the reason in words, what to do about it under it, and until when it is left alone; an account that is well shows nothing here, so the word beside its name is enough."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "With an account made to fail: the cause in a firm line, what to look at under it, when it was last asked and three failures in a row in a quiet one, and what was answered only for whoever runs the connection. It keeps clear of the facts after it now."
+    }
+  },
+  "part:recovery/AskedOfYou": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "What a recovery asks of the reader stands in one box with its title: a single matter is a sentence, several are a list, and it is read aloud as soon as it appears."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Tell them yourself, as a plain paragraph with a firm heading at the foot of the window of the link: that no notice reached the person, on which number to call and that they can stop it."
+    }
+  },
+  "part:recovery/RecoveryLink": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "The link is shown a single time, so for whom it is, when it begins to work and what has to be told by voice stand together with it; where no message reached the person, it asks for a call."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Made with an invented answer in both languages: whose link it is, from when until when it works, the address in one box, six digits to be told by voice in another, copying as the main act, and the call that has to be made."
+    }
+  }
+}
