@@ -153,3 +153,11 @@ Mended after the judge (part 14), looked at in both languages and grounds, 1440 
 - To be found moved on purpose by a proof: the heading "What rests on it" is for the ear alone; "Why it is asked" is gone where it was empty; the state in the line under the name of a case begins small.
 - Words for whoever closes the lines are in part 13. RUN 52817782691 has answered: `still.mjs` names 105 on questions (each change is a line of its source with its days behind it, asked 50 at a time), 10 on authority, 9 on tolerances. None is held against its page yet.
 - Not done: a contradiction in the invented world for everybody; `app.saved` as what a window says when it is given no `said`; `money` and `money.way` while they fail or are offline.
+- RUN 52822544833: cases, case, conflict, money, money.way, match, matches. Not read yet; it stands for 52809890359 on those pages.
+
+Closed (part 15): the words of every line stand in the register, and what 52792300385, 52817782691 and 52822544833 named has its reason or was mended; `still.mjs` names nothing on those pages.
+
+- `cases`: an amount only one side has stands once, under Difference; a bar in the column of its side says whose it is, a card at 390 opens to both. The age is a sentence and reads "3 أيام" (it had read "أيام 3"). `case`: no plus before nought, and the name of the record keeps its line at 390 (`SideLine`). `questions`: where neither list came the page says so once, and asks for both again. `conflict`: coming and failed have the shape of a lead.
+- Seen failed, forbidden and offline: questions, authority, tolerances, cases, case, money, conflict (`states/bad.mjs` beside `look.mjs`). Windows seen: what did you find, who is believed, say what is expected, propose another, take apart.
+- `connector.version`: what is new was read against versions 1 and 5; each kind of data is a heading over its lines. The raw words come from the labels in PHP.
+- A contradiction for the invented world everybody gets belongs in PHP and is not made.

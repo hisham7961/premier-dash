@@ -10,6 +10,7 @@ import ConflictAnswer from '../../../components/enterprise/trust/ConflictAnswer.
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import { formatDate } from '../../../lib/format.js';
@@ -42,6 +43,7 @@ async function decide(body) {
 <template>
   <EnterprisePage :title="title" :subtitle="told">
     <ResourceState :resource="answer" :rows="6" page>
+      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[320]" @retry="again" /></template>
       <Gripping form="step" stacked :wide="8" :rows="[its.ways.length > 0 && mayDecide ? 300 : 160, 72]">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('bothSay')" :wide="12" :grips="grips"><BothRecords :conflict="its" /></Tile></template>
         <template #beside="{ grips }"><ConflictAnswer :conflict="its" :may-decide="mayDecide" :send="decide" :grips="grips" @done="answer.load" /></template>

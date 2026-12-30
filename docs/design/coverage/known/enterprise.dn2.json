@@ -229,6 +229,152 @@
       "page": "^enterprise\\.money$",
       "what": "^GET /enterprise/companies/\\d+/money/find\\?",
       "why": "A number was looked for on 2026-12-30 by the owner and by a reader who may not see how much is tied: the same address with the number, and the record it belongs to."
+    },
+    {
+      "page": "^enterprise\\.connector\\.version$",
+      "what": "^(Availability of services|Bills to subscribers|Service incidents|Shipments|Subscription plans|Subscriptions|Usage by day|Products on offer|Orders of a store): |^(أعطال الخدمات|الاشتراكات|التحويلات والتسويات|الشحنات|الشحنات الواردة من الخارج|باقات الاشتراك|توافر الخدمات|فواتير المشتركين): ",
+      "why": "What is new is gathered: the kind of data is a heading and what differs in it stands under it by its own name, so the kind is not repeated before every line. Pressed open on versions 1 and 5 on 2026-12-30, each name and its value are there."
+    },
+    {
+      "page": "^enterprise\\.connector\\.version$",
+      "what": "^(Now|الآن): (error_inside|error|authority_ended|their_fault|not_allowed|bad_question|too_fast|false)$|^[01] \"(Now|الآن)",
+      "why": "The value stands in its own line under the name of what differs, and the word Now before it is kept for whoever hears the page: on a version that is all new it said the same before every value."
+    },
+    {
+      "page": "^enterprise\\.connector\\.version$",
+      "what": "^(What it asks|Why|Questions|ما الذي تسأل عنه|السبب|الأسئلة)$",
+      "why": "The heading is Whom it asks, and what, over the servers with a line to every question; the reason stands in its writer’s own words under the state of the version and needs no heading."
+    },
+    {
+      "page": "^enterprise\\.connector\\.version$",
+      "what": "^1 \"(قافلة الشرق طرود الشرق النسخة|مخزن النور مستودع العيادة النسخة)",
+      "why": "The version stands once in the name of the page. The line that named it a second time over the page is gone."
+    },
+    {
+      "page": "^enterprise\\.connectors$",
+      "what": "^(Being written|Nobody is writing one\\.|Waiting for approval|قيد الكتابة|لا أحد يكتب موصلاً الآن\\.|بانتظار الاعتماد)$",
+      "why": "A part with nothing in it is not drawn: what is being written and what waits for approval stand by name as soon as there is one, and the act that writes a connector is on the page either way."
+    },
+    {
+      "page": "^enterprise\\.connectors$",
+      "what": "^معمول بها$",
+      "why": "A connector in force carries no word for it, for that is the usual state; one that is anything else says so beside its name."
+    },
+    {
+      "page": "^enterprise\\.(connectors|connector\\.version|cases)$",
+      "what": "^\"(الشركات المعروضة: Cedarline (Medical Supplies|Laboratories)|اليوم|أمس|إلغاء|تطبيق|آخر (7 أيام|(14|30|60|90|180|365) يوماً)|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات)\"|^تغيير الشركات التي تشملها الأرقام$",
+      "why": "Nothing on this page follows the days, the currency or the tax, so the bar does not ask for them. Whose page it is stands in the command bar by the name of the company."
+    },
+    {
+      "page": "^enterprise\\.(connectors|connector\\.version)$",
+      "what": "^\\d+ \"آخر (يوماً|أيام)\"|^(الفترة|العملة|الضريبة)$|^الافتراضية|\\(button\\)$|\\((choice|tab)\\)$|\\(text\\)$|\\(date\\)$",
+      "why": "What the old choice of days, companies and tax held. Nothing on this page follows them, so the bar does not offer that window here; it is where a page follows it.",
+      "after": "الشركات المعروضة: Cedarline Medical Supplies"
+    },
+    {
+      "page": "^enterprise\\.cases$",
+      "what": "^-[\\d.,]+ \"(Difference|الفرق)\"$|^[\\d.,]+ \"(Difference|الفرق)\" stands under",
+      "why": "A case that is seen and not expected, and one of the same amount expected and not seen, are laid together as one row: the amount stands between the two names once, in the hue of each side, instead of twice with opposite signs."
+    },
+    {
+      "page": "^enterprise\\.cases$",
+      "what": "^[\\d.,]+ \"(Seen|Expected|ما ظهر|المتوقع)\"$",
+      "why": "Where one side alone has the amount, it is the difference to the last digit. It stands once under Difference and a bar in the column of its side says whose it is; a card on a phone still opens to both."
+    },
+    {
+      "page": "^enterprise\\.cases$",
+      "what": "\"(State|الحالة)\" is no column of the table",
+      "why": "The state stands under the name of the case, and the one nearly every case shares is said once under the table."
+    },
+    {
+      "page": "^enterprise\\.cases$",
+      "what": "^the table \"(أين لا تتطابق الأموال|Where money does not agree)\" had \\d+ rows",
+      "why": "Cases whose two sides stand in this page are laid together over the table, two cases to a row, so the table holds the others."
+    },
+    {
+      "page": "^enterprise\\.cases$",
+      "what": "^\"(النوع|الحالة|العملة|الترتيب|Kind|State|Currency|Order)\" \\(choice\\)|^(الأكبر أولاً|Largest first)$|^\"(تتبّع مال طلب|Follow the money of an order)\" to /enterprise/money|^the link to /enterprise/money\\?entity=\\d+ was called ",
+      "why": "Seen by a reader without the right to the sums, to whom the page tells that alone: four choices over a list that is not shown chose nothing. For whoever sees the cases they stand over the table, and the way of an order is one press away in All sections."
+    },
+    {
+      "page": "^enterprise\\.questions$",
+      "what": "^GET /enterprise/companies/\\d+/trust/drifts",
+      "why": "The same question, asked for fifty at a time instead of twenty-five: the page of before showed the first 25 of 41 changes and never said there were more."
+    },
+    {
+      "page": "^enterprise\\.questions$",
+      "what": "(USD where USD are usual|USD والمعتاد USD|records where are usual|سجلاً والمعتاد|\"Since|\"منذ|Figures that rest on it)",
+      "why": "Each change is a mark on the day of its source against what is usual there. The source opens to a line for each change with the day, what was told, what is usual and what rests on it."
+    },
+    {
+      "page": "^enterprise\\.questions$",
+      "what": "^#( [^ ]+)?[,،] |^(Figures that rest on it|أرقام تعتمد عليه): |^(Nobody has looked yet|لم يراجعه أحد بعد)$",
+      "why": "What was told and what is usual are two columns under the source that told it, and the figures that rest on it are beside them. That nobody has looked yet is what the whole list is, and its lead says it once with the count."
+    },
+    {
+      "page": "^enterprise\\.questions$",
+      "what": "^\"(What|النوع)\" \\(choice\\)|^\"عرض الكل\" \\(button\\)|^لا يوجد ما يطابق هذا الاختيار",
+      "why": "Two or three contradictions stand whole beside the drawing and need nothing that narrows them. Above four of them, and among the settled ones, the choice stands over their list."
+    },
+    {
+      "page": "^enterprise\\.questions$",
+      "what": "^\"(I have looked|تمت المراجعة)\"$",
+      "why": "It stands in the line of each change once its source is opened, and beside the lead for the newest; pressed on 2026-12-30, it asks what was found as before."
+    },
+    {
+      "page": "^enterprise\\.match$",
+      "what": "^POST /enterprise/companies/\\d+/matches/\\d+/reject",
+      "why": "The answer No is on the page and asks the same with its reason. The tour had this pair answered in the pass before it, so that there was nothing left to press."
+    },
+    {
+      "page": "^enterprise\\.tolerances$",
+      "what": "^(غير محدد|Not set)$|had 9 rows and has 8$|^the column \"(اعتمده|Approved by)\" of the table",
+      "why": "A gate that nobody opened is drawn closed and the lead says in one sentence that no amount is approved for any of the kinds. Who approved one stands under the gates with the kind that is chosen."
+    },
+    {
+      "page": "^enterprise\\.tolerances$",
+      "what": "^POST /enterprise/companies/\\d+/cases/tolerances",
+      "why": "What one person decides alone is a piece of its own with its own Propose another, which opens the same window and sends the same kind; the tour pressed the one under the gates."
+    },
+    {
+      "page": "^enterprise\\.authority$",
+      "what": "^(من أي يوم يجب أن تكون مكتملة|From which day on it should be whole)",
+      "why": "The window asks for exactly these: whole since, no older than, and the difference let pass. Where nothing is agreed the piece says that no share of completeness is told for that reason."
+    },
+    {
+      "page": "^enterprise\\.authority$",
+      "what": "^\"(تغيير المصدر المعتمد|Change who is believed)\"$",
+      "why": "The act stands once, with the kind of data that is chosen in the drawing, instead of once in each of fourteen rows."
+    },
+    {
+      "page": "^enterprise\\.money$",
+      "what": "is no column of the table \"(How much hangs together|كم يترابط منها)\"",
+      "why": "The three columns became the length of each stage: whole what is tied, hatched what is not yet, with the words of both under it."
+    },
+    {
+      "page": "^enterprise\\.money$",
+      "what": "^(رقم طلب أو دفعة أو تحويل أو شحنة\\.|لا تملك صلاحية القيام بهذا\\.)$|^\"(ابحث\" \\(button\\)|الرقم\" \\(text\\))",
+      "why": "Fetched before the search was put back for a reader who sees no sums. It leads the page for enterprise_marketing now, looked at on 2026-12-30."
+    },
+    {
+      "page": "^enterprise\\.account$",
+      "what": "table \"Readings\"|of the table \"Readings\"",
+      "why": "A reading that ended as usual is a stroke on the strip of its days. The table holds the ones that say something else, and names what is the same for all of them once."
+    },
+    {
+      "page": "^enterprise\\.hosts$",
+      "what": "^(PUT|DELETE) /enterprise/companies/\\d+/hosts/2(/decision)?\\?",
+      "why": "Approve, decline and take back stand with each server the reader may answer, by the acts the server allows it, and ask the same three addresses. The tour did not reach them on this server in its pass over the page."
+    },
+    {
+      "page": "^enterprise\\.accounts$",
+      "what": "^\"دفتر اليومية\" does not offer \"اختر\"",
+      "why": "Changing the journal opens with the journal that is tied now, so the empty choice, which could not be sent, is not offered."
+    },
+    {
+      "page": "^enterprise\\.provider$",
+      "what": "^اربطه$",
+      "why": "It is the heading over the steps that connect a provider. A reader who may not connect has a sentence that says so under what the provider tells, and no heading over nothing."
     }
   ],
   "faults": [
