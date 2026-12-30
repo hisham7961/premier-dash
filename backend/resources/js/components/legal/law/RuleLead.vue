@@ -66,7 +66,7 @@ const live = computed(() => (!isLive.value && props.sheet.live_version_id ? prop
 </script>
 
 <template>
-  <Gripping form="step" :wide="7" class="rule">
+  <Gripping form="step" :wide="7" :rows="isProposal || sheet.pack.test_only ? undefined : [200, 100]" class="rule">
     <template #lead="{ grips }">
       <Tile rank="lead" class="rule__lead" :title="said(sheet.rule.kind, locale)" :wide="12" :grips="grips">
         <template v-if="$slots.acts" #acts><slot name="acts" /></template>
@@ -151,7 +151,7 @@ const live = computed(() => (!isLive.value && props.sheet.live_version_id ? prop
 .clause__then::after { content: ''; position: relative; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--corner-pill); background: var(--sky); }
 .clause__gives { display: grid; gap: var(--space-3); margin: 0; }
 .clause__gives dt { font-size: var(--type-1); color: var(--text-2); }
-.clause__gives dd { display: grid; margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.clause__gives dd { display: grid; justify-items: start; margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .clause__gives dd span { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
 .clause__gives .is-first dd .big { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .clause__only { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
