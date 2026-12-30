@@ -12,6 +12,7 @@ import FoldedPart from '../../legal/FoldedPart.vue';
 import Gripping from '../../layout/Gripping.vue';
 import MoveLine from './MoveLine.vue';
 import NeedsYou from '../../layout/NeedsYou.vue';
+import PageComing from '../../layout/PageComing.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import PriceMove from './PriceMove.vue';
@@ -29,6 +30,7 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures, sentenceIn } from '../../figureText.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
@@ -48,6 +50,7 @@ const day = (value) => formatDate(value, locale.value);
 
 /** All that is on record lately, whatever the list under it is narrowed to. */
 const lately = useStrategyResource((ask) => ask('/rival-changes', { per_page: 100 }), { ready: () => props.rival === null });
+const isComing = useComing(lately);
 const all = computed(() => lately.data.value?.data ?? []);
 const saysOf = (one) => sentenceIn(sentenceOf(one.said, locale.value), locale.value);
 const addressOf = (one) => `/strategy/changes?change=${one.id}`;
@@ -98,6 +101,7 @@ const furthest = computed(() => Math.max(1, ...list.rows.value.map(({ percent })
     </template>
     <Tile :title="word('movers')" :wide="12"><ul class="movers"><li v-for="one in movers" :key="one.key"><OpenableLink :to="one.to"><bdi>{{ one.name }}</bdi></OpenableLink><i aria-hidden="true"><i :style="{ inlineSize: one.wide }" /></i><b class="num">{{ one.n }}</b></li></ul></Tile>
   </Gripping>
+  <PageComing v-else-if="rival === null && isComing" state="loading" form="lead" :rows="[483]" />
 
   <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="resource" :rows="6">
     <FilterBar class="narrow" :hidden="[filters.from, filters.to].filter(Boolean).length">

@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Domain\Ai\Attachments\Readers\Text;
 use App\Domain\Legal\DataRooms\PaperFitness;
 use App\Domain\Reporting\ReportWriter;
+use App\Domain\Support\Figures;
 use App\Domain\Support\Pdf\PdfRefused;
 use App\Models\AiAttachment;
 
@@ -51,12 +52,14 @@ final class PaperPages
     private static function text(string $bytes): string
     {
         // Bytes that are not words would go out as an empty page with a stamp on it.
-        $written = e(Text::clean($bytes) ?? throw PdfRefused::damaged());
+        $written = ReportWriter::fenced(Figures::inSentence(Text::clean($bytes) ?? throw PdfRefused::damaged()));
+        $letters = view('paper.letters')->render();
 
         return <<<HTML
             <!DOCTYPE html><html><head><meta charset="utf-8"><style>
             @page{size:A4;margin:18mm 16mm 22mm}
-            html,body{margin:0;font-family:"Noto Sans Arabic","DejaVu Sans",sans-serif;font-size:10.5pt;line-height:1.55}
+            {$letters}
+            body{font-size:10.5pt;line-height:1.65}
             pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
             </style></head><body><pre dir="auto">{$written}</pre></body></html>
             HTML;

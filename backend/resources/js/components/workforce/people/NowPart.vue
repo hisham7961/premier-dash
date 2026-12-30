@@ -10,6 +10,7 @@ import OfficerPart from './OfficerPart.vue';
 import Piece from '../../layout/Piece.vue';
 import ResultsPart from './ResultsPart.vue';
 import SkillsPart from './SkillsPart.vue';
+import StateBlock from '../../StateBlock.vue';
 import UiButton from '../../UiButton.vue';
 import WorkPart from './WorkPart.vue';
 import { useI18n } from '../../../i18n/index.js';
@@ -30,24 +31,27 @@ const results = useWorkforceResource((ask) => ask('/results', { who, per_page: 5
 const none = (read) => read.data.value?.data.length === 0;
 const noWork = computed(() => none(work));
 const noResult = computed(() => none(results));
+/** A draft has nearly always neither, so until both have answered the one line keeps its place and no two pieces come and go. */
+const isAsking = computed(() => props.one.state === 'draft' && [work, results].some((read) => !read.data.value && !read.error.value));
 /** The skills stand on the side that has room: under the results where the other side has more than the work. */
-const isFull = computed(() => noResult.value || props.one.officer !== null || props.one.leads.length + props.one.manages.length + props.one.reviews.length > 0);
+const isFull = computed(() => noResult.value || isAsking.value || props.one.officer !== null || props.one.leads.length + props.one.manages.length + props.one.reviews.length > 0);
 </script>
 
 <template>
   <div class="now">
-    <Piece v-if="noWork && noResult" as="section" class="now__none" :aria-label="word('work')">
+    <Piece v-if="isAsking" class="now__none"><StateBlock state="loading" :rows="1" /></Piece>
+    <Piece v-else-if="noWork && noResult" as="section" class="now__none" :aria-label="word('work')">
       <p>{{ word('nothingYet') }}</p>
       <UiButton v-if="give && one.state !== 'draft'" size="sm" @click="give">{{ word('give') }}</UiButton>
     </Piece>
     <div class="now__column">
       <OfficerPart :one="one" />
-      <WorkPart v-if="!noWork" :who="who" :resource="work"><p v-if="noResult" class="now__quiet">{{ word('resultsNone') }}</p></WorkPart>
+      <WorkPart v-if="!noWork && !isAsking" :who="who" :resource="work"><p v-if="noResult" class="now__quiet">{{ word('resultsNone') }}</p></WorkPart>
       <LinesPart :one="one" />
       <SkillsPart v-if="!isFull" :one="one" />
     </div>
     <div class="now__column">
-      <ResultsPart v-if="!noResult" :one="one" :resource="results" />
+      <ResultsPart v-if="!noResult && !isAsking" :one="one" :resource="results" />
       <SkillsPart v-if="isFull" :one="one" />
     </div>
   </div>

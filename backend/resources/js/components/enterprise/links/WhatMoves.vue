@@ -13,13 +13,15 @@ const rests = computed(() => props.touches.rests.map((one) => sentenceOf(one, lo
 
 <template>
   <ul class="moves">
+    <li v-for="one in touches.money" :key="`${one.dataset.key}${one.amount.currency}`"><span>{{ sentenceOf(one.dataset, locale) }}</span>{{ ' ' }}<strong><ViewFigure :metric="one.amount" /></strong>{{ ' ' }}<span>{{ isolateFigures(tn('enterprise.links.moves.rows', one.rows)) }}</span></li>
     <li>{{ isolateFigures(tn('enterprise.links.moves.keys', touches.keys)) }}</li>
-    <li v-for="one in touches.money" :key="`${one.dataset.key}${one.amount.currency}`">{{ sentenceOf(one.dataset, locale) }}: <strong><ViewFigure :metric="one.amount" /></strong> {{ isolateFigures(tn('enterprise.links.moves.rows', one.rows)) }}</li>
     <li v-for="one in rests" :key="one">{{ isolateFigures(one) }}</li>
     <li v-if="touches.money.length === 0 && rests.length === 0">{{ t('enterprise.links.moves.nothing') }}</li>
   </ul>
 </template>
 
 <style scoped>
-.moves { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.moves { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.moves li:has(strong) { display: grid; margin-block-end: var(--space-3); }
+.moves strong { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 </style>

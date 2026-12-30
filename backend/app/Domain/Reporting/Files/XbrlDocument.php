@@ -376,11 +376,14 @@ final class XbrlDocument
         return (string) preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $value);
     }
 
-    private const STYLE = 'body { font-family: "Noto Sans Arabic", "DejaVu Sans", sans-serif; font-size: 10pt; color: #1a1d29; margin: 14mm; }'
-        .' h1 { font-size: 15pt; margin: 0 0 6px; color: #1e2a5a; }'
-        .' p { font-size: 9pt; color: #5b6176; margin: 2px 0; }'
-        .' table { width: 100%; border-collapse: collapse; margin-top: 12px; }'
-        .' th { background: #1e2a5a; color: #fff; text-align: start; padding: 5px 7px; }'
-        .' td { padding: 4px 7px; border-bottom: 1px solid #e6e8ef; vertical-align: top; }'
-        .' .num { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }';
+    /** In the inks of the printed papers (`views/paper/report`). It keeps to the letters of the machine: it is handed in as it is. */
+    private const STYLE = 'body { max-width: 1180px; margin: 0 auto; padding: 14mm; font: 400 10pt/1.6 "Noto Sans Arabic", system-ui, "DejaVu Sans", sans-serif; color: #0a0a0c; background: #ffffff; }'
+        .' h1 { margin: 0 0 4mm; font-size: 25pt; font-weight: 700; line-height: 1.25; }'
+        .' p { max-width: 190mm; margin: 0 0 1mm; font-size: 8.5pt; color: #43454f; }'
+        .' table { width: 100%; margin-top: 9mm; border-collapse: separate; border-spacing: 0; }'
+        .' th { padding: 1.4mm 1.6mm; border-bottom: 0.6pt solid #0a0a0c; font-size: 8.5pt; font-weight: 400; color: #43454f; text-align: start; vertical-align: bottom; }'
+        .' td { padding: 1.1mm 1.6mm; vertical-align: top; }'
+        .' tbody tr:nth-child(5n) td { padding-bottom: 3mm; }'
+        .' .num { text-align: right; white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums; }'
+        .' @page { size: A4 landscape; margin: 12mm; } @media print { body { padding: 0; } thead { display: table-header-group; } tr { break-inside: avoid; } }';
 }

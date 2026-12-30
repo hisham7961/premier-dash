@@ -104,6 +104,57 @@ test('a question that was taken back with its engagement says so in the language
     }
 });
 
+/** One of the adviser's own pages, with what it asked for. */
+async function portal(path, answers, look) {
+    const me = fromOutside(['tax', 'filings']);
+    const page = await openPage(`/legal/portal/${path}`, { answers: { '/auth/me': me, ...answers } });
+    try {
+        await look(page, me.user);
+    } finally {
+        page.close();
+    }
+}
+
+test('the questions of an adviser open with the first that waits, and each settled one faces its answer', async () => {
+    const asked = [question(), question({ id: 8, needs_a_signature: true }), answered({ id: 5, remarks: 'Both stand in the right box.' }), withdrawn({ id: 6, taken_back_because: NOT_OPENED })];
+    await portal('reviews', { [`${PORTAL}/reviews`]: { data: asked, meta: { verdicts: VERDICTS } } }, (page) => {
+        const text = page.text();
+        assert.match(text, /Wanted from you first[\s\S]*Answer now[\s\S]*Then[\s\S]*Read and sign[\s\S]*Answered or taken back/);
+        assert.match(text, /Accepted as it stands[\s\S]*Both stand in the right box\.[\s\S]*You answered on/);
+        assert.match(text, new RegExp(NOT_OPENED.text));
+        for (const id of [7, 8, 5, 6]) assert.ok(page.all('a').some(({ props }) => props.href === `/legal/portal/reviews/${id}?entity=1`), `question ${id} leads nowhere`);
+    });
+});
+
+test('notes stand with whoever wrote them, and the mark is offered to those who may read marked ones', async () => {
+    const note = (over) => ({ id: 1, body: 'The papers are on their way.', written_by: 'Reem Example', by_the_adviser: false, mine: false, written_at: '2026-12-15T06:20:00Z', privileged: false, ...over });
+    const meta = (may) => ({ may_mark: may, privileged_notes: { text: 'Between you.', text_ar: 'بينكما.' } });
+    const all = [1, 2, 3, 4].map((id) => note({ id, body: `Note ${id}.`, mine: id === 4, by_the_adviser: id === 4, written_by: id === 4 ? 'Salem Example' : 'Reem Example' }));
+    await portal('notes', { [`${PORTAL}/notes`]: { data: all, meta: meta(true) } }, (page) => {
+        assert.match(page.text(), /Written last[\s\S]*Note 1\.[\s\S]*Note 3\.[\s\S]*Written before[\s\S]*Note 4\./);
+        assert.match(page.text(), /Salem Example, the adviser/);
+        assert.equal(page.text().match(/Mark it privileged/g).length, 2, 'one by the box and one by the note of their own');
+    });
+    await portal('notes', { [`${PORTAL}/notes`]: { data: [], meta: meta(false) } }, (page) => {
+        assert.match(page.text(), /Nothing has been written yet/);
+        assert.doesNotMatch(page.text(), /Mark it privileged/);
+        assert.equal(page.all('form').length, 1);
+    });
+});
+
+test('the log keeps every hour of what happened several times on a day, and names whoever acted for the business', async () => {
+    const line = (id, at, by, action = 'advisor.read') => ({ id, action, by, at, area: null, area_label: null, about: null, why: null });
+    const me = fromOutside(['tax', 'filings']).user.name;
+    const rows = [line(5, '2026-12-21T09:10:00Z', me), line(4, '2026-12-21T08:05:00Z', me), line(3, '2026-12-20T08:00:00Z', 'Reem Example', 'advisor.assigned'), line(2, '2026-12-20T07:00:00Z', null, 'advisor.assigned')];
+    await portal('log', { [`${PORTAL}/activity`]: { data: rows, meta: { total: 4, per_page: 25, current_page: 1, last_page: 1 } } }, (page) => {
+        const text = page.text();
+        assert.match(text, /From you[\s\S]*From the business/);
+        assert.match(text, /2 times/);
+        for (const hour of ['12:10', '11:05', '11:00', '10:00']) assert.ok(text.includes(hour), `${hour} is gone`);
+        assert.match(text, /Reem Example/);
+    });
+});
+
 test('an answer that was given when nothing opened the record says so beside it', async () => {
     assert.match(await theirs(answered({ given_outside: OUTSIDE })), new RegExp(OUTSIDE.text));
     assert.doesNotMatch(await theirs(answered()), new RegExp(OUTSIDE.text));
@@ -291,7 +342,7 @@ test('a colleague confirms that the account is the adviser\'s own, and says how 
         [`POST ${ADVISER}/vouching`]: () => { answer = adviser({ given: [WORD] }, { cannot_vouch: [{ key: 'you_vouch_already', text: 'You have confirmed this already.', text_ar: 'أكّدت هذا من قبل.' }] }); return { data: answer.data.vouching }; },
         [`POST ${ADVISER}/vouching/withdrawal`]: () => { answer = adviser({ ended: { text: 'The confirmation was taken back.', text_ar: 'سُحب التأكيد.', by: 'Huda Example', at: '2026-12-22T08:00:00Z', why: 'A partner reads it too.' } }); return { data: answer.data.vouching }; },
     }, async (page) => {
-        assert.match(page.text(), /Whose account it is\nA signature waits for a second colleague\.\nConfirm the account\nNobody has confirmed the account yet/);
+        assert.match(page.text(), /Whose account it is\nNobody has confirmed the account yet[^\n]*\nA linked account opens it as well\.\nA signature waits for a second colleague\.\nConfirm the account/);
         assert.match(page.text(), /A linked account opens it as well\./);
 
         await page.click('Confirm the account');
@@ -337,7 +388,9 @@ test('the list of advisers and the page of an engagement say where a signature s
         answers: { '/legal/entities': legalEntities(), '/legal/advisors': { data: [row, { ...row, id: 42, name: 'Mona Example', vouched: true }], meta: { choices, invitation_days: 7 } } },
     });
     try {
-        assert.equal(list.text().match(/Not confirmed as theirs yet/g)?.length, 1);
+        const unsure = list.text().split('Accounts nobody has confirmed')[1];
+        assert.match(unsure, /Salem Example/);
+        assert.doesNotMatch(unsure, /Mona Example/);
     } finally {
         list.close();
     }
@@ -383,7 +436,8 @@ test('an adviser whose account nobody confirmed reads why they cannot sign, and 
         },
     });
     try {
-        assert.match(start.text(), new RegExp(`What you sign on\\n[^\\n]*\\n${NOT_YET.text}`));
+        assert.match(start.text(), new RegExp(`Your signature cannot be taken yet\\n${NOT_YET.text}`));
+        assert.match(start.text(), /What you sign on/);
     } finally {
         start.close();
     }

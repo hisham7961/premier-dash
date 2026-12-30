@@ -9,7 +9,7 @@ import { figure, isolate } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatList, formatNumber, quantityDecimals } from '../../lib/format.js';
 import { decimalsOfTick, formatDecimal, formatPercent } from '../../lib/money.js';
-import { known } from './scale.js';
+import { asStep, known } from './scale.js';
 
 /** What every drawing is told about its figures. */
 export const figureProps = {
@@ -76,7 +76,7 @@ export function useSay(props) {
 
     const tick = (value) => (kind.value === 'percent'
         ? isolate(`${formatDecimal(String(value), { locale: locale.value, decimals: Math.min(2, quantityDecimals(value)) })}%`)
-        : isolate(formatDecimal(plain(value), { locale: locale.value, decimals: decimalsOfTick(Number(value)), compact: true })));
+        : isolate(asStep(formatDecimal(plain(value), { locale: locale.value, decimals: decimalsOfTick(Number(value)), compact: true }))));
 
     /** A share from 0 to 1 as a per cent. */
     const share = (value, decimals = 1) => (value === null || !Number.isFinite(value) ? unknown() : isolate(formatPercent((value * 100).toFixed(decimals), { locale: locale.value, decimals })));

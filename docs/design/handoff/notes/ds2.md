@@ -31,3 +31,40 @@
 ## Proofs
 RUN 52731799877 (markets, expansion) is worked through, its reasons in `known/strategy.ds2.json`. RUN 52737530329 (market, entry) was handed over and nobody has read its words yet.
 RUN 52743012526 (partners, partner, opportunities) was handed over; nobody has read its words yet. Its likely lines: the columns `owner` and `places` of the two lists and the board of cards.
+RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 on still want reading; the first two have finished. The window `outcome` (looking back at an abandoned or finished chance) has no words yet: the invented world has no such chance to open it on.
+
+## Several companies (`strategy.portfolio…`, five pages)
+
+- Lines over several companies stand in `LinesBeside`, which draws through `CompareTable` (a line's `group` names what it and those after it are about).
+- Uses of capital: `AskedFor` lays them on a scale for each currency, `LaidOrder` lets each begin where the one before it ended. A kept comparison draws with the same two.
+- A record leads with the matter of its kind and takes `RecordStanding` in its slot `beside`; it is lit only where one step leads on. Quiet acts go to the foot in a hand.
+- `lib/strategy/performance.js` tells the books of a company apart; no length holds two currencies.
+- The proof 52752750979 holds the five; its words, and those of 52747068502, 52743012526 and 52737530329, are still to be worked through. Meant to be gone: the line "الشركات المعروضة" (they are named in what leads), the folded list of companies by country and work (`WhoTheyAre` draws it), the way back "عدة شركات" on the sister pages (`is-part`), the count of options asked for on the overview (its sums stand there).
+- Not looked at yet: the dialogs for an order, a tie and its removal; the pages while they load or fail; five companies in the grid after it moved into `CompareTable`.
+
+## Uses of capital of one company, and forecasts
+
+- `capitalOptions`: `AskedFor` without companies on black; `OptionWaits` on lime chooses the one asked for that begins first, else the nearest draft, and stands first in a hand. The state is a pill of the bar (`BarField`).
+- `capitalOption` (`/1` has a plan and is asked for, `/3` a stated sum with its least and most, `/2` a sum alone): `EntryCash` takes the sum as `takes` and draws the plan; `OptionStanding` holds state, reason and acts. The form folds country, kind of work and evidence.
+- `forecasts` (`/strategy/forecasts`): `ForecastLead` draws periods of one length only, as `Range` with what came in; `ForecastTrust` chooses the figure. No scale holds two lengths.
+- Not looked at: an option that went ahead or was turned down (the invented world has none), these pages while they fail.
+- Meant to be gone: the columns of `OptionRows`, the section "what the plan comes to" where only a sum was said (its sentence stands in the lead with the act), the table of how good the forecasts were (`ForecastTrust` says it).
+- The proof 52757300831 holds the three; its words and those of the four runs named above are still to be worked through.
+
+## Initiatives
+
+- `initiatives` (`/strategy/initiatives`): `WorkMonths` holds every work of the plans in force on one scale of months with today, threads and due days; `WorkInFull` reads the one that wants a hand first (`firstWork` in `lib/strategy/work.js`), on lime for who may note how far it is. It stands beside two to nine rows from 1080 of room, otherwise under its row. The choice is a pill of the bar.
+- `?which=late` leaves one row, `?entity=2` has no plan; `--as=onlooker` reads without the money. The invented world has one plan in force, none with several, and no work whose own day has passed: these are held by `work.test.mjs` and the page test, not seen in a picture.
+- `RoadmapBars` and `WorkLines` stand only in `PlanWork` now.
+- Meant to be gone: the tabs of the choice (a pill), the link "Open the plan" at the head of each plan (its name leads there, and the act on lime), "nobody does it yet" (it says "Nobody yet").
+- The five older proofs are fetched; `still.mjs strategy '^strategy\.PAGE$'` names what has no reason: capitalOptions 33, capitalOption 77, forecasts 22, portfolio 83, portfolioCompare 94, portfolioCapital 32, portfolioRecords 45, portfolioRecord 3, partners 50, partner 19, opportunities 140, market 63, entry 88. Most of it is fields behind a fold of a form, columns that became a drawing, and the companies named once. For `opportunity` (52747068502) `told.sh` printed nothing: look whether that run came to its end.
+- RUN 52761526497 holds `initiatives`; its words are still to be read.
+
+## Feasibility papers
+
+- `papers` (`/strategy/papers`): `PaperList` lays them as sheets on one scale of days (`papersInTime`), a thread runs to today where nobody approved yet; it also draws the other papers of an opportunity. `PaperWaits` on lime takes the one `firstPaper` names; where all in view are approved the list stands alone. The state is a pill of the bar.
+- `paper` (`/4` waits for an answer, `/1` approved, `/2` a draft of a settled opportunity, `/3` can be written on): `PaperOutcome` leads with the outcome in words, the money within its budget and each condition between the cases (`conditionScale`; places only, whether it is met in a worse case is not said in words, for the server does not say it). `PaperStanding` holds state and the one act. While a new version is written `PaperWriting` stands in its place beside the outcome.
+- Ways are a grid only where two or more were worked out. Not seen: a paper with two worked-out ways, one with something lacking (held by the page test), the dialogs of the parts in a picture.
+- Weak: beside the long list of parts while writing, the lower half of the lead is empty.
+- Meant to be gone: the columns of the list and of the conditions, the tabs of the state, the page's lines for an older version and for one out of date (both in `PaperStanding`), the files at the head of the versions (now `PaperTake` in the row of acts), the versions (folded).
+- **Next: `analyses`, `analysis`, then `guard`, `guardian`.** The proofs named above are still to be worked through.

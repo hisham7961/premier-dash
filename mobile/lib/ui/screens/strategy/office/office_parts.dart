@@ -74,18 +74,7 @@ class WaitingCard extends StatelessWidget {
       if (couldNot > 0) sayMany(context, 'waiting.couldNot', couldNot),
     ];
 
-    RowTile row(Json one) => RowTile(
-      title: sentence(context, one['title']) ?? '',
-      chips: [if (one['severity'] case final String severity) SeverityChip(severity)],
-      lines: [
-        if (one['due_on'] case final due?)
-          t('due', {'day': isolated(dayOf(context, due) ?? '')})
-        else
-          t('since', {'day': isolated(dayOf(context, one['since']) ?? notKnown(context))}),
-        if (one['is_theirs'] == false) t('others'),
-      ],
-      onTap: desk.tap(context, one['link'] as String?),
-    );
+    Widget row(Json one) => WaitingRow(one, desk: desk);
 
     if (first.isEmpty) {
       return RowsCard(
@@ -148,7 +137,7 @@ class WaitingCard extends StatelessWidget {
       );
     }
 
-    Widget foremost([Cuts? grip]) => _Foremost(first.first, desk: desk, grip: grip);
+    Widget foremost([Cuts? grip]) => Foremost(first.first, desk: desk, grip: grip);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,18 +156,50 @@ class WaitingCard extends StatelessWidget {
   }
 }
 
+/// One of what waits: what it is, how grave, and since or until when.
+class WaitingRow extends StatelessWidget {
+  const WaitingRow(this.one, {super.key, required this.desk});
+
+  final Json one;
+  final OfficeDesk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    String t(String key, [Map<String, Object?>? args]) => say(context, 'waiting.$key', args);
+
+    return RowTile(
+      title: sentence(context, one['title']) ?? '',
+      chips: [if (one['severity'] case final String severity) SeverityChip(severity)],
+      lines: [
+        if (one['due_on'] case final due?)
+          t('due', {'day': isolated(dayOf(context, due) ?? '')})
+        else
+          t('since', {'day': isolated(dayOf(context, one['since']) ?? notKnown(context))}),
+        if (one['is_theirs'] == false) t('others'),
+      ],
+      onTap: desk.tap(context, one['link'] as String?),
+    );
+  }
+}
+
 /// The first of what waits, on the one block of lime: how grave, since when, what it is, and the way into it.
-class _Foremost extends StatelessWidget {
-  const _Foremost(this.one, {required this.desk, this.grip});
+class Foremost extends StatelessWidget {
+  const Foremost(this.one, {super.key, required this.desk, this.grip, this.much});
 
   final Json one;
   final OfficeDesk desk;
   final Cuts? grip;
 
+  /// How much waits, itself among it, where no other piece of the page says so.
+  final String? much;
+
   @override
   Widget build(BuildContext context) {
     String t(String key, Map<String, Object?> args) => say(context, 'waiting.$key', args);
     final open = desk.tap(context, one['link'] as String?);
+    final since = one['due_on'] != null
+        ? t('due', {'day': isolated(dayOf(context, one['due_on']) ?? '')})
+        : t('since', {'day': isolated(dayOf(context, one['since']) ?? notKnown(context))});
 
     return Tile(
       rank: Rank.signal,
@@ -193,17 +214,19 @@ class _Foremost extends StatelessWidget {
               child: Row(
                 spacing: Space.two,
                 children: [
-                  const Icon(Signs.bell, size: 20),
+                  if (much == null) const Icon(Signs.bell, size: 20),
                   Expanded(
                     child: Text(
-                      one['due_on'] != null
-                          ? t('due', {'day': isolated(dayOf(context, one['due_on']) ?? '')})
-                          : t('since', {
-                              'day': isolated(dayOf(context, one['since']) ?? notKnown(context)),
-                            }),
+                      much == null ? since : say(context, 'waiting.title'),
                       style: context.type.labelLarge,
                     ),
                   ),
+                  if (much case final count?)
+                    Text(
+                      count,
+                      textDirection: TextDirection.ltr,
+                      style: FigureSize.head.style(context),
+                    ),
                 ],
               ),
             ),
@@ -223,6 +246,7 @@ class _Foremost extends StatelessWidget {
                 if (open != null)
                   Act(Strings.of(context)('kit.open'), kind: ActKind.bone, onPressed: open),
                 if (one['severity'] case final String severity) SeverityChip(severity),
+                if (much != null) Text(since, style: context.type.bodySmall),
               ],
             ),
           ],
@@ -273,15 +297,25 @@ class _Point extends StatelessWidget {
       onTap: desk.tap(context, fact['link'] as String?),
       children: [
         if (stale != null) Freshness(asOf: fact['on'] as String?, stale: stale),
-        _PointActs(fact, said: said, brief: brief, desk: desk),
+        PointActs(fact, said: said, brief: brief, desk: desk),
       ],
     );
   }
 }
 
 /// What a point rests on, and making something of it.
-class _PointActs extends StatefulWidget {
-  const _PointActs(this.fact, {required this.said, required this.brief, required this.desk});
+class PointActs extends StatefulWidget {
+  const PointActs(
+    this.fact, {
+    super.key,
+    required this.said,
+    required this.brief,
+    required this.desk,
+    this.first,
+  });
+
+  /// The way to where the point came from, where the row itself does not lead there.
+  final Widget? first;
 
   final Json fact;
   final String said;
@@ -289,10 +323,10 @@ class _PointActs extends StatefulWidget {
   final OfficeDesk desk;
 
   @override
-  State<_PointActs> createState() => _PointActsState();
+  State<PointActs> createState() => _PointActsState();
 }
 
-class _PointActsState extends State<_PointActs> with Acts {
+class _PointActsState extends State<PointActs> with Acts {
   @override
   Widget build(BuildContext context) {
     final evidence = evidenceOf(widget.brief['evidence'], widget.fact);
@@ -301,14 +335,16 @@ class _PointActsState extends State<_PointActs> with Acts {
       padding: const EdgeInsets.symmetric(horizontal: 4),
     );
     final followUp = followUpAct(context, widget.brief, widget.desk, fact: widget.fact);
-    if (evidence == null && !widget.desk.mayPrepare) return const SizedBox.shrink();
+    if (evidence == null && !widget.desk.mayPrepare) return widget.first ?? const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
           spacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            ?widget.first,
             if (evidence != null)
               TextButton(
                 style: style,
@@ -475,7 +511,10 @@ class _Line extends StatelessWidget {
 
 /// What a brief could not say anything of, with why. It is no sign that nothing happened.
 class NotKnownNote extends StatelessWidget {
-  const NotKnownNote(this.notKnown, {super.key});
+  const NotKnownNote(this.notKnown, {super.key, this.isPlain = false});
+
+  /// It stands in a piece that is about nothing else, and draws no ground of its own.
+  final bool isPlain;
 
   /// `{silent, silent_without_a_name, failed, failed_without_a_name, lines_failed}`, and in a meeting
   /// `{lines_with_gaps, sources}` as well.
@@ -510,11 +549,21 @@ class NotKnownNote extends StatelessWidget {
       if (notKnown['lines_failed'] == true) say(context, 'brief.linesFailed'),
     ];
 
-    return lines.isEmpty && missing.isEmpty
-        ? const SizedBox.shrink()
-        : NoteBox(
-            title: say(context, 'brief.notKnown'),
-            lines: [...missing, ...lines, if (lines.isNotEmpty) say(context, 'brief.notMeans')],
-          );
+    if (lines.isEmpty && missing.isEmpty) return const SizedBox.shrink();
+    final (title, all) = (
+      say(context, 'brief.notKnown'),
+      [...missing, ...lines, if (lines.isNotEmpty) say(context, 'brief.notMeans')],
+    );
+
+    return isPlain
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleSmall),
+              for (final one in all) ProseText(one),
+            ],
+          )
+        : NoteBox(title: title, lines: all);
   }
 }

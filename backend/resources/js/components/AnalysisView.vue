@@ -14,7 +14,8 @@
  * figures came from — because a figure without its conditions is a figure somebody will
  * misquote.
  */
-import { computed, defineAsyncComponent } from 'vue';
+import { computed } from 'vue';
+import { ahead } from '../lib/ahead.js';
 import DataTable from './DataTable.vue';
 import EstimateMark from './EstimateMark.vue';
 import Hundred from './marks/Hundred.vue';
@@ -28,8 +29,8 @@ import { isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
 import { decimalsFor, metricColumns, rowKey, rowLabel, totalIsASum } from '../lib/analysis.js';
 import { useI18n } from '../i18n/index.js';
 
-/* ECharts is only pulled in when a chart is actually asked for; a table view never loads it. */
-const AnalysisChart = defineAsyncComponent(() => import('./AnalysisChart.vue'));
+/* The drawing has a file of its own, which comes while its figures are on their way. */
+const AnalysisChart = ahead(() => import('./AnalysisChart.vue'));
 
 const props = defineProps({
     /** The engine's `data` envelope: { rows, totals, metrics, total_groups }. */

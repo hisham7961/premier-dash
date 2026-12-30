@@ -155,7 +155,7 @@ test('the rules say what holds in the end, and a change sends them whole with it
 
 test('performance goes by department and tells what is missing from nought, and never puts anybody first', async () => {
     const page = await open('/workforce/performance', { [`${HERE}/performance`]: performance() });
-    all(page, /Finance.*Nour.*98.4?%.*Salem.*Audit.*Hessa/, /Too few for a share/, /2 pieces of work are left out, because you may not open them/, /Nothing can be said about its work yet: Right results/, /4 open tasks/, /1 late/);
+    all(page, /Finance.*Nour.*98.4?%.*Audit.*Hessa.*Nothing was counted yet.*Salem/, /Too few for a share/, /2 pieces of work are left out, because you may not open them/, /Nothing can be said about its work yet: Right results/, /4 open tasks/, /1 late/);
     assert.doesNotMatch(read(page), /rank|best|worst|score/i);
     page.close();
 
@@ -172,7 +172,7 @@ test('one employee shows its goals, its months by version, and is set beside ano
     page.close();
 
     const two = await open('/workforce/performance/12?with=d13', { [`${HERE}/performance/12`]: oneOf({ beside: beside() }) });
-    all(two, /Side by side.*Over 2 kinds of work both did.*Nour ?Salem ?Right results ?98.4%.*99.2%/);
+    all(two, /Side by side.*Over 2 kinds of work both did.*Nour ?Salem ?Right results ?Nour ?98.4%.*Salem ?99.2%/);
     two.close();
     const apart = await open('/workforce/performance/12?with=d13', { [`${HERE}/performance/12`]: oneOf({ beside: beside(false), cost: null, may: [] }) });
     all(apart, /They cannot be compared.*They did no work of the same kind/);

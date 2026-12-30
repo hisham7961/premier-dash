@@ -9,15 +9,15 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide Caution, Choice;
 import '../../../widgets/primitives.dart';
-import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show Choice;
+import '../../legal/law_pieces.dart' show IfAny;
 import '../memory/memory_words.dart' show WarnLine;
-import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart' show dayOf;
 import '../parts/said_mark.dart' show SaidMark;
 import '../studio/step_asks.dart' show ownWords;
+import 'academy_drawings.dart' show NamesHeld;
 
 export '../memory/memory_words.dart' show WarnLine, anywhere;
 export '../studio/step_asks.dart' show ownWords;
@@ -103,6 +103,32 @@ SaidMark markFor(Strings strings, String of, Object? said) {
 }
 
 IconData signOfVerdict(String verdict) => _marks['said']![verdict]!.$2;
+
+/// The same on the kit: the word, and a shape and a hue only where it is news.
+NewsMark newsMark(Strings strings, String of, Object? said) {
+  final signal = _marks[of]![mapOf(said)['key']]?.$1;
+
+  return NewsMark(
+    wordOf(strings, said) ?? '',
+    news: switch (signal) {
+      Signal.danger => News.critical,
+      Signal.warning => News.watch,
+      Signal.positive => News.good,
+      _ => News.calm,
+    },
+  );
+}
+
+/// A sentence beside what leads: quiet, and with its figures in their own direction.
+class Quiet extends StatelessWidget {
+  const Quiet(this.words, {super.key});
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) =>
+      ProseText(words, style: context.type.bodyMedium?.copyWith(color: context.shades.text2));
+}
 
 bool isUnderWay(Object? trial) =>
     const {'asked', 'running'}.contains(mapOf(mapOf(trial)['state'])['key']);
@@ -204,36 +230,36 @@ class HoldsNow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String word(String key) => academySay(strings, 'employee.$key');
-    final theme = Theme.of(context).textTheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        if (verdict != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: markFor(strings, 'verdict', verdict),
-          ),
-        for (final (key, skills) in [('may', may), ('not', not)])
-          if (key == 'may' || skills.isNotEmpty)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
-              children: [
-                Text(word(key), style: theme.bodySmall),
-                if (skills.isEmpty)
-                  ProseText(word('nothingYet'))
-                else
-                  for (final one in skills)
-                    ProseText(
-                      namedWord(strings, one),
-                      style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-                    ),
-              ],
+    return InHue(
+      (hues) => hues.teal,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (verdict != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: newsMark(strings, 'verdict', verdict),
             ),
-        for (final line in says) QuietLine(line),
-      ],
+          for (final (key, skills) in [('may', may), ('not', not)])
+            if (key == 'may' || skills.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  Quiet(word(key)),
+                  if (skills.isEmpty)
+                    ProseText(word('nothingYet'), style: context.type.bodyLarge)
+                  else
+                    NamesHeld([
+                      for (final one in skills) namedWord(strings, one),
+                    ], isHeld: key == 'may'),
+                ],
+              ),
+          for (final line in says) Quiet(line),
+        ],
+      ),
     );
   }
 }
@@ -278,53 +304,76 @@ class AddedByOffice extends StatelessWidget {
     String called(Json one) => isolated(wordOf(strings, one['title']) ?? '');
     final names = {for (final one in added) one['id']: called(one)};
 
-    return RowsCard(
+    return RowPanel(
       title: word('added'),
-      empty: word('addedNone'),
-      rows: [
+      children: [
         for (final one in added)
-          RowTile(
-            title: called(one),
-            chips: [
-              if (one['is_through'] case final bool isThrough)
-                SaidMark(
-                  word('progress', {'right': one['right'], 'of': one['of']}),
-                  isThrough ? Signal.positive : Signal.none,
-                  isThrough ? _check : _pending,
-                ),
-            ],
-            lines: [
+          FoldRow(
+            name: called(one),
+            about: [
               if (one['is_through'] == null) word('noExercises'),
               if ([for (final id in listOf(one['waits_for'])) ?names[id]] case final first
                   when first.isNotEmpty)
                 word('first', {'names': together(strings, first)}),
-              for (final point in rowsOf(one['knows']))
-                '• ${isolated(wordOf(strings, point) ?? '')}',
-            ],
-            children: [
-              for (final paper in rowsOf(one['papers']))
-                if (tap('/workforce/academy/materials/${paper['id']}') case final open?)
-                  LinkLine(isolated('${paper['title']}'), open)
-                else
-                  QuietLine(isolated('${paper['title']}')),
-            ],
+            ].join(' ').ifAny,
+            figureText: one['is_through'] == null ? null : '${one['right']} / ${one['of']}',
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.two,
+              children: [
+                if (one['is_through'] != null)
+                  Quiet(word('progress', {'right': one['right'], 'of': one['of']})),
+                if (rowsOf(one['knows']) case final points when points.isNotEmpty) ...[
+                  Quiet(word('knows')),
+                  for (final point in points) Point(isolated(wordOf(strings, point) ?? '')),
+                ],
+                for (final paper in rowsOf(one['papers']))
+                  if (tap('/workforce/academy/materials/${paper['id']}') case final open?)
+                    WordLink.on(isolated('${paper['title']}'), onPressed: open)
+                  else
+                    Quiet(isolated('${paper['title']}')),
+              ],
+            ),
           ),
       ],
     );
   }
 }
 
-/// What has to come of an exercise and how that was worked out, behind one line.
+/// One of several things to be known, behind a mark of its own.
+class Point extends StatelessWidget {
+  const Point(this.words, {super.key});
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Space.three,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 9),
+        child: Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: InHue.of(context).hue, shape: BoxShape.circle),
+        ),
+      ),
+      Flexible(child: ProseText(words, style: context.type.bodyLarge)),
+    ],
+  );
+}
+
+/// What has to come of an exercise, as the figure it is, and under it how that was worked out: in the order somebody
+/// holds it against the books.
 class RightAnswer extends StatelessWidget {
   const RightAnswer({
     super.key,
-    required this.title,
     required this.points,
     required this.reckoning,
     this.asked = const [],
+    this.size = FigureSize.head,
   });
-
-  final String title;
 
   /// `[{what, is, said}]`
   final List<Json> points;
@@ -332,30 +381,44 @@ class RightAnswer extends StatelessWidget {
   /// What the skill is asked with: `[{name, is, said}]`.
   final List<Json> asked;
   final String reckoning;
+  final FigureSize size;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
+    String? there(Json one) => standsThere(strings, one['is'], one['said']);
 
-    return Folded(
-      title: title,
-      bare: true,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
       children: [
-        for (final one in asked)
-          FactRow(
-            '${academySay(strings, 'exercises.asked')}: ${wordOf(strings, one['name']) ?? ''}',
-            value: standsThere(strings, one['is'], one['said']),
+        if (asked.isNotEmpty)
+          Quiet(
+            '${academySay(strings, 'exercises.asked')}: ${together(strings, [for (final one in asked) '${wordOf(strings, one['name']) ?? ''} (${there(one) ?? ''})'])}',
           ),
         for (final one in points)
-          FactRow(
-            wordOf(strings, one['what']) ?? '',
-            value: standsThere(strings, one['is'], one['said']),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Quiet(wordOf(strings, one['what']) ?? ''),
+              if (there(one) case final stands?)
+                Text(
+                  stands,
+                  // A figure is as large as the answer; words are read and not looked at.
+                  style: stands.contains(RegExp(r'\d')) && stands.length < 16
+                      ? size.style(context)
+                      : context.type.titleMedium,
+                ),
+            ],
           ),
-        const SizedBox(height: 6),
-        Text(academySay(strings, 'employee.reckoning'), style: theme.titleSmall),
-        ProseText(written(reckoning), style: theme.bodyMedium),
-        const SizedBox(height: 10),
+        if (reckoning.isNotEmpty)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Quiet(academySay(strings, 'employee.reckoning')),
+              ProseText(written(reckoning), style: context.type.bodyMedium),
+            ],
+          ),
       ],
     );
   }

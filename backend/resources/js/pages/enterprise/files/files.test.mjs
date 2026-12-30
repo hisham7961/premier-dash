@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { enterpriseCenter } from '../../../testing/enterprise.mjs';
+import { byReason, columnsOf, linesOf } from '../../../lib/enterprise/files.js';
 
 const both = (key, name, nameAr = `${name} بالعربية`) => ({ key, name, name_ar: nameAr });
 const told = (code, level, text) => ({ code, level, text, text_ar: `${text} بالعربية` });
@@ -36,6 +37,14 @@ test('the list says what came, what it is about and up to when, and nothing is a
     assert.match(page.text(), /Waits for you/);
     assert.match(page.text(), /Taken in up to Feb 28, 2026/);
     assert.match(page.text(), /No table has been explained yet/);
+    page.close();
+});
+
+test('a source narrows the list where it stands on the days, and the file that waits leads to what it holds', async () => {
+    const page = await open(`${at}?entity=7`);
+    assert.ok(page.all('a').some((one) => one.props['aria-label'] === 'See what it holds: march.csv'));
+    await page.click('Invented bank');
+    assert.equal(page.asked.filter(({ path }) => path === '/enterprise/companies/7/files').at(-1).query.get('source'), '5');
     page.close();
 });
 
@@ -90,4 +99,25 @@ test('whoever may not see the treasury learns that a file came, and nothing of i
     assert.match(page.text(), /لا يمكنك رؤية محتواه/);
     assert.doesNotMatch(page.text(), /500\.250|إدخال رغم/);
     page.close();
+});
+
+test('the lines of a file come to as many as were read, and what the server has not counted has no figure', () => {
+    const none = { read: 0, fresh: 0, changed: 0, same: 0, older: 0, refused: 0, gone: 0 };
+    const waits = linesOf({ state: { key: 'looked' }, rows: none, seen: { read: 12, there: 3, refused: 2 } });
+    assert.deepEqual([waits.read, waits.parts.map(({ key, n, says }) => [key, n, says])], [12, [['rest', 7, false], ['same', 3, true], ['refused', 2, true]]]);
+    const half = linesOf({ state: { key: 'stopped' }, rows: { ...none, read: 5, fresh: 4, refused: 1 }, seen: { read: 12, there: 0, refused: 1 } });
+    assert.deepEqual(half.parts.map(({ key, n }) => [key, n]), [['fresh', 4], ['refused', 1], ['ahead', 7]]);
+    const back = linesOf({ state: { key: 'undone' }, rows: { ...none, read: 4, fresh: 4, gone: 4 }, seen: null });
+    assert.deepEqual([back.parts[0].look, back.beside], ['empty', [{ key: 'gone', n: 4 }]]);
+    assert.equal(linesOf({ state: { key: 'looked' }, rows: none, seen: null }).read, null);
+});
+
+test('lines left out for one reason stand together, and a column that says one thing on every line is said once', () => {
+    const why = (line, text) => ({ line, field: { name: 'Amount' }, text, text_ar: text });
+    assert.deepEqual(byReason([why(7, 'No amount.'), why(9, 'No amount.'), why(11, 'Too long.')]).map(({ lines }) => lines), [[7, 9], [11]]);
+    const columns = [{ key: 'day', type: 'day' }, { key: 'amount', type: 'money' }, { key: 'currency', type: 'currency' }, { key: 'note', type: 'text' }];
+    const rows = ['1', '2', '3'].map((day, line) => ({ line, values: { day, amount: '5.000', currency: 'KWD', note: '' } }));
+    const { differ, alike, blank } = columnsOf({ columns, rows });
+    assert.deepEqual([differ, alike, blank].map((each) => each.map(({ key }) => key)), [['day', 'amount'], ['currency'], ['note']]);
+    assert.equal(columnsOf({ columns, rows: rows.slice(0, 2) }).differ.length, 4);
 });

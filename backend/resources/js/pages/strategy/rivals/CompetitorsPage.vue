@@ -16,6 +16,7 @@ import NearField from '../../../components/marks/NearField.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import NothingHere from '../../../components/strategy/NothingHere.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PriceMove from '../../../components/strategy/rivals/PriceMove.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
@@ -32,6 +33,7 @@ import { isolateFigures } from '../../../components/figureText.js';
 import { changeAsMatter, labelOf, KIND_HUES, PARTY_TONES } from '../../../lib/strategy/rivals.js';
 import { pointsOf, sentenceOf, shareOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
@@ -47,6 +49,7 @@ const word = (key, values) => t(`strategy.rivals.directory.${key}`, values);
 const count = (value) => formatNumber(value, { locale: locale.value });
 
 const list = useStrategyList((ask, params) => ask('/rivals', params), ['state', 'kind', 'words'], { opens: { state: 'all' } });
+const isComing = useComing(list.resource);
 const { meta, filters, set } = list;
 /** What weighed most at them, the newest first. */
 const news = useStrategyResource((ask) => ask('/rival-changes', { weight: 'material', per_page: 3 }));
@@ -109,6 +112,7 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
         <ol class="before"><li v-for="item in lately.slice(1)" :key="item.key"><span class="before__day">{{ item.when }}</span><OpenableLink :to="item.to">{{ item.title }}</OpenableLink><PriceMove v-if="item.one.is?.amount" :was="item.one.was" :is="item.one.is" /></li></ol>
       </Tile>
     </Gripping>
+    <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[525]" />
 
     <CenterRegister opening="line" :label="word('title')" :list="list" :lenses="lenses" :on="filters.state" :withheld="meta?.withheld === true" @lens="set({ state: $event })">
       <template #bar>

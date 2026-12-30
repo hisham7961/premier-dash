@@ -18,7 +18,7 @@ export default {
     },
     question: { title: 'One question first', send: 'Answer', other: 'Another country', missing: 'Choose or write an answer.' },
     plan: {
-        title: 'The plan', graph: 'What waits for what', now: 'Begins at once', then: 'After that', alone: 'Also at once, and nothing waits for it', last: 'At the end', joined: 'One result', joinedBy: '{name} puts the parts together.', joinedByNobody: 'The parts are put together.',
+        title: 'The plan', graph: 'What waits for what', now: 'Begins at once', then: 'After that', alone: 'Also at once, and nothing waits for it', last: 'At the end', joined: 'The result', joinedBy: '{name} puts the parts together.', joinedByNobody: 'The parts are put together.',
         after: 'Waits for: {names}', reviewer: 'Looked at by {name}', nobody: 'Nobody has the role {role}', mayMiss: 'The rest goes on without it', result: 'Open its result', kept: 'Done under an earlier plan and still right',
         ended: 'Done {when}', began: 'Began {when}', tries: { one: '{n} attempt', other: '{n} attempts' }, risk: { moderate: 'Raised risk', sensitive: 'Sensitive' },
         cannot: 'It cannot begin like this', noSteps: 'There are no steps yet.',
@@ -41,9 +41,10 @@ export default {
     list: {
         subtitle: 'What was asked of the Chief of Staff, and how far it is. What comes first stands first.', ask: 'Ask for something', find: 'Find a project', which: 'Which projects', open: 'Open', over: 'Over', all: 'All', state: 'How it stands', anyState: 'However it stands',
         mine: 'Only mine', none: 'Nothing was asked of the Chief of Staff yet.', noneSays: 'Write what you want to know or decide, and it becomes a plan with people, limits and a result.', nothing: 'No project fits what is chosen here.', showAll: 'Show all projects',
-        because: 'Why here:', due: 'Needed by {day}', without: { one: '{n} part left out', other: '{n} parts left out' }, noPlan: 'No plan is in force yet', title: 'Projects',
+        because: 'Why here:', due: 'Needed by {day}', without: { one: '{n} part left out', other: '{n} parts left out' }, noPlan: 'No plan is in force yet', title: 'Projects', onTheirWay: 'On their way', first: 'Comes first', openIt: 'Open it', stops: { planning: 'planned', proposed: 'to approve', running: 'under way', to_decide: 'to decide' },
     },
     project: {
+        behind: 'What stands behind the result', notices: { one: '{n} notice', other: '{n} notices' }, sources: { one: '{n} source', other: '{n} sources' },
         notThere: 'This project is not here', notThereBody: 'It belongs to another office, or it is not open to you.', stands: 'Where it stands', graph: 'Who does what', result: 'The joined result', noResult: 'The result comes when the parts are done.',
         closed: 'A result was made. It rests on records that are not open to you.', openResult: 'Open the whole result', another: 'A new version waits for a word', anotherSays: 'The work goes on by version {n} until this one is approved.',
         first: 'The plan that waits for approval', asks: 'It cannot be planned yet', led: 'What it led to', about: 'What was asked', trail: 'What happened', versions: 'Versions of the plan', version: 'Version {n}', see: 'Read it', older: 'Version {n} of the plan', failedVersion: 'This version could not be read.',

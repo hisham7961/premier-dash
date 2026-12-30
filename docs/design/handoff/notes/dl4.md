@@ -51,8 +51,41 @@ subject. `FirstToFind` is the first remark the server gives. Costs have no scale
 
 **Next: the advisers** (`advisors`, `advisor`, `engagements`, `engagement`, `pack`) and the portal. Not read yet.
 
-**Handed over:** RUN 52747019326 holds `cross-border`, `crossing-class`, `crossing-document` (52746567722 holds the same with a way that did not load: not to be read). RUN 52742405369 holds
+**Handed over:** RUN 52749495524 holds `expansion`, `expansionStudy`, its words are not read. RUN 52747019326 holds `cross-border`, `crossing-class`, `crossing-document` (52746567722 holds the same with a way that did not load: not to be read). RUN 52742405369 holds
 `product-recalls`, `product-recall`, `product-reports` and `product-report`: fetched as `legal-639df078`, its words are not worked through. Look first at the fields
 gone from the form of a report (batch, who was harmed, name, contact), at the letter to an authority and the correction that were not sent any more. Those of
 52737398057 (`product-file`, `product-parties`, `product`), 52733210950 (`product`) and 52731719640 (`products`) are worked through; the reasons stand in
 `coverage/known/legal.dl4.json`.
+
+## The advisers and one law (part 7 of 9)
+
+Stand: advisors, engagements, engagement, advisor, pack. Look at `/legal/advisors`, `/legal/advisors/engagements?entity=1` (and 2, 3, 4), `/legal/advisors/1/engagements/27`, `/legal/advisors/2/engagements/30` (cannot sign yet), `/legal/advisors/17` (confirmed), 16, 19, 20, 21 (each lacks another step), `/legal/rules/packs/64` (a version in hand, one case wrong), 9 (one replaced another), 147 (invented), 48 (nothing written).
+
+Settled:
+- What holds between two days is a row of `advisors/HoldsAlong`: whole, hatched, outline, one stem for today. `group` heads rows of another kind, `hue` tells them apart, `isOpen` marks the one the page has open. The versions of a law use it through `law/VersionsAlong`.
+- Whether something is open to somebody is `marks/HeldMark`: whole, hatched, ring. The matrix `MayBeGiven` and `EngagementScope` share it.
+- A record that waits says the one step that is missing on lime beside its lead; for whoever may not take it, the same piece is graphite and says whose it is (`law/NextStep`).
+- Every dialog that takes something back or away names it in `about` and `note`.
+- AssignedRows, EngagementScope, RequestRows, ReviewRows, NotesPart and ActivityList have no ground of their own any more: they lie on a Tile. The portal pages still show some of them on bare ground; whoever makes the portal gives them a Tile.
+
+Not worked through: the words of 52749495524 (expansionStudy: the advice under Kuwait and Dubai, two rows of what the rules cover, the cost and its amount in the form of what was found) and 52747019326 (crossing-class, crossing-document). Those of 52742405369 are answered: one line was lost (nobody wrote what happened) and is back.
+
+## The portal (part 8 of 9)
+
+Stand: portal, portal.room, portal.papers, portal.requests, portal.reports. Look as `adviser` (`--as=adviser`) and as `lawyer` (`?entity=2` cannot sign, `=1` ended, `=3` not begun).
+
+- `PortalFrame`: the choice of the engagement, or the name of the one house, stands in the bar; `form` is the shape while it comes; an engagement that does not stand shows its days (`HoldsAlong`).
+- `portal/WantsAnswer` (lime) and `HouseLead` (ink, `BetweenUs own`) are the start; `AskedAnswered` a question facing its answer; `PaperSheets` papers as sheets.
+- `raising()` takes a locale that may be a ref where a template calls it. `AssignedRows` has `says-usual`.
+- Seen only as a click that was still loading: a paper of a room while it is read. A report drawn up by an adviser (`report:` pages) is in no invented engagement: it was looked at with a row added to `adviser_assignments` and taken out again.
+
+## The portal, its questions, notes and log (part 9 of 9)
+
+Stand: portal.review, portal.reviews, portal.notes, portal.log. With them every page of the piece stands. Look as `adviser` at `/legal/portal/reviews?entity=1`, `/legal/portal/reviews/4?entity=1` (to answer), `5` (a signature that cannot be given), `1` (amber), `2` (teal), `3` (taken back), `/legal/portal/notes?entity=1`, `/legal/portal/log?entity=1`; as `lawyer` with `?entity=2` for the empty ones.
+
+- `portal/Facing` is the frame of a thing asked and what came back; `AskedAnswered` (requests) and `AnswersGiven` (questions) stand in it. `portal/verdicts.js` holds the hue of a verdict and the lines that stand behind it.
+- `portal/AskedDays`: a square a day from the asking to the day it is wanted by. It writes with the ink of a block and needs no hue on one.
+- `advisors/NoteForm` and `advisors/NoteTalk` were one part; `NotesPart` of an engagement holds both. Orchid is the adviser, sky the business, on every page of the two.
+- The log is sorted by day and side from the lines of the page that is open; the adviser is known in it by name, for the log gives no number of a person.
+- `StandingLead`, `HoldingBar` and `RatesTable` were used by nothing and are gone.
+- `tools/shift.mjs` opens every page as the owner: for the portal its token has to be the adviser's.

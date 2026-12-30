@@ -31,7 +31,7 @@ test('a wish in own words becomes a plan at once: who does what, what waits, wha
     await write(page, 'Assess launching hair care in Saudi Arabia');
     assert.deepEqual(sent(page), [['/ask', { request: 'Assess launching hair care in Saudi Arabia' }]]);
     matches(page, [
-        /What was understood.*Saudi Arabia You said it/, /What is known of the market Sami/, /Nobody has the role Opportunity Scout ?The rest goes on without it/, /How it fits Reem.*Waits for: What is known of the market/,
+        /What was understood.*Saudi Arabia You said it/, /What is known of the market Sami/, /Nobody has the role Opportunity Scout/, /The plan goes on without this part, and the result says so/, /How it fits Reem.*Waits for: What is known of the market/,
         /No cost: only the built-in engines work/, /At most 12 parts, 4 at the same time, 3 attempts/, /Asked for, and it will not happen It orders nothing/, /It pays nothing/, /What is missing/, /The decision board decides/, /Nothing begins before the plan is approved/,
     ]);
     page.close();
@@ -142,7 +142,7 @@ test('the projects stand in the order of what comes first, with why, how far eac
         projectLine(5, 'planning'),
     ];
     const page = await open('/workforce/projects', { [`${HERE}/projects`]: projects(rows, { counts: { to_decide: 1, planning: 1, completed: 7 } }) });
-    matches(page, [/Open \(2\) Over \(7\)/, /إطلاق العناية بالشعر .*1 part left out.*it is due in 7 days.*2 of 3.*Waits for a decision/, /Project 5 .*No plan is in force yet.*Being planned/]);
+    matches(page, [/Open \(2\) Over \(7\)/, /Comes first إطلاق العناية بالشعر .*Why here:.*It is due in 7 days/, /On their way .*إطلاق العناية بالشعر .*Waits for a decision.*2 of 3.*1 part left out/, /Project 5 .*Being planned.*No plan is in force yet/]);
     assert.doesNotMatch(read(page), /priority is normal/);
     assert.equal(leads(page, '/workforce/projects/4'), true);
     const last = () => Object.fromEntries(page.asked.filter(({ path }) => path === `${HERE}/projects`).at(-1).query);

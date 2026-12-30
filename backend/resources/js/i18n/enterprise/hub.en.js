@@ -2,7 +2,8 @@
 export default {
     pages: { events: 'What happened', event: 'What happened', follows: 'What follows', messages: 'Messages of providers' },
     subtitle: 'Orders, payouts, failures and changes at the connected sources, each told once to those who act on it.',
-    health: { fine: 'Everything is worked off as it comes', behind: 'The oldest that is due has waited for {n} minutes', turned_away: 'Messages of a provider are turned away', nothing_yet: 'Nothing has come in yet', aside: { one: '1 was set aside and waits for somebody', other: '{n} were set aside and wait for somebody' }, held: { one: '1 is held back', other: '{n} are held back' }, everywhere: 'In all companies' },
+    field: { title: 'Where and when', noSource: 'No source of its own', open: 'Nothing came of it yet', part: 'The drawing shows the {n} of this page.', events: { one: '1 event', other: '{n} events' } },
+    health: { same: 'The same in all companies.', title: 'What came in', showAside: 'Look at those set aside', showHeld: 'Look at those held back', showDoors: 'Look at the addresses', fine: 'Everything is worked off as it comes', behind: 'The oldest that is due has waited for {n} minutes', turned_away: 'Messages of a provider are turned away', nothing_yet: 'Nothing has come in yet', aside: { one: '1 was set aside and waits for somebody', other: '{n} were set aside and wait for somebody' }, held: { one: '1 is held back', other: '{n} are held back' }, everywhere: 'In all companies' },
     type: 'What', everyType: 'Everything', severity: 'How grave', anySeverity: 'Any', source: 'Source', everySource: 'Every source', turn: 'What came of it', anyTurn: 'Anything', from: 'From', to: 'To',
     none: 'Nothing happened yet. What a source tells from now on appears here.', noneFits: 'Nothing fits this choice.', showAll: 'Show all',
     when: 'When', about: 'About', heard: 'Who heard', nobody: 'Written down only', withheld: 'What it says is for those who may read this area.', pick: 'Choose: {what}',
@@ -12,7 +13,7 @@ export default {
     who: 'Who hears it', all: 'All who hear of it', why: 'Why', whyHint: 'It stays with the event, with your name.',
     follows: 'What follows',
     trace: {
-        title: 'How it came and what came of it', message: 'A message of the provider', reading: 'A reading', readingSays: 'It was found while the source was read.', openReading: 'Look at the reading', fact: 'What is known of it', none: 'Nobody hears of this kind. It is only written down.',
+        title: 'How it came and what came of it', happened: 'It happened', message: 'A message of the provider', reading: 'A reading', readingSays: 'It was found while the source was read.', openReading: 'Look at the reading', fact: 'What is known of it', none: 'Nobody hears of this kind. It is only written down.',
         event: 'Told as an event', received: 'Learned of at {at}', tries: { one: 'after 1 failure', other: 'after {n} failures' }, next: 'Next try at {at}', together: { one: '1 more event came the same way.', other: '{n} more events came the same way.' }, times: { one: 'arrived once', other: 'arrived {n} times' },
     },
     facts: 'What it says', played: 'Played again', playedBy: '{who}, {at}', underWay: { one: '1 still under way', other: '{n} still under way' },
@@ -23,12 +24,14 @@ export default {
     },
     messages: {
         subtitle: 'Some providers tell by themselves when something changes. It is quicker than reading by rhythm, which goes on either way.',
-        doors: 'Addresses', doorsNone: 'None of the sources of this company can tell by itself.', tells: 'Tells of', state: 'State', last: 'Last message', never: 'None yet', noDoor: 'No address yet',
+        doors: 'Addresses', doorsNoneWhy: 'A source that can shows here with an address of its own. Until then everything comes by reading.', toCatalogue: 'Look at what can be connected', more: 'More', many: { one: '1 message', other: '{n} messages' }, secretFirst: 'Enter the secret', secretFirstTitle: 'The secret of {source}',
+        next: { title: 'What is in the way', waits: '{source} waits for its secret', waitsNote: 'Until then nothing is let in at its address.', aside: { one: 'message was set aside', other: 'messages were set aside' }, away: { one: 'message was turned away', other: 'messages were turned away' }, awayNote: 'In the last {n} days. Which address and why stands with it.', quiet: '{source} went quiet', could: '{source} can tell by itself', couldNote: 'It needs an address here for that.' },
+        doorsNone: 'None of the sources of this company can tell by itself.', tells: 'Tells of', state: 'State', last: 'Last message', never: 'None yet', noDoor: 'No address yet',
         make: 'Make an address', makeTitle: 'An address for {source}', makeMeans: 'You enter it at the provider yourself. Nothing is registered there from here, and address and secret are shown once.',
         quiet: 'Readings find changes that no message told of. Look at the provider whether the address still stands there.', refused: 'Turned away in the last {n} days', offBy: 'The clock was off by {n} minutes', until: 'The secret before holds until {at}', ends: 'ends with',
         secret: 'Change the secret', secretTitle: 'Change the secret of {source}', secretGiven: 'The secret the provider shows', secretGivenHint: 'Copy it as it stands there. It is kept sealed and never shown again.', secretMeans: 'The one before holds for two more days, for messages under way.', known: 'Somebody else may know the old one', knownHint: 'With yes it ends at once.', secretDone: 'The new secret holds.',
         pause: 'Pause', pauseMeans: 'Nobody is let in until you open it again. Reading by rhythm goes on.', paused: 'It is paused.', open: 'Open again', opened: 'It is open again.', close: 'Close for good', closeMeans: 'The address never works again, and what waits is dropped. Take it out at the provider as well.', closed: 'It is closed.',
-        once: { title: 'Enter this at the provider', body: 'This is shown once and cannot be asked for again.', address: 'Address', secret: 'Secret', where: 'Where it is entered', then: 'Then bring the secret the provider shows back here, under "Change the secret".', copy: 'Copy', copied: 'Copied', leave: 'Close', unread: 'Copy it first. Once this is closed it is gone.', leaveAnyway: 'Close anyway' },
+        once: { title: 'Enter this at the provider', body: 'This is shown once and cannot be asked for again.', address: 'Address', secret: 'Secret', where: 'Where it is entered', then: 'Then bring the secret the provider shows back here, under "Enter the secret".', copy: 'Copy', copied: 'Copied', leave: 'Close', unread: 'Copy it first. Once this is closed it is gone.', leaveAnyway: 'Close anyway' },
         list: 'What came', anyState: 'Everything', none: 'No message came yet.', kind: 'Kind', about: 'About', came: 'What came of it', received: 'Received', again: 'Work it off once more', againTitle: 'Work this message off once more', againDone: 'It waits for its turn.',
     },
 };

@@ -220,6 +220,7 @@ watch(() => filters.analyticsQuery, () => { ways.load(); cash.load(); byMonth.lo
             opening="blocks"
             second-hue="azure"
             :coming="isComing"
+            :stands="222"
             @lens="choose"
         >
             <template v-if="groups.length" #drawing><Counted v-model="type" :label="t('records.inAndOut')" :parts="groups" :picks="groups.length > 1" /></template>

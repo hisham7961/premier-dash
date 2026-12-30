@@ -1,16 +1,19 @@
 <script setup>
-/* A comparison of options: the proposal as it was made, what is no longer so since, and the order as it comes out now. */
+/*
+ * A comparison of options: the proposal as it was made leads, with what is no longer so since, and under it the order as it comes out now. Before
+ * anybody proposed it the order of now is all there is, and leads.
+ */
 import { computed } from 'vue';
-import DataTable from '../../DataTable.vue';
+import Gripping from '../../layout/Gripping.vue';
 import LaidOptions from './LaidOptions.vue';
+import LaidOrder from './LaidOrder.vue';
 import ListNotes from '../../legal/ListNotes.vue';
-import PageSection from '../../PageSection.vue';
-import OpenableName from '../../OpenableName.vue';
-import StatusChip from '../../StatusChip.vue';
+import Tile from '../../layout/Tile.vue';
 import { asWritten } from '../../../lib/bilingual.js';
-import { callsBy, optionAt, placeTone, placeWord } from '../../../lib/strategy/group.js';
-import { decimalsOf, formatDecimal } from '../../../lib/money.js';
-import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { callsBy, optionAt } from '../../../lib/strategy/group.js';
+import { decimalsOf } from '../../../lib/money.js';
+import { formatDateTime } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { pointsOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -19,15 +22,11 @@ const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.group.proposal.${key}`, values);
 const called = computed(() => callsBy(props.scope, locale.value));
 const proposal = computed(() => props.record.proposal);
-const money = (value) => (value === null || value === undefined ? t('strategy.parts.notKnown') : `${formatDecimal(value, { decimals: decimalsOf(value), locale: locale.value })} ${proposal.value.currency}`);
-const columns = computed(() => [
-    { key: 'place', label: t('strategy.group.laid.place'), numeric: true }, { key: 'title', label: t('strategy.group.laid.option'), primary: true, prose: true },
-    { key: 'company', label: t('strategy.group.options.company') }, { key: 'need', label: t('strategy.group.laid.need'), numeric: true },
-    { key: 'score', label: t('strategy.group.laid.score'), numeric: true }, { key: 'state', label: t('strategy.group.laid.stands') },
-]);
+/** A proposal keeps its sums in the one currency it was laid in. */
+const sumOf = (value) => (value === null || value === undefined ? null : { state: 'ok', value, currency: proposal.value.currency, decimals: decimalsOf(value) });
 const rows = computed(() => (proposal.value?.order ?? []).map((one) => ({
-    ...one, id: one.option_id, place: one.place === null ? null : formatNumber(one.place, { locale: locale.value }), company: called.value(one.company_id),
-    need: money(one.need), score: pointsOf(one.score, locale.value) ?? t('strategy.parts.notKnown'), code: one.state,
+    id: one.option_id, place: one.place, title: one.title, to: optionAt({ id: one.option_id, company_id: one.company_id }), about: [called.value(one.company_id)],
+    need: sumOf(one.need), points: pointsOf(one.score, locale.value), state: one.state, why: [],
 })));
 // One that was asked for since stands only in the order of now.
 const titles = computed(() => Object.fromEntries([...props.record.worked.rows.map(({ option }) => [option.id, option.title]), ...(proposal.value?.order ?? []).map((one) => [one.option_id, one.title])]));
@@ -35,24 +34,18 @@ const since = computed(() => (proposal.value?.since ?? []).map((one) => word(`si
 </script>
 
 <template>
-  <PageSection v-if="proposal" :title="word('title')" :subtitle="word('by', { by: asWritten(proposal.by), when: formatDateTime(proposal.at, locale) })">
-    <div v-if="since.length > 0" class="since" role="status"><p>{{ word('sinceTitle') }}</p><ul><li v-for="line in since" :key="line">{{ line }}</li></ul></div>
-    <p v-if="proposal.available" class="sum">{{ word('available') }} <strong class="num">{{ money(proposal.available) }}</strong></p>
-    <DataTable :columns="columns" :rows="rows">
-      <template #cell-title="{ row }"><OpenableName class="name" :to="optionAt({ id: row.option_id, company_id: row.company_id })"><bdi>{{ row.title }}</bdi></OpenableName></template>
-      <template #cell-company="{ row }"><bdi>{{ row.company }}</bdi></template>
-      <template #cell-state="{ row }"><StatusChip :tone="placeTone(row.code)" :label="t(placeWord(row.code, proposal.available))" /></template>
-    </DataTable>
+  <template v-if="proposal">
+    <Gripping form="step" :wide="8" :rows="[320, 170]">
+      <template #lead="{ grips }"><Tile rank="lead" :title="word('title')" :period="isolateFigures(word('by', { by: asWritten(proposal.by), when: formatDateTime(proposal.at, locale) }))" :wide="12" :grips="grips"><LaidOrder :rows="rows" :available="sumOf(proposal.available)" /></Tile></template>
+      <template #beside="{ grips }"><slot name="beside" :grips="grips" /></template>
+      <Tile v-if="since.length > 0" hue="amber" :title="word('sinceTitle')" :wide="12"><ul class="since"><li v-for="line in since" :key="line">{{ isolateFigures(line) }}</li></ul></Tile>
+    </Gripping>
     <ListNotes :notes="[word('stays'), word('amongThem')]" />
-  </PageSection>
-  <PageSection :title="word(proposal ? 'now' : 'order')" :subtitle="proposal ? word('nowNote') : null"><LaidOptions :worked="record.worked" :scope="scope" :forms="forms" /></PageSection>
+    <LaidOptions :worked="record.worked" :scope="scope" :forms="forms" :title="word('now')" :note="word('nowNote')" :leads="false" />
+  </template>
+  <LaidOptions v-else :worked="record.worked" :scope="scope" :forms="forms" :title="word('order')"><template #beside="{ grips }"><slot name="beside" :grips="grips" /></template></LaidOptions>
 </template>
 
 <style scoped>
-.since { margin-block-end: var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--watch); background: var(--warning-tint); border-radius: var(--corner-inner); }
-.since p { margin: 0; font-weight: 500; }
-.since ul { margin: 0; padding-inline-start: var(--space-4); list-style: disc; }
-.sum { margin: 0 0 var(--space-2); font-size: var(--type-1); color: var(--text-3); }
-.sum strong { color: var(--text); }
-.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.since { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
 </style>

@@ -27,6 +27,7 @@ import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import UploadDialog from '../../components/legal/documents/UploadDialog.vue';
 import { legal as api } from '../../api/endpoints.js';
+import { useComing } from '../../composables/useComing.js';
 import { useContractBeginning } from '../../composables/useContractBeginning.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
@@ -62,6 +63,7 @@ const list = useLegalList(
     { several: true },
 );
 const { resource, meta, filters, rows, every } = list;
+const isComing = useComing(resource);
 
 const horizon = computed(() => words.read('documents')?.default_expiry_window_days ?? 60);
 const viewName = (key) => t(`legal.document.view.${key}`, { n: horizon.value });
@@ -163,6 +165,7 @@ function added(document) {
       :held="meta?.total ?? null"
       :notes="notes"
       :exception="first"
+      :coming="isComing"
       :drawn="rest.length ? t('records.papersByView') : null"
       :on="view"
       @lens="press"
@@ -175,7 +178,7 @@ function added(document) {
         </button>
       </template>
       <template #bar>
-    <FilterBar v-if="meta && (hasAny || narrowed)" :hidden="list.narrowed(BEHIND)">
+    <FilterBar v-if="isComing || (meta && (hasAny || narrowed))" :hidden="list.narrowed(BEHIND)">
       <SearchField
         id="documents-q"
         :label="t('legal.document.search')"

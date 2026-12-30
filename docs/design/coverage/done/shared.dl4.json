@@ -3,12 +3,74 @@
     "rethought": {
       "by": "dl4",
       "on": "2026-12-30",
-      "why": "Names the study it changes under its title and says beside the act that a new version is kept and the old one stays; opened from the head of a study"
+      "why": "A change is the same form as a new study, filled in, and says under its title which study it changes and that what was found before stays with the older question",
+      "question": "What of the question of this study is different now?",
+      "leads": "The name of the study under the title, then the places and what the company would do there"
     },
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
     }
+  },
+  "form:NoteForm": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "One field, the mark for those who may set it, and who will read it beside the button; it was part of the list and stands alone where the last note leads a page",
+      "question": "What do I want them to know, and who will read it?",
+      "leads": "The words of the note, and at its button who reads them"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "part:legal/LegalCenter": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Nothing stands beside a page of the law any more: the frame gives it the whole width, and where a part of the centre is off that one sentence takes the place of the page"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/LegalNav": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The list of the pages left its column beside the page and stands in the bar: the group that is open as a pill, its pages after it, the search behind one mark. An adviser from outside has their own pages first and no search"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/BetweenUs": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The days of an engagement as one band, with the requests over it and the questions under it, whole until today and hatched to the day they are wanted by"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "part:legal/advisors/NoteTalk": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The adviser at the start on orchid, the business at the end on sky, the name and the hour under the words and not over them; the first may be written large"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {}
   },
   "part:legal/expansion/StudyForm": {
     "rethought": {
@@ -20,6 +82,42 @@
       "by": "dl4",
       "on": "2026-12-30"
     }
+  },
+  "part:legal/portal/AskedDays": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "A square for each day from the question to the day it is wanted by, today in a ring, late days in coral; the two sentences about who asked and by when stand at its ends"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "part:legal/portal/Facing": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The frame in which a thing asked faces what came back, taken out of the requests so that questions and requests are told alike"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "part:legal/portal/WantsAnswer": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The first question on lime in the order day, matter, question, act; the register of the questions adds its days as squares, the start leaves them to the drawing beside it"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {}
   },
   "part:legal/products/ProductQuantity": {
     "rethought": {

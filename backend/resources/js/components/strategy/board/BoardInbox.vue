@@ -32,7 +32,9 @@ import { useI18n } from '../../../i18n/index.js';
 import { useInAddress } from '../../../composables/useInAddress.js';
 import { useRouter } from 'vue-router';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
+import PageComing from '../../layout/PageComing.vue';
 import { useUiStore } from '../../../stores/ui.js';
 
 const props = defineProps({
@@ -49,6 +51,7 @@ const day = (value) => formatDate(value, locale.value);
 // Everything that is open to the reader stands there at first: what nobody holds is in no list of "mine". Ten are read on one page.
 const list = useStrategyList((ask, params) => ask('/inbox', { whose: 'all', per_page: 10, ...params }), ['whose', 'shown', 'severity', 'kind'], { opens: { shown: 'all' } });
 const { resource, rows: entries, meta, filters, set } = list;
+const isComing = useComing(resource);
 const open = useInAddress('open');
 
 const kindNames = computed(() => new Map((meta.value?.counts.by_kind ?? []).map(({ kind, name, count, has_more: hasMore }) => [kind, { name: sentenceOf(name, locale.value), count: hasMore ? word('moreThan', { n: count }) : count }])));
@@ -111,6 +114,7 @@ const factsOf = (row) => [
         <FirstToAnswer :title="first.one.is_overdue ? word('late') : word('gravest')" :name="first.name" :says="first.when" :more="meta.counts.overdue > 0 ? tn('strategy.board.inbox.overdue', meta.counts.overdue) : ''" :to="first.one.link" :way="word('openIt')" :is-yours="first.one.is_yours" :grips="grips" />
       </template>
     </Gripping>
+    <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[316]" />
     <CenterRegister opening="line" :label="word('title')" :list="list" :per-page="[10, 25, 50]" :lacks="[meta?.could_not_say, meta?.more].filter(Boolean)">
       <template #bar>
         <FilterBar>

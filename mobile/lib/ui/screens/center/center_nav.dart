@@ -18,6 +18,8 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
     required this.filters,
     this.search,
     this.scope,
+    this.marks = const [],
+    this.isNamedAbove = false,
     this.resting = const {},
   });
 
@@ -31,6 +33,12 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
 
   /// What the page is shown for, where it is one choice that goes into the same line.
   final Widget? scope;
+
+  /// What else is chosen for the page, each a sign of its own before the search.
+  final List<Widget> marks;
+
+  /// The head calls the page as the navigation does.
+  final bool isNamedAbove;
 
   /// The pages that are turned off and still read, by id.
   final Set<String> resting;
@@ -89,13 +97,18 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
 
     // One page is nothing to choose between.
     if (groups.values.fold(0, (n, pages) => n + pages.length) < 2) {
-      return switch (scope) {
-        null => const SizedBox.shrink(),
-        final held => Padding(
-          padding: const EdgeInsets.only(bottom: Space.two),
-          child: Align(alignment: AlignmentDirectional.centerStart, child: held),
+      if (scope == null && marks.isEmpty) return const SizedBox.shrink();
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Space.two),
+        child: Row(
+          spacing: 6,
+          children: [
+            if (scope case final held?) Flexible(child: held),
+            ...marks,
+          ],
         ),
-      };
+      );
     }
 
     return Padding(
@@ -105,14 +118,22 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
         page: strings(current.label),
         onTap: () => _choose(context, groups),
         scope: scope,
-        beside: switch (search) {
-          null => null,
-          (:final label, :final page) => RoundAct(
-            Signs.search,
-            says: strings(label),
-            onPressed: () => openPage<void>(context, page()),
-          ),
-        },
+        isNamedAbove: isNamedAbove && marks.isNotEmpty,
+        beside: marks.isEmpty && search == null
+            ? null
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  ...marks,
+                  if (search case (:final label, :final page))
+                    RoundAct(
+                      Signs.search,
+                      says: strings(label),
+                      onPressed: () => openPage<void>(context, page()),
+                    ),
+                ],
+              ),
       ),
     );
   }

@@ -1,0 +1,138 @@
+{
+  "phone:StrategyPage": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Whose records am I reading, and how do I get to another page or company of this centre?",
+      "leads": "The name of the page with the company under it in the head, pressed to change it, and one row under it with the pages, what narrows them, the kept views and the search.",
+      "why": "The company had a row of its own over every page; it moved into the head under the name, the kept views and the narrowing became signs in the row of the pages, and the first figure stands a row higher. Only what is narrowed has a line in words."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:SavedViews": {
+        "words": "The views somebody kept, behind the mark in the row of the pages",
+        "looked": "strategy_frame_test opens it from the mark, keeps one and opens it again"
+      },
+      "phonepart:StrategyNav": "The pages of the centre by the name of their group, since the head says the page, with the signs beside it"
+    }
+  },
+  "phone:strategy/cso/OfficerScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Is my strategy adviser working, what did it do these days, and what does it want a yes for?",
+      "leads": "How it stands on black over its last ten days as columns of lights, and gripping into it on lime the first piece of work that asks for a yes, with Go ahead and Leave it out.",
+      "why": "The sentence about the page is gone, the list of days became a drawing whose chosen day opens, what asks moved out of the day into one matter at a time, a new mandate shows only what would change, and the mandate in force and the earlier days are folded beside it."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:AsksForAYes": {
+        "words": "The work that waits for a yes, one piece at a time on lime; an answered one leaves and the next steps up",
+        "looked": "ms0 saw it on the page with six pieces waiting; strategy_officer_test presses both answers"
+      },
+      "phonepart:OfficerDay": "One panel: how much it did and under which mandate, and each way to end as a row that opens with its count",
+      "phonepart:OfficerDays": "All earlier days by page, folded under the mandate since the drawing shows the last ten",
+      "phonepart:DaysOfWork": {
+        "words": "Ten days as columns, a light a piece of work, lime asks, teal done, coral in part, outline came to nothing",
+        "looked": "ms0 saw it on the page of the adviser in both languages, light and dark, on phone and tablet"
+      },
+      "phonepart:MandateFacts": "Limits, quiet hours and who answers for it, inside the fold of the mandate they belong to",
+      "phonepart:MandateWaiting": "Names the kinds of work that would change against the mandate in force, why, and folds all its words over Approve",
+      "phonepart:OfficerMandate": "The mandate in force is one row with its version, open by itself where it ended or nobody answers for it",
+      "phonepart:OneMandate": {
+        "words": "One mandate word for word as a notice leads to it",
+        "looked": "strategy_officer_test opens it by its link and approves it there"
+      },
+      "phonepart:OfficerLists": "What it does alone, prepares and never does, three rows with their counts that open",
+      "phonepart:Dotted": "Short lines of a mandate under one another behind a dot"
+    }
+  },
+  "phone:strategy/cso/WorkspaceScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What can I ask about this one company, and where did I stop last time?",
+      "leads": "The box itself on black with its words at the size of a lead and Ask on lime; the last conversation grips into it to be gone on with, or the first question where nothing was asked yet.",
+      "why": "The question is written where the page opens and no longer behind a button; the last conversation left the list for the place beside the box; eight rows became tiles with a sign in the hue of what each is about; the sentence about the page and the name of the company went, for the head says both. Closed, why it is closed leads, the pages without the assistant follow and the questions are folded."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phoneform:workspace_screen@workspace_screen~2": {
+        "words": "The box: three lines high at rest, grows with the words, empties once they are asked; pressed empty it takes the cursor",
+        "looked": "ms0 typed in it at 390 in the dark; strategy_officer_test asks from it, and asks nothing where it is empty"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer of this page is a box to write in and holds no figure."
+      }
+    ]
+  },
+  "phone:strategy/office/OfficeScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What does this week come to, answer by answer, and which matter do I have to settle myself?",
+      "leads": "Six columns of lights on black, one for each question, as high as its answer has points and lit by how grave they are; under them the open answer, and what waits gripping in on lime with the number of all.",
+      "why": "Six panels under one another became one piece that turns its page by a sign, an arrow or a stroke; a point opens where it stands instead of carrying its presses in sight; whose brief it is, since when it is open and the way into it are one line over the drawing; what waited in the middle of the page rose beside the answers; ending the meeting went to the foot."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:Reports._add": {
+        "words": "The finished reports as rows, and a press on one lays it beside the meeting: no field, no second button",
+        "looked": "ms0 opened it at 390 in Arabic; strategy_office_test lays report 71 beside the meeting"
+      },
+      "phonepart:QuestionsAhead": {
+        "words": "The six signs before a meeting is open, over the choice of its language and Open the meeting on lime",
+        "looked": "ms0 ended the meeting in its own world and saw it at 390 in light"
+      },
+      "phonepart:MeetingAnswers": {
+        "words": "The drawing of the six and the open answer, with the arrows in the leg beside the lime",
+        "looked": "ms0 saw three of the six answers at 390, 834, 1024 and with large letters; strategy_office_test steps and strokes through them"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the drawing of its six answers and by words; the one large figure is how much waits, on the lime that grips in."
+      }
+    ]
+  },
+  "phone:strategy/office/TowerScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What presses in this company now, and what do I decide first?",
+      "leads": "How many matters want an act, over four piles by how they stand; the first of what waits grips in on lime",
+      "why": "The matters stood under four questions of the centre, three of each in sight, under a field of 128 amber dots. They are one drawing of piles now: a press on a pile shows its matters, each with the question it answers. How much waits went onto the lime beside its first matter. Several companies are lanes over their answers. On a tablet what leads and waits stands beside the rest."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:TowerTile": "Under the name of its state it carries no chip and says which question it answers",
+      "phonepart:StandingPiles": {
+        "words": "The states as piles with count and name, one chosen; nothing known is an outline",
+        "looked": "ms0 drew /strategy in Arabic and English, 360 to 1024"
+      },
+      "phonepart:StandingLane": {
+        "words": "All matters of one company on one line, what presses first",
+        "looked": "ms0 drew /strategy with two companies in view"
+      }
+    }
+  }
+}

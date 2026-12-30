@@ -22,7 +22,7 @@ const props = defineProps({
     things: { type: Array, required: true },
     /** `[{ key, label, note?, keep?, facts: { [key of the thing]: fact } }]`. A fact is what `FactValue` takes; one that is missing is not known.
      *  `none: { keys, says }` names the things that have nothing on this line: on a phone the sentence stands for them all.
-     *  `keep` holds a line in the grid although all of them say the same. */
+     *  `keep` holds a line in the grid although all of them say the same. `group` names what a line and those after it are about. */
     lines: { type: Array, required: true },
     /** What is compared, for whoever hears the table. */
     caption: { type: String, required: true },
@@ -66,25 +66,28 @@ const usual = provideUsual(() => grid.value.flatMap((line) => (slots[`cell-${lin
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(line, at) in grid" :key="line.key">
-            <th scope="row" class="compare__line">
-              {{ line.label }}
-              <span v-if="line.note" class="compare__note">{{ isolateFigures(line.note) }}</span>
-            </th>
-            <template v-for="thing in things" :key="thing.key">
-              <td v-if="thing.says && at === 0" class="compare__says" :rowspan="grid.length" :class="{ 'is-chosen': thing.chosen }">
-                <p class="compare__whose" aria-hidden="true"><bdi>{{ thing.name }}</bdi></p>
-                <p>{{ isolateFigures(thing.says) }}</p>
-              </td>
-              <td v-else-if="!thing.says" :class="{ 'compare__cell--none': line.none?.keys.includes(thing.key), 'is-chosen': thing.chosen }">
-                <p class="compare__whose" aria-hidden="true"><bdi>{{ thing.name }}</bdi></p>
-                <slot :name="`cell-${line.key}`" :fact="factOf(line, thing)" :thing="thing" :line="line">
-                  <FactValue :fact="factOf(line, thing)" />
-                </slot>
-              </td>
-            </template>
-            <td v-if="line.none" class="compare__rest" aria-hidden="true">{{ isolateFigures(line.none.says) }}</td>
-          </tr>
+          <template v-for="(line, at) in grid" :key="line.key">
+            <tr v-if="line.group && line.group !== grid[at - 1]?.group"><th scope="rowgroup" class="compare__group" :colspan="things.length + 1">{{ line.group }}</th></tr>
+            <tr>
+              <th scope="row" class="compare__line">
+                <slot name="line" :line="line">{{ line.label }}
+                <span v-if="line.note" class="compare__note">{{ isolateFigures(line.note) }}</span></slot>
+              </th>
+              <template v-for="thing in things" :key="thing.key">
+                <td v-if="thing.says && at === 0" class="compare__says" :rowspan="grid.length" :class="{ 'is-chosen': thing.chosen }">
+                  <p class="compare__whose" aria-hidden="true"><bdi>{{ thing.name }}</bdi></p>
+                  <p>{{ isolateFigures(thing.says) }}</p>
+                </td>
+                <td v-else-if="!thing.says" :class="{ 'compare__cell--none': line.none?.keys.includes(thing.key), 'is-chosen': thing.chosen }">
+                  <p class="compare__whose" aria-hidden="true"><bdi>{{ thing.name }}</bdi></p>
+                  <slot :name="`cell-${line.key}`" :fact="factOf(line, thing)" :thing="thing" :line="line">
+                    <FactValue :fact="factOf(line, thing)" />
+                  </slot>
+                </td>
+              </template>
+              <td v-if="line.none" class="compare__rest" aria-hidden="true">{{ isolateFigures(line.none.says) }}</td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </div>
@@ -116,6 +119,7 @@ a.compare__name:hover { text-decoration-color: currentColor; }
 /* What a line is about stays in view while the columns are moved. */
 .compare__line { position: sticky; inset-inline-start: 0; z-index: 1; width: 11rem; padding-inline-start: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-2); background: var(--tile); }
 .compare__note { display: block; white-space: pre-line; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
+.compare__group { padding-block: var(--space-5) var(--space-2); padding-inline-start: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .compare__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 .compare__chosen { padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: var(--leading-body); }
 .is-chosen { background: var(--up); }

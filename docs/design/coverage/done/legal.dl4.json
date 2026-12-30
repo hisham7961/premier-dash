@@ -40,6 +40,19 @@
       "on": "2026-12-30"
     }
   },
+  "dialog:legal.portal.ask.title": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The two fields that say the need come first and full wide; its kind stands on something missing, the day, the person and the closing follow in pairs, and what it is about stands beside the button",
+      "question": "What do I need from the business, and from whom?",
+      "leads": "What is needed, in one line, over what they should know of it"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:legal.products.one.openFile": {
     "rethought": {
       "by": "dl4",
@@ -131,6 +144,120 @@
       "on": "2026-12-30"
     }
   },
+  "filter:PortalFrame": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The choice of the engagement moved from a field over the page into the bar; with one engagement its house is named there; one that ended or has not begun shows its days as a bar",
+      "question": "Whose guest am I on this page, and may I still come in?",
+      "leads": "The name of the house, in the bar or as the title of what ended"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "form:NotesPart": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "It was a framed section between two others; it lies on its piece now, before the notes it adds to",
+      "question": "What do I want the other side to read about this engagement?",
+      "leads": "The box to write in, and who may read what is written stands beside its button"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/LinkOnce": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Stands over whatever page made the link until it is put away, for it cannot be shown a second time"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/ActivityList": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "It lies on the piece that opens it and has no ground of its own; who and when stand at the end of the line"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/AdvisorTabs": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Two pages in one row over the first piece: who they are, and what each may be given"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/AssignedRows": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "What most of them agree on, for reading and until which day, is said once under them; a row says only what differs, in two columns where there is room"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/EngagementScope": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The same marks as the matrix of the engagements: whole where a part may be given, a ring where it stays closed"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/HoldsAlong": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "New: what holds between two days, a row each on one measure, what is behind stepped back and what is left whole; three pages of the advisers read their days from it"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/RequestRows": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The kind and who asked share a line, the work about it no longer repeats the words and the day of the request, and a mark of the drawing leads to its row"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/advisors/ReviewRows": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Each has an address on the page, so that the drawing over it leads to the answer; what moved since is amber"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "part:legal/crossBorder/AnswerList": {
     "rethought": {
       "by": "dl4",
@@ -169,6 +296,39 @@
       "by": "dl4",
       "on": "2026-12-30",
       "why": "Eight facts in two lists became two ways with their ends: full where a person recorded it, an outline where only the books say it, broken where nobody knows; the thick one is whole once the direction is settled."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/portal/AskedAnswered": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Question and answer face each other, and a missing answer is a dashed empty place with its days in it"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/portal/PaperSheets": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Papers as sheets with a turned corner in the hue of the side they came from, hatched where shut, copies left as dots"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/portal/PortalTabs": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Kept in the order of the work: asked of me, asked by me, notes, papers, reports, log; what is chosen left the space over it for the bar, so it stands right over the answer"
     },
     "seen": {
       "by": "dl4",
@@ -252,6 +412,17 @@
       "on": "2026-12-30"
     }
   },
+  "part:marks/HeldMark": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "New: whole where something is open to somebody, hatched where it will be, a small ring where it stays closed; one mark for the matrix and for the page of an engagement"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "tabs:CaseList.query.show": {
     "rethought": {
       "by": "dl4",
@@ -263,6 +434,55 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
+    }
+  },
+  "web:legal.advisor": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "May this person sign anything for us today, and if not, what is missing?",
+      "leads": "The field a signature of theirs counts in today, over the way it rests on: invited, opened, confirmed, licensed; the one step that is missing stands beside it on lime",
+      "why": "The server always said in which fields a signature counts and no page showed it. The notice, the facts of the account and the confirmation became stations of one way, and engagements and licences share one measure of days, so a licence that ends before the work does is seen."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.adviser.invite.takeBack": "Names the person and until when the link would have worked",
+      "dialog:legal.adviser.licence.record": "Whose it is stands over the fields; field and place come first, what was shown last",
+      "dialog:legal.adviser.licence.takeOff": {
+        "words": "Names the body, the field and the number it takes off",
+        "looked": "dl4 pressed it at the row of the institute on the page of the tax adviser"
+      },
+      "dialog:legal.adviser.vouch.act": {
+        "words": "Names the person and what they sign in with, so that the right one is called",
+        "looked": "dl4 through the page test, for the owner made the link and may not confirm"
+      },
+      "dialog:legal.adviser.vouch.takeBack": {
+        "words": "Names whose confirmation ends and what stays as it was signed",
+        "looked": "dl4 pressed it on the green piece of the tax adviser"
+      },
+      "part:legal/advisors/WhoseAccount": {
+        "words": "New: the colleague's own words beside the way once all of it is done, or why somebody else has to confirm",
+        "looked": "dl4, on the tax adviser (confirmed) and on the law office (not yet)"
+      }
+    }
+  },
+  "web:legal.advisors": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Who works for us from outside, how long still, and who of them is waiting for me?",
+      "leads": "Every engagement along the same days, what is left of it whole after today's stem; on lime the requests that wait for the owner, by adviser",
+      "why": "The table of five columns became the drawing itself: a person, what for and which entity, and the bar until the last day. Who is not engaged and whose account nobody confirmed are two short pieces under it, and an account in use says nothing."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.adviser.invite.title": "Name, profession, sign-in and language; how long the link works and that it opens nothing stands beside the button"
     }
   },
   "web:legal.cross-border": {
@@ -324,6 +544,76 @@
     },
     "with": {}
   },
+  "web:legal.engagement": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What does this adviser want from me first, what do they still owe us, and how long is it theirs to ask?",
+      "leads": "The days that are left over a drawing of what went between the two sides: their requests over the band of the engagement, our questions under it; the request whose day comes first stands on lime with its answer",
+      "why": "Nine blocks under each other told each side by itself and named the days in sentences. Both are on one measure of time now, the first request is answered from the first window, what was assigned says once what most rows agree on, and the page is a third shorter."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.adviser.assign.act": "The kind decides which field follows; purpose, last day and copies say what holds when they are left empty",
+      "dialog:legal.adviser.assign.takeBack": "Names the record and its kind under the title before it asks why",
+      "dialog:legal.adviser.ask.title": "What about, which record, what to know, by when; what a verdict does not do stands beside the button",
+      "dialog:legal.adviser.ask.takeBack": "Names the record the question is about, its version and its day",
+      "dialog:legal.adviser.answer.title": "The request and the day it is needed by stand over the two fields",
+      "dialog:EngagementPage.answer": {
+        "words": "The words of an answer and the paper that goes with it, under the name of the request",
+        "looked": "dl4 pressed the answer on lime on the engagement of the tax adviser"
+      },
+      "dialog:legal.adviser.end.title": "Names whom and for which entity it ends, and says that all of it closes at once",
+      "dialog:legal.adviser.pack.title": "What for and which days, with this year until today filled in",
+      "part:legal/advisors/AssignedPart": {
+        "words": "The six latest stand in two columns and the rest behind their count; it tells the page how many there are",
+        "looked": "dl4, on the engagements with eleven records and with none"
+      },
+      "part:legal/advisors/BetweenUs": {
+        "words": "New: two rows of marks over and under the band of the engagement, whole until today, hatched until the day they are needed by, coral once late",
+        "looked": "dl4, with nine matters, with one that is late, and with none"
+      },
+      "part:legal/advisors/EngagedBeside": {
+        "words": "New: why nothing can be signed yet on amber, what they owe us on sky",
+        "looked": "dl4, on the auditor of the free zone and on the tax adviser"
+      },
+      "part:legal/advisors/WorkFile": {
+        "words": "The file of the year is a small piece beside what was assigned and no section of its own",
+        "looked": "dl4, as the owner, who holds the rights it asks for"
+      },
+      "part:legal/advisors/ActivityList": "Stays folded under the page and is asked for when it is opened; the act stands over what it was about, who and when at the end of the row",
+      "part:legal/advisors/NotesPart": "The box first and the talk of the two sides under it, each note with whoever wrote it",
+      "part:legal/advisors/RequestRows": "What was asked of us beside its answer and its act; those that are over are folded and counted"
+    }
+  },
+  "web:legal.engagements": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Who may be given what of this entity, until when, and what would I open by agreeing to the next one?",
+      "leads": "The parts of the centre against the engagements, a mark where a part may be given; the one that waits for approval is a hatched column and stands on lime with its decision",
+      "why": "The list told a purpose and a date and never what each engagement lets out. The matrix says it for all of them at once, the names stand behind its numbers, what waits took one sky piece, and those that are over are outlines along their days behind one line."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.adviser.engage.title": "Whom, field, purpose and days first; the parts their field needs are ticked; what stays withheld is said in one line and opened to change it",
+      "part:legal/advisors/EngageDialog": "The withheld kinds and the copies went behind one line that says how they stand now, so the form is one window high",
+      "part:legal/advisors/MayBeGiven": {
+        "words": "New: a part a row, an engagement a column, whole where it may be given today, hatched where it only would be",
+        "looked": "dl4, on the page of entity 1 with one engaged and one waiting"
+      },
+      "part:legal/advisors/WaitsUnder": {
+        "words": "New: what waits by the engagement it waits under, each name the way to it",
+        "looked": "dl4, on the page of entity 1, where an approval waits as well"
+      }
+    }
+  },
   "web:legal.expansion": {
     "rethought": {
       "by": "dl4",
@@ -364,6 +654,201 @@
       "part:legal/expansion/WhatFollows": "One story, a place a part of its thread, with the act of the place at its name",
       "steps:NextSteps": "Remarks in the order they matter, four of them first, each with its grounds folded",
       "steps:PlaceAnswer": "The steps of leaving a place, numbered in the order they are done, within the opened answer"
+    }
+  },
+  "web:legal.pack": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which version of this law holds today, what replaces it and when, and what does the next one still wait for?",
+      "leads": "Every version along the days it covers, under the word for where the law stands; the next step of the version in hand is on lime for whoever takes it, and where none is in hand what the trial of the open one showed stands there",
+      "why": "A table named the days, a list of eight steps ran down half a window, and the button for the next one hung in the middle of it. Days are drawn now, the way runs along one line, and what is asked for stands in the first window."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.law.raisePair": "Which rule stays, which goes with it and what both ask for, then why; that nothing merges before a second person agreed stands beside the button",
+      "dialog:legal.law.mergeThem": {
+        "words": "Names both rules under the title; a remark is all it asks for",
+        "looked": "dl4 read it in the code of the part; no pair is on record in the invented world"
+      },
+      "dialog:legal.law.keepApart": {
+        "words": "Names both rules and asks why they stay two",
+        "looked": "dl4 read it in the code of the part; no pair is on record in the invented world"
+      },
+      "dialog:legal.law.takeBack": "Names both rules; a reason may be given and need not be",
+      "dialog:legal.law.newVersion": "Opened from lime where nothing is written yet: name and days first, then what changes in both languages",
+      "dialog:legal.law.newFrom": "Says which version it starts from and which law it belongs to, with name and days in one row",
+      "dialog:legal.source.correctOf@PackPage": "The same fields as a new one with what is held filled in, under the name of the law",
+      "dialog:legal.law.withdrawOf": "Names the version and the law, asks why, and says that duties resting on it are looked at again",
+      "filter:PackChanges": "The version it is held against stands at the head of what it changes and nowhere else",
+      "steps:PathSteps": "No list any more: eight stations on one line, done, next and still ahead, each with who and when",
+      "part:legal/law/PackEffect": "What it is worked out on stands above the button; the answer takes its place, a company under the other",
+      "part:legal/law/PackInForce": {
+        "words": "The rules that hold today on one piece, for somebody who is not shown how a version is made",
+        "looked": "dl4 read it in the code of the part; the adviser of the invented world is not given this law and is told so"
+      },
+      "part:legal/law/PackRules": "Each rule with its kind, its cases and what it lacks, beside what trying the version out showed",
+      "part:legal/law/RulePairs": {
+        "words": "Last on the page, with what counting two as one means under its title",
+        "looked": "dl4, as the owner, on the law of sales tax by place"
+      },
+      "part:legal/law/TriedOut": "Its verdict is large, each case a dot and a wrong one a ring; coral where one is wrong, amber where it is out of date, teal where all of it is right",
+      "part:legal/law/NextStep": "New: the sentence of the server for the next step on lime with its button, or on graphite with whose step it is",
+      "part:legal/law/VersionsAlong": "New: whole where a version holds, hatched where it is being prepared, an outline up to the day another took its place"
+    }
+  },
+  "web:legal.portal": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What does this house want from me, by when, and where do I hand it in?",
+      "leads": "The first question on lime: in two days, what was asked, and the way to the answer",
+      "why": "The count of questions gave way to the first question itself with its act; the house stands beside it with everything that went between the two along its days; requests face their answers; what lies open is sorted into handed over, records and whole pages; the scope and the signature are folded"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/portal/HouseLead": {
+        "words": "Whose house it is, drawn along the days of the engagement",
+        "looked": "dl4 opened /legal/portal as the adviser"
+      },
+      "part:legal/portal/WantsAnswer": {
+        "words": "The one lime piece: day, matter, question, act",
+        "looked": "dl4 opened /legal/portal as the adviser"
+      }
+    }
+  },
+  "web:legal.portal.log": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What is kept of what I do here, and what did the business do about me?",
+      "leads": "The days as dots, what the adviser did over the line and what the business did under it, with the latest of each side in words",
+      "why": "Twenty-five equal rows said the same name and the same act over and over. The lines are sorted by day and side, what happened nine times on a day is one line that opens on its hours, the name of the adviser is told once, and a press on a day of the drawing leads to its lines."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/portal/LoggedDays": {
+        "words": "Drawn new: a dot is a line of the log, the two sides of a day stand over and under one axis, and quiet days keep their room",
+        "looked": "dl4, leads /legal/portal/log?entity=1"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "It is led by a drawing of days and by what was done last, which are words and no figure"
+      }
+    ]
+  },
+  "web:legal.portal.notes": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What did they write to me last, and what do I write back?",
+      "leads": "The newest note, large, on the side of whoever wrote it, with the box for the next one on lime beside it",
+      "why": "The box stood first and the note to be answered under it in small type. The last note leads and is answered beside it, the two sides stand apart, orchid for the adviser and sky for the business, what is older than three notes has a piece of its own below, and who will read a note is said beside the button that sends it."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "web:legal.portal.papers": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What did they give me, what did I bring, and where do I hand in the next one?",
+      "leads": "The shelf of what the business gave, with handing in on lime beside it",
+      "why": "One mixed list was parted into two shelves, theirs and mine, told apart by the hue of the turned corner; the act left the head and stands on lime with what may be brought; on a phone it comes first"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.portal.papers.bring": "Two fields as before, for that is all it takes; what becomes of the paper is said beside the button and already on the lime piece"
+    }
+  },
+  "web:legal.portal.reports": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which reports of the house may I read or draw up?",
+      "leads": "The rows of the report that was asked for, or the finished report handed over as a file",
+      "why": "The page said nothing was given while a finished report lay on the start; those files stand here now as sheets, under the reports drawn up from the registers or leading where there are none, with the way to ask for more"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "web:legal.portal.requests": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Did they answer what I asked for, and what am I still waiting for?",
+      "leads": "What came back, each answer on teal beside its question",
+      "why": "Three equal lists became pairs: the question at the start, its answer at the end; where none came the place is empty and dashed with the days running through it; what is over is folded with its names"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "web:legal.portal.review": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What exactly do they want to know of me, about which version, and how do I answer it?",
+      "leads": "The question itself, written large on black over its days as squares, with the answer on lime gripping into it",
+      "why": "The word waits for you, the question under it, a margin of six facts and a form far below in a white box were four pieces; question and answer are one pair now, so both are read in one window. The day, who asked and what is left to it became a row of squares. What an answer does stands beside its button. Once answered, the answer takes the place of the form as a block of teal, or amber where something has to be answered first, and comes first on a phone; a question taken back is one piece that says so."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "form:PortalReviewPage": "Three answers with what each means, then the remarks, then what is kept beside the button; an answer that is a signature says why it cannot be given where it stands in the list"
+    }
+  },
+  "web:legal.portal.reviews": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Which question do I take now, which one after it, and what did I say to the others?",
+      "leads": "The first question read whole on lime: in two days, the matter, the words of the question, its days as squares and the way to answer",
+      "why": "Two white lists of the same row made the adviser open a question to read it properly. The first is read and taken from here, the next stands beside it with its own days and act, and each settled one faces what was said of it, on teal, on amber, or in outline where it was taken back. What a verdict does not do is said once under all of them."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/portal/AnswersGiven": {
+        "words": "A question at the start and its answer facing it, in the hue of the verdict, in place of a chip and an indented quote",
+        "looked": "dl4, stands open on /legal/portal/reviews?entity=1 with three settled questions"
+      }
+    }
+  },
+  "web:legal.portal.room": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "What may I read in this room, how long is it open, and what happens when I open one?",
+      "leads": "In ten days it closes, large, over the papers of the room as sheets",
+      "why": "The rows of papers became sheets inside the piece that says how long the room is open, copies left are dots; the warning took amber beside it and stands first on a phone; a paper is read with the others of the room beside it"
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
     }
   },
   "web:legal.product": {

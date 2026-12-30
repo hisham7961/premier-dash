@@ -19,7 +19,7 @@ globalThis.localStorage ??= globalThis.sessionStorage;
 
 const { createPinia, setActivePinia } = await import('pinia');
 const { useUiStore } = await import('../stores/ui.js');
-const { openAnewWhereCodeIsGone } = await import('./pageCode.js');
+const { codeComes, codeComesWithThePress, openAnewWhereCodeIsGone } = await import('./pageCode.js');
 
 const FINANCE = { fullPath: '/finance?from=2026-01-01' };
 const GONE = new TypeError('Failed to fetch dynamically imported module: https://dash.example/build/assets/FinancePage-old.js');
@@ -96,4 +96,32 @@ test('a fault of the page itself is left to whoever reports faults', () => {
     router.fail(new TypeError('Cannot read properties of undefined'), FINANCE);
 
     assert.deepEqual([opened, said()], [[], []]);
+});
+
+test('the code of the page a window opens on is asked for at once, that of the page and of the center around it', async () => {
+    const asked = [];
+    const page = (name) => () => { asked.push(name); return Promise.resolve({}); };
+    codeComes({ matched: [{ components: { default: page('center') } }, { components: { default: page('page') } }, { components: { default: { name: 'is there already' } } }, {}] });
+    await new Promise((then) => { setTimeout(then); });
+    assert.deepEqual(asked, ['center', 'page']);
+});
+
+test('what does not arrive there is left to the opening of the page, which asks again and tells it', async () => {
+    let times = 0;
+    codeComes({ matched: [{ components: { default: () => { times += 1; throw GONE; } } }, { components: { default: () => { times += 1; return Promise.reject(GONE); } } }] });
+    await new Promise((then) => { setTimeout(then); });
+    assert.equal(times, 2);
+});
+
+test('the code of a page is on its way as soon as a link to it is pressed', async () => {
+    const asked = [];
+    let press = null;
+    const link = { getAttribute: () => '/finance?from=2026-01-01' };
+    const router = { resolve: (way) => ({ matched: [{ components: { default: () => { asked.push(way); return Promise.resolve({}); } } }] }) };
+    codeComesWithThePress(router, { addEventListener: (name, act) => { assert.equal(name, 'pointerdown'); press = act; } });
+    press({ target: { closest: (what) => (what === 'a[href^="/"]' ? link : null) } });
+    press({ target: { closest: () => null } });
+    press({ target: {} });
+    await new Promise((then) => { setTimeout(then); });
+    assert.deepEqual(asked, ['/finance?from=2026-01-01']);
 });

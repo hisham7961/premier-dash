@@ -21,6 +21,17 @@
       "on": "2026-12-30"
     }
   },
+  "letter:email": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The bare line of text became a laid out letter with one act to the door of the house, and keeps the same sentence as plain text; looked at with the longest and the shortest notice."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
   "panel:FormAndEffect": {
     "rethought": {
       "by": "dp0",
@@ -37,6 +48,50 @@
       "by": "dp0",
       "on": "2026-12-30",
       "why": "A paper with its margin beside it where the lines keep their room, under it where they do not; its foot is parted by the same quiet hairline as its margin."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "paper:about": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Days, companies, currency and when it was made stand in one line under the title and again in the margins of every later sheet, where before only the kind of paper and the page number were."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "paper:pdf": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Its first sheet leads with the figure the report comes down to, drawn from its own rows; companies stand over their rows on every sheet, totals have the one line, sentences moved under their row, and a table that fits stands upright."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:ForecastChart": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "History as a line, then for every month ahead a hatched capsule from lowest to highest with a dash at the likely one. Where the page already leads with the final figure the tag stays away."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:ProgressBar": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "How far something came, chalk while on its way and in teal, amber or coral once that is a judgement; lit at its head, hatched along its whole track when nobody knows."
     },
     "seen": {
       "by": "dp0",
@@ -65,6 +120,28 @@
       "on": "2026-12-30"
     }
   },
+  "part:Sparkline": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Keeps the old name for tables which ask for a course in a cell and passes the values to the drawing of the kit; fewer than two known days leave a dash."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:StepGraph": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What must be finished before what: columns by turn, arrows from card to card that travel around the cards in between, and in a hand simply the turns one below another."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
   "part:TopBar": {
     "rethought": {
       "by": "dp0",
@@ -76,11 +153,242 @@
       "on": "2026-12-30"
     }
   },
+  "part:TrendChart": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One measure over days or months with the ground below it filled; the unfinished month is dashed, and missing days leave a real opening in line and ground."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
   "part:UiButton": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
       "why": "One button at three heights, a verb on it; the low one is met by a finger at the height of the others without being drawn larger."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:WaterfallChart": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "From revenue down to profit; after the gross figure the rest is enlarged through a lens that says by how much, for salaries would otherwise be slivers."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Bars": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Things that are no months lie down, so that a company name of forty letters has a whole line; each bar begins where reading begins and its figure closes the row."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/ChartFrame": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Holds head, key, table and the four states of a drawing; when nothing came yet the sentence stands over a faint outline of what will be there, and when it broke the picture gives way to the way back."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Columns": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Compares periods by height from a common floor. The one that runs now is lime with waves, losses hang in coral, and a year of noughts shrinks to a low floor with one 0 on it."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Course": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A line for what moves without falling to nought: its last value sits in a tag at the end, a forecast wears the same tag in outline, and one single month gets a stem to the floor."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Flow": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Shows into what an amount divides; bands keep one scale from left to right, and pointing at one lets the bands of the others fade while their names stay legible."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/FrameActs": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Two small acts, the table and the records, always at the far end of the head; without a head they move up beside the key and take no row of their own."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/HueDefs": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Keeps gradients and hatchings once for the whole document, so a texture means the same wherever a shape borrows it. It has no look of its own."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Network": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Who hands work to whom, as bands with counts on their ends; where the server named a link without a number the band is hatched and the note below tells which."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Plot": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The field under every drawing over time: round steps written 100K and never 100.0K, dates thinned with the latest kept, the arrow keys walking from one to the next."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Points": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Two measures at once, with goal and median as lines that cut the field into quarters; shape and hue both tell the group, and labels dodge each other."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Radar": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Seven qualities of one thing against last time. Names of the sides stand outside the web with the score under them, and with fewer than three axes it turns into bars."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/RangeStrip": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Below two hundred days the whole course again, small, between two handles: pull them to look closer. A finger gets forty-four pixels of each."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/SmallMultiples": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One little field per category on a shared scale, so the tall and the flat are honestly beside each other; the value of the latest month replaces an axis."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Spark": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The course within a line of text, without axis or words, broken where a day is missing. The dot marks where it stands today."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Stacks": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Piles when parts make a sum, neighbours when they are rates; too many neighbours for the width become short strokes at their height, and an absent part is hatched."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Timeline": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Undertakings as bars from start to finish with today as a line through all of them; what is done is solid, the remainder hatched, the undated listed below."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Treemap": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A total cut into tiles by share. It replaces a ring once there are more than six parts; the smallest lose their name inside and get it back in the list."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:current/Laps": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "More than a hundred per cent goes round again on an inner lap, so 423% is visibly four times round and not just a full circle; an unknown one is a dashed ring."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:current/Streams": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Several sources swelling and thinning over a year, stacked round a middle; good for the rhythm of the whole, with exact sums left to the list next to it."
     },
     "seen": {
       "by": "dp0",
@@ -263,11 +571,88 @@
       "on": "2026-12-30"
     }
   },
+  "part:marks/Capsules": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Companies down, goals across, and how full each capsule is. The percentage sits on the fill or next to it by room, an overshoot earns a second outline."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Climb": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "How a year adds up month on month: every step starts at the height of the one before, coral steps lead down, last year runs behind as a dashed stair."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
   "part:marks/DoorMark": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
       "why": "An office was a row with a word; as a door that stands open, shut, barred or only planned the offices are told apart before a word is read, and a group by its two leaves"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Posts": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Thick columns for a block of colour that has no frame: a bead in each cap, the value of this month in a bubble with a stem to its own post, zero alone on a low line."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Ranks": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Places over four quarters as ways that cross. The final place is a numbered disc beside the name with its rise or fall; whoever vanished is named at the foot."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Stretch": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The plainest length there is, in five textures: holds, estimated, unknown, absent, and the measure behind it. Its parent gives size and place."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/ChartFigure": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Gives any drawing a head like the others have, days and unit at its far end, the finding as a sentence under the name, and how to read it folded at the bottom."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/ScatterPlot": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Numbered marks in the field and the same numbers hanging before the names in the table under it, because long company names would never fit beside dots."
     },
     "seen": {
       "by": "dp0",
@@ -301,6 +686,17 @@
       "by": "dp0",
       "on": "2026-12-30",
       "why": "New: at the foot of an empty page lies the outline of what will stand there, one of nine shapes, without a word or a figure, fading towards the edge; hidden from whoever is read to"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:ui/Progression": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The stations of a document with a disc each, full, half or open. The half one is where it stands now and is set heavier, so the eye finds it before reading the rest."
     },
     "seen": {
       "by": "dp0",

@@ -22,6 +22,7 @@ import WorkspaceTabs from '../../components/legal/workspace/WorkspaceTabs.vue';
 import { legalWorkspace as api } from '../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
+import { useComing } from '../../composables/useComing.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -32,6 +33,7 @@ const list = useLegalList(
     ['kind', 'from', 'to'],
 );
 const { rows, meta, filters } = list;
+const isComing = useComing(list.resource);
 
 const words = (key, values) => t(`legal.workspace.history.${key}`, values);
 const told = (one) => said(one, locale.value);
@@ -70,7 +72,7 @@ const notes = computed(() => [
 <template>
   <LegalPage :title="t('legal.workspace.title')" :subtitle="t('legal.workspace.subtitle')" entity>
     <WorkspaceTabs />
-    <LegalRegister :list="list" :opening="made.length > 1 ? 'corner' : 'band'" :noun="words('title')" :notes="[words('body')]" :nothing="words(list.narrowed() > 0 ? 'noneOfThese' : 'noneBody')">
+    <LegalRegister :list="list" :opening="isComing || made.length > 1 ? 'corner' : 'band'" :noun="words('title')" :notes="[words('body')]" :nothing="words(list.narrowed() > 0 ? 'noneOfThese' : 'noneBody')">
       <template v-if="made.length > 1" #drawing>
         <Beads v-model="kind" :label="words('what')" :groups="made" picks :each="(n) => tn('records.eachBead', n)" />
       </template>

@@ -22,13 +22,13 @@ const leadsTo = (page, words) => String(linkOf(page, words)?.props?.href ?? link
 test('the open work and what was finished stand first, then what waits for the reader and what is wrong, each number with its own list', async () => {
     const page = await open('/workforce/tower?office=21');
     const text = page.text();
-    const at = ['Open work now', 'Finished today', 'requests for you to decide', 'Is anything wrong?', 'What comes next', 'Beside this, now'].map((one) => text.indexOf(one));
+    const at = ['Open work now', 'Finished today', 'Requests for you to decide', 'Is anything wrong?', 'What comes next', 'Beside this, now'].map((one) => text.indexOf(one));
     assert.ok(at.every((one, n) => one >= 0 && (n === 0 || one > at[n - 1])), String(at));
-    for (const [words, list] of [[/^3 Stuck$/, 'work.stuck'], [/^1 late$/, 'work.late'], [/^2 due within a day and not begun$/, 'work.at_risk'], [/^Open the list$/, 'approvals.for_you'], [/^result for you to review ?1$/, 'quality.for_you'], [/^5 Finished today$/, 'work.done_today'], [/^4 of them with a result/, 'work.done_with_a_result'], [/^at work ?6$/, 'employees.at_work']]) {
+    for (const [words, list] of [[/^3 Stuck$/, 'work.stuck'], [/^1 late$/, 'work.late'], [/^2 due within a day and not begun$/, 'work.at_risk'], [/^Open the list$/, 'approvals.for_you'], [/^Result for you to review ?1$/, 'quality.for_you'], [/^5 Finished today$/, 'work.done_today'], [/^4 of them with a result/, 'work.done_with_a_result'], [/^At work ?6$/, 'employees.at_work']]) {
         assert.equal(leadsTo(page, words), `/workforce/tower/${list}`, String(words));
     }
     // Noughts are no news: neither a failure nor a project held up is told of.
-    saysNot(page, /failed today/, /projects held up/, /being prepared/);
+    saysNot(page, /failed today/, /projects held up/, /being prepared/i);
     says(page, /Counted Dec 22, 2026, 12:00|Counted 22 Dec 2026/, /0\.56/, /Charged 0\.41 USD, estimated 0\.10 USD, held 0\.05 USD/, /1 call has no cost yet/, /They answer\./);
     page.close();
 });

@@ -166,11 +166,13 @@ void main() {
     expect(order, [...order]..sort());
     expect(screen.says('It is tried again, three times at most.'), isTrue);
     expect(screen.says('Tried 3 times'), isTrue);
+    // Each way to end opens under its name; the first of them, and what did not succeed, stand open.
+    await screen.tap('Done');
     expect(screen.says('What came of it rests on records that are not open to you.'), isTrue);
 
     // The rest is opened by whoever looks for it.
     expect(lines, isNot(contains('Going on with research runs')));
-    await screen.tap('Left out (1)');
+    await screen.tap('Left out');
     expect(screen.says('Somebody was asked and said no.'), isTrue);
     expect(screen.says('Answered by Khaled Al Mutairi'), isTrue);
   });
@@ -289,6 +291,9 @@ void main() {
           'POST $_at/mandates/5/approve': {'data': <String, dynamic>{}},
         },
       );
+      // What would change against the mandate in force stands open, and all of it is one press away.
+      expect(screen.says('It may open tasks when somebody says yes'), isTrue);
+      if (screen.lines.contains('What would change')) await screen.tap('What it says');
       for (final line in listOf(mapOf(proposed['in_words'])['text'])) {
         expect(screen.lines, contains('$line'));
       }
@@ -449,6 +454,7 @@ void main() {
     tester,
   ) async {
     final screen = await _open(tester, 'strategy.officer');
+    await screen.tap('Earlier days');
     expect(screen.says('Begun: 25, Minutes: 71'), isTrue);
     await screen.tap('21 Dec 2026');
     expect(screen.asked.where((one) => one.path == '$_at/runs/30'), hasLength(1));
@@ -494,6 +500,38 @@ void main() {
     expect(screen.asked.where((one) => one.path == '/ai/conversations').length, greaterThan(1));
   });
 
+  testWidgets('words of the reader’s own are asked, and an empty box asks nothing', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.workspace',
+      answers: {'POST /ai/conversations/ask': _spoken(80)},
+    );
+    await screen.tap('Ask');
+    expect(_sent(screen), isEmpty);
+    expect(find.byType(ConversationScreen), findsNothing);
+
+    await screen.enter('Ask about the strategy of this company', 'Where do we lose time?');
+    await screen.tap('Ask');
+    expect(mapOf(_sent(screen).single.body)['question'], 'Where do we lose time?');
+    expect(mapOf(_sent(screen).single.body)['entities'], [7]);
+  });
+
+  testWidgets('where nothing was asked yet the first question stands in that place, once', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.workspace',
+      answers: {
+        '/ai/conversations': {'data': <Object>[]},
+        'POST /ai/conversations/ask': _spoken(80),
+      },
+    );
+    expect(screen.lines, containsAll(['Begin here', 'You have not asked about this company yet.']));
+    final first = rowsOf(mapOf(_answer('officer-workspace')['data'])['questions']).first['en'];
+    expect(find.text('$first'), findsOneWidget);
+  });
+
   testWidgets('without a model the reason and the pages that need none stand there', (
     tester,
   ) async {
@@ -519,12 +557,14 @@ void main() {
     expect(screen.lines, containsAll(['Nothing can be asked now', 'No approved model is set up.']));
     expect(screen.lines, containsAll(['Plans', 'Strategy adviser']));
     expect(screen.lines, isNot(contains('Decision board')));
+    // The questions can be read, and none of them is asked.
+    await screen.tap('What can be asked here');
     await screen.tap('What changed in the last 30 days?');
     expect(_sent(screen), isEmpty);
     expect(find.byType(ConversationScreen), findsNothing);
 
     // What was asked before is read all the same, and nothing can be written there.
-    await screen.tap('What waits for a decision, and until when?');
+    await screen.tap('Open');
     expect(find.byType(TextField), findsNothing);
     expect(screen.says('Two matters wait.'), isTrue);
     expect(screen.lines, contains('No approved model is set up.'));
