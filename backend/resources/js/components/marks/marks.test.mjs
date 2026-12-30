@@ -21,13 +21,11 @@ const label = 'What happened';
 /** Each with the least a page would give it, and what of it must be said. */
 const MARKS = {
     Ages: { items, label }, Blocks: { items: up.map((one) => ({ ...one, hue: 'azure' })), label, ...KD }, Bubbles: { items: up, label, ...KD },
-    Capsules: { rows: items, columns: [{ key: 'x', name: 'Sold', hue: 'violet' }, { key: 'y', name: 'Collected', hue: 'azure' }], cells: { a: { x: { share: 92, say: '92%' }, y: { share: 118, say: '118%' } }, b: { x: { share: 0, say: '0%' } } }, label },
-    Climb: { items, total: '187149.750', before: ['1', '2', '3', '4'], label, ...KD }, Course: { points: up, label, ...KD }, Dial: { value: 72, goal: 80, label },
+    Course: { points: up, label, ...KD }, Dial: { value: 72, goal: 80, label },
     DotField: { items: up.map((one, n) => ({ ...one, value: n === 2 ? null : n * 7 })), label }, Hills: { items: parts, label, ...KD }, Hundred: { parts, label }, Legend: { items: parts, ...KD },
     Orbit: { groups: [{ key: 'g', name: 'What runs out?', items: items.map((one, n) => ({ key: one.key, name: one.name, state: n === 2 ? 'none' : 'act', count: n === 2 ? null : n + 1, say: `${n + 1} papers` })) }], states: [{ key: 'act', name: 'Pressing', hue: 'coral' }, { key: 'none', name: 'Not known', hue: null }], label },
     Abacus: { things: items.map(({ key }) => ({ key })), rows: [{ key: 'late', name: 'Late', say: '2', hue: 'coral', has: ['a', 'c'] }, { key: 'none', name: LONG, say: 'Not known', hue: 'graphite', has: ['d'], isUnsure: true }], label },
     Pair: { now: '12.2', before: '11.2' }, Posts: { items, label, ...KD },
-    Ranks: { items: items.map((one, n) => ({ key: one.key, name: one.name, places: [n + 1, n === 2 ? null : 4 - n], say: `${n}K` })), periods: [{ key: 1, name: 'Q1' }, { key: 2, name: 'Q2' }], label },
     Reaches: { items: [{ key: 'a', name: 'Quality', value: 92 }, { key: 'b', name: 'On time', value: 0 }] }, Ring: { parts, label }, Split: { parts, label },
     Stations: { items: ['done', 'late', 'now', 'ahead', 'unknown'].map((state, key) => ({ key, state, name: `Station ${key}`, stateName: state })), label },
     Tiny: { values: ['1', null, '3', '-2'] }, Twin: { items: [{ key: 'a', name: 'January', first: '100', second: '-20', share: '−20%' }, { key: 'b', name: LONG, first: '80', second: null, share: null }], names: ['Sold', 'Profit'], label, ...KD },
@@ -71,7 +69,7 @@ for (const [name, props] of Object.entries(MARKS)) {
 }
 
 test('what has several things names each of them for whoever hears the page', async () => {
-    for (const name of ['Ages', 'Blocks', 'Bubbles', 'Climb', 'DotField', 'Posts', 'Ranks', 'Capsules', 'Orbit']) {
+    for (const name of ['Ages', 'Blocks', 'Bubbles', 'DotField', 'Posts', 'Orbit']) {
         const page = await show(await part(name), MARKS[name], { locale: 'en' });
         const all = heard(page);
         for (const word of ['January', 'فبراير', LONG]) assert.ok(all.includes(word), `${name} does not say ${word}`);
@@ -81,7 +79,7 @@ test('what has several things names each of them for whoever hears the page', as
 
 test('nothing but noughts, one thing alone and a giant beside a dwarf are drawn', async () => {
     const shapes = [[['a', 'January', '0'], ['b', 'February', '0']], [['a', 'January', '7']], [['a', 'January', '999999999.999'], ['b', 'February', '0.001']]].map((all) => all.map(([key, name, value]) => ({ key, name, value })));
-    for (const name of ['Ages', 'Blocks', 'Bubbles', 'Climb', 'Posts', 'Course']) {
+    for (const name of ['Ages', 'Blocks', 'Bubbles', 'Posts', 'Course']) {
         for (const all of shapes) {
             const page = await show(await part(name), { [name === 'Course' ? 'points' : 'items']: all, label, ...KD }, { locale: 'ar' });
             for (const piece of page.every()) for (const value of Object.values(piece.props ?? {})) assert.doesNotMatch(String(value), /NaN|Infinity/, name);
@@ -151,12 +149,4 @@ test('a white word on the ground of a hue can be read, in the dark and in the li
             assert.ok(contrast(ground, ink) >= 4.5, `${theme} ${hue}: ${contrast(ground, ink).toFixed(2)} of ${ink} on ${ground}`);
         }
     }
-});
-
-test('the figure of a capsule is placed by the reading direction of the page, whatever way its digits run', async () => {
-    const page = await show(await part('Capsules'), { rows: [{ key: 'a', name: 'سدرة' }], columns: [{ key: 'x', name: 'Sold', hue: 'amber' }], cells: { a: { x: { share: 48, say: '48%' } } }, label }, { locale: 'ar' });
-    const [say] = page.marks('caps__say');
-    assert.equal(String(say.props.class).split(' ').includes('num'), false, 'digits run from the left, and so would its place');
-    assert.equal(page.marks('num').length, 1);
-    page.close();
 });

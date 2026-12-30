@@ -133,3 +133,35 @@ test('lines over weeks are broken where a week was not read, and an estimated on
     assert.match(page.slider().props['aria-valuetext'].replace(/[\u2060\u2066-\u2069]/g, ''), /30.*50/);
     page.close();
 });
+
+test('many parts of a whole are tiles, and a share is said only where all of them are there', async () => {
+    const groups = Array.from({ length: 9 }, (_, n) => ({ keys: { category: `Shelf ${n}` }, labels: { category: `Shelf ${n}` }, metrics: { net_sales: metric(`${900 - n * 90}.000`) } }));
+    const whole = await chart({ kind: 'donut', rows: groups, grain: null });
+    assert.equal(whole.marks('land__tile').length, 9);
+    whole.close();
+    const three = await chart({ kind: 'donut', rows: groups.slice(0, 3), grain: null });
+    assert.match(three.plain(), /\d%/);
+    three.close();
+    const page = await chart({ kind: 'donut', rows: groups, grain: null, complete: false });
+    assert.equal(page.marks('land__tile').length, 9);
+    assert.doesNotMatch(page.plain(), /\d%/, 'twenty of fifty-five are no whole');
+    page.close();
+    const few = await chart({ kind: 'donut', rows: groups.slice(0, 3), grain: null, complete: false });
+    assert.doesNotMatch(few.plain(), /\d%/, 'nor on a strip');
+    few.close();
+});
+
+test('the area of several groups that add up is one body of currents, and lines where a figure is withheld or estimated', async () => {
+    const rows = (last) => ['2026-10-01', '2026-11-01', '2026-12-01'].flatMap((bucket, n) => ['Skin care', 'Hair'].flatMap((name, k) => (n === 0 && k === 1 ? [] : [{ bucket, keys: { category: name }, labels: { category: name }, metrics: { net_sales: n === 2 && k === 1 ? last : metric(`${100 + n * 10 + k}.000`) } }])));
+    const page = await chart({ kind: 'area', rows: rows(metric('50.000')), grain: 'month', dimension: 'category' });
+    assert.equal(page.marks('streams').length, 1);
+    assert.equal(page.marks('streams__gap').length, 0, 'a group that was not there traded nothing');
+    assert.match(page.plain(), /Hair/);
+    assert.equal(page.tables().length, 1, 'the exact figures stay a press away');
+    page.close();
+    for (const last of [off, metric('50.000', { state: 'estimated' }), metric('-50.000')]) {
+        const other = await chart({ kind: 'area', rows: rows(last), grain: 'month', dimension: 'category' });
+        assert.equal(other.marks('streams').length, 0);
+        other.close();
+    }
+});

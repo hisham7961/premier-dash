@@ -2,7 +2,7 @@
 
 Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, and says in `looked` how.
 
-597 surfaces. On 77 pages there was more to press than one visit presses.
+596 surfaces. On 77 pages there was more to press than one visit presses.
 
 ## No press led to it (234)
 
@@ -78,9 +78,9 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Enterprise center (V7): `web:enterprise.connect`, `web:enterprise.procedure.writing`, `web:enterprise.improvement`, `web:enterprise.connector.writing`, `web:enterprise.connector.version`, `web:enterprise.plan`, `web:enterprise.procedure`, `web:enterprise.experiment`, `web:enterprise.project_plan`, `web:enterprise.request`, `web:enterprise.conflict`, `web:enterprise.file`, `web:enterprise.leak`, `web:enterprise.budget`, `web:enterprise.agreement`
 - Legal and compliance: `web:legal.taxWorking`
 
-## It is no part of a page (7)
+## It is no part of a page (6)
 
-- Between the centers: `dialog:app.leaving.title`, `steps:Funnel`, `steps:FormSteps`
+- Between the centers: `dialog:app.leaving.title`, `steps:FormSteps`
 - Entrance: `form:InvitationPage`, `form:RecoverPage`, `form:RecoverPage~2`, `form:StopRecoveryPage`
 
 ## It led to dashboard (3)
