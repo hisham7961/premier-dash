@@ -385,7 +385,8 @@ test('an adviser whose account nobody confirmed reads why they cannot sign, and 
         },
     });
     try {
-        assert.match(start.text(), new RegExp(`What you sign on\\n[^\\n]*\\n${NOT_YET.text}`));
+        assert.match(start.text(), new RegExp(`Your signature cannot be taken yet\\n${NOT_YET.text}`));
+        assert.match(start.text(), /What you sign on/);
     } finally {
         start.close();
     }

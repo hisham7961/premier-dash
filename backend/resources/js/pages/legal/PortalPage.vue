@@ -1,28 +1,29 @@
 <script setup>
 /*
- * Where an adviser starts: what waits for them under this engagement, what it opens to them, and
- * whom they can ask. They come here to answer something, so that stands first.
+ * Where an adviser starts. The question they are waited for with stands first, with the way to hand it in; beside it the house they are a
+ * guest in and how long that lasts. Then what they asked for beside what came back, and what lies open to them by what it is there for.
  */
 import { computed } from 'vue';
-import AlertBanner from '../../components/AlertBanner.vue';
+import AskedAnswered from '../../components/legal/portal/AskedAnswered.vue';
 import AssignedRows from '../../components/legal/advisors/AssignedRows.vue';
-import DaysAway from '../../components/legal/DaysAway.vue';
 import EngagementScope from '../../components/legal/advisors/EngagementScope.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import HouseLead from '../../components/legal/portal/HouseLead.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import PortalFrame from '../../components/legal/portal/PortalFrame.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
-import RequestRows from '../../components/legal/advisors/RequestRows.vue';
 import ReviewRows from '../../components/legal/advisors/ReviewRows.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { formatDate, formatList } from '../../lib/format.js';
+import WantsAnswer from '../../components/legal/portal/WantsAnswer.vue';
+import { asWritten, inLocale, inOneLine } from '../../lib/bilingual.js';
+import { formatDate, formatNumber } from '../../lib/format.js';
 import { myEngagement as api } from '../../api/endpoints.js';
 import { raising } from '../../components/legal/portal/raising.js';
-import { today } from '../../lib/legalRisk.js';
 import { useAct } from '../../composables/useAct.js';
 import { useDownload } from '../../composables/useDownload.js';
 import { useDialog } from '../../composables/useDialog.js';
@@ -44,20 +45,7 @@ const LISTS = new Set([
     'legal.entities', 'legal.governance', 'legal.risks', 'legal.cases', 'legal.rules', 'legal.portal.reports',
 ]);
 
-const name = (row) => inLocale(row, 'name', locale.value);
 const day = (value) => formatDate(value, locale.value);
-
-/** The first day one of the questions is wanted by. They come in that order, and one without a day comes last. */
-const first = computed(() => held.value.reviews[0]?.wanted_by ?? null);
-const isLate = computed(() => first.value !== null && first.value < today());
-const why = computed(() => first.value && t(isLate.value ? 'legal.portal.lead.late' : 'legal.portal.lead.first', { date: day(first.value) }));
-
-const facts = computed(() => [
-    { key: 'purpose', label: t('legal.adviser.engage.purpose'), value: held.value.purpose },
-    { key: 'from', label: t('legal.adviser.engage.from'), value: day(held.value.from) },
-    { key: 'until', label: t('legal.adviser.engage.until'), value: day(held.value.until) },
-    { key: 'contacts', label: t('legal.portal.contacts'), value: formatList(held.value.contacts.map((one) => one.name), locale.value) },
-]);
 
 /** What was answered comes before what still waits for the business: it is the adviser's to read. */
 const requests = computed(() => [...held.value.requests].sort((a, b) => (b.state === 'answered') - (a.state === 'answered')));
@@ -68,6 +56,12 @@ const pages = computed(() => Object.fromEntries(Object.entries(mine.engagement.v
     .map(([area, names]) => [area, names.find((page) => LISTS.has(page))])
     .filter(([, page]) => page !== undefined)
     .map(([area, page]) => [area, { name: page, query: { entity: mine.entityId.value } }])));
+
+/** What lies open, by what it is there for: what goes with a question, what was handed over to be read, and the pages about the whole entity. */
+const KINDS = { document: 'handed', report: 'handed', data_room: 'handed', register: 'whole' };
+const groups = computed(() => ['handed', 'record', 'whole']
+    .map((key) => ({ key, given: held.value.assigned.filter((one) => (KINDS[one.kind] ?? 'record') === key) }))
+    .filter(({ given }) => given.length > 0));
 
 /** What a signature waits for all the same, where they have a licence on record. */
 const cannotSign = computed(() => held.value.cannot_sign.map((one) => inLocale(one, 'text', locale.value)));
@@ -82,63 +76,77 @@ const signature = computed(() => {
         { key: 'shown', label: t('legal.portal.sign.shownTo'), value: one.attested_by && t('legal.adviser.byOn', { who: asWritten(one.attested_by), at: day(one.attested_at) }), sentence: true },
     ];
 });
+const signsAs = computed(() => signature.value && inOneLine([inLocale(held.value.signs_as, 'body', locale.value), held.value.signs_as.number], locale.value));
+const scoped = computed(() => {
+    const { areas, opens, copies } = held.value;
+    const open = areas.length + opens.length + (copies ? 1 : 0);
+    const all = meta.value.choices.areas.length + meta.value.choices.categories.length + 1;
+
+    return t('legal.portal.scopeCount', { open: formatNumber(open, { locale: locale.value }), closed: formatNumber(all - open, { locale: locale.value }) });
+});
 </script>
 
 <template>
-  <PortalFrame :title="t('legal.portal.title')" :mine="mine" :resource="start">
+  <PortalFrame :title="t('legal.portal.title')" :mine="mine" :resource="start" form="step" says-whose>
     <template #actions>
       <UiButton variant="secondary" :loading="dialog.opening.value !== null" @click="dialog.ask(raising({ t, locale, entity: mine.entityId.value }))">{{ t('legal.portal.ask.title') }}</UiButton>
     </template>
 
-    <StandingLead
-      :label="t('legal.portal.lead.label')"
-      :standing="held.reviews.length > 0 ? tn('legal.portal.lead.questions', held.reviews.length) : t('legal.portal.lead.nothing')"
-      :tone="isLate ? 'danger' : held.reviews.length > 0 ? 'warning' : 'positive'"
-      :why="why"
-    >
-      <template #answer>
-        <p class="ends">{{ t('legal.portal.lead.ends') }} <DaysAway :on="held.until" :soon="14" /></p>
-      </template>
-      <FactList :facts="facts" />
-    </StandingLead>
+    <Gripping form="step" beside-first>
+      <template #lead="{ grips }"><HouseLead :held="held" :grips="grips" /></template>
+      <template v-if="held.reviews.length > 0" #beside="{ grips }"><WantsAnswer :review="held.reviews[0]" :entity="mine.entityId.value" :grips="grips" /></template>
+      <Tile v-if="held.reviews.length > 1" :title="t('legal.portal.wants.then')" :wide="12"><div class="flat"><ReviewRows :reviews="held.reviews.slice(1)" :entity="mine.entityId.value" own /></div></Tile>
+    </Gripping>
 
-    <PageSection v-if="held.reviews.length > 0" :title="t('legal.portal.tabs.reviews')" :subtitle="inLocale(meta.verdicts, 'text', locale)">
-      <ReviewRows :reviews="held.reviews" :entity="mine.entityId.value" own />
-    </PageSection>
+    <TileGrid>
+      <Tile v-if="cannotSign.length > 0" hue="amber" :title="t('legal.portal.cannotSign')" :wide="12"><p v-for="line in cannotSign" :key="line" class="says">{{ line }}</p></Tile>
 
-    <PageSection v-if="requests.length > 0" :title="t('legal.portal.requests.title')">
-      <RequestRows :requests="requests" :entity="mine.entityId.value" own>
-        <template #acts="{ request }">
-          <UiButton v-if="request.may_close" size="sm" variant="ghost" :disabled="act.busy.value" @click="close(request)">{{ t('legal.portal.requests.close') }}</UiButton>
-        </template>
-      </RequestRows>
-      <RefusalNote :reasons="act.refusals.value" />
-    </PageSection>
+      <Tile v-if="requests.length > 0" :title="t('legal.portal.requests.title')" :wide="12">
+        <AskedAnswered :requests="requests" :entity="mine.entityId.value">
+          <template #acts="{ request }">
+            <UiButton v-if="request.may_close" size="sm" variant="ghost" :disabled="act.busy.value" @click="close(request)">{{ t('legal.portal.requests.close') }}</UiButton>
+          </template>
+        </AskedAnswered>
+        <RefusalNote :reasons="act.refusals.value" />
+      </Tile>
 
-    <PageSection :title="t('legal.portal.assigned.title')" :subtitle="t('legal.portal.assigned.body')">
-      <NothingYet v-if="held.assigned.length === 0" :text="t('legal.portal.assigned.nothing')" />
-      <AssignedRows v-else :given="held.assigned" own>
-        <template #acts="{ given }">
-          <UiButton v-if="given.kind === 'report' && given.copies" size="sm" variant="secondary" :loading="fetching === given.id" @click="download(() => api.reportFile(mine.entityId.value, given.subject_id), inLocale(given, 'title', locale), given.id)">{{ t('legal.portal.papers.take') }}</UiButton>
-        </template>
-      </AssignedRows>
-    </PageSection>
+      <Tile :title="t('legal.portal.assigned.title')" :wide="12">
+        <p class="says">{{ t('legal.portal.assigned.body') }}</p>
+        <NothingYet v-if="held.assigned.length === 0" stays :text="t('legal.portal.assigned.nothing')" />
+        <div v-else class="open">
+          <section v-for="group in groups" :key="group.key">
+            <h3>{{ t(`legal.portal.open.${group.key}`) }}</h3>
+            <AssignedRows :given="group.given" :among="held.assigned" own :says-usual="false">
+              <template #acts="{ given }">
+                <UiButton v-if="given.kind === 'report' && given.copies" size="sm" variant="secondary" :loading="fetching === given.id" @click="download(() => api.reportFile(mine.entityId.value, given.subject_id), inLocale(given, 'title', locale), given.id)">{{ t('legal.portal.papers.take') }}</UiButton>
+              </template>
+            </AssignedRows>
+          </section>
+        </div>
+        <AssignedRows v-if="held.assigned.length > 0" :given="[]" :among="held.assigned" own />
+      </Tile>
+    </TileGrid>
 
-    <PageSection :title="t('legal.portal.scope')" :subtitle="t('legal.portal.scopeBody')">
-      <EngagementScope :terms="held" :choices="meta.choices" :pages="pages" />
-    </PageSection>
-
-    <PageSection :title="t('legal.portal.sign.title')" :subtitle="t(signature ? 'legal.portal.sign.body' : 'legal.portal.sign.none')">
-      <AlertBanner v-if="cannotSign.length > 0" tone="warning" :body="cannotSign.join(' ')" class="waits" />
-      <div v-if="signature" class="signature"><FactList :facts="signature" /></div>
-    </PageSection>
+    <div class="folds">
+      <FoldedPart :label="t('legal.portal.scope')" :says="scoped">
+        <p class="says">{{ t('legal.portal.scopeBody') }}</p>
+        <EngagementScope :terms="held" :choices="meta.choices" :pages="pages" />
+      </FoldedPart>
+      <FoldedPart :label="t('legal.portal.sign.title')" :says="signsAs ?? t('legal.portal.sign.none')">
+        <template v-if="signature"><p class="says">{{ t('legal.portal.sign.body') }}</p><FactList :facts="signature" /></template>
+        <p v-else class="says">{{ inLocale(meta.verdicts, 'text', locale) }}</p>
+      </FoldedPart>
+    </div>
+    <p v-if="held.reviews.length > 0" class="says">{{ inLocale(meta.verdicts, 'text', locale) }}</p>
 
     <LegalDialog :dialog="dialog" />
   </PortalFrame>
 </template>
 
 <style scoped>
-.ends { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
-.waits { margin-block-end: var(--space-3); }
-.signature { padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.flat { --table-ground: transparent; --table-inset: 0px; }
+.says { max-width: 46rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.open { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-5) var(--space-6); margin-block: var(--space-4); }
+.open h3 { margin: 0 0 var(--space-3); padding-block-end: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); border-block-end: 1px solid var(--edge); }
+.folds { display: grid; gap: var(--space-3); }
 </style>
