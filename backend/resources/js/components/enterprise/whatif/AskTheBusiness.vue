@@ -264,7 +264,7 @@ const keep = () => dialog.ask({
 .ask__settings[open] > .ask__bounds { margin-block: var(--space-2) var(--space-3); }
 .ask__areas { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .ask__areas label { display: flex; gap: var(--space-2); align-items: baseline; min-block-size: 28px; }
-.ask__acts { position: sticky; inset-block-end: var(--space-3); z-index: 4; display: grid; justify-items: start; gap: var(--space-2); inline-size: fit-content; max-inline-size: 100%; align-self: center; padding: var(--space-2); border-radius: var(--corner-tile); background: var(--float); box-shadow: var(--e3); }
+.ask__acts { position: sticky; inset-block-end: var(--space-3); z-index: 4; display: grid; justify-items: start; gap: var(--space-2); inline-size: fit-content; max-inline-size: 100%; align-self: center; padding: var(--space-2); border-radius: var(--corner-tile); background: var(--float); }
 .is-old :deep(.area__figure), .is-old :deep(.area__facts), .is-old :deep(.area__drawing), :is(.ask__rest, .ask__more).is-old { opacity: .55; }
 @media (min-width: 900px) { .ask:not(.ask--told) .ask__parts:not(.is-one) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); } }
 /* The answer and the form beside each other; what stands under the answer begins where it ends, however long the form is. */
