@@ -57,7 +57,7 @@
             "why": "The towers show every AI employee with a brick for each skill and as many filled as it showed, and lead to its exercises, from where its own page opens. Those who were never tested stand by name with their skills as marks, so no row says how many are missing."
         },
         {
-            "page": "workforce\\.(academy|trial|academyEmployee)",
+            "page": "workforce\\.(trial|academyEmployee)",
             "what": "^(مساعدة|المديرة?|مديرة?|مدققة?|محللة?|كبير|باحثة?|مراقبة?|سلسلة التبريد|البيانات والذكاء|المنتجات والمشتريات|Personal Assistant|Chief|Reviewer|Senior|\\w+ Analyst|\\w+ \\w+ Analyst|\\w+ Monitor|\\w+ \\w+ Monitor|Cold chain|Data and AI|Products and procurement|Market Researcher|\\w+ Reviewer)",
             "why": "An AI employee is called by the name of its role here, in the same words for all of them, and by its department where it was tested."
         },
@@ -290,9 +290,14 @@
         },
         {
             "page": "workforce\\.studio\\.new",
-            "what": ".",
-            "after": "^قالب من المكتب",
-            "why": "The office's own template opens the same second and third question with the same faces, fields and words as a ready role does; clothes and shirt are chosen by their colour there. The tour went on by way of a role."
+            "what": "^(\\S+|(مكتشفة|مراقبة|مراجعة|مخطط|مساعدة) .+)$",
+            "after": "^(محاسب|محلل|مكتشف|مخطط|مراقب|مراجع|مساعد|عرض الكل)",
+            "why": "The name and title a ready role brings stand in the first two boxes of the second question and on the colleague beside it. The tour chose fewer roles than before; an assistant was chosen by hand and brought the same."
+        },
+        {
+            "page": "workforce\\.studio\\.new",
+            "what": "^(مساعد من؟|يعمل المساعد لشخص واحد ولا يرى أكثر مما يراه\\.|لا يستطيع أن يفعل لك شيئاً\\.|\\d+ \\\"المهارات الجاهزة من\\\".*|the link to /admin/ai was called \\\"افتح الصفحة التي يُضبط فيها\\\".*|\\\"(التالي|إلغاء)\\\", 2 times before and 1 now)$",
+            "why": "Choosing an assistant still asks whose it is in the same dialog, and what it lacks here keeps its link to where that is set; opened by hand in both releases and the same. The tour did not come to the assistant, the last but few of the roles."
         },
         {
             "page": "workforce\\.studio(\\.\\w+)?",
@@ -301,9 +306,14 @@
         },
         {
             "page": "workforce\\.rooms\\.arrange",
-            "what": ".",
             "after": "^المختار",
-            "why": "A room that is chosen opens in \"Chosen\" with its names, kind, department, floor, colour, measures, walls, doors, pieces and all that is done with it. The tour went on while the model of the office was still being built."
+            "what": "^(غرف هذا الطابق|اختر شيئاً في الصورة، أو غرفة من هنا\\.|الأبواب|في هذه الغرفة|يرتب نفسه|مرتّب يدوياً|يوسع المكتب هذه الغرفة ويؤثثها.*|تبقى هذه الغرفة كما تركتها\\.|رف دفاتر الحسابات|بلا قسم|بلا لون|كلون الغرفة|\\\"[^\\\"]+\\\" \\((button|choice|text)\\)|1 \\\"الباب الأمامي\\\" .*|\\\"أدر\\\" is \\\"أدر المنظر\\\" now)$",
+            "why": "A room that is chosen opens in \"Chosen\" with its names, kind, department, floor, colour, measures, walls, doors, pieces and what is done with it. The common office was opened so by hand and shows every one of them; the tour went on while the model was still being built."
+        },
+        {
+            "page": "workforce\\.rooms\\.arrange",
+            "what": "^(1 \\\"الطابق\\\", 1 times before.*|PUT /workforce/offices/1/layout/draft\\?.*)$",
+            "why": "What is moved in the picture is sent to the same draft as before. The tour moves nothing until the model of the office stands, and that takes longer than a page is given there."
         },
         {
             "page": "workforce\\.rooms\\.arrange",

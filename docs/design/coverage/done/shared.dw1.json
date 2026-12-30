@@ -190,6 +190,11 @@
     "seen": {
       "by": "dw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Opened on the lesson about the holiday order: title, advice and language stand filled in, the rest that may be added follows its one line of names, and beside the button it says that it stays a draft until somebody reviews and approves it."
     }
   },
   "dialog:workforce.academy.lessons.act.endTitle": {
@@ -797,6 +802,11 @@
     "seen": {
       "by": "dw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Title and purpose in both languages lie side by side, filled in, with the word that one language is enough. The sentence at the button tells the two things one wonders: it holds at once and makes no new version."
     }
   },
   "dialog:workforce.studio.templates.title": {
@@ -900,6 +910,11 @@
     "seen": {
       "by": "dw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "State and kind stand at the head of their list, no wider than their words, and the one act of the list closes the same line, so a list needs no row only for its button. At 390 one choice shares the line with the act; where there are two they halve it and the act comes under them."
     }
   },
   "filter:PieceFields": {
@@ -1145,6 +1160,11 @@
     "seen": {
       "by": "dw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "A lesson and an employee's version are each read down one thread with the names of the parts at the start; it kept its line in both directions and in the dark, and spares five panels under one another."
     }
   },
   "part:layout/StoryPart": {
@@ -1156,6 +1176,11 @@
     "seen": {
       "by": "dw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The name stays beside a long part, a changed part is marked blue and one nobody touched grey, and on a phone the name lies over its text. The button that changes a part ends its row and is never mistaken for the next."
     }
   },
   "part:marks/TaskArc": {
@@ -1167,6 +1192,11 @@
     "seen": {
       "by": "dw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Fifteen teal parts and one coral say more than 94 per cent would, because the coral one is pressed and tells what was asked. Around a face it is the test of a person, alone it is the result of one trial."
     }
   },
   "part:office/PlanDrawing": {
@@ -1178,6 +1208,11 @@
     "seen": {
       "by": "dw1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Two floors lie over each other with walls, desks and plants at their height, and a room that differs in another version has its outline. The same drawing serves the plan one arranges by, and faces stay readable on it."
     }
   },
   "part:office/PlanMarks": {

@@ -77,9 +77,9 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <template #coming="{ state, closed, again }"><PageComing form="paper" :state="state" :told="closed" @retry="again" /></template>
       <div v-if="told" class="template">
+        <p v-if="told.closed_at" class="quiet" role="status">{{ word('isClosed', { when: formatDate(told.closed_at, locale) }) }}</p>
+        <p v-else-if="may('change')" class="quiet">{{ word('changeNote') }}</p>
         <div class="template__steps">
-          <p v-if="told.closed_at" class="quiet" role="status">{{ word('isClosed', { when: formatDate(told.closed_at, locale) }) }}</p>
-          <p v-else-if="may('change')" class="quiet">{{ word('changeNote') }}</p>
           <ResourceState :resource="words" :rows="8"><StepsBoard v-if="choices" :steps="steps" :choices="choices" :office="office" :names="told.names" :writes="may('change')" :send="send" @saying="(said) => { saying = said; }" /></ResourceState>
         </div>
         <aside class="template__beside">
@@ -102,6 +102,9 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
 .begun :is(h2, p) { margin: 0; line-height: var(--leading-body); }
 .begun h2 { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .begun p { font-size: var(--type-1); color: var(--text-2); }
-.quiet { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-@media (max-width: 1100px) { .template { grid-template-columns: minmax(0, 1fr); } }
+.quiet { grid-column: 1 / -1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+@media (max-width: 1100px) { .template { grid-template-columns: minmax(0, 1fr); }
+    /* What somebody would get out of it stands before the paper, how it stands here and its versions after it. */
+    .template__beside { display: contents; } .template__steps { order: 2; } .template__beside > :first-child { order: 1; } .template__beside > :not(:first-child) { order: 3; }
+}
 </style>
