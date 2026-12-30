@@ -5,9 +5,9 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 194 | 812 | 334 |
-| A flow in bands (`flow`) | 43 | 1339 | 611 |
+| A flow in bands (`flow`) | 43 | 1339 | 612 |
 | A heading that states the finding (`finding`) | 65 | 120 | 72 |
-| Any of the three | 302 | 1605 of 3489 | 666 |
+| Any of the three | 302 | 1605 of 3489 | 667 |
 
 ## Where mending reaches furthest
 
@@ -675,6 +675,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.tolerances`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
 - `web:enterprise.weights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.accounts`: paper ×1, flow ×1; first components/enterprise/treasury/AccountCard.vue:56
+- `web:enterprise.event`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.events`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.matches`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
@@ -690,7 +691,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 70 that wait for their redesign.
+And 69 that wait for their redesign.
 
 ## Settings and administration (28 of 54 lines)
 
