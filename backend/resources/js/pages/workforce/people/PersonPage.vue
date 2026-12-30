@@ -93,7 +93,7 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
       </template>
       <template v-if="acts.length > 0" #others><Tile :title="t('workforce.people.employee.more')"><div class="acts"><UiButton v-for="[act, run] in acts" :key="act" size="sm" :variant="act === 'leave' ? 'danger-quiet' : 'secondary'" :loading="dialog.opening.value === act" @click="run">{{ named(act) }}</UiButton></div></Tile></template>
     </LeadArea>
-    <div class="two">
+    <div class="two" :class="{ 'two--even': !one.may_approve }">
       <div class="two__column">
         <WorkPart :key="one.open_orders" :who="`u${user}`" words="person" />
         <WorkforceRegion v-if="facts.length > 0 && lines.length > 0" :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
@@ -118,5 +118,8 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
 .two { display: grid; gap: var(--space-2); align-items: start; margin-block-start: var(--space-2); }
 .two__column { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 @media (min-width: 1000px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Without the list beside them the parts themselves stand side by side. */
+.two--even { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: stretch; }
+.two--even .two__column { display: contents; }
 @media (max-width: 640px) { .who { gap: var(--space-4); } .who > :deep(.face) { inline-size: 112px !important; block-size: 112px !important; } }
 </style>
