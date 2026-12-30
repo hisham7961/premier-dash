@@ -138,30 +138,30 @@ const pick = (key) => emit('choose', props.readsUnder && props.chosen === key ? 
 .months__scale { padding-inline-start: calc(var(--names) + var(--space-4)); padding-inline-end: var(--space-3); }
 .months__scale .track { block-size: 44px; font-size: var(--type-0); color: var(--text-3); }
 .months__scale .track span { position: absolute; inset-block-end: 0; white-space: nowrap; }
-.months__scale .track b { position: absolute; inset-block-start: 0; padding: 0 var(--space-2); translate: -50% 0; border-radius: var(--corner-pill); background: var(--text); color: var(--ground-of-lead, var(--tile)); font-weight: var(--weight-name); line-height: 22px; white-space: nowrap; }
+.months__scale .track b { position: absolute; inset-block-start: 0; padding: 0 var(--space-2); translate: -50% 0; border-radius: var(--corner-pill); background: var(--text); color: var(--tile); font-weight: var(--weight-name); line-height: var(--leading-body); white-space: nowrap; }
 .plan h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .plan ol { margin: 0; padding: 0; list-style: none; }
 .plan .plan__none, .months .months__how { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .work { display: grid; grid-template-columns: calc(var(--names) - var(--space-3)) minmax(0, 1fr); gap: 0 var(--space-4); inline-size: calc(100% + var(--space-3)); min-height: 72px; margin-inline-start: calc(-1 * var(--space-3)); padding: 0 var(--space-3); border: 0; border-radius: var(--corner-tile); background: transparent; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .work:hover { background: var(--control); }
-.work.is-read { background: var(--control); box-shadow: inset 0 0 0 1px var(--line-strong, var(--line)); }
-.work__is { display: grid; align-content: center; gap: 2px; min-width: 0; padding-block: var(--space-2); }
+.work.is-read { background: var(--control); box-shadow: inset 0 0 0 1px var(--line); }
+.work__is { display: grid; align-content: center; gap: var(--space-1); min-width: 0; padding-block: var(--space-2); }
 .work__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .work__who { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .work__who strong { font-weight: var(--weight-name); color: var(--text-2); }
 .is-late .work__who strong { color: var(--critical); }
 .is-held_up .work__who strong { color: var(--watch); }
 .is-done .work__name, .is-dropped .work__name { color: var(--text-2); }
-.track { position: relative; display: block; min-width: 0; margin-inline-end: 5.5rem; }
+.track { position: relative; display: block; min-width: 0; margin-inline-end: calc(var(--space-8) + var(--space-5)); }
 .track > * { position: absolute; }
 .track__month { inset-block: 0; border-inline-start: 1px solid var(--line); }
 .track__bar { inset-block: calc(50% - 14px); block-size: 28px; }
 .track__over { inset-block-start: calc(50% - 1px); border-block-start: 3px dotted var(--coral-hue); }
 .track__now { inset-block: 0; border-inline-start: 2px solid var(--text); }
-.track__stone { inset-block-start: calc(50% - 7px); inline-size: 14px; block-size: 14px; margin-inline-start: -7px; rotate: 45deg; border: 2px solid var(--text); background: var(--track-in, var(--tile)); }
+.track__stone { inset-block-start: calc(50% - 7px); inline-size: 14px; block-size: 14px; translate: -50% 0; rotate: 45deg; border: 2px solid var(--text); background: var(--tile); }
 .track__stone.is-done { background: var(--text); }
 .track__stone.is-late { border-color: var(--coral-hue); }
-.track small { inset-block-start: calc(50% - 0.75em); padding-inline: var(--space-2); font-size: var(--type-0); line-height: 1.5; white-space: nowrap; color: var(--text-2); }
+.track small { inset-block-start: 50%; translate: 0 -50%; padding-inline: var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); white-space: nowrap; color: var(--text-2); }
 .track .track__none { inset-inline-start: 0; color: var(--text-3); }
 .thread { inline-size: 0; border-inline-start: 1.5px solid var(--text-3); }
 .thread--from { inset-block: 50% 0; }
