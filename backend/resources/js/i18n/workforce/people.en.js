@@ -10,7 +10,7 @@ export default {
         reviewedBy: 'Reviewed by', gone: 'No longer reaches this office', left: 'Their last day here is over', owner: 'Owner', byDepartment: 'By the department', officer: 'Officer',
         noDepartment: 'Without a department', nobodyHere: 'Nobody works in this department yet.', leads: 'Leads', managedBy: 'Managed by',
         move: 'Move {name}', moveShort: 'Move',
-        gaps: 'Places to fill', gapsNone: 'Every place has somebody.',
+        gaps: 'Places to fill', noReviewer: 'No reviewer', mostReviewed: 'Where no reviewer is named, it is', gaps_of: { nobody_leads: 'Nobody leads them', nobody_works_there: 'Nobody works there', manager_is_gone: 'Their manager is gone', reviewer_is_gone: 'Their reviewer is gone', nobody_answers: 'Nobody answers for them', nobody_reviews: 'Nobody reviews them' }, gapsNone: 'Every place has somebody.',
         gap: {
             nobody_leads: 'Nobody leads {department}', nobody_works_there: 'Nobody works in {department}', manager_is_gone: 'The manager of {who} is no longer in this office', reviewer_is_gone: 'The reviewer of {who} is no longer in this office',
             nobody_answers: 'Nobody answers for {who}', nobody_reviews: 'Nobody reviews {who}', officer_without_a_place_legal: 'The law officer works for this company and has no place here', officer_without_a_place_strategy: 'The strategy officer works for this company and has no place here',

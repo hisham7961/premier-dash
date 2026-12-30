@@ -10,7 +10,7 @@ export default {
         reviewedBy: 'يراجع عمله', gone: 'لم يعد يصل إلى هذا المكتب', left: 'انتهى آخر يوم له هنا', owner: 'المالك', byDepartment: 'بحكم القسم', officer: 'مسؤول',
         noDepartment: 'بلا قسم', nobodyHere: 'لا أحد يعمل في هذا القسم بعد.', leads: 'يقوده', managedBy: 'يديره',
         move: 'نقل {name}', moveShort: 'نقل',
-        gaps: 'أماكن تحتاج إلى من يشغلها', gapsNone: 'لكل مكان من يشغله.',
+        gaps: 'أماكن تحتاج إلى من يشغلها', noReviewer: 'بلا مراجع', mostReviewed: 'ومن لم يُذكر مراجعه يراجع عمله', gaps_of: { nobody_leads: 'لا أحد يقودها', nobody_works_there: 'لا أحد يعمل فيها', manager_is_gone: 'مديرهم لم يعد هنا', reviewer_is_gone: 'مراجعهم لم يعد هنا', nobody_answers: 'لا أحد مسؤول عنهم', nobody_reviews: 'لا أحد يراجع عملهم' }, gapsNone: 'لكل مكان من يشغله.',
         gap: {
             nobody_leads: 'لا أحد يقود قسم {department}', nobody_works_there: 'لا أحد يعمل في قسم {department}', manager_is_gone: 'مدير {who} لم يعد في هذا المكتب', reviewer_is_gone: 'مراجع {who} لم يعد في هذا المكتب',
             nobody_answers: 'لا أحد مسؤول عن {who}', nobody_reviews: 'لا أحد يراجع عمل {who}', officer_without_a_place_legal: 'مسؤول القانون يعمل لهذه الشركة وليس له مكان هنا', officer_without_a_place_strategy: 'مسؤول الاستراتيجية يعمل لهذه الشركة وليس له مكان هنا',
