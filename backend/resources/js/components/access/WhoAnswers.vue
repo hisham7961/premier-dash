@@ -95,6 +95,6 @@ watch(() => [props.asks, props.models, props.providers], measure, { flush: 'post
 .who__key i { inline-size: 26px; border-block-start: 3px solid var(--teal-hue); }
 .who__key .is-later { border-block-start: 2px dotted var(--text-3); }
 @container (min-width: 760px) {
-  .who__in { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 4fr); column-gap: clamp(56px, 9cqi, 120px); }
+  .who__in { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 4fr); column-gap: 9%; }
 }
 </style>

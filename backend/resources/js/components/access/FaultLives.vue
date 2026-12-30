@@ -66,7 +66,7 @@ const keys = computed(() => [
 .lives__name bdi { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .lives__name small { color: var(--text-3); font-size: var(--type-0); font-weight: var(--weight-text); }
 /* The days go one way in both languages. */
-.lives__way { position: relative; direction: ltr; block-size: 34px; margin-inline: 0 16px; border-inline-end: 1.5px solid var(--text-3); }
+.lives__way { position: relative; direction: ltr; block-size: 34px; margin-inline: 0 var(--space-4); border-inline-end: 1.5px solid var(--text-3); }
 .lives__way::before { content: ''; position: absolute; inset: 16px 0 auto; border-block-start: 1.5px dotted var(--text-3); opacity: 0.55; }
 .lives__rope { position: absolute; inset-block-start: 12px; left: var(--from); inline-size: var(--long); min-inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); background: linear-gradient(90deg, color-mix(in srgb, var(--hue) 30%, transparent), var(--hue)); }
 .lives__bead { position: absolute; inset-block-start: 17px; left: var(--to); inline-size: var(--bead); block-size: var(--bead); border-radius: var(--corner-pill); background: var(--hue); transform: translate(-50%, -50%); }
