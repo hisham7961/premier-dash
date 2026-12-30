@@ -55,6 +55,8 @@ const ask = (name, ...about) => dialog.ask(async () => {
 /** A meeting that was called is read where it is held. */
 const done = (answer) => { if (answer?.data?.decision_id) router.push({ path: `/strategy/war-room/${answer.data.id}` }); else again(); };
 
+/** Once it was sent for approval, the choice and why lead the page. */
+const isSaidAbove = computed(() => !['open', 'draft', 'under_review', 'reopened'].includes(one.value.state) && Boolean(one.value.version?.chosen));
 const TABS = ['question', 'board', 'work', 'versions', 'history'];
 const tab = computed(() => (TABS.includes(route.query.tab) ? route.query.tab : 'question'));
 const tabs = computed(() => TABS.map((value) => ({ value, label: word(`tabs.${value}`) })));
@@ -67,7 +69,7 @@ const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.
       <DecisionStanding :one="one" :may-prepare="mayPrepare" :forms="forms" @ask="ask" @done="done" />
       <WhoWorksOn kind="decision" :which="one.id" />
       <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('view')" @update:model-value="router.replace(at($event))" /></div>
-      <DecisionContent v-if="tab === 'question'" :version="one.version" :evidence="`/decisions/${one.id}/evidence`" :material="material" :may-write="mayWrite" @ask="ask" />
+      <DecisionContent v-if="tab === 'question'" :is-led="isSaidAbove" :version="one.version" :evidence="`/decisions/${one.id}/evidence`" :material="material" :may-write="mayWrite" @ask="ask" />
       <DecisionHearings v-else-if="tab === 'board'" :one="one" />
       <DecisionWork v-else-if="tab === 'work'" :one="one" :may-prepare="mayPrepare" @ask="ask" @done="again" />
       <DecisionVersions v-else-if="tab === 'versions'" :one="one" />

@@ -9,6 +9,8 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** `[{ state: { value, label }, count }]` */
     results: { type: Array, required: true },
+    /** On the black piece, where it is what is looked at first. */
+    tall: { type: Boolean, default: false },
 });
 const { t, locale } = useI18n();
 const LOOKS = { reached: 'is-good', on_track: 'is-done', behind: 'is-behind', missed: 'is-missed', not_known: 'is-unknown' };
@@ -18,7 +20,7 @@ const says = computed(() => t('strategy.plans.list.results', { of: formatList(he
 </script>
 
 <template>
-  <div v-if="held.length > 0" class="results">
+  <div v-if="held.length > 0" class="results" :class="{ 'results--tall': tall }">
     <div class="results__bar" aria-hidden="true"><i v-for="piece in pieces" :key="piece.key" :class="piece.look" /></div>
     <p>{{ isolateFigures(says) }}</p>
   </div>
@@ -36,4 +38,9 @@ const says = computed(() => t('strategy.plans.list.results', { of: formatList(he
 .is-behind { background: var(--watch); }
 .is-missed { background: var(--critical); }
 .is-unknown { background: repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 6px); }
+.results--tall .results__bar { block-size: 44px; }
+.results--tall p { font-size: var(--type-2); color: var(--text-2); }
+.results--tall .is-done, .results--tall .is-good { background: var(--teal-hue); }
+.results--tall .is-behind { background: var(--amber-hue); }
+.results--tall .is-missed { background: var(--coral-hue); }
 </style>
