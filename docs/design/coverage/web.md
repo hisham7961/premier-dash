@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 233 | 122 | 0 |
 | Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1603 | 873 | 1709 | 5 |
+| Parts | 1606 | 873 | 1712 | 5 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3380 | 1684 | 3516 | 41 |
+| All | 3383 | 1684 | 3519 | 41 |
 
 6 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 73 | 109 | 151 | 252 |
 | Enterprise center (V7) (`enterprise`) | 216 | 72 | 126 | 236 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 463 | 3 | 945 | 1412 |
+| Between the centers (`shared`) | 463 | 3 | 948 | 1415 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -909,7 +909,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.academyEmployee` | T5 Record | `/workforce/academy/employees/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.trial` | T8 Workbench | `/workforce/academy/trials/:trial` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wkj | `web:workforce.material` | T5 Record | `/workforce/academy/materials/:material` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.quality.item` | T5 Record | `/workforce/quality/reviews/:review` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.quality.item` | T5 Record | `/workforce/quality/reviews/:review` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.studio.new` | T8 Workbench | `/workforce/studio/new` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.studio.templates` | T8 Workbench | `/workforce/studio/templates` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.skillReviews` | T3 Register | `/workforce/skills/review` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
