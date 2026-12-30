@@ -70,6 +70,8 @@ const facts = computed(() => [
     { key: 'departments', label: word('departments'), value: formatList(one.value.departments.map((of) => inLocale(of, 'name', locale.value)), locale.value) },
 ].filter(({ value }) => value));
 const lines = computed(() => [['answersFor', one.value.answers_for], ['assistants', one.value.assistants ?? []], ['manages', [...one.value.manages, ...one.value.manages_people]], ['reviews', one.value.reviews]].filter(([, list]) => list.length > 0));
+/** Whoever works with many has them in a piece of their own, as wide as the page; their part here grips into the lead instead. */
+const isCrowd = computed(() => facts.value.length > 0 && lines.value.reduce((sum, [, list]) => sum + list.length, 0) > 8);
 </script>
 
 <template>
@@ -86,17 +88,20 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
         </div>
       </div>
       <template v-if="lines.length > 0 || facts.length > 0" #beside="{ grips }">
-        <Tile v-if="lines.length > 0" :title="word('withThem')" hue="orchid" :grips="grips">
+        <Tile v-if="lines.length > 0 && !isCrowd" :title="word('withThem')" hue="orchid" :grips="grips">
           <section v-for="[key, list] in lines" :key="key" class="line"><h3>{{ word(key) }}</h3><ul><li v-for="who in list" :key="who.id"><WhoLine :who="{ ...whoOf(who), department: null, department_ar: null }" :size="40" /></li></ul></section>
         </Tile>
         <Tile v-else :title="word('about')" hue="orchid" :grips="grips"><FactList :facts="facts" /></Tile>
       </template>
       <template v-if="acts.length > 0" #others><Tile :title="t('workforce.people.employee.more')"><div class="acts"><UiButton v-for="[act, run] in acts" :key="act" size="sm" :variant="act === 'leave' ? 'danger-quiet' : 'secondary'" :loading="dialog.opening.value === act" @click="run">{{ named(act) }}</UiButton></div></Tile></template>
     </LeadArea>
+    <Tile v-if="isCrowd" class="crowd" :title="word('withThem')">
+      <section v-for="[key, list] in lines" :key="key" class="line"><h3>{{ word(key) }}</h3><ul><li v-for="who in list" :key="who.id"><WhoLine :who="{ ...whoOf(who), department: null, department_ar: null }" :size="40" /></li></ul></section>
+    </Tile>
     <div class="two" :class="{ 'two--even': !one.may_approve }">
       <div class="two__column">
         <WorkPart :key="one.open_orders" :who="`u${user}`" words="person" />
-        <WorkforceRegion v-if="facts.length > 0 && lines.length > 0" :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
+        <WorkforceRegion v-if="facts.length > 0 && lines.length > 0 && !isCrowd" :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
       </div>
       <MayApprove v-if="one.may_approve" :list="one.may_approve" :you="one.is_you" />
     </div>
@@ -114,6 +119,7 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
 .line + .line { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 .line h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .line ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.crowd { margin-block-start: var(--space-2); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .two { display: grid; gap: var(--space-2); align-items: start; margin-block-start: var(--space-2); }
 .two__column { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
@@ -121,5 +127,5 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
 /* Without the list beside them the parts themselves stand side by side. */
 .two--even { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: stretch; }
 .two--even .two__column { display: contents; }
-@media (max-width: 640px) { .who { gap: var(--space-4); } .who > :deep(.face) { inline-size: 112px !important; block-size: 112px !important; } }
+@media (max-width: 640px) { .crowd .line ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .who { gap: var(--space-4); } .who > :deep(.face) { inline-size: 112px !important; block-size: 112px !important; } }
 </style>
