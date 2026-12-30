@@ -94,7 +94,7 @@ const forget = (kind = null) => dialog.ask({
                       <span class="kind__name">{{ named(row) }}</span>
                       <!-- Without an end is said once over them all: here it is a line that runs on, and a word for the ear. -->
                       <span :id="`long-${row.id}`" :class="row.days === null ? 'heard' : 'kind__long'">{{ isolateFigures(row.long) }}</span>
-                      <span class="kind__line" aria-hidden="true"><i :style="{ inlineSize: reach(row) }" /></span>
+                      <span class="kind__line" aria-hidden="true"><i :style="{ inlineSize: reach(row) }" /><template v-if="row.days === null"><b /><b /><b /></template></span>
                     </button>
                     <p v-if="row.by" class="kind__by">{{ isolateFigures(row.by) }}</p>
                   </li>
@@ -134,9 +134,10 @@ const forget = (kind = null) => dialog.ask({
 .kind { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); inline-size: calc(100% + 2 * var(--space-3)); min-block-size: 32px; margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); font: inherit; font-size: var(--type-2); line-height: var(--leading-head); color: inherit; text-align: start; background: none; border: 0; border-radius: var(--corner-pill); cursor: pointer; }
 .kind:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
 .kind__name { padding-block: var(--space-1); }
-/* What has no end fades out where the eye stops; what has one is cut there, whole up to its last day. Time runs from left to right. */
-.kind__line { direction: ltr; display: block; grid-column: 2; grid-row: 1; }
-.kind__line i { display: block; block-size: 6px; border-radius: var(--corner-pill); background: linear-gradient(to right, var(--teal-hue), var(--teal-hue) 35%, transparent); }
+/* What has no end runs on past the eye in dots; what has one is cut there, whole up to its last day. Time runs from left to right. */
+.kind__line { direction: ltr; display: flex; align-items: center; gap: var(--space-1); grid-column: 2; grid-row: 1; }
+.kind__line i { flex: 0 1 auto; min-inline-size: 0; block-size: 6px; border-radius: var(--corner-pill); background: var(--teal-hue); }
+.kind__line b { flex: none; inline-size: 6px; block-size: 6px; border-radius: var(--corner-pill); background: var(--teal-hue); }
 .kind--cut .kind__line i { background: var(--amber-hue); }
 .kind__long { grid-column: 3; grid-row: 1; font-weight: var(--weight-figure); }
 .kind__by { margin: 0 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }

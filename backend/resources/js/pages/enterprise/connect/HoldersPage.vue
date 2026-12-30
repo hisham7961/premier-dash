@@ -59,7 +59,6 @@ const everybody = computed(() => {
 const only = ref(null);
 const narrow = (to) => { only.value = only.value === to ? null : to; };
 const person = computed(() => everybody.value.find(({ id }) => id === only.value) ?? null);
-const near = ref(null);
 const isNarrow = useNarrow('row');
 const shown = computed(() => rights.value.filter((one) => (only.value === null || (only.value === 'sensitive' ? one.is_sensitive : person.value?.holds.has(one.key)))));
 const groups = computed(() => GROUPS.map((key) => ({ key, rows: shown.value.filter(({ group }) => group === key) })).filter(({ rows }) => rows.length > 0));
@@ -96,7 +95,7 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
                 <button type="button" class="person" :aria-pressed="only === one.id" @click="narrow(one.id)">
                   <span class="person__name"><bdi>{{ calledAs(one) }}</bdi></span>
                   <span class="person__rights" aria-hidden="true">
-                    <i v-for="right in rights" :key="right.key" class="right" :class="[`right--${right.group}`, { 'right--held': one.holds.has(right.key), 'right--sensitive': right.is_sensitive, 'right--near': near === right.key }]" :title="right.called" />
+                    <i v-for="right in rights" :key="right.key" class="right" :class="[`right--${right.group}`, { 'right--held': one.holds.has(right.key), 'right--sensitive': right.is_sensitive }]" :title="right.called" />
                   </span>
                   <b class="num">{{ n(one.holds.size) }}</b><span class="heard">{{ isolateFigures(word('ofRights', { n: n(rights.length) })) }}</span>
                 </button>
@@ -125,7 +124,7 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
         <section v-for="group in groups" :key="group.key" class="group" :aria-labelledby="`rights-${group.key}`">
           <h3 :id="`rights-${group.key}`">{{ word(`groups.${group.key}`) }}</h3>
           <ul class="rights">
-            <li v-for="row in group.rows" :key="row.id" class="one" @pointerenter="near = row.key" @pointerleave="near = null">
+            <li v-for="row in group.rows" :key="row.id" class="one">
               <!-- On a phone the names are read down, and what a right means is behind its name. -->
               <details v-if="row.says && isNarrow"><summary class="one__name"><i class="right right--held" :class="{ 'right--sensitive': row.is_sensitive }" aria-hidden="true" />{{ row.called }} <span v-if="row.is_sensitive" class="one__sensitive">{{ word('sensitive') }}</span></summary><p class="one__says">{{ row.says }}</p></details>
               <template v-else>
@@ -153,7 +152,6 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
 .right--held { background: var(--orchid-hue); border-color: var(--orchid-hue); }
 .right--held.right--sensitive { background: var(--amber-hue); border-color: var(--amber-hue); }
 .right--sensitive:not(.right--held) { border-color: var(--amber-hue); border-style: dotted; }
-.right--near { outline: 2px solid var(--text); outline-offset: 2px; }
 .people { display: grid; margin: var(--space-4) calc(-1 * var(--space-3)); padding: 0; list-style: none; }
 .person { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); inline-size: 100%; min-block-size: 38px; padding: var(--space-1) var(--space-3); font: inherit; font-size: var(--type-2); line-height: var(--leading-head); color: inherit; text-align: start; background: none; border: 0; border-radius: var(--corner-pill); cursor: pointer; }
 .person:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
