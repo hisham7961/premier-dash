@@ -280,6 +280,17 @@
       "words": "One pill in the bar beside the company says All, so the first sheet begins right under the frame at 1440 and at 390."
     }
   },
+  "part:charts/DayThreads": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Beads of a few days at their true places on one line, each led by a thread to its column of words, so that two days close together keep room for what is told"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:strategy/chances/ChanceBasis": {
     "rethought": {
       "by": "ds2",

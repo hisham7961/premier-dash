@@ -89,7 +89,7 @@ const about = computed(() => (latest.value ? [formatDateTime(latest.value.starte
 .asks ul, .looks ol { margin: 0; padding: 0; list-style: none; }
 .asks__rows > li { display: grid; grid-template-columns: 16px minmax(0, 1fr) minmax(0, 17rem); gap: 0 var(--space-4); padding-block: var(--space-4); }
 .asks__rows > li + li { border-block-start: 1px solid var(--line); }
-.asks__mark { width: 16px; height: 16px; margin-block-start: 4px; border: 2.5px solid var(--text-3); border-radius: var(--corner-pill); }
+.asks__mark { width: 16px; height: 16px; margin-block-start: var(--space-1); border: 2.5px solid var(--text-3); border-radius: var(--corner-pill); }
 .is-found .asks__mark { border-color: var(--amber); background: var(--amber); }
 .is-failed .asks__mark { border-color: var(--coral); background: var(--coral); }
 .is-well .asks__mark { border-color: var(--teal); background: var(--teal); }

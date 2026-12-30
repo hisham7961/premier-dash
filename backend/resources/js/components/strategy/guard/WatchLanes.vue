@@ -102,7 +102,8 @@ const about = computed(() => [
 .lane__past, .lane__ahead { left: calc(var(--from) * 1%); width: calc((var(--to) - var(--from)) * 1%); height: 4px; border-radius: var(--corner-pill); background: var(--mark); }
 .lane__ahead { background: repeating-linear-gradient(90deg, var(--mark) 0 4px, transparent 4px 9px); opacity: 0.8; }
 .lane__now { left: calc(var(--at) * 1%); width: 2px; height: 24px; background: var(--text); }
-.lane__bead { left: clamp(6px, calc(var(--at) * 1%), calc(100% - 6px)); width: 12px; height: 12px; margin-inline-start: -6px; border-radius: var(--corner-pill); background: var(--mark); }
+.lane__bead { left: clamp(6px, calc(var(--at) * 1%), calc(100% - 6px)); width: 12px; height: 12px; border-radius: var(--corner-pill); background: var(--mark); }
+.lane .lane__bead { translate: -50% -50%; }
 .lane__bead.is-next { background: var(--tile); box-shadow: inset 0 0 0 2.5px var(--mark); }
 @media (max-width: 760px) {
     .lanes li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }

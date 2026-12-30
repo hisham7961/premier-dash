@@ -26,6 +26,7 @@ const said = (one) => sentenceOf(one, locale.value);
 const one = computed(() => props.guardian);
 const looks = computed(() => (mayPrepare.value && one.value.is_on && !one.value.is_waiting_to_look ? [{ key: 'look', label: word('look'), main: true, said: word('looks') }] : []));
 const isLit = computed(() => looks.value.length > 0 || (!one.value.is_on && mayAdminister.value));
+const lastWas = computed(() => [word('lastWas', { why: said(one.value.latest.because_said) }), one.value.latest.state === 'done' ? null : said(one.value.latest.state_said)].filter(Boolean).join(' '));
 const leads = computed(() => {
     if (!one.value.is_on) return word('off');
     if (one.value.is_waiting_to_look) return t('strategy.guard.guardians.waiting');
@@ -41,7 +42,7 @@ const leads = computed(() => {
     <template v-else>
       <p v-if="one.heard_since">{{ t('strategy.guard.guardians.heard') }}</p>
       <p v-if="one.is_late"><strong>{{ t('strategy.guard.guardians.lateOne') }}</strong> {{ t('strategy.guard.guardians.lateBody') }}</p>
-      <p v-if="one.latest">{{ word('lastWas', { why: said(one.latest.because_said) }) }}<template v-if="one.latest.state !== 'done'"> {{ said(one.latest.state_said) }}</template></p>
+      <p v-if="one.latest">{{ lastWas }}</p>
     </template>
     <div class="next__acts">
       <DecisionBar :acts="looks" :act="() => center.post(`/guard/guardians/${one.key}/look`)" :about="said(one.name)" @done="emit('done')" />

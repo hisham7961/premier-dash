@@ -51,7 +51,7 @@ const together = computed(() => [
 </template>
 
 <style scoped>
-.data__usual { padding: var(--space-2) var(--table-inset, 0px) var(--space-4); }
+.data__usual { padding: var(--space-2) var(--table-inset) var(--space-4); }
 .data__usual p { margin: 0; max-width: 60rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text-2); }
 .data__usual strong { font-weight: var(--weight-name); color: var(--text); }
 </style>

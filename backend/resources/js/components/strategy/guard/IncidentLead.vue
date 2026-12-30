@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import Course from '../../charts/Course.vue';
 import ConfidenceNote from '../ConfidenceNote.vue';
+import DayThreads from '../../charts/DayThreads.vue';
 import ResourceState from '../../ResourceState.vue';
 import SeverityChip from '../SeverityChip.vue';
 import Tile from '../../layout/Tile.vue';
@@ -60,11 +61,7 @@ const went = computed(() => {
     </figure>
     </ResourceState>
     <div class="went" :style="{ '--of': went.length }">
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-        <line x1="0" y1="6" x2="100" y2="6" />
-        <path v-for="one in went" :key="one.day" :d="`M${one.at} 6 C${one.at} 26 ${one.middle} 18 ${one.middle} 40`" />
-      </svg>
-      <i v-for="one in went" :key="one.day" class="went__bead" :class="{ 'is-seen': one.isSeen }" :style="{ '--at': one.at }" aria-hidden="true" />
+      <DayThreads class="went__line" :days="went" />
       <ol :aria-label="word('wentTitle')">
         <li v-for="one in went" :key="one.day" :dir="locale === 'ar' ? 'rtl' : 'ltr'">
           <small v-if="one.more">{{ one.more }}</small>
@@ -87,11 +84,6 @@ const went = computed(() => {
 .found__course small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 /* Time runs from left to right in both languages. */
 .went { position: relative; margin-block-start: auto; padding-block-start: var(--space-4); direction: ltr; }
-.went svg { display: block; width: 100%; height: 40px; overflow: visible; }
-.went line, .went path { fill: none; stroke: var(--teal); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.went path { stroke: var(--text-3); }
-.went__bead { position: absolute; inset-block-start: calc(var(--space-4) + 6px); left: clamp(6px, calc(var(--at) * 1%), calc(100% - 6px)); width: 12px; height: 12px; border-radius: var(--corner-pill); background: var(--teal); translate: -50% -50%; }
-.went__bead.is-seen { background: var(--tile); box-shadow: inset 0 0 0 3px var(--teal); }
 .went ol { display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .went li { display: grid; align-content: start; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); text-align: center; overflow-wrap: anywhere; }
 .went li strong { font-weight: var(--weight-name); }
@@ -99,7 +91,7 @@ const went = computed(() => {
 .found .found__again { margin-block-start: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 @media (max-width: 640px) {
     .went { direction: inherit; padding-inline-start: var(--space-5); }
-    .went svg, .went__bead { display: none; }
+    .went__line { display: none; }
     .went ol { grid-template-columns: minmax(0, 1fr); gap: 0; border-inline-start: 2px solid var(--teal); }
     .went li { position: relative; padding: 0 var(--space-4) var(--space-4); text-align: start; }
     .went li::before { content: ''; position: absolute; inset-block-start: 5px; inset-inline-start: -7px; width: 12px; height: 12px; border-radius: var(--corner-pill); background: var(--teal); }
