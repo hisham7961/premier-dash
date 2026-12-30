@@ -347,7 +347,7 @@
       "why": "It closes each form as before; the tour opened fewer of them."
     },
     {
-      "page": "legal.filing.form|legal.filing.connections",
+      "page": "legal.filing(\\..*)?",
       "what": "^\"الشركات المعروضة: كل الشركات\" is ",
       "why": "The choice of companies is of the frame, which says its name before it to who listens."
     },
@@ -420,6 +420,26 @@
       "page": "frame",
       "what": "^\"تسعير المعاملات\" to /legal/cross-border/transfer-pricing",
       "why": "The way back of a pricing file, read by the page behind the open search. It stands on the page of the file itself, by the same name."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^(POST /legal/filings/\\d+/amendments|PATCH /legal/filings/\\d+)\\?\\S* with ",
+      "why": "Amending a filing and choosing its form stand where they were, by the authority and by the lines; the tour opened other filings, and both were filled in by hand and sent."
+    },
+    {
+      "page": "legal.taxWorking",
+      "what": "^POST /legal/tax-workings/\\d+/workpaper\\?",
+      "why": "The workpaper is the act on the signal of a kept working; it was pressed there and asked for the same."
+    },
+    {
+      "page": "legal.treaties",
+      "what": "^\\d \"حذف السطر\" stands under another name",
+      "why": "The number is the row of a rate in the form, beside the word that removes it as before; the round found the same number first at another word."
+    },
+    {
+      "page": "frame",
+      "what": "^\"[^\"]+ (القطاعات والمنتجات|المنتجات والأسواق|عبر الحدود|الإعدادات)\" \\(option\\)$",
+      "why": "The search of the centre finds the same pages under the same heading. The round reads the list a moment after the word is typed, so which of the finds it tells changes with the moment."
     }
   ]
 }
