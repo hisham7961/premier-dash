@@ -87,7 +87,7 @@ button.point__name:hover { background: color-mix(in srgb, var(--text) 8%, transp
 .point--no b { color: var(--coral-ink); }
 .point--out b { color: var(--amber-ink); }
 .point--yes span, .point--no span, .point--out span { font-weight: var(--weight-name); }
-.point__said { display: grid; gap: var(--space-1); padding-inline-start: calc(22px + var(--space-3)); padding-block-end: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
+.point__said { display: grid; gap: var(--space-1); padding-inline-start: var(--space-6); padding-block-end: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
 .point__said .point__note { color: var(--text-2); }
 @media (min-width: 720px) { .points__parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 719px) { .point__name { min-block-size: 44px; } }

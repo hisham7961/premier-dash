@@ -42,7 +42,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "Names the business under its title; what it handles, can take on and risks come first, its contact and the note are folded and say whether they hold an answer"
+      "why": "Its name stands under the title; the four fields of the contact and the note are folded, and the fold says which of them hold an answer",
+      "question": "What do we know now of this business that was not written down?",
+      "leads": "What it handles, where it sells, what it can take on and its risks"
     },
     "seen": {
       "by": "ds2",
@@ -66,7 +68,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "Asks in the order one thinks: its name, what it could be for us and where, and why; the website is folded because it decides nothing"
+      "why": "The website came before the reason and now waits folded, for it decides nothing; that nobody is contacted stands beside the button",
+      "question": "Which business should be on the list, and what could it be for us?",
+      "leads": "Its name, then what it could be and where it works, then why it could suit us"
     },
     "seen": {
       "by": "ds2",
@@ -138,6 +142,19 @@
       "on": "2026-12-30"
     }
   },
+  "filter:ChanceFilters": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "It left the inside of the panel and shares one row with the three views, so the first figure stands higher",
+      "question": "Which opportunities do I want to see: by a word, a kind, or whose they are?",
+      "leads": "The words, then kind and hands; stage and order only over a list"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "filter:MarketWords": {
     "rethought": {
       "by": "ds2",
@@ -178,6 +195,83 @@
       "by": "ds2",
       "on": "2026-12-30",
       "why": "The bar of a score taken out of ScoreCard, so that a row of a list and a tile draw the same parts by the same rule: solid, empty, hatched where unknown"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceBoard": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Puts the way of all opportunities beside the one asked for first and the last look of the center, then the found by their order; the columns of cards are gone"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceFirst": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Says which one deserves the hour and why it is this one: it waits for an answer, its step is due first, or it is first in the order"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceFound": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What nobody has touched yet, in three columns of names; a score stands only where there is one and the common reason for none is said once"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceLessons": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The sentence somebody left for the next one is what one reads first, large; which it was, what came of it and why stand under it"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceList": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Four columns in place of five: the priority is a figure over how much is known, the step carries whose it is, and what most rows share is said under them"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceLook": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "When the center looked last has its own small piece beside the way with its act, and the questions it asked open in it"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/chances/ChanceWay": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Draws the stages that hold something as stations on one thread and names the empty ones once under it; on a phone the way runs down"
     },
     "seen": {
       "by": "ds2",
@@ -470,6 +564,22 @@
       "on": "2026-12-30"
     },
     "with": {}
+  },
+  "web:strategy.opportunities": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Which opportunity is worth an hour of mine now, and where is each of them?",
+      "leads": "The way from the first sign to what was learned as one thread: 85 found as a field of dots, from there each by its name at its stage, and on lime the one that waits for an answer",
+      "why": "The board of columns ran out of the window and stacked twelve found ones in the first; now the stages are stations, the one asked for first stands by itself, the found ones follow in their order with the reason for no score said once, and what was turned down or put off is folded"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:PipelinePage.view@PipelinePage": "By stage, list and what was learned share one row with what narrows the rows, so the first figure stands under a single row"
+    }
   },
   "web:strategy.partner": {
     "rethought": {

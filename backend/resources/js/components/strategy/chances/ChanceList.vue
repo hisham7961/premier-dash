@@ -1,10 +1,13 @@
 <script setup>
-/* The opportunities one beneath the other: where each stands, its place in the order with what is known, and what comes next. */
+/*
+ * The opportunities one beneath the other: where each stands, its place in the order with what is known, and what comes next in whose hands.
+ * What most of them have in common, that they were only found, that nobody has them and why they have no score, is said once under them.
+ */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import ChanceFilters from './ChanceFilters.vue';
-import ChanceLook from './ChanceLook.vue';
 import DataTable from '../../DataTable.vue';
+import ListNotes from '../../legal/ListNotes.vue';
 import NothingHere from '../NothingHere.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -14,44 +17,57 @@ import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { labelOf, priorityOf, STAGE_TONES } from '../../../lib/strategy/chances.js';
-import { sentencesOf } from '../../../lib/strategy/words.js';
+import { pointsOf, sentencesOf, shareOf } from '../../../lib/strategy/words.js';
+import { theUsual } from '../../../lib/sameForAll.js';
+import { useUsualState } from '../../../composables/useUsualState.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
-defineProps({ mayWrite: { type: Boolean, default: false } });
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.chances.pipeline.${key}`, values);
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 
 const list = useStrategyList((ask, params) => ask('/opportunities', params), ['stage', 'type', 'whose', 'words', 'sort'], { opens: { stage: 'all' } });
 const { resource, meta, set } = list;
-const columns = computed(() => [['name', { primary: true, prose: true }], ['stage'], ['priority', { prose: true }], ['next', { prose: true }], ['owner']].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
+const columns = computed(() => [['name', { primary: true, prose: true }], ['stage', { beside: true }], ['priority', { figure: true }], ['next', { prose: true, nothing: (row) => row.next === null }]].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
 const rows = computed(() => list.rows.value.map((one) => ({
-    id: one.id, one, name: inLocale(one, 'title', locale.value), stage: labelOf(one.stage, locale.value), priority: priorityOf(one.score, { t, locale: locale.value }),
+    id: one.id, one, name: inLocale(one, 'title', locale.value), state: labelOf(one.stage, locale.value), tone: STAGE_TONES[one.stage.value] ?? 'neutral',
+    value: pointsOf(one.score.value, locale.value), known: shareOf(one.score.coverage, locale.value), priority: priorityOf(one.score, { t, locale: locale.value }),
     about: formatFacts([labelOf(one.type, locale.value), one.country ? countryName(one.country, locale.value) : null, one.reopened ? word('reopened') : null].filter(Boolean), locale.value),
-    blockers: sentencesOf(one.blockers, locale.value), owner: one.owner?.name ?? word('nobodyYet'),
-    next: one.next_step ? asWritten(one.next_step) : word('noStep'), on: one.deferred_until ? word('deferred', { day: day(one.deferred_until) }) : one.next_step ? day(one.next_step_on) : null,
+    blockers: sentencesOf(one.blockers, locale.value), next: one.next_step ? asWritten(one.next_step) : one.owner ? word('noStep') : null,
+    with: formatFacts([one.owner ? asWritten(one.owner.name) : one.next_step ? word('nobodyYet') : null, one.deferred_until ? word('deferred', { day: day(one.deferred_until) }) : one.next_step ? day(one.next_step_on) : null].filter(Boolean), locale.value),
 })));
+const { isSaid, usual } = useUsualState(() => rows.value);
+const unscored = computed(() => theUsual(rows.value.filter(({ value }) => value === null).map(({ priority }) => priority)));
+const notes = computed(() => [...usual.value, unscored.value ? word('usualScore', { what: unscored.value }) : null, rows.value.some(({ next }) => next === null) ? word('usualNext') : null].filter(Boolean));
 </script>
 
 <template>
-  <ChanceLook v-if="meta" :look="meta.look" :may-ask="mayWrite" @asked="resource.load()" />
+  <div class="bar"><slot /><ChanceFilters :list="list" with-stages /></div>
   <CenterRegion quiet :title="word('list')" :resource="resource" :rows="6" :withheld="(answer) => answer.meta.withheld">
-    <ChanceFilters :list="list" with-stages />
     <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :row-to="(row) => `/strategy/pipeline/${row.id}`">
       <template #cell-name="{ row }"><OpenableLink class="name" :to="`/strategy/pipeline/${row.id}`"><bdi>{{ row.name }}</bdi></OpenableLink><span class="line">{{ row.about }}</span></template>
-      <template #cell-stage="{ row }"><StatusChip :tone="STAGE_TONES[row.one.stage.value] ?? 'neutral'" :label="row.stage" /></template>
-      <template #cell-priority="{ row }"><span class="wide">{{ isolateFigures(row.priority) }}</span><span v-for="line in row.blockers" :key="line" class="line line--bad">{{ isolateFigures(line) }}</span></template>
-      <template #cell-next="{ row }"><span class="wide">{{ isolateFigures(row.next) }}</span><span v-if="row.on" class="line">{{ row.on }}</span></template>
+      <template #cell-stage="{ row }"><StatusChip v-if="isSaid(row)" :tone="row.tone" :label="row.state" /><span v-else class="sr-only">{{ row.state }}</span></template>
+      <template #cell-priority="{ row }">
+        <span aria-hidden="true"><b v-if="row.value !== null" class="value">{{ row.value }}</b><span class="line">{{ isolateFigures(word('known', { share: row.known })) }}</span></span><span class="sr-only">{{ isolateFigures(row.priority) }}</span>
+        <span v-if="row.value === null && row.priority !== unscored" class="line" aria-hidden="true">{{ isolateFigures(row.priority) }}</span>
+        <span v-for="line in row.blockers" :key="line" class="line line--bad">{{ isolateFigures(line) }}</span>
+      </template>
+      <template #cell-next="{ row }"><template v-if="row.next"><span class="wide">{{ isolateFigures(row.next) }}</span><span class="line">{{ isolateFigures(row.with) }}</span></template><span v-else class="sr-only">{{ word('noStep') }}, {{ word('nobodyYet') }}</span></template>
     </DataTable>
     <NothingHere v-else :list="list" :none="word('none')" :opens-with="word('stages.open')" />
+    <ListNotes v-if="rows.length > 0" :notes="notes" />
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
   </CenterRegion>
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.bar > :last-child { flex: 1 1 24rem; min-width: 0; }
+.name { font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.value { display: block; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .wide { display: block; }
 .line { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .line--bad { color: var(--critical); }
+@media (max-width: 720px) { .value, .value + .line { text-align: end; } }
 </style>
