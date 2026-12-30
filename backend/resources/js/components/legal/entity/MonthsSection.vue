@@ -171,8 +171,8 @@ function add(month = null, draft = null) {
     });
 }
 
-const reverse = (entry) => dialog.ask({
-    title: t('legal.books.entry.reverse'), body: t('legal.books.entry.reverseBody'), action: t('legal.books.entry.reverse'), danger: true, said: t('legal.books.entry.reversed'),
+const reverse = (entry, row) => dialog.ask({
+    title: t('legal.books.entry.reverse'), about: row.name, note: [formatDate(entry.date, locale.value), row.amount].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '), body: t('legal.books.entry.reverseBody'), action: t('legal.books.entry.reverse'), danger: true, said: t('legal.books.entry.reversed'),
     fields: [
         { key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true },
         { key: 'entry_date', type: 'date', label: t('legal.shared.date'), hint: t('legal.books.entry.reverseDay'), start: entry.date, required: true },
@@ -198,7 +198,7 @@ const sayQuiet = (month = '', months = silent.value) => dialog.ask({
     send: (sent) => api.nothingBooked(entityId.value, sent),
 });
 const takeBack = (word) => dialog.ask({
-    title: t('legal.books.months.takeBack'), body: t('legal.books.months.takeBackBody'), action: t('legal.books.months.takeBack'), danger: true,
+    title: t('legal.books.months.takeBack'), about: spanOf(word), body: t('legal.books.months.takeBackBody'), action: t('legal.books.months.takeBack'), danger: true,
     fields: [{ key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true }],
     send: (sent) => api.withdrawBooks(entityId.value, word.id, sent),
 });

@@ -61,13 +61,13 @@ const expect = (from = null) => dialog.ask({
     ],
     send: (sent) => api.expectInBooks(entityId.value, { ...sent, every_months: Number(sent.every_months) }),
 });
-const noLonger = ({ id }) => dialog.ask({
-    title: t('legal.books.complete.noLonger'), body: t('legal.books.complete.noLongerBody'), action: t('legal.books.complete.noLonger'),
+const noLonger = (one) => dialog.ask({
+    title: t('legal.books.complete.noLonger'), about: named(one), note: t('legal.books.complete.expects', { what: kindOf(one), often: often(one.every_months) }), body: t('legal.books.complete.noLongerBody'), action: t('legal.books.complete.noLonger'),
     fields: [
         { key: 'last_month', type: 'choice', label: t('legal.books.complete.last'), hint: t('legal.books.complete.lastHint'), options: chosen() },
         { key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true },
     ],
-    send: (sent) => api.expectNoLonger(entityId.value, id, sent),
+    send: (sent) => api.expectNoLonger(entityId.value, one.id, sent),
 });
 </script>
 

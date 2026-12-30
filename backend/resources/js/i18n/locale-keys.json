@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35461,
-    "web_count": 32675,
+    "count": 35462,
+    "web_count": 32676,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -11887,6 +11887,7 @@
         "legal.crossBorder.ledger.why.the_currencies_differ",
         "legal.crossBorder.ledger.why.the_two_are_dated_in_different_periods",
         "legal.crossBorder.link.approve",
+        "legal.crossBorder.link.approveIntro",
         "legal.crossBorder.link.ask",
         "legal.crossBorder.link.askIntro",
         "legal.crossBorder.link.because",
