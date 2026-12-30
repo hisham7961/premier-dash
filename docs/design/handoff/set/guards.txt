@@ -24,3 +24,4 @@ resources/js/platform/plain.test.mjs
 resources/js/components/workforce/shared/olderPages.test.mjs
 resources/js/lib/legalView.test.mjs
 resources/js/lib/letters.test.mjs
+resources/js/components/marks/marks.test.mjs

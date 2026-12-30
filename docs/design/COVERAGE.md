@@ -89,7 +89,7 @@ gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=look            # or 
 
 What a person writes:
 
-- `coverage/known/<center>.json`, for what `whole.md` names and was meant: `{"renamed": [{"before": "Old name", "after": "New name", "why": "…"}], "reasons": [{"page": "orders", "what": "a pattern of the line in whole.md", "why": "…"}]}`. Whatever has no reason goes back on the page.
+- `coverage/known/<center>.json`, for what `whole.md` names and was meant: `{"renamed": [{"before": "Old name", "after": "New name", "why": "…"}], "reasons": [{"page": "orders", "what": "a pattern of the line in whole.md", "why": "…"}]}`. A reason may be held to one part of a page with `"under": "a pattern of the heading it stood under"`, and to one press with `"after"`. Whatever has no reason goes back on the page.
 - `coverage/done/<center>.json`, one entry for each line by its name in `web.md`, `phone.md` or `parts.md`:
 
 ```json

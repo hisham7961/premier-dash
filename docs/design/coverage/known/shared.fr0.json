@@ -77,6 +77,11 @@
       "page": "strategy.partners",
       "what": "^\"(?:الشركة|Company)\" \\(choice\\)$",
       "why": "Whose partners they are is chosen in the command bar, in the same place on every page of the centre."
+    },
+    {
+      "page": "frame",
+      "what": "^\"Search\" \\(choice\\)$|^\\d+ \"(الصفحات|أخرى|Pages|more)\" is \\d+ now$|^\"(ترتيب المكتب الغرف والمقاعد|طريقة احتساب الأرقام أدوات)\" is ",
+      "why": "Looked for with the same word on 2026-12-30, the search finds the same thirty-three pages in the same order on both releases, each with its centre under its name; the tour of this round had more of them open to it. The choice called Search belongs to the page of the Explorer, where it stands."
     }
   ]
 }

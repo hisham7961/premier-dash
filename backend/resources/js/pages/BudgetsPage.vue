@@ -77,6 +77,9 @@ const memberLabel = ({ scope, member_label: en, member_label_ar: ar, company }) 
     return scope === 'company' || label === company ? null : label;
 };
 
+/** Several budgets of the same figure are told apart by what they are for, so it stands in the name and not under it. */
+const calledOf = (subject) => inOneLine([subjectLabel(subject), memberLabel(subject), isOneCompany.value ? null : subject.company], locale.value);
+
 /** The page on which the budget for legal and compliance costs is set and changed. */
 const opens = useOpenable();
 const LEGAL_COSTS = '/legal/controls/legal_cost_forecast';
@@ -114,8 +117,6 @@ function readingOf(entry) {
         ] : [{ key: 'planned', label: t('budgets.planned'), metric: last.budget ?? null }],
         said: year ? t('budgets.yearSubtitle', { periods: year.periods_budgeted, elapsed: year.days_elapsed, total: year.days_total }) : null,
         whose: [
-            isOneCompany.value ? null : entry.subject.company,
-            memberLabel(entry.subject),
             t(`budgets.periodType.${entry.subject.period_type}`, {}, entry.subject.period_type),
         ].filter(Boolean),
     };
@@ -125,7 +126,7 @@ function readingOf(entry) {
 const isBehind = ({ status }) => status === 'over' || status === 'at_risk';
 const plans = computed(() => [...subjects.value]
     .sort((a, b) => Number(b.periods.some(isBehind)) - Number(a.periods.some(isBehind)))
-    .map((entry) => ({ entry, name: subjectLabel(entry.subject), alone: alone(entry), ...readingOf(entry) })));
+    .map((entry) => ({ entry, name: calledOf(entry.subject), alone: alone(entry), ...readingOf(entry) })));
 const behind = computed(() => plans.value.flatMap(({ entry, name }) => entry.periods.filter(isBehind).map((one) => ({
     key: one.id,
     kind: name,

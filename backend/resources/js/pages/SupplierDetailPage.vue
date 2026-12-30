@@ -223,7 +223,7 @@ watch(() => route.params.id, () => load());
                 <template #acts><AskButton kind="supplier" :id="supplier.id" :label="supplier.name" /></template>
             </RecordHead>
 
-            <NoteLine class="note" :notes="[t('suppliers.committedNote')]" />
+            <NoteLine class="note" :notes="[canSeePayables ? null : t('suppliers.payablesWithheld'), t('suppliers.committedNote')]" />
 
             <TileGrid>
                 <Tile v-if="ageColumns.length" rank="lead" :title="t('suppliers.aging')" :wide="8" :to="lateWay">
@@ -239,7 +239,7 @@ watch(() => route.params.id, () => load());
                         :height="220"
                     />
                 </Tile>
-                <div class="waits" :style="{ '--of-twelve': ageColumns.length ? 4 : 12 }">
+                <div class="waits" :class="{ 'waits--alone': !ageColumns.length }" :style="{ '--of-twelve': ageColumns.length ? 4 : 12 }">
                     <NeedsYou :title="t('finance.needsYou')" :items="signal" :nothing="t('suppliers.nothingWaits')">
                         <template #first="{ item }"><DotCount v-if="item.count" class="waits__dots" :count="item.count" :lines="2" large /></template>
                         <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
@@ -325,7 +325,7 @@ watch(() => route.params.id, () => load());
 .billed__says { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-2); }
 /* The block is large beside the ages, and its figure is as large as the block lets it be. */
 .waits :deep(.needs__figure) { margin-block-start: var(--space-1); font-size: clamp(var(--type-5), 9.6cqi, var(--figure-lead)); line-height: var(--leading-tight); }
-@media (min-width: 720px) { .waits { grid-column: 1 / -1; } }
+@media (min-width: 720px) { .waits { grid-column: 1 / -1; } .waits--alone { grid-template: auto / repeat(auto-fit, minmax(320px, 1fr)); } .waits--alone > :deep(*) { grid-column: auto; } }
 @media (min-width: 1100px) { .waits { grid-column: span var(--of-twelve); } }
 .note { padding-inline: var(--space-5); }
 .waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }

@@ -14,6 +14,7 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/scope.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -35,6 +36,7 @@ class ViewPicker extends StatefulWidget {
     required this.follows,
     this.before = const [],
     this.notes = const [],
+    this.within,
   });
 
   final AuthController auth;
@@ -44,6 +46,9 @@ class ViewPicker extends StatefulWidget {
   /// What else is chosen for the page, on the same line, and what is said about it.
   final List<ScopePick> before;
   final List<String> notes;
+
+  /// The line the choice stands in, where it is the only one of its page. What is to be known about it goes under that line.
+  final Widget Function(Widget pick)? within;
 
   @override
   State<ViewPicker> createState() => _ViewPickerState();
@@ -241,29 +246,39 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
     final place = _follows(ViewPart.place) ? _choices?.place(_scope.place) : null;
     final country = _choices?.countryOf(place?['id']);
 
-    return ScopeLine(
-      [
-        ...widget.before,
-        ScopePick(
-          label: strings('legal.view.shownFor'),
-          value: words.isNotEmpty
-              ? together(strings, words)
-              : strings(switch (widget.follows.first) {
-                  ViewPart.place => 'legal.view.everyPlace',
-                  ViewPart.activity => 'legal.view.everyActivity',
-                  ViewPart.day => 'legal.view.today',
-                  ViewPart.form => 'legal.view.everyForm',
-                }),
-          onTap: busy ? null : _open,
-          onClear: words.isEmpty ? null : _clear,
-        ),
-      ],
-      notes: [
-        ...widget.notes,
-        // A part of a country leaves out what is recorded for the whole of it.
-        if (place != null && country?['id'] != place['id'])
-          strings('legal.view.partOnly', {'country': named(nameOf(strings, country))}),
-      ],
+    final pick = ScopePick(
+      label: strings('legal.view.shownFor'),
+      value: words.isNotEmpty
+          ? together(strings, words)
+          : strings(switch (widget.follows.first) {
+              ViewPart.place => 'legal.view.everyPlace',
+              ViewPart.activity => 'legal.view.everyActivity',
+              ViewPart.day => 'legal.view.today',
+              ViewPart.form => 'legal.view.everyForm',
+            }),
+      onTap: busy ? null : _open,
+      onClear: words.isEmpty ? null : _clear,
     );
+    final notes = [
+      ...widget.notes,
+      // A part of a country leaves out what is recorded for the whole of it.
+      if (place != null && country?['id'] != place['id'])
+        strings('legal.view.partOnly', {'country': named(nameOf(strings, country))}),
+    ];
+
+    return switch (widget.within) {
+      null => ScopeLine([...widget.before, pick], notes: notes),
+      final line => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          line(pick),
+          if (notes.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.three),
+              child: ScopeLine(const [], notes: notes),
+            ),
+        ],
+      ),
+    };
   }
 }
