@@ -198,7 +198,7 @@
     },
     {
       "page": "^consolidation\\.line$",
-      "what": "^[\\d.]+ \"(In the report|في التقرير)\"$|^1 \"(Rate|السعر)\"",
+      "what": "^-?[\\d.]+ \"(In the report|في التقرير)\"$|^1 \"(Rate|السعر)\"",
       "why": "An account in the currency of the report is taken over as its books have it: the amount stood once under its own currency and once more in the report, with a rate of one between them. It is said once now, in the report, and only what was turned has its own currency and its rate."
     },
     {
