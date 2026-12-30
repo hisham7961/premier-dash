@@ -108,7 +108,7 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
           </template>
         </LeadArea>
 
-        <div class="offers" :class="{ 'offers--one': rows.length === 1 }"><ReliefOffer v-for="row in rows" :key="row.key" :offer="row" /></div>
+        <div class="offers" :class="{ 'offers--one': rows.length === 1, 'offers--three': rows.length % 3 === 0 }"><ReliefOffer v-for="row in rows" :key="row.key" :offer="row" /></div>
       </template>
     </ResourceState>
   </LegalPage>
@@ -126,5 +126,5 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
 .rests + .rests { margin-block-start: var(--space-2); }
 .offers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); }
 .offers:empty { display: none; }
-@media (min-width: 1100px) { .offers:not(.offers--one) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .offers:not(.offers--one) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .offers.offers--three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

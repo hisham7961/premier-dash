@@ -59,6 +59,13 @@ const away = (n) => (n === 0 ? t('legal.frame.dueToday') : isolateFigures(tn(n >
 const days = computed(() => props.now.rows.filter(({ cells }) => cells[SINCE.value]).map((one) => ({ key: one.key, name: words(one.cells[NAME.value]), days: daysBetween(today(), one.cells[SINCE.value]) })));
 
 const first = computed(() => props.waits?.rows[0] ?? null);
+/** Everything its row says stands with it: how grave, since when, until when. */
+const more = computed(() => props.waits.columns.slice(1).map((column) => {
+    const cell = first.value.cells[column.key];
+    if (cell === null || cell === undefined) return null;
+
+    return `${words(column.title)}: ${column.type === 'day' ? formatDate(cell, locale.value) : words(cell)}`;
+}).filter(Boolean).join(t('enterprise.ground.apart')));
 </script>
 
 <template>
@@ -80,6 +87,7 @@ const first = computed(() => props.waits?.rows[0] ?? null);
     </template>
     <Tile v-if="first" rank="signal" :title="words(waits.title)" :wide="12" :to="first.link">
       <p class="split__waits" :dir="runs(words(first.cells[waits.columns[0].key]), locale)">{{ words(first.cells[waits.columns[0].key]) }}</p>
+      <p v-if="more" class="split__says">{{ isolateFigures(more) }}</p>
       <p class="split__says split__foot">{{ words(waits.says) }}</p>
       <DotCount :count="allOf(waits)" class="split__dots" />
     </Tile>

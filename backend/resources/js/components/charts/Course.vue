@@ -249,10 +249,10 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 .course__dot { position: absolute; inline-size: 9px; block-size: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--of); box-shadow: 0 0 0 2.5px var(--behind); }
 .course__dot.is-bead { background: var(--behind); box-shadow: inset 0 0 0 2.6px var(--a); }
 .course__dot.is-bead.is-last { inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; background: var(--now); box-shadow: 0 0 0 4px var(--behind); }
-.course__dot.is-square, .course__dot.is-corner { border-radius: 1.5px; }
+.course__dot.is-square, .course__dot.is-corner { border-radius: 0; }
 .course__dot.is-corner, .course__dot.is-diamond { rotate: 45deg; }
 .course__dot.is-ring, .course__dot.is-frame, .course__dot.is-diamond { background: var(--behind); box-shadow: inset 0 0 0 2px var(--of); }
-.course__dot.is-frame, .course__dot.is-diamond { border-radius: 1.5px; }
+.course__dot.is-frame, .course__dot.is-diamond { border-radius: 0; }
 .course__dot--at { inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; background: var(--of); box-shadow: 0 0 0 4px var(--behind); }
 .course__end { position: absolute; padding: 2px var(--space-3); border-radius: var(--corner-small); background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); transform: translateY(calc(-100% - 12px)); }
 .course__end.is-under { transform: translateY(14px); }

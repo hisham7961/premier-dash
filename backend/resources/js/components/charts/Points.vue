@@ -163,5 +163,5 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__ticks { grid-area: 3 / 2; position: relative; block-size: 30px; margin-inline-end: var(--space-3); container-type: inline-size; }
 .cloud .cloud__ticks { margin-inline-end: var(--space-3); }
 .cloud__ticks span { position: absolute; inset-block-start: 16px; inset-inline-start: 0; white-space: nowrap; line-height: var(--leading-tight); transform: translateX(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%))); }
-.cloud__across { grid-area: 4 / 2; padding-block-start: 6px; text-align: center; color: var(--text-2); }
+.cloud__across { grid-area: 4 / 2; padding-block-start: var(--space-2); text-align: center; color: var(--text-2); }
 </style>

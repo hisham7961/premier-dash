@@ -217,7 +217,7 @@ const table = computed(() => {
     </template>
     <template v-else-if="drawing.kind === 'course' || drawing.kind === 'days'">
       <Posts v-if="asPosts" :items="posts" :hue="hue" :label="label" :currency="unit.currency ?? null" :kind="unitOf(unit) === 'money' ? 'money' : 'count'" :decimals="placesOf(unit)" :now="lastKnown" :names="drawing.kind === 'course'" :height="drawing.kind === 'course' ? 236 : 200" />
-      <CourseChart v-else :steps="block.steps" :every="block.every" :lines="lines" :marks="marks.filter(({ at }) => at !== null)" :band="hasBand ? block.band : null" :label="label" :height="250" />
+      <CourseChart v-else :steps="block.steps" :every="block.every" :lines="lines" :begins="drawing.begins ? { name: t('range.today'), value: drawing.begins.value } : null" :marks="marks.filter(({ at }) => at !== null)" :band="hasBand ? block.band : null" :label="label" :height="250" />
       <ol v-if="marks.length > 0" class="drawn__marks"><li v-for="mark in marks" :key="mark.number"><b class="num">{{ mark.number }}</b><span class="figures">{{ formatDate(mark.day, locale) }}</span>{{ ' ' }}<OpenableName :to="mark.link">{{ isolateFigures(words(mark.said)) }}</OpenableName></li></ol>
     </template>
     <FunnelBlock v-else-if="drawing.kind === 'funnel'" :block="block" />
