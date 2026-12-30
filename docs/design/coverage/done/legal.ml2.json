@@ -23,7 +23,9 @@
       "phonepart:FormsOfPlace": "the forms a company may take there, after the law by subject, and nothing at all where no rule describes one",
       "phonepart:PlaceWalks": "one line with the last search of the public sites and how it ended, the sites and the finds under it",
       "phonepart:PublishedRates": "one line that names the newest list of rates, open where one waits for an approval",
-      "phonepart:SourcesLookedFor": "one line with the last search of the web, open where a proposal waits for an answer"
+      "phonepart:SourcesLookedFor": "one line with the last search of the web, open where a proposal waits for an answer",
+      "phonepart:RuleInForce": "a rule by its name with what it lays down, one short value as the figure of its row",
+      "phonepart:PartOfPlace": "what fetches for itself, as one line that opens on all of it"
     }
   },
   "phone:JurisdictionsScreen": {
