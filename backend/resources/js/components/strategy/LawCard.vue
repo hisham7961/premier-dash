@@ -42,12 +42,14 @@ const costs = computed(() => (props.standing.costs ?? []).map(({ what, metric })
     </div>
     <SaidLines :said="standing.said" />
     <SaidLines :said="standing.blockers ?? []" :title="word('blockers')" tone="danger" />
+    <div class="law__two"><div class="law__asks">
     <SaidLines :said="showsAll ? conditions : conditions.slice(0, FIRST)" :title="word('conditions')" />
     <UiButton v-if="conditions.length > FIRST" size="sm" variant="ghost" :aria-expanded="showsAll ? 'true' : 'false'" @click="showsAll = !showsAll">{{ howMany(showsAll, conditions.length) }}</UiButton>
+    </div>
     <div v-if="costs.length > 0" class="law__costs">
       <p>{{ word('costs') }}</p>
       <dl><div v-for="one in costs" :key="one.label"><dt>{{ one.label }}</dt><dd><FigureValue :metric="one.metric" /></dd></div></dl>
-    </div>
+    </div></div>
     <!-- Where it is written is for whoever goes to look it up. -->
     <FoldedPart v-if="standing.references?.length > 0" :label="`${word('references')} (${formatNumber(standing.references.length, { locale })})`">
       <ul><li v-for="one in namesAll ? standing.references : standing.references.slice(0, FIRST)" :key="`${one.type}-${one.id}`"><OpenableName :to="one.link"><bdi>{{ inLocale(one, 'title', locale) }}</bdi></OpenableName></li></ul>
@@ -58,11 +60,16 @@ const costs = computed(() => (props.standing.costs ?? []).map(({ what, metric })
 </template>
 
 <style scoped>
-.law { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); min-width: 0; padding: var(--box-inset, var(--space-5)); background: var(--box-ground, var(--tile)); border-radius: var(--corner-tile); }
+.law { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); min-width: 0; padding: var(--box-inset, var(--space-5)); background: var(--box-ground, var(--tile)); border-radius: var(--corner-tile); }
 .law__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .law h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
 .law p { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.law > :deep(button) { justify-self: start; margin-inline-start: calc(-1 * var(--space-3)); }
+/* What is to be met and what it costs stand beside each other where the card has the room for both. */
+.law__two { display: grid; gap: var(--space-3); min-width: 0; }
+.law__two:not(:has(*)), .law__asks:not(:has(*)) { display: none; }
+.law__asks { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+@container (min-width: 760px) { .law__two:has(.law__costs):has(.law__asks > *) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); } }
+.law > :deep(button), .law__asks > :deep(button) { justify-self: start; margin-inline-start: calc(-1 * var(--space-3)); }
 .law ul { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .law dl { margin: var(--space-1) 0 0; max-width: 28rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .law dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); padding-block: var(--space-1); }

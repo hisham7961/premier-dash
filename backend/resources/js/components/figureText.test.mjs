@@ -102,3 +102,9 @@ test('the size of a thing stays in its Latin name, and an amount after a name do
     assert.equal(isolateFigures('طُلب Crescent Saline Spray 30 Sachets'), `طُلب ${LRI}Crescent Saline Spray 30 Sachets${PDI}`);
     assert.equal(isolateFigures('دفع Halvenda Stores 8.400 KWD'), `دفع ${LRI}Halvenda Stores${PDI} ${LRI}8.400 KWD${PDI}`);
 });
+
+test('an address keeps its strokes at its beginning and its end, and the full stop after it belongs to the sentence', () => {
+    assert.equal(isolateFigures('يبدأ بـ https://'), `يبدأ بـ ${LRI}https://${PDI}`);
+    assert.equal(isolateFigures('قُرئت على https://old.cedarline.example/. لم يستجب'), `قُرئت على ${LRI}https://old.cedarline.example/${PDI}. لم يستجب`);
+    assert.equal(isolateFigures('منسوخاً، مثل https://example.com/shop.'), `منسوخاً، مثل ${LRI}https://example.com/shop${PDI}.`);
+});
