@@ -26,6 +26,7 @@ const laps = computed(() => {
   <div class="laps" :style="{ inlineSize: `${size}px`, blockSize: `${size}px` }">
     <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" role="img" :aria-label="label">
       <g :transform="`rotate(-90 ${size / 2} ${size / 2})`">
+        <circle v-if="share === null" class="laps__way is-open" :cx="size / 2" :cy="size / 2" :r="size / 2 - thin / 2 - 1" :stroke-width="thin" />
         <template v-for="lap in laps" :key="lap.n">
           <circle class="laps__way" :cx="size / 2" :cy="size / 2" :r="lap.r" :stroke-width="thin" />
           <circle v-if="lap.share > 0" class="laps__run" :cx="size / 2" :cy="size / 2" :r="lap.r" :stroke-width="thin" pathLength="1" :stroke-dasharray="`${Math.max(0.004, lap.share)} 1.2`" :class="{ 'is-now': now && lap.isLast }" :style="{ '--n': lap.n, stroke: open ? fillOf('hatch', hue) : now && lap.isLast ? 'var(--now)' : `var(--${hue}-${['hue', 'lit', 'deep', 'hue', 'lit'][lap.n]})` }" :stroke-linecap="lap.share >= 0.999 ? 'butt' : 'round'" />
@@ -42,6 +43,8 @@ const laps = computed(() => {
 .laps svg { display: block; }
 .laps circle { fill: none; }
 .laps__way { stroke: var(--rest); }
+/* Nobody has the figure: the way stands in dashes and nothing has gone round it. */
+.laps__way.is-open { stroke: var(--rest-lit); stroke-dasharray: 3 5; }
 .laps circle.laps__bead { fill: var(--behind, var(--fill-b)); }
 .laps__mid { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; line-height: var(--leading-tight); text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .laps__run { animation: lap var(--time-slow) cubic-bezier(0.3, 0.1, 0.2, 1) calc(var(--n) * var(--time-quick) + var(--time-quick)) backwards; } }

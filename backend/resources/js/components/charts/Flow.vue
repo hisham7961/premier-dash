@@ -36,7 +36,7 @@ const near = ref(null);
 const id = `flow-${useId()}`;
 const isNarrow = computed(() => width.value < 620);
 const POST = 14;
-const flow = computed(() => flowOf(props.nodes, props.links, { height: props.height, pitch: isNarrow.value ? 50 : 44, gap: isNarrow.value ? 20 : 12 }));
+const flow = computed(() => flowOf(props.nodes, props.links, { height: props.height, pitch: isNarrow.value ? 50 : 44, gap: isNarrow.value ? 36 : 12 }));
 /** Where there is width for it, the names of the last column stand behind their posts and not over the bands. */
 const room = computed(() => (isNarrow.value ? 0 : Math.min(190, width.value * 0.17)));
 const step = computed(() => (width.value - POST - room.value) / Math.max(1, flow.value.columns - 1));
@@ -44,7 +44,7 @@ const step = computed(() => (width.value - POST - room.value) / Math.max(1, flow
 const places = computed(() => {
     const { nodes, columns } = flow.value;
     const cell = width.value / Math.max(1, columns);
-    const isFree = (node, side) => !nodes.some((other) => other.column === node.column + side && Math.abs(other.y - node.y) < 19);
+    const isFree = (node, side) => !nodes.some((other) => other.column === node.column + side && Math.abs(other.y - node.y) < 34);
 
     return new Map(nodes.map((node) => {
         const at = node.column * step.value;
@@ -135,9 +135,9 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 .is-narrow .flow__node.is-last span { inset-inline: auto 0; inline-size: max-content; min-inline-size: 0; max-inline-size: calc(var(--wide) + var(--space-2)); text-align: end; }
 /* What a finger finds is wider than what is drawn. */
 .is-narrow .flow__node::after { content: ''; position: absolute; inset: -4px -12px; }
-.is-narrow .flow__node b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--type-0); font-weight: 400; }
+.is-narrow .flow__node b { -webkit-line-clamp: 2; font-size: var(--type-0); font-weight: 400; }
 .is-narrow .flow__node small { display: none; }
-.is-narrow { margin-block-start: 28px; }
+.is-narrow { margin-block-start: var(--space-7); }
 .flow__say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-block-size: 24px; margin: 0; color: var(--text-2); }
 .flow__say strong { font-weight: var(--weight-name); color: var(--text); }
 .flow__say a { color: var(--text); font-size: var(--type-0); text-underline-offset: 4px; }

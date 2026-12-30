@@ -12,7 +12,7 @@
 import { computed, ref, useId } from 'vue';
 import { fillOf, hueAt, nameOf } from '../charts/looks.js';
 import { usePointer } from '../charts/pointer.js';
-import { reach, thinned } from '../charts/scale.js';
+import { asStep, reach, thinned } from '../charts/scale.js';
 import { useWidth } from '../charts/width.js';
 import { useSays } from '../marks/says.js';
 import { banded, levelled, ordered, piled } from './streams.js';
@@ -56,7 +56,7 @@ const said = computed(() => `${props.label}: ${props.steps.map((step, i) => `${s
     <div ref="host" class="streams__draw" :style="{ blockSize: `${height}px` }" tabindex="0" role="img" :aria-label="said" v-on="on">
       <svg class="fits" :width="width" :height="height" aria-hidden="true">
         <defs><linearGradient v-for="one in parts" :id="`${id}-${one.hue}`" :key="one.key" x1="0" y1="0" x2="0" y2="1"><stop offset="0" :style="{ stopColor: `var(--${one.hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `color-mix(in oklab, var(--${one.hue}-hue) 62%, var(--fill-b))` }" /></linearGradient></defs>
-        <g v-for="tick in scale.ticks" :key="tick"><line :x1="SIDE" :x2="width" :y1="y(tick)" :y2="y(tick)" class="streams__rule" /><text x="0" :y="y(tick) + 4" class="streams__sum">{{ short(tick) }}</text></g>
+        <g v-for="tick in scale.ticks" :key="tick"><line :x1="SIDE" :x2="width" :y1="y(tick)" :y2="y(tick)" class="streams__rule" /><text x="0" :y="y(tick) + 4" class="streams__sum">{{ asStep(short(tick)) }}</text></g>
         <rect v-for="gap in gaps" :key="`g${gap.i}`" :x="gap.x" :width="gap.w" :y="TOP" :height="height - TOP - FOOT" rx="8" fill="url(#hatch-plain)" class="streams__gap" />
         <g v-for="(one, k) in bands" :key="one.key" class="streams__one" :class="{ 'is-quiet': near !== null && near !== one.key }" :style="{ '--n': k }" @pointerenter="near = one.key" @pointerleave="near = null">
           <template v-for="piece in one.pieces" :key="piece.key"><path :d="piece.d" :fill="piece.isOpen ? fillOf('hatch', one.hue) : `url(#${id}-${one.hue})`" /><path :d="piece.line" class="streams__seam" /></template>

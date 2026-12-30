@@ -15,6 +15,7 @@ import { barOf, courseOf, stepsOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
 import { formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
+import { asStep } from '../charts/scale.js';
 
 const props = defineProps({
     items: { type: Array, required: true },
@@ -99,7 +100,7 @@ const bubble = computed(() => {
   <div ref="host" class="posts" :class="`hue-${hue}`" :style="{ '--pace': pace, '--foot-ink': footOf(hue) }">
     <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <g v-if="axis" class="posts__axis">
-        <g v-for="v in steps" :key="v"><line :x1="box.left" :x2="box.right" :y1="y(v)" :y2="y(v)" :class="{ floor: v === 0 }" /><text :x="0" :y="y(v) + 4">{{ short(v) }}</text></g>
+        <g v-for="v in steps" :key="v"><line :x1="box.left" :x2="box.right" :y1="y(v)" :y2="y(v)" :class="{ floor: v === 0 }" /><text :x="0" :y="y(v) + 4">{{ asStep(short(v)) }}</text></g>
       </g>
       <line v-if="bubble && bubble.v !== null && axis" class="posts__level" :x1="box.left" :x2="box.right" :y1="bubble.y" :y2="bubble.y" />
       <g v-for="post in posts" :key="post.key" class="post" :class="{ 'post--now': post.i === nowAt, 'post--near': post.i === near }" :style="{ '--i': post.i }">

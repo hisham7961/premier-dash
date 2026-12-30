@@ -10,7 +10,7 @@ import ChartFrame from './ChartFrame.vue';
 import Plot from './Plot.vue';
 import { REST, hueOf, toneOf } from './looks.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
-import { known, percent, reach, roundness, stretch, thickness } from './scale.js';
+import { down, known, percent, reach, roundness, stretch, thickness } from './scale.js';
 import { goesFrom } from '../../lib/motion.js';
 
 const props = defineProps({
@@ -52,6 +52,9 @@ const caps = computed(() => piles.value.map((pile) => ['value', 'under'].map((si
 const scale = computed(() => reach(piles.value.flatMap((pile) => pile.flatMap(({ value, to }) => (value === null ? [] : [to])))));
 const marks = computed(() => piles.value.map((pile) => pile.map((one) => ({ ...one, colour: colourOf(props.parts[one.order], one.order), mark: one.value === null || one.value === 0 && props.add ? null : stretch(one.from, one.to, scale.value, 2 / props.height) }))));
 
+/** Where a pile ends upwards: over it stands what nobody has a figure for, without a height of its own. */
+const topOf = (index) => down(Math.max(0, ...piles.value[index].map(({ to }) => to ?? 0)), scale.value);
+
 function read(index) {
     const step = props.steps[index];
     if (!step) return { name: '', lines: [] };
@@ -77,7 +80,8 @@ watch(() => marks.value.map((pile) => pile.map(({ mark }) => mark)), (now, was) 
         <template #default="{ found, width, asked }">
           <div class="piles" :class="[add ? 'is-added' : 'is-beside', { 'is-asked': asked }]" :style="{ '--round': `${roundness(steps.length * (add ? 1 : parts.length), width)}px`, '--thick': `${add ? thickness(steps.length, width) : Math.min(120, thickness(steps.length, width))}px` }">
             <span v-for="(pile, index) in marks" :key="index" class="pile" :class="{ 'is-part': steps[index].kind === 'part', 'is-found': index === found && asked }" :style="{ '--n': index }">
-              <span v-for="one in pile" :key="one.key" class="pile__place"><i v-if="one.mark" :data-at="`${index} ${one.order}`" class="mk" :class="[one.value < 0 ? 'mk--down is-foot' : 'mk--up', { 'is-ahead': one.isUnsure || steps[index].kind === 'part', 'is-cap': !add || caps[index].includes(one.order) }]" :style="{ insetBlockStart: percent(one.mark.at), blockSize: percent(one.mark.length), ...toneOf(one.colour) }" /></span>
+              <span v-for="one in pile" :key="one.key" class="pile__place"><i v-if="one.mark" :data-at="`${index} ${one.order}`" class="mk" :class="[one.value < 0 ? 'mk--down is-foot' : 'mk--up', { 'is-ahead': one.isUnsure || steps[index].kind === 'part', 'is-cap': !add || caps[index].includes(one.order) }]" :style="{ insetBlockStart: percent(one.mark.at), blockSize: percent(one.mark.length), ...toneOf(one.colour) }" /><i v-else-if="!add && one.value === null" class="mk is-none is-cap pile__gap" /></span>
+              <i v-if="add && pile.some(({ value }) => value === null)" class="mk is-none pile__open" :style="{ insetBlockEnd: percent(1 - topOf(index)) }" />
             </span>
           </div>
         </template>
@@ -94,11 +98,14 @@ watch(() => marks.value.map((pile) => pile.map(({ mark }) => mark)), (now, was) 
 .pile__place { position: relative; flex: 1; min-inline-size: 0; }
 .is-added .pile__place { position: static; flex: none; }
 .pile i { position: absolute; inset-inline: 0; border-radius: min(6px, var(--round)); }
+/* A part without a figure: its place is hatched where parts stand beside each other, and where they stand on each other a hatched edge lies over the pile. */
+.pile i.pile__gap { inset-block: 0; }
+.pile i.pile__open { block-size: 12px; }
 .pile i.is-cap { border-radius: var(--round) var(--round) min(6px, var(--round)) min(6px, var(--round)); }
 .pile i.is-foot.is-cap { border-radius: min(6px, var(--round)) min(6px, var(--round)) var(--round) var(--round); }
 /* A line of the ground between two parts of a pile. */
 .is-added i { border-block: 1.5px solid transparent; background-clip: padding-box; }
 /* In a pile every part keeps the hue it has in the key: the steps of light would make two hues of one. */
-.is-added i:not(.is-ahead, .is-cap) { background-image: linear-gradient(180deg, var(--b), var(--b)); }
-.is-added i.is-cap:not(.is-ahead, .is-foot) { background-image: linear-gradient(180deg, var(--a), var(--b) min(60%, 26px)); }
+.is-added i:not(.is-ahead, .is-cap, .is-none) { background-image: linear-gradient(180deg, var(--b), var(--b)); }
+.is-added i.is-cap:not(.is-ahead, .is-foot, .is-none) { background-image: linear-gradient(180deg, var(--a), var(--b) min(60%, 26px)); }
 </style>
