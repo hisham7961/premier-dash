@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 791 | 301 |
+| Ruled paper (`paper`) | 190 | 792 | 302 |
 | A flow in bands (`flow`) | 39 | 364 | 125 |
 | A heading that states the finding (`finding`) | 58 | 113 | 63 |
-| Any of the three | 287 | 985 of 3427 | 398 |
+| Any of the three | 287 | 986 of 3427 | 399 |
 
 ## Where mending reaches furthest
 
@@ -17,7 +17,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (166 lines)
-- paper, `components/layout/LeadArea.vue:143`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (103 lines)
+- paper, `components/layout/LeadArea.vue:143`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (104 lines)
 - paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (95 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (62 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (47 lines)
@@ -342,7 +342,7 @@ Built of the new parts, and not finished:
 
 And 30 that wait for their redesign.
 
-## Legal and compliance (260 of 799 lines)
+## Legal and compliance (261 of 799 lines)
 
 Built of the new parts, and not finished:
 
@@ -409,6 +409,7 @@ Built of the new parts, and not finished:
 - `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.guardrails`: paper ×1; first components/legal/guardrails/WaitingList.vue:78
 - `web:legal.correspondence`: paper ×1; first components/legal/letters/MailboxPanel.vue:84
+- `web:legal.products`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.filings`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.overview`: paper ×1; first components/layout/LeadArea.vue:143
 - `panel:ChangesPanel`: finding ×1, paper ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
