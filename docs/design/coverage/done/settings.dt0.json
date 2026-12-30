@@ -375,6 +375,29 @@
       "part:odoo/InvoiceLines": "One line among the runs and checks: settled, or how many invoices still want their lines"
     }
   },
+  "web:admin.thresholds": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "When does stock count as low, for what, and what holds everywhere else?",
+      "leads": "The order the thresholds are asked in, from one product to every company, with how many stand on each level",
+      "why": "Two of three pieces only explained. Now the piece beside the order says in two figures what holds where nothing narrower is set, or on lime that such a product is not monitored; a level that is pressed is the one listed, and the explanation went behind the mark in the head"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:access/WhoIsAsked": {
+        "words": "Five levels widening from a product to every company, whole where a threshold stands and hatched where none does",
+        "looked": "dt0: seen empty and with four thresholds; pressed Company and saw its two listed"
+      },
+      "dialog:app.edit@ThresholdsPage": {
+        "words": "What the threshold is for, its two figures, and folded its priority and whether it is used",
+        "looked": "dt0: opened on a product at ar dark 390"
+      }
+    }
+  },
   "web:admin.users": {
     "rethought": {
       "by": "dt0",

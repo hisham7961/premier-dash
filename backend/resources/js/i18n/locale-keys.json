@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35632,
-    "web_count": 32821,
+    "count": 35635,
+    "web_count": 32824,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -2469,6 +2469,8 @@
         "admin.thresholds.chooseCompany",
         "admin.thresholds.company",
         "admin.thresholds.create",
+        "admin.thresholds.daysSay",
+        "admin.thresholds.elsewhere",
         "admin.thresholds.expiryDays",
         "admin.thresholds.expirySays",
         "admin.thresholds.hint",
@@ -2494,6 +2496,7 @@
         "admin.thresholds.supplier",
         "admin.thresholds.target",
         "admin.thresholds.title",
+        "admin.thresholds.unmonitored",
         "admin.thresholds.value",
         "admin.thresholds.whatItSays",
         "admin.title",

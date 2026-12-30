@@ -15980,6 +15980,9 @@ export default {
             none: 'Neither',
         },
         thresholds: {
+            elsewhere: 'Where nothing narrower is set',
+            unmonitored: 'A product that none of these reaches is not monitored.',
+            daysSay: 'days before it expires a batch is told of.',
             expirySays: 'So long before it expires a batch is told of.',
             lowSays: 'Fewer than this in stock counts as low.',
             whatItSays: 'What a threshold says',
