@@ -67,5 +67,15 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - Ways are a grid only where two or more were worked out. Not seen: a paper with two worked-out ways, one with something lacking (held by the page test), the dialogs of the parts in a picture.
 - Weak: beside the long list of parts while writing, the lower half of the lead is empty.
 - Meant to be gone: the columns of the list and of the conditions, the tabs of the state, the page's lines for an older version and for one out of date (both in `PaperStanding`), the files at the head of the versions (now `PaperTake` in the row of acts), the versions (folded).
-- **Next: `analyses`, `analysis`, then `guard`, `guardian`.** The proofs named above are still to be worked through.
+- **Next: `analyses`, then `guard`, `guardian`.** The proofs named above are still to be worked through.
 - RUN 52767277251 holds `papers` and `paper`; its words are still to be read. The corners of the sheets and the mark of a condition got their tokens after the last picture: look at both once.
+
+## Analyses
+
+- `analysis` stands (`/strategy/analyses/1` SWOT, `/2` PESTLE with nothing written): `PointField` hangs the points on one stem, weight as size and branch; `PointsWait` on lime (the first suggestion, else the figures to look into, else what is lacking); `PointBody` reads one point beside the stem, under its own words in a hand. The kinds of figures lead with `ScatterPlot`, or with `LaidAmounts` (sums from nought, a ceiling); their lines open in `PointRows`. `lib/strategy/analyses.js` holds what the list will want as well (`firstAnalysis`).
+- The invented world has only the two. In `pd_ds2` 3 to 7 were added by the API (forces, bcg, positioning, scenarios, capital) and suggestions looked for on 1; a new seed takes them away.
+- **The server fails on every growth-share analysis of a company with sales**: `AnalysisDrawn.php:155` reads a `ResultRow` as an array (500, also on opening it). PHP was not touched. The page was seen for this kind only through the test's fixture.
+- Not seen in a picture: PESTLE, positioning, the dialogs `openTitle` and `changeTitle`, a closed analysis, the failing and coming states, `shift.mjs`, `marks.mjs`.
+- Meant to be gone: the counts beside the places, `StatusChip` of the kind (it stands under the way back), the columns amount/cash/approved of the options (said at their bars), the sections of suggestions and kept points.
+- Idea for `analyses`: the kinds as shapes (stem, map, sums) that begin one at a press, the analyses with the one that wants a hand on lime (`firstAnalysis`), kind and state in the bar.
+- `analysis` was not handed over: it goes with the next specification.

@@ -1023,6 +1023,19 @@
       "on": "2026-12-30"
     }
   },
+  "web:strategy.analysis": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What do we have and lack here, what weighs most, and what was found that nobody decided on?",
+      "leads": "The points on one stem, larger where they weigh more; the first suggestion of the figures on lime",
+      "why": "Places and points were a list with acts in each row; they became one drawing, one point is read beside it, and suggestions moved to where they are decided"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "web:strategy.capitalOption": {
     "rethought": {
       "by": "ds2",
