@@ -1004,7 +1004,6 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:charts/ChartFrame` | part | components/charts/ChartFrame.vue, on 61 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:charts/Columns` | part | components/charts/Columns.vue, on 11 pages |  |
 | rs··j | `part:charts/Course` | part | components/charts/Course.vue, on 33 pages |  |
-| rs··· | `part:charts/DayThreads` | part | components/charts/DayThreads.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:charts/Dots` | part | components/charts/Dots.vue, on 3 pages |  |
 | rs··j | `part:charts/Flow` | part | components/charts/Flow.vue, not reached: it is no part of a page |  |
 | rs··j | `part:charts/FrameActs` | part | components/charts/FrameActs.vue, on 61 pages |  |
@@ -1131,6 +1130,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:marks/Bubbles` | part | components/marks/Bubbles.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:marks/Capsules` | part | components/marks/Capsules.vue, not reached: it is no part of a page |  |
 | rs··j | `part:marks/Climb` | part | components/marks/Climb.vue, not reached: it is no part of a page |  |
+| rs··· | `part:marks/DayThreads` | part | components/marks/DayThreads.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:marks/Dial` | part | components/marks/Dial.vue, on 4 pages |  |
 | rs·kj | `part:marks/DoorMark` | part | components/marks/DoorMark.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:marks/Hundred` | part | components/marks/Hundred.vue, on 20 pages |  |
