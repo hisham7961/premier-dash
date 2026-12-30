@@ -1,5 +1,5 @@
-/// One brief as this reader may read it: when it was written and who took it on, what it came to, and its
-/// points. Told, nothing changed, not known and not open to them are four answers, and none of them is
+/// One brief as this reader may read it: what leads it, the brief nobody has taken on, its points part by part, and
+/// what stands behind it. Told, nothing changed, not known and not open to them are four answers, and none of them is
 /// drawn as another.
 library;
 
@@ -8,218 +8,362 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
-import '../../../widgets/primitives.dart';
-import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
-import '../guard/guard_words.dart' as guard show say, signalOfSource;
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show ProseText, isolated;
+import '../../legal/act_sheet.dart' show Acts, RefusalNote, formatsOf;
+import '../../legal/compliance_pieces.dart' show settledOn;
+import '../guard/guard_words.dart' as guard show say;
 import '../parts/said.dart';
-import '../parts/words.dart' show PartsBelow;
+import '../parts/words.dart' show beside;
+import 'brief_head.dart';
+import 'brief_points.dart';
 import 'brief_work.dart';
 import 'office_parts.dart';
 
-class BriefHead extends StatefulWidget {
-  const BriefHead(this.brief, {super.key, required this.desk, this.isOnItsOwn = true});
+/// A brief on a page of its own.
+class BriefWhole extends StatefulWidget {
+  const BriefWhole(this.brief, {super.key, required this.desk});
 
   final Json brief;
   final OfficeDesk desk;
 
-  /// It stands on its own page, and not on the page of the day, which leads there.
-  final bool isOnItsOwn;
-
   @override
-  State<BriefHead> createState() => _BriefHeadState();
+  State<BriefWhole> createState() => _BriefWholeState();
 }
 
-class _BriefHeadState extends State<BriefHead> {
-  /// The brief put into words by a model. They are read here and kept nowhere.
-  Json? _words;
-
-  @override
-  void didUpdateWidget(BriefHead old) {
-    super.didUpdateWidget(old);
-    if (old.brief['id'] != widget.brief['id']) _words = null;
-  }
+class _BriefWholeState extends State<BriefWhole> {
+  String? _gravity;
 
   @override
   Widget build(BuildContext context) {
     final (brief, desk) = (widget.brief, widget.desk);
-    final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final marks = mapOf(brief['marks']);
-    final acts = [
-      if (!isTaken(brief)) takeOnAct(context, brief['id'], desk),
-      if (desk.mayPrepare) followUpAct(context, brief, desk),
-      if (desk.mayWord) _putIntoWords(context),
-      if (desk.mayTakeAlong) ...fileActs(context, brief, desk),
-    ];
+    // What is grave and with nobody waits for somebody. A brief of an ordinary day is taken on by the way.
+    final asks =
+        !isTaken(brief) &&
+        (brief['severity'] != null || pointsIn(brief).any(isGrave) || brief['kind'] == 'event');
+    Widget lead([Cuts? grip]) => BriefHead(
+      brief,
+      desk: desk,
+      isAskedBelow: asks,
+      grip: grip,
+      gravity: _gravity,
+      onGravity: (gravity) => setState(() => _gravity = gravity),
+    );
+    Widget waits([Cuts? grip]) => _TakesOn(brief, desk: desk, grip: grip);
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Semantics(
-            header: true,
-            child: ProseText(sentence(context, brief['title']) ?? '', style: theme.titleLarge),
-          ),
-          if (sentence(context, brief['came_to']) case final came?)
-            ProseText(came, style: theme.titleMedium),
-          if (brief['severity'] case final String severity)
-            Align(alignment: AlignmentDirectional.centerStart, child: SeverityChip(severity)),
-          ProseText(
-            strings.isArabic
-                ? _about(context, brief).join('، ')
-                : _about(context, brief).join(', '),
-            style: theme.bodySmall,
-          ),
-          ProseText(takenBy(context, marks), style: theme.bodySmall),
-          if (brief['later_edition'] case final later?)
-            NoteBox(
-              tone: Urgency.warning,
-              lines: [say(context, 'brief.later')],
-              action: switch (desk.tap(context, _addressOf(later, desk))) {
-                final open? => LinkLine(say(context, 'brief.openLater'), open),
-                null => null,
-              },
+    return Sides([
+      if (brief['later_edition'] case final later?)
+        StateLine(
+          [Caution(title: say(context, 'brief.later'))],
+          act: switch (desk.tap(
+            context,
+            '/strategy/briefings/$later?entity=${desk.subject.company['id']}',
+          )) {
+            final open? => RoundAct(
+              Signs.goOn,
+              says: say(context, 'brief.openLater'),
+              onPressed: open,
             ),
-          if (!widget.isOnItsOwn)
-            if (desk.tap(context, brief['link'] as String?) case final open?)
-              LinkLine(say(context, 'brief.toPage'), open),
-          if (acts.isNotEmpty)
-            ActBar(
-              first: acts.first,
-              others: acts.sublist(1),
-              firm: brief['kind'] == 'event' && !isTaken(brief),
+            null => null,
+          },
+        ),
+      if (!asks)
+        lead()
+      else if (Gripping.isFor(context))
+        Gripping(above: lead, below: waits, share: 0.57)
+      else ...[
+        lead(),
+        waits(),
+      ],
+      ...BriefBody(brief, desk: desk, gravity: _gravity).pieces(context),
+    ]);
+  }
+}
+
+/// Nobody has taken it on: the gravest of its points, and the press that ends the asking for everybody.
+class _TakesOn extends StatefulWidget {
+  const _TakesOn(this.brief, {required this.desk, required this.grip});
+
+  final Json brief;
+  final OfficeDesk desk;
+  final Cuts? grip;
+
+  @override
+  State<_TakesOn> createState() => _TakesOnState();
+}
+
+class _TakesOnState extends State<_TakesOn> with Acts {
+  Future<void> _take() => act(() async {
+    final said = await takeOnAct(context, widget.brief['id'], widget.desk).press!(context);
+    if (mounted) await settledOn(context, said is String ? said : null);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final points = pointsIn(widget.brief);
+    // The one point of a brief leads the page itself.
+    final first = points.length < 2 ? null : byGravity(points).firstOrNull;
+    final open = first == null ? null : widget.desk.tap(context, first['link'] as String?);
+
+    return Tile(
+      rank: Rank.signal,
+      grip: widget.grip,
+      padding: Tile.room.copyWith(top: widget.grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(
+              widget.grip,
+              child: Text(say(context, 'acts.notTaken'), style: context.type.labelLarge),
             ),
-          if (_words case final words?) ...[
-            Directionality(
-              textDirection: words['language'] == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-              child: ProseText('${words['text']}'),
+            const SizedBox(height: Space.three),
+            LargeSentence(
+              first == null
+                  ? say(context, 'briefing.graveNote')
+                  : sentence(context, first['said']) ?? '',
+              style: first == null ? context.type.bodyMedium : context.type.headlineSmall,
             ),
-            ProseText(
-              say(context, 'acts.wordsBy', {'at': at(context, words['written_at'])}),
-              style: theme.bodySmall,
+            const SizedBox(height: Space.four),
+            Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [
+                Act(
+                  say(context, 'acts.acknowledge'),
+                  kind: ActKind.main,
+                  isUnderWay: busy,
+                  onPressed: _take,
+                ),
+                if (open != null)
+                  Act(Strings.of(context)('kit.open'), kind: ActKind.plain, onPressed: open),
+              ],
             ),
+            RefusalNote(refusals),
           ],
-        ],
+        ),
       ),
     );
   }
-
-  static String _addressOf(Object? brief, OfficeDesk desk) =>
-      '/strategy/briefings/$brief?entity=${desk.subject.company['id']}';
-
-  static List<String> _about(BuildContext context, Json brief) => [
-    say(context, 'brief.written', {'at': at(context, brief['made_at'])}),
-    say(context, 'brief.because.${brief['because']}'),
-    say(context, 'brief.edition', {'n': countOf(context, brief['edition'])}),
-  ];
-
-  PageAct _putIntoWords(BuildContext context) => PageAct.taking(say(context, 'acts.words'), (
-    page,
-  ) async {
-    final brief = widget.brief['id'];
-    final words = await widget.desk.repository.words(brief, Strings.of(page).locale.languageCode);
-    // Another brief can stand here by now, and these words are not about it.
-    if (mounted && widget.brief['id'] == brief) setState(() => _words = words);
-
-    return null;
-  });
 }
 
 class BriefBody extends StatelessWidget {
-  const BriefBody(this.brief, {super.key, required this.desk});
+  const BriefBody(this.brief, {super.key, required this.desk, this.gravity});
 
   final Json brief;
   final OfficeDesk desk;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    final sections = rowsOf(brief['sections']);
-    // Points can be left out because there are too many. What says so is told, too.
-    bool isTold(Json one) =>
-        one['state'] == 'told' && (rowsOf(one['facts']).isNotEmpty || howMany(one['more']) > 0);
-    // A part none of whose points is open to them told something, and not that nothing happened.
-    bool isClosed(Json one) =>
-        one['state'] == 'withheld' ||
-        one['state'] == 'told' && !isTold(one) && one['some_are_withheld'] == true;
-    final lines = rowsOf(brief['lines']);
-    final sources = rowsOf(mapOf(brief['rests_on'])['sources']);
-    final rest = [
-      (
-        'nothingChanged',
-        [
-          for (final one in sections)
-            if (one['state'] == 'nothing_changed') one,
-        ],
-      ),
-      ('withheld', sections.where(isClosed).toList()),
-    ];
+  /// Only the points as grave as this.
+  final String? gravity;
 
-    return PartsBelow([
-      for (final one in sections.where(isTold))
-        RowsCard(
-          key: ValueKey('${one['section']}'),
-          title: sentence(context, one['title']) ?? '',
-          rows: pointsOf(context, brief, rowsOf(one['facts']), desk),
-          most: 5,
-          foot: [
-            if (howMany(one['more']) case final more when more > 0)
-              ProseText(sayMany(context, 'brief.morePoints', more), style: theme.bodySmall),
-            if (one['some_are_withheld'] == true) const RegionNotes(isWithheld: true),
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: pieces(context),
+  );
+
+  /// Points can be left out because there are too many. What says so is told, too.
+  static bool _isTold(Json one) =>
+      one['state'] == 'told' && (rowsOf(one['facts']).isNotEmpty || howMany(one['more']) > 0);
+
+  /// A part none of whose points is open to them told something, and not that nothing happened.
+  static bool _isClosed(Json one) =>
+      one['state'] == 'withheld' ||
+      one['state'] == 'told' && !_isTold(one) && one['some_are_withheld'] == true;
+
+  /// Each a piece of the page: what is told, the figures where something graver leads, and what stands behind it.
+  List<Widget> pieces(BuildContext context) {
+    final sections = rowsOf(brief['sections']);
+    final lead = leadOf(brief);
+    // What the piece that leads tells whole is not told once more.
+    bool isAbove(Json fact) => switch (lead) {
+      BriefLead.one => true,
+      BriefLead.figures => mapOrNull(mapOrNull(fact['figure'])?['metric']) != null,
+      _ => false,
+    };
+    final hasFigures = lead == BriefLead.weighed && figuresOf(context, brief).isNotEmpty;
+    bool isBeside(Json fact) =>
+        isAbove(fact) || hasFigures && mapOrNull(mapOrNull(fact['figure'])?['metric']) != null;
+    final told = [
+      for (final one in sections.where(_isTold))
+        (
+          one,
+          [
+            for (final fact in rowsOf(one['facts']))
+              if (!isBeside(fact)) fact,
           ],
         ),
-      NotKnownNote(mapOf(brief['not_known'])),
-      if (rest.any((one) => one.$2.isNotEmpty))
-        SectionCard(
-          child: Column(
+    ].where((one) => one.$2.isNotEmpty || _notes(context, one.$1).isNotEmpty).toList();
+    final drawn = switch (figuresOf(context, brief).firstOrNull) {
+      final first? => lineOfFigure(brief, first.id)?.$1['id'],
+      null => null,
+    };
+    final lines = [
+      for (final line in rowsOf(brief['lines']))
+        if (line['id'] != drawn) line,
+    ];
+
+    return [
+      if (gravity case final chosen?)
+        _weighed(context, chosen)
+      else if (told.length == 1)
+        RowPanel(
+          title: sentence(context, told.single.$1['title']) ?? '',
+          children: _points(context, told.single),
+        )
+      else if (told.isNotEmpty)
+        RowPanel(
+          title: Strings.of(context)('strategy.phone.brief.parts'),
+          children: [for (final one in told) _part(context, one)],
+        ),
+      if (hasFigures) Aside(Tile(child: BriefFigures(brief, desk: desk))),
+      if (lines.isNotEmpty)
+        Aside(
+          Tile(
+            title: say(context, 'brief.lines'),
+            about: say(context, 'brief.linesNote'),
+            child: LinesOverTime(lines),
+          ),
+        ),
+      Aside(_behind(context, sections)),
+    ];
+  }
+
+  List<Widget> _points(BuildContext context, (Json, List<Json>) one) => [
+    ShortList([for (final fact in one.$2) BriefPoint(fact, brief: brief, desk: desk)]),
+    ..._notes(context, one.$1),
+  ];
+
+  List<Widget> _notes(BuildContext context, Json section) => [
+    if (howMany(section['more']) case final more when more > 0)
+      ProseText(sayMany(context, 'brief.morePoints', more), style: context.type.bodySmall),
+    if (section['some_are_withheld'] == true) const RegionNotes(isWithheld: true),
+  ];
+
+  Widget _part(BuildContext context, (Json, List<Json>) one) {
+    final (section, facts) = one;
+    final more = howMany(section['more']);
+    final name = sentence(context, section['title']) ?? '';
+    final count = countOf(context, facts.length + more);
+    final closed = section['some_are_withheld'] == true
+        ? Strings.of(context)('strategy.parts.region.withheld')
+        : null;
+
+    // Where none of its points is here, there is nothing to open: why stands under its name.
+    return facts.isEmpty
+        ? EntryRow(
+            name: name,
+            about: [if (more > 0) sayMany(context, 'brief.morePoints', more), ?closed].join(' '),
+            figureText: count,
+          )
+        : FoldRow(
+            name: name,
+            about: closed,
+            figureText: count,
+            beneath: PointLights(facts),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ShortList([for (final fact in facts) BriefPoint(fact, brief: brief, desk: desk)]),
+                if (more > 0)
+                  ProseText(
+                    sayMany(context, 'brief.morePoints', more),
+                    style: context.type.bodySmall,
+                  ),
+              ],
+            ),
+          );
+  }
+
+  Widget _weighed(BuildContext context, String chosen) => RowPanel(
+    title: gravitySaid(Strings.of(context), chosen),
+    children: [
+      ShortList(first: 8, [
+        for (final section in rowsOf(brief['sections']))
+          for (final fact in rowsOf(section['facts']))
+            if (gravityOf(fact) == chosen)
+              BriefPoint(fact, brief: brief, desk: desk, of: sentence(context, section['title'])),
+      ]),
+    ],
+  );
+
+  /// What it could not say, what it looked at in vain, what is not open to this reader, and out of what it was written.
+  Widget _behind(BuildContext context, List<Json> sections) {
+    final formats = formatsOf(context);
+    final notKnown = mapOf(brief['not_known']);
+    final unknown = unknownIn(notKnown) + (notKnown['lines_failed'] == true ? 1 : 0);
+    final sources = rowsOf(mapOf(brief['rests_on'])['sources']);
+    String names(Iterable<Json> of) =>
+        formats.list([for (final one in of) ?sentence(context, one['title'])]);
+    final still = sections.where((one) => one['state'] == 'nothing_changed');
+    final closed = sections.where(_isClosed);
+
+    return RowPanel(
+      title: Strings.of(context)('strategy.phone.brief.behind'),
+      children: [
+        if (unknown > 0)
+          FoldRow(
+            name: say(context, 'brief.notKnown'),
+            about: say(context, 'brief.notMeans'),
+            figureText: countOf(context, unknown),
+            lead: const PointLight(null),
+            within: (_) => NotKnownNote(notKnown, isPlain: true, isNamed: false),
+          ),
+        if (closed.isNotEmpty)
+          EntryRow(
+            name: say(context, 'brief.withheld'),
+            about: names(closed),
+            lead: Icon(Signs.lock, size: 16, color: context.shades.text3),
+          ),
+        if (still.isNotEmpty)
+          EntryRow(
+            name: say(context, 'brief.nothingChanged'),
+            about: names(still),
+            lead: PointLight(context.hues.teal),
+          ),
+        FoldRow(
+          name: say(context, 'brief.madeFrom'),
+          about: say(context, 'brief.written', {'at': at(context, brief['made_at'])}),
+          lead: Icon(Signs.layers, size: 16, color: context.shades.text3),
+          within: (context) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
             children: [
-              for (final (key, own) in rest)
-                if (own.isNotEmpty)
-                  SaidLines([
-                    for (final one in own) one['title'],
-                  ], title: say(context, 'brief.$key')),
+              SaidLines([
+                beside(Strings.of(context), [
+                  say(context, 'brief.because.${brief['because']}'),
+                  say(context, 'brief.edition', {'n': countOf(context, brief['edition'])}),
+                ]),
+                if (leadOf(brief) != BriefLead.words) sentence(context, brief['came_to']),
+                if (sources.isEmpty) say(context, 'brief.noSources'),
+              ], isQuiet: true),
+              for (final one in sources) _source(context, one),
             ],
           ),
         ),
-      if (lines.isNotEmpty)
-        SectionCard(
-          title: say(context, 'brief.lines'),
-          subtitle: say(context, 'brief.linesNote'),
-          child: LinesOverTime(lines),
-        ),
-      Card(
-        child: Folded(
-          title: say(context, 'brief.madeFrom'),
-          flush: true,
-          children: [
-            if (sources.isEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                child: ProseText(say(context, 'brief.noSources')),
-              ),
-            for (final one in sources) ...[const Divider(), _source(context, one)],
-          ],
-        ),
-      ),
-      if (brief['withheld'] == true)
-        ProseText(say(context, 'brief.somethingWithheld'), style: theme.bodySmall),
-    ]);
+        if (brief['withheld'] == true)
+          ProseText(say(context, 'brief.somethingWithheld'), style: context.type.bodySmall),
+      ],
+    );
   }
 
-  static Widget _source(BuildContext context, Json one) => RowTile(
-    title: _opening(sentence(context, one['name'])),
-    chips: [
-      StateChip(_opening(sentence(context, one['state_said'])), guard.signalOfSource(one['state'])),
-    ],
-    lines: [
+  static Widget _source(BuildContext context, Json one) => EntryRow(
+    name: _opening(sentence(context, one['name'])),
+    about: beside(Strings.of(context), [
+      _opening(sentence(context, one['state_said'])),
       '${guard.say(context, 'guardians.read')}: '
           '${isolated(moment(context, one['last_read']) ?? guard.say(context, 'guardians.neverRead'))}',
-    ],
+    ]),
+    lead: PointLight(_hueOfSource(one['state'], context.hues)),
   );
+
+  static HueStep? _hueOfSource(Object? state, Spectrum hues) => switch (state) {
+    'read' => hues.teal,
+    'arriving' => hues.sky,
+    'stale' || 'never' => hues.amber,
+    'failed' => hues.coral,
+    _ => null,
+  };
 
   /// The server's words for a source stand inside sentences too, so they begin small. Here they begin a row.
   static String _opening(String? words) =>
