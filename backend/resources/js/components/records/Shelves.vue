@@ -5,7 +5,7 @@
  *
  *     <Shelves v-model="warehouse" :label="…" :places="[{ key, name, held }]" :each="(n) => 'one box is n lines'" hue="amber" />
  *
- * `held` is the server's own count of the lines of that place. Where there are more than fit one box stands for several, and `each` says so.
+ * A place may bring its `hue`, and then the rows under the drawing tell it by the same one. `held` is the server's own count of the lines of that place. Where there are more than fit one box stands for several, and `each` says so.
  */
 import { computed, ref } from 'vue';
 import FigureText from '../ui/FigureText.vue';
@@ -30,7 +30,7 @@ const away = (one) => (near.value ?? chosen.value) !== null && (near.value ?? ch
 <template>
   <div class="shelves" :class="`hue-${hue}`">
     <ul class="shelves__all" :aria-label="label">
-      <li v-for="(one, n) in boards" :key="one.key" :class="{ 'is-quiet': away(one) }" :style="{ '--n': n, '--cols': cols }" @pointerenter="near = one.key" @pointerleave="near = null">
+      <li v-for="(one, n) in boards" :key="one.key" :class="[one.hue ? `hue-${one.hue}` : null, { 'is-quiet': away(one) }]" :style="{ '--n': n, '--cols': cols }" @pointerenter="near = one.key" @pointerleave="near = null">
         <button type="button" class="shelves__way" :aria-pressed="chosen === one.key" @click="chosen = chosen === one.key ? null : one.key">
           <span class="shelves__name"><bdi>{{ one.name }}</bdi></span>
           <strong class="shelves__held"><FigureText :value="one.held" kind="count" /></strong>

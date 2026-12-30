@@ -13,9 +13,11 @@ import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MoneyText from '../../../components/MoneyText.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import OneLine from '../../../components/workforce/shared/OneLine.vue';
 import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import TablePager from '../../../components/TablePager.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
@@ -41,11 +43,14 @@ const everything = computed(() => list.rows.value.filter((one) => one.id !== wai
 const isLast = computed(() => everything.value.length === 0 && !list.isNarrowed.value && (list.meta.value?.last_page ?? 1) === 1);
 
 /** The one that ends first is asked first, on the signal; the others stand under it as rows of their own. */
-const first = computed(() => waits.value.slice(0, 1).map((one) => {
+const inTurn = computed(() => waits.value.slice(0, 5).map((one) => {
     const row = asRow(one, t, locale.value);
 
     return { key: row.id, kind: row.kind ?? word('mine'), title: inLocale(row, 'title', locale.value), note: row.by && `${t('workforce.gov.approval.who')}: ${inLocale(row.by, 'name', locale.value)}`, when: row.expires_at && t('workforce.parts.approval.until', { when: formatDateTime(row.expires_at, locale.value) }), to: one.answered_here ? `/workforce/approvals/${row.id}` : row.to, row };
 }));
+const first = computed(() => inTurn.value.slice(0, 1));
+/** Whoever has answered the first goes on with these; the list under them begins with the newest. */
+const after = computed(() => inTurn.value.slice(1));
 /** What a row says of a request, said of the first one as well. */
 const known = ({ on_behalf_of: behalf, asked_at: asked, risk }) => [
     behalf && t('workforce.parts.approval.behalf', { name: asWritten(behalf) }),
@@ -61,7 +66,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
 <template>
   <WorkforcePage :title="t('workforce.gov.pages.approvals')" :subtitle="word('subtitle')">
     <WorkforceRegion :title="word('mine')" plain quiet :resource="mine" :rows="3">
-      <Gripping v-if="waits.length > 1" form="step">
+      <Gripping v-if="waits.length > 1" form="step" stacked>
         <template #lead="{ grips }"><WaitingByCenter :waits="waits" :total="mine.data.value.meta.total" :grips="grips" /></template>
         <template #beside="{ grips }">
           <NeedsYou :title="word('mine')" :items="first" :nothing="word('mineNone')" :grips="grips">
@@ -72,6 +77,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
             <template #acts="{ item }"><UiButton v-if="item.to" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
           </NeedsYou>
         </template>
+        <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
       </Gripping>
       <template v-else>
         <NeedsYou :title="word('mine')" :items="first" :nothing="word('mineNone')">
@@ -103,5 +109,5 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
 <style scoped>
 .first__amount, .first__known { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .first__amount { font-size: var(--type-5); font-weight: 300; line-height: var(--leading-tight); }
-.none { padding-inline: 0; background: none; }
+.none { background: none; }
 </style>

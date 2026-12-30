@@ -10,6 +10,7 @@ import { computed, onMounted, ref } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import FactList from '../../components/legal/FactList.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -108,7 +109,8 @@ const facts = computed(() => {
       <template v-if="list.data.value" #actions><UiButton size="sm" variant="ghost" icon="sync" :loading="list.isLoading.value" @click="list.load()">{{ t('app.refresh') }}</UiButton></template>
     </PageHeader>
 
-    <ResourceState :resource="list" :rows="6">
+    <ResourceState :resource="list">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :wide="8" :rows="[230, 110]" @retry="again" /></template>
       <Gripping form="step" :wide="8" :rows="[340]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="t('filesAside.scanner')" :wide="12" :grips="grips">

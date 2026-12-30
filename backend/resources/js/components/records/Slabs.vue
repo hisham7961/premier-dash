@@ -6,7 +6,8 @@
  *     <Slabs v-model="receipt" :label="…" :parts="[{ key, name, held, hue, at: 'done' }]" picks />
  *
  * `at` is the texture: `done` is solid, `part` is hatched over its hue, `none` is an outline, because it has not happened. A part that holds
- * nothing keeps its name and its nought and takes no width. The contract is that of `Horizon`.
+ * nothing keeps its name and its nought and takes no width. `part: { held, name, hue }` is how many of them have something else in common,
+ * as a line under the slab: of those that arrived, the ones without a bill. The contract is that of `Horizon`.
  */
 import { computed } from 'vue';
 import FigureText from '../ui/FigureText.vue';
@@ -27,6 +28,8 @@ const pick = (one) => { chosen.value = chosen.value === one.key ? null : one.key
       <component :is="picks ? 'button' : 'div'" :type="picks ? 'button' : null" class="slabs__way" :class="[`is-${one.at}`, { 'is-lit': chosen === one.key }]" :aria-pressed="picks ? chosen === one.key : null" @click="picks ? pick(one) : null">
         <span class="slabs__block"><strong><FigureText :value="one.held" kind="count" /></strong></span>
         <span class="slabs__name">{{ one.name }}</span>
+        <span v-if="one.part?.held > 0" class="slabs__part" :class="`hue-${one.part.hue}`"><i aria-hidden="true"><b :style="{ inlineSize: `${Math.min(100, (one.part.held / one.held) * 100)}%` }" /></i><span>{{ one.part.name }} <strong><FigureText :value="one.part.held" kind="count" /></strong></span></span>
+        <span v-else-if="drawn.some(({ part }) => part?.held > 0)" class="slabs__part slabs__part--none" aria-hidden="true"><i /><span>&nbsp;</span></span>
       </component>
     </li>
   </ul>
@@ -47,6 +50,11 @@ button.slabs__way { cursor: pointer; }
 .is-lit .slabs__block { background: var(--now); }
 .is-lit .slabs__block strong { color: var(--on-now); }
 .slabs__name { flex: none; padding: var(--space-2) var(--space-1) var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); color: var(--text-2); }
+.slabs__part { display: grid; flex: none; gap: var(--space-1); padding: 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
+.slabs__part i { display: block; block-size: 6px; border-radius: var(--corner-pill); background: var(--line); }
+.slabs__part b { display: block; block-size: 100%; border-radius: inherit; background: var(--hue); }
+.slabs__part--none { visibility: hidden; }
+.slabs__part strong { color: var(--text); font-weight: var(--weight-name); }
 .is-lit .slabs__name { color: var(--text); font-weight: var(--weight-name); }
 .slabs--chosen .slabs__way:not(.is-lit, :hover) .slabs__block { opacity: 0.5; }
 @media (hover: hover) { button.slabs__way:hover .slabs__name { color: var(--text); text-decoration: underline; text-underline-offset: 4px; } }

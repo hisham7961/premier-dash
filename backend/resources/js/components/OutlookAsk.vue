@@ -1,6 +1,5 @@
 <script setup>
 /* The question of the forecasts: which figure, in periods of what size, how far, and by which way. It asks nothing itself. */
-import FilterBar from './legal/FilterBar.vue';
 import UiField from './UiField.vue';
 import UiSelect from './UiSelect.vue';
 import { useI18n } from '../i18n/index.js';
@@ -11,7 +10,8 @@ const { t } = useI18n();
 </script>
 
 <template>
-    <FilterBar class="ask">
+    <!-- Four choices make the whole question, so all of them stand open beside the answer they change. -->
+    <div class="ask" role="group" :aria-label="t('outlook.ask')">
         <UiField :label="t('outlook.figure')" for-id="outlook-metric">
             <UiSelect id="outlook-metric" v-model="question.metric" :options="metricOptions" />
         </UiField>
@@ -24,11 +24,10 @@ const { t } = useI18n();
         <UiField :label="t('outlook.method')" for-id="outlook-method">
             <UiSelect id="outlook-method" v-model="question.method" :options="methodOptions" />
         </UiField>
-    </FilterBar>
+    </div>
 </template>
 
 <style scoped>
-.ask { flex: 0 0 auto; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-3); margin: 0; }
-.ask > :deep(.field) { flex: 0 0 auto; flex-wrap: nowrap; }
-.ask > :deep(.field) > .select { max-inline-size: none; }
+.ask { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.ask > :deep(.field:first-child), .ask > :deep(.field:last-child) { grid-column: 1 / -1; }
 </style>

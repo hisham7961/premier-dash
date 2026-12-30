@@ -112,6 +112,8 @@ if (props.page) useWindowName(() => [titled()]);
 /* All there is on the page: the drawing takes a side of it. */
 .state--page { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 var(--space-7); min-height: calc(100dvh - 180px); max-width: 1040px; margin-inline: auto; padding: var(--space-6) var(--space-5); }
 .state--page .state__title { text-wrap: balance; font-size: clamp(var(--type-5), 4vw, var(--type-6)); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+/* Two lines of large Arabic want room for the marks over the second. */
+.state--page .state__title:lang(ar) { line-height: var(--leading-body); }
 .state--page .state__body { margin-block-start: var(--space-3); font-size: var(--type-3); }
 .state--page:not(.state--line) > :deep(.btn), .state--page > .btn { margin-block-start: var(--space-5); }
 @media (max-width: 720px) {

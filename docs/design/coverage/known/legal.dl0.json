@@ -203,7 +203,7 @@
     },
     {
       "page": "legal.cases",
-      "what": "^\"?(النوع|Kind|المرحلة|Stage|الجهة الناظرة|Heard by|موقفنا فيها|Which side we are on)\"? \\(choice\\)|^(Any deadline|Anywhere)$|^\"(موقفنا فيها|Which side we are on)\" does not offer \"(أي طرف|Either side)\"|^\"?Next date\"? \\(choice\\)|^\"موقفنا فيها\", 2 times",
+      "what": "^\"?(النوع|Kind|المرحلة|Stage|الجهة الناظرة|Heard by|موقفنا فيها|Which side we are on)\"? \\(choice\\)|^(Any deadline|Anywhere)$|^\"(موقفنا فيها|Which side we are on)\" does not offer \"(أي طرف|Either side)\"|^\"?Next date\"? \\(choice\\)|^\"موقفنا فيها\"$",
       "why": "On a phone the menus stand on the sheet of the Filters button, and the one that holds a choice shows it as a tag that is taken off; the day passed is a lens over the rows."
     },
     {
@@ -255,6 +255,354 @@
       "page": "frame",
       "what": "\"?المراجعات\"? to /legal/workspace/reviews|^مراجعة # ، #$|\"مراجعة\"",
       "why": "The reviews are a tab of the assistant of the centre, and the last ones opened stand in the menu of what was opened last."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^(يحتاج إليك|Needs you|على مستوى الشركات|Across the companies)$",
+      "why": "What wants somebody is two blocks with names of their own, what is past its day and what waits or is coming, and the reader has the piece called Waiting for you."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^منذ (# أيام|يوم واحد)$|^# days? ago$|^1 \"days? ago\"",
+      "why": "The day of a piece of work and how far off it is stand together at the end of its line."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^Always shown first",
+      "why": "The words stand in the tile without speaking of where the share is on the page."
+    },
+    {
+      "page": "legal.overview",
+      "what": "\"?(ابحث في المركز|Find in the center)\"? \\(choice\\)",
+      "why": "The box to find something in opens from the magnifier at the end of the tabs of the centre, on every page of it."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^\\d \"(الحالة غير معلومة|Status unknown|قريبة الاستحقاق|Due soon)\"",
+      "why": "A standing is counted once, on its row of the beads, where the drawing and the table of the companies both had it."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^5 \"(تأخر تجديد|Late municipal)",
+      "why": "The name of the risk is read in its line; the number is a part of that name."
+    },
+    {
+      "page": "legal.overview",
+      "what": "to /legal/status was called",
+      "why": "The way to the duties is the arrow of the leading piece, which bears the name of that piece."
+    },
+    {
+      "page": "legal.overview",
+      "what": "the table \"What is owed\"",
+      "why": "The entities with nothing due are named together under the table, each a way to its own page."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^5 \"الأماكن",
+      "why": "In how many places the law has approved rules is said in the line under the beads."
+    },
+    {
+      "page": "legal.inbox.everybody",
+      "what": "^واحد (متأخر|متوقف)$|^# (متأخرة|متوقفاً|are (with nobody|overdue|stopped))$|^\\d+ \"(متوقفاً|متأخرة|إجمالاً|are due)",
+      "why": "The times stand as shelves in the head, with what is stopped beside them and what nobody has on the signal; where one time alone holds something its lens says how many."
+    },
+    {
+      "page": "legal.inbox.everybody",
+      "what": "\"?(الموعد|الحالة|When|State)\"? \\(choice\\)|^\"(الموعد|الحالة|لكل صفحة)\"",
+      "why": "On a phone the menus stand on the sheet of the Filters button, and what is chosen shows as a tag that is taken off."
+    },
+    {
+      "page": "legal.inbox.everybody",
+      "what": "^# day ago$|^In # day$|^1 \"(In day|Page of)\"",
+      "why": "How far off a day is stands once with the day, over all that falls on it, and not again on each line under it."
+    },
+    {
+      "page": "legal.inbox.everybody",
+      "what": "^2026-12-\\d\\d \"(منذ|من )",
+      "why": "The day a piece of work was given out stands with who gave it, on the lines of the page that is shown; the late ones come first now and others are on it."
+    },
+    {
+      "page": "legal.inbox.everybody",
+      "what": "^\"(السابق|التالي|مسح الاختيارات|عرض أقل)\"",
+      "why": "The same button, once for the list."
+    },
+    {
+      "page": "legal.inbox.everybody",
+      "what": "^GET /legal/tasks/people\\?",
+      "why": "The menu of who may take a piece of work asks for them when the act of its row is pressed, as before; the tour pressed it on other rows, for others come first now."
+    },
+    {
+      "page": "legal.duty",
+      "what": "^GET /legal/tasks/people\\?|^GET /legal/obligations/19/evaluations/39/replay|^POST /legal/obligations/\\d+/(assign|progress|escalate|overrides|evidence)\\?",
+      "why": "The dialog is on the duty as before, asks the same and sends the same; the tour sends one form of a kind and sent it from another duty."
+    },
+    {
+      "page": "legal.duty",
+      "what": "^\"(تصحيحه|Correct it)\" is",
+      "why": "The act names the paper it corrects for whoever hears the page."
+    },
+    {
+      "page": "legal.duty",
+      "what": "^\"(سحب القبول|حفظه لغرض قانوني)\"",
+      "why": "The act stands once with the paper it belongs to."
+    },
+    {
+      "page": "frame",
+      "what": "^\"(المنتجات والأسواق|بلاغات الضرر|الأطراف ذات العلاقة|مقارنة الكيانات|التقويم|الضوابط) ?(القطاعات والمنتجات|المنتجات والأسواق|عبر الحدود|التقويم والموافقات|الإعدادات)\" \\(option\\)",
+      "after": "ابحث في المركز",
+      "why": "The magnifier of the centre lists the same pages, each with the part of the centre it belongs to; the tour gives the way to a page the name it has in the menu."
+    },
+    {
+      "page": "legal.duty",
+      "what": "^منذ # يوماً$",
+      "why": "The day is said large, and how far off it is stands with it once, in the word the centre uses for what has passed."
+    },
+    {
+      "page": "legal.duty",
+      "what": "^/legal/status/\\d+\\?back=",
+      "why": "The duty itself was opened at its own address and from other lists; only the list to go back to is another here."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^/legal/inbox\\?task=\\d+",
+      "why": "The page was opened with another piece of work named in its address; which one is waiting changes from one world to the next."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^# (are overdue|are due later)$|^\\d+ \"متأخرة\"",
+      "why": "What is late is counted in the head and what is due later on its lens, each a way to those rows."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^# day ago$|^In # day$|^1 \"In day\"|\"منذ يوم واحد\"",
+      "why": "How far off a day is stands once with the day, over all that falls on it, and not again on each line under it."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^(# wait in companies you have not selected|\\d+ \"wait in companies you have not selected\")",
+      "why": "It is said in the notes of the head, which on a phone open from one line; at the other addresses of this page the tour opened them."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"(خيارات أخرى|More filters)( \\d)?\"|^\"(المطلوب منك|What is asked of you|الحالة)\"( \\(choice\\)|$)|^Anything$|^\"(الكيان القانوني|Legal entity)\" does not offer",
+      "why": "On a phone the menus stand on the sheet of the Filters button, whose name says what it opens, with every choice they had."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"(مسح الاختيارات|أضف عملاً متكرراً)\"$",
+      "why": "The same button, once."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^[\\d:*-]+ \"(يوم من كل شهر|من كل سنة|يوم الأحد من كل أسبوع|تجهيز إقرار|مراجعة التزام|الرد على ما طلبه المستشار|إقرار ضريبة المبيعات|تجديد القيد في سجل|من Owner|أنشأه المسؤول القانوني|آخر دور في|على أن يُنجز)",
+      "why": "The line says the same, with its day and hour; fewer lines stand before Show all than stood on the page at once."
+    },
+    {
+      "page": "legal.inbox.everybody",
+      "what": "^10 \"عرض الكل\"",
+      "why": "The button has the count of what it opens."
+    },
+    {
+      "page": "legal.inbox.everybody",
+      "what": "^GET /legal/inbox/everybody\\?companies\\[\\]=1&(per_page|page)=\\d+",
+      "why": "The pager under the list asks as before; the tour came to it with a choice made above."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^(GET /legal/(inbox|standing-tasks|tasks/people)\\?|GET /workforce/mine/work-behind\\?|POST /legal/inbox/tasks/\\d+/progress|POST /notifications/\\d+/acknowledge)",
+      "why": "The same is asked and sent from the same menus and acts; the tour pressed them on other rows and with other choices."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^[\\d-]+ \"(In days|days ago)\"",
+      "why": "How far off a day is stands once with the day, over all that falls on it, and not again on each line under it."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^(Target|Ends)$|^2 \"Why dates are not certain",
+      "why": "The quiet line of an entry says both, joined with the place and who holds it; why some days are not certain is a note under the list."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^[\\d-]+ \"(لا )?مواعيد من إلى\"|^\"عرض أقل\"$",
+      "why": "The days the list covers are said in the head with how many dates they hold; a country with none was opened only before."
+    },
+    {
+      "page": "legal.status",
+      "what": "^\"(غير معروف|لم يُستوفَ بعد|Unknown|Pending) \\d+\" to /legal/status",
+      "why": "Each standing is a row of beads with its count that is pressed to bring its duties, in place of a link of its name."
+    },
+    {
+      "page": "legal.status",
+      "what": "^\\d \"(معرّض للمخالفة|غير معروف)\"",
+      "why": "A standing is counted once, over its beads."
+    },
+    {
+      "page": "legal.status",
+      "what": "^Always shown first",
+      "why": "The words stand beside the tile without speaking of where the share is on the page."
+    },
+    {
+      "page": "legal.status",
+      "what": "^\"Clear filters\" to",
+      "why": "The same name is a button now, in the bar of the filters, and lets go of the same choices."
+    },
+    {
+      "page": "legal.status",
+      "what": "^the table \"Every entity\" had",
+      "why": "The entities with nothing to count are named together under the table, each a way to its own page."
+    },
+    {
+      "page": "legal.status",
+      "what": "^Passed$",
+      "why": "The day and how far behind it lies are said together, in the colour of what has passed."
+    },
+    {
+      "page": "legal.status",
+      "what": "^GET /legal/(entities/\\d+/obligations/choices|status/\\d+|obligations/\\d+(/evaluations)?)\\?.*, by a press$",
+      "why": "The form, the lenses and the lists of the other entities ask for the same; the tour opened them at another address of the page or for another entity."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^\\d+(\\.\\d+)? \"(مسائل عن الأعمال عبر الحدود|التكاليف القانونية (المدفوعة|المتفق عليها)|انتهت أو تنتهي خلال|الأماكن التي لها قواعد|مخالَفة|In breach)|^\"اكتمال السجلات البيانات",
+      "why": "The figure stands on its line as before. It was read twice or more, once with a country chosen; now it is read with the country at its own address, and a breach is counted on its row of the beads and in the table of the companies."
+    },
+    {
+      "page": "legal.case",
+      "what": "^(GET /legal/(jurisdictions|tasks/people|entities/\\d+/(cases|risks|documents)(/\\d+/fine)?)\\?|(GET|PATCH|POST) /legal/entities/\\d+/(risks/\\d+/fine|cases/\\d+(/stage|/risks)?|documents/\\d+/privilege)\\?)",
+      "why": "The dialogs of a case ask for the same as they open and send the same; the tour pressed them on the other case, or with one company in view."
+    },
+    {
+      "page": "legal.case",
+      "what": "^\"تسجيل\" is",
+      "why": "The act is named by what it records."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^\"جزء من الدولة\"|^\"ديسمبر \\d+ موعد واحد\"|^\\# سجلات بلا موعد بعد|^\\d+ \"سجلات بلا موعد بعد\"|^\\d+ \"ضريبة المبيعات Q\\d+ الإمارات العربية المتحدة\"|^\\d+ \"ضريبة المبيعات Q\\d+ الكويت\"|^\\d+-\\d+ \"ما فات موعده\"",
+      "after": "كل الدول|عرض الكل|folded",
+      "why": "These are the calendar of one country or its longest month opened whole. The country is chosen in the view of the command bar now, and a month opens at its name."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"أسنده إلى غيرك: عقد التأسيس والنظام الأساسي\"|^\"أسنده إلى غيرك: مكتب الإيرادات التجريبي: قانون ضريبة المبيعات\"|^\"أنهِ: عقد التأسيس والنظام الأساسي\"|^\"إعادة فتح فترة إقفال معتمدة\"|^\"إقرار اكتمال الدفاتر المحفوظة هنا لشهر\"|^\"ابدأ: عقد التأسيس والنظام الأساسي\"|^\"ابدأ: مكتب الإيرادات التجريبي: قانون ضريبة المبيعات\"|^\"اعتماد سيناريو تخطيطي أساساً للتخطيط\"|^\"اعتماد صنف حساب مصروفات\"|^\"اعتماد فترة إقفال\"|^\"اعتماد نسخة من ميزانية\"|^\"فتح السجل: إعادة فتح فترة إقفال معتمدة\"|^\"فتح السجل: اعتماد سيناريو تخطيطي أساساً للتخطيط\"|^\"فتح السجل: اعتماد صنف حساب مصروفات\"|^\"فتح السجل: اعتماد فترة إقفال\"|^\"فتح السجل: اعتماد نسخة من ميزانية\"|^\"فتح السجل: قبول اقتراح صاغه المساعد\"|^\"قبول اقتراح صاغه المساعد\"|^\\d+ \"بانتظارك\"|^\\d+ \"بلا تاريخ\"|^\\d+ \"عرض الكل\"|^\\d+-\\d+-\\d+ \"من Example accountant\"|^\\d+-\\d+-\\d+ \"من Example head of connections\"|^\\d+-\\d+-\\d+ \"منذ\"|^the link to /legal/entities/\\d+/money\\?entity=\\d+ was called \"فتح السجل: إق|^خطوة في تأسيس كيان أو إنهائه، خط الأرز بلاد الشام \\(مخطَّط\\)|^قراءة نص رسمي تغيّر|^من Example Chief Accountant، \\#|^من Example accountant، \\#|^منذ \\#",
+      "after": "مسح الاختيارات",
+      "why": "The first of a time are shown and the rest open with Show all, each with its paper and the way to its record; the tour let go of the choice before it opened them all."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"State\"|^\"أزل\"|^\"اليوم من الشهر \\*\"|^\"حفظ\"|^\"كم مرة \\*\"|^\"كيف يُعمل\"|^\"ما المطلوب عمله \\*\"|^\"مفعّل \\*\"|^\"من يتولاه\"|^\"مهلة الإنجاز بالأيام\"|^\"يوم الأسبوع \\*\"|^\\d+ \"من إلى حتى يكون في كل شهر\"|^إزالة Read the official gazette؟|^إزالة Reconcile the sales tax ledger with the books؟|^إن تُركت فارغة فلا تاريخ للعمل\\.|^بتوقيت المكان الذي يقع فيه الكيان\\.|^لا توجد أعمال متكررة\\.|^لن يفتح عملاً بعد الآن\\. وما فتحه من قبل يبقى\\.|^من \\# إلى \\# ، حتى يكون في كل شهر\\.",
+      "after": "أضف|عدّل|أزل|أسنده إلى غيرك|الكيان القانوني|folded",
+      "why": "The dialogs of recurring work and of giving work out ask the same and send the same; the tour opens one of a kind, and here another than before."
+    },
+    {
+      "page": "legal.status",
+      "what": "^\"أضفه\"|^\"الالتزام \\*\"|^\"لماذا ينطبق \\*\"|^\\d+ \"من قال ذلك أو ما تستند إليه في حرف على الأكثر يقرؤه كل من يطّلع |^اختر|^لالتزام لم تعثر عليه القواعد\\. ويبقى معه من أضافه ولماذا\\.|^من قال ذلك، أو ما تستند إليه، في \\# حرف على الأكثر\\. يقرؤه كل من يطّلع ع",
+      "after": "إضافة التزام",
+      "why": "The form to add a duty stands beside the tabs of the page, asks the same and sends the same; the tour had opened it at another address."
+    },
+    {
+      "page": "legal.status",
+      "what": "^لا يوجد التزام يطابق هذه الاختيارات\\.",
+      "after": "^الحالة$",
+      "why": "The words are said where the choices leave no duty; the tour chose a standing that has some."
+    },
+    {
+      "page": "legal.status",
+      "what": "^\\# من أصل التزامين منطبقين|^\\d+ \"قيد المراجعة\"|^\\d+ \"مخالف\"|^\\d+ \"من أصل التزامين منطبقين\"|^\\d+% \"التزامات ثبت الوفاء بها\"|^شركة مخطَّط لها\\. لم تُؤسَّس بعد ولا دفاتر لها\\.|^ضريبة الشركات، وضريبة القيمة المضافة، وضريبة الاستقطاع، والرواتب والتأ|^ضريبة الشركات، وضريبة القيمة المضافة، وضريبة المبيعات، وضريبة الاستقطا|^لا شركة على أودو مرتبطة بهذا الكيان برابط موثَّق ولم تُضف قيود من دفات|^هذه الشركة ليست على أودو، وأرقامها من قيود دفاترها الخاصة\\.",
+      "after": "شركة خط الأرز|خط الأرز|الكيان القانوني",
+      "why": "These belong to another entity of the reader, chosen from the table under the duties; the entities with nothing to count are named under that table and open the same page."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^\"التكاليف القانونية المتفق عليها ولم تُدفع مسجّل، حتى \\d+ ديسمبر \\d+ \\d+|^\"التكاليف القانونية المدفوعة مسجّل، حتى \\d+ ديسمبر \\d+ \\d+,\\d+\\.\\d+ KWD\"|^\"السلامة القانونية ينقصها: تسجيل القرارات \\d+\\.\\d+% تقدير\"|^\"الضريبة المسجّلة في الدفاتر مسجّل، الربع \\d+ \\d+، حتى \\d+ ديسمبر \\d+ \\d+|^\"جزء من الدولة\"|^\"رخص للتجديد انتهت أو تنتهي خلال \\d+ يوماً، واحدة لم يُسجّل تاريخ انتها|^\"قبول اقتراح صاغه المساعد\"|^\"مهام مفتوحة \\d+\"|^\\d+ \"أمور تعيقها\"|^\\d+ \"احتُسب من التزاماً\"|^\\d+ \"البيانات المسجّلة من\"|^\\d+ \"طلباً تنتظر الموافقة\"|^\\d+ \"لا يوجد تاريخ كافٍ خلف هذه الفترة لقول شيء موثوق الأشهر المتتالية ا|^\\d+ \"مهام مفتوحة\"|^\\d+ \"وثيقة واحدة من تسجيلات المنتجات وشهاداتها تنتهي صلاحيتها خلال يوما|^\\d+% \"اكتمال السجلات\"|^\\d+% \"الامتثال\"|^\\d+\\.\\d+% \"السجلات والجاهزية\"|^الضرائب والتكاليف القانونية واكتمال السجل وجاهزية الدفاتر تخصّ الشركة |^الغرامات المفروضة والتعرّض المحتمل للغرامات|^بانتظار قرارك، شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م|^بلا موعد بعد|^لا يوجد الآن: التزامات فات موعدها، رخص منتهية، تسجيلات منتجات منتهية، |^لا يوجد الآن: تغييرات في النصوص الرسمية|^لا يوجد تاريخ كافٍ خلف هذه الفترة لقول شيء موثوق\\. الأشهر المتتالية الت|^لكل مكان ضمن النطاق قواعد معتمدة\\.|^لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً\\. لم يسجّل أحد |^يحتاج هذا الرقم إلى بيانات غير متوفرة في قاعدة بيانات أودو لديك\\. لا يو",
+      "after": "كل الدول",
+      "why": "These are the page narrowed to one country, which the tour chose from its box before. The country is chosen in the view of the command bar now, and the page is opened with it at its own address, where all of this stands."
+    },
+    {
+      "page": "legal.approvals",
+      "what": "^\"اقرأ واتخذ القرار: إحلال تقدير شخص محل حالة الالتزام المحسوبة, إقرار |^\"اقرأ واتخذ القرار: إقرار اكتمال الدفاتر المحفوظة هنا لشهر\"|^\"اقرأ واتخذ القرار: احتساب ما أُدخل في الدفاتر المحفوظة هنا, قيد\"|^\"اقرأ واتخذ القرار: اعتماد ائتمان ضريبي في السجل, الكويت\"|^\"اقرأ واتخذ القرار: اعتماد سيناريو تخطيطي أساساً للتخطيط, Six people i|^\"اقرأ واتخذ القرار: اعتماد شروط عمل موظف ذكاء اصطناعي\"|^\"اقرأ واتخذ القرار: اعتماد قرار استراتيجي, Do we begin in Oman with on|^\"اقرأ واتخذ القرار: اعتماد ميزانية للبحث, ميزانية بحث: الحضور الرقمي\"|^\"اقرأ واتخذ القرار: الإذن بعملية معلَّقة مرة واحدة, إيقاف بضابط وقائي |^\"اقرأ واتخذ القرار: تحديد صاحب تكلفة خدمة, طريقة توزيع التكاليف المشتر|^\"اقرأ واتخذ القرار: قبول اقتراح صاغه المساعد, The signed stock count o|^\"اقرأ واتخذ القرار: قبول اقتراح صاغه المساعد, إقرار ضريبة المبيعات \\(مث|^\"اقرأ واتخذ القرار: قبول اقتراح صاغه المساعد, اتفاق الدفاتر مع كشف الب|^\"اقرأ واتخذ القرار: قبول اقتراح صاغه المساعد, التأخر في تجديد رخصة الف|^\"اقرأ واتخذ القرار: قبول اقتراح صاغه المساعد, تجديد تصريح المستودع \\(مث|^\"اقرأ واتخذ القرار: قبول اقتراح صاغه المساعد, تقديم البيانات المالية ا|^\"اقرأ واتخذ القرار: قبول اقتراح صاغه المساعد, عنوان المكتب الرئيسي\"|^\"اقرأ واتخذ القرار: قبول اقتراح صاغه المساعد, غرفة التجارة\"|^\"اقرأ واتخذ القرار: قبول دليل على الوفاء بالتزام أو عدم الوفاء به, تقد|^\"عرض أقل\"|^A campaign was paid for a whole quarter and sold nothing at all\\.|^A list of the shortages for the buyer|^A reading was believed for three days after it had stopped telling any|^A reading was refused for three days and every figure of the treasury |^Checked against the lease\\.|^FY\\d+-\\d+|^Grow at home, begin in Oman|^It costs least and can be taken back\\.|^Papers for the example bank|^Read by the warehouse\\.|^Small packs|^The books of November are still open, and the return cannot be worked |^The buyer has no account here\\.|^The carrier of the east answers nothing a machine can read, and its pa|^The day the bank answers nothing|^The market of the Emirates is to be read before the end of the month\\.|^The shared machines are divided by the hours each project took of them|^The signed stock count of the end of the month|^To begin with the oldest invoices\\.|^To see where our name stands\\.|^To see whether the market is worth a visit|^Two chains there have fewer shops than we were told\\.|^Yaqiz Monitoring example|^\\*-\\d+-\\d+ \"عن\"|^\\d+ \"إقرار ضريبة المبيعات مثال Q\\d+\"|^\\d+ \"إيقاف بضابط وقائي رقم\"|^\\d+ \"النسخة\"|^\\d+ \"رقم النسخة\"|^\\d+ \"سؤال لمستشار رقم\"|^\\d+ \"ضريبة المبيعات Q\\d+\"|^\\d+ \"عرض الكل\"|^\\d+ \"مستندات طلبها مستشار الطلب رقم\"|^\\d+ AED \"الموظفون والرواتب أشخاص بأجر AED سنوياً شخصان بأجر AED سنو|^\\d+ AED \"الموظفون والرواتب أشخاص بأجر AED سنوياً شخصان بأجر AED سنوي|^\\d+ AED \"الموظفون والرواتب أشخاص بأجر AED سنوياً شخصان بأجر AED سنوياً\" |^\\d+ KWD \"KWD عن\"|^\\d+ USD \"بانتظار قرارك\"|^\\d+ USD \"بانتظار قرارك\" stands without its currency|^\\d+ figures called \"حتى\": \\d+-\\d+-\\d+, \\d+-\\d+-\\d+, \\d+-\\d+-\\d+ |^\\d+ figures called \"طلبته أنت في\": \\d+-\\d+-\\d+, \\d+-\\d+-\\d+, \\d+-\\d+-\\d+ |^\\d+-\\d+-\\d+ \"إلى Example Bank corporate accounts حتى\"|^\\d+-\\d+-\\d+ \"بتاريخ\"|^\\d+-\\d+-\\d+ \"تاريخ التسجيل\"|^\\d+-\\d+-\\d+ \"تاريخ القرار\"|^\\d+-\\d+-\\d+ \"حتى\"|^\\d+-\\d+-\\d+ \"طلبته أنت في\"|^\\d+-\\d+-\\d+ \"طلبه Example Bookkeeper في\"|^\\d+-\\d+-\\d+ \"طلبه Example Chief Accountant في\"|^\\d+-\\d+-\\d+ \"طلبه Example accountant في\"|^\\d+-\\d+-\\d+ \"طلبه Example analyst who prepares في\"|^\\d+-\\d+-\\d+ \"طلبه Example clerk with a long name accounts and reporting|^\\d+-\\d+-\\d+ \"طلبه Example head of connections في\"|^\\d+-\\d+-\\d+ \"طلبه Owner في\"|^\\d+-\\d+-\\d+ \"طلبه طارق السحابي في\"|^\\d+-\\d+-\\d+ \"عن\"|^\\d+-\\d+-\\d+ \"موعده\"|^\\d+-\\d+-\\d+ \"يسري اعتباراً من\"|^\\d+-\\d+-\\d+ \"يسري من\"|^\\d+-\\d+-\\d+ KWD \"KWD حتى\"|^\\d+:\\d+ \"طلبه Owner في\"|^\\d+:\\d+ \"طلبه Second approver في\"|^\\d+:\\d+ \"طلبه طارق السحابي في\"|^إجراء|^إحلال تقدير شخص محل حالة الالتزام المحسوبة|^إلى Example Bank, corporate accounts، حتى \\#|^اعتماد خطة ليوم الانقطاع|^اعتماد خطة يُقاس عليها مشروع|^اعتماد شروط عمل موظف ذكاء اصطناعي|^اعتماد طريقة العمل في أمر ما|^اعتماد فترة إقفال|^اعتماد ما يجوز لمكتب من القوى العاملة إنفاقه|^اعتماد نسخة من ميزانية|^البحث في الصفحات العامة|^التأخر في تجديد رخصة الفرع الشمالي|^التحقق من شرط رقمي في عقد|^الرد عليه: في cedarline\\.example: لم نجد صفحة عربية بين الصفحات المقروء|^الرد عليه: منافس جديد: Wardelia|^الشركة كلها|^المضي في معالجة|^تحديد صاحب تكلفة خدمة|^توريد بضاعة|^رد: عنوان المكتب الرئيسي|^رقم \\# ، النسخة \\#|^طريقة توزيع التكاليف المشتركة|^طلبه Example Bookkeeper في \\#|^طلبه Example Chief Accountant في \\#|^طلبه Example analyst who prepares في \\#|^طلبه Example head of connections في \\#|^طلبه Example legal officer في \\#|^طلبه Example office manager في \\#|^طلبه Example tax accountant في \\#|^طلبه Second approver في \\#|^عمل ليان: What is written about wound care in the Emirates\\?|^عنوان المكتب الرئيسي|^غرفة التجارة|^قافلة الشرق، طرود الشرق|^ما يجوز له فعله|^مشاركة مستند خارج هذا النظام|^منح موظف ذكاء اصطناعي صلاحيات إضافية لمدة محددة|^ميزانية بحث: الحضور الرقمي|^ميزانية: القسم: الاستراتيجية",
+      "why": "The register shows the first that wait and the rest with Show all, each with what is asked, why, whose it is and who asked on which day; a press on its end opens the whole request. The tour did not open the rest in its time, and which come first changes with the day."
+    },
+    {
+      "page": "legal.officerRun",
+      "what": "^It made \\# things, for a person to look at\\.|^It moved \\# duties to their next stage\\.|^\\# things could not be done\\.|^\\d+ \"It moved duties to their next stage\"|^\\d+ \"things could not be done\"|^\\d+ \"تعذّر إنجاز أمور\"|^\\d+ \"نقل واجبات إلى مراحلها التالية\"|^أنشأ \\# شيئاً ليراجعها شخص\\.|^تعذّر إنجاز \\# أمور\\.|^نقل \\# واجبات إلى مراحلها التالية\\.",
+      "why": "How much it made, moved and could not do stand as three figures beside how it ended, in place of three sentences."
+    },
+    {
+      "page": "legal.legalHistory",
+      "what": "^\\d+-\\d+-\\d+ \"Day\"|^the table \"Legal history\" had \\d+ rows and has \\d+|^the table \"التاريخ القانوني\" had \\d+ rows and has \\d+",
+      "why": "The same event of one day is said once and opens to all of them."
+    },
+    {
+      "page": "legal.case",
+      "what": "^\"القضية الآن \\*\"|^\"المخاطرة \\*\"|^\"المستند \\*\"|^\"ربطها\"|^\"سبب سرّيته \\*\"|^\"صلتها بالقضية \\*\"|^\"على ماذا تعترض \\*\"|^\"ملاحظة\"|^\"وسمه\"|^بعد ذلك لن يعلم بوجوده من لا يملك هذه الصلاحية\\. وتُوسم معه إصداراته ال|^لا تعود القضية إلى مرحلة سابقة\\.",
+      "why": "Every act of a case opens its dialog as before, with the same questions and the same press. The tour pressed them on the other case, which holds the same ones; dl0 opened what followed, what it contests and the correction on this one."
+    },
+    {
+      "page": "legal.officer",
+      "what": "^\\d+ \"متأخر إقرار ضريبة المبيعات مثال Q\\d+ الكويت\"",
+      "why": "What asks for one act stands under it, and the duty is named in the finding; the rest of the list is behind Show all."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"(خيارات أخرى|More filters)( \\d)?\"|^\"(المطلوب منك|What is asked of you|الحالة)\"( \\(choice\\)|, 2 times)|^Anything$|^\"(الكيان القانوني|Legal entity)\" does not offer",
+      "why": "On a phone the menus stand on the sheet of the Filters button, whose name says what it opens, with every choice they had."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"(مسح الاختيارات|أضف عملاً متكرراً)\", \\d times",
+      "why": "The same button, once."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^[\\d:*-]+ \"(يوم من كل شهر|من كل سنة|يوم الأحد من كل أسبوع|تجهيز إقرار|مراجعة التزام|الرد على ما طلبه المستشار|إقرار ضريبة المبيعات|من Owner|أنشأه المسؤول القانوني|آخر دور في|على أن يُنجز)",
+      "why": "The line says the same, with its day and hour; fewer lines stand before Show all than stood on the page at once."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^[\\d-]+ \"(لا )?مواعيد من إلى\"|^\"عرض أقل\", 3",
+      "why": "The days the list covers are said in the head with how many dates they hold; a country with none was opened only before."
+    },
+    {
+      "page": "legal.approvals",
+      "what": "^\"(اقرأ واتخذ القرار|افتح|Read and decide|Open): .*\\(button\\)",
+      "why": "Each request is a row whose whole length opens it, with the same words. The first that wait are shown and the rest come with Show all, and which come first changes with the day."
+    },
+    {
+      "page": "legal.approvals",
+      "what": "^\\d+ \"Show all\"",
+      "why": "The button has the count of what it opens."
+    },
+    {
+      "page": "frame",
+      "what": "^\"More pages below\"",
+      "why": "The mark at the foot of the map goes on by one length; at the end of the map there is nothing to go on to."
+    },
+    {
+      "page": "legal.approvals",
+      "what": "^\"فتح السجل\"|^\"مستندات طلبها مستشار، الطلب رقم \\d+\"|^FY\\d+-Q\\d+|^The board meets in Kuwait and every decision is taken there \\(example\\)\\.|^أفاد به أحدهم|^أين تُعدّ الشركة مقيمة ضريبياً|^إعادة فتح فترة إقفال معتمدة|^الجهة|^الخلاصة|^الرقم|^السؤال|^الموظفون والرواتب: \\# أشخاص بأجر \\# AED سنوياً، شخصان بأجر \\# AED سنوياً|^النتيجة المحسوبة|^تاريخ التسجيل|^تغيير مدير|^تفعيل الرفض في سياسة ضوابط أو تغييره أو إلغاؤه|^توظيف موظفين في دولة جديدة|^تُستبدل بـ|^حالة التسجيل|^سؤال لمستشار رقم \\#|^سارٍ|^صلاحيات إضافية لمدة محددة: سعد|^صوت يعارضه: المخاطر|^عرض تقييم المخزون|^غير مقيمة ضريبياً هناك|^كيف عُرف|^لا يمكن التوصية بأي خيار بعد: يتقدم With one distributor ووضعه القانون|^لم يُستوفَ بعد|^ما قاله المجلس|^مشاركة مستند مع جهة خارجية|^معرّض للمخالفة|^هيئة ضرائب \\(مثال\\)|^يسري اعتباراً من|^يُضاف إلى تسجيلات الشركة\\.",
+      "why": "The register shows the first that wait and the rest with Show all, each with what is asked, why, whose it is and who asked on which day; a press on its end opens the whole request. The tour did not open the rest in its time, and which come first changes with the day."
+    }
+  ],
+  "faults": [
+    {
+      "page": "^legal(\\.(overview|calendar|inbox|inbox\\.everybody))?$",
+      "kind": "language",
+      "what": "^Arabic written by the server: \"(أبدِ رأيك في: إقرار ضريبة المبيعات|راقب عن قرب|ليتابع يحتاج أن يعرف:)",
+      "why": "The name of a piece of work, or what stopped it, was written down in the language of whoever it was for when it happened, and is shown as it was written."
+    },
+    {
+      "page": "^legal(\\.(overview|calendar|inbox|inbox\\.everybody))?$",
+      "kind": "language",
+      "what": "^English written by the server: \"(A permission for it is missing|It waits for an approval|Something the skill needs is missing in this office|To go on it has to know:)",
+      "why": "What stopped a piece of work was written down in English when it stopped, and is shown as it was written."
+    },
+    {
+      "page": "^legal(\\.(overview|calendar|inbox|inbox\\.everybody))?$",
+      "kind": "language",
+      "what": "^Arabic where the English is on record: \"الإمارات العربية المتحدة\" for \"United Arab Emirates\"",
+      "why": "The country stands inside the name of a duty's work, which was written down in Arabic when the work was made; a menu that names countries has the English."
     }
   ]
 }

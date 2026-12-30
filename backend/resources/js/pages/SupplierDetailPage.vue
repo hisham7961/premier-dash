@@ -18,6 +18,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
+import DotCount from '../components/layout/DotCount.vue';
 import InBar from '../components/frame/InBar.vue';
 import ScopePill from '../components/ScopePill.vue';
 import DateRangePill from '../components/DateRangePill.vue';
@@ -114,10 +115,19 @@ const orders = (count) => t('suppliers.ordersAwaiting', { count: formatNumber(co
  * conversation with one supplier, across forty it is a process.
  */
 const waiting = computed(() => [
-    (open.value.orders_awaiting_receipt ?? 0) > 0 ? { key: 'receipt', kind: t('suppliers.awaitingReceipt'), figure: { metric: open.value.awaiting_receipt }, title: orders(open.value.orders_awaiting_receipt), to: `/purchase-orders?search=${named.value}` } : null,
+    (open.value.orders_awaiting_receipt ?? 0) > 0 ? { key: 'receipt', kind: t('suppliers.awaitingReceipt'), figure: { metric: open.value.awaiting_receipt }, title: orders(open.value.orders_awaiting_receipt), count: Number(open.value.orders_awaiting_receipt), to: `/purchase-orders?search=${named.value}` } : null,
     oldest.value ? { key: 'late', kind: `${t('suppliers.owed')} ${oldest.value.name}`, figure: { metric: oldest.value.metric }, to: `/invoices?move_type=in_invoice&overdue=1&search=${named.value}` } : null,
-    (open.value.orders_awaiting_bill ?? 0) > 0 ? { key: 'bill', kind: t('suppliers.awaitingBill'), figure: { metric: open.value.awaiting_bill }, title: orders(open.value.orders_awaiting_bill), to: `/purchase-orders?invoice_status=${encodeURIComponent('to invoice')}&search=${named.value}` } : null,
+    (open.value.orders_awaiting_bill ?? 0) > 0 ? { key: 'bill', kind: t('suppliers.awaitingBill'), figure: { metric: open.value.awaiting_bill }, title: orders(open.value.orders_awaiting_bill), count: Number(open.value.orders_awaiting_bill), to: `/purchase-orders?invoice_status=${encodeURIComponent('to invoice')}&search=${named.value}` } : null,
 ].filter(Boolean));
+
+/*
+ * The money that hangs between them and us stands in three places: ordered and not come, come and not billed, billed and not paid. The first
+ * of them that holds anything is on the signal, the second is a block of its own under it, and the third is the drawing of the ages, which
+ * has the way to what is late in its corner. So the oldest amount is not said a third time in a line.
+ */
+const signal = computed(() => waiting.value.slice(0, 1));
+const billed = computed(() => waiting.value.slice(1).find(({ key }) => key === 'bill') ?? null);
+const lateWay = computed(() => (signal.value[0]?.key === 'late' ? null : waiting.value.find(({ key }) => key === 'late')?.to ?? null));
 
 /** From the order to the payment, in the days chosen above. Each is the server's own figure, which can refuse to convert. */
 const passed = computed(() => [
@@ -216,7 +226,7 @@ watch(() => route.params.id, () => load());
             <NoteLine class="note" :notes="[t('suppliers.committedNote')]" />
 
             <TileGrid>
-                <Tile v-if="ageColumns.length" rank="lead" :title="t('suppliers.aging')" :wide="8">
+                <Tile v-if="ageColumns.length" rank="lead" :title="t('suppliers.aging')" :wide="8" :to="lateWay">
                     <Columns
                         v-model:at="atAge"
                         :items="ageColumns"
@@ -230,9 +240,14 @@ watch(() => route.params.id, () => load());
                     />
                 </Tile>
                 <div class="waits" :style="{ '--of-twelve': ageColumns.length ? 4 : 12 }">
-                    <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('suppliers.nothingWaits')">
+                    <NeedsYou :title="t('finance.needsYou')" :items="signal" :nothing="t('suppliers.nothingWaits')">
+                        <template #first="{ item }"><DotCount v-if="item.count" class="waits__dots" :count="item.count" :lines="2" large /></template>
                         <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
                     </NeedsYou>
+                    <Tile v-if="billed" :title="billed.kind" hue="amber" :to="billed.to">
+                        <p class="billed big"><FigureText :metric="billed.figure.metric" /></p>
+                        <p class="billed__says">{{ billed.title }}</p>
+                    </Tile>
                 </div>
             </TileGrid>
 
@@ -300,7 +315,12 @@ watch(() => route.params.id, () => load());
 :deep(.tile) { --now: var(--bone); --on-now: var(--on-bone); --now-fill: var(--bone); }
 /* What is noted here is read whole. */
 :deep(.note__lines) { white-space: normal; }
-.waits { container-type: inline-size; display: grid; min-width: 0; }
+.waits { container-type: inline-size; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--frame-gap); min-width: 0; }
+/* One under the other: what they span of the page's twelve does not hold in here. */
+.waits > :deep(*) { grid-column: 1; }
+.waits__dots { margin-block-start: var(--space-3); }
+.billed { margin: 0; font-size: clamp(var(--type-4), 8cqi, var(--type-5)); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.billed__says { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-2); }
 /* The block is large beside the ages, and its figure is as large as the block lets it be. */
 .waits :deep(.needs__figure) { margin-block-start: var(--space-1); font-size: clamp(var(--type-5), 9.6cqi, var(--figure-lead)); line-height: var(--leading-tight); }
 @media (min-width: 720px) { .waits { grid-column: 1 / -1; } }

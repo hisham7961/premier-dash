@@ -44,7 +44,7 @@ const sides = computed(() => { const half = Math.ceil(places.value.length / 2); 
 
 <style scoped>
 .table { display: grid; gap: var(--space-3); inline-size: 100%; min-width: 0; }
-.table__top { display: grid; gap: var(--space-1); align-content: center; justify-items: center; min-block-size: 132px; padding: var(--space-4) var(--space-6); border-radius: var(--corner-pill); text-align: center; color: var(--on); background: var(--sky); --on: var(--sky-on); }
+.table__top { display: grid; gap: var(--space-2); align-content: center; justify-items: center; min-block-size: 132px; padding: var(--space-4) var(--space-6); border-radius: var(--corner-pill); text-align: center; color: var(--on); background: var(--sky); --on: var(--sky-on); }
 .table__top :deep(p) { margin: 0; }
 .table__side { display: flex; flex-wrap: wrap; justify-content: space-evenly; align-items: end; gap: var(--space-3); margin: 0; padding: 0 var(--space-6); list-style: none; }
 .table__top ~ .table__side { align-items: start; }

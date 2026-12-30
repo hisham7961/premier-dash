@@ -480,7 +480,13 @@
         "looked": "judge-dl0 pressed Record what happened next on case 4 as the owner"
       },
       "part:legal/case/CasePapers": "The paper with its description, its kind, who marked it and when, and the act at the end of the line."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The case is named in full before its day, and on a phone its name takes several lines; the day follows at once."
+      }
+    ]
   },
   "web:legal.cases": {
     "rethought": {
@@ -648,7 +654,13 @@
     "with": {
       "steps:OfficerRunPage": "In the order they ran, a mark only on a step of which some was not done.",
       "part:legal/officer/OfficerStep": "Closed it says how many suggestions, tasks or drafts it left; open it says what it read and names each of them, the first six at once."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by how the run ended, in words; what it made, moved and could not do follows under it."
+      }
+    ]
   },
   "web:legal.outside": {
     "rethought": {

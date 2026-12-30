@@ -4,7 +4,7 @@
  *
  * One row is a commercial partner, so a distributor with three warehouses appears once,
  * named after the distributor. "Committed" is the value of confirmed purchase orders, not
- * money spent — said under the heading, because an owner who reads it as spend concludes the
+ * money spent — said under the list, because an owner who reads it as spend concludes the
  * month cost roughly twice what it did, and nothing else on the screen would correct them.
  *
  * Committed and open payable are metrics rather than plain numbers: a supplier billing in two
@@ -23,6 +23,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import ColumnsMenu from '../components/records/ColumnsMenu.vue';
 import NothingFound from '../components/records/NothingFound.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -32,6 +33,7 @@ import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import HeadFigure from '../components/records/HeadFigure.vue';
 import Lanes from '../components/records/Lanes.vue';
+import Bubbles from '../components/marks/Bubbles.vue';
 import Party from '../components/records/Party.vue';
 import Tally from '../components/records/Tally.vue';
 import DataTable from '../components/DataTable.vue';
@@ -50,13 +52,14 @@ import { useListQuery } from '../composables/useListQuery.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
+import { inOneLine } from '../lib/bilingual.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
 
@@ -82,17 +85,20 @@ const inCurrency = (label) => (meta.value?.currency
     : label);
 
 /*
- * Who most is ordered from in this period, drawn over the list, and beside it what is owed to all of them for whoever may see it. Both are
- * the server's own: the first of the list as it is sorted by what was committed, and the total of the finance page.
+ * Over the list what is owed to all of them, the total of the finance page, and whom most is owed to: the first of the list as the server
+ * sorts it by that. The table keeps to what was ordered. Somebody who may not see what is owed is shown whom most is ordered from.
  */
-const first = useResource((signal) => records.suppliers({ ...filters.query, sort: 'committed', direction: 'desc', per_page: 5 }, signal));
+const first = useResource((signal) => records.suppliers({ ...filters.query, ...(auth.can('finance.view_payables') ? { sort: 'payable', per_page: 12 } : { sort: 'committed', per_page: 5 }), direction: 'desc' }, signal));
 const most = computed(() => (first.data.value?.data ?? []).filter((row) => isAvailable(row.committed)).map((row) => ({ key: row.id, name: row.name, value: row.committed.value, to: `/suppliers/${row.id}` })));
 const money = useResource((signal) => analytics.finance({ ...filters.query, range: 'this_year' }, signal));
 const owed = computed(() => (auth.can('finance.view_payables') ? money.data.value?.data?.working_capital?.payables ?? null : null));
+/** Who it is owed to, the largest first, as bodies of the size of what each is owed: whether it hangs on a few is seen before the table is read. */
+const bodies = computed(() => (owed.value ? (first.data.value?.data ?? []).filter((row) => isAvailable(row.open_payable) && Number(row.open_payable.value) > 0).map((row) => ({ key: row.id, name: row.name, value: row.open_payable.value, to: `/suppliers/${row.id}`, kind: 'rest' })) : []));
+/** Whoever may see it is given the block in the matter of what is owed from the start, so that it does not change its colour as the answer comes. */
+const isOwedTold = computed(() => auth.can('finance.view_payables') && (bodies.value.length > 1 || first.data.value === null || money.data.value === null));
 const short = (value) => formatDecimal(String(value), { compact: true, decimals: 0, locale: locale.value });
 const amountOf = (key) => (row) => (isAvailable(row[key]) ? row[key].value : null);
 const committed = computed(() => inView(rows.value, amountOf('committed')));
-const payable = computed(() => inView(rows.value, amountOf('open_payable')));
 const isComing = useComing(first, money);
 const askOver = () => {
     first.load();
@@ -119,7 +125,6 @@ const columns = computed(() => {
         // companies would displace the supplier's own name there.
         { key: 'name', label: t('suppliers.name'), sortable: true, primary: true },
         ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.companies') }] : []),
-        { key: 'city', label: t('suppliers.city') },
         { key: 'orders', label: t('suppliers.orders'), sortable: true, align: 'end', numeric: true },
         { key: 'committed', label: inCurrency(t('suppliers.committed')), sortable: true, align: 'end', numeric: true, share: committed.value, hue: 'amber' },
     ];
@@ -127,7 +132,7 @@ const columns = computed(() => {
     // Absent rather than empty without the permission: a column of dashes invites the owner
     // to ask why it is broken.
     if (auth.can('finance.view_payables')) {
-        list.push({ key: 'payable', label: inCurrency(t('suppliers.openPayable')), sortable: true, align: 'end', numeric: true, share: payable.value, hue: 'coral' });
+        list.push({ key: 'payable', label: inCurrency(t('suppliers.openPayable')), sortable: true, align: 'end', numeric: true });
     }
 
     list.push({ key: 'last_order', label: t('suppliers.lastOrder'), sortable: true, nowrap: true });
@@ -144,8 +149,9 @@ function onSort({ sort, direction }) {
 const LATE = '/deliveries?late=1&kind=incoming';
 const router = useRouter();
 const openable = useOpenable();
-const counts = useCounted({ late: { to: LATE, ask: (signal) => records.deliveries({ late: 1, kind: 'incoming', per_page: 1 }, signal) } });
-const lateIn = computed(() => (counts.of('late') === null ? null : { key: 'late', label: t('suppliers.lateIn'), held: counts.of('late'), lens: 'late' }));
+const counts = useCounted({ late: { to: LATE, ask: (signal) => records.deliveries({ late: 1, kind: 'incoming', per_page: 1, sort: 'scheduled', direction: 'asc' }, signal) } });
+const lateIn = computed(() => (counts.of('late') === null ? null : { key: 'late', label: t('suppliers.lateIn'), held: counts.of('late'), lens: 'late', first: longest.value }));
+const longest = computed(() => { const row = counts.first('late'); return row ? { name: row.partner?.name ?? row.number, note: tn('deliveries.daysLate', row.days_late ?? 0) } : null; });
 
 onMounted(() => {
     load();
@@ -163,14 +169,16 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
             :label="t('suppliers.title')"
             :noun="t('suppliers.title')"
             :held="meta?.total ?? null"
-            :notes="[t('suppliers.scopeNote'), t('suppliers.committedNote')]"
             :exception="lateIn"
             :coming="isComing"
-            :drawn="most.length ? inCurrency(t('records.orderedMost')) : null"
+            :hue="isOwedTold && meta?.total !== 0 ? 'coral' : 'ink'"
+            :opening="isOwedTold ? 'across' : 'corner'"
+            :drawn="isOwedTold ? inCurrency(t('suppliers.owedMost')) : (most.length ? inCurrency(t('records.orderedMost')) : null)"
             @lens="router.push(openable(LATE))"
         >
-            <template v-if="most.length" #drawing><Lanes :label="inCurrency(t('records.orderedMost'))" :items="most" :say="short" hue="amber" /></template>
-            <template v-if="most.length && owed" #second><HeadFigure :label="t('records.weOwe')" :metric="owed" /></template>
+            <template v-if="bodies.length > 1" #drawing><Bubbles class="owed" :items="bodies" :label="inCurrency(t('suppliers.owedMost'))" :height="178" /></template>
+            <template v-else-if="most.length" #drawing><Lanes :label="inCurrency(t('records.orderedMost'))" :items="most" :say="short" hue="amber" /></template>
+            <template v-if="owed && (isOwedTold || most.length)" #second><HeadFigure :label="t('records.weOwe')" :metric="owed" /></template>
 
             <template #bar>
                 <FilterBar>
@@ -202,7 +210,7 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
                 <template #cell-name="{ row }">
                     <!-- dir="auto" because a Latin company name in an Arabic table otherwise
                          has its trailing punctuation moved to the other end. -->
-                    <Party :name="row.name" hue="amber" :round="!row.is_company" :under="row.is_company ? null : t('suppliers.individual')" />
+                    <Party :name="row.name" hue="amber" :round="!row.is_company" :under="inOneLine([row.is_company ? null : t('suppliers.individual'), row.city ?? row.country], locale) || null" />
                 </template>
                 <template #cell-company="{ row }">
                     <span class="companies">
@@ -215,7 +223,6 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
                         />
                     </span>
                 </template>
-                <template #cell-city="{ row }">{{ row.city ?? row.country ?? '—' }}</template>
                 <template #cell-orders="{ row }"><Tally :count="row.orders" hue="amber" /></template>
                 <template #cell-committed="{ row }">
                     <MoneyText
@@ -242,6 +249,7 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
 
             <template #foot>
                 <TablePager rows :meta="meta" @page="setPage" @per-page="setPerPage" />
+                <NoteLine class="under" :notes="[t('suppliers.scopeNote'), t('suppliers.committedNote')]" />
             </template>
         </Register>
 
@@ -257,6 +265,7 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
     flex-wrap: wrap;
     gap: var(--space-1);
 }
+.under { padding-inline: var(--space-3); }
 .unavailable {
     color: var(--text-muted);
     cursor: help;

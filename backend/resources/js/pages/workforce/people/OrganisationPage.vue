@@ -49,7 +49,7 @@ const fills = (one) => {
     if (!staffs.value) return null;
     if (one.who && isEmployee(one.who.id)) return () => move(one.who.id);
 
-    return one.what === 'nobody_leads' && one.department ? () => departments.value?.change(one.department.id) : null;
+    return one.what === 'nobody_leads' && one.department ? () => departments.value?.fill(one.department.id) : null;
 };
 function moved() {
     moving.value = null;

@@ -27,7 +27,7 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import WritePoint from '../../../components/workforce/talk/WritePoint.vue';
 import { isolateFigures } from '../../../components/figureText.js';
-import { onTheirOwn, papersOf } from '../../../lib/workforce/talk.js';
+import { onTheirOwn, papersOf, recordOf } from '../../../lib/workforce/talk.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useMeetingActs } from '../../../composables/useMeetingActs.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
@@ -42,6 +42,8 @@ const meeting = computed(() => record.data.value?.data ?? null);
 const minutes = computed(() => meeting.value?.minutes ?? null);
 const isOpen = computed(() => meeting.value?.state === 'open');
 /** It was held or runs, so that a part with nothing in it says something. */
+/** It has its short telling, so what is kept of it stands by itself. */
+const isOver = computed(() => meeting.value?.state === 'ended');
 const hasBegun = computed(() => ['open', 'ended'].includes(meeting.value?.state));
 const may = (act) => meeting.value.may.includes(act);
 const acts = useMeetingActs(meeting, () => record.load());
@@ -59,6 +61,8 @@ const laid = computed(() => [
     { kind: 'question', points: questions.value, empty: word('none.questions') }, { kind: 'disagreement', points: points('disagreements'), empty: word('none.disagreements') },
     ...(minutes.value.options.length > 0 ? [{ kind: 'option', points: points('options'), empty: word('none.options') }] : []),
 ]);
+/** What was said last leads while it runs. */
+const soFar = computed(() => [{ kind: 'record', points: recordOf(minutes.value).map(({ point, found }) => point ?? { by: found.who }) }, ...laid.value]);
 const missing = computed(() => laid.value.filter(({ points: some }) => some.length === 0));
 /** What grips into the table says something: a meeting to come may have no agenda. */
 const tells = computed(() => hasBegun.value || meeting.value.agenda.length > 0);
@@ -69,9 +73,9 @@ const tells = computed(() => hasBegun.value || meeting.value.agenda.length > 0);
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <Gripping form="step" stacked>
         <template #lead="{ grips }"><MeetingStands :meeting="meeting" :acts="acts" :grips="grips" /></template>
-        <template v-if="tells" #beside="{ grips }"><CameOfIt :meeting="meeting" :parts="laid" :grips="grips" /></template>
+        <template v-if="tells" #beside="{ grips }"><CameOfIt :meeting="meeting" :parts="soFar" :grips="grips"><template v-if="!isOver" #default><h3>{{ word('parts.privacy') }}</h3><p>{{ word(meeting.keeps_words ? 'keeps' : 'keepsNot') }} {{ word('noRecording') }}</p></template></CameOfIt></template>
         <Tile v-if="hasBegun && meeting.agenda.length > 0" :title="word('parts.agenda')"><ol class="minutes__agenda"><li v-for="(line, i) in meeting.agenda" :key="i"><bdi>{{ line }}</bdi></li></ol></Tile>
-        <Tile v-if="tells" :title="word('parts.privacy')"><p class="minutes__note">{{ word(meeting.keeps_words ? 'keeps' : 'keepsNot') }} {{ word('noRecording') }}</p></Tile>
+        <Tile v-if="tells && isOver" :title="word('parts.privacy')"><p class="minutes__note">{{ word(meeting.keeps_words ? 'keeps' : 'keepsNot') }} {{ word('noRecording') }}</p></Tile>
       </Gripping>
       <WorkforceRegion v-if="may('write')" :title="word('parts.write')" :subtitle="word(meeting.keeps_words ? 'writeKept' : 'writeGone')"><WritePoint :send="acts.lay" :may-give="may('give')" /></WorkforceRegion>
       <p v-else-if="isOpen && may('join')" class="minutes__note">{{ word('joinToWrite') }}</p>

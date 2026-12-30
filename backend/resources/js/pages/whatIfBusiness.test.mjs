@@ -94,6 +94,8 @@ test('without the right to try, the page is the one of the books', async () => {
     const page = await openPage('/what-if', { answers: answers(), permissions: ['dashboard.view', 'finance.view', 'finance.view_simulations'] });
     try {
         assert.doesNotMatch(page.text(), /What do you want to try/);
+        assert.match(page.text(), /Choose a lever and say how far it moves/);
+        await page.click('Sales volume');
         assert.match(page.text(), /Run the scenario/);
     } finally {
         page.close();

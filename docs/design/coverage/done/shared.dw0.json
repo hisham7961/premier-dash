@@ -1,0 +1,210 @@
+{
+  "dialog:workforce.people.department.addTitle": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The usual departments to tick come first, and writing a name of one's own stands under them only while none is ticked; the button says what it does."
+    }
+  },
+  "dialog:workforce.people.department.changeTitle": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Named in its title; two names, what it is part of, who leads, who stands over it, five fields in two columns with one hint, all five with what holds now."
+    }
+  },
+  "dialog:workforce.people.department.closeTitle": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Asks where whoever works in it goes, says at the button what happens to them, and Close is the red one."
+    }
+  },
+  "dialog:workforce.people.department.fillTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Filling a place opened the whole form of the department with its names first; now it asks who leads it and who stands over it, and gives the rest back as it was read"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.talk.write.title": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What it is and to whom, then the words; what it points to and whom it mentions are folded with their names, where eleven boxes to tick had stood. What it is about reads beside Send, and at 390 the words are in the first window."
+    }
+  },
+  "filter:ApprovalsPage": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "State and center as two pills under All other requests, standing with the list they narrow and not with what waits."
+    }
+  },
+  "form:KeepPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "It stands on the lime of the plan it sends and no longer at the foot of the page; name, days and who answers stay folded, for all of it can wait"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/gov/DecidesPart": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One quiet piece: the permission it takes, that nobody approves what they asked for, and the seven who can do it now, a name a line. It is as high as the cost and the request beside it."
+    }
+  },
+  "part:workforce/gov/EvidencePart": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Risk and limits as two facts under the lime answer, and the way to the task with its sources; nothing in it competes with the two acts over it."
+    }
+  },
+  "part:workforce/gov/WaitingByCenter": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Five rows of dots, one center a hue, each with its number before the name and the day of its oldest at the far end; 41 dots of the legal center run over two lines at 1440 and three at 390 and stay countable."
+    }
+  },
+  "part:workforce/people/DepartmentsPart": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Ten departments beside the tree, the face of the lead or an empty broken ring, how many work there in one line, Change and Close under it. Long, but it is a register and stands beside something as long."
+    }
+  },
+  "part:workforce/people/GapsPart": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Nobody leads them stands once as the headline on lime, and seven departments under it with Fill at the end of each line; at 390 it comes before the tree."
+    }
+  },
+  "part:workforce/shared/ApprovalRow": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Face, title, then kind, who asked and when in one grey line; Decide is a button where it is decided here and Open its page a plain way where it is not, so the two are told apart in a list of 200."
+    }
+  },
+  "part:workforce/talk/CallMeeting": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Subject, what should come of it and the agenda first, then when, kind and whether words are kept with No already chosen; records and limits are folded and named, and the button says that whom to invite comes next."
+    }
+  },
+  "part:workforce/talk/CameOfIt": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Teal in the shoulder of the table with three faces of its own: the last words and the open question while it runs, the short telling once it ended, the numbered agenda while it is to come."
+    }
+  },
+  "part:workforce/talk/InShort": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Seven plain lines on teal that somebody who was not there reads in ten seconds: who joined, what was decided, what is decided elsewhere, and how many points stayed open."
+    }
+  },
+  "part:workforce/talk/MeetingRow": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The number of the day stands large before its month in both languages, one that was called off under the day it was closed, and Ended is said once with its hour."
+    }
+  },
+  "part:workforce/talk/MeetingStands": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Kind, purpose as the headline, the table, whoever called it, and End as a quiet pill on ink at the foot; the act stands under the people it ends for."
+    }
+  },
+  "part:workforce/talk/MeetingTable": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "A round table in sky with seats on both long sides: whole ring joined, broken ring invited, square for an AI employee. Three seats and five both sit balanced, also at 390."
+    }
+  },
+  "part:workforce/talk/MeetingsAhead": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The one that is on takes the ink piece; dated ones stand on sky under a large number of the day, undated ones on amber with an hourglass, and with one or two of them the name is a headline."
+    }
+  },
+  "part:workforce/talk/MessageReading": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One ink piece as high as its message: what it is about over it, the words at 30 px and Answer under them; at 390 it fills the width and nothing is cut."
+    }
+  },
+  "part:workforce/talk/MessageRow": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Kind, from whom to whom and the day over two lines of words at most; a new one is larger with a lime word, the chosen one black in light and lifted in dark."
+    }
+  },
+  "part:workforce/talk/RecordPart": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The last station but one of the minutes: a face with the hour at the side and what was said beside it, sky on the line of the story, with its count large."
+    }
+  },
+  "steps:PlanSteps": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The parts with what waits for what come last and take the whole width, for the lime above has told already how many there are and who does them"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:MeetingsPage.part@MeetingsPage": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Now and coming, or held, over the table and in one row with the search; the chosen one black on chalk."
+    }
+  },
+  "tabs:MeetingsPage.part@MeetingsPage~2": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Over the held ones the same switch stands in the low black band beside their count, and in a line of its own at 390."
+    }
+  },
+  "tabs:MessagesPage.box": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Five boxes over the list they fill, the unread with its count in the word; at 390 they run on sideways and the fourth is seen half, which says there is more."
+    }
+  },
+  "tabs:OrganisationPage.way": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "By manager or by department is a small switch in the head of the ink piece, on the tree it turns and nowhere else."
+    }
+  }
+}

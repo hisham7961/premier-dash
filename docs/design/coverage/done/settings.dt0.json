@@ -8,6 +8,11 @@
     "seen": {
       "by": "dt0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "How far a stream comes says how a thing stands: dotted all the way to a question where nobody has asked, ended in the open where nothing is set up, torn in coral where no answer came. For companies the same streams wear the company's own colour, and at 390 the ends stand under each other with their words whole."
     }
   },
   "part:recovery/WayBack": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "dt0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "One track of hours with three marks: opened, the link opens, and agree by. The hours in which nobody gets in are hatched, so the wait is seen before it is read. On an Arabic telephone the times under the track are now read from the right like the sentence over them."
     }
   },
   "web:admin.accounts": {
@@ -50,7 +60,45 @@
         "words": "A drawer for each meaning with the numbers of its accounts, hatched while empty",
         "looked": "dt0: pressed, filled and seen at both widths in both looks"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Thirteen drawers of meaning stand hatched until an account is laid in them, none of nine so far, and the account to decide next is on lime with its name and the choice. Another can be taken first, and all nine stand below with their own choice."
     }
+  },
+  "web:admin.ai": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Does the assistant answer, what is in its way, and which model gets which question?",
+      "leads": "Whether it answers, as a word over the four gates the current has to pass, and what stops it beside them on the lime with the one act that finds out.",
+      "why": "Providers, models and routes were three lists that repeated each other. They are one drawing now: every purpose is tied to the models in the order they are asked and on to their provider, with a ladder for how secret a matter may be. Spending is said once, and privacy, keeping and the gateway are lines with their values."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:AiPage@AiPage": {
+        "words": "One window for a provider, a model, a route or a limit: what decides stands first, the names after it, and what saving comes to beside the button.",
+        "looked": "dt0 pressed the route Conversation in English on a desk"
+      },
+      "dialog:AiPage@AiPage~2": {
+        "words": "The one act that spends money: it names the provider and wants the name of the model typed before its button works.",
+        "looked": "dt0 pressed Verify by generating at 390 in Arabic"
+      },
+      "form:ConversationsKept": "A folded line that says how long conversations are kept; opened, the change says what would go before a reason is asked for.",
+      "form:AiPage": "The address, the key and the waits of the gateway, folded once they are set and open until then.",
+      "part:access/WayThrough": "Four gates and a current that stops at the first one that is shut.",
+      "part:access/WhoAnswers": "Three lists became three columns tied by lines: whole to the model asked first, dotted to those after it; where there is no room the columns stand under each other and the order is said in words."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer of this page is a word, whether the assistant answers, and it stands over its drawing; the money spent is second."
+      }
+    ]
   },
   "web:admin.audit": {
     "rethought": {
@@ -70,6 +118,11 @@
         "words": "Two strands and a seal at every turn, dashed where nobody has read the log yet, parted where it was changed",
         "looked": "seen dashed; whole and parted were read in the part, since the invented log has not been through a night"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "A sentence says that the log was not yet read through, and the rope of seals beside it is dashed for that reason alone. The same act done four times is one line, the entry opens beside the list, and what it was about is now named in Arabic and English for every kind the log holds here."
     }
   },
   "web:admin.benchmarks": {
@@ -89,6 +142,11 @@
         "words": "Fifteen kinds of question, each as wide as its questions and filled by what was right; hatched before the first run",
         "looked": "dt0: seen with three invented runs and with none, ar and en, 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "A field of 445 questions is hatched until a run answers them; with three runs put in, 303 of them were filled and the marks of each run stood in rows. The start stands on lime, and what is measured is now written under it on petrol, so the page has something to read before the first run."
     }
   },
   "web:admin.brands": {
@@ -110,6 +168,11 @@
         "words": "The points of one shelf, full in the colour of the brand or open",
         "looked": "seen with three invented brands at 1440 and 390, and with none"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Each brand is a shelf with its products on it, and the 91 products nobody has given a brand are open amber rings, which is the work that is left. Rules, their order and the acts of a brand stand in one row; without a brand the page says how the first is made."
     }
   },
   "web:admin.companies": {
@@ -126,6 +189,11 @@
     },
     "with": {
       "dialog:app.edit@CompaniesPage": "Only what is ours to change: names, colour, order and whether it is shown"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "The Odoo account sends one stream to each company in the colour that company has everywhere else, so the page is also the place where the colour is learnt. Currencies stand on teal beside it, and the form of a company opens from its row and is saved once."
     }
   },
   "web:admin.dataQuality": {
@@ -149,7 +217,36 @@
         "words": "The four outcomes of the checks as heaps over the list, pressed to change what is listed",
         "looked": "dt0: seen at both widths; pressing it is held by dataQualityPage.test.mjs"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Forty conditions are told by the figures they spoil: a line for revenue, for cost, for stock, with a bead for each cause in the colour of its weight, and the list below has the same colours. The gravest stands on lime with what to do, and the checks that ran are counted on petrol."
     }
+  },
+  "web:admin.errors": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What is broken now, since when, how often, and did anything I took for fixed come back?",
+      "leads": "The open faults, each a rope over the days it has been going on, coral where several people met it, with its times at the end; those that came back stand beside it by name on the lime.",
+      "why": "The legal work led a page about faults. The faults lead now and are drawn over their days; what came back is asked for by itself, since the server files it as resolved, and is pressed to be read; a count by place narrows the list; the legal work is a low piece at the end with its sentences folded."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:ErrorsPage": "The search, the state and the place stand over the list and narrow it alone; the drawing keeps telling the whole house.",
+      "part:access/FaultLives": "The drawing that leads: pressed, a fault is read in the list below.",
+      "part:legal/work/LegalWorkHealth": "It no longer leads: what reached its limit is a figure over a track with the mark of the limit, what is under it a name and two figures, and the long sentences about who is told are folded once."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "On a phone what came back stands first, by name and day; the count of the open ones follows it over their drawing."
+      }
+    ]
   },
   "web:admin.files": {
     "rethought": {
@@ -169,6 +266,11 @@
         "words": "Files run in, what is found falls out, and a hatched ring where nothing looks",
         "looked": "seen with no scanner connected and one file waiting; the other two states were read"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Files come in as a stream and stop at a scanner with a question mark, since none is connected, which is the honest state of this house. The one file that waits stands on lime with keep shut and destroy, and destroying shows the fingerprint and asks for a reason."
     }
   },
   "web:admin.integrations": {
@@ -200,6 +302,11 @@
         "words": "The one step that comes next with what it sends said beside it; on lime only where a service is untried or refused",
         "looked": "dt0: seen as set up, send a test, refused, and proven"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Three services on three tracks from set up over turned on to proven; the one that did not answer stops in coral at the last station and has its trial on lime below. What leaves the house with a fault report is a folded line under it, and the two that nobody set up stay dotted."
     }
   },
   "web:admin.odoo": {
@@ -235,6 +342,11 @@
       "part:odoo/ConnectionCompanies": "The companies of this database under the line that counts them",
       "part:odoo/ReleaseDifferences": "What this release of Odoo does otherwise, or that nobody knows it yet",
       "part:odoo/RemoveConnectionDialog": "Asks the server what hangs on the account before it offers anything"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Two accounts reach the platform on dotted streams, since neither was asked yet, and the next of eleven steps stands on lime with its one act. Thirty of thirty-six tables are filled beads on petrol. Key, host, address and protocol are folded lines that say their value before they are opened."
     }
   },
   "web:admin.permissions": {
@@ -263,6 +375,11 @@
         "words": "People across and decisions down, so one look finds a decision nobody or only one person may take",
         "looked": "seen at 1440 as a table and at 390 as a list"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "One person, 11 of 153 beads filled, the sensitive one called by name on coral. Groups open in place, a change waits in a bar at the foot that names it before it is saved, and the table of who may decide shows by the shape of a bead whether it came by role, by name or through an engagement."
     }
   },
   "web:admin.reconciliation": {
@@ -290,6 +407,11 @@
         "words": "Before the first comparison: two dotted streams into a ring that asks",
         "looked": "dt0: seen with nothing compared, both widths"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Measures against months are one field; with three differences put in, three points burn coral in it and the largest is written out in dinars beside it, while agreeing months stay quiet. Before a first comparison the same field is hatched and the lime piece starts it."
     }
   },
   "web:admin.recoveries": {
@@ -319,6 +441,11 @@
         "words": "The two waits as lengths of one line",
         "looked": "read: it leads only while nobody waits, and in the invented world somebody does"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "The one recovery that is open leads by the name of the person, with the hours that must pass drawn hatched up to the moment the link opens. What should be done first stands on lime, how long everybody waits is a line with its change beside it, and the settled ones are rows."
     }
   },
   "web:admin.recovery": {
@@ -343,6 +470,11 @@
         "looked": "read, for the same reason"
       },
       "dialog:RecoveryPage": "One dialog for not agreeing and for withdrawing, in the words of the one that was pressed"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "The same person and the same track of hours, now beside the next step: agree or do not agree, with the withdrawal quieter. Amber says that nobody was told by the platform and that you must do it. How the person was checked can be read before agreeing, and the times read from the right in Arabic."
     }
   },
   "web:admin.roles": {
@@ -370,6 +502,11 @@
         "words": "One role on a line for a narrow window, its marks in the order of the parts, a point where nothing opens",
         "looked": "seen at 390 in both languages, closed and open"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Ten roles against sixteen parts of the platform as one field of beads; the chosen role is a lime column with round ends and its record opens under it. The key says all, some and none, the telephone gets one strip for each role, and a role of the platform offers no way to change it."
     }
   },
   "web:admin.sync": {
@@ -392,6 +529,11 @@
       },
       "part:odoo/FirstReading": "The first reading of a new account while it runs, with what waits for it",
       "part:odoo/InvoiceLines": "One line among the runs and checks: settled, or how many invoices still want their lines"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Thirty-two data sets run as threads in five bands into the platform, hatched amber because none is on time, and pressing a band narrows the list under it. Which have waited longest stands on amber by name, each data set has a bar for its rows, and the five ways to read again say what they do."
     }
   },
   "web:admin.thresholds": {
@@ -415,6 +557,11 @@
         "words": "What the threshold is for, its two figures, and folded its priority and whether it is used",
         "looked": "dt0: opened on a product at ar dark 390"
       }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Five bars from narrow to wide say in which order a limit is looked for: product, supplier, brand, company, any company; the steps that hold one are filled teal, the others hatched. The 10 and the 90 that count where nothing narrower is set stand large beside them; without any limit that piece says that every product is unwatched and adds the first."
     }
   },
   "web:admin.users": {
@@ -445,6 +592,11 @@
         "looked": "a heap was pressed and the list followed"
       },
       "part:access/PersonRecord": "Name and role in the head, the facts under them, and the acts in the order of how much they change"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Forty-three beads heaped by role on one ground say who has an account, and the ten who belong to no company stand by name on lime with the way to them. The list and the record of the person lie side by side; on a telephone the four choices over the list now move inside their box."
     }
   },
   "web:settings": {
@@ -498,6 +650,11 @@
         "looked": "seen on every picture of the page"
       },
       "part:access/WordsAndTheme": "Two rows of small pages drawn in the look they stand for"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "The second step stands as a drawing: coloured lines pass the open first gate and find the second one only hatched, and the one lime act turns it on. Profile on violet, password on petrol, the devices and the look of the house below; somebody from outside sees the same page with what is theirs alone."
     }
   }
 }
