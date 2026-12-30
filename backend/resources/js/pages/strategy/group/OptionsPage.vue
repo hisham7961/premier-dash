@@ -21,12 +21,15 @@ import { OPTION_STATES, optionAt } from '../../../lib/strategy/group.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useCapitalForms } from '../../../composables/useCapitalForms.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useRouter } from 'vue-router';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const { t } = useI18n();
 const auth = useAuthStore();
 const router = useRouter();
+const opens = useOpenable();
+const BESIDE_OTHERS = '/strategy/portfolio/capital';
 const word = (key) => t(`strategy.group.options.${key}`);
 const list = useStrategyList((ask, params) => ask('/capital-options', params), ['state'], { opens: { state: 'all' } });
 const writes = computed(() => auth.can('strategy.prepare'));
@@ -37,7 +40,7 @@ const states = computed(() => [...OPTION_STATES.map((value) => ({ value: value =
 <template>
   <StrategyPage :title="t('strategy.group.pages.capitalOptions')" :subtitle="word('subtitle')">
     <template #actions>
-      <UiButton to="/strategy/portfolio/capital">{{ word('toGroup') }}</UiButton>
+      <UiButton v-if="opens(BESIDE_OTHERS)" :to="BESIDE_OTHERS">{{ word('toGroup') }}</UiButton>
       <UiButton v-if="writes" :variant="list.rows.value.length > 0 ? 'secondary' : 'primary'" :loading="forms.dialog.opening.value !== null" @click="forms.write()">{{ word('new') }}</UiButton>
     </template>
     <BarField :label="word('state')"><UiSelect id="options-state" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></BarField>
