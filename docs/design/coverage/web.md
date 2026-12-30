@@ -932,9 +932,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.messages.one` | T11 Conversation | `/workforce/messages/:message` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wkj | `web:workforce.lesson` | T5 Record | `/workforce/lessons/:lesson` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.memoryItem` | T5 Record | `/workforce/memory/:knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.projects.item` | T5 Record | `/workforce/projects/:project` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.projects.item` | T5 Record | `/workforce/projects/:project` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.approvals.one` | T5 Record | `/workforce/approvals/:approval` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.performance.item` | T5 Record | `/workforce/performance/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.performance.item` | T5 Record | `/workforce/performance/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.settings` | T9 Settings | `/workforce/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.office` | T14 Virtual office | `/workforce/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.organisation` | T13 Structure | `/workforce/organisation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1291,8 +1291,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `tabs:TemplatesPage.which` | tabs | pages/workforce/studio/TemplatesPage.vue, on 3 pages |  |
 | rs·kj | `tabs:MeetingsPage.part@MeetingsPage` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
 | rs·kj | `tabs:MeetingsPage.part@MeetingsPage~2` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
-| ···k· | `tabs:MessagesPage.box@MessagesPage` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
-| ···k· | `tabs:MessagesPage.box@MessagesPage~2` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
+| ·s·k· | `tabs:MessagesPage.box@MessagesPage` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
+| ·s·k· | `tabs:MessagesPage.box@MessagesPage~2` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
 | rs·kj | `tabs:WorkPage.shown` | tabs | pages/workforce/work/WorkPage.vue, on 3 pages |  |
 | ····· | `dialog:reauth.title` | dialog | components/ReauthDialog.vue |  |
 | ····· | `dialog:CenterNavSheet` | dialog | components/center/CenterNavSheet.vue |  |
@@ -1369,7 +1369,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:workforce.cost.division.change` | dialog | components/workforce/cost/DivisionPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.memory.terms.title` | dialog | components/workforce/memory/TermsPart.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.office.legend.title` | dialog | components/workforce/office/StandingLegend.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:workforce.chief.project.older` | dialog | components/workforce/plan/VersionsPart.vue, on 3 pages |  |
+| ·s·k· | `dialog:workforce.chief.project.older` | dialog | components/workforce/plan/VersionsPart.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.parts.rest.title.*` | dialog | components/workforce/shared/RestDialog.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `dialog:StopDialog` | dialog | components/workforce/shared/StopDialog.vue, on 4 pages |  |
 | rs·kj | `dialog:workforce.quality.way.lookTitle` | question | components/workforce/shared/WorkQuality.vue, on 4 pages |  |
@@ -1486,15 +1486,15 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:strategy.plans.form.countTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
 | rs··j | `dialog:strategy.plans.form.taskTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
 | rs··j | `dialog:strategy.plans.form.linkTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
-| ···k· | `dialog:workforce.chief.acts.acceptTitle` | question | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ·s·k· | `dialog:workforce.chief.acts.acceptTitle` | question | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.chief.acts.ask_for_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
-| ···k· | `dialog:workforce.chief.acts.refuse` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ·s·k· | `dialog:workforce.chief.acts.refuse` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.chief.acts.change` | dialog | composables/useProjectActs.js, on 3 pages |  |
-| ···k· | `dialog:workforce.chief.acts.without` | dialog | composables/useProjectActs.js, on 3 pages |  |
-| ···k· | `dialog:workforce.chief.acts.decide_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
-| ···k· | `dialog:workforce.chief.acts.decide_no` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| ·s·k· | `dialog:workforce.chief.acts.without` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| ·s·k· | `dialog:workforce.chief.acts.decide_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| ·s·k· | `dialog:workforce.chief.acts.decide_no` | dialog | composables/useProjectActs.js, on 3 pages |  |
 | ···k· | `dialog:workforce.chief.acts.outcome` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:workforce.chief.acts.cancel` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ·s·k· | `dialog:workforce.chief.acts.cancel` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:strategy.know.form.change` | dialog | composables/useRegisterForms.js, on 5 pages |  |
 | rs··j | `dialog:strategy.know.form.addBrand` | dialog | composables/useRegisterForms.js, on 5 pages |  |
 | rs··j | `dialog:strategy.know.form.addOffer` | dialog | composables/useRegisterForms.js, on 5 pages |  |
@@ -1578,7 +1578,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
 | rs··j | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
 | ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
-| rs··j | `filter:SortField` | filter | components/SortField.vue, on 5 pages |  |
+| rs··j | `filter:SortField` | filter | components/SortField.vue, on 8 pages |  |
 | ····· | `filter:TablePager` | filter | components/TablePager.vue, on 145 pages |  |
 | ····· | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
@@ -1656,7 +1656,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `form:KeepPart` | form | components/workforce/plan/KeepPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `steps:PlanSteps` | steps | components/workforce/plan/PlanSteps.vue, on 4 pages |  |
 | ····· | `panel:AdviceReasons` | panel | components/workforce/quality/AdviceReasons.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `filter:MonthsPart` | filter | components/workforce/quality/MonthsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ·s·k· | `filter:MonthsPart` | filter | components/workforce/quality/MonthsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `form:GiveFeedback` | form | components/workforce/shared/GiveFeedback.vue, on 3 pages |  |
 | rs·kj | `panel:TalkWith` | panel | components/workforce/shared/TalkWith.vue, on 4 pages |  |
 | rs··j | `filter:LinesEditor` | filter | components/workforce/studio/LinesEditor.vue, on 5 pages |  |

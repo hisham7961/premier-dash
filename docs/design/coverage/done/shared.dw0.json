@@ -53,6 +53,83 @@
       "words": "Opened six of them: turn down, call off, move, approve, end and answer. Each names its meeting or point and asks one thing; only calling off is red."
     }
   },
+  "dialog:workforce.chief.acts.acceptTitle": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Approve names the project and says that the parts are given to those named in it and the first begin at once"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.chief.acts.cancel": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Calling off names the project under the title and says over its button what ends and what is kept"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.chief.acts.decide_no": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Not accepting the result asks one thing, what is wrong with it, under the name of the project"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.chief.acts.decide_yes": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Accepting the result names the project and takes the next steps along, which become work on the board"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.chief.acts.refuse": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "A no to the plan is one field, the reason, under the name of the project"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.chief.acts.without": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The part that is left out is chosen from those of the plan, with the reason, and what the result will then say stands over the button"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.chief.project.older": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "An older version is read over the page in the drawing of the plan, with its limits and what was said of it under the drawing"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:workforce.chief.understood.correct": {
     "rethought": {
       "by": "dw0",
@@ -732,6 +809,17 @@
       "words": "A wide search by name or title and one choice of standing, between the count of 28 and its rows."
     }
   },
+  "filter:MonthsPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Which measure is drawn over the months is chosen over the drawing, and the choice is there only once a month has been counted"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "filter:ResultsPage": {
     "rethought": {
       "by": "dw0",
@@ -928,6 +1016,17 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Five questions to begin with and the box stand first; beside them what is in hand and what is stuck with its reason, and two results that lead to themselves where five had run far below the talk"
+    }
+  },
+  "part:Threads": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The lines between things a page sets out itself, whole once the thing they come from is done and dotted before that; at 390 one thread runs down the side"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:charts/Dots": {
@@ -1826,6 +1925,17 @@
       "words": "Two columns under the name of their office; since when stands at the far edge and is the only thing in grey."
     }
   },
+  "part:workforce/people/NowPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Work, results, lines and skills of now in one piece, so that an employee with nothing yet has one line and no empty lists, and keeps its place while both answers come"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "part:workforce/people/OfficerPart": {
     "rethought": {
       "by": "dw0",
@@ -2061,6 +2171,28 @@
       "on": "2026-12-30"
     }
   },
+  "part:workforce/plan/ProjectAbout": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was asked stands as facts after the plan, for it is known to who opens the project and only looked up"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/plan/ProjectStands": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The state is the largest word with the cost and the acts under it, lime only where the next word is the reader's; before they stood in three rows of the head"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "part:workforce/plan/QuestionPart": {
     "rethought": {
       "by": "dw0",
@@ -2125,6 +2257,17 @@
       "words": "What was wanted, subject, country, period, each with You said it or The usual under the value; Correct it stands at its foot."
     }
   },
+  "part:workforce/plan/VersionsPart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Every version of the plan on one line with its state and who said yes, and Read it opens the older one over the page in place of a page of its own"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "part:workforce/plan/WaysAtOnce": {
     "rethought": {
       "by": "dw0",
@@ -2155,6 +2298,50 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Six pieces with a dot for each way in the hue of the matter and all their names as one sentence; an opened one takes the whole row."
+    }
+  },
+  "part:workforce/quality/BesidePart": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Two versions or two employees are two lines under each measure on one scale, where there was a table to be read across"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/MeasureTable": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The full table with its basis is folded under How each is counted, for it is asked for when a figure is doubted"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/MeasuresDrawn": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Each measure is as many pills as there were results, filled for those that were good, so that five of seven is seen before it is read"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/VersionLines": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "The versions are lines as long as their results are many, with the state behind the name, in place of a table of three columns"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/shared/ApprovalRow": {
@@ -2989,6 +3176,17 @@
       "words": "What was asked and its cash sentence of 30 December on one sky piece, with draft and the way to the review."
     }
   },
+  "part:workforce/work/ResultOpens": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What a result says first was taken out of the page of the result so that a project ends in the same picture; on a phone its figure stands over who made it"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "part:workforce/work/ResultPart": {
     "rethought": {
       "by": "dw0",
@@ -3335,6 +3533,28 @@
       "why": "Five boxes in one switch with the unread counted on its own word, over the list they choose from",
       "question": "Which messages are for me?",
       "leads": "the inbox"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:MessagesPage.box@MessagesPage": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What came in, what was sent and what waits for an answer are the parts of one list beside the message that is read"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:MessagesPage.box@MessagesPage~2": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "On the address of one message the same three parts stand over its list, so that the next message is one press away"
     },
     "seen": {
       "by": "dw0",

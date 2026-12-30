@@ -1395,7 +1395,7 @@
 {"id":"form:ReauthDialog","kind":"form","name":"ReauthDialog","file":"components/ReauthDialog.vue","center":"shared"},
 {"id":"filter:ScheduleFields","kind":"filter","name":"ScheduleFields","file":"components/ScheduleFields.vue","center":"shared","onPages":10},
 {"id":"filter:SearchBox","kind":"filter","name":"SearchBox","file":"components/SearchBox.vue","center":"shared"},
-{"id":"filter:SortField","kind":"filter","name":"SortField","file":"components/SortField.vue","center":"shared","on":["orders","purchase-orders","invoices","payments","deliveries"]},
+{"id":"filter:SortField","kind":"filter","name":"SortField","file":"components/SortField.vue","center":"shared","onPages":8},
 {"id":"filter:TablePager","kind":"filter","name":"TablePager","file":"components/TablePager.vue","center":"shared","onPages":145},
 {"id":"steps:ServiceTracks","kind":"steps","name":"ServiceTracks","file":"components/access/ServiceTracks.vue","center":"settings","within":"web:admin.integrations","why":"no press led to it","met":false,"on":["admin.integrations"]},
 {"id":"filter:SizePicker","kind":"filter","name":"SizePicker","file":"components/builder/SizePicker.vue","center":"dashboard","within":"web:dashboards","why":"no press led to it","met":false,"on":["dashboards"]},
