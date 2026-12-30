@@ -64,6 +64,7 @@ const turned = (key) => (props.sort === key ? { 'aria-pressed': true } : { 'aria
           <span class="ways__under"><bdi>{{ row.reference }}</bdi> <span>{{ row.kindSaid }}</span></span>
         </div>
         <span class="ways__way" :class="{ 'is-off': row.at < 0 }" aria-hidden="true">
+          <i class="ways__ahead hatched" />
           <i v-if="row.at !== 0" class="ways__gone" :style="{ inlineSize: `${(Math.max(row.at, 0) / (RECALL_WAY.length - 1)) * 100}%` }" />
           <i v-for="(state, n) in RECALL_WAY" :key="state" class="ways__post" :class="{ 'is-here': n === row.at, 'is-behind': n < row.at }" :style="{ insetInlineStart: `${(n / (RECALL_WAY.length - 1)) * 100}%` }" />
         </span>
@@ -93,7 +94,7 @@ const turned = (key) => (props.sort === key ? { 'aria-pressed': true } : { 'aria
 .ways__under { font-size: var(--type-0); color: var(--text-2); }
 .ways__under > :first-child:not(:only-child) { margin-inline-end: var(--space-1); }
 .ways__way { position: relative; grid-column: 1 / -1; block-size: var(--post); margin-inline: calc(var(--post) / 2); }
-.ways__way::before { content: ''; position: absolute; inset-inline: 0; inset-block: calc(50% - var(--space-1)); border-radius: var(--corner-pill); background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1px var(--rest-lit); }
+.ways__ahead { position: absolute; inset-inline: 0; inset-block: calc(50% - var(--space-1)); border-radius: var(--corner-pill); }
 .ways__gone { position: absolute; inset-inline-start: 0; inset-block: calc(50% - var(--space-1)); border-radius: var(--corner-pill); background: var(--hue); }
 .ways__post { position: absolute; inset-block-start: 50%; inline-size: var(--space-4); block-size: var(--space-4); transform: translate(-50%, -50%); border: 2px solid var(--rest-lit); border-radius: var(--corner-pill); background: var(--fill-b); }
 [dir='rtl'] .ways__post { transform: translate(50%, -50%); }

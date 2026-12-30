@@ -35,11 +35,8 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { said } from '../../lib/legalDuty.js';
 import { onRecord } from '../../lib/records.js';
 import { useI18n } from '../../i18n/index.js';
-import { useTerminologyStore } from '../../stores/terminology.js';
 
 const { t, locale } = useI18n();
-const terminology = useTerminologyStore();
-terminology.load();
 const auth = useAuthStore();
 const route = useRoute();
 const id = computed(() => Number(route.params.report));

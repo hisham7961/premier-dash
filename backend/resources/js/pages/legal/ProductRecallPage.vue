@@ -38,13 +38,10 @@ import { daysText, RECALL_WAY } from '../../lib/legalProducts.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { today } from '../../lib/legalRisk.js';
 import { useI18n } from '../../i18n/index.js';
-import { useTerminologyStore } from '../../stores/terminology.js';
 
 const AUDIENCES = ['authority', 'customers', 'distributors', 'public'];
 
 const { t, tn, locale } = useI18n();
-const terminology = useTerminologyStore();
-terminology.load();
 const auth = useAuthStore();
 const route = useRoute();
 const choices = useChoices();

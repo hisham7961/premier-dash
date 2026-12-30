@@ -32,20 +32,20 @@ const isReady = (audience, state) => props.recall.texts.some((text) => text.audi
 const told = computed(() => props.audiences.map((audience) => {
     const state = ['approved', 'draft'].find((one) => isReady(audience, one)) ?? null;
 
-    return { audience, look: LOOKS[state] ?? 'empty', says: state ? here(`textState.${state}`) : here('unwritten') };
+    return { audience, look: LOOKS[state] ?? 'empty', says: state ? t(`legal.products.recalls.textState.${state}`) : here('unwritten') };
 }));
-const name = (text) => `${here(`audience.${text.audience}`)} (${languageName(text.language, locale.value)})`;
+const name = (text) => `${t(`legal.products.recalls.audience.${text.audience}`)} (${languageName(text.language, locale.value)})`;
 </script>
 
 <template>
   <Tile :title="here('texts')" :wide="wide" :tall="tall">
     <template v-if="mayWrite" #acts><UiButton size="sm" @click="$emit('add')">{{ here('addText') }}</UiButton></template>
     <ul class="told">
-      <li v-for="one in told" :key="one.audience"><Stretch :look="one.look" hue="sky" class="told__bar" /><b>{{ here(`audience.${one.audience}`) }}</b><span>{{ one.says }}</span></li>
+      <li v-for="one in told" :key="one.audience"><Stretch :look="one.look" hue="sky" class="told__bar" /><b>{{ t(`legal.products.recalls.audience.${one.audience}`) }}</b><span>{{ one.says }}</span></li>
     </ul>
     <ul class="texts">
       <li v-for="text in recall.texts" :key="text.id">
-        <div class="texts__head"><h3>{{ name(text) }}</h3><StatusChip :tone="TONES[text.state] ?? 'neutral'" :label="here(`textState.${text.state}`)" /></div>
+        <div class="texts__head"><h3>{{ name(text) }}</h3><StatusChip :tone="TONES[text.state] ?? 'neutral'" :label="t(`legal.products.recalls.textState.${text.state}`)" /></div>
         <blockquote dir="auto" :lang="text.language">{{ text.body }}</blockquote>
         <p v-if="text.approved_at" class="texts__by">{{ here('approvedBy', { who: asWritten(text.approved_by), on: formatDateTime(text.approved_at, locale) }) }}</p>
         <div v-if="text.state !== 'withdrawn'" class="texts__acts">
