@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36058,
-    "web_count": 33246,
+    "count": 36059,
+    "web_count": 33247,
     "handset_count": 22687,
     "keys": [
         "abc.bandCount",
@@ -33989,6 +33989,7 @@
         "workforce.people.employee.noMoney",
         "workforce.people.employee.noTerms",
         "workforce.people.employee.notReady",
+        "workforce.people.employee.nothingYet",
         "workforce.people.employee.openVersion",
         "workforce.people.employee.part.history",
         "workforce.people.employee.part.learned",

@@ -1,7 +1,7 @@
 <script setup>
 /*
  * What an employee has before it and what it made last, beside its lines and its skills. With neither work nor a result
- * one line says so, with the first step at its end, and the rest takes the room. That nothing is in its hands is told by
+ * one line says so, with the first step at its end (a draft can be given none, so its line is the sentence alone), and the rest takes the room. That nothing is in its hands is told by
  * the lead of the page, so there is no empty list for it.
  */
 import { computed } from 'vue';
@@ -40,7 +40,7 @@ const isKnown = computed(() => Boolean(work.data.value && results.data.value));
   <div class="now">
     <Piece v-if="noWork && noResult" as="section" class="now__none" :aria-label="word('work')" :aria-busy="isKnown ? null : 'true'">
       <p>{{ isKnown ? word('nothingYet') : t('states.loading') }}</p>
-      <UiButton v-if="mayGive && isKnown" size="sm" @click="$emit('give')">{{ word('give') }}</UiButton>
+      <UiButton v-if="mayGive && isKnown && one.state !== 'draft'" size="sm" @click="$emit('give')">{{ word('give') }}</UiButton>
     </Piece>
     <div class="now__column">
       <OfficerPart :one="one" />
