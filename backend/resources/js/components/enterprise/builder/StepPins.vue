@@ -28,7 +28,7 @@ const says = (one) => ({ lacks: () => tn('enterprise.builder.writing.wrong', one
 <style scoped>
 .pins { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--space-2); }
 .pin { display: grid; align-content: start; gap: var(--space-2); min-inline-size: 0; padding: 0; font: inherit; font-size: var(--type-1); line-height: var(--leading-head); text-align: start; color: var(--text-2); background: none; border: 0; cursor: pointer; }
-.pin i { display: grid; place-items: center; block-size: 84px; font-size: var(--type-4); font-style: normal; font-weight: var(--weight-figure); border-radius: var(--corner-small); transition: transform 180ms; }
+.pin i { display: grid; place-items: center; block-size: 84px; font-size: var(--type-4); font-style: normal; font-weight: var(--weight-figure); border-radius: var(--corner-small); transition: transform var(--time-quick); }
 .pin--full i { background: var(--teal-hue); }
 .pin--lacks i { color: var(--amber-on); background: var(--amber-hue); }
 .pin--open i { border: 2px dashed color-mix(in srgb, var(--text) 34%, transparent); }

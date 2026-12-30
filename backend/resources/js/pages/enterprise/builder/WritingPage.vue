@@ -32,6 +32,7 @@ import { motionAllowed } from '../../../lib/motion.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -40,6 +41,7 @@ const { t, tn, locale } = useI18n();
 const word = (key, more) => t(`enterprise.builder.writing.${key}`, more);
 const say = (one) => sentenceOf(one, locale.value);
 const route = useRoute();
+const opens = useOpenable();
 const router = useRouter();
 const ui = useUiStore();
 const center = useEnterpriseApi();
@@ -79,6 +81,8 @@ const next = computed(() => {
 
     return wrong.value ? 'step' : 'handIn';
 });
+/** What it became, for a reader who may open that. */
+const made = computed(() => (one.value.became ? opens({ path: `/enterprise/connectors/written/${one.value.became.id}`, query: route.query }) : null));
 const isReady = computed(() => mayWrite.value && one.value.problems === 0);
 const lock = computed(() => one.value.lock_version);
 const { busy, refusals, run } = useAct();
@@ -136,7 +140,7 @@ const found = computed(() => [...one.value.open.map(({ code, says }) => ({ key: 
         <Tile v-if="isReading" hue="teal" :title="say(one.state_label)" :wide="12" :grips="grips"><p class="next">{{ word('reading') }}</p></Tile>
         <Tile v-else-if="next === null" hue="graphite" :title="one.became ? word('next') : t('enterprise.builder.version.state')" :wide="12" :grips="grips">
           <p class="next">{{ say(one.state_label) }}</p>
-          <div v-if="one.became" class="act"><UiButton variant="primary" :to="{ path: `/enterprise/connectors/written/${one.became.id}`, query: route.query }">{{ word('becameVersion', { n: one.became.version }) }}</UiButton></div>
+          <div v-if="made" class="act"><UiButton variant="primary" :to="made">{{ word('becameVersion', { n: one.became.version }) }}</UiButton></div>
         </Tile>
         <Tile v-else v-bind="onSignal(true)" :title="word('next')" :wide="12" :grips="grips">
           <template v-if="next === 'lines'">
