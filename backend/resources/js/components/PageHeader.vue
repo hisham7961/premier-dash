@@ -48,7 +48,7 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
         -->
         <InBar place="name"><h1 class="t-h1 head__title" :title="title"><bdi>{{ title }}</bdi></h1></InBar>
         <PageAbout v-if="about" :says="about" />
-        <NoteLine v-if="subtitle && stays" class="head__subtitle" :notes="[subtitle].flat()"><bdi>{{ [subtitle].flat().join(' ') }}</bdi></NoteLine>
+        <NoteLine v-if="subtitle && stays" class="head__subtitle" :notes="[subtitle].flat()"><template #default="{ note }"><bdi>{{ note }}</bdi></template></NoteLine>
         <div class="head__side">
             <!--
                 The scope is not behind `showRange`: a record list has no period to filter, and its rows
