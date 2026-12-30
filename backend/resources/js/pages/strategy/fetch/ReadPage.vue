@@ -1,15 +1,13 @@
 <script setup>
-/* One public page as it was read: what it said and when, each fact with the words it was read from. */
+/* One public page as it was read: what it said leads, each fact with the words it was read from, beside how the last visit went and its days. */
 import { computed } from 'vue';
 import FactList from '../../../components/legal/FactList.vue';
 import FirstFew from '../../../components/FirstFew.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
-import ListNotes from '../../../components/legal/ListNotes.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
 import PageSection from '../../../components/PageSection.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
-import StatusChip from '../../../components/StatusChip.vue';
+import SaidOnPage from '../../../components/strategy/fetch/SaidOnPage.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -48,7 +46,9 @@ const doubted = computed(() => one.value.facts.flatMap((fact) => fact.doubts.map
 /** A page that could not be read, or of which something is doubted, asks for a look. */
 const asks = computed(() => one.value.reason !== null || signs.value.length > 0 || doubted.value.length > 0);
 
-/** The facts about one thing stand together, in the order they were found. */
+/** What it costs and whether it is to be had are what a page of a thing is opened for. */
+const rankOf = (fact) => ['price', 'availability'].indexOf(fact.attribute.code) + 1 || 3;
+/** The facts about one thing stand together, and the thing the page says most of comes first. */
 const things = computed(() => {
     const found = new Map();
     one.value.facts.forEach((fact) => found.set(fact.item, [...(found.get(fact.item) ?? []), fact]));
@@ -56,11 +56,16 @@ const things = computed(() => {
     return [...found].map(([key, all]) => {
         const name = all.find(({ about }) => about)?.about ?? null;
         // A name that only repeats the heading over it says nothing, unless it is all that is said.
-        const rows = all.filter((fact) => fact.attribute.code !== 'name' || fact.value !== name);
+        const rows = all.filter((fact) => !['name', 'title'].includes(fact.attribute.code) || fact.value !== name).sort((some, other) => rankOf(some) - rankOf(other));
 
-        return { key, name, rows: rows.length > 0 ? rows : all };
-    });
+        return { key, name, rows: (rows.length > 0 ? rows : all).map((fact) => ({
+            id: fact.id, label: said(fact.attribute, locale.value), value: valueOf(fact), how: howOf(fact) === usualHow.value ? null : howOf(fact), doubts: fact.doubts.map((doubt) => ({ key: doubt.code, says: said(doubt, locale.value) })),
+            quoted: quoted(fact) === name ? null : quoted(fact), language: fact.language, translations: fact.translations.map((other) => ({ ...other, by: t('strategy.fetch.page.translatedBy', { name: other.by, date: day(other.on) }) })),
+        })) };
+    }).sort((some, other) => other.rows.length - some.rows.length);
 });
+/** The two things most is said of lead; the rest stand under them. */
+const further = computed(() => things.value.slice(2));
 const STOCK = ['in_stock', 'out_of_stock', 'limited', 'in_store_only', 'pre_order', 'back_order', 'made_to_order', 'reserved', 'discontinued'];
 const isStock = (fact) => fact.attribute.code === 'availability' && STOCK.includes(fact.value);
 const valueOf = (fact) => (isStock(fact) ? t(`strategy.presence.stock.${fact.value}`) : readValue(fact, locale.value, fact.attribute.code));
@@ -85,9 +90,13 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
       <template #actions><UiButton v-if="mayTranslate" :loading="busy" @click="translate">{{ t('strategy.fetch.page.translate') }}</UiButton></template>
       <Gripping form="step" :rows="[124, 150]" :wide="8">
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="versions.length > 0 ? tn('strategy.fetch.versions.note', versions.length) : t('strategy.fetch.versions.title')" :wide="12" :grips="grips">
-            <VersionLine v-if="versions.length > 0" class="line" :versions="versions" :label="t('strategy.fetch.versions.title')" />
-            <p v-else class="line none">{{ t('strategy.fetch.versions.none') }}</p>
+          <Tile v-if="things.length > 0" rank="lead" :title="t('strategy.fetch.page.facts')" :period="one.facts_in_all > one.facts.length ? t('strategy.fetch.page.firstFacts', { shown: formatNumber(one.facts.length, { locale }), all: formatNumber(one.facts_in_all, { locale }) }) : null" :wide="12" :grips="grips">
+            <SaidOnPage leads :things="things.slice(0, 2)" />
+            <template #foot><p class="note">{{ [t('strategy.fetch.page.factsNote'), usualHow && t('strategy.fetch.page.usually', { how: usualHow })].filter(Boolean).join(' ') }}</p><a class="address" :href="one.address" target="_blank" rel="noopener noreferrer"><bdi>{{ one.address }}</bdi></a></template>
+          </Tile>
+          <Tile v-else rank="lead" :title="versions.length > 1 ? tn('strategy.fetch.versions.note', versions.length) : t('strategy.fetch.versions.title')" :wide="12" :grips="grips">
+            <template v-if="versions.length > 0"><VersionLine class="line" :versions="versions" :label="t('strategy.fetch.versions.title')" /><p class="note">{{ t('strategy.fetch.page.noFacts') }}</p></template>
+            <p v-else class="line never">{{ t('strategy.fetch.versions.none') }}</p>
             <template #foot><a class="address" :href="one.address" target="_blank" rel="noopener noreferrer"><bdi>{{ one.address }}</bdi></a></template>
           </Tile>
         </template>
@@ -103,29 +112,10 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
       </Gripping>
       <RefusalNote :reasons="refusals" />
 
-      <PageSection :title="t('strategy.fetch.page.facts')" :subtitle="one.facts_in_all > one.facts.length ? t('strategy.fetch.page.firstFacts', { shown: formatNumber(one.facts.length, { locale }), all: formatNumber(one.facts_in_all, { locale }) }) : t('strategy.fetch.page.factsNote')">
-        <NothingYet v-if="things.length === 0" :text="t('strategy.fetch.page.noFacts')" />
-        <FirstFew v-else v-slot="{ rows }" :rows="things" :most="12">
-          <ul class="things">
-            <li v-for="thing in rows" :key="thing.key" class="thing">
-              <h3 v-if="thing.name"><bdi>{{ thing.name }}</bdi></h3>
-              <dl>
-                <div v-for="fact in thing.rows" :key="fact.id" class="fact">
-                  <dt>{{ said(fact.attribute, locale) }}</dt>
-                  <dd>
-                    <bdi class="fact__value">{{ valueOf(fact) }}</bdi>
-                    <span v-if="howOf(fact) !== usualHow" class="fact__how">{{ howOf(fact) }}</span>
-                    <StatusChip v-for="doubt in fact.doubts" :key="doubt.code" tone="warning" :label="said(doubt, locale)" />
-                    <q v-if="quoted(fact) && quoted(fact) !== thing.name" :lang="fact.language"><bdi dir="auto">{{ quoted(fact) }}</bdi></q>
-                    <p v-for="other in fact.translations" :key="other.language" class="fact__translated"><bdi :lang="other.language">{{ other.words }}</bdi><span>{{ t('strategy.fetch.page.translatedBy', { name: other.by, date: day(other.on) }) }}</span></p>
-                  </dd>
-                </div>
-              </dl>
-            </li>
-          </ul>
-        </FirstFew>
-        <ListNotes v-if="usualHow" :notes="[usualHow]" />
+      <PageSection v-if="further.length > 0" :title="t('strategy.fetch.page.further')">
+        <FirstFew v-slot="{ rows }" :rows="further" :most="12"><SaidOnPage :things="rows" /></FirstFew>
       </PageSection>
+      <PageSection v-if="things.length > 0 && versions.length > 1" :title="t('strategy.fetch.versions.title')"><VersionLine :versions="versions" :label="t('strategy.fetch.versions.title')" /></PageSection>
     </StrategyPage>
   </RecordState>
 </template>
@@ -134,22 +124,7 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
 .address { font-size: var(--type-1); color: var(--text-2); overflow-wrap: anywhere; }
 .line { margin-block: auto; }
 .state { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.why, .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.things { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.thing { padding: var(--space-5); border-radius: var(--corner-tile); background: var(--tile); }
-.thing h3 { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.thing dl { margin: 0; }
-.fact { display: grid; grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr); gap: var(--space-1) var(--space-4); padding-block: var(--space-1); }
-.fact dt { font-size: var(--type-1); color: var(--text-3); }
-.fact dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; min-width: 0; font-size: var(--type-1); }
-.fact__value { font-size: var(--type-2); font-weight: var(--weight-name); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.fact__how { font-size: var(--type-1); color: var(--text-3); }
-.fact q::before, .fact q::after { content: none; }
-.fact q bdi::before { content: open-quote; }
-.fact q bdi::after { content: close-quote; }
-.fact q bdi:dir(ltr) { quotes: '“' '”'; }
-.fact q bdi:dir(rtl) { quotes: '«' '»'; }
-.fact q, .fact__translated { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
-.fact__translated span { margin-inline-start: var(--space-2); }
-@media (max-width: 560px) { .fact { grid-template-columns: 1fr; } }
+.why, .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.note { color: var(--text-3); }
+.never { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 </style>

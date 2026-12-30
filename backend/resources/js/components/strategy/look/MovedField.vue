@@ -18,8 +18,8 @@ defineProps({ moves: { type: Array, required: true }, label: { type: String, req
       <template v-if="one.was !== null">
         <strong class="num">{{ one.change }}</strong>
         <div class="moves__step">
-          <p><i class="was" :style="{ inlineSize: `${one.was * 100}%` }" aria-hidden="true" /><span class="sr-only">{{ isolateFigures(one.says) }}</span><bdi aria-hidden="true">{{ one.before }}</bdi></p>
-          <p><i class="is" :style="{ inlineSize: `${one.is * 100}%` }" aria-hidden="true" /><b aria-hidden="true"><bdi>{{ one.now }}</bdi></b></p>
+          <p><i class="was" :style="{ '--share': one.was }" aria-hidden="true" /><span class="sr-only">{{ isolateFigures(one.says) }}</span><bdi aria-hidden="true">{{ one.before }}</bdi></p>
+          <p><i class="is" :style="{ '--share': one.is }" aria-hidden="true" /><b aria-hidden="true"><bdi>{{ one.now }}</bdi></b></p>
         </div>
       </template>
       <p v-else class="moves__says">{{ isolateFigures(one.says) }}</p>
@@ -38,9 +38,10 @@ defineProps({ moves: { type: Array, required: true }, label: { type: String, req
 .moves strong { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .moves--one strong { font-size: var(--type-5); }
 .moves__step { grid-column: 1 / -1; display: grid; gap: 5px; }
-.moves__step p { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; align-items: center; gap: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+/* The figure stands at the end of its own bar, and the longest bar leaves it its room. */
+.moves__step p { display: flex; align-items: center; gap: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .moves__step b { font-size: var(--type-2); font-weight: var(--weight-figure); color: var(--text); }
-.moves__step i { display: block; block-size: 26px; border-radius: 9px; }
+.moves__step i { flex: none; inline-size: calc((100% - 8rem) * var(--share)); block-size: 26px; border-radius: 9px; }
 .moves--one .moves__step i { block-size: 44px; border-radius: 14px; }
 .moves .was { box-shadow: inset 0 0 0 2px var(--rest-lit); }
 .moves .is { background: linear-gradient(90deg, var(--sky-deep), var(--sky-lit)); }
