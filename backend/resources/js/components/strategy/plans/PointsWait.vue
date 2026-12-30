@@ -7,7 +7,7 @@
 import { computed, ref } from 'vue';
 import DecisionBar from '../DecisionBar.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
-import KindShape from './KindShape.vue';
+import KindShape from '../../marks/KindShape.vue';
 import PointBody from './PointBody.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';

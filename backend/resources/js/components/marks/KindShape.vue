@@ -30,6 +30,6 @@ const SHAPES = {
 .shape { display: block; flex: none; inline-size: var(--shape, 48px); block-size: var(--shape, 48px); overflow: visible; }
 .shape path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; opacity: 0.55; }
 .shape circle { fill: var(--mark, currentColor); stroke: var(--mark, currentColor); stroke-width: 1.5; }
-.is-open circle { fill: var(--piece-ground, transparent); }
+.is-open circle { fill: none; }
 .is-open path { stroke-dasharray: 2 4; }
 </style>

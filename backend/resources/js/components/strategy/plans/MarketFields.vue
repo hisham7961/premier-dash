@@ -9,7 +9,7 @@ import DataTable from '../../DataTable.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
 import FigureValue from '../../FigureValue.vue';
 import Tile from '../../layout/Tile.vue';
-import KindShape from './KindShape.vue';
+import KindShape from '../../marks/KindShape.vue';
 import SaidLines from '../SaidLines.vue';
 import ScatterPlot from '../ScatterPlot.vue';
 import { inOneLine } from '../../../lib/bilingual.js';

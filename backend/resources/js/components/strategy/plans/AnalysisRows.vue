@@ -4,7 +4,7 @@
  * decided on stands as rings behind them. One nothing was written into has a hollow shape. Who began them is said once where it was one person.
  */
 import { computed } from 'vue';
-import KindShape from './KindShape.vue';
+import KindShape from '../../marks/KindShape.vue';
 import NoteLine from '../../ui/NoteLine.vue';
 import OpenableName from '../../OpenableName.vue';
 import { analysisAt } from '../../../lib/strategy/plans.js';

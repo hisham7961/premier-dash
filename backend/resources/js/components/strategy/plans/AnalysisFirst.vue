@@ -4,7 +4,7 @@
  * What is said beside that is only what tells it from the others.
  */
 import { computed } from 'vue';
-import KindShape from './KindShape.vue';
+import KindShape from '../../marks/KindShape.vue';
 import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';

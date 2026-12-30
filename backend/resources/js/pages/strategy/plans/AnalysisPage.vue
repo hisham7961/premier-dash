@@ -8,7 +8,7 @@ import { useRoute } from 'vue-router';
 import CapitalOptions from '../../../components/strategy/plans/CapitalOptions.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
-import KindShape from '../../../components/strategy/plans/KindShape.vue';
+import KindShape from '../../../components/marks/KindShape.vue';
 import LawCard from '../../../components/strategy/LawCard.vue';
 import PointBody from '../../../components/strategy/plans/PointBody.vue';
 import PointField from '../../../components/strategy/plans/PointField.vue';

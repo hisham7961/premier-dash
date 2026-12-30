@@ -1,6 +1,6 @@
 <script setup>
 /* The seven kinds as the shapes they are drawn in, each with the question it answers. For whoever may write, a press on one begins an analysis of that kind. */
-import KindShape from './KindShape.vue';
+import KindShape from '../../marks/KindShape.vue';
 import Tile from '../../layout/Tile.vue';
 import { KINDS } from '../../../lib/strategy/plans.js';
 import { useI18n } from '../../../i18n/index.js';
