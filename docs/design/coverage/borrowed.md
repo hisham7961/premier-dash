@@ -482,7 +482,7 @@ Built of the new parts, and not finished:
 - `web:workforce.studio.version`: paper ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.academyEmployee`: finding ×1, flow ×1; first pages/workforce/academy/AcademyEmployeePage.vue:96
 - `web:workforce.trial`: finding ×1, flow ×1; first pages/workforce/academy/TrialPage.vue:71
-- `web:workforce.person`: paper ×2; first pages/workforce/people/PersonPage.vue:114
+- `web:workforce.person`: paper ×2; first pages/workforce/people/PersonPage.vue:119
 - `web:workforce.organisation`: paper ×1; first components/workforce/people/GapsPart.vue:39
 - `web:workforce.employees`: paper ×3, flow ×1; first components/workforce/people/FellShort.vue:38
 - `web:workforce.people`: paper ×2; first components/layout/LeadArea.vue:143
