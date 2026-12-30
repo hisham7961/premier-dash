@@ -609,6 +609,64 @@
             "what": "^رُوجعت النتيجة\\.$",
             "after": "عرض الإدارة",
             "why": "It is told in the panel of Tarek, whose row stands behind Show all 25 of the management view"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "(الاستقبال|لا مكتب لأحد هنا|, 0 من \\d يعملون الآن\"|/workforce/people/3[567]\\?|سارة موظف ذكاء اصطناعي|(هدى النخيل|ناصر الواحة|Dalal Al-Marsa) زميل|(وفاء|ريم|نورة|غادة|رنا|سعد) موظف ذكاء اصطناعي قيد المراجعة)",
+            "after": "الطابق الأرضي, 0 من 17 يعملون الآن",
+            "why": "Pressed by hand on the ground floor, all seven plates: the reception says that nobody has a desk there, every other room lists who has one with state and words, and Huda, Nasser and Dalal open there with the way to their page"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "(غرفة اجتماعات|لا اجتماع هنا الآن|, 0 من \\d يعملون الآن\"|(هلا|لمى|وليد) موظف ذكاء اصطناعي متاح|فرح موظف ذكاء اصطناعي موقوف|طارق السحابي زميل|جابر موظف ذكاء اصطناعي)",
+            "after": "يوسف، في الانتظار، المراجعة المالية للشهر الماضي",
+            "why": "Pressed by hand on the first floor, all seven plates: the meeting room says that there is no meeting now, and each other room lists the same people with their state and words"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^\"(غادة|ريم|نورة|سعد|رنا|وفاء)، قيد المراجعة، ",
+            "why": "The six whose work is in review stand on the plan under this name as before; the tour met them once less, because one press on a floor no longer draws a second list"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^\"(فهد|ليان|خالد|سلطان|عمر|سمر|لينا|طارق|يوسف) موظف ذكاء اصطناعي (ينتظر (اعتماداً|إجابة)|ليس في المكتب|في الانتظار)",
+            "why": "They stand in the list of those who wait beside the plan, all eight behind Show all, and in the panel of their room; pressed by hand in both places"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^((8|17) \"عرض الكل\"|[012] \"الشؤون القانونية والامتثال من\"|1 \"متوقفون\"|0 \"يعملون\"|2026-12-18 \"ما حدث\"|\"إغلاق\"$)",
+            "why": "The counts of a room are on its plate and those of a state under the plan, once each; the panel closes with the same press, and what happened stands in it with its days"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^\"(The whole house 0 of 25|Floor 1 (0 of 8|Executive office)|Ground floor (0 of 17|Finance)|الطابق (1|الأرضي) (المكتب التنفيذي|المالية))",
+            "why": "A floor is called by its name and how many of its people work; its rooms are the plates on its plan"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "(غرفة اجتماعات, لا مكتب لأحد هنا|, 0 من \\d يعملون الآن\" is )",
+            "after": "يوسفموظف ذكاء اصطناعيفي الانتظار",
+            "why": "The plates of the rooms stay on the plan while the panel of a person is open, and each still opens its room: pressed by hand on both floors with somebody open beside it"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^GET /workforce/offices/1/figures/(u3[567]\\?|d3\\?companies\\[\\]=1&department=1)",
+            "why": "A press on Huda, Nasser or Dalal in their room, or on the head of a department, asks this of the server as before; the tour pressed others in this one window"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^GET /workforce/(offices/1/(layout(/choices|/draft)?|room-sets|departments)|mine/look)\\?companies\\[\\]=1, by a press$",
+            "why": "Asked by the page of the rooms with the one where they are arranged behind it, and by My appearance; the ways to both stand on this page as before (Set out the rooms, and the row of its pages); the tour did not press them in this one window"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^GET /workforce/offices/1/search\\?companies\\[\\]=1&per_group=5&q=ar, by a press$",
+            "why": "The search of the center is the round press at the end of the row of its pages on every page of the office; the tour did not type into it in this one window"
+        },
+        {
+            "page": "^workforce\\.(office)$",
+            "what": "^POST /workforce/offices/1/orders\\?companies\\[\\]=1 sends .*\"method\":\"sales_review\"",
+            "why": "Sent by hand from the panel of the same person in both releases: the same words, person, urgency and result go along, and only the key of the request is new with every press"
         }
     ],
     "faults": [
