@@ -153,3 +153,4 @@ Mended after the judge (part 14), looked at in both languages and grounds, 1440 
 - To be found moved on purpose by a proof: the heading "What rests on it" is for the ear alone; "Why it is asked" is gone where it was empty; the state in the line under the name of a case begins small.
 - Words for whoever closes the lines are in part 13. RUN 52817782691 has answered: `still.mjs` names 105 on questions (each change is a line of its source with its days behind it, asked 50 at a time), 10 on authority, 9 on tolerances. None is held against its page yet.
 - Not done: a contradiction in the invented world for everybody; `app.saved` as what a window says when it is given no `said`; `money` and `money.way` while they fail or are offline.
+- RUN 52822544833: cases, case, conflict, money, money.way, match, matches. Not read yet; it stands for 52809890359 on those pages.
