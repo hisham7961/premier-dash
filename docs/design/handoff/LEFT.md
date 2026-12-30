@@ -19,6 +19,8 @@ What builders and judges named and no piece takes up any more, because it is of 
 - Exceptions for `late` and for a box in a box in a hand (`div.field` in `section__frame` at 390): one word of the scale's, or one exception, for all.
 - Five short names in `Stations` stand as a tall column at 390. Facts beside each other with nothing but a gap between them go through `inOneLine`.
 - The app: a comma of the language by `strings.isArabic` in `ui/kit/draw/{balance,gauge}`, `enterprise/connect/{connect_parts,connect_screen,account_screen,account_acts}`, `enterprise/terms/{agreement_screen,term_form}`, `legal/risk_grid`, `private_odoo_card`, `strategy/parts/standing_dots`; `Gauge`, `Dots`, `Spark`, `FlowDown`, `Reach` and `MatterRow` of the kit are drawn by no screen yet: what the pieces of the phone that are still to come do not take goes, with its picture in the kit's gallery.
+- The first day of every page (`set/first-day.sh`, `set/first-day.mjs`): once the shared empty state is settled (`dp0`), every address is seen in both houses, and what is still one line at the top of an empty window is mended with its centre.
+- An address with a part that is not there (`/workforce/meetings?part=held`) shows the bare key of a word and an error of the server; a page with parts falls back to its first one.
 
 ## Of closed pieces
 
