@@ -17,6 +17,7 @@ import ResourceState from '../ResourceState.vue';
 import SaidLines from './SaidLines.vue';
 import TablePager from '../TablePager.vue';
 import { useI18n } from '../../i18n/index.js';
+import { useComing } from '../../composables/useComing.js';
 
 const props = defineProps({
     /** What the list holds, in the words of the count: `Questions`. */
@@ -36,12 +37,15 @@ const props = defineProps({
     /** As `Register` takes it: `line` where another piece of the page leads, `band` where nothing is drawn in the head. */
     opening: { type: String, default: 'corner' },
     drawn: { type: String, default: null },
+    /** As `Register` takes it: how high its head stands at a desk. */
+    stands: { type: Number, default: null },
     hue: { type: String, default: 'ink' },
 });
 defineEmits(['lens']);
 
 const { t } = useI18n();
 const meta = computed(() => props.list.meta.value);
+const isComing = useComing(props.list.resource);
 const held = computed(() => meta.value?.total ?? (meta.value ? props.list.rows.value.length : null));
 const isFirst = computed(() => props.list.isFirst?.value === true && !props.withheld && [props.lacks ?? []].flat().length === 0);
 const says = computed(() => [...props.notes, props.withheld ? t('strategy.parts.region.withheld') : null]);
@@ -50,7 +54,7 @@ const says = computed(() => [...props.notes, props.withheld ? t('strategy.parts.
 <template>
   <!-- Nothing was ever written in it: what the page says of that, and no head, no count of nought and no filter over nothing. -->
   <div v-if="isFirst" class="held"><slot /></div>
-  <Register v-else :label="label" :noun="label" :held="held" :notes="says" :exception="exception ? { key: 'exception', ...exception } : null" :opening="opening" :drawn="drawn" :hue="hue" :lenses="lenses" :on="on" @lens="$emit('lens', $event)">
+  <Register v-else :label="label" :noun="label" :held="held" :notes="says" :exception="exception ? { key: 'exception', ...exception } : null" :opening="opening" :coming="isComing && opening !== 'line'" :stands="stands" :drawn="drawn" :hue="hue" :lenses="lenses" :on="on" @lens="$emit('lens', $event)">
     <template v-if="$slots.drawing" #drawing><slot name="drawing" /></template>
     <template v-if="$slots.second" #second><slot name="second" /></template>
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>

@@ -51,7 +51,7 @@ mine=$(git log --first-parent --no-merges --since='2026-12-28 23:30' --format= -
 now=$(git rev-parse HEAD:backend/resources HEAD:design HEAD:backend/lang | tr '\n' ' ')
 if [ -n "$mine" ] && [ "$now" != "$(cat $S/tmp/guards-$key.ok 2>/dev/null)" ]; then
   (cd backend && node --test $(cat $S/tmp/guards.txt) 2>&1) | grep -E '^not ok|^    ([-+ ]|[a-z]+\/)' | grep -vE 'actual - expected|^    [-+ ] *[]{}[]' > $S/tmp/guards-$key.txt
-  g=$(grep -E '^not ok' $S/tmp/guards-$key.txt >/dev/null && awk -v names="$(echo "$mine" | tr '\n' ' ')" 'BEGIN{n=split(names,a," ")} /^not ok/{t=$0;next} {for(i=1;i<=n;i++) if(index($0,"/" a[i])||index($0,"\047" a[i])){ if(t!=""){print t;t=""} print; break }}' $S/tmp/guards-$key.txt | cut -c1-220 | awk '!seen[$0]++')
+  g=$(grep -E '^not ok' $S/tmp/guards-$key.txt >/dev/null && awk -v names="$(echo "$mine" | tr '\n' ' ')" 'BEGIN{n=split(names,a," ")} /^not ok/{t=$0;next} {for(i=1;i<=n;i++) {b=a[i]; sub(/\.vue$/,"",b); if(index($0,"/" a[i])||index($0,"\047" a[i])||(b!=a[i]&&$1=="+"&&index($0,"\047" b "\047"))){ if(t!=""){print t;t=""} print; break }}}' $S/tmp/guards-$key.txt | cut -c1-220 | awk '!seen[$0]++')
   [ -n "$g" ] || echo "$now" > $S/tmp/guards-$key.ok
   [ -z "$g" ] || wrong="
 $g

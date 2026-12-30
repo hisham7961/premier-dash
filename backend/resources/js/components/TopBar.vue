@@ -27,6 +27,8 @@ const opens = useOpenable();
 const narrow = useNarrow();
 
 const THEMES = ['dark', 'light', 'system'];
+/** So many letters stand in one line beside whose figures these are, at the size of a name. */
+const LONG = 26;
 
 /** What the page is called in the menu, where it has no head of its own to say it. */
 const { here } = useAreas();
@@ -57,7 +59,7 @@ async function signOut() {
   <header class="bar">
     <button type="button" class="bar__round bar__map" aria-haspopup="dialog" :aria-label="t('nav.map')" @click="ui.openMap()"><UiIcon name="menu" /></button>
 
-    <div class="bar__page" :class="{ 'bar__page--under': auth.demoMode }">
+    <div class="bar__page" :class="{ 'bar__page--under': auth.demoMode, 'bar__page--long': called.length > LONG }">
       <div id="bar-name" class="bar__name" />
       <p class="bar__called" aria-hidden="true">{{ called }}</p>
       <p v-if="auth.demoMode" class="bar__under">{{ t('freshness.demo') }}</p>
@@ -118,6 +120,8 @@ async function signOut() {
 .bar__name:has(h1) + .bar__called { display: none; }
 .bar__under { margin: var(--space-1) 0 0; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
 
+/* A long name is a size smaller at once, so that it stands in one line beside whose figures these are. */
+@container called (max-width: 480px) { .bar__page--long :is(.bar__name :deep(h1), .bar__called) { font-size: var(--type-4); } }
 @container called (max-width: 340px) { .bar__name :deep(h1), .bar__called { font-size: var(--type-4); } }
 
 /* A cluster is one capsule, and what is in it is chosen in it. */

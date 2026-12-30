@@ -12,6 +12,7 @@ import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PlansCompared from '../../../components/strategy/plans/PlansCompared.vue';
 import PlansInTime from '../../../components/strategy/plans/PlansInTime.vue';
 import ResultsBar from '../../../components/strategy/plans/ResultsBar.vue';
@@ -21,6 +22,7 @@ import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { PLAN_STATES, planAt } from '../../../lib/strategy/plans.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import { useComing } from '../../../composables/useComing.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { usePlanForms } from '../../../composables/usePlanForms.js';
@@ -36,6 +38,7 @@ const word = (key, values) => t(`strategy.plans.list.${key}`, values);
 const mayPrepare = computed(() => auth.can('strategy.prepare'));
 
 const plans = useStrategyList((ask, params) => ask('/plans', params), ['state', 'words']);
+const isComing = useComing(plans.resource);
 const lenses = computed(() => [{ key: 'all', label: word('anyState') }, ...PLAN_STATES.map((key) => ({ key, label: t(`strategy.plans.list.states.${key}`) }))]);
 const forms = usePlanForms(() => null, () => {});
 const go = (answer) => router.push(planAt(answer.data.id));
@@ -91,6 +94,7 @@ const alone = () => router.replace({ path: route.path, query: { ...route.query, 
         </Tile>
       </template>
     </Gripping>
+    <PageComing v-else-if="isComing && chosen.length < 2" state="loading" form="lead" :rows="[340]" />
 
     <CenterRegister opening="line" :label="word('title')" :list="plans" :lenses="lenses" :on="plans.filters.value.state || 'all'" :per-page="[plans.meta.value?.per_page ?? 25]" @lens="plans.set({ state: $event === 'all' ? '' : $event })">
       <template v-if="plans.rows.value.length > 1" #acts><UiButton size="sm" @click="beside">{{ word('compare') }}</UiButton></template>
