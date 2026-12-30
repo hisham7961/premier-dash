@@ -1,0 +1,251 @@
+{
+  "phone:CompaniesScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "question": "Which companies are there, and how much is known of each?",
+      "leads": "How many are registered, over a bar for each of them by the facts on its record",
+      "why": "A list of names became a comparison: the bars show whose record is thin before one is opened. Entries that were begun stand on lime, and planned companies keep a piece of their own because they are in no other count."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:CompanyDayScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "question": "How did the company stand on that day?",
+      "leads": "Its standing that day in one word, over the years it has existed with the day marked and what came after it hatched",
+      "why": "A day in the past is a place on a line and is read as one: whole up to the day, hatched after it, and the sentence that it is not today stands above. The owners of that day grip into it, and without a day the days on which something happened lead."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:legal.onADay.link": "The choice of the day is the calendar of the kit and opens on the day that is being read, and nothing after today can be chosen.",
+      "phonetabs:CompanyDayScreen.build": "The other parts of that day are one list, each named with what is in it, and open where they stand."
+    }
+  },
+  "phone:CompanyLifeScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "question": "Where is the forming or the closing of the company, and what happened to it?",
+      "leads": "With work open, how many steps are finished and the next one on lime or coral; without any, the last thing that happened over all its years",
+      "why": "The page leads with whichever is true: work that waits for somebody, or a history. The next step carries its act and who has it, all steps stand under it, and what happened is one line of time from the latest on."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:Timeline.Happening": "A changed particular opens on a sheet with what it says now and what it said before, and with the acts that belong to it.",
+      "phonetabs:ChangesPanel.build": "The changes of the record are chosen by their part and stand folded, because they are looked up and not read.",
+      "phonepart:ChangesPanel": "It stands inside a line of the page without a frame of its own, with its sentence, the choice of a part and the changes.",
+      "phonepart:CasePanel": "Work that is finished or given up keeps its way in stretches and its steps as lines that open.",
+      "phonepart:CaseLead": {
+        "words": "The count of finished steps over a stretch for each, the step it waits at gripping into it with its act, and all steps under it.",
+        "looked": "Drawn on companies 4 and 6, late and not late"
+      }
+    }
+  },
+  "phone:CompanyPage": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "question": "Whose record am I in?",
+      "leads": "The name of the company as one quiet line under the title, and then whatever the page leads with",
+      "why": "The frame of the pages of one company gives its whole height to their answer: the name is said once, the page is asked again by a pull, and a company that is not there is said in the middle of the page."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonetabs:CompanyPage.build": "The page asks for its answer once and draws it again when something was written, so a change is seen where it was made."
+    }
+  },
+  "phone:CompanyPartScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "question": "What stands on record in this part, and what does it lack?",
+      "leads": "The answer in the shape of the part: the name, the band of owners, the first day something ends, the year now, or a dot for each record by its kind",
+      "why": "One page serves nine questions, so each part leads with its own answer and not with a count of its fields. What is missing grips into it with the act that writes the first of it down, and lists with nothing in them are one line each."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:PartLead": {
+        "words": "It draws the answer of the part and under it a mark for each thing that is asked for: checked, unchecked, short, missing or withheld.",
+        "looked": "Seen on identity, owners, registrations, places, people, activities, tax and money"
+      },
+      "phonepart:PartLacks": {
+        "words": "It names what is missing with its reason; it is lime only where this reader can write it down, and quiet where the facts only wait to be checked.",
+        "looked": "Seen on owners, activities and tax on lime, on identity and money quiet"
+      },
+      "phonepart:FormOfCompany": {
+        "words": "What the law asks of the form is a panel of its own under the particulars, so a rule is not read as a fact of the company.",
+        "looked": "Seen on the identity of company 1 in both languages"
+      }
+    }
+  },
+  "phone:EntitiesComparedScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "question": "Which of the companies has something late or broken today?",
+      "leads": "Every company with a dot for each open matter, coloured by what it is, the worst first",
+      "why": "The dots make the companies comparable without adding their money, each line opens on every figure of that company, and the first to take up stands on lime with the way to its duties. Why a figure is missing is folded until it is asked for."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:EntitiesScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "question": "What runs out first at this company, and what does its record still lack?",
+      "leads": "The day the next licence or registration ends, over a line for each of them; where nothing ends, how much of the record is there, a mark for each thing asked for",
+      "why": "The black piece answers with a date and its lanes, what is missing grips into it on lime by name with the act that opens the first part, and the owners stand under it as one band. Its parts are one list with a mark for each thing asked for."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:CompanyOverview": {
+        "words": "It is the page itself in the order of its answers: what ends, what is missing, who owns it, its parts, what it owes, its books, and what belongs to it folded.",
+        "looked": "Seen in the drawn pages of companies 1, 4 and 5, in both languages"
+      }
+    }
+  },
+  "phonepart:BegunCompanies": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "An entry somebody began shows its nine parts as marks and names the next one, and leads back to exactly there."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:BehindOwners": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "Whoever stands behind the owners is a line with the share at its end and the way it runs under the name."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:CompaniesFound": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "What a search finds stands in the same lines as the list it was asked from, with the country and the number that tell two companies of one name apart."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:CompanyLine": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "The company is one quiet line of what it is, where it is registered and its number, and only news has a mark beside it."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:EndsDrawn": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "The first day is written large, and under it each licence runs as a lane from today to its end, so near and far are seen and not counted."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:HoldingsPanel": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "The owners are one band of the whole, each as wide as the share, with what nobody knows hatched; the names and shares stand under it."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:LackLines": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "What is missing is named in ink with the reason under it, things with one reason together."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:RecordFold": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "A record is a line with its name, its state only where it is news and its figure at the end, and opens on its days, its paper and its acts."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:RecordPanel": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "A kind of record is a titled list whose lines open; where nothing is on record it becomes one line with its act."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:SaidInstead": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "The words that stand where a list would keep to the edge of the piece they are in and are quieter than any record."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:SignersPanel": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "Whoever may sign is read like any record, and an authority that has ended is folded away with its days."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  }
+}
