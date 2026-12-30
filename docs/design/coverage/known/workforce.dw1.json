@@ -376,6 +376,11 @@
             "page": "workforce\\.feedback$",
             "what": "^GET /workforce/offices/1/now\\?.*by a press$",
             "why": "The list of remarks never asked for it. A page behind one of the links of the frame does, and which links are pressed changes with the order they stand in."
+        },
+        {
+            "page": "workforce\\.materials$",
+            "what": "^GET /workforce/(offices/1/now|mine/look)\\?.*by a press$",
+            "why": "The material never asked for it. The room and the look of the office do, two pages offered by the search of this office, and which of its answers are pressed changes with the order they stand in."
         }
     ]
 }
