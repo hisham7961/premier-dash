@@ -14,19 +14,19 @@ Seen in `pd_second` (one company, all empty) and `pd_first`: every address of th
 
 **Seen again and standing by the shared part:** `/strategy/competitors`, `/admin/audit`, `/workforce` and `/workforce/{office,quality/reviews,my-look,preferences,lessons,public-knowledge,meetings,models,studio/templates}`.
 
+**Part 4 of 7, settled on their first day** (seen in `pd_second`): `/workforce/{work,projects,results,memory,performance,emergency,tower,studio}`. No choice, search or count stands over a sentence that is all there is; `PerformancePage` works `isFirst` out itself (its answer is no list), `KeptPart` asks the counts too, for what waits is no first day. `PutToRest` names once what there is none of. `/workforce/quality/rules`: that nobody changed them is a line. A state on a phone leads from 220 px on (`LEAST_SMALL`), and one that opens a page never shrinks under its least height. Not seen again in the full house: `emergency`, `quality/rules`.
+
 **Left:**
-- `/workforce/tower`: a coral block with one line and an open count of 0 in the lead; one sentence first, the clock that never ran beside it. `/workforce/studio`: four noughts on a way of steps and an orchid block with a name alone; the way as an outline with its first step, `NothingYet leads`.
-- `/workforce/{settings,trail}`: half the window free, short lists that are true; settings could be a pair (`fills`). `/workforce/{emergency,quality/rules}`: emergency repeats "none" for section, employee and task where nobody works: one line for the three.
-- `/workforce/{projects,performance,work,memory,results}`: filters, "0" on the parts or a "nothing waits for you" stand over the large sentence; `isFirst` leaves them out.
-- `/workforce/performance` offers no act: the first employee.
-- `/workforce` (the building with its rooms lit is still the outline of `FirstShape`), `/workforce/{rooms,skills,skills/review,studio/new}`: full of matter, not changed. `/what-if` is with `dg0`.
-- The words of the register for the pages above are not written: their lines belong to the pieces of the centres.
+- `/workforce`: the building with its rooms lit in the place of the outline. The house of such an office exists already (`/workforce/rooms` draws its three rooms): `OfficePage.vue` has `isEmpty` for `figures.length === 0` and could show the stage with the sentence beside it.
+- `/workforce/settings`: the offices as the lead, the switch of the whole center beside them (teal while on, its act on it), the ways elsewhere under that. `/workforce/trail`: two entries need no filter and no pager; days as in `ResultsPage`.
+- `/workforce/rooms`: the sky block holds a 1 alone. `/workforce/{skills,skills/review,studio/new}`: full of matter, not changed. `/what-if` is with `dg0`.
+- The words of the register for the pages above are not written: their lines belong to the pieces of the centres (`dw0`, `dw1`, `dw2`).
 
 How to look: `XDB=pd_second bash /tmp/premier-v4/tools/dev.sh dp0 8521`, `snap.mjs --tokens=…/tokens-first.json`. The server of the source runs out of memory after some 120 pages (white or black pictures then): begin it again between two halves of `addresses.txt`. A picture taken "full" grows the window; `MOST` in the composable keeps the state from growing with it.
 
 Parts 2 to 4 (shared parts in detail, paper, letters): not begun.
 
-**Proof.** 52731895944: fifteen pages of the law (risks, cases, rules, jurisdictions, calendar; taxLedger, taxAlternatives, taxWorkings, taxStanding, treaties; overview, audit, presence, product-recalls, outside). Its words are not worked through yet.
+**Proof.** Part 4: number in the hand-in. 52731895944: fifteen pages of the law (risks, cases, rules, jurisdictions, calendar; taxLedger, taxAlternatives, taxWorkings, taxStanding, treaties; overview, audit, presence, product-recalls, outside). Its words are not worked through yet.
 
 52735667352: twenty-six pages of the strategy and the offices settled above (strategy: finds, exclusions, research, office, expansion, briefing, briefings, accountability, analyses, workspace; workforce: costs, costs.load, day, quality, exercises, performance.advice, people, mine, messages, assistant, rooms.arrange, rooms.versions, organisation, schedules, health, governance). Its words are not worked through yet.
 
