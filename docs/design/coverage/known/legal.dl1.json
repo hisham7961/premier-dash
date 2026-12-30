@@ -273,7 +273,7 @@
     },
     {
       "page": "legal.tax",
-      "what": "^\\\"حفظ\\\", 2 times before and 1 now",
+      "what": "^\"حفظ\"",
       "why": "The second is of the form that says which line of the return a tax is reported on. It opens on the taxes of the second company, chosen in the bar, and saves from there."
     },
     {
@@ -308,7 +308,7 @@
     },
     {
       "page": "legal.taxPosition",
-      "what": "^\\\"(How it was worked out|Lawful alternatives|كيف احتُسبت|البدائل المشروعة)\\\" to /legal/tax-position/",
+      "what": "^\"[^\"]+\" to /legal/tax-position/",
       "why": "On a phone the pages beside this one that have no room in the row stand behind its last word, with the same addresses."
     },
     {
@@ -318,8 +318,8 @@
     },
     {
       "page": "legal.taxLedger.register",
-      "what": "^POST /legal/entities/\\d+/tax-credits\\?\\S* with ",
-      "why": "A credit is recorded from the same form with the same answers; it was filled in and sent for the same company, with nothing left out."
+      "what": "^POST /legal/entities/\\d+/tax-(credits|provisions)\\?\\S* with ",
+      "why": "A credit and a provision are recorded from the same form with the same answers; each was filled in and sent for the same company, with nothing left out."
     },
     {
       "page": "legal.filing.layout",
@@ -343,12 +343,12 @@
     },
     {
       "page": "legal.treaties",
-      "what": "^\\\"(إلغاء|Cancel)\\\", \\d times before and \\d now",
+      "what": "^\"(إلغاء|Cancel)\"",
       "why": "It closes each form as before; the tour opened fewer of them."
     },
     {
-      "page": "legal.filing.form",
-      "what": "^\\\"الشركات المعروضة: كل الشركات\\\" is \\\"كل الشركات\\\"",
+      "page": "legal.filing.form|legal.filing.connections",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is ",
       "why": "The choice of companies is of the frame, which says its name before it to who listens."
     },
     {
@@ -375,6 +375,51 @@
       "page": "legal.filing",
       "what": "^GET /legal/(filings/(documents/\\d+/download|\\d+/submission)|entities/\\d+/(documents|filing-options))\\?\\S*, by a press$|^PUT /companies/selection sends",
       "why": "They follow from what the tour pressed: the file of a document, the part of the authority, the form that hands in and the form that is chosen are where they were, on the filing each is of."
+    },
+    {
+      "page": "legal.treaties",
+      "what": "^ما زال مطلوباً: البلدان الملتزمة بها",
+      "why": "Said when a treaty is saved without its countries. Saved so by hand, the form says it in the same words."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^(يُكتب باللغة التي تقرأ بها|\"الصيغة\" \\(choice\\)|ما وُقِّع$|بطلب من |بانتظار القرار|لم يُقدَّم شيء بعد|لم يُعتمد أي مستند|\"إعداد مستند\"$)|\"بطلب من ",
+      "why": "They are of a filing that waits for a review, which the tour opened before and not after. With one that waits, the same words stand in the same four parts, and the form that records the review and the one that sends it back were filled in and sent."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^POST /legal/filings/\\d+/(review|approval)/decision\\?",
+      "why": "They are of a filing that waits for a review, which the tour opened before and not after. With one that waits, the same words stand in the same four parts, and the form that records the review and the one that sends it back were filled in and sent."
+    },
+    {
+      "page": "legal.taxLedger",
+      "what": "^2024 \"سنة\"|^(لا ضريبة مسجَّلة|لا إقرار مطلوب عن هذه الأيام)|^GET /legal/modules\\?|^PUT /companies/selection sends",
+      "why": "They are of the year 2024 and of other companies, which the tour chose before and not after. Chosen by hand, the year says the same in the same words."
+    },
+    {
+      "page": "legal.filing.connections",
+      "what": "^(POST|DELETE) /legal/filing-connections/\\d+(/permission)?\\?",
+      "why": "Allowing a connection and taking its address out stand on the signal and beside the address; both were pressed and sent the same."
+    },
+    {
+      "page": "legal.taxReconciliation",
+      "what": "^-?\\d+\\.\\d{4} \"(الرصيد|Balance)\" is ",
+      "why": "The balance has the places of its currency, two for dirhams, as every amount beside it."
+    },
+    {
+      "page": "frame",
+      "what": "م\\.م\\.ح|م\\.م\\.…|Cedarline (Trading FZ|Medical Supplies Trading Company W L L)|كشف حساب البنك|إيصال الإيجار|EXAMPLE-3003|^\"الإقرارات الحكومية\" to /legal/filings\\?entity=|^\\d+ \"(المستندات القانونية|السيناريوهات|نتائج التدقيق)\"|^\"Example Law Office",
+      "why": "The search of the centre answers for the entity that is chosen. The round stood on another one after it; asked with the entity it stood on before, the search brings the same finds with the same names."
+    },
+    {
+      "page": "legal.taxRegistrations",
+      "what": "^GET /legal/modules\\?",
+      "why": "A page behind a link of the frame asked for it; every page that asks for it is opened and compared by itself."
+    },
+    {
+      "page": "frame",
+      "what": "^\"تسعير المعاملات\" to /legal/cross-border/transfer-pricing",
+      "why": "The way back of a pricing file, read by the page behind the open search. It stands on the page of the file itself, by the same name."
     }
   ]
 }

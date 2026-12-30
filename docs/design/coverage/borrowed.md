@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 172 | 741 | 250 |
+| Ruled paper (`paper`) | 172 | 740 | 249 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 56 | 104 | 57 |
-| Any of the three | 266 | 931 of 3352 | 344 |
+| Any of the three | 266 | 930 of 3351 | 343 |
 
 ## Where mending reaches furthest
 
@@ -48,9 +48,9 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/know/AssetList.vue:152`: .group + .group has a line of its own (18 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
-- paper, `kit/rows.dart:147`: a line between one row and the next (17 lines)
 - finding, `pages/strategy/fetch/ReadPage.vue:100`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
+- paper, `kit/rows.dart:147`: a line between one row and the next (16 lines)
 - paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
 - paper, `components/enterprise/opening/OpeningDrawing.vue:283`: .drawn__way section + section has a line of its own (13 lines)
 
@@ -161,7 +161,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Dashboard and analysis (51 of 165 lines)
+## Dashboard and analysis (50 of 163 lines)
 
 Built of the new parts, and not finished:
 
@@ -189,7 +189,6 @@ Built of the new parts, and not finished:
 - `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:741
 - `phone:TargetsScreen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
 - `phone:_TargetSheet`: paper ×1; first kit/rows.dart:147
-- `phonesheet:legal.letter.write.leave@steps`: paper ×1; first kit/rows.dart:147
 - `phoneform:targets_screen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
 - `phonepart:Balance`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:Bars`: flow ×2; first kit/draw/drawing.dart:519
@@ -508,7 +507,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (225 of 1294 lines)
+## Between the centers (225 of 1295 lines)
 
 Built of the new parts, and not finished:
 

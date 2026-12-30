@@ -1,0 +1,81 @@
+{
+  "dialog:planning.refuse": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "question": "What do I refuse here, and what do I tell whoever asked?",
+      "leads": "the name of what is asked for, under the title",
+      "why": "The window stands over the page, so it names the account, the amount or the product with what was asked of it; the one field is the reason, and it goes to the person who asked."
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Dial": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "why": "A share of a hundred is half a ring: what is reached is full, the way that is left is ticks, and an estimate is hatched. The figure stands in the middle, so the ring needs no scale beside it."
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:planning/DueRows": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "why": "Each payment stands on the leaf of its day with its name, and its amount carries a hatched bar, because none of it has happened yet. Why an amount is missing is said once under the rows."
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:planning/WaitingRequest": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "why": "The answer is given where the thing itself is read: who asked, when and why stand over the two answers, and whoever asked is offered to take it back instead."
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/PartsBand": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "why": "One whole is one band: each part is as wide as what it holds, and its name and figure stand under it in equal room, so a thin part is read as well as a wide one."
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/Way": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "why": "Where a document stands is a way with stations, filled as far as it has gone; the mark in a station says the same as its word, and the station that is late carries the weight."
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:ui/Untold": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-30",
+      "why": "A reason that holds for several figures is said once, with the names of those figures under it, in place of a line of small print under each."
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-30"
+    }
+  }
+}
