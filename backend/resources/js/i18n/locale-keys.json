@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35438,
-    "web_count": 32653,
+    "count": 35441,
+    "web_count": 32656,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -7511,6 +7511,7 @@
         "enterprise.tower.changed",
         "enterprise.tower.close",
         "enterprise.tower.closeMeans",
+        "enterprise.tower.coverage",
         "enterprise.tower.done.close",
         "enterprise.tower.done.putOff",
         "enterprise.tower.done.take",
@@ -7518,6 +7519,8 @@
         "enterprise.tower.due",
         "enterprise.tower.endsElsewhere",
         "enterprise.tower.gone",
+        "enterprise.tower.kind",
+        "enterprise.tower.kinds",
         "enterprise.tower.least",
         "enterprise.tower.leastField",
         "enterprise.tower.noScores",
