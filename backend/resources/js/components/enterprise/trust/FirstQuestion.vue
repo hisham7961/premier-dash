@@ -97,9 +97,9 @@ const look = computed(() => (props.leads ? onSignal(props.mayDecide) : {}));
 .question p.question__sum { margin-block-start: var(--space-3); font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .question p.question__what { margin-block: var(--space-3) var(--space-1); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .question__bars { display: grid; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); font-size: var(--type-1); }
-.question__bars div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.question__bars div:not(.sr-only) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-2); }
 .question__bars dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.question__bars i { box-sizing: border-box; flex: none; block-size: 14px; border-radius: var(--corner-mark); background: var(--amber); }
+.question__bars i { grid-column: 1 / -1; box-sizing: border-box; block-size: 14px; border-radius: var(--corner-mark); background: var(--amber); }
 .question__bars .is-usual { background: var(--text-3); }
 .question--leads .question__bars i { background: currentcolor; }
 .question--leads .question__bars .is-usual { border: 2px solid currentcolor; background: none; }

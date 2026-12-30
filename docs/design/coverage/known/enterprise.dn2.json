@@ -328,7 +328,7 @@
     },
     {
       "page": "^enterprise\\.tolerances$",
-      "what": "^(غير محدد|Not set)$|had 9 rows and has 8$|^the column \"(اعتمده|Approved by)\" of the table",
+      "what": "^(غير محدد|Not set)$|^the table \"(الفرق المسموح به|What difference may pass)\" had 9 rows and has [28]$|^\"(المسموح به|May pass)\" is no column of the table|^the column \"(اعتمده|Approved by)\" of the table",
       "why": "A gate that nobody opened is drawn closed and the lead says in one sentence that no amount is approved for any of the kinds. Who approved one stands under the gates with the kind that is chosen."
     },
     {
@@ -385,6 +385,11 @@
       "page": "^enterprise\\.cases$",
       "what": "^-[\\d.,]+ \"(Difference|الفرق)\" stands under another name: \"mov ",
       "why": "An amount that came to the bank and was not expected is a bar under the line of the drawing now; its words for the ear name the movement, that it was seen and not expected, its age and the amount. Where the same amount is missing on the other side the two lie in one row under the drawing."
+    },
+    {
+      "page": "^enterprise\\.matches$",
+      "what": "^\"Choose: Is .+ the same as .+\\?\" is \"Choose: Is .+ the same in ",
+      "why": "Two records of one name are asked about by where each stands, so that the boxes of two rows are not called alike; two of different names are asked as before."
     }
   ],
   "faults": [
