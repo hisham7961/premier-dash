@@ -1,4 +1,11 @@
 {
+  "dialog:exclude": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on tax.example.gov, dark at 1440 and Arabic at 390, where the sheet hides the page: it names the site, asks one reason, and says beside the red button that nothing is asked of it any more and what was read stays with its day. The name was put there by the judge."
+    }
+  },
   "dialog:strategy.chances.form.begin": {
     "rethought": {
       "by": "ds2",
@@ -166,6 +173,34 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "The name of the chance is already the name of the paper, and what happens if nothing is done is asked in the same window as the way."
+    }
+  },
+  "dialog:strategy.fetch.site.change": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on tax.example.gov, Arabic at 1440 and English at 390: the site stands under the title, kind, publisher and what may be kept come first with the closed paths, and licence, terms and the four numbers wait behind one line that names each. The judge folded them."
+    }
+  },
+  "dialog:strategy.guard.guardian.limits": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on the guardian of cash, Arabic dark: sensitivity, days back and ahead and the questions left out decide, the six limits are folded unless one was set here, the range they may take is said once and no longer six times, and beside the button that it goes through an approval. Mended by the judge."
+    }
+  },
+  "dialog:strategy.guard.guardian.settings": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on the guardian of cash, both languages and grounds: whether it is on, how often, from which severity and whom it tells are in sight; rest, quiet days, tasks and its place stand behind a line with their present values, 12, 7, no. What a look costs stands beside Save. Folded by the judge."
+    }
+  },
+  "dialog:strategy.guard.ways.chooseTitle": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on the incident of the cash that runs short, English dark: the title says which way, under it which incident, then why, who and by when, each empty box with what it means (you, in 14 days), and that a task is opened stands beside the white button. Not sent."
     }
   },
   "dialog:strategy.plans.points.form.changeTitle": {
