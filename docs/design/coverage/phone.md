@@ -301,7 +301,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:ComplianceEntryScreen` | screen | screens/legal/compliance_record_screen.dart | empty, waiting |
 | | `phonepart:NoticesCard`, `phonepart:ReadInItsPaper`, `phonepart:ItsDraft`, `phonepart:ReadRow` | part | in it | |
 | ····· | `phone:ComplianceRequirementScreen` | screen | screens/legal/compliance_requirement_screen.dart | empty |
-| r···· | `phone:ComplianceScreen` | screen | screens/legal/compliance_screen.dart | empty |
+| r···j | `phone:ComplianceScreen` | screen | screens/legal/compliance_screen.dart | empty |
 | ····· | `phone:ComplianceRunScreen` | screen | screens/legal/compliance_workflows.dart, not reached: no address and no press led to it | empty, waiting |
 | ····· | `phone:ContractTextScreen` | screen | screens/legal/contract_text_screen.dart | empty, refused, waiting |
 | | `phonesheet:Clause._askModel` | sheet | in it | |
@@ -369,12 +369,12 @@ Counts of everything are in `web.md`.
 | | `phonepart:AmountField`, `phonepart:RowsField` | part | in it | |
 | ····· | `phone:FoundPagesScreen` | screen | screens/legal/found_pages_screen.dart | empty, waiting |
 | ····· | `phone:legal/GovernanceScreen` | screen | screens/legal/governance_screen.dart | empty |
-| r···· | `phone:GuardrailDecisionScreen` | screen | screens/legal/guardrail_decision_screen.dart | empty, waiting |
-| rs··· | `phone:AnswerSheet` | sheet | screens/legal/guardrail_pieces.dart, not reached: its screen was not opened | empty, sending, refused |
-| r···· | `phone:GuardrailPolicyScreen` | screen | screens/legal/guardrail_policy_screen.dart | empty, refused, waiting |
-| r···· | `phone:WhyScreen` | screen | screens/legal/guardrail_why.dart | empty |
+| r···j | `phone:GuardrailDecisionScreen` | screen | screens/legal/guardrail_decision_screen.dart | empty, waiting |
+| rs··j | `phone:AnswerSheet` | sheet | screens/legal/guardrail_pieces.dart, not reached: its screen was not opened | empty, sending, refused |
+| r···j | `phone:GuardrailPolicyScreen` | screen | screens/legal/guardrail_policy_screen.dart | empty, refused, waiting |
+| r···j | `phone:WhyScreen` | screen | screens/legal/guardrail_why.dart | empty |
 | | `phonetabs:WhyScreen.build` | tabs | in it | |
-| r···· | `phone:GuardrailsScreen` | screen | screens/legal/guardrails_screen.dart | empty, waiting |
+| r···j | `phone:GuardrailsScreen` | screen | screens/legal/guardrails_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@guardrails_screen` | sheet | in it | |
 | ····· | `phone:InboxScreen` | screen | screens/legal/inbox_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@inbox_screen`, `phonesheet:Recurring._add` | sheet | in it | |
@@ -539,7 +539,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:Dealings.said` | filter | screens/legal/dealings_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:DealingRecordsScreen.said` | tabs | screens/legal/dealings_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:BookChoice.build` | filter | screens/legal/filing_pieces.dart, on 18 pages |  |
-| rs··· | `phonetabs:GuardrailPolicyForm.build` | tabs | screens/legal/guardrail_policy_form.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonetabs:GuardrailPolicyForm.build` | tabs | screens/legal/guardrail_policy_form.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonetabs:WritingScreen.PopupMenuItem` | filter | screens/legal/letter_writing.dart, on 2 pages, not reached: its screen was not opened |  |
 | ····· | `phonetabs:SourceSheet.ActSheet` | filter | screens/legal/letter_writing.dart, on 2 pages, not reached: its screen was not opened |  |
 | ····· | `phonetabs:LookScreen.build` | tabs | screens/legal/monitoring_screen.dart, on 2 pages |  |
