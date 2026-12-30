@@ -334,7 +334,10 @@ export function composed(whole, view) {
     if (currencies !== null) return { opening: { currencies, figures, needs: asked }, rest: blocks.filter((block) => block !== figures && !(asked?.isWhole && block.key === asked.key)) };
 
     let lead = tiles.find(({ key }) => key === hint.lead) ?? tiles.find(({ value }) => isAvailable(value) && placeOf(value) !== 0) ?? tiles.find(({ value }) => isAvailable(value)) ?? tiles.find(({ value }) => isKnown(value));
-    const drawing = drawingOf(lead, tiles, others, hint.drawn);
+    const drawn = drawingOf(lead, tiles, others, hint.drawn);
+    /** A line of what is to come begins at what there is today, where the server says it. */
+    const start = drawn?.kind === 'course' ? tiles.find(({ key, value }) => key === hint.begins && isAvailable(value)) ?? null : null;
+    const drawing = start === null ? drawn : { ...drawn, begins: start };
     const drawnTiles = drawing?.told ?? [];
     // Steps end in the figure they were taken for: that one leads, and it is not told twice.
     let left = tiles.filter((tile) => tile !== lead);
@@ -351,6 +354,9 @@ export function composed(whole, view) {
     // A figure stands once in a window: one that is drawn, with its name and its note, has no block of its own beside the picture.
     const turn = hint.turn ? turnOf(hint.turn, tiles) : null;
     const inTurn = turn ? [turn.to, ...turn.plus, ...turn.less] : [];
+    /** A figure that lies within another one of the page is drawn in its block, and has none of its own. */
+    const within = Object.entries(hint.within ?? {}).map(([part, of]) => ({ part: left.find(({ key }) => key === part), of: left.find(({ key }) => key === of) })).filter(({ part, of }) => part && of && isAlike(part.value, of.value) && placeOf(part.value) >= 0 && placeOf(part.value) <= placeOf(of.value) && placeOf(of.value) > 0);
+    left = left.filter((tile) => !within.some(({ part }) => part === tile)).map((tile) => { const own = within.find(({ of }) => of === tile); return own ? { ...tile, part: { tile: own.part, share: (placeOf(own.part.value) / placeOf(tile.value)) * 100 } } : tile; });
     left = left.filter((tile) => !inTurn.includes(tile) && tile !== signal && tile !== figure && !(drawnTiles.includes(tile.key) && !(drawing.kind === 'weave' && placeOf(tile.value) === 0)));
 
     const taken = [];
