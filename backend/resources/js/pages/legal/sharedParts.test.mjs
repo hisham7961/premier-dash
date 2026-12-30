@@ -42,6 +42,7 @@ const GRIDS = [
     'components/legal/risk/RiskGrid.vue',
     'components/legal/rooms/WhoSaw.vue', // who saw what: a paper a line, a guest a column, and whether they opened it where they meet
     'components/legal/scenario/FigureTable.vue',
+    'components/workforce/quality/MeasuresOfAll.vue', // what was counted: an employee a line, a measure a column, a bar as full as the share where they meet
     'pages/legal/ScenarioComparePage.vue',
 ];
 
