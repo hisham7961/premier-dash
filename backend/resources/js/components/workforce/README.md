@@ -82,7 +82,8 @@ Waiting, empty, nothing for this choice, failed, offline, refused, off and an ol
 | `shared/LineRows` | `label, two` | The `ul` round rows of one kind. It measures its own width, so a row knows how much room there is |
 | `shared/OneLine` | `who` (null where nobody has it, left out where it is about nobody), `name, to, size, pictured`; slots `mark, name, under, end, acts` and what stands beneath | One row. A row of its own kind is a part that fills this one, and writes no layout |
 | `shared/LeadTile` | `who, size, over, asks, label`; slots `state, figure, acts` and what is said | How a record opens. `asks` puts it on the signal: it waits for its reader |
-| `shared/FleetNow` | nothing; exposes `again` | Everybody at work as faces, by state |
+| `ops/WorkWay` | `counts` of the tower, `figures` of `/now`; `small` for one of several offices | Where the open work stands: a station each, a disc a piece of work, and who stands there |
+| `ops/ComingLine` | `next` of the tower, `today` | The next times along their days |
 | `shared/HowGood` | `measures` of one employee, `short` | Quality on a gauge against its goal, or as dots where no share is known |
 | `shared/WayTo` | `to, variant, size` | The act of a tile that is done on another page: the look of a button, and a link |
 

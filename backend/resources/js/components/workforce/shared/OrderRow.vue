@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import DueDay from './DueDay.vue';
 import OneLine from './OneLine.vue';
 import OpenableName from '../../OpenableName.vue';
+import SinceWhen from './SinceWhen.vue';
 import StateMark from './StateMark.vue';
 import StatusChip from '../../StatusChip.vue';
 import StepsDone from './StepsDone.vue';
@@ -17,6 +18,8 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`; `priority` is `low|normal|high|urgent`, null is not said. Work of another center has `of: 'task'`, says where it is `from`, and has `noSteps`. */
     order: { type: Object, required: true },
+    /** What every row of its list says, `{ stage, why }`: said once under the list, and here only to whoever hears it. */
+    usual: { type: Object, default: null },
     /** Without who has it, on the page of that person. */
     own: { type: Boolean, default: false },
 });
@@ -39,11 +42,12 @@ const hasSteps = computed(() => !isOver.value && (props.order.steps_known > 0 ||
       <span v-if="order.from">{{ order.from }}</span>
       <DueDay v-if="order.due" :on="order.due" :late="order.is_overdue" />
       <StatusChip v-if="isMarked" :tone="order.priority === 'urgent' ? 'danger' : 'warning'" :label="t(`workforce.parts.priority.${order.priority}`)" />
-      <p v-if="why" class="why">{{ isolateFigures(why) }}</p>
+      <p v-if="why" class="why" :class="{ 'sr-only': usual?.why }">{{ isolateFigures(why) }}</p>
     </template>
     <template #end>
       <StepsDone v-if="hasSteps" :done="order.steps_done ?? null" :known="order.steps_known ?? null" />
-      <StateMark :of="order.of ?? 'order'" :state="order.stage" />
+      <SinceWhen v-if="usual?.stage && order.since" :since="order.since" />
+      <StateMark :of="order.of ?? 'order'" :state="order.stage" :class="{ 'sr-only': usual?.stage }" />
     </template>
     <template v-if="$slots.default" #default><slot /></template>
   </OneLine>
